@@ -1,0 +1,14 @@
+# IntelliJ IDEA
+*.iml
+.idea/
+
+# Maven
+target/
+
+# Mac OS
+.AppleDouble/
+.DS_Store
+
+# Files managed by Ansible
+/.env
+/docker-compose.*yml
