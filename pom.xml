@@ -4,14 +4,116 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.6.12</version>
+        <relativePath/>
+    </parent>
+
     <groupId>com.icicall.lukoil</groupId>
     <artifactId>super-parent</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
+
     <name>Lukoil SUPer Parent</name>
 
+    <scm>
+        <connection>git@gitlab.icicall.com:lukoil/super-group/super.git</connection>
+        <developerConnection>git@gitlab.icicall.com:lukoil/super-group/super.git</developerConnection>
+    </scm>
+
+    <repositories>
+        <repository>
+            <id>icicall-repository</id>
+            <url>https://nexus.icicall.com/repository/maven-public</url>
+        </repository>
+    </repositories>
+
+    <pluginRepositories>
+        <pluginRepository>
+            <id>icicall-repository</id>
+            <url>https://nexus.icicall.com/repository/maven-public</url>
+        </pluginRepository>
+    </pluginRepositories>
+
+    <modules>
+        <module>application</module>
+        <module>domain</module>
+        <module>integration</module>
+        <module>persistence</module>
+        <module>web</module>
+    </modules>
+
     <properties>
+        <java.version>11</java.version>
         <maven.compiler.source>11</maven.compiler.source>
         <maven.compiler.target>11</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
+
+    <dependencyManagement>
+        <!--Please, keep lexicographical (groupId, then artifactId)-->
+        <dependencies>
+            <dependency>
+                <groupId>com.icicall.lukoil</groupId>
+                <artifactId>super-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.icicall.lukoil</groupId>
+                <artifactId>super-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.icicall.lukoil</groupId>
+                <artifactId>super-persistence</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.1.2</version>
+                <configuration>
+                    <configLocation>com/icicall/ideal/checkstyle/checkstyle.xml</configLocation>
+                    <encoding>UTF-8</encoding>
+                    <consoleOutput>true</consoleOutput>
+                    <failsOnError>true</failsOnError>
+                    <linkXRef>false</linkXRef>
+                </configuration>
+
+                <executions>
+                    <execution>
+                        <id>validate</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+
+                <dependencies>
+                    <dependency>
+                        <groupId>com.icicall.ideal</groupId>
+                        <artifactId>checkstyle-rules</artifactId>
+                        <version>1</version>
+                    </dependency>
+
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>8.23</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+        </plugins>
+    </build>
 </project>

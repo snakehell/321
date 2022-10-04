@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <appender name="STDOUT"
+              class="ch.qos.logback.core.ConsoleAppender">
+        <withJansi>true</withJansi>
+        <encoder>
+            <!--Example:-->
+            <!--2021-01-25 10:46:09,082 INFO  o.s.scheduling.concurrent.ThreadPoolTaskExecutor   [main] Initializing ExecutorService 'applicationTaskExecutor'-->
+            <pattern>%d %highlight(%-5level) %yellow(%-50logger{50}) [%thread] %msg%n%throwable</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="FILE"
+              class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>/app/log/server.log</file>
+
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!--Daily rollover -->
+            <fileNamePattern>/app/log/server.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!--Store logs for last 7 days-->
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+
+        <encoder>
+            <pattern>%date{HH:mm:ss.SSS} %-5level %.50logger{50} [%thread] %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <root level="info">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+    <logger name="com.icicall"
+            level="${LOGGING_LEVEL_COM_ICICALL}"/>
+    <logger name="org.hibernate.SQL"
+            level="${LOGGING_LEVEL_ORG_HIBERNATE_SQL}"/>
+    <logger name="org.hibernate.type.descriptor.sql.BasicBinder"
+            level="${LOGGING_LEVEL_ORG_HIBERNATE_TYPE_DESCRIPTOR_SQL_BASICBINDER}"/>
+</configuration>
