@@ -1,0 +1,59 @@
+variables:
+  # This will suppress any download for dependencies and plugins or upload messages which would clutter the console log.
+  # `showDateTime` will show the passed time in milliseconds. You need to specify `--batch-mode` to make this work.
+  MAVEN_OPTS: "-Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN -Dorg.slf4j.simpleLogger.showDateTime=true -Djava.awt.headless=true"
+  # As of Maven 3.3.0 instead of this you may define these options in `.mvn/maven.config` so the same config is used
+  # when running from the command line.
+  # `installAtEnd` and `deployAtEnd` are only effective with recent version of the corresponding plugins.
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version -DinstallAtEnd=true -DdeployAtEnd=true"
+
+# Cache downloaded dependencies and plugins between builds.
+# To keep cache across branches add 'key: "$CI_JOB_NAME"'
+cache:
+  paths:
+    - .m2/repository
+
+# Build, package and run full integration test suite.
+.maven_verify:
+  stage: build
+  tags:
+    - maven
+  script:
+    - 'mvn $MAVEN_CLI_OPTS verify'
+  image: maven:3.6.3-jdk-11
+
+# Do not cache packaged jars
+verify:
+  extends: .maven_verify
+  except:
+    - tags
+
+# Cache packaged jars to use in `containerize` job
+verify_and_store_artifacts:
+  extends: .maven_verify
+  artifacts:
+    paths:
+      - integration/target/*.jar
+      - web/target/*.jar
+  only:
+    - tags
+
+# For tags, build and push container images to registry.
+containerize:
+  stage: deploy
+  cache: {}
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  tags:
+    - docker
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context $CI_PROJECT_DIR/integration --destination $CI_REGISTRY_IMAGE/integration:$CI_COMMIT_TAG --cleanup
+    - /kaniko/executor --context $CI_PROJECT_DIR/web --destination $CI_REGISTRY_IMAGE/web:$CI_COMMIT_TAG --cleanup
+    - /kaniko/executor --context $CI_PROJECT_DIR/keycloak --destination $CI_REGISTRY_IMAGE/keycloak:$CI_COMMIT_TAG --cleanup
+    - /kaniko/executor --context $CI_PROJECT_DIR/keycloak/setup --destination $CI_REGISTRY_IMAGE/keycloak-setup:$CI_COMMIT_TAG --cleanup
+    - /kaniko/executor --context $CI_PROJECT_DIR/nginx --destination $CI_REGISTRY_IMAGE/nginx:$CI_COMMIT_TAG --cleanup
+    - /kaniko/executor --context $CI_PROJECT_DIR/nginx --build-arg CONFIG_PATH=nginx-integration.conf --destination $CI_REGISTRY_IMAGE/nginx-integration:$CI_COMMIT_TAG --cleanup
+  only:
+    - tags
