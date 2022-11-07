@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessagePostProcessor;
+import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -19,6 +20,19 @@ import java.time.Duration;
 
 @Configuration
 public class RabbitConfig {
+    public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
+    public static final String CONTRACT_PROCESSING_STATUSES_QUEUE =
+            "super.integration_contract_processing_statuses_queue";
+
+    @Bean
+    public Queue contractsQueue() {
+        return new Queue(CONTRACTS_QUEUE);
+    }
+
+    @Bean
+    public Queue contractProcessingStatusesQueue() {
+        return new Queue(CONTRACT_PROCESSING_STATUSES_QUEUE);
+    }
 
     @Bean(name = "rabbitListenerContainerFactory")
     public SimpleRabbitListenerContainerFactory simpleRabbitListenerContainerFactory(
