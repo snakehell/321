@@ -1,0 +1,104 @@
+package com.icicall.lukoil.superproject.integration.contracts;
+
+import com.icicall.ideal.integrator.importer.api.Config;
+import com.icicall.ideal.integrator.importer.api.Importer;
+import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.ideal.integrator.importer.impl.Transactional;
+import com.icicall.lukoil.superproject.domain.contracts.Contract;
+import com.icicall.lukoil.superproject.integration.common.Document;
+import com.icicall.lukoil.superproject.integration.common.TransferDto;
+import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
+import com.icicall.lukoil.superproject.integration.utils.RpcSender;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.Value;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import static java.util.stream.Collectors.toList;
+
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class ContractImporter {
+
+    Config<ContractDto, Contract> importConfiguration;
+    @Transactional
+    Importer importer;
+    RpcSender processingStatusSender;
+
+    public void doImport(Collection<ContractDto> dtos) {
+        Map<MessageGroup, Collection<Document>> groups = new HashMap<>();
+        dtos.forEach(dto -> {
+            Status<Contract> status = doImport(dto);
+            Collection<Document> documents = groups.computeIfAbsent(MessageGroup.of(dto), i -> new ArrayList<>());
+            documents.add(buildDocument(dto, status));
+        });
+        Instant currentTime = Instant.now();
+        groups.forEach((group, documents) -> {
+            TransferDto<Document> processingStatus = TransferDto.<Document>builder()
+                    .systemReceiver(group.getSystemSender())
+                    .systemSender(group.getSystemReceiver())
+                    .messageGuid(group.getMessageGuid())
+                    .messageTimestamp(currentTime)
+                    .items(documents)
+                    .build();
+            processingStatusSender.send(RabbitConfig.CONTRACT_PROCESSING_STATUSES_QUEUE, processingStatus);
+        });
+    }
+
+    private Status<Contract> doImport(ContractDto dto) {
+        return importer.importData(dto, importConfiguration);
+    }
+
+    private Document buildDocument(ContractDto dto, Status<Contract> status) {
+        return Document.builder()
+                .documentId(dto.getContractNumber())
+                .status(status.hasErrors() ? 1 : 0)
+                .number(extractDocumentNumber(status))
+                .messages(buildMessages(status))
+                .build();
+    }
+
+    private String extractDocumentNumber(Status<Contract> status) {
+        return status.getResult()
+                .map(Contract::getId)
+                .map(UUID::toString)
+                .orElse(null);
+    }
+
+    private Collection<Document.Message> buildMessages(Status<Contract> status) {
+        if (status.hasErrors()) {
+            return status.getMessages()
+                    .stream()
+                    .map(m -> new Document.Message(
+                            null,
+                            String.valueOf(m.getIndex()),
+                            m.getMessage()))
+                    .collect(toList());
+        }
+        return null;
+    }
+
+    @Value
+    private static class MessageGroup {
+        String systemReceiver;
+        String systemSender;
+        String messageGuid;
+
+        static MessageGroup of(ContractDto contractDto) {
+            return new MessageGroup(contractDto.getSystemReceiver(),
+                    contractDto.getSystemSender(),
+                    contractDto.getMessageGuid());
+        }
+    }
+}

@@ -1,0 +1,10 @@
+package com.icicall.lukoil.superproject.application.supplydirections;
+
+import com.icicall.lukoil.superproject.domain.supplydirections.SupplyDirection;
+
+import java.util.Optional;
+
+public interface SupplyDirections {
+
+    Optional<SupplyDirection> findByCode(String code);
+}
