@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.integration.contracts;
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.ideal.integrator.importer.impl.Transactional;
 import com.icicall.lukoil.superproject.domain.contracts.Contract;
 import com.icicall.lukoil.superproject.integration.common.Document;
 import com.icicall.lukoil.superproject.integration.common.TransferDto;
@@ -14,7 +13,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -26,16 +28,18 @@ import java.util.UUID;
 import static java.util.stream.Collectors.toList;
 
 @Component
+@Transactional
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class ContractImporter {
 
     Config<ContractDto, Contract> importConfiguration;
-    @Transactional
+    @com.icicall.ideal.integrator.importer.impl.Transactional
     Importer importer;
     RpcSender processingStatusSender;
 
+    @RabbitListener(queues = RabbitConfig.CONTRACTS_QUEUE)
     public void doImport(Collection<ContractDto> dtos) {
         Map<MessageGroup, Collection<Document>> groups = new HashMap<>();
         dtos.forEach(dto -> {
@@ -83,10 +87,21 @@ public class ContractImporter {
                     .map(m -> new Document.Message(
                             null,
                             String.valueOf(m.getIndex()),
-                            m.getMessage()))
+                            buildMessage(m)))
                     .collect(toList());
         }
         return null;
+    }
+
+    private String buildMessage(Status.Message message) {
+        return message.getType().name() + ": "
+                + (StringUtils.hasText(message.getObjectCode())
+                        ? "object=" + message.getObjectCode() + ", "
+                        : "")
+                + (StringUtils.hasText(message.getMarker())
+                        ? "field=" + message.getMarker() + ", "
+                        : "")
+                + message.getMessage();
     }
 
     @Value
