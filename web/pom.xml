@@ -34,6 +34,11 @@
             <artifactId>super-application</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.icicall.lukoil</groupId>
+            <artifactId>super-common</artifactId>
+        </dependency>
+
         <!--Provided dependencies-->
         <dependency>
             <groupId>org.projectlombok</groupId>

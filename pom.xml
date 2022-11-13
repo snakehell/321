@@ -39,6 +39,7 @@
 
     <modules>
         <module>application</module>
+        <module>common</module>
         <module>domain</module>
         <module>integration</module>
         <module>persistence</module>
@@ -59,6 +60,12 @@
             <dependency>
                 <groupId>com.icicall.lukoil</groupId>
                 <artifactId>super-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.icicall.lukoil</groupId>
+                <artifactId>super-common</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
