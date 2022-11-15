@@ -72,13 +72,11 @@ public class ContractDto {
     /**
      * Дата начала действия.
      */
-    @NotNull(message = "Дата начала действия не указана")
     LocalDate startDate;
 
     /**
      * Дата окончания действия.
      */
-    @NotNull(message = "Дата окончания действия не указана")
     LocalDate endDate;
 
     /**
