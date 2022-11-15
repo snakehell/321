@@ -82,15 +82,13 @@ public class Contract {
     /**
      * Дата начала действия.
      */
-    @Column(name = "start_date", nullable = false)
-    @NotNull
+    @Column(name = "start_date")
     LocalDate startDate;
 
     /**
      * Дата окончания действия.
      */
-    @Column(name = "end_date", nullable = false)
-    @NotNull
+    @Column(name = "end_date")
     LocalDate endDate;
 
     /**
