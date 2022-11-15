@@ -1,0 +1,113 @@
+table {
+  td {
+    &.btn-flat {
+      padding: 0 0.3rem;
+      height: 25px;
+      line-height: 25px;
+    }
+
+    &.numeric {
+      text-align: right;
+    }
+  }
+
+  td, th {
+    .btn-flat {
+      padding: 0 0.5rem;
+    }
+
+    &.action, &.image {
+      width: 80px;
+      white-space: normal;
+      text-align: center;
+    }
+
+    &.date {
+      width: 80px;
+      text-align: center;
+    }
+
+    &.date-time {
+      width: 150px;
+      text-align: center;
+    }
+
+    &.numeric {
+      width: 100px;
+    }
+
+    &.short-text {
+      width: 150px;
+      word-wrap: break-word;
+    }
+
+    &.text {
+      width: 200px;
+      word-wrap: break-word;
+    }
+
+    &.code {
+      width: 80px;
+      text-align: center;
+      word-wrap: break-word;
+    }
+
+    &.group-row {
+      background-color: #dbd9d9;
+      font-weight: bold;
+    }
+  }
+
+  .deleted {
+    td {
+      background-color: #ffe0e0;
+    }
+  }
+}
+
+.table-with-sticky-elements.highlight tbody tr:hover td {
+  background-color: #f9f9f9 !important;
+}
+
+.info-row {
+  margin-bottom: 0;
+}
+
+.info-row > .col {
+  padding: 0 30px 0 0;
+}
+
+.icon {
+  font-size: 1.3rem;
+}
+
+.rejected {
+  color: firebrick;
+}
+
+.confirmed {
+  color: green;
+}
+
+.waiting {
+  color: #ffeb3b;
+}
+
+.if-data-component-wrapper {
+  > .toolbar {
+    > .actions {
+      > .action {
+        .ui-state-disabled {
+          background-color: transparent;
+          color: $button-disabled-color !important;
+          cursor: none;
+
+          i {
+            color: $button-disabled-color !important;
+          }
+        }
+      }
+    }
+  }
+}
+
