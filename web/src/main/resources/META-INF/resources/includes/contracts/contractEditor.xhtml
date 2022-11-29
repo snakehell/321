@@ -1,0 +1,182 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+    <h:form id="contractEditorForm">
+        <i:editor id="editor"
+                  controller="#{contractEditor}"
+                  title="#{applicationBundle['contract']}"
+                  styleClass="container">
+            <div class="row">
+                <i:inputText value="#{contractEditor.contract.id}"
+                             label="#{portalBundle['id']}"
+                             disabled="true"
+                             styleClass="col s12"/>
+
+                <i:inputText value="#{contractEditor.contract.code}"
+                             label="#{portalBundle['code']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{contractEditor.contract.creationDate}"
+                             label="#{applicationBundle['creationDate']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{contractEditor.contract.userName}"
+                             label="#{applicationBundle['executor']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{contractEditor.contract.registryNumber}"
+                             label="#{applicationBundle['registryNumber']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{contractEditor.contract.additionalAgreementNumber}"
+                             label="#{applicationBundle['additionalAgreementNumber']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{contractEditor.contract.fullNumber}"
+                             label="#{applicationBundle['fullNumber']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                                   var="ContractTypes"/>
+                <i:selectOneMenu value="#{contractEditor.contract.contractType}"
+                                 label="#{portalBundle['type']}"
+                                 hideNoSelectionOption="true"
+                                 styleClass="col s12 m3"
+                                 disabled="true">
+                    <f:selectItem noSelectionOption="true"/>
+                    <f:selectItems value="#{ContractTypes.values()}"
+                                   var="contractType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, contractType)}"/>
+                </i:selectOneMenu>
+
+                <i:inputText value="#{contractEditor.contract.salesOrganization}"
+                             label="#{applicationBundle['salesCompany']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{contractEditor.contract.startDate}"
+                             label="#{portalBundle['startDate']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{contractEditor.contract.endDate}"
+                             label="#{portalBundle['endDate']}"
+                             disabled="true"
+                             styleClass="col s12 m3"/>
+
+                <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
+                                   var="TradeDocumentTypes"/>
+                <i:selectOneMenu value="#{contractEditor.contract.tradeDocumentType}"
+                                 label="#{applicationBundle['tradeDocumentType']}"
+                                 hideNoSelectionOption="true"
+                                 styleClass="col s12 m6"
+                                 disabled="true">
+                    <f:selectItem noSelectionOption="true"/>
+                    <f:selectItems value="#{TradeDocumentTypes.values()}"
+                                   var="tradeDocumentType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, tradeDocumentType)}"/>
+                </i:selectOneMenu>
+
+                <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.DistributionChannel"
+                                   var="DistributionChannels"/>
+                <i:selectOneMenu value="#{contractEditor.contract.distributionChannel}"
+                                 label="#{applicationBundle['salesChannel']}"
+                                 hideNoSelectionOption="true"
+                                 styleClass="col s12 m6"
+                                 disabled="true">
+                    <f:selectItem noSelectionOption="true"/>
+                    <f:selectItems value="#{DistributionChannels.values()}"
+                                   var="distributionChannel"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, distributionChannel)}"/>
+                </i:selectOneMenu>
+
+                <i:inputText value="#{contractEditor.contract.customer}"
+                             label="#{applicationBundle['counterparty']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.Division"
+                                   var="Divisions"/>
+                <i:selectOneMenu value="#{contractEditor.contract.division}"
+                                 label="#{applicationBundle['division']}"
+                                 hideNoSelectionOption="true"
+                                 styleClass="col s12 m6"
+                                 disabled="true">
+                    <f:selectItem noSelectionOption="true"/>
+                    <f:selectItems value="#{Divisions.values()}"
+                                   var="division"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, division)}"/>
+                </i:selectOneMenu>
+
+                <i:inputText value="#{contractEditor.contract.quantityConversionTable}"
+                             label="#{applicationBundle['quantityConversionTableType']}"
+                             disabled="true"
+                             styleClass="col s12 m6"/>
+
+                <i:selectBooleanCheckbox value="#{contractEditor.contract.active}"
+                                         label="#{applicationBundle['active']}"
+                                         disabled="true"
+                                         styleClass="col s12 m6"/>
+            </div>
+            <div class="editor-block">
+                <!--@elvariable id="position" type="com.icicall.lukoil.superproject.common.contracts.ContractPositionDto"-->
+                <p:dataTable id="contractPositions"
+                             value="#{contractEditor.contract.positions}"
+                             var="position"
+                             emptyMessage="#{dataTableBundle['noData']}"
+                             tableStyleClass="if-data-table highlight"
+                             rowStyleClass="#{position.deleted ? 'deleted' : ''}">
+                    <p:column headerText="#{portalBundle['code']}"
+                              styleClass="code">
+                        <h:outputText value="#{position.positionNumber}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['material']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.material}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['quantity']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{position.quantity}">
+                            <f:convertNumber minFractionDigits="0"
+                                             maxFractionDigits="3"/>
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['uom']}"
+                              styleClass="code">
+                        <h:outputText value="#{position.uom}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['supplyCondition']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.supplyCondition}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['supplyDirection']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.supplyDirection}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['deleted']}"
+                              styleClass="image">
+                        <i class="fa fa-check icon" jsf:rendered="#{position.deleted}"/>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

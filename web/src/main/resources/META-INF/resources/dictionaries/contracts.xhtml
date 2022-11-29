@@ -1,0 +1,109 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/contracts/contractEditor.xhtml"/>
+
+        <div id="contractsContainer"
+             class="wide-container">
+            <h:form id="contractsForm">
+                <i:dataComponentWrapper searchAction="#{contractsManager.update}"
+                                        styleClass="card">
+                    <f:facet name="filters">
+                        <div class="row">
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{portalBundle['search']}"
+                                         value="#{contractsManager.filters.template}"/>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="contractsTable"/>
+                    <p:dataTable id="contractsTable"
+                                 value="#{contractsManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action">
+                            <i:editorHandle editor="contractEditorForm:editor"
+                                            object="#{contractsManager.get(item.id)}"
+                                            parentComponent="contractsContainer"
+                                            afterSave="#{contractsManager.update}"
+                                            renderAfterSave="contractsForm"
+                                            icon="fa fa-info-circle"
+                                            title="#{portalBundle['view']}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['code']}"
+                                  styleClass="code">
+                            <h:outputText value="#{item.code}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['type']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.contractType)}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['registryNumber']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.registryNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['additionalAgreementNumber']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.additionalAgreementNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['counterparty']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.customer}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['tradeDocumentType']}"
+                                  styleClass="text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.tradeDocumentType)}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['division']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.division)}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['salesChannel']}"
+                                  styleClass="text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.distributionChannel)}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['startDate']}"
+                                  styleClass="date">
+                            <h:outputText value="#{item.startDate}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['endDate']}"
+                                  styleClass="date">
+                            <h:outputText value="#{item.endDate}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['activeShort']}"
+                                  styleClass="image">
+                            <i class="fa fa-check icon" jsf:rendered="#{item.active}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

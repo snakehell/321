@@ -1,12 +1,20 @@
 package com.icicall.lukoil.superproject.application.contracts;
 
+import com.icicall.lukoil.superproject.common.contracts.SearchCriteria;
 import com.icicall.lukoil.superproject.domain.contracts.Contract;
+import lombok.NonNull;
 
+import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface Contracts {
 
     Optional<Contract> findByCode(String code);
 
     Contract add(Contract contract);
+
+    Contract get(UUID id);
+
+    Collection<Contract> getAll(@NonNull SearchCriteria searchCriteria);
 }

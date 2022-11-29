@@ -1,0 +1,23 @@
+package com.icicall.lukoil.superproject.web.config;
+
+import com.icicall.ideal.portal.spring.core.workplaces.Workplace;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Конфигурация, в которой указан список рабочих мест.
+ */
+@Configuration
+public class WorkplacesConfig {
+
+    /**
+     * Справочник "Контракты".
+     */
+    @Bean
+    public Workplace contractsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.contracts")
+                .path("/dictionaries/contracts.xhtml")
+                .build();
+    }
+}
