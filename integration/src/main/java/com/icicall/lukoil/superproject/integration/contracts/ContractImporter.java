@@ -49,12 +49,12 @@ public class ContractImporter {
         });
         Instant currentTime = Instant.now();
         groups.forEach((group, documents) -> {
-            TransferDto<Document> processingStatus = TransferDto.<Document>builder()
+            TransferDto<Collection<Document>> processingStatus = TransferDto.<Collection<Document>>builder()
                     .systemReceiver(group.getSystemSender())
                     .systemSender(group.getSystemReceiver())
                     .messageGuid(group.getMessageGuid())
                     .messageTimestamp(currentTime)
-                    .items(documents)
+                    .exportObject(documents)
                     .build();
             processingStatusSender.send(RabbitConfig.CONTRACT_PROCESSING_STATUSES_QUEUE, processingStatus);
         });

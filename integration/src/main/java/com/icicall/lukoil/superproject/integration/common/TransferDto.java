@@ -4,7 +4,6 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.Instant;
-import java.util.Collection;
 
 @Value
 @Builder
@@ -29,5 +28,5 @@ public class TransferDto<T> {
      */
     Instant messageTimestamp;
 
-    Collection<T> items;
+    T exportObject;
 }
