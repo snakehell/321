@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -50,7 +51,7 @@ public class ContractImporter {
         Instant currentTime = Instant.now();
         groups.forEach((group, documents) -> {
             TransferDto<Collection<Document>> processingStatus = TransferDto.<Collection<Document>>builder()
-                    .systemReceiver(group.getSystemSender())
+                    .systemReceivers(List.of(group.getSystemSender()))
                     .systemSender(group.getSystemReceiver())
                     .messageGuid(group.getMessageGuid())
                     .messageTimestamp(currentTime)

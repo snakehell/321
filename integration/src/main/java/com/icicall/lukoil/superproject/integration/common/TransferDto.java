@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.Instant;
+import java.util.Collection;
 
 @Value
 @Builder
@@ -11,7 +12,7 @@ public class TransferDto<T> {
     /**
      * Идентификатор системы-получателя.
      */
-    String systemReceiver;
+    Collection<String> systemReceivers;
 
     /**
      * Идентификатор системы-отправителя.
