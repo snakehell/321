@@ -1,0 +1,162 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.transshipmentacts.Operation" var="Operation"/>
+
+        <div id="transshipmentActsContainer"
+             class="wide-container">
+            <h:form id="transshipmentActsForm">
+                <i:dataComponentWrapper id="transshipmentActsWrapper"
+                                        searchAction="#{transshipmentActsManager.update}"
+                                        styleClass="card">
+                    <f:facet name="filters">
+                        <div class="row">
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{portalBundle['search']}"
+                                         value="#{transshipmentActsManager.filters.template}"/>
+
+                            <i:selectOneMenu value="#{transshipmentActsManager.filters.operation}"
+                                             label="#{applicationBundle['operation']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{Operation.values()}"
+                                               var="operationItem"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, operationItem)}"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem id="exportActs">
+                            <div jsf:id="toolbarItem">
+                                <p:commandLink action="#{transshipmentActsManager.exportActs()}"
+                                               update=":transshipmentActsForm:transshipmentActsWrapper:transshipmentActsTable"
+                                               partialSubmit="true"
+                                               styleClass="btn-flat waves-effect">
+                                    <p:confirm header="#{applicationBundle['confirmation']}"
+                                               message="#{applicationBundle['confirmExportActs']}"/>
+                                    <i class="fa fa-paper-plane-o"/>
+                                </p:commandLink>
+                            </div>
+                        </i:toolbarItem>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="transshipmentActsTable"/>
+                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDto"-->
+                    <p:dataTable id="transshipmentActsTable"
+                                 value="#{transshipmentActsManager.items}"
+                                 var="item"
+                                 expandableRowGroups="true"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+                        <p:headerRow groupBy="#{item.act}"
+                                     expandable="true">
+                            <p:column styleClass="group-row action"/>
+
+                            <p:column styleClass="group-row action">
+                                <i:selectBooleanCheckbox value="#{item.act.chosen}">
+                                    <p:ajax event="change" update="@this" partialSubmit="true"/>
+                                </i:selectBooleanCheckbox>
+                            </p:column>
+
+                            <p:column styleClass="group-row"
+                                      colspan="13">
+                                <h:outputText value="#{item.act.number} от #{item.act.date}, #{if:getEnumDescriptionFromBundle(enumsBundle, item.act.operation)}"/>
+                                <br/>
+                                <h:outputText value="#{applicationBundle['transshipmentPoint']}: " styleClass="label"/>
+                                <h:outputText value="#{item.act.transshipmentPointName}"/>
+                                &#160;&#160;
+                                <h:outputText value="#{applicationBundle['destinationPoint']}: " styleClass="label"/>
+                                <h:outputText value="#{item.act.destinationPointName}"/>
+                                &#160;&#160;
+                                <h:outputText value="#{applicationBundle['shipmentCondition']}: " styleClass="label"/>
+                                <h:outputText value="#{item.act.shipmentConditionName}"/>
+                            </p:column>
+                        </p:headerRow>
+
+                        <p:column styleClass="action"/>
+
+                        <p:column styleClass="action">
+                            <i:selectBooleanCheckbox value="#{item.chosen}">
+                                <p:ajax event="change" update="@this" partialSubmit="true"/>
+                            </i:selectBooleanCheckbox>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['code']}"
+                                  styleClass="code">
+                            <h:outputText value="#{item.externalCode}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['order']}"
+                                  styleClass="code">
+                            <h:outputText value="#{item.order}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['material']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.materialName}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['quantity']}"
+                                  styleClass="numeric">
+                            <h:outputText value="#{item.quantityNet}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['uom']}"
+                                  styleClass="code">
+                            <h:outputText value="#{item.uomCode}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['vehicleNumber']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.vehicleNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['routeTelegramNumber']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.routeTelegramNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['routeTelegramDate']}"
+                                  styleClass="date">
+                            <h:outputText value="#{item.routeTelegramDate}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['actNumberPrevious']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.actNumberPrevious}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['actDatePrevious']}"
+                                  styleClass="date">
+                            <h:outputText value="#{item.actDatePrevious}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['vehicleNumberPrevious']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.vehicleNumberPrevious}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['deleted']}"
+                                  styleClass="image">
+                            <i class="fa fa-check icon" jsf:rendered="#{item.deleted}"/>
+                        </p:column>
+
+                        <p:column headerText="Message GUID"
+                                  styleClass="text">
+                            <h:outputText value="#{item.messageId}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
