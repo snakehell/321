@@ -5,6 +5,7 @@ import lombok.Value;
 
 import java.time.Instant;
 import java.util.Collection;
+import java.util.UUID;
 
 @Value
 @Builder
@@ -22,7 +23,7 @@ public class TransferDto<T> {
     /**
      * GUID сообщения.
      */
-    String messageGuid;
+    UUID messageGuid;
 
     /**
      * Метка времени отправки сообщения.
