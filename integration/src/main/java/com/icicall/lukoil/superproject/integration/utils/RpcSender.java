@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -13,7 +14,8 @@ import org.springframework.stereotype.Service;
 public class RpcSender {
     RabbitTemplate rabbitTemplate;
 
-    public <T> void send(String routingKey, T object) {
-        rabbitTemplate.convertAndSend(routingKey, object);
+    public <T> boolean send(String routingKey, T object) {
+        return Boolean.TRUE.equals(
+                rabbitTemplate.convertSendAndReceiveAsType(routingKey, object, new ParameterizedTypeReference<>() {}));
     }
 }
