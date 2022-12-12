@@ -16,6 +16,8 @@ public class RpcSender {
 
     public <T> boolean send(String routingKey, T object) {
         return Boolean.TRUE.equals(
-                rabbitTemplate.convertSendAndReceiveAsType(routingKey, object, new ParameterizedTypeReference<>() {}));
+                rabbitTemplate.convertSendAndReceiveAsType(routingKey,
+                        object,
+                        new ParameterizedTypeReference<Boolean>() {}));
     }
 }
