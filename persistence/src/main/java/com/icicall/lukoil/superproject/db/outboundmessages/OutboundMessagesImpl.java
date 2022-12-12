@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMess
 import com.icicall.lukoil.superproject.domain.messages.MessageBody;
 import com.icicall.lukoil.superproject.domain.messages.MessageEntity;
 import com.icicall.lukoil.superproject.domain.messages.OutboundMessage;
+import com.icicall.lukoil.superproject.domain.messages.Response;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -37,5 +38,11 @@ public class OutboundMessagesImpl implements OutboundMessages {
     @Transactional
     public void add(@NotEmpty Collection<MessageEntity> messages) {
         messages.forEach(entityManager::merge);
+    }
+
+    @Override
+    @Transactional
+    public Response add(Response response) {
+        return entityManager.merge(response);
     }
 }

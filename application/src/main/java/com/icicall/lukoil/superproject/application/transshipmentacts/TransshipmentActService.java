@@ -64,6 +64,12 @@ public class TransshipmentActService {
         jobFactory.createJob(JOB_TYPE, acts);
     }
 
+    public void updateExternalCode(UUID positionId, String externalCode) {
+        TransshipmentActPosition position = transshipmentActs.getPosition(positionId);
+        position.setExternalCode(externalCode);
+        transshipmentActs.add(position);
+    }
+
     @Value
     private static class ActGroup {
         String ticket;

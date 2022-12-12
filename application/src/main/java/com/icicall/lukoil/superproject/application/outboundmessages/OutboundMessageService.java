@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.application.outboundmessages;
 import com.icicall.lukoil.superproject.domain.messages.MessageBody;
 import com.icicall.lukoil.superproject.domain.messages.MessageEntity;
 import com.icicall.lukoil.superproject.domain.messages.OutboundMessage;
+import com.icicall.lukoil.superproject.domain.messages.Response;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -28,5 +29,10 @@ public class OutboundMessageService {
         if (!CollectionUtils.isEmpty(entities)) {
             outboundMessages.add(entities);
         }
+    }
+
+    @Transactional
+    public Response save(Response response) {
+        return outboundMessages.add(response);
     }
 }

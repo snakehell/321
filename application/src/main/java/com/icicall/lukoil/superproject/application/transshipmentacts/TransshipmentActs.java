@@ -11,4 +11,8 @@ public interface TransshipmentActs {
     Collection<TransshipmentAct> get(Collection<UUID> ids);
 
     Collection<TransshipmentActPosition> getPositions(Collection<UUID> ids);
+
+    TransshipmentActPosition getPosition(UUID id);
+
+    TransshipmentActPosition add(TransshipmentActPosition position);
 }
