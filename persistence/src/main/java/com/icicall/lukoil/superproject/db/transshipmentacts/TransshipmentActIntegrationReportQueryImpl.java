@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.transshipmentacts.SearchCriter
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -90,7 +91,7 @@ public class TransshipmentActIntegrationReportQueryImpl implements Transshipment
                     .on(MATERIAL_TECHNICAL_RESOURCES.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.MATERIAL_ID))
                 .leftJoin(UOMS).on(UOMS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID))
                 .outerApply(lastMessageJoin)
-                .where(buildCondition(searchCriteria))
+                .where(buildCondition(searchCriteria, transshipmentPoint))
                 .fetch(r -> {
                     TransshipmentActDto actDto = TransshipmentActDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
@@ -129,7 +130,7 @@ public class TransshipmentActIntegrationReportQueryImpl implements Transshipment
                 : null;
     }
 
-    private Condition buildCondition(SearchCriteria searchCriteria) {
+    private Condition buildCondition(SearchCriteria searchCriteria, RouteNodes routeNodes) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
@@ -137,7 +138,8 @@ public class TransshipmentActIntegrationReportQueryImpl implements Transshipment
             condition = condition.and(TRANSSHIPMENT_ACTS.NUMBER.likeIgnoreCase(template)
                     .or(TRANSSHIPMENT_ACT_POSITIONS.EXTERNAL_CODE.likeIgnoreCase(template))
                     .or(TRANSSHIPMENT_ACT_POSITIONS.ORDER_NUMBER.likeIgnoreCase(template))
-                    .or(TRANSSHIPMENT_ACT_POSITIONS.VEHICLE_NUMBER.likeIgnoreCase(template)));
+                    .or(TRANSSHIPMENT_ACT_POSITIONS.VEHICLE_NUMBER.likeIgnoreCase(template))
+                    .or(routeNodes.NAME.likeIgnoreCase(template)));
         }
         if (searchCriteria.getOperation() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.OPERATION.eq(searchCriteria.getOperation().name()));
