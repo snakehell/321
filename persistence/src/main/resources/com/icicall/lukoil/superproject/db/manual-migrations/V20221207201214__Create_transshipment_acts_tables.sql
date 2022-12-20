@@ -121,7 +121,7 @@ create table if not exists transshipment_act_volume_weight_recalc_params (
     id          uuid    not null,
     act_id      uuid    not null,
     code        varchar not null,
-    value       numeric(16,3)   not null,
+    value       numeric(16,6)   not null,
     uom_id      uuid,
 
     constraint transshipment_act_volume_weight_recalc_params_pk primary key (id),
@@ -137,7 +137,7 @@ create table if not exists transshipment_act_volume_weight_recalc_params_aud (
     revtype     smallint,
     act_id      uuid,
     code        varchar,
-    value       numeric(16,3),
+    value       numeric(16,6),
     uom_id      uuid,
 
     constraint transshipment_act_volume_weight_recalc_params_aud_pk primary key (id, rev),

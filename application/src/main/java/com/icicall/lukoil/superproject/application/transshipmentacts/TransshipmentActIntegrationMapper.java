@@ -30,7 +30,7 @@ public abstract class TransshipmentActIntegrationMapper {
             com.icicall.lukoil.superproject.domain.transshipmentacts.TransshipmentAct entity,
             Collection<TransshipmentActPosition> groupedPositions);
 
-    @Mapping(target = "value", source = "value", numberFormat = "#.###")
+    @Mapping(target = "value", source = "value", numberFormat = "#.######")
     @Mapping(target = "uomCode", source = "uom", qualifiedByName = "extractUomCode")
     abstract VolumeWeightRecalculationParam mapToDto(
             com.icicall.lukoil.superproject.domain.transshipmentacts.VolumeWeightRecalculationParam entity);
