@@ -1,0 +1,67 @@
+package com.icicall.lukoil.superproject.integration.messages;
+
+import com.icicall.ideal.integrator.importer.api.Config;
+import com.icicall.ideal.integrator.importer.api.Importer;
+import com.icicall.ideal.integrator.importer.impl.DtoValidation;
+import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMessageService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.domain.messages.Response;
+import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.Validator;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Component
+@Transactional
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class MessageImporter {
+
+    Validator validator;
+    OutboundMessageService service;
+    @com.icicall.ideal.integrator.importer.impl.Transactional
+    Importer importer;
+    TransshipmentActService transshipmentActService;
+
+    @RabbitListener(queues = RabbitConfig.INCOMING_PROCESSING_STATUSES_QUEUE)
+    public void doImport(ProcessingStatusMessageDto dto) {
+        importer.importData(dto, buildConfig(dto));
+    }
+
+    private Config<ProcessingStatusMessageDto, Response> buildConfig(ProcessingStatusMessageDto dto) {
+        return new Config<>(DtoValidation.jsr303(validator),
+                (e, b) -> null,
+                Response::new,
+                (d, entity, status) -> {
+                    entity.setMessageId(UUID.fromString(dto.getMessageGuid()));
+                    entity.setMessageTimestamp(dto.getMessageTimestamp());
+                    entity.setSystemSender(dto.getSystemSender());
+                    entity.setSystemReceiver(dto.getSystemReceiver());
+                    entity.setEntityId(dto.getDocumentId());
+                    entity.setStatus(dto.getStatus());
+                    entity.setExternalCode(dto.getDocumentNumber());
+                    entity.setSerializedMessages(dto.getSerializedErrorMessages());
+
+                    updateEntity(dto);
+                },
+                (entity, status) -> Optional.of(service.save(entity)));
+    }
+
+    private void updateEntity(ProcessingStatusMessageDto dto) {
+        switch (dto.getDataFlow()) {
+            case ACTS:  transshipmentActService.updateExternalCode(UUID.fromString(dto.getDocumentId()),
+                    dto.getDocumentNumber());
+                break;
+            default:
+        }
+    }
+}

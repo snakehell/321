@@ -55,6 +55,9 @@ table {
     &.group-row {
       background-color: #dbd9d9;
       font-weight: bold;
+      .label {
+        font-weight: normal;
+      }
     }
   }
 

@@ -49,6 +49,11 @@
         </dependency>
 
         <dependency>
+            <groupId>com.icicall.ideal</groupId>
+            <artifactId>spring-boot-starter-jobs</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>com.icicall.lukoil</groupId>
             <artifactId>super-application</artifactId>
         </dependency>

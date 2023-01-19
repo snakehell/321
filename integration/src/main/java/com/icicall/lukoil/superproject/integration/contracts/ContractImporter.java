@@ -109,12 +109,12 @@ public class ContractImporter {
     private static class MessageGroup {
         String systemReceiver;
         String systemSender;
-        String messageGuid;
+        UUID messageGuid;
 
         static MessageGroup of(ContractDto contractDto) {
             return new MessageGroup(contractDto.getSystemReceiver(),
                     contractDto.getSystemSender(),
-                    contractDto.getMessageGuid());
+                    UUID.fromString(contractDto.getMessageGuid()));
         }
     }
 }
