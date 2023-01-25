@@ -19,4 +19,9 @@ public class SupplyConditionService {
     public Optional<SupplyCondition> findByCode(String code) {
         return supplyConditions.findByCode(code);
     }
+
+    @Transactional
+    public SupplyCondition save(SupplyCondition supplyCondition) {
+        return supplyConditions.add(supplyCondition);
+    }
 }

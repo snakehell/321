@@ -7,4 +7,6 @@ import java.util.Optional;
 public interface SupplyConditions {
 
     Optional<SupplyCondition> findByCode(String code);
+
+    SupplyCondition add(SupplyCondition supplyCondition);
 }
