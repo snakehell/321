@@ -7,4 +7,6 @@ import java.util.Optional;
 public interface SupplyDirections {
 
     Optional<SupplyDirection> findByCode(String code);
+
+    SupplyDirection add(SupplyDirection supplyDirection);
 }

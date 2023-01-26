@@ -4,6 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.AmqpException;
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.FanoutExchange;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessagePostProcessor;
 import org.springframework.amqp.core.Queue;
@@ -20,12 +23,31 @@ import java.time.Duration;
 
 @Configuration
 public class RabbitConfig {
+    private static final String KSSS_SUPPLY_DIRECTIONS_EXCHANGE = "ksss_supply_directions_exchange";
+
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
     public static final String CONTRACT_PROCESSING_STATUSES_QUEUE =
             "super.integration_contract_processing_statuses_queue";
     public static final String TRANSSHIPMENT_ACTS_QUEUE = "super.integration_transshipment_acts_queue";
     public static final String INCOMING_PROCESSING_STATUSES_QUEUE =
             "super.integration_incoming_processing_statuses_queue";
+    public static final String KSSS_SUPPLY_DIRECTIONS_QUEUE = "super.ksss_supply_directions_queue";
+
+    @Bean
+    public FanoutExchange ksssSupplyDirectionsExchange() {
+        return new FanoutExchange(KSSS_SUPPLY_DIRECTIONS_EXCHANGE);
+    }
+
+    @Bean
+    public Queue ksssSupplyDirectionsQueue() {
+        return new Queue(KSSS_SUPPLY_DIRECTIONS_QUEUE);
+    }
+
+    @Bean
+    public Binding ksssSupplyDirectionsBinding(Queue ksssSupplyDirectionsQueue,
+                                               FanoutExchange ksssSupplyDirectionsExchange) {
+        return BindingBuilder.bind(ksssSupplyDirectionsQueue).to(ksssSupplyDirectionsExchange);
+    }
 
     @Bean
     public Queue contractsQueue() {
