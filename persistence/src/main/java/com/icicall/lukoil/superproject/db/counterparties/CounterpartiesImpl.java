@@ -10,6 +10,7 @@ import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.persistence.EntityManager;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -20,6 +21,7 @@ import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CounterpartiesImpl implements Counterparties {
     Jooq jooq;
+    EntityManager entityManager;
 
     @Override
     public Optional<Counterparty> findByCode(String code) {
@@ -28,5 +30,11 @@ public class CounterpartiesImpl implements Counterparties {
                 .where(COUNTERPARTIES.CODE.eq(code));
 
         return jooq.fetchOptional(query, Counterparty.class);
+    }
+
+    @Override
+    @Transactional
+    public Counterparty add(Counterparty counterparty) {
+        return entityManager.merge(counterparty);
     }
 }

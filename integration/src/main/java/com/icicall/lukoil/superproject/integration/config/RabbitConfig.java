@@ -23,6 +23,7 @@ import java.time.Duration;
 
 @Configuration
 public class RabbitConfig {
+    private static final String KSSS_COUNTERPARTIES_EXCHANGE = "ksss_counterparties_exchange";
     private static final String KSSS_ROUTE_NODES_EXCHANGE = "ksss_route_nodes_exchange";
     private static final String KSSS_SUPPLY_DIRECTIONS_EXCHANGE = "ksss_supply_directions_exchange";
 
@@ -32,8 +33,24 @@ public class RabbitConfig {
     public static final String TRANSSHIPMENT_ACTS_QUEUE = "super.integration_transshipment_acts_queue";
     public static final String INCOMING_PROCESSING_STATUSES_QUEUE =
             "super.integration_incoming_processing_statuses_queue";
+    public static final String KSSS_COUNTERPARTIES_QUEUE = "super.ksss_counterparties_queue";
     public static final String KSSS_ROUTE_NODES_QUEUE = "super.ksss_route_nodes_queue";
     public static final String KSSS_SUPPLY_DIRECTIONS_QUEUE = "super.ksss_supply_directions_queue";
+
+    @Bean
+    public FanoutExchange ksssCounterpartiesExchange() {
+        return new FanoutExchange(KSSS_COUNTERPARTIES_EXCHANGE);
+    }
+
+    @Bean
+    public Queue ksssCounterpartiesQueue() {
+        return new Queue(KSSS_COUNTERPARTIES_QUEUE);
+    }
+
+    @Bean
+    public Binding ksssCounterpartiesBinding(Queue ksssCounterpartiesQueue, FanoutExchange ksssCounterpartiesExchange) {
+        return BindingBuilder.bind(ksssCounterpartiesQueue).to(ksssCounterpartiesExchange);
+    }
 
     @Bean
     public FanoutExchange ksssRouteNodesExchange() {

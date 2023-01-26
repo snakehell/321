@@ -19,4 +19,9 @@ public class CounterpartyService {
     public Optional<Counterparty> findByCode(String code) {
         return counterparties.findByCode(code);
     }
+
+    @Transactional
+    public Counterparty save(Counterparty counterparty) {
+        return counterparties.add(counterparty);
+    }
 }
