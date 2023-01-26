@@ -19,4 +19,9 @@ public class SupplyDirectionService {
     public Optional<SupplyDirection> findByCode(String code) {
         return supplyDirections.findByCode(code);
     }
+
+    @Transactional
+    public SupplyDirection save(SupplyDirection supplyDirection) {
+        return supplyDirections.add(supplyDirection);
+    }
 }

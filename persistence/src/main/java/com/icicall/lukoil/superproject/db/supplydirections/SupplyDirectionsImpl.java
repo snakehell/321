@@ -10,6 +10,7 @@ import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.persistence.EntityManager;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
@@ -20,6 +21,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SupplyDirectionsImpl implements SupplyDirections {
     Jooq jooq;
+    EntityManager entityManager;
 
     @Override
     public Optional<SupplyDirection> findByCode(String code) {
@@ -28,5 +30,11 @@ public class SupplyDirectionsImpl implements SupplyDirections {
                 .where(SUPPLY_DIRECTIONS.CODE.eq(code));
 
         return jooq.fetchOptional(query, SupplyDirection.class);
+    }
+
+    @Override
+    @Transactional
+    public SupplyDirection add(SupplyDirection supplyDirection) {
+        return entityManager.merge(supplyDirection);
     }
 }
