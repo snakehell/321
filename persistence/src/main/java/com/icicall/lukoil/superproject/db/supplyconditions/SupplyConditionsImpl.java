@@ -10,6 +10,7 @@ import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.persistence.EntityManager;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
@@ -20,6 +21,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SupplyConditionsImpl implements SupplyConditions {
     Jooq jooq;
+    EntityManager entityManager;
 
     @Override
     public Optional<SupplyCondition> findByCode(String code) {
@@ -28,5 +30,10 @@ public class SupplyConditionsImpl implements SupplyConditions {
                 .where(SUPPLY_CONDITIONS.CODE.eq(code));
 
         return jooq.fetchOptional(query, SupplyCondition.class);
+    }
+
+    @Override
+    public SupplyCondition add(SupplyCondition supplyCondition) {
+        return entityManager.merge(supplyCondition);
     }
 }
