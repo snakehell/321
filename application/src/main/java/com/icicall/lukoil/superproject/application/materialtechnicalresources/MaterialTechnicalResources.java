@@ -7,4 +7,6 @@ import java.util.Optional;
 public interface MaterialTechnicalResources {
 
     Optional<MaterialTechnicalResource> findByCode(String code);
+
+    MaterialTechnicalResource add(MaterialTechnicalResource materialTechnicalResource);
 }

@@ -19,4 +19,9 @@ public class MaterialTechnicalResourceService {
     public Optional<MaterialTechnicalResource> findByCode(String code) {
         return resources.findByCode(code);
     }
+
+    @Transactional
+    public MaterialTechnicalResource save(MaterialTechnicalResource materialTechnicalResource) {
+        return resources.add(materialTechnicalResource);
+    }
 }

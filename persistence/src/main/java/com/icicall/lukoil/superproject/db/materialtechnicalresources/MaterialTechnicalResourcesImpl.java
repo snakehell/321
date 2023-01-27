@@ -10,6 +10,7 @@ import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.persistence.EntityManager;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -20,6 +21,7 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResources {
     Jooq jooq;
+    EntityManager entityManager;
 
     @Override
     public Optional<MaterialTechnicalResource> findByCode(String code) {
@@ -28,5 +30,11 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
                 .where(MATERIAL_TECHNICAL_RESOURCES.CODE.eq(code));
 
         return jooq.fetchOptional(query, MaterialTechnicalResource.class);
+    }
+
+    @Override
+    @Transactional
+    public MaterialTechnicalResource add(MaterialTechnicalResource materialTechnicalResource) {
+        return entityManager.merge(materialTechnicalResource);
     }
 }
