@@ -2,8 +2,8 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

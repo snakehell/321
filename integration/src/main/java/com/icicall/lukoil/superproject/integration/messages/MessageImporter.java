@@ -5,7 +5,7 @@ import com.icicall.ideal.integrator.importer.api.Importer;
 import com.icicall.ideal.integrator.importer.impl.DtoValidation;
 import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMessageService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.domain.messages.Response;
+import com.icicall.lukoil.superproject.domain.main.messages.Response;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

@@ -4,7 +4,7 @@ import com.icicall.lukoil.superproject.application.contracts.Contracts;
 import com.icicall.lukoil.superproject.common.contracts.SearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
-import com.icicall.lukoil.superproject.domain.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;

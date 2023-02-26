@@ -2,8 +2,8 @@ package com.icicall.lukoil.superproject.integration.utils;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.icicall.lukoil.superproject.domain.messages.MessageBody;
-import com.icicall.lukoil.superproject.domain.messages.OutboundMessage;
+import com.icicall.lukoil.superproject.domain.main.messages.MessageBody;
+import com.icicall.lukoil.superproject.domain.main.messages.OutboundMessage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

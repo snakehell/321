@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.integration.contracts;
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.domain.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.integration.common.Document;
 import com.icicall.lukoil.superproject.integration.common.TransferDto;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;

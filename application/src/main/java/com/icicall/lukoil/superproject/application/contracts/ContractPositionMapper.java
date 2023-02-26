@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.application.contracts;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
-import com.icicall.lukoil.superproject.domain.contracts.ContractPosition;
-import com.icicall.lukoil.superproject.domain.materialtechnicalresources.MaterialTechnicalResource;
-import com.icicall.lukoil.superproject.domain.supplyconditions.SupplyCondition;
-import com.icicall.lukoil.superproject.domain.supplydirections.SupplyDirection;
-import com.icicall.lukoil.superproject.domain.uoms.Uom;
+import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
+import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;

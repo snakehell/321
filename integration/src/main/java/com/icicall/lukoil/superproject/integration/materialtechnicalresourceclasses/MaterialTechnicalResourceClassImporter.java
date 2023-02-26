@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.materialtechnicalresourcecla
 
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
-import com.icicall.lukoil.superproject.domain.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

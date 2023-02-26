@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.supplydirections;
 
-import com.icicall.lukoil.superproject.domain.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 
 import java.util.Optional;
 

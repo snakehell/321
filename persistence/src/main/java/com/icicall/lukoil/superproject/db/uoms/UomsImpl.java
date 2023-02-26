@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.db.uoms;
 
 import com.icicall.lukoil.superproject.application.uoms.Uoms;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.uoms.Uom;
+import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

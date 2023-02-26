@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.supplydirections;
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.domain.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

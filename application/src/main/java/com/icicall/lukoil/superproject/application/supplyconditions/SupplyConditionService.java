@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.supplyconditions;
 
-import com.icicall.lukoil.superproject.domain.supplyconditions.SupplyCondition;
+import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.db.outboundmessages;
 
 import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMessages;
-import com.icicall.lukoil.superproject.domain.messages.MessageBody;
-import com.icicall.lukoil.superproject.domain.messages.MessageEntity;
-import com.icicall.lukoil.superproject.domain.messages.OutboundMessage;
-import com.icicall.lukoil.superproject.domain.messages.Response;
+import com.icicall.lukoil.superproject.domain.main.messages.MessageBody;
+import com.icicall.lukoil.superproject.domain.main.messages.MessageEntity;
+import com.icicall.lukoil.superproject.domain.main.messages.OutboundMessage;
+import com.icicall.lukoil.superproject.domain.main.messages.Response;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

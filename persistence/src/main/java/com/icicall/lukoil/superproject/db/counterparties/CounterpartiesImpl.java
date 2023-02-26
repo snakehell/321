@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.db.counterparties;
 
 import com.icicall.lukoil.superproject.application.counterparties.Counterparties;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

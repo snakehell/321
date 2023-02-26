@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.materialtechnicalresourcecla
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.domain.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

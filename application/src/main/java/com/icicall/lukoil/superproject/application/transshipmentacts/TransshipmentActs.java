@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
-import com.icicall.lukoil.superproject.domain.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 
 import java.util.Collection;
 import java.util.UUID;

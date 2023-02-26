@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.materialtechnicalresources;
 
-import com.icicall.lukoil.superproject.domain.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 
 import java.util.Optional;
 

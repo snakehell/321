@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.integration.supplyconditions;
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
-import com.icicall.lukoil.superproject.domain.supplyconditions.SupplyCondition;
+import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.routenodes;
 
-import com.icicall.lukoil.superproject.domain.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
