@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.routenodes;
 
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
-import com.icicall.lukoil.superproject.domain.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

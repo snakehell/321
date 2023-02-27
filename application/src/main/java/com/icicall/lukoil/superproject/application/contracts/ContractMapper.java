@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.application.contracts;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
-import com.icicall.lukoil.superproject.domain.contracts.Contract;
-import com.icicall.lukoil.superproject.domain.contracts.ContractPosition;
-import com.icicall.lukoil.superproject.domain.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;

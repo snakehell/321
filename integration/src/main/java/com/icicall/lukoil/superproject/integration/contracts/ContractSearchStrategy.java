@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.integration.contracts;
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
-import com.icicall.lukoil.superproject.domain.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

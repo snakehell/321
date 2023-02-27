@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.db.supplyconditions;
 
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditions;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.supplyconditions.SupplyCondition;
+import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

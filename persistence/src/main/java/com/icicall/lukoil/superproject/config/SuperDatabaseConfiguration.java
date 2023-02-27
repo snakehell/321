@@ -47,7 +47,7 @@ public class SuperDatabaseConfiguration {
         properties.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQL10Dialect");
 
         return builder.dataSource(dataSource())
-                .packages("com.icicall.lukoil.superproject.domain", "com.icicall.ideal.jobs.api")
+                .packages("com.icicall.lukoil.superproject.domain.main", "com.icicall.ideal.jobs.api")
                 .properties(properties)
                 .persistenceUnit("superPersistenceUnit")
                 .build();

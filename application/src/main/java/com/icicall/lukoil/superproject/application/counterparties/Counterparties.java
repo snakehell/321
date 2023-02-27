@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.counterparties;
 
-import com.icicall.lukoil.superproject.domain.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 
 import java.util.Optional;
 

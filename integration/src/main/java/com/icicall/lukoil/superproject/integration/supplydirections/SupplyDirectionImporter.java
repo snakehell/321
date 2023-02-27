@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.supplydirections;
 
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
-import com.icicall.lukoil.superproject.domain.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

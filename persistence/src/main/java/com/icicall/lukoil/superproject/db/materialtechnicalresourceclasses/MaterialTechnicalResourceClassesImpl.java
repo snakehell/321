@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.db.materialtechnicalresourceclasses;
 
 import com.icicall.lukoil.superproject.application.materialtechnicalresourceclasses.MaterialTechnicalResourceClasses;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

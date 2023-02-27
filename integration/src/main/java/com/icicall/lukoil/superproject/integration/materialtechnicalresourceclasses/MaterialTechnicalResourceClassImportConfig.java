@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.integration.materialtechnicalresourcecla
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.impl.DtoValidation;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourceclasses.MaterialTechnicalResourceClassService;
-import com.icicall.lukoil.superproject.domain.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.db.supplydirections;
 
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirections;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

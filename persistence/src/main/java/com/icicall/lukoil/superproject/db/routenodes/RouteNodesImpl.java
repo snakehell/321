@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.db.routenodes;
 
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodes;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
