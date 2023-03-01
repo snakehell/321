@@ -1,0 +1,41 @@
+package com.icicall.lukoil.superproject.application.tankers;
+
+import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+import static java.util.stream.Collectors.toList;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TankerService {
+    Tankers tankers;
+    TankerMapper mapper;
+
+    @Transactional
+    public Tanker save(TankerDto dto) {
+        Tanker tanker = mapper.mapToEntity(dto);
+        return tankers.add(tanker);
+    }
+
+    public List<TankerDto> getAll(@NonNull SearchCriteria searchCriteria) {
+        return tankers.getAll(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
+    }
+
+    public TankerDto get(Integer id) {
+        return mapper.mapToDto(tankers.get(id));
+    }
+}

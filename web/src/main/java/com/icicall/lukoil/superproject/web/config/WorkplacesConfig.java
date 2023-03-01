@@ -28,4 +28,15 @@ public class WorkplacesConfig {
                 .path("/dictionaries/contracts.xhtml")
                 .build();
     }
+
+    /**
+     * Справочник "Танкеры".
+     */
+    @Bean
+    public Workplace tankersWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.tankers")
+                .path("/dictionaries/tankers.xhtml")
+                .build();
+    }
 }

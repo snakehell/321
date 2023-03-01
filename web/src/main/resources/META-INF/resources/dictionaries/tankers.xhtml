@@ -1,0 +1,104 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/tankers/tankerEditor.xhtml"/>
+
+        <div id="tankersContainer"
+             class="wide-container">
+            <h:form id="tankersForm">
+                <i:dataComponentWrapper searchAction="#{tankersManager.update}"
+                                        styleClass="card">
+                    <f:facet name="filters">
+                        <div class="row">
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{portalBundle['search']}"
+                                         value="#{tankersManager.filters.template}"/>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="tankersTable"/>
+                    <p:dataTable id="tankersTable"
+                                 value="#{tankersManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i:editorHandle editor="tankerEditorForm:editor"
+                                                object="#{tankersManager.create()}"
+                                                parentComponent="tankersContainer"
+                                                afterSave="#{tankersManager.update()}"
+                                                renderAfterSave="tankersForm"
+                                                icon="fa fa-plus-circle"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                title="#{portalBundle['create']}"
+                                                styleClass="btn-flat"/>
+                            </f:facet>
+
+                            <i:editorHandle editor="tankerEditorForm:editor"
+                                            object="#{tankersManager.get(item.id)}"
+                                            parentComponent="tankersContainer"
+                                            afterSave="#{tankersManager.update}"
+                                            renderAfterSave="tankersForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['id']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.id}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['imo']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.imo}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['mmsi']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.mmsi}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['englishName']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.englishName}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['name']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['type']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.type}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['owner']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.owner}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['deleted']}"
+                                  styleClass="image">
+                            <i class="fa fa-check icon" jsf:rendered="#{item.deleted}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
