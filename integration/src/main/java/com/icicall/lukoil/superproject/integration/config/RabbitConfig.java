@@ -33,6 +33,7 @@ public class RabbitConfig {
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
     public static final String CONTRACT_PROCESSING_STATUSES_QUEUE =
             "super.integration_contract_processing_statuses_queue";
+    public static final String SHIPMENTS_QUEUE = "super.shipments_queue";
     public static final String TRANSSHIPMENT_ACTS_QUEUE = "super.integration_transshipment_acts_queue";
     public static final String INCOMING_PROCESSING_STATUSES_QUEUE =
             "super.integration_incoming_processing_statuses_queue";
@@ -143,6 +144,11 @@ public class RabbitConfig {
     @Bean
     public Queue contractProcessingStatusesQueue() {
         return new Queue(CONTRACT_PROCESSING_STATUSES_QUEUE);
+    }
+
+    @Bean
+    public Queue shipmentsQueue() {
+        return new Queue(SHIPMENTS_QUEUE);
     }
 
     @Bean
