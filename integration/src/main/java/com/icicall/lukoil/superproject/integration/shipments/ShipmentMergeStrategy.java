@@ -1,0 +1,142 @@
+package com.icicall.lukoil.superproject.integration.shipments;
+
+import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
+import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
+import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
+import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
+import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+import java.util.Optional;
+import java.util.ResourceBundle;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static java.text.MessageFormat.format;
+
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Shipment> {
+    ResourceBundle messagesBundle;
+    MaterialTechnicalResourceService mtrService;
+    RouteNodeService routeNodeService;
+    CounterpartyService counterpartyService;
+    ShipmentConditionService shipmentConditionService;
+
+    @Override
+    public void merge(ShipmentDto dto, Shipment entity, Status.Builder<Shipment> status) {
+        entity.setCode(dto.getCode());
+        entity.setSalesMarket(dto.getSalesMarket());
+        entity.setShipmentOrder(dto.getOrderNumber());
+        entity.setShipmentRequest(dto.getTransportationOrder());
+        entity.setShipmentOrderPosition(dto.getOrderCode());
+        entity.setShipmentDate(dto.getDate());
+        entity.setCcd(dto.getCcd());
+
+        Optional<MaterialTechnicalResource> materialTechnicalResource = mtrService.findByCode(dto.getProductCode());
+        if (materialTechnicalResource.isPresent()) {
+            entity.setMaterialTechnicalResource(materialTechnicalResource.get());
+        } else {
+            status.addValidationError("materialCode",
+                    format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getProductCode()));
+        }
+
+        entity.setWeight(dto.getWeight());
+        entity.setNetWeight(dto.getNetWeight());
+        entity.setQuantity(dto.getQuantity());
+        entity.setWaybillNumber(dto.getWaybillNumber());
+        entity.setVehicleNumber(dto.getVehicleNumber());
+        entity.setMoveCategory(dto.getFlowCategory());
+
+        validateAndSetValue(dto.getShipmentConditionTypeCode(),
+                shipmentConditionService::findByCode,
+                entity::setShipmentCondition,
+                "shipmentConditionCode",
+                status);
+
+        validateAndSetValue(dto.getDepartureStationCode(),
+                routeNodeService::findByCode,
+                entity::setDepartureStation,
+                "departureStationCode",
+                status);
+
+        validateAndSetValue(dto.getDestinationStationCode(),
+                routeNodeService::findByCode,
+                entity::setDestinationStation,
+                "destinationStationCode",
+                status);
+
+        Optional<Counterparty> refinery = counterpartyService.findByCode(dto.getRefineryCode());
+        if (refinery.isPresent()) {
+            entity.setRefinery(refinery.get());
+        } else {
+            status.addValidationError("refineryCode",
+                    format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getRefineryCode()));
+        }
+
+        validateAndSetValue(dto.getShipperCode(),
+                counterpartyService::findByCode,
+                entity::setShipper,
+                "shipperCode",
+                status);
+
+        validateAndSetValue(dto.getConsigneeCode(),
+                counterpartyService::findByCode,
+                entity::setConsignee,
+                "consigneeCode",
+                status);
+
+        validateAndSetValue(dto.getForwarderCode(),
+                counterpartyService::findByCode,
+                entity::setForwarder,
+                "forwarderCode",
+                status);
+
+        validateAndSetValue(dto.getOwnerCode(),
+                counterpartyService::findByCode,
+                entity::setResourceOwner,
+                "resourceOwnerCode",
+                status);
+
+        entity.setConfirmed(dto.isConfirmed());
+
+        validateAndSetValue(dto.getPayerCode(),
+                counterpartyService::findByCode,
+                entity::setPayer,
+                "payerCode",
+                status);
+
+        entity.setCertificateOfQuality(dto.getCertificateOfQuality());
+        entity.setTicketCode(dto.getTicketCode());
+        entity.setRouteTelegramNumber(dto.getRouteTelegramNumber());
+    }
+
+    private <T> void validateAndSetValue(String field,
+                                         Function<String, Optional<T>> findValue,
+                                         Consumer<T> setValue,
+                                         String fieldName,
+                                         Status.Builder<Shipment> status) {
+
+        if (!StringUtils.hasText(field)) {
+            setValue.accept(null);
+            return;
+        }
+
+        Optional<T> value = findValue.apply(field);
+        if (value.isPresent()) {
+            setValue.accept(value.get());
+        } else {
+            status.addValidationError(fieldName, format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), field));
+        }
+    }
+}

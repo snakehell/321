@@ -1,0 +1,32 @@
+package com.icicall.lukoil.superproject.db.shipmentconditions;
+
+import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ShipmentConditionsImpl implements ShipmentConditions {
+    Jooq jooq;
+
+    @Override
+    public Optional<ShipmentCondition> findByCode(String code) {
+        val query = jooq.create()
+                .selectFrom(SHIPMENT_CONDITIONS)
+                .where(SHIPMENT_CONDITIONS.CODE.eq(code));
+
+        return jooq.fetchOptional(query, ShipmentCondition.class);
+    }
+}

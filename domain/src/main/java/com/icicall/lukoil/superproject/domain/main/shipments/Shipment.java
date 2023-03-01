@@ -1,0 +1,221 @@
+package com.icicall.lukoil.superproject.domain.main.shipments;
+
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
+/**
+ * Отгрузки нефтепродуков НПЗ или продукции НХЗ.
+ */
+@Entity
+@Table(name = "shipments")
+@Audited
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class Shipment {
+
+    @Id
+    @Column(name = "id", columnDefinition = "uuid", nullable = false)
+    final UUID id = UUID.randomUUID();
+
+    /**
+     * Идентификатор позиции в ИСУ Переработка.
+     */
+    @Column(name = "code", nullable = false)
+    @EqualsAndHashCode.Include
+    @NotBlank
+    String code;
+
+    /**
+     * Рынок сбыта.
+     */
+    @Column(name = "sales_market")
+    String salesMarket;
+
+    /**
+     * Номер задания на отгрузку в ИСУ Переработка.
+     */
+    @Column(name = "shipment_order", nullable = false)
+    @NotBlank
+    String shipmentOrder;
+
+    /**
+     * Номер заявки на отгрузки.
+     */
+    @Column(name = "shipment_request")
+    String shipmentRequest;
+
+    /**
+     * Код строки разнарядки.
+     */
+    @Column(name = "position_number", nullable = false)
+    @NotBlank
+    String shipmentOrderPosition;
+
+    /**
+     * Дата отгрузки.
+     */
+    @Column(name = "shipment_date")
+    LocalDate shipmentDate;
+
+    /**
+     * Номер ГТД (Customs Cargo Declaration).
+     */
+    @Column(name = "ccd")
+    String ccd;
+
+    /**
+     * Материал (Справочник КССС "ТМЦ и услуги").
+     */
+    @ManyToOne
+    @JoinColumn(name = "material_id", nullable = false)
+    @NotNull
+    MaterialTechnicalResource materialTechnicalResource;
+
+    /**
+     * Вес, тонн.
+     */
+    @Column(name = "weight")
+    BigDecimal weight;
+
+    /**
+     * Вес чистый (без примесей), тонн.
+     */
+    @Column(name = "net_weight")
+    BigDecimal netWeight;
+
+    /**
+     * При отгрузке фасованной продукции количество в штуках.
+     */
+    @Column(name = "quantity")
+    BigDecimal quantity;
+
+    /**
+     * Номер накладной.
+     */
+    @Column(name = "waybill_number")
+    String waybillNumber;
+
+    /**
+     * Номер транспортного средства.
+     */
+    @Column(name = "vehicle_number")
+    String vehicleNumber;
+
+    /**
+     * Категория движения ТМЦ.
+     */
+    @Column(name = "move_category")
+    String moveCategory;
+
+    /**
+     * Код вида отгрузки.
+     */
+    @ManyToOne
+    @JoinColumn(name = "shipment_condition_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    ShipmentCondition shipmentCondition;
+
+    /**
+     * Станция отправления, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "departure_station_id")
+    RouteNode departureStation;
+
+    /**
+     * Станция назначения, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "destination_station_id")
+    RouteNode destinationStation;
+
+    /**
+     * Контрагент завода, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "refinery_id", nullable = false)
+    @NotNull
+    Counterparty refinery;
+
+    /**
+     * Грузоотправитель, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "shipper_id")
+    Counterparty shipper;
+
+    /**
+     * Получатель, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "consignee_id")
+    Counterparty consignee;
+
+    /**
+     * Экспедитор, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "forwarder_id")
+    Counterparty forwarder;
+
+    /**
+     * Владелец ресурса, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "resource_owner_id")
+    Counterparty resourceOwner;
+
+    /**
+     * Статус поставки.
+     */
+    @Column(name = "confirmed", nullable = false)
+    boolean confirmed;
+
+    /**
+     * Плательщик, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "payer_id")
+    Counterparty payer;
+
+    /**
+     * Паспорт качества.
+     */
+    @Column(name = "certificate_of_quality")
+    String certificateOfQuality;
+
+    /**
+     * Код позиции квитанции в ИСУ Поставки.
+     */
+    @Column(name = "ticket_code")
+    String ticketCode;
+
+    /**
+     * Номер маршрутного поручения в ИСУ Поставки.
+     */
+    @Column(name = "route_telegram_number")
+    String routeTelegramNumber;
+}
