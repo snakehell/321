@@ -19,6 +19,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * "Движение грузов".
+     */
+    @Bean
+    public Workplace cargoMovementWorkplace() {
+        return Workplace.builder()
+                .id("monitoring.cargoMovement")
+                .path("/monitoring/cargoMovement.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Контракты".
      */
     @Bean
