@@ -6,13 +6,13 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.SearchCriteria;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,40 +22,30 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CargoMovementManager implements Serializable {
     final CargoMovementService service;
+    final CargoMovementCopyStrategy copyStrategy;
 
     @Getter
     List<CargoMovementDto> items;
 
     @Getter
-    List<CargoMovementDto> selectedItems;
+    @Setter
+    boolean allSelected;
 
     @PostConstruct
     public void update() {
         items = service.getAll(SearchCriteria.builder()
                 .build());
-
-        selectedItems = new ArrayList<>();
     }
 
-    public boolean isAllItemsSelected() {
-        return !selectedItems.isEmpty() && selectedItems.size() == items.size();
+    public void onAllSelected() {
+        items.forEach(i -> i.setSelected(allSelected));
     }
 
-    public void selectDeselectItem(CargoMovementDto item) {
-        if (item.isSelected()) {
-            selectedItems.add(item);
-        } else {
-            selectedItems.remove(item);
-        }
+    public void onItemSelected() {
+        allSelected = items.stream()
+                .allMatch(CargoMovementDto::isSelected);
     }
 
-    public void setAllItemsSelected(boolean allItemsSelected) {
-        items.forEach(i -> i.setSelected(allItemsSelected));
-        selectedItems.clear();
-        if (allItemsSelected) {
-            selectedItems.addAll(items);
-        }
-    }
 
     public CargoMovementDto create() {
         return CargoMovementDto.builder()
@@ -67,6 +57,6 @@ public class CargoMovementManager implements Serializable {
     }
 
     public CargoMovementDto copy(UUID id) {
-        return service.get(id);
+        return copyStrategy.copy(service.get(id));
     }
 }

@@ -11,6 +11,9 @@
     <ui:define name="prContent">
         <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
 
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
+                           var="TransferStatus"/>
+
         <div id="cargoMovementContainer" class="wide-container">
             <h:form id="cargoMovementForm">
                 <i:dataComponentWrapper id="cargoMovementWrapper"
@@ -58,18 +61,22 @@
                         <p:column styleClass="action"
                                   toggleable="false">
                             <f:facet name="header">
-                                <i:selectBooleanCheckbox id="allItemsSelectedCheckbox"
-                                                         value="#{cargoMovementManager.allItemsSelected}">
+                                <i:selectBooleanCheckbox id="allSelectedCheckbox"
+                                                         value="#{cargoMovementManager.allSelected}">
                                     <p:ajax event="change"
-                                            partialSubmit="true"
+                                            listener="#{cargoMovementManager.onAllSelected}"
                                             process="@this"
-                                            update="cargoMovementForm:cargoMovementWrapper:componentDiv"/>
+                                            update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                            partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </f:facet>
+
                             <i:selectBooleanCheckbox value="#{item.selected}">
-                                <f:ajax event="change"
-                                        render="allItemsSelectedCheckbox"
-                                        listener="${cargoMovementManager.selectDeselectItem(item)}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{cargoMovementManager.onItemSelected}"
+                                        update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                        partialSubmit="true"/>
                             </i:selectBooleanCheckbox>
                         </p:column>
 
@@ -113,9 +120,6 @@
                             </i:dropdown>
                         </p:column>
 
-                        <o:importConstants
-                                type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
-                                var="TransferStatus"/>
                         <p:column id="transferStatus"
                                   headerText="#{applicationBundle['transferStatus']}"
                                   styleClass="image"
