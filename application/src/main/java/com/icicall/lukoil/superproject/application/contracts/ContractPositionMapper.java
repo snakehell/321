@@ -14,8 +14,8 @@ import org.mapstruct.Named;
 public abstract class ContractPositionMapper {
     @Mapping(target = "material", source = "material", qualifiedByName = "extractMaterialName")
     @Mapping(target = "uom", source = "uom", qualifiedByName = "extractUomName")
-    @Mapping(target = "supplyCondition", source = "supplyCondition", qualifiedByName = "extractSupplyConditionName")
-    @Mapping(target = "supplyDirection", source = "supplyDirection", qualifiedByName = "extractSupplyDirectionName")
+    @Mapping(target = "supplyCondition", ignore = true)
+    @Mapping(target = "supplyDirection", ignore = true)
     abstract ContractPositionDto mapToDto(ContractPosition entity);
 
     @Named("extractMaterialName")

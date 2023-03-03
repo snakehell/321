@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.integration.contracts;
 
 import lombok.Value;
+import lombok.experimental.FieldNameConstants;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -14,6 +15,7 @@ import java.util.List;
  * Справочник ИСУ Лукойл «Контракты».
  */
 @Value
+@FieldNameConstants
 public class ContractDto {
     /**
      * Идентификатор системы-получателя.

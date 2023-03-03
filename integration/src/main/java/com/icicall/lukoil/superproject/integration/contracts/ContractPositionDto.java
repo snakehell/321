@@ -1,14 +1,18 @@
 package com.icicall.lukoil.superproject.integration.contracts;
 
 import lombok.Value;
+import lombok.experimental.FieldNameConstants;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.util.List;
 
 /**
  * Позиция контракта (Справочник ИСУ Лукойл «Контракты»).
  */
 @Value
+@FieldNameConstants
 public class ContractPositionDto {
 
     /**
@@ -42,17 +46,13 @@ public class ContractPositionDto {
     String uom;
 
     /**
-     * Инкотермс, часть 1.
-     */
-    String inco;
-
-    /**
-     * Инкотермс, часть 2.
-     */
-    String inco2;
-
-    /**
      * Признак удаления (X - удалено, пусто - не удалено).
      */
     String deleted;
+
+    /**
+     * Массив условий инкотермс.
+     */
+    @Valid
+    List<IncotermsItemDto> incotermsItems;
 }
