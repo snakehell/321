@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.integration.contracts;
 
+import com.icicall.lukoil.superproject.integration.common.Identifiable;
 import lombok.Value;
+import lombok.experimental.FieldNameConstants;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -14,7 +16,8 @@ import java.util.List;
  * Справочник ИСУ Лукойл «Контракты».
  */
 @Value
-public class ContractDto {
+@FieldNameConstants
+public class ContractDto implements Identifiable {
     /**
      * Идентификатор системы-получателя.
      */
@@ -127,4 +130,9 @@ public class ContractDto {
      */
     @Valid
     List<ContractPositionDto> positions = new ArrayList<>();
+
+    @Override
+    public String getId() {
+        return contractNumber;
+    }
 }
