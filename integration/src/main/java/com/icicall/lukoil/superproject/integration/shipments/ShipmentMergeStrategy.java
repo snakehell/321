@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
+import com.icicall.lukoil.superproject.integration.utils.ExternalCodeUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -96,7 +97,7 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
                 "consigneeCode",
                 status);
 
-        validateAndSetValue(dto.getForwarderCode(),
+        validateAndSetValue(ExternalCodeUtils.normaliseCode(dto.getForwarderCode()),
                 counterpartyService::findByCode,
                 entity::setForwarder,
                 "forwarderCode",
