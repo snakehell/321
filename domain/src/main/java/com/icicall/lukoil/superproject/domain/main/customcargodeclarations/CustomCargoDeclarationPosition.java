@@ -1,0 +1,74 @@
+package com.icicall.lukoil.superproject.domain.main.customcargodeclarations;
+
+import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.util.UUID;
+
+/**
+ * Позиция таможенной декларации (Справочник ИСУ Лукойл «Таможенные декларации»).
+ */
+@Entity
+@Table(name = "custom_cargo_declaration_positions")
+@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class CustomCargoDeclarationPosition {
+    @Id
+    @Column(columnDefinition = "uuid", nullable = false)
+    @EqualsAndHashCode.Include
+    final UUID id = UUID.randomUUID();
+
+    @ManyToOne
+    @JoinColumn(name = "ccd_id", nullable = false)
+    @NotNull
+    CustomCargoDeclaration customCargoDeclaration;
+
+    /**
+     * Позиция таможенной декларации.
+     */
+    @Column(name = "position_number")
+    Integer positionNumber;
+
+    /**
+     * Количество.
+     */
+    @Column(name = "quantity", precision = 19, scale = 3)
+    BigDecimal quantity;
+
+    /**
+     * Единица измерения.
+     */
+    @ManyToOne
+    @JoinColumn(name = "uom_id", nullable = false)
+    @NotNull
+    Uom uom;
+
+    /**
+     * Статистический номер товара (ТНВЭД).
+     */
+    @Column(name = "statistical_item_number")
+    String statisticalItemNumber;
+
+    /**
+     * Описание.
+     */
+    @Column(name = "description")
+    String description;
+}
