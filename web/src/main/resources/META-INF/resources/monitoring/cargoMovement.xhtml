@@ -10,6 +10,7 @@
                 template="/templates/layout.xhtml">
     <ui:define name="prContent">
         <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType" var="CargoType"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
                            var="TransferStatus"/>
@@ -20,6 +21,28 @@
                                         settingsHolder="#{workplaceSettingsHolder}"
                                         searchAction="#{cargoMovementManager.update}"
                                         styleClass="card">
+                    <f:facet name="filters">
+                        <div class="row">
+                            <i:selectOneMenu value="#{cargoMovementManager.filters.cargoType}"
+                                             label="#{applicationBundle['cargoType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{CargoType.values()}"
+                                               var="cargoType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                            </i:selectOneMenu>
+
+                            <i:selectOneMenu value="#{cargoMovementManager.filters.shipmentCondition}"
+                                             label="#{applicationBundle['shipmentCondition']}"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem itemLabel=""/>
+                                <f:selectItems value="#{cargoMovementManager.shipmentConditions}"
+                                               var="shipmentCondition"
+                                               itemLabel="#{shipmentCondition.name}"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
 
                     <f:facet name="toolbarItems">
                         <i:toolbarItem id="columnToggler">

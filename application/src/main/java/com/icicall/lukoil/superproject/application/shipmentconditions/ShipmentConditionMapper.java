@@ -1,0 +1,10 @@
+package com.icicall.lukoil.superproject.application.shipmentconditions;
+
+import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import org.mapstruct.Mapper;
+
+@Mapper
+public abstract class ShipmentConditionMapper {
+    abstract ShipmentConditionDto mapToDto(ShipmentCondition entity);
+}
