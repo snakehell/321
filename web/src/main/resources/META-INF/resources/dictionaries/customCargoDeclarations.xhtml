@@ -1,0 +1,104 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/customcargodeclaration/customCargoDeclarationEditor.xhtml"/>
+
+        <div id="customCargoDeclarationsContainer"
+             class="wide-container">
+            <h:form id="customCargoDeclarationsForm">
+                <i:dataComponentWrapper searchAction="#{customCargoDeclarationManager.update}"
+                                        styleClass="card">
+                    <f:facet name="filters">
+                        <div class="row">
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{portalBundle['search']}"
+                                         value="#{customCargoDeclarationManager.filters.template}"/>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="customCargoDeclarationsTable"/>
+                    <p:dataTable id="customCargoDeclarationsTable"
+                                 value="#{customCargoDeclarationManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i:editorHandle editor="customCargoDeclarationEditorForm:customCargoDeclarationEditor"
+                                                object="#{customCargoDeclarationManager.create()}"
+                                                parentComponent="customCargoDeclarationsContainer"
+                                                afterSave="#{customCargoDeclarationManager.update()}"
+                                                renderAfterSave="customCargoDeclarationsForm"
+                                                icon="fa fa-plus-circle"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                title="#{portalBundle['create']}"
+                                                styleClass="btn-flat"/>
+                            </f:facet>
+
+                            <i:editorHandle editor="customCargoDeclarationEditorForm:customCargoDeclarationEditor"
+                                            object="#{customCargoDeclarationManager.get(item.id)}"
+                                            parentComponent="customCargoDeclarationsContainer"
+                                            afterSave="#{customCargoDeclarationManager.update}"
+                                            renderAfterSave="customCargoDeclarationsForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['code']}"
+                                  styleClass="code">
+                            <h:outputText value="#{item.number}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['contractNumber']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.contractNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['countryCode']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.countryCode}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['recipient']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.recipient}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['customer']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.customer}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['supplyCondition']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.supplyCondition}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['supplyDirection']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.supplyDirection}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['externalNumber']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.externalNumber}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

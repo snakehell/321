@@ -30,6 +30,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Таможенные декларации".
+     */
+    @Bean
+    public Workplace customCargoDeclarationsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.customCargoDeclarations")
+                .path("/dictionaries/customCargoDeclarations.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Танкеры".
      */
     @Bean
