@@ -11,6 +11,7 @@
         <o:importConstants type="com.icicall.lukoil.superproject.common.uploads.DataType" var="DataType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus" var="UploadDocumentEventStatus"/>
 
+        <ui:include src="/includes/uploads/documentUploaderPopup.xhtml"/>
         <ui:include src="/includes/infoPopup.xhtml"/>
 
         <div id="filesLoadingContainer"
@@ -65,18 +66,39 @@
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i:popupHandle popup=":documentUploaderPopup"
+                                               styleClass="btn-flat"
+                                               title="#{portalBundle['add']}"
+                                               render=":documentUploaderPopup:content">
+                                    <i class="fa fa-plus-circle"/>
+                                </i:popupHandle>
+                            </f:facet>
+
+                            <div class="ui-row-toggler">
+                                <span>
+                                    <a class="ui-icon-circle-triangle-e"/>
+                                </span>
+                                <span class="ui-helper-hidden expanded">
+                                    <a class="ui-icon-circle-triangle-s"/>
+                                </span>
+                            </div>
+                        </p:column>
+
+                        <p:column styleClass="action">
                             <i:popupHandle popup=":infoPopupForm:infoPopup"
                                            listener="#{infoPopupManager.prepare(
                                                             item.fileName,
                                                             filesLoadingManager.buildDetails(item))}"
-                                           render=":infoPopupForm:infoPopup"
+                                           render=":infoPopupForm:infoPopup:content"
                                            styleClass="btn-flat"
                                            title="#{portalBundle['addInfo']}">
                                 <i class="fa fa-info-circle"/>
                             </i:popupHandle>
                         </p:column>
 
-                        <p:column headerText="#{portalBundle['name']}">
+                        <p:column headerText="#{portalBundle['name']}"
+                                  styleClass="text">
                             <h:commandLink value="#{item.fileName}"
                                            action="#{filesLoadingManager.downloadDocument(item)}"/>
                         </p:column>
@@ -97,7 +119,7 @@
                         </p:column>
 
                         <p:column headerText="#{portalBundle['status']}"
-                                  styleClass="text">
+                                  styleClass="code">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.status)}"/>
                         </p:column>
                     </p:dataTable>

@@ -6,9 +6,11 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
@@ -21,12 +23,13 @@ import java.util.UUID;
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EntityListeners(AuditingEntityListener.class)
 public class UploadDocumentHeader {
 
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
-    final UUID id = UUID.randomUUID();
+    UUID id = UUID.randomUUID();
 
     @Column(name = "file_name", nullable = false)
     @NotBlank

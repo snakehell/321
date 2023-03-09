@@ -41,8 +41,14 @@ public class UploadDocumentService {
                 case CREATED:
                     UploadDocumentHeaderDto headerDto  = documentDto.getHeader();
                     UploadDocumentHeader header = new UploadDocumentHeader();
-                    header.setContentType(headerDto.getContentType());
+
+                    header.setId(headerDto.getId());
                     header.setFileName(headerDto.getFileName());
+                    header.setContentType(headerDto.getContentType());
+                    header.setDescription(headerDto.getDescription());
+                    header.setEntityId(headerDto.getEntityId());
+                    header.setSource(headerDto.getDataType().name());
+                    header.setUsername(headerDto.getUsername());
 
                     UploadDocument document = new UploadDocument();
                     document.setHeader(header);

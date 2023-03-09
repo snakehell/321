@@ -20,5 +20,8 @@ public class UploadDocumentHeaderDto implements Serializable {
     UUID entityId;
     String fileName;
     String contentType;
+    String description;
     UploadDocumentState state;
+    DataType dataType;
+    String username;
 }

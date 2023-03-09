@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Repository
-@Transactional(readOnly = true)
+@Transactional(transactionManager = "docsTransactionManager", readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UploadDocumentsImpl implements UploadDocuments {
@@ -24,12 +24,13 @@ public class UploadDocumentsImpl implements UploadDocuments {
     EntityManager entityManager;
 
     @Override
+    @Transactional(transactionManager = "docsTransactionManager")
     public void add(UploadDocument document) {
         entityManager.persist(document);
     }
 
     @Override
-    @Transactional
+    @Transactional(transactionManager = "docsTransactionManager")
     public void removeByHeaderId(UUID headerId) {
         entityManager.remove(getDocumentByHeader(headerId));
     }

@@ -1,0 +1,66 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+    <i:popup id="documentUploaderPopup"
+             styleClass="document-uploader-popup"
+             title="#{applicationBundle['documentUploading']}">
+        <o:importConstants type="com.icicall.lukoil.superproject.common.uploads.DataType" var="DataType"/>
+
+        <!--Необходимо разместить форму внутри поп-апа, т.к. <o:inputFile> при ошибке валидации рендерит форму,
+            чтобы отобразить ошибку валидации.
+            При таком рендере в Firefox "ломается" компонент i:popup: после его закрытия не возвращается скролл-->
+        <h:form id="documentUploaderPopupForm"
+                enctype="multipart/form-data">
+            <div>
+                <i:selectOneMenu id="dataTypeFilter"
+                                 value="#{uploadDocumentManager.dataType}"
+                                 label="#{applicationBundle['dataType']}"
+                                 styleClass="col s12 m6 xl12">
+                    <f:selectItem/>
+                    <f:selectItems value="#{DataType.values()}"
+                                   var="dataType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, dataType)}"/>
+                </i:selectOneMenu>
+            </div>
+
+            <div class="file-field input-field">
+                <div class="btn-outlined-neutral">
+                    <h:outputText value="#{applicationBundle['chooseFile']}"/>
+                    <h:inputFile id="file"
+                                 value="#{uploadDocumentManager.file}"
+                                 required="true">
+                    </h:inputFile>
+                </div>
+
+                <div class="file-path-wrapper">
+                    <h:inputText styleClass="file-path validate"/>
+                    <h:message id="messageForFile"
+                               for="file"
+                               styleClass="uploader-error-message"/>
+                </div>
+            </div>
+
+            <h:commandLink id="uploadButton"
+                           action="#{uploadDocumentManager.upload()}"
+                           styleClass="hide modal-close">
+                <f:ajax execute="@form"
+                        render="@form :documentsForm:documents"/>
+            </h:commandLink>
+        </h:form>
+
+        <f:facet name="footer">
+            <!--Т.к. форма находится внутри поп-апа, а кнопка в футере - снаружи формы, то нам необходимо нажать на кнопку,
+                которая находится внутри формы-->
+            <button class="btn waves-effect"
+                    type="button"
+                    onclick="document.getElementById('documentUploaderPopup:documentUploaderPopupForm:uploadButton')
+                                .click();">
+                <h:outputText value="#{applicationBundle['upload']}"/>
+            </button>
+        </f:facet>
+    </i:popup>
+</ui:composition>
