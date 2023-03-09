@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.shipmentconditions;
 
+import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -7,7 +8,10 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 @Transactional(readOnly = true)
@@ -15,8 +19,16 @@ import java.util.Optional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentConditionService {
     ShipmentConditions shipmentConditions;
+    ShipmentConditionMapper mapper;
 
     public Optional<ShipmentCondition> findByCode(String code) {
         return shipmentConditions.findByCode(code);
+    }
+
+    public List<ShipmentConditionDto> getAll() {
+        return shipmentConditions.getAll()
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
     }
 }

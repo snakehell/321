@@ -10,6 +10,7 @@ import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
@@ -28,5 +29,13 @@ public class ShipmentConditionsImpl implements ShipmentConditions {
                 .where(SHIPMENT_CONDITIONS.CODE.eq(code));
 
         return jooq.fetchOptional(query, ShipmentCondition.class);
+    }
+
+    @Override
+    public Collection<ShipmentCondition> getAll() {
+        val query = jooq.create()
+                .select()
+                .from(SHIPMENT_CONDITIONS);
+        return jooq.fetch(query, ShipmentCondition.class);
     }
 }
