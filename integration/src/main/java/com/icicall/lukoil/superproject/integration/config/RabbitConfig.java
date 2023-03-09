@@ -33,6 +33,10 @@ public class RabbitConfig {
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
     public static final String CONTRACT_PROCESSING_STATUSES_QUEUE =
             "super.integration_contract_processing_statuses_queue";
+    public static final String CUSTOM_CARGO_DECLARATION_QUEUE =
+            "super.integration_custom_cargo_declaration_queue";
+    public static final String CUSTOM_CARGO_DECLARATION_PROCESSING_STATUSES_QUEUE =
+            "super.integration_custom_cargo_declaration_processing_statuses_queue";
     public static final String SHIPMENTS_QUEUE = "super.shipments_queue";
     public static final String TRANSSHIPMENT_ACTS_QUEUE = "super.integration_transshipment_acts_queue";
     public static final String INCOMING_PROCESSING_STATUSES_QUEUE =
@@ -144,6 +148,16 @@ public class RabbitConfig {
     @Bean
     public Queue contractProcessingStatusesQueue() {
         return new Queue(CONTRACT_PROCESSING_STATUSES_QUEUE);
+    }
+
+    @Bean
+    public Queue customCargoDeclarationQueue() {
+        return new Queue(CUSTOM_CARGO_DECLARATION_QUEUE);
+    }
+
+    @Bean
+    public Queue customCargoDeclarationProcessingStatusesQueue() {
+        return new Queue(CUSTOM_CARGO_DECLARATION_PROCESSING_STATUSES_QUEUE);
     }
 
     @Bean
