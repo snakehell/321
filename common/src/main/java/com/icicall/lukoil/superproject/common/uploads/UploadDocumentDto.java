@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.uploaddocuments;
+package com.icicall.lukoil.superproject.common.uploads;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -15,10 +15,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class UploadDocumentHeaderDto implements Serializable {
+public class UploadDocumentDto implements Serializable {
     UUID id;
-    UUID entityId;
-    String fileName;
-    String contentType;
-    UploadDocumentState state;
+    byte[] content;
+    UploadDocumentHeaderDto header;
 }

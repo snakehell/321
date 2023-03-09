@@ -38,6 +38,9 @@ public class UploadDocumentHeader {
     @Column(name = "description")
     String description;
 
+    @Column(name = "entity_id", columnDefinition = "uuid")
+    UUID entityId;
+
     @Column(name = "source")
     String source;
 

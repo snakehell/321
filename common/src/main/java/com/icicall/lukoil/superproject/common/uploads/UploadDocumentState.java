@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.uploaddocuments;
+package com.icicall.lukoil.superproject.common.uploads;
 
 public enum UploadDocumentState {
     CREATED,
