@@ -36,7 +36,7 @@ public class CustomCargoDeclarationPosition {
     final UUID id = UUID.randomUUID();
 
     @ManyToOne
-    @JoinColumn(name = "ccd_id", nullable = false)
+    @JoinColumn(name = "custom_cargo_declaration_id", nullable = false)
     @NotNull
     CustomCargoDeclaration customCargoDeclaration;
 

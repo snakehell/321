@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.integration.customcargodeclarations;
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
@@ -26,6 +27,7 @@ public class CustomCargoDeclarationMergeStrategy
         implements DtoMergeStrategy<CustomCargoDeclarationDto, CustomCargoDeclaration> {
 
     UomService uomService;
+    ContractService contractService;
     CounterpartyService counterpartyService;
     SupplyConditionService supplyConditionService;
     SupplyDirectionService supplyDirectionService;
@@ -37,7 +39,15 @@ public class CustomCargoDeclarationMergeStrategy
                       CustomCargoDeclaration entity,
                       Status.Builder<CustomCargoDeclaration> status) {
         entity.setNumber(dto.getCustomCargoDeclarationId());
-        entity.setContractNumber(dto.getContractNumber());
+
+        EntityUtils.setFieldValue(CustomCargoDeclarationDto.Fields.contractNumber,
+                dto.getContractNumber(),
+                contractService::findByCode,
+                true,
+                entity::setContract,
+                status,
+                messageBundle);
+
         entity.setContractRegNumber(dto.getContractRegNumber());
         entity.setCountryCode(dto.getCountryCode());
 

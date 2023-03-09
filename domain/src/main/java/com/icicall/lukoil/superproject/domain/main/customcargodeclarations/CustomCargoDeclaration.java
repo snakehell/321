@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.customcargodeclarations;
 
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
@@ -9,7 +10,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.NotAudited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
@@ -50,8 +51,10 @@ public class CustomCargoDeclaration {
     /**
      * Торговый документ.
      */
-    @Column(name = "contract_number")
-    String contractNumber;
+    @ManyToOne
+    @JoinColumn(name = "contract_id", nullable = false)
+    @NotNull
+    Contract contract;
 
     /**
      * Регистрационный номер контракта.
@@ -86,7 +89,7 @@ public class CustomCargoDeclaration {
      */
     @ManyToOne
     @JoinColumn(name = "supply_condition_id", nullable = false)
-    @NotAudited
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @NotNull
     SupplyCondition supplyCondition;
 

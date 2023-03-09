@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.customcargodeclarations;
 
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
@@ -11,17 +12,28 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
+import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationMapper.MethodNames.EXTRACT_CONTRACT;
 import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationMapper.MethodNames.EXTRACT_COUNTERPARTY;
 import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationMapper.MethodNames.EXTRACT_SUPPLY_CONDITION;
 import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationMapper.MethodNames.EXTRACT_SUPPLY_DIRECTION;
 
 @Mapper(uses = CustomCargoDeclarationPositionMapper.class)
 public abstract class CustomCargoDeclarationMapper {
+    @Mapping(target = "contractNumber", source = "contract", qualifiedByName = EXTRACT_CONTRACT)
     @Mapping(target = "recipient", source = "recipient", qualifiedByName = EXTRACT_COUNTERPARTY)
     @Mapping(target = "customer", source = "customer", qualifiedByName = EXTRACT_COUNTERPARTY)
     @Mapping(target = "supplyCondition", source = "supplyCondition", qualifiedByName = EXTRACT_SUPPLY_CONDITION)
     @Mapping(target = "supplyDirection", source = "supplyDirection", qualifiedByName = EXTRACT_SUPPLY_DIRECTION)
     abstract CustomCargoDeclarationDto mapToDto(CustomCargoDeclaration customCargoDeclaration);
+
+    @Named(EXTRACT_CONTRACT)
+    String extractContract(Contract contract) {
+        if (contract != null) {
+            return contract.getCode();
+        }
+
+        return null;
+    }
 
     @Named(EXTRACT_COUNTERPARTY)
     String extractCounterparty(Counterparty counterparty) {
@@ -52,6 +64,7 @@ public abstract class CustomCargoDeclarationMapper {
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     static final class MethodNames {
+        static final String EXTRACT_CONTRACT = "extractContact";
         static final String EXTRACT_COUNTERPARTY = "extractCounterparty";
         static final String EXTRACT_SUPPLY_CONDITION = "extractSupplyCondition";
         static final String EXTRACT_SUPPLY_DIRECTION = "extractSupplyDirection";
