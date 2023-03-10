@@ -17,6 +17,10 @@ table {
     .ui-icon-circle-triangle-e {
       display: inline;
     }
+
+    &.preformatted {
+      white-space: pre;
+    }
   }
 
   td, th {
