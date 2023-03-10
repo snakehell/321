@@ -61,9 +61,44 @@ public class ProcessingStatusMessageDto {
     String serializedErrorMessages;
 
     public enum DataFlow {
+        /**
+         * Справочник Танкеры.
+         */
         TANKERS,
+
+        /**
+         * Акты слива, отгрузки и перевалки.
+         */
         ACTS,
+
+        /**
+         * Акты инвентаризации.
+         */
         INVENTORY_ACTS,
-        ADDITIONAL_ACT_DOCUMENTS
+
+        /**
+         * Дополнительные документы к актам слива, отгрузки и перевалки.
+         */
+        ACT_ADDITIONAL_DOCUMENTS,
+
+        /**
+         * Плановые партии.
+         */
+        PLAN_BATCHES,
+
+        /**
+         * Задания на платеж.
+         */
+        PAYMENT_ASSIGNMENTS,
+
+        /**
+         * Маршрутные поручения.
+         */
+        ROUTE_TELEGRAMS,
+
+        /**
+         * Фрахтовые расходы.
+         */
+        FREIGHT_COSTS
     }
 }
