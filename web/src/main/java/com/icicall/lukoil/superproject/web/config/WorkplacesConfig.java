@@ -10,22 +10,25 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class WorkplacesConfig {
 
-    @Bean
-    public Workplace transshipmentActsIntegrationWorkplace() {
-        return Workplace.builder()
-                .id("monitoring.transshipmentActsIntegration")
-                .path("/monitoring/transshipmentActsIntegration.xhtml")
-                .build();
-    }
-
     /**
      * "Движение грузов".
      */
     @Bean
     public Workplace cargoMovementWorkplace() {
         return Workplace.builder()
-                .id("monitoring.cargoMovement")
-                .path("/monitoring/cargoMovement.xhtml")
+                .id("main.cargoMovement")
+                .path("/main/cargoMovement.xhtml")
+                .build();
+    }
+
+    /**
+     * "Акты слива, отгрузки и перевалки".
+     */
+    @Bean
+    public Workplace transshipmentActsIntegrationWorkplace() {
+        return Workplace.builder()
+                .id("monitoring.transshipmentActsIntegration")
+                .path("/monitoring/transshipmentActsIntegration.xhtml")
                 .build();
     }
 

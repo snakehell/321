@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditi
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.SearchCriteria;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -84,11 +85,13 @@ public class CargoMovementManager implements Serializable {
     public static class Filters implements Serializable {
         CargoType cargoType;
         ShipmentConditionDto shipmentCondition;
+        MaterialTechnicalResourceNodeDto mtrNode;
 
         public SearchCriteria toSearchCriteria() {
             return SearchCriteria.builder()
                     .cargoType(cargoType)
                     .shipmentCondition(shipmentCondition)
+                    .mtrNode(mtrNode)
                     .build();
         }
     }
