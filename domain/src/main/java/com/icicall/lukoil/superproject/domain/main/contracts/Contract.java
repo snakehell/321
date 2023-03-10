@@ -149,6 +149,12 @@ public class Contract {
     String quantityConversionTable;
 
     /**
+     * Сорта нефти для позиции.
+     */
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "contract", orphanRemoval = true)
+    List<OilTypesItem> oilTypesItems = new ArrayList<>();
+
+    /**
      * Массив позиций договоров.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "contract", orphanRemoval = true)
@@ -160,6 +166,15 @@ public class Contract {
         if (positions != null) {
             positions.forEach(p -> p.setContract(this));
             this.positions.addAll(positions);
+        }
+    }
+
+    public void setOilTypesItems(Collection<OilTypesItem> oilTypesItems) {
+        this.oilTypesItems.clear();
+
+        if (oilTypesItems != null && !oilTypesItems.isEmpty()) {
+            oilTypesItems.forEach(o -> o.setContract(this));
+            this.oilTypesItems.addAll(oilTypesItems);
         }
     }
 }
