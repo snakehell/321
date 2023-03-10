@@ -1,0 +1,58 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <cc:interface
+            componentType="com.icicall.lukoil.superproject.web.components.materialtechnicalresources.MaterialTechnicalResourceNodeTreeSingleChooser">
+        <cc:attribute name="disabled" type="boolean" default="false"/>
+        <cc:attribute name="displayOnlyClass" type="boolean" default="false"/>
+        <cc:attribute name="eagerLoading" type="boolean" default="false"/>
+        <cc:attribute name="instantSearch" type="boolean" default="false"/>
+        <cc:attribute name="label" type="java.lang.String"/>
+        <cc:attribute name="onChange" type="java.lang.String"/>
+        <cc:attribute name="required" type="boolean" default="false"/>
+        <cc:attribute name="selectOnlyFinalProduct" type="boolean"/>
+        <cc:attribute name="searchOnlyByProduct" type="boolean"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="value"
+                      type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"
+                      required="true"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <o:importConstants type="com.icicall.lukoil.superproject.web.config.TreeIconsConfig"
+                               var="TreeIcons"/>
+            <i:treeChooser value="#{cc.attrs.value}"
+                           ajax="true"
+                           beforePopupOpen="#{cc.cleanup()}"
+                           clearSearchResultBeforePopupOpen="true"
+                           disabled="#{cc.attrs.disabled}"
+                           eagerLoading="#{cc.attrs.eagerLoading}"
+                           instantSearch="#{cc.attrs.instantSearch}"
+                           label="#{cc.attrs.label}"
+                           onChange="#{cc.attrs.onChange}"
+                           popupTitle="#{applicationBundle['product']}"
+                           required="#{cc.attrs.required}"
+                           searchAction="#{mtrTreeSingleChooserManager.search(cc.filters)}"
+                           disabledTypes="#{cc.attrs.selectOnlyFinalProduct ? TreeIcons.FOLDER_TYPE : ''}"
+                           styleClass="#{cc.attrs.styleClass}"
+                           typeIcons="#{productNodeTypeIcons}"
+                           valueFormatter="#{node -> mtrTreeSingleChooserManager.getFormatValue(node)}">
+                <div class="row">
+                    <div class="input-field col s6">
+                        <p:inputText id="searchField"
+                                     value="#{cc.nameSearchTemplate}"
+                                     placeholder="#{portalBundle['name']}"/>
+                    </div>
+                    <div class="input-field col s6">
+                        <p:inputText value="#{cc.fullKsssCode}"
+                                     placeholder="#{applicationBundle['ksssCode']}"/>
+                    </div>
+                </div>
+            </i:treeChooser>
+        </div>
+    </cc:implementation>
+</ui:composition>

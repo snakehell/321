@@ -5,13 +5,15 @@
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 template="/templates/layout.xhtml">
     <ui:define name="prContent">
         <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
-        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType" var="CargoType"/>
 
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                           var="CargoType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
                            var="TransferStatus"/>
 
@@ -41,6 +43,10 @@
                                                var="shipmentCondition"
                                                itemLabel="#{shipmentCondition.name}"/>
                             </i:selectOneMenu>
+
+                            <super:materialTechnicalResourceTreeSingleChooser styleClass="col s12 m6 xl12"
+                                                                              label="#{applicationBundle['product']}"
+                                                                              value="#{cargoMovementManager.filters.mtrNode}"/>
                         </div>
                     </f:facet>
 
