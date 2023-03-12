@@ -32,7 +32,8 @@ public class ApplicationResourceBundleConfig {
 
     @Bean
     @ViewScoped
-    public ResourceBundle messagesBundle(LocaleController localeController) {
-        return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.Messages", localeController.getLocale());
+    public ResourceBundle filesLoadingBundle(LocaleController localeController) {
+        return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.FilesLoading",
+                localeController.getLocale());
     }
 }

@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -13,8 +14,11 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -25,6 +29,7 @@ public class UploadDocumentEventService {
     UploadDocumentEventsQuery uploadDocumentEventsQuery;
     UploadDocumentEvents uploadDocumentEvents;
     UploadDocumentEventMapper mapper;
+    UploadDocumentContentMapper uploadDocumentContentMapper;
     ApplicationEventPublisher publisher;
 
     public List<UploadDocumentEventDto> getAll(SearchCriteria searchCriteria) {
@@ -58,5 +63,12 @@ public class UploadDocumentEventService {
                 .content(content)
                 .build();
         return new SaveUploadedFileEvent(uploadDocumentDto);
+    }
+
+    public List<? extends UploadDocumentContentDto> getFileContent(@NotNull UUID uploadDocumentEventId) {
+        return uploadDocumentEvents.getFileContent(uploadDocumentEventId)
+                .stream()
+                .map(uploadDocumentContentMapper::mapToDto)
+                .collect(Collectors.toList());
     }
 }

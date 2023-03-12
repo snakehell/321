@@ -3,6 +3,7 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
@@ -63,8 +64,13 @@
                     <p:dataTable id="filesLoadingTable"
                                  value="#{filesLoadingManager.items}"
                                  var="item"
-                                 tableStyleClass="if-data-table highlight"
+                                 tableStyleClass="if-data-table highlight files-loading-table"
                                  emptyMessage="#{dataTableBundle['noData']}">
+                        <p:ajax event="rowToggle"
+                                partialSubmit="true"
+                                update="positionsTable"
+                                listener="#{filesLoadingManager.updatePositions}"/>
+
                         <p:column styleClass="action">
                             <f:facet name="header">
                                 <i:popupHandle popup=":documentUploaderPopup"
@@ -122,6 +128,41 @@
                                   styleClass="code">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.status)}"/>
                         </p:column>
+
+                        <p:column styleClass="info preformatted">
+                            <h:outputText value="#{item.description}"/>
+                        </p:column>
+
+                        <p:rowExpansion>
+                            <!--@elvariable id="position" type="com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto"-->
+                            <p:dataTable id="positionsTable"
+                                         value="#{item.positions}"
+                                         var="position"
+                                         tableStyleClass="if-data-table highlight file-content-table">
+                                <p:column headerText="#{filesLoadingBundle['lineNumber']}"
+                                          styleClass="date">
+                                    <h:outputText value="#{position.lineNumber}"/>
+                                </p:column>
+
+                                <p:column headerText="#{filesLoadingBundle['processingStatus']}"
+                                          styleClass="image">
+                                    <i class="fa fa-check confirmed icon"
+                                       jsf:rendered="#{position.processingStatus == 'PROCESSED'}"/>
+
+                                    <i class="fa fa-times rejected icon"
+                                       jsf:rendered="#{position.processingStatus == 'FAILED'}"/>
+                                </p:column>
+
+                                <!--@elvariable id="column" type="com.icicall.lukoil.superproject.web.filesloading.ColumnModel"-->
+                                <p:columns value="#{filesLoadingManager.getColumns(item.dataType)}"
+                                           var="column"
+                                           headerText="#{column.header}"
+                                           field="#{column.property}"
+                                           styleClass="text"
+                                           sortable="false"
+                                           filterable="false"/>
+                            </p:dataTable>
+                        </p:rowExpansion>
                     </p:dataTable>
                 </i:dataComponentWrapper>
             </h:form>

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.uploads;
 
+import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.StringJoiner;
 import java.util.UUID;
 
@@ -32,6 +34,8 @@ public class UploadDocumentEventDto {
     String processedUsername;
     LocalDateTime processedTimestamp;
     UUID uploadDocumentHeaderId;
+
+    List<? extends UploadDocumentContentDto> positions;
 
     public String getUploadedInfo() {
         return buildInfo(uploadUsername, uploadTimestamp);
