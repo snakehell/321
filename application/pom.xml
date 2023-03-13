@@ -38,6 +38,11 @@
         </dependency>
 
         <dependency>
+            <groupId>com.icicall.lukoil</groupId>
+            <artifactId>super-parser</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
             <version>${mapstruct.version}</version>

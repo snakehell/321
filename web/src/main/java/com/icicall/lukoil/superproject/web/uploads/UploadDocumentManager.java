@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.uploads;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.lukoil.superproject.application.uploads.UploadConfigurationService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
@@ -27,6 +28,7 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_
 public class UploadDocumentManager {
 
     final UploadDocumentEventService uploadDocumentEventService;
+    final UploadConfigurationService uploadConfigurationService;
     final ResourceBundle messagesBundle;
     final User currentUser;
 
@@ -53,7 +55,10 @@ public class UploadDocumentManager {
                     .processedUsername(currentUser.getUsername())
                     .uploadDocumentHeaderId(UUID.randomUUID())
                     .build();
-            uploadDocumentEventService.upload(event, file.getInputStream().readAllBytes());
+
+            uploadDocumentEventService.upload(event,
+                    uploadConfigurationService.find(dataType),
+                    file.getInputStream().readAllBytes());
         } catch (IOException ex) {
             Toasts.showError(messagesBundle.getString("unableToUploadFile"));
         }

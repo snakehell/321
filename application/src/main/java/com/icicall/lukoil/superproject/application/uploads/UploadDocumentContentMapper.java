@@ -15,4 +15,7 @@ public abstract class UploadDocumentContentMapper {
     @Mapping(target = "processingStatus", source = "processingStatus.status")
     @SubclassMapping(source = ServicePayment.class, target = ServicePaymentDto.class)
     abstract UploadDocumentContentDto mapToDto(UploadDocumentContent entity);
+
+    @SubclassMapping(source = ServicePaymentDto.class, target = ServicePayment.class)
+    abstract UploadDocumentContent mapToEntity(UploadDocumentContentDto dto);
 }

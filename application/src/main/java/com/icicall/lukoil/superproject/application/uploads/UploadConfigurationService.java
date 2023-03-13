@@ -1,0 +1,55 @@
+package com.icicall.lukoil.superproject.application.uploads;
+
+import com.icicall.lukoil.superproject.common.uploads.DataType;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.domain.main.uploads.UploadConfiguration;
+import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
+import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class UploadConfigurationService {
+
+    UploadConfigurations uploadConfigurations;
+
+    public List<UploadConfigurationDto<UploadDocumentContentDto>> find(DataType dataType) {
+        return uploadConfigurations.find(dataType)
+                .stream()
+                .map(c -> convert(dataType, c))
+                .collect(Collectors.toList());
+    }
+
+    private UploadConfigurationDto<UploadDocumentContentDto> convert(DataType dataType,
+                                                                     UploadConfiguration configuration) {
+        Collection<UploadConfigurationValueDto> values = configuration.getValues()
+                .stream()
+                .map(v -> new UploadConfigurationValueDto(
+                        v.getKey(),
+                        UploadConfigurationValueDto.Placement.COLUMNS,
+                        UploadConfigurationValueDto.SearchBinding.HEADER,
+                        null,
+                        v.getValue(),
+                        null,
+                        Collections.emptyList()
+                ))
+                .collect(Collectors.toList());
+        return new UploadConfigurationDto<>(
+                configuration.getName(),
+                dataType.getClazz(),
+                "Cp866",
+                dataType.getNewEntitySupplier(),
+                values);
+    }
+}
