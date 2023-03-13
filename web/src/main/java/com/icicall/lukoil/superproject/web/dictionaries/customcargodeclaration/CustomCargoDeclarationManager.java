@@ -36,11 +36,6 @@ public class CustomCargoDeclarationManager implements Serializable {
         items = customCargoDeclarationService.getAll(filters.toSearchCriteria());
     }
 
-    public CustomCargoDeclarationDto create() {
-        return CustomCargoDeclarationDto.builder()
-                .build();
-    }
-
     public CustomCargoDeclarationDto get(@NonNull UUID id) {
         return customCargoDeclarationService.get(id);
     }

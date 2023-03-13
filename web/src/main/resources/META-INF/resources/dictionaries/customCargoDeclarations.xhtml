@@ -35,18 +35,6 @@
                                  emptyMessage="#{dataTableBundle['noData']}">
 
                         <p:column styleClass="action">
-                            <f:facet name="header">
-                                <i:editorHandle editor="customCargoDeclarationEditorForm:customCargoDeclarationEditor"
-                                                object="#{customCargoDeclarationManager.create()}"
-                                                parentComponent="customCargoDeclarationsContainer"
-                                                afterSave="#{customCargoDeclarationManager.update()}"
-                                                renderAfterSave="customCargoDeclarationsForm"
-                                                icon="fa fa-plus-circle"
-                                                rendered="#{accessLevels.canWrite()}"
-                                                title="#{portalBundle['create']}"
-                                                styleClass="btn-flat"/>
-                            </f:facet>
-
                             <i:editorHandle editor="customCargoDeclarationEditorForm:customCargoDeclarationEditor"
                                             object="#{customCargoDeclarationManager.get(item.id)}"
                                             parentComponent="customCargoDeclarationsContainer"

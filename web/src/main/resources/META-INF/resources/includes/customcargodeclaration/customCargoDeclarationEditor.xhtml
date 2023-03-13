@@ -9,6 +9,7 @@
         <i:editor id="customCargoDeclarationEditor"
                   controller="#{customCargoDeclarationEditor}"
                   title="#{applicationBundle['customCargoDeclaration']}"
+                  editable="false"
                   styleClass="container">
 
             <c:set var="customCargoDeclaration"
@@ -17,47 +18,38 @@
             <div class="row">
                 <i:inputText value="#{customCargoDeclaration.id}"
                              label="#{portalBundle['id']}"
-                             disabled="true"
                              styleClass="col s12"/>
 
                 <i:inputText value="#{customCargoDeclaration.number}"
                              label="#{applicationBundle['customCargoDeclarationNumber']}"
-                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.contractNumber}"
                              label="#{applicationBundle['contractNumber']}"
-                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.externalNumber}"
                              label="#{applicationBundle['externalNumber']}"
-                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.recipient}"
                              label="#{applicationBundle['recipient']}"
-                             disabled="true"
                              styleClass="col s12 m6"/>
 
                 <i:inputText value="#{customCargoDeclaration.customer}"
                              label="#{applicationBundle['customer']}"
-                             disabled="true"
                              styleClass="col s12 m6"/>
 
                 <i:inputText value="#{customCargoDeclaration.supplyCondition}"
                              label="#{applicationBundle['supplyCondition']}"
-                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.supplyDirection}"
                              label="#{applicationBundle['supplyDirection']}"
-                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.countryCode}"
                              label="#{applicationBundle['countryCode']}"
-                             disabled="true"
                              styleClass="col s12 m4"/>
             </div>
             <div class="editor-block">

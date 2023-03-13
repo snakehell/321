@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.dictionaries.customcargodeclaration;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -19,8 +18,6 @@ public class CustomCargoDeclarationEditor implements EditorController<CustomCarg
 
     @Getter
     CustomCargoDeclarationDto customCargoDeclaration;
-
-    final CustomCargoDeclarationService customCargoDeclarationService;
 
     @Override
     public void prepare(CustomCargoDeclarationDto customCargoDeclaration) {
