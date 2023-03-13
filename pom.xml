@@ -42,6 +42,7 @@
         <module>common</module>
         <module>domain</module>
         <module>integration</module>
+        <module>parser</module>
         <module>persistence</module>
         <module>web</module>
     </modules>
@@ -79,6 +80,12 @@
             <dependency>
                 <groupId>com.icicall.lukoil</groupId>
                 <artifactId>super-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.icicall.lukoil</groupId>
+                <artifactId>super-parser</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

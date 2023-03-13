@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 
+import java.util.function.Supplier;
+
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -15,43 +17,115 @@ public enum DataType {
      * Заказ на транспорт.
      * Содержит описание электронной карточки заказа.
      */
-    TN_ORDERS(UploadDocumentContentDto.class),
+    TN_ORDERS {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) UploadDocumentContentDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return null;
+        }
+    },
 
     /**
      * Тарифные участки маршрута к МП.
      * Содержит описание тарифных участков маршрута.
      */
-    TN_TARIFF_SECTIONS(UploadDocumentContentDto.class),
+    TN_TARIFF_SECTIONS {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) UploadDocumentContentDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> null;
+        }
+    },
 
     /**
      * Раскладка по сервисным участкам, плановый объем.
      * Содержит описание маршрута поставки с перечнем исполнителей (ОАО МН) на маршруте, плановыми объемами
      * транспортировки по каждому исполнителю в разрезе транспортных услуг.
      */
-    TN_SERVICE(UploadDocumentContentDto.class),
+    TN_SERVICE {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) UploadDocumentContentDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> null;
+        }
+    },
 
     /**
      * Платежи по сервисным участкам, плановая тарифная выручка.
      * Содержит стоимость поставки и тариф по каждой транспортной услуге для каждого исполнителя (ОАО МН) на маршруте.
      */
-    TN_SERVICE_PAYMENTS(ServicePaymentDto.class),
+    TN_SERVICE_PAYMENTS {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) ServicePaymentDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> (T) new ServicePaymentDto();
+        }
+    },
 
     /**
      * Задание на платеж.
      * Содержит текст документа «Задание на платеж» в формате ASCII и атрибуты документа.
      */
-    TN_PAYMENT_DOCUMENT(UploadDocumentContentDto.class),
+    TN_PAYMENT_DOCUMENT {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) UploadDocumentContentDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> null;
+        }
+    },
 
     /**
      * Маршрутное поручение.
      * Содержит текст документа «Маршрутное поручение» в формате ASCII и атрибуты документа.
      */
-    TN_MPDOC(UploadDocumentContentDto.class),
+    TN_MPDOC {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) UploadDocumentContentDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> null;
+        }
+    },
 
     /**
      * Полный перечень всех участков маршрута с тарифами транспортировки нефти.
      */
-    TN_TARIFF_CATALOG(UploadDocumentContentDto.class);
+    TN_TARIFF_CATALOG {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) UploadDocumentContentDto.class;
+        }
 
-    Class<? extends UploadDocumentContentDto> clazz;
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> null;
+        }
+    };
+
+    public abstract <T extends UploadDocumentContentDto> Class<T> getClazz();
+
+    public abstract <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier();
 }
