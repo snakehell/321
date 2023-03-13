@@ -29,6 +29,9 @@ import java.util.UUID;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class ContractOilTypeItem {
+    /**
+     * ID.
+     */
     @Id
     @Column(columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include

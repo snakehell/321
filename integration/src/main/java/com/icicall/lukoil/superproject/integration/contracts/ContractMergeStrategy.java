@@ -4,10 +4,12 @@ import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
+import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.ContractOilTypeItem;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractType;
 import com.icicall.lukoil.superproject.domain.main.contracts.DistributionChannel;
@@ -36,6 +38,7 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
     UomService uomService;
     SupplyConditionService supplyConditionService;
     SupplyDirectionService supplyDirectionService;
+    OilTypeService oilTypeService;
 
     @Override
     public void merge(ContractDto dto, Contract entity, Status.Builder<Contract> status) {
@@ -99,9 +102,31 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
         entity.setFullNumber(dto.getFullNumber());
         entity.setAdditionalAgreementNumber(dto.getAdditionalAgrNumber());
         entity.setQuantityConversionTable(dto.getQuantityConversionTable());
+        entity.setOilTypesItems(buildOilTypes(dto.getOilTypes(), status));
 
         Collection<ContractPosition> positions = buildPositions(entity.getPositions(), dto.getPositions(), status);
         entity.setPositions(positions);
+    }
+
+    private Collection<ContractOilTypeItem> buildOilTypes(Collection<ContractOilTypeItemDto> oilTypes,
+                                                          Status.Builder<Contract> status) {
+        return oilTypes.stream()
+                .map(dto -> {
+                    Status.Message.Scope scope = Status.Message.Scope.object(dto.getOilType());
+
+                    ContractOilTypeItem oilTypeItem = new ContractOilTypeItem();
+
+                    EntityUtils.setFieldValue(scope.getChild(ContractOilTypeItemDto.Fields.oilType),
+                            dto.getOilType(),
+                            oilTypeService::findByCode,
+                            true,
+                            oilTypeItem::setOilType,
+                            status,
+                            messagesBundle);
+
+                    return oilTypeItem;
+                })
+                .collect(Collectors.toList());
     }
 
     private Collection<ContractPosition> buildPositions(Collection<ContractPosition> existing,
