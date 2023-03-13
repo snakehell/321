@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.contracts;
 
+import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -27,7 +28,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class OilTypesItem {
+public class ContractOilTypeItem {
     @Id
     @Column(columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
@@ -41,6 +42,11 @@ public class OilTypesItem {
     @NotNull
     Contract contract;
 
-    @Column(name = "oil_type")
-    String oilType;
+    /**
+     * Сорт нефти (Справочник КССС "Сорта нефти").
+     */
+    @ManyToOne
+    @JoinColumn(name = "oil_type_id", nullable = false)
+    @NotNull
+    OilType oilType;
 }

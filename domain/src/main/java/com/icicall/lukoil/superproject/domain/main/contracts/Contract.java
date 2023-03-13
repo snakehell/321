@@ -152,7 +152,7 @@ public class Contract {
      * Сорта нефти для позиции.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "contract", orphanRemoval = true)
-    List<OilTypesItem> oilTypesItems = new ArrayList<>();
+    List<ContractOilTypeItem> oilTypesItems = new ArrayList<>();
 
     /**
      * Массив позиций договоров.
@@ -169,7 +169,7 @@ public class Contract {
         }
     }
 
-    public void setOilTypesItems(Collection<OilTypesItem> oilTypesItems) {
+    public void setOilTypesItems(Collection<ContractOilTypeItem> oilTypesItems) {
         this.oilTypesItems.clear();
 
         if (oilTypesItems != null && !oilTypesItems.isEmpty()) {
