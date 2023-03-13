@@ -10,7 +10,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -28,8 +28,8 @@ public class CustomCargoDeclarationService {
     }
 
     @Transactional
-    public CustomCargoDeclaration save(CustomCargoDeclaration ccd) {
-        return customCargoDeclarations.add(ccd);
+    public CustomCargoDeclaration save(CustomCargoDeclaration customCargoDeclaration) {
+        return customCargoDeclarations.add(customCargoDeclaration);
     }
 
     public CustomCargoDeclarationDto get(UUID id) {
@@ -37,7 +37,7 @@ public class CustomCargoDeclarationService {
 
     }
 
-    public Collection<CustomCargoDeclarationDto> getAll(@NonNull CustomCargoDeclarationSearchCriteria searchCriteria) {
+    public List<CustomCargoDeclarationDto> getAll(@NonNull CustomCargoDeclarationSearchCriteria searchCriteria) {
         return customCargoDeclarations.getAll(searchCriteria).stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
