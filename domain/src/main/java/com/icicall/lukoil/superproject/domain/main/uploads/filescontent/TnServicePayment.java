@@ -18,13 +18,13 @@ import javax.persistence.Table;
  */
 @Entity
 @Table(name = "tn_service_payments")
-@DiscriminatorValue(ServicePayment.TYPE)
+@DiscriminatorValue(TnServicePayment.TYPE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
 @ToString
-public class ServicePayment extends UploadDocumentContent {
+public class TnServicePayment extends UploadDocumentContent {
 
     static final String TYPE = "TN_SERVICE_PAYMENTS";
     /**

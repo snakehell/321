@@ -1,6 +1,12 @@
 package com.icicall.lukoil.superproject.common.uploads;
 
+import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffCatalogItemDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -20,12 +26,12 @@ public enum DataType {
     TN_ORDERS {
         @Override
         public <T extends UploadDocumentContentDto> Class<T> getClazz() {
-            return (Class<T>) UploadDocumentContentDto.class;
+            return (Class<T>) OrderDto.class;
         }
 
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
-            return null;
+            return () -> (T) new OrderDto();
         }
     },
 
@@ -36,12 +42,12 @@ public enum DataType {
     TN_TARIFF_SECTIONS {
         @Override
         public <T extends UploadDocumentContentDto> Class<T> getClazz() {
-            return (Class<T>) UploadDocumentContentDto.class;
+            return (Class<T>) TariffSectionDto.class;
         }
 
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
-            return () -> null;
+            return () -> (T) new TariffSectionDto();
         }
     },
 
@@ -53,12 +59,12 @@ public enum DataType {
     TN_SERVICE {
         @Override
         public <T extends UploadDocumentContentDto> Class<T> getClazz() {
-            return (Class<T>) UploadDocumentContentDto.class;
+            return (Class<T>) ServiceDto.class;
         }
 
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
-            return () -> null;
+            return () -> (T) new ServiceDto();
         }
     },
 
@@ -85,12 +91,12 @@ public enum DataType {
     TN_PAYMENT_DOCUMENT {
         @Override
         public <T extends UploadDocumentContentDto> Class<T> getClazz() {
-            return (Class<T>) UploadDocumentContentDto.class;
+            return (Class<T>) PaymentAssignmentDocumentDto.class;
         }
 
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
-            return () -> null;
+            return () -> (T) new PaymentAssignmentDocumentDto();
         }
     },
 
@@ -101,12 +107,12 @@ public enum DataType {
     TN_MPDOC {
         @Override
         public <T extends UploadDocumentContentDto> Class<T> getClazz() {
-            return (Class<T>) UploadDocumentContentDto.class;
+            return (Class<T>) RouteTelegramDocumentDto.class;
         }
 
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
-            return () -> null;
+            return () -> (T) new RouteTelegramDocumentDto();
         }
     },
 
@@ -116,12 +122,12 @@ public enum DataType {
     TN_TARIFF_CATALOG {
         @Override
         public <T extends UploadDocumentContentDto> Class<T> getClazz() {
-            return (Class<T>) UploadDocumentContentDto.class;
+            return (Class<T>) TariffCatalogItemDto.class;
         }
 
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
-            return () -> null;
+            return () -> (T) new TariffCatalogItemDto();
         }
     };
 
