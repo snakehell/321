@@ -1,0 +1,21 @@
+package com.icicall.lukoil.superproject.common;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public class KsssCodeConstants {
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    public static final class ShipmentCondition {
+        public static final String RAILWAY = "1";
+        public static final String STANDARD = "2";
+        public static final String GAS_STATION = "3";
+        public static final String AUTO = "4";
+        public static final String TANK = "5";
+        public static final String PIPE = "6";
+        public static final String RIVER = "7";
+        public static final String AIR = "8";
+        public static final String SEA = "9";
+        public static final String MULTIMODAL = "10";
+    }
+}
