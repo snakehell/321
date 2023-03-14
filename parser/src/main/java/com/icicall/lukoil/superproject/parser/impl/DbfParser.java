@@ -231,7 +231,12 @@ public class DbfParser extends AbstractParser {
         /**
          * Binary coded decimal numeric.
          */
-        N;
+        N,
+
+        /**
+         * Memo.
+         */
+        M;
 
         private static final List<ColumnType> VALUES = List.of(values());
 

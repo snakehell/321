@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventSe
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.SearchCriteria;
-import com.icicall.lukoil.superproject.common.uploads.TemplateField;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import lombok.AccessLevel;
@@ -14,8 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Faces;
-import org.primefaces.event.ToggleEvent;
-import org.primefaces.model.Visibility;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
@@ -23,14 +20,10 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
-import java.util.stream.Collectors;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 import static java.util.Comparator.comparing;
@@ -47,8 +40,6 @@ public class FilesLoadingManager {
     final UploadDocumentEventService uploadDocumentEventService;
     final UploadDocumentService uploadDocumentService;
     final ResourceBundle enumsBundle;
-
-    final Map<DataType, List<ColumnModel>> columnModels = new EnumMap<>(DataType.class);
 
     @Getter
     final Filters filters;
@@ -87,32 +78,6 @@ public class FilesLoadingManager {
         joiner.add("Processing timestamp: " + dto.getProcessedTimestamp());
 
         return joiner.toString();
-    }
-
-    public void updatePositions(ToggleEvent event) {
-        UploadDocumentEventDto dto = (UploadDocumentEventDto) event.getData();
-
-        if (dto != null) {
-            if (event.getVisibility() == Visibility.HIDDEN) {
-                dto.setPositions(null);
-            } else if (event.getVisibility() == Visibility.VISIBLE) {
-                dto.setPositions(uploadDocumentEventService.getFileContent(dto.getId()));
-            }
-        }
-    }
-
-    public List<ColumnModel> getColumns(DataType dataType) {
-        if (dataType == null) {
-            return Collections.emptyList();
-        }
-        return columnModels.computeIfAbsent(dataType, this::buildColumns);
-    }
-
-    private List<ColumnModel> buildColumns(DataType dataType) {
-        return Arrays.stream(dataType.getClazz().getDeclaredFields())
-                .filter(f -> f.isAnnotationPresent(TemplateField.class))
-                .map(f -> new ColumnModel(f.getName()))
-                .collect(Collectors.toList());
     }
 
     @Component

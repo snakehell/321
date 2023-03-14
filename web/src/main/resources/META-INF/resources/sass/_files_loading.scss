@@ -1,11 +1,4 @@
 .files-loading-table {
-  .file-content-table {
-    width: fit-content !important;
-    width: -moz-fit-content !important;
-    border-right-style: initial !important;
-    border-left-style: initial !important;
-  }
-
   td, th {
     &.info {
       width: auto;

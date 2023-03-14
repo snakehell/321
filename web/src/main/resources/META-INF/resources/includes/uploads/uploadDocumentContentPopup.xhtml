@@ -1,0 +1,49 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+    <h:form id="uploadDocumentContentPopupForm">
+        <i:popup id="uploadDocumentContentPopup"
+                 title="#{applicationBundle['uploadedDocumentContent']}"
+                 styleClass="block-content-popup">
+            <i:stickyTableHeader for="positionsTable"/>
+            <!--@elvariable id="position" type="com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto"-->
+            <p:dataTable id="positionsTable"
+                         value="#{uploadDocumentContentPopup.positions}"
+                         var="position"
+                         paginator="true"
+                         pageLinks="5"
+                         rows="15"
+                         paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                         currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                         paginatorAlwaysVisible="false"
+                         tableStyleClass="if-data-table highlight"
+                         emptyMessage="#{dataTableBundle['noData']}">
+                <p:column headerText="#{filesLoadingBundle['lineNumber']}"
+                          styleClass="date">
+                    <h:outputText value="#{position.lineNumber}"/>
+                </p:column>
+
+                <p:column headerText="#{filesLoadingBundle['processingStatus']}"
+                          styleClass="image">
+                    <i class="fa fa-check confirmed icon"
+                       jsf:rendered="#{position.processingStatus == 'PROCESSED'}"/>
+
+                    <i class="fa fa-times rejected icon"
+                       jsf:rendered="#{position.processingStatus == 'FAILED'}"/>
+                </p:column>
+
+                <!--@elvariable id="column" type="com.icicall.lukoil.superproject.web.filesloading.ColumnModel"-->
+                <p:columns value="#{uploadDocumentContentPopup.columns}"
+                           var="column"
+                           headerText="#{column.header}"
+                           field="#{column.property}"
+                           styleClass="text"
+                           sortable="false"
+                           filterable="false"/>
+            </p:dataTable>
+        </i:popup>
+    </h:form>
+</ui:composition>
