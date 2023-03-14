@@ -3,8 +3,11 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import lombok.AccessLevel;
@@ -18,6 +21,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -76,6 +80,20 @@ public class CargoMovementManager implements Serializable {
         return copyStrategy.copy(cargoMovementService.get(id));
     }
 
+    public void onShipmentConditionChange() {
+        filters.setRouteTelegram(null);
+        filters.setTanker(null);
+        filters.setVehicleNumber(null);
+    }
+
+    public boolean isShipmentsConditionSea() {
+        return filters.getShipmentCondition() != null && filters.getShipmentCondition().isSea();
+    }
+
+    public boolean isShipmentsConditionPipe() {
+        return filters.getShipmentCondition() != null && filters.getShipmentCondition().isPipe();
+    }
+
     @Component
     @ViewScoped
     @NoArgsConstructor
@@ -86,12 +104,25 @@ public class CargoMovementManager implements Serializable {
         CargoType cargoType;
         ShipmentConditionDto shipmentCondition;
         MaterialTechnicalResourceNodeDto mtrNode;
+        DocumentType documentType;
+        LocalDate sinceDate = DateUtils.getStartOfCurrentMonth();
+        LocalDate tillDate = DateUtils.getEndOfCurrentMonth();
+        String routeTelegram;
+        TankerDto tanker;
+        String vehicleNumber;
+        String documentNumber;
 
         public SearchCriteria toSearchCriteria() {
             return SearchCriteria.builder()
                     .cargoType(cargoType)
                     .shipmentCondition(shipmentCondition)
                     .mtrNode(mtrNode)
+                    .documentType(documentType)
+                    .sinceDate(sinceDate)
+                    .tillDate(tillDate)
+                    .routeTelegram(routeTelegram)
+                    .tanker(tanker)
+                    .vehicleNumber(vehicleNumber)
                     .build();
         }
     }
