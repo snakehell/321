@@ -9,24 +9,29 @@ import com.icicall.lukoil.superproject.application.supplyconditions.SupplyCondit
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
-import com.icicall.lukoil.superproject.domain.main.contracts.ContractOilTypeItem;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractType;
 import com.icicall.lukoil.superproject.domain.main.contracts.DistributionChannel;
 import com.icicall.lukoil.superproject.domain.main.contracts.Division;
 import com.icicall.lukoil.superproject.domain.main.contracts.IncotermsItem;
 import com.icicall.lukoil.superproject.domain.main.contracts.TradeDocumentType;
+import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static java.text.MessageFormat.format;
 
 @Component
 @RequiredArgsConstructor
@@ -102,30 +107,27 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
         entity.setFullNumber(dto.getFullNumber());
         entity.setAdditionalAgreementNumber(dto.getAdditionalAgrNumber());
         entity.setQuantityConversionTable(dto.getQuantityConversionTable());
-        entity.setOilTypesItems(buildOilTypes(dto.getOilTypes(), status));
+        entity.setOilTypes(buildOilTypes(dto.getOilTypes(), status));
 
         Collection<ContractPosition> positions = buildPositions(entity.getPositions(), dto.getPositions(), status);
         entity.setPositions(positions);
     }
 
-    private Collection<ContractOilTypeItem> buildOilTypes(Collection<ContractOilTypeItemDto> oilTypes,
-                                                          Status.Builder<Contract> status) {
+    private Collection<OilType> buildOilTypes(Collection<ContractOilTypeItemDto> oilTypes,
+                                              Status.Builder<Contract> status) {
         return oilTypes.stream()
                 .map(dto -> {
-                    Status.Message.Scope scope = Status.Message.Scope.object(dto.getOilType());
+                    val oilType = oilTypeService.findByCode(dto.getOilTypeCode());
 
-                    ContractOilTypeItem oilTypeItem = new ContractOilTypeItem();
-
-                    EntityUtils.setFieldValue(scope.getChild(ContractOilTypeItemDto.Fields.oilType),
-                            dto.getOilType(),
-                            oilTypeService::findByCode,
-                            true,
-                            oilTypeItem::setOilType,
-                            status,
-                            messagesBundle);
-
-                    return oilTypeItem;
+                    if (oilType.isPresent()) {
+                        return oilType.get();
+                    } else {
+                        status.addValidationError(ContractOilTypeItemDto.Fields.oilTypeCode,
+                                format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getOilTypeCode()));
+                        return null;
+                    }
                 })
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
 

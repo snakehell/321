@@ -15,5 +15,5 @@ public class ContractOilTypeItemDto {
     /**
      * Сорт нефти.
      */
-    String oilType;
+    String oilTypeCode;
 }

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.contracts;
 
+import com.icicall.lukoil.superproject.application.oiltypes.OilTypeMapper;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
@@ -10,7 +11,7 @@ import org.mapstruct.Named;
 
 import java.util.Collection;
 
-@Mapper(uses = ContractPositionMapper.class)
+@Mapper(uses = {ContractPositionMapper.class, OilTypeMapper.class})
 public abstract class ContractMapper {
     @Mapping(target = "contractType", source = "type")
     @Mapping(target = "customer", source = "customer", qualifiedByName = "extractCounterpartyName")

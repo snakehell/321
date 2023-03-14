@@ -128,7 +128,6 @@ public class ContractDto implements Identifiable {
     /**
      * Массив сортов нефти.
      */
-    @Valid
     List<ContractOilTypeItemDto> oilTypes;
 
     /**
