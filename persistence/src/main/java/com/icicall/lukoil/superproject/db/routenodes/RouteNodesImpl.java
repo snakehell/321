@@ -1,19 +1,26 @@
 package com.icicall.lukoil.superproject.db.routenodes;
 
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodes;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
+import java.util.Collection;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static org.jooq.impl.DSL.noCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -36,5 +43,31 @@ public class RouteNodesImpl implements RouteNodes {
     @Transactional
     public RouteNode add(RouteNode routeNode) {
         return entityManager.merge(routeNode);
+    }
+
+    @Override
+    public Collection<RouteNode> getAll(@NonNull RouteNodeSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(ROUTE_NODES)
+                .where(buildCondition(searchCriteria));
+        return jooq.fetch(query, RouteNode.class);
+    }
+
+    private Condition buildCondition(RouteNodeSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getNameOrKnoteTemplate())) {
+            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameOrKnoteTemplate());
+
+            condition = condition.and(ROUTE_NODES.NAME.likeIgnoreCase(template)
+                    .or(ROUTE_NODES.KNOTE.likeIgnoreCase(template)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getCode())) {
+            condition = condition.or(ROUTE_NODES.CODE.eq(searchCriteria.getCode()));
+        }
+
+        return condition;
     }
 }

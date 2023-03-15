@@ -22,9 +22,7 @@ import java.util.ResourceBundle;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerChooserManager {
     TankerService service;
-    ResourceBundle applicationBundle;
     ResourceBundle messagesBundle;
-    ResourceBundle portalBundle;
 
     public List<TankerDto> search(@NonNull SearchCriteria searchCriteria) {
         String searchTemplate = searchCriteria.getTemplate();
@@ -34,15 +32,5 @@ public class TankerChooserManager {
             return Collections.emptyList();
         }
         return service.getAll(searchCriteria);
-    }
-
-    public String getItemDescription(TankerDto tanker) {
-        String imoNumberLabel = applicationBundle.getString("imo");
-        Integer imoNumber = tanker.getImo();
-
-        String typeLabel = portalBundle.getString("type");
-        String type = tanker.getType();
-
-        return String.format("%s: %d, %s: %s", imoNumberLabel, imoNumber, typeLabel, type);
     }
 }

@@ -1,19 +1,26 @@
 package com.icicall.lukoil.superproject.db.counterparties;
 
 import com.icicall.lukoil.superproject.application.counterparties.Counterparties;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
+import java.util.Collection;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static org.jooq.impl.DSL.noCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -36,5 +43,32 @@ public class CounterpartiesImpl implements Counterparties {
     @Transactional
     public Counterparty add(Counterparty counterparty) {
         return entityManager.merge(counterparty);
+    }
+
+    @Override
+    public Collection<Counterparty> getAll(@NonNull CounterpartySearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(COUNTERPARTIES)
+                .where(buildCondition(searchCriteria));
+        return jooq.fetch(query, Counterparty.class);
+    }
+
+    private Condition buildCondition(CounterpartySearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getNameTemplate())) {
+            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());
+            condition = condition.and(COUNTERPARTIES.NAME.likeIgnoreCase(template)
+                    .or(COUNTERPARTIES.SHORT_NAME.likeIgnoreCase(template))
+                    .or(COUNTERPARTIES.FULL_NAME.likeIgnoreCase(template))
+                    .or(COUNTERPARTIES.ENGLISH_NAME.likeIgnoreCase(template)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getCode())) {
+            condition = condition.or(COUNTERPARTIES.CODE.eq(searchCriteria.getCode()));
+        }
+
+        return condition;
     }
 }

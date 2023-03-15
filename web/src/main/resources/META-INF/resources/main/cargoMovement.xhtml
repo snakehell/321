@@ -81,8 +81,7 @@
                                 <super:tankerChooser label="#{applicationBundle['vehicleNumber']}"
                                                      value="#{cargoMovementManager.filters.tanker}"
                                                      rendered="#{cargoMovementManager.isShipmentsConditionSea()}"
-                                                     styleClass="col s12 m6 xl12">
-                                </super:tankerChooser>
+                                                     styleClass="col s12 m6 xl12"/>
 
                                 <i:inputText label="#{applicationBundle['vehicleNumber']}"
                                              value="#{cargoMovementManager.filters.vehicleNumber}"
@@ -94,6 +93,22 @@
                             <i:inputText label="#{applicationBundle['documentNumber']}"
                                          value="#{cargoMovementManager.filters.documentNumber}"
                                          styleClass="col s12 m6 xl12"/>
+
+                            <super:routeNodeChooser label="#{applicationBundle['operationPoint']}"
+                                                    value="#{cargoMovementManager.filters.operationPoint}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                            <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
+                                                    value="#{cargoMovementManager.filters.departurePoint}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                            <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
+                                                    value="#{cargoMovementManager.filters.destinationPoint}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                            <super:counterpartyChooser label="#{applicationBundle['manufacturer']}"
+                                                       value="#{cargoMovementManager.filters.manufacturer}"
+                                                       styleClass="col s12 m6 xl12"/>
                         </div>
                     </f:facet>
 

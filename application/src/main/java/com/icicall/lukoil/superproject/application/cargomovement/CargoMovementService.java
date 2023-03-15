@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.application.cargomovement;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -63,7 +63,7 @@ public class CargoMovementService {
         dtos = List.of(dto1, dto2);
     }
 
-    public List<CargoMovementDto> getAll(@NotNull SearchCriteria searchCriteria) {
+    public List<CargoMovementDto> getAll(@NotNull CargoMovementSearchCriteria cargoMovementSearchCriteria) {
         return dtos;
     }
 
