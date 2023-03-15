@@ -6,10 +6,12 @@ import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditi
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.SearchCriteria;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,6 +24,7 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -50,6 +53,7 @@ public class CargoMovementManager implements Serializable {
     @PostConstruct
     private void init() {
         shipmentConditions = shipmentConditionService.getAll();
+        shipmentConditions.sort(Comparator.comparing(ShipmentConditionDto::getName));
         update();
     }
 
@@ -111,9 +115,13 @@ public class CargoMovementManager implements Serializable {
         TankerDto tanker;
         String vehicleNumber;
         String documentNumber;
+        RouteNodeDto operationPoint;
+        RouteNodeDto departurePoint;
+        RouteNodeDto destinationPoint;
+        CounterpartyDto manufacturer;
 
-        public SearchCriteria toSearchCriteria() {
-            return SearchCriteria.builder()
+        public CargoMovementSearchCriteria toSearchCriteria() {
+            return CargoMovementSearchCriteria.builder()
                     .cargoType(cargoType)
                     .shipmentCondition(shipmentCondition)
                     .mtrNode(mtrNode)
@@ -123,6 +131,10 @@ public class CargoMovementManager implements Serializable {
                     .routeTelegram(routeTelegram)
                     .tanker(tanker)
                     .vehicleNumber(vehicleNumber)
+                    .operationPoint(operationPoint)
+                    .departurePoint(departurePoint)
+                    .destinationPoint(destinationPoint)
+                    .manufacturer(manufacturer)
                     .build();
         }
     }
