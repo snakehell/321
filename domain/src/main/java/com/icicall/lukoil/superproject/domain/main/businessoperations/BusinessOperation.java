@@ -15,7 +15,7 @@ import javax.validation.constraints.NotBlank;
 import java.util.UUID;
 
 /**
- * Хоз. операция (Справочник КССС "Хоз. операции").
+ * Хоз. операция.
  */
 @Entity
 @Table(name = "business_operations")
@@ -33,7 +33,7 @@ public class BusinessOperation {
     UUID uuid = UUID.randomUUID();
 
     /**
-     * Код КССС.
+     * Номер.
      */
     @Column(name = "code", nullable = false, unique = true)
     @EqualsAndHashCode.Include
