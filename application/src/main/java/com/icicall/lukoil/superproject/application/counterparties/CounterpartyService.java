@@ -1,13 +1,18 @@
 package com.icicall.lukoil.superproject.application.counterparties;
 
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -15,6 +20,7 @@ import java.util.Optional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CounterpartyService {
     Counterparties counterparties;
+    CounterpartyMapper mapper;
 
     public Optional<Counterparty> findByCode(String code) {
         return counterparties.findByCode(code);
@@ -23,5 +29,12 @@ public class CounterpartyService {
     @Transactional
     public Counterparty save(Counterparty counterparty) {
         return counterparties.add(counterparty);
+    }
+
+    public List<CounterpartyDto> getAll(@NonNull CounterpartySearchCriteria searchCriteria) {
+        return counterparties.getAll(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.toList());
     }
 }
