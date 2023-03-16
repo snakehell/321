@@ -3,8 +3,11 @@ package com.icicall.lukoil.superproject.application.uploads;
 import com.icicall.lukoil.superproject.common.uploads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult.Message;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.uploads.ProcessingStatus;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
@@ -15,6 +18,7 @@ import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,12 +52,13 @@ public class UploadDocumentEventService {
     }
 
     @Transactional
-    public <T extends UploadDocumentContentDto> void upload(UploadDocumentEventDto uploadDocumentEventDto,
-                                                            Collection<UploadConfigurationDto<T>> uploadConfigurations,
-                                                            byte[] content) {
+    public <T extends UploadDocumentContentDto> UploadResult upload(
+            UploadDocumentEventDto uploadDocumentEventDto,
+            Collection<UploadConfigurationDto<T>> uploadConfigurations,
+            byte[] content) {
+        UploadResult.UploadResultBuilder uploadResultBuilder = UploadResult.builder();
+
         UploadDocumentEvent entity = mapper.mapToEntity(uploadDocumentEventDto);
-        entity.setUploadTimestamp(Instant.now());
-        entity.setProcessedTimestamp(Instant.now());
 
         Optional<Parser> parser = Optional.ofNullable(getFilenameExtension(uploadDocumentEventDto.getFileName()))
                 .flatMap(FileType::get)
@@ -61,16 +66,29 @@ public class UploadDocumentEventService {
 
         if (parser.isPresent()) {
             Result<T> result = parser.get().parse(content, uploadConfigurations);
+
+            val messages = result.getMessages()
+                    .stream()
+                    .map(this::buildMessage)
+                    .collect(Collectors.toList());
+            uploadResultBuilder.parsingMessages(messages);
+
             if (result.hasErrors()) {
+                uploadResultBuilder.status(UploadDocumentEventStatus.PARSING_ERROR);
+                uploadResultBuilder.parsingMessage(Message.error("Произошла ошибка во время разбора файла"));
+
                 entity.setStatus(UploadDocumentEvent.Status.PARSING_ERROR);
             } else {
+                uploadResultBuilder.status(UploadDocumentEventStatus.SUCCESS);
+                uploadResultBuilder.parsingMessage(Message.info("Файл загружен успешно"));
+
                 entity.setStatus(UploadDocumentEvent.Status.SUCCESS);
             }
-            UploadDocumentEvent event = uploadDocumentEvents.add(entity);
+            entity.setProcessedTimestamp(Instant.now());
 
-            event.setDescription(result.getMessages()
-                    .stream()
-                    .map(Result.Message::toString)
+            UploadDocumentEvent event = uploadDocumentEvents.add(entity);
+            event.setDescription(messages.stream()
+                    .map(Message::getMessage)
                     .collect(Collectors.joining(", ")));
 
             result.getResult()
@@ -86,11 +104,24 @@ public class UploadDocumentEventService {
                     .forEach(uploadDocumentContents::add);
 
         } else {
+            uploadResultBuilder.status(UploadDocumentEventStatus.PARSING_ERROR);
+            uploadResultBuilder.parsingMessage(Message.error("Не найден парсер для этого типа файла"));
             entity.setStatus(UploadDocumentEvent.Status.PARSING_ERROR);
             uploadDocumentEvents.add(entity);
         }
 
         publisher.publishEvent(buildEvent(uploadDocumentEventDto, content));
+
+        return uploadResultBuilder.build();
+    }
+
+    private Message buildMessage(Result.Message message) {
+        switch (message.getType()) {
+            case INFO:      return Message.info(message.getMessage());
+            case WARNING:   return Message.warning(message.getMessage());
+            case ERROR:     return Message.error(message.getMessage());
+            default:    throw new IllegalArgumentException("Unknown message type: " + message.getType());
+        }
     }
 
     private SaveUploadedFileEvent buildEvent(UploadDocumentEventDto uploadDocumentEventDto, byte[] content) {

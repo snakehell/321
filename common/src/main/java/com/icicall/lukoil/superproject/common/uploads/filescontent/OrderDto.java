@@ -392,13 +392,13 @@ public class OrderDto implements UploadDocumentContentDto {
      * ID продукта.
      * Поле CARGOID.
      */
-    @TemplateField(Fields.materialId)
+    @TemplateField(value = Fields.materialId, required = false)
     String materialId;
 
     /**
      * Продукт.
      * Поле CARGONAME.
      */
-    @TemplateField(Fields.material)
+    @TemplateField(value = Fields.material, required = false)
     String material;
 }

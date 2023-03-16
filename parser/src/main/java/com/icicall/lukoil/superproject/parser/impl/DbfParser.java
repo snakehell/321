@@ -50,7 +50,7 @@ public class DbfParser extends AbstractParser {
             for (UploadConfigurationDto<T> uploadConfiguration : uploadConfigurations) {
                 DtoFieldsMapper<T> fieldsMapper = buildDtoFieldsMapper(uploadConfiguration);
                 if (isMatchedToParse(headers, fieldsMapper)) {
-                    resultBuilder.addInfo("Upload configuration: " + uploadConfiguration.getName());
+                    resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
 
                     boolean continueReading = true;
                     do {
@@ -86,10 +86,12 @@ public class DbfParser extends AbstractParser {
                         }
                         resultBuilder.add(entity);
                     } while (continueReading);
-                    break;
+                    return resultBuilder.build();
                 }
             }
+            resultBuilder.addSystemError("Не найдена конфигурация для загрузки файла");
         } catch (Exception e) {
+            log.error("Exception while parsing file content", e);
             resultBuilder.addSystemError(e.getMessage());
         }
 

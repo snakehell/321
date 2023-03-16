@@ -2,6 +2,7 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:if="http://icicall.com/idealfaces/functions">
@@ -17,7 +18,7 @@
                 enctype="multipart/form-data">
             <div>
                 <i:selectOneMenu id="dataTypeFilter"
-                                 value="#{uploadDocumentManager.dataType}"
+                                 value="#{documentUploaderPopupManager.dataType}"
                                  required="true"
                                  label="#{applicationBundle['dataType']}"
                                  styleClass="col s12 m6 xl12">
@@ -32,9 +33,7 @@
                 <div class="btn-outlined-neutral">
                     <h:outputText value="#{applicationBundle['chooseFile']}"/>
                     <h:inputFile id="file"
-                                 value="#{uploadDocumentManager.file}"
-                                 required="true">
-                    </h:inputFile>
+                                 value="#{documentUploaderPopupManager.file}"/>
                 </div>
 
                 <div class="file-path-wrapper">
@@ -46,22 +45,22 @@
             </div>
 
             <h:commandLink id="uploadButton"
-                           action="#{uploadDocumentManager.upload()}"
+                           action="#{documentUploaderPopupManager.upload()}"
                            styleClass="hide modal-close">
                 <f:ajax execute="@form"
                         render="@form :documentsForm:documents"/>
             </h:commandLink>
-        </h:form>
 
-        <f:facet name="footer">
-            <!--Т.к. форма находится внутри поп-апа, а кнопка в футере - снаружи формы, то нам необходимо нажать на кнопку,
-                которая находится внутри формы-->
-            <button class="btn waves-effect"
-                    type="button"
-                    onclick="document.getElementById('documentUploaderPopup:documentUploaderPopupForm:uploadButton')
-                                .click();">
-                <h:outputText value="#{applicationBundle['upload']}"/>
-            </button>
-        </f:facet>
+            <p:commandLink action="#{documentUploaderPopupManager.upload()}"
+                           value="#{applicationBundle['upload']}"
+                           styleClass="btn waves-effect"
+                           execute="@form"
+                           process="@form"
+                           render="@form"
+                           update="@form
+                                   :documentUploaderResultPopup:uploaderResultsPopupForm:messages
+                                   :filesLoadingForm:filesLoadingWrapper:componentDiv"
+                           partialSubmit="true"/>
+        </h:form>
     </i:popup>
 </ui:composition>
