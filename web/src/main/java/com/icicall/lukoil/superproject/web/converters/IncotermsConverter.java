@@ -10,7 +10,7 @@ import javax.faces.convert.FacesConverter;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@FacesConverter("incoterms")
+@FacesConverter("super.IncotermsItemsConverter")
 public class IncotermsConverter implements Converter {
     @Override
     public Object getAsObject(FacesContext context, UIComponent component, String value) {
@@ -23,15 +23,17 @@ public class IncotermsConverter implements Converter {
         List<IncotermsItemDto> incotermsItems = (List<IncotermsItemDto>) value;
 
         return incotermsItems.stream()
-                .map(i -> StringUtils.join(", ",
-                                i.getSupplyCondition(),
-                                i.getSupplyDirection())
-                        .concat(formatSupplyDirectionAddition(i.getSupplyDirectionAddition())))
+                .map(this::buildIncotermsItem)
                 .collect(Collectors.joining(System.lineSeparator()));
     }
 
+    private String buildIncotermsItem(IncotermsItemDto dto) {
+        return StringUtils.join(", ", dto.getSupplyCondition(), dto.getSupplyDirection())
+                .concat(formatSupplyDirectionAddition(dto.getSupplyDirectionAddition()));
+    }
+
     private String formatSupplyDirectionAddition(String addition) {
-        return !StringUtils.isBlank(addition)
+        return StringUtils.isNotBlank(addition)
                 ? StringUtils.wrapText(" (", ")", addition)
                 : "";
     }

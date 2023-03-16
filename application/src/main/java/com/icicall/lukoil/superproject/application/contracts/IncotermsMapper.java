@@ -12,13 +12,12 @@ import org.mapstruct.Named;
 
 import static com.icicall.lukoil.superproject.application.contracts.IncotermsMapper.MethodNames.EXTRACT_SUPPLY_CONDITION;
 import static com.icicall.lukoil.superproject.application.contracts.IncotermsMapper.MethodNames.EXTRACT_SUPPLY_DIRECTION;
-import static com.icicall.lukoil.superproject.application.contracts.IncotermsMapper.MethodNames.EXTRACT_SUPPLY_DIRECTION_ADDITION;
 
 @Mapper
 public abstract class IncotermsMapper {
     @Mapping(target = "supplyCondition", qualifiedByName = EXTRACT_SUPPLY_CONDITION)
     @Mapping(target = "supplyDirection", qualifiedByName = EXTRACT_SUPPLY_DIRECTION)
-    @Mapping(target = "supplyDirectionAddition", qualifiedByName = EXTRACT_SUPPLY_DIRECTION_ADDITION)
+    @Mapping(target = "supplyDirectionAddition", qualifiedByName = EXTRACT_SUPPLY_DIRECTION)
     abstract IncotermsItemDto mapToDto(IncotermsItem incotermsItem);
 
     @Named(EXTRACT_SUPPLY_CONDITION)
@@ -39,19 +38,9 @@ public abstract class IncotermsMapper {
         return null;
     }
 
-    @Named(EXTRACT_SUPPLY_DIRECTION_ADDITION)
-    String extractSupplyDirectionAddition(SupplyDirection supplyDirection) {
-        if (supplyDirection != null) {
-            return supplyDirection.getName();
-        }
-
-        return null;
-    }
-
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     static final class MethodNames {
         static final String EXTRACT_SUPPLY_CONDITION = "extractSupplyCondition";
         static final String EXTRACT_SUPPLY_DIRECTION = "extractSupplyDirection";
-        static final String EXTRACT_SUPPLY_DIRECTION_ADDITION = "extractSupplyDirectionAddition";
     }
 }

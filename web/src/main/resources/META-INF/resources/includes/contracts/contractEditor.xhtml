@@ -167,7 +167,8 @@
                                  var="position"
                                  emptyMessage="#{dataTableBundle['noData']}"
                                  tableStyleClass="if-data-table highlight"
-                                 rowStyleClass="#{position.deleted ? 'deleted' : ''}">
+                                 rowStyleClass="#{position.deleted ? 'deleted' : ''}"
+                                 style="overflow-y: auto">
                         <p:column headerText="#{portalBundle['code']}"
                                   styleClass="code">
                             <h:outputText value="#{position.positionNumber}"/>
@@ -191,11 +192,10 @@
                             <h:outputText value="#{position.uom}"/>
                         </p:column>
 
-                        <p:column headerText="#{applicationBundle['supplyConditionIncoterms']}"
-                                  styleClass="text">
+                        <p:column headerText="#{applicationBundle['supplyConditionIncoterms']}">
                             <h:outputText value="#{position.incotermsItems}"
-                                          converter="incoterms"
-                                          styleClass="many-rows-output"/>
+                                          converter="super.IncotermsItemsConverter"
+                                          styleClass="multiple-rows-output"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['deleted']}"
