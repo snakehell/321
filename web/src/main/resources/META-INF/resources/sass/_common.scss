@@ -96,6 +96,10 @@ table {
   color: #ffeb3b;
 }
 
+.many-rows-output {
+  white-space: pre-line;
+}
+
 .if-data-component-wrapper {
   > .toolbar {
     > .actions {
