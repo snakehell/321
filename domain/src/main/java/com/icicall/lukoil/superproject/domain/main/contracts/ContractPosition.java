@@ -1,8 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.contracts;
 
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
-import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
-import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -12,14 +10,19 @@ import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -77,22 +80,23 @@ public class ContractPosition {
     Uom uom;
 
     /**
-     * Инкотермс, часть 1.
-     */
-    @ManyToOne
-    @JoinColumn(name = "supply_condition_id")
-    SupplyCondition supplyCondition;
-
-    /**
-     * Инкотермс, часть 2.
-     */
-    @ManyToOne
-    @JoinColumn(name = "supply_direction_id")
-    SupplyDirection supplyDirection;
-
-    /**
      * Признак удаления (X - удалено, пусто - не удалено).
      */
     @Column(name = "deleted", nullable = false)
-    boolean deleted;
+    boolean deleted = false;
+
+    /**
+     * Перечень условий инкотермс для позиции.
+     */
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "contractPosition", orphanRemoval = true)
+    List<IncotermsItem> incotermsItems = new ArrayList<>();
+
+    public void setIncotermsItems(Collection<IncotermsItem> incotermsItems) {
+        this.incotermsItems.clear();
+
+        if (incotermsItems != null && !incotermsItems.isEmpty()) {
+            incotermsItems.forEach(i -> i.setContractPosition(this));
+            this.incotermsItems.addAll(incotermsItems);
+        }
+    }
 }

@@ -8,7 +8,7 @@ import java.util.Collection;
 
 @Value
 @Builder
-public class Document {
+public class DocumentStatus {
     @NotNull
     String documentId;
     @NotNull
@@ -18,8 +18,8 @@ public class Document {
 
     @Value
     public static class Message {
-        String messageClass;
         String index;
+        String messageType;
         String description;
     }
 }

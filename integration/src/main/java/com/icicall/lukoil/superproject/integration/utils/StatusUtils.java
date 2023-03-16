@@ -1,0 +1,63 @@
+package com.icicall.lukoil.superproject.integration.utils;
+
+import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.integration.common.DocumentStatus;
+import com.icicall.lukoil.superproject.integration.common.Identifiable;
+import lombok.experimental.UtilityClass;
+import org.springframework.util.StringUtils;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.function.Function;
+
+import static java.util.stream.Collectors.toList;
+
+@UtilityClass
+public class StatusUtils {
+
+    public <D extends Identifiable, E> DocumentStatus buildDocumentStatus(D dto,
+                                                                          Status<E> status,
+                                                                          Function<Status<E>, String> numberExtractor) {
+        return DocumentStatus.builder()
+                .documentId(dto.getId())
+                .status(status.hasErrors() ? 1 : 0)
+                .number(numberExtractor.apply(status))
+                .messages(buildMessages(status))
+                .build();
+    }
+
+    private <E> Collection<DocumentStatus.Message> buildMessages(Status<E> status) {
+        List<Status.Message> messages = status.getMessages();
+
+        if (hasMessagesToTransmit(messages)) {
+            return messages.stream()
+                    .filter(m -> m.getType() != Status.Message.Type.INFO)
+                    .map(m -> new DocumentStatus.Message(
+                            String.valueOf(m.getIndex()),
+                            convertMessageType(m.getType()),
+                            buildMessage(m)))
+                    .collect(toList());
+        }
+
+        return null;
+    }
+
+    private boolean hasMessagesToTransmit(List<Status.Message> messages) {
+        return messages.stream()
+                .anyMatch(m -> m.getType() != Status.Message.Type.INFO);
+    }
+
+    private String convertMessageType(Status.Message.Type type) {
+        return type.name().substring(0, 1);
+    }
+
+    private String buildMessage(Status.Message message) {
+        return (StringUtils.hasText(message.getObjectCode())
+                    ? "object=" + message.getObjectCode() + ", "
+                    : "")
+                + (StringUtils.hasText(message.getMarker())
+                    ? "field=" + message.getMarker() + ", "
+                    : "")
+                + message.getMessage();
+    }
+}
