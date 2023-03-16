@@ -39,6 +39,7 @@ public class OilType {
      */
     @Column(name = "code", nullable = false, unique = true)
     @NotBlank
+    @EqualsAndHashCode.Include
     String code;
 
     /**

@@ -4,6 +4,8 @@ import lombok.ToString;
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;
 
+import javax.validation.constraints.NotBlank;
+
 /**
  * Сорт нефти в рамках контракта (Справочник КССС "Сорта нефти").
  */
@@ -15,5 +17,6 @@ public class ContractOilTypeItemDto {
     /**
      * Сорт нефти.
      */
-    String oilTypeCode;
+    @NotBlank(message = "Сорт нефти не указан")
+    String oilType;
 }

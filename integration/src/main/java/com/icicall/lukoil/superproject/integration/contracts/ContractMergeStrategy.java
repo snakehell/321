@@ -107,7 +107,7 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
         entity.setFullNumber(dto.getFullNumber());
         entity.setAdditionalAgreementNumber(dto.getAdditionalAgrNumber());
         entity.setQuantityConversionTable(dto.getQuantityConversionTable());
-        entity.setOilTypes(buildOilTypes(dto.getOilTypes(), status));
+        entity.setOilTypes(buildOilTypes(dto.getOilTypesItems(), status));
 
         Collection<ContractPosition> positions = buildPositions(entity.getPositions(), dto.getPositions(), status);
         entity.setPositions(positions);
@@ -117,13 +117,13 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
                                               Status.Builder<Contract> status) {
         return oilTypes.stream()
                 .map(dto -> {
-                    val oilType = oilTypeService.findByCode(dto.getOilTypeCode());
+                    val oilType = oilTypeService.findByCode(dto.getOilType());
 
                     if (oilType.isPresent()) {
                         return oilType.get();
                     } else {
-                        status.addValidationError(ContractOilTypeItemDto.Fields.oilTypeCode,
-                                format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getOilTypeCode()));
+                        status.addValidationError(ContractOilTypeItemDto.Fields.oilType,
+                                format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getOilType()));
                         return null;
                     }
                 })
