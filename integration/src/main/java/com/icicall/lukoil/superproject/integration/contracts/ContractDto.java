@@ -121,9 +121,15 @@ public class ContractDto implements Identifiable {
     String additionalAgrNumber;
 
     /**
-     * Тип таблицы пересчета  в баррели (Группа клиентов 4).
+     * Тип таблицы пересчета в баррели (Группа клиентов 4).
      */
     String quantityConversionTable;
+
+    /**
+     * Массив сортов нефти.
+     */
+    @Valid
+    List<ContractOilTypeItemDto> oilTypesItems;
 
     /**
      * Массив позиций договоров.

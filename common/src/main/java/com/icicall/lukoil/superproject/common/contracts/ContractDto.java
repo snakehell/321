@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.contracts;
 
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -30,5 +31,6 @@ public class ContractDto {
     String additionalAgreementNumber;
     String quantityConversionTable;
     boolean active;
+    List<OilTypeDto> oilTypes;
     List<ContractPositionDto> positions;
 }

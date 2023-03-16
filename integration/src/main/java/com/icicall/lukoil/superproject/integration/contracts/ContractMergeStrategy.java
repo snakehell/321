@@ -4,6 +4,7 @@ import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
+import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
@@ -14,17 +15,23 @@ import com.icicall.lukoil.superproject.domain.main.contracts.DistributionChannel
 import com.icicall.lukoil.superproject.domain.main.contracts.Division;
 import com.icicall.lukoil.superproject.domain.main.contracts.IncotermsItem;
 import com.icicall.lukoil.superproject.domain.main.contracts.TradeDocumentType;
+import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static java.text.MessageFormat.format;
 
 @Component
 @RequiredArgsConstructor
@@ -36,6 +43,7 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
     UomService uomService;
     SupplyConditionService supplyConditionService;
     SupplyDirectionService supplyDirectionService;
+    OilTypeService oilTypeService;
 
     @Override
     public void merge(ContractDto dto, Contract entity, Status.Builder<Contract> status) {
@@ -99,9 +107,28 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
         entity.setFullNumber(dto.getFullNumber());
         entity.setAdditionalAgreementNumber(dto.getAdditionalAgrNumber());
         entity.setQuantityConversionTable(dto.getQuantityConversionTable());
+        entity.setOilTypes(buildOilTypes(dto.getOilTypesItems(), status));
 
         Collection<ContractPosition> positions = buildPositions(entity.getPositions(), dto.getPositions(), status);
         entity.setPositions(positions);
+    }
+
+    private Collection<OilType> buildOilTypes(Collection<ContractOilTypeItemDto> oilTypes,
+                                              Status.Builder<Contract> status) {
+        return oilTypes.stream()
+                .map(dto -> {
+                    val oilType = oilTypeService.findByCode(dto.getOilType());
+
+                    if (oilType.isPresent()) {
+                        return oilType.get();
+                    } else {
+                        status.addValidationError(ContractOilTypeItemDto.Fields.oilType,
+                                format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getOilType()));
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     private Collection<ContractPosition> buildPositions(Collection<ContractPosition> existing,

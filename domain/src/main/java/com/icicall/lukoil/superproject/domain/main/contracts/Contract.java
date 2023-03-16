@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.domain.main.contracts;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -15,6 +16,8 @@ import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
@@ -148,6 +151,12 @@ public class Contract {
     @Column(name = "quantity_conversion_table")
     String quantityConversionTable;
 
+    @ManyToMany
+    @JoinTable(name = "contracts_oil_types",
+            joinColumns = @JoinColumn(name = "contract_id"),
+            inverseJoinColumns = @JoinColumn(name = "oil_type_id"))
+    List<OilType> oilTypes = new ArrayList<>();
+
     /**
      * Массив позиций договоров.
      */
@@ -160,6 +169,13 @@ public class Contract {
         if (positions != null) {
             positions.forEach(p -> p.setContract(this));
             this.positions.addAll(positions);
+        }
+    }
+
+    public void setOilTypes(Collection<OilType> oilTypes) {
+        this.oilTypes.clear();
+        if (oilTypes != null) {
+            this.oilTypes.addAll(oilTypes);
         }
     }
 }
