@@ -9,17 +9,24 @@ import java.util.ResourceBundle;
 
 @Configuration
 public class ApplicationResourceBundleConfig {
-
     @Bean
     @ViewScoped
     public ResourceBundle applicationBundle(LocaleController localeController) {
-        return ResourceBundle.getBundle(
-                "com.icicall.lukoil.superproject.web.Application", localeController.getLocale());
+        final String applicationName = "com.icicall.lukoil.superproject.web.Application";
+        return ResourceBundle.getBundle(applicationName, localeController.getLocale());
     }
 
     @Bean
     @ViewScoped
     public ResourceBundle enumsBundle(LocaleController localeController) {
-        return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.Enums", localeController.getLocale());
+        final String applicationName = "com.icicall.lukoil.superproject.web.Enums";
+        return ResourceBundle.getBundle(applicationName, localeController.getLocale());
+    }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle messagesBundle(LocaleController localeController) {
+        final String messagesName = "com.icicall.lukoil.superproject.web.Messages";
+        return ResourceBundle.getBundle(messagesName, localeController.getLocale());
     }
 }

@@ -1,0 +1,33 @@
+package com.icicall.lukoil.superproject.common.web.counterparties;
+
+import com.icicall.lukoil.superproject.common.Identifiable;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import java.io.Serializable;
+import java.util.UUID;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class CounterpartyDto implements Serializable, Identifiable {
+    UUID id;
+    String code;
+    String name;
+    String shortName;
+    String fullName;
+    String englishName;
+    String address;
+    String postAddress;
+    String phone;
+    String okpo;
+    String inn;
+    String railwayCode;
+    boolean active;
+}

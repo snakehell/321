@@ -1,0 +1,73 @@
+package com.icicall.lukoil.superproject.application.cargomovement;
+
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.PostConstruct;
+import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class CargoMovementService {
+
+    private static List<CargoMovementDto> dtos = Collections.emptyList();
+
+    @PostConstruct
+    private void init() {
+        CargoMovementDto dto1 = CargoMovementDto.builder()
+                .id(UUID.randomUUID())
+                .transferStatus(TransferStatus.SUCCESS)
+                .shipmentConditionName("Трубопровод")
+                .number("АКТ Б/Н")
+                .date(LocalDate.parse("2022-12-17"))
+                .mtrName("Топливо дизельное ЕВРО зимнее")
+                .documentType(DocumentType.RECEIPT)
+                .volume(BigDecimal.valueOf(400))
+                .vehicleNumber("ТС AM0759-4/A7534B-4")
+                .operationPointName("ОСТ.ПУНКТ71КМ")
+                .shipmentPointName("НЕФ-ПАС.")
+                .destinationPointName("ТЕСОВКА")
+                .manufacturerName("ЮНЭРГО СЕРВИС ООО")
+                .build();
+
+        CargoMovementDto dto2 = CargoMovementDto.builder()
+                .id(UUID.randomUUID())
+                .transferStatus(TransferStatus.FAILURE)
+                .shipmentConditionName("Ж/д транспорт")
+                .number("47/06/04")
+                .date(LocalDate.parse("2022-12-10"))
+                .mtrName("М04-02 ИТР-2абж Нефть ПРО")
+                .documentType(DocumentType.DISPATCH)
+                .volume(BigDecimal.valueOf(500))
+                .vehicleNumber("65083248")
+                .operationPointName("КАМЕШКОВО")
+                .shipmentPointName("Разъезд №4")
+                .destinationPointName("п. Даммам")
+                .manufacturerName("ХТК ООО")
+                .build();
+
+        dtos = List.of(dto1, dto2);
+    }
+
+    public List<CargoMovementDto> getAll(@NotNull CargoMovementSearchCriteria cargoMovementSearchCriteria) {
+        return dtos;
+    }
+
+    public CargoMovementDto get(UUID id) {
+        return dtos.get(0);
+    }
+}

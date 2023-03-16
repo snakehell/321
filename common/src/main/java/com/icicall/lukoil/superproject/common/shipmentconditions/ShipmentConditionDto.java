@@ -1,0 +1,28 @@
+package com.icicall.lukoil.superproject.common.shipmentconditions;
+
+import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.io.Serializable;
+import java.util.UUID;
+
+@Data
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class ShipmentConditionDto implements Serializable, Identifiable {
+    @EqualsAndHashCode.Include
+    UUID id;
+    String code;
+    String name;
+
+    public boolean isPipe() {
+        return KsssCodeConstants.ShipmentCondition.PIPE.equals(code);
+    }
+
+    public boolean isSea() {
+        return KsssCodeConstants.ShipmentCondition.SEA.equals(code);
+    }
+}

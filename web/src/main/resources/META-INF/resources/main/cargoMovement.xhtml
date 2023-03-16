@@ -1,0 +1,297 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
+
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                           var="CargoType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType"
+                           var="DocumentType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
+                           var="TransferStatus"/>
+
+        <div id="cargoMovementContainer" class="wide-container">
+            <h:form id="cargoMovementForm">
+                <i:dataComponentWrapper id="cargoMovementWrapper"
+                                        settingsHolder="#{workplaceSettingsHolder}"
+                                        searchAction="#{cargoMovementManager.update}"
+                                        styleClass="card">
+                    <f:facet name="filters">
+                        <div class="row">
+                            <i:selectOneMenu value="#{cargoMovementManager.filters.cargoType}"
+                                             label="#{applicationBundle['cargoType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{CargoType.values()}"
+                                               var="cargoType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                            </i:selectOneMenu>
+
+                            <i:selectOneMenu value="#{cargoMovementManager.filters.shipmentCondition}"
+                                             label="#{applicationBundle['shipmentCondition']}"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem itemLabel=""/>
+                                <f:selectItems value="#{cargoMovementManager.shipmentConditions}"
+                                               var="shipmentCondition"
+                                               itemLabel="#{shipmentCondition.name}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{cargoMovementManager.onShipmentConditionChange()}"
+                                        update="cargoMovementForm:cargoMovementWrapper:dependentFieldsOnShipmentCondition"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
+
+                            <super:materialTechnicalResourceTreeSingleChooser styleClass="col s12 m6 xl12"
+                                                                              label="#{applicationBundle['product']}"
+                                                                              value="#{cargoMovementManager.filters.mtrNode}"/>
+
+                            <i:selectOneMenu value="#{cargoMovementManager.filters.documentType}"
+                                             label="#{applicationBundle['documentType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{DocumentType.values()}"
+                                               var="documentType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, documentType)}"/>
+                            </i:selectOneMenu>
+
+                            <i:datepicker label="#{applicationBundle['since']}"
+                                          value="#{cargoMovementManager.filters.sinceDate}"
+                                          styleClass="col s12 m6 xl12"/>
+
+                            <i:datepicker label="#{applicationBundle['till']}"
+                                          value="#{cargoMovementManager.filters.tillDate}"
+                                          styleClass="col s12 m6 xl12"/>
+
+                            <div jsf:id="dependentFieldsOnShipmentCondition">
+                                <i:inputText label="#{applicationBundle['routeTelegram']}"
+                                             value="#{cargoMovementManager.filters.routeTelegram}"
+                                             rendered="#{cargoMovementManager.isShipmentsConditionPipe()}"
+                                             styleClass="col s12 m6 xl12"/>
+
+                                <super:tankerChooser label="#{applicationBundle['vehicleNumber']}"
+                                                     value="#{cargoMovementManager.filters.tanker}"
+                                                     rendered="#{cargoMovementManager.isShipmentsConditionSea()}"
+                                                     styleClass="col s12 m6 xl12"/>
+
+                                <i:inputText label="#{applicationBundle['vehicleNumber']}"
+                                             value="#{cargoMovementManager.filters.vehicleNumber}"
+                                             rendered="#{not cargoMovementManager.isShipmentsConditionSea()
+                                                         and not cargoMovementManager.isShipmentsConditionPipe()}"
+                                             styleClass="col s12 m6 xl12"/>
+                            </div>
+
+                            <i:inputText label="#{applicationBundle['documentNumber']}"
+                                         value="#{cargoMovementManager.filters.documentNumber}"
+                                         styleClass="col s12 m6 xl12"/>
+
+                            <super:routeNodeChooser label="#{applicationBundle['operationPoint']}"
+                                                    value="#{cargoMovementManager.filters.operationPoint}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                            <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
+                                                    value="#{cargoMovementManager.filters.departurePoint}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                            <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
+                                                    value="#{cargoMovementManager.filters.destinationPoint}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                            <super:counterpartyChooser label="#{applicationBundle['manufacturer']}"
+                                                       value="#{cargoMovementManager.filters.manufacturer}"
+                                                       styleClass="col s12 m6 xl12"/>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem id="columnToggler">
+                            <button jsf:id="columnTogglerButton"
+                                    type="button"
+                                    class="btn-flat waves-effect"
+                                    title="#{portalBundle['columns']}">
+                                <i class="fa fa-columns"/>
+                            </button>
+                        </i:toolbarItem>
+                    </f:facet>
+
+                    <p:columnToggler datasource="cargoMovementTable"
+                                     trigger="columnToggler:columnTogglerButton">
+                        <p:ajax listener="#{columnVisibilityController.onToggle}"
+                                process="@this"
+                                partialSubmit="true"
+                                oncomplete="updateCargoMovementTable();"/>
+                    </p:columnToggler>
+
+                    <p:remoteCommand name="updateCargoMovementTable"
+                                     process="@this"
+                                     update="cargoMovementTable"
+                                     partialSubmit="true"/>
+
+                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto"-->
+                    <p:dataTable id="cargoMovementTable"
+                                 value="#{cargoMovementManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action"
+                                  toggleable="false">
+                            <f:facet name="header">
+                                <i:selectBooleanCheckbox id="allSelectedCheckbox"
+                                                         value="#{cargoMovementManager.allSelected}">
+                                    <p:ajax event="change"
+                                            listener="#{cargoMovementManager.onAllSelected}"
+                                            process="@this"
+                                            update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                            partialSubmit="true"/>
+                                </i:selectBooleanCheckbox>
+                            </f:facet>
+
+                            <i:selectBooleanCheckbox value="#{item.selected}">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{cargoMovementManager.onItemSelected}"
+                                        update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                        partialSubmit="true"/>
+                            </i:selectBooleanCheckbox>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  toggleable="false">
+                            <f:facet name="header">
+                                <i:editorHandle
+                                        editor="cargoMovementEditorForm:cargoMovementEditor"
+                                        object="#{cargoMovementManager.create()}"
+                                        parentComponent="cargoMovementContainer"
+                                        afterSave="#{cargoMovementManager.update()}"
+                                        renderAfterSave="cargoMovementForm"
+                                        icon="fa fa-plus-circle"
+                                        rendered="#{accessLevels.canWrite()}"
+                                        title="#{portalBundle['create']}"
+                                        styleClass="btn-flat"/>
+                            </f:facet>
+                            <i:dropdown id="dropdownMenu"
+                                        icon="fa fa-ellipsis-v"
+                                        title="#{portalBundle['menu']}"
+                                        constrainWidth="false"
+                                        handleStyleClass="btn-flat">
+                                <li>
+                                    <i:editorHandle
+                                            editor="cargoMovementEditorForm:cargoMovementEditor"
+                                            object="#{cargoMovementManager.get(item.id)}"
+                                            parentComponent="cargoMovementContainer"
+                                            afterSave="#{cargoMovementManager.update()}"
+                                            renderAfterSave="cargoMovementForm"
+                                            label="#{portalBundle['edit']}"/>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite()}">
+                                    <i:editorHandle
+                                            editor="cargoMovementEditorForm:cargoMovementEditor"
+                                            object="#{cargoMovementManager.copy(item.id)}"
+                                            parentComponent="cargoMovementContainer"
+                                            afterSave="#{cargoMovementManager.update()}"
+                                            renderAfterSave="cargoMovementForm"
+                                            label="#{portalBundle['copy']}"/>
+                                </li>
+                            </i:dropdown>
+                        </p:column>
+
+                        <p:column id="transferStatus"
+                                  headerText="#{applicationBundle['transferStatus']}"
+                                  styleClass="image"
+                                  toggleable="false">
+                            <i class="fa fa-check icon confirmed"
+                               title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
+                               jsf:rendered="#{item.transferStatus == TransferStatus.SUCCESS}"/>
+
+                            <i class="fa fa-times icon rejected"
+                               title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
+                               jsf:rendered="#{item.transferStatus == TransferStatus.FAILURE}"/>
+                        </p:column>
+
+                        <p:column id="shipmentCondition"
+                                  headerText="#{applicationBundle['shipmentCondition']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.shipmentConditionName}"/>
+                        </p:column>
+
+                        <p:column id="documentType"
+                                  headerText="#{applicationBundle['documentType']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.documentType)}"/>
+                        </p:column>
+
+                        <p:column id="documentNumber"
+                                  headerText="#{applicationBundle['documentNumber']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.number}"/>
+                        </p:column>
+
+                        <p:column id="documentDate"
+                                  headerText="#{applicationBundle['documentDate']}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.date}"/>
+                        </p:column>
+
+                        <p:column id="product"
+                                  headerText="#{applicationBundle['product']}"
+                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.mtrName}"/>
+                        </p:column>
+
+                        <p:column id="volumeInTons"
+                                  headerText="#{applicationBundle['volumeInTons']}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.volume}"/>
+                        </p:column>
+
+                        <p:column id="vehicleNumber"
+                                  headerText="#{applicationBundle['vehicleNumber']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.vehicleNumber}"/>
+                        </p:column>
+
+                        <p:column id="operationPoint"
+                                  headerText="#{applicationBundle['operationPoint']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.operationPointName}"/>
+                        </p:column>
+
+                        <p:column id="shipmentPoint"
+                                  headerText="#{applicationBundle['shipmentPoint']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.shipmentPointName}"/>
+                        </p:column>
+
+                        <p:column id="destinationPoint"
+                                  headerText="#{applicationBundle['destinationPoint']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.destinationPointName}"/>
+                        </p:column>
+
+                        <p:column id="manufacturer"
+                                  headerText="#{applicationBundle['manufacturer']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.manufacturerName}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

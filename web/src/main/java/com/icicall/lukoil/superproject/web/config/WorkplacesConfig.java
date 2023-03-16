@@ -10,6 +10,20 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class WorkplacesConfig {
 
+    /**
+     * "Движение грузов".
+     */
+    @Bean
+    public Workplace cargoMovementWorkplace() {
+        return Workplace.builder()
+                .id("main.cargoMovement")
+                .path("/main/cargoMovement.xhtml")
+                .build();
+    }
+
+    /**
+     * "Акты слива, отгрузки и перевалки".
+     */
     @Bean
     public Workplace transshipmentActsIntegrationWorkplace() {
         return Workplace.builder()
