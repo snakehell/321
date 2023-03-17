@@ -131,51 +131,79 @@
                                          styleClass="col s12 m6"/>
             </div>
             <div class="editor-block">
-                <!--@elvariable id="position" type="com.icicall.lukoil.superproject.common.contracts.ContractPositionDto"-->
-                <p:dataTable id="contractPositions"
-                             value="#{contractEditor.contract.positions}"
-                             var="position"
-                             emptyMessage="#{dataTableBundle['noData']}"
-                             tableStyleClass="if-data-table highlight"
-                             rowStyleClass="#{position.deleted ? 'deleted' : ''}">
-                    <p:column headerText="#{portalBundle['code']}"
-                              styleClass="code">
-                        <h:outputText value="#{position.positionNumber}"/>
-                    </p:column>
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['oilTypes']}"
+                                  styleClass="editor-block-title"/>
+                </div>
 
-                    <p:column headerText="#{applicationBundle['material']}"
-                              styleClass="short-text">
-                        <h:outputText value="#{position.material}"/>
-                    </p:column>
+                <div class="row">
+                    <!--@elvariable id="oilType" type="com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto"-->
+                    <p:dataTable id="oilTypes"
+                                 value="#{contractEditor.contract.oilTypes}"
+                                 var="oilType"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 tableStyleClass="if-data-table highlight">
+                        <p:column headerText="#{portalBundle['name']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{oilType.name}"/>
+                        </p:column>
 
-                    <p:column headerText="#{applicationBundle['quantity']}"
-                              styleClass="numeric">
-                        <h:outputText value="#{position.quantity}">
-                            <f:convertNumber minFractionDigits="0"
-                                             maxFractionDigits="3"/>
-                        </h:outputText>
-                    </p:column>
+                        <p:column headerText="#{portalBundle['code']}"
+                                  styleClass="code short-text">
+                            <h:outputText value="#{oilType.code}"/>
+                        </p:column>
+                    </p:dataTable>
+                </div>
 
-                    <p:column headerText="#{applicationBundle['uom']}"
-                              styleClass="code">
-                        <h:outputText value="#{position.uom}"/>
-                    </p:column>
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['contractPositions']}"
+                                  styleClass="editor-block-title"/>
+                </div>
 
-                    <p:column headerText="#{applicationBundle['supplyCondition']}"
-                              styleClass="short-text">
-                        <h:outputText value="#{position.supplyCondition}"/>
-                    </p:column>
+                <div class="row">
+                    <!--@elvariable id="position" type="com.icicall.lukoil.superproject.common.contracts.ContractPositionDto"-->
+                    <p:dataTable id="contractPositions"
+                                 value="#{contractEditor.contract.positions}"
+                                 var="position"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 tableStyleClass="if-data-table highlight"
+                                 rowStyleClass="#{position.deleted ? 'deleted' : ''}"
+                                 style="overflow-y: auto">
+                        <p:column headerText="#{portalBundle['code']}"
+                                  styleClass="code">
+                            <h:outputText value="#{position.positionNumber}"/>
+                        </p:column>
 
-                    <p:column headerText="#{applicationBundle['supplyDirection']}"
-                              styleClass="short-text">
-                        <h:outputText value="#{position.supplyDirection}"/>
-                    </p:column>
+                        <p:column headerText="#{applicationBundle['material']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{position.material}"/>
+                        </p:column>
 
-                    <p:column headerText="#{applicationBundle['deleted']}"
-                              styleClass="image">
-                        <i class="fa fa-check icon" jsf:rendered="#{position.deleted}"/>
-                    </p:column>
-                </p:dataTable>
+                        <p:column headerText="#{applicationBundle['quantity']}"
+                                  styleClass="numeric">
+                            <h:outputText value="#{position.quantity}">
+                                <f:convertNumber minFractionDigits="0"
+                                                 maxFractionDigits="3"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['uom']}"
+                                  styleClass="code">
+                            <h:outputText value="#{position.uom}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['supplyConditionIncoterms']}">
+                            <h:outputText value="#{position.incotermsItems}"
+                                          converter="super.IncotermsItemsConverter"
+                                          styleClass="multiple-rows-output"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['deleted']}"
+                                  styleClass="image">
+                            <i class="fa fa-check icon" jsf:rendered="#{position.deleted}"/>
+                        </p:column>
+                    </p:dataTable>
+                </div>
             </div>
         </i:editor>
     </h:form>

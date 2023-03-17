@@ -10,12 +10,10 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
-@Mapper
+@Mapper(uses = IncotermsMapper.class)
 public abstract class ContractPositionMapper {
     @Mapping(target = "material", source = "material", qualifiedByName = "extractMaterialName")
     @Mapping(target = "uom", source = "uom", qualifiedByName = "extractUomName")
-    @Mapping(target = "supplyCondition", ignore = true)
-    @Mapping(target = "supplyDirection", ignore = true)
     abstract ContractPositionDto mapToDto(ContractPosition entity);
 
     @Named("extractMaterialName")

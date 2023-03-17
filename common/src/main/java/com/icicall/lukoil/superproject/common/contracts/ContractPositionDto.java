@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -17,7 +18,6 @@ public class ContractPositionDto {
     String material;
     BigDecimal quantity;
     String uom;
-    String supplyCondition;
-    String supplyDirection;
+    List<IncotermsItemDto> incotermsItems;
     boolean deleted;
 }
