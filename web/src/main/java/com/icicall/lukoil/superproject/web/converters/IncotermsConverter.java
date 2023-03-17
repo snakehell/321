@@ -10,6 +10,8 @@ import javax.faces.convert.FacesConverter;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.springframework.util.StringUtils.hasText;
+
 @FacesConverter("super.IncotermsItemsConverter")
 public class IncotermsConverter implements Converter {
     @Override
@@ -23,17 +25,17 @@ public class IncotermsConverter implements Converter {
         List<IncotermsItemDto> incotermsItems = (List<IncotermsItemDto>) value;
 
         return incotermsItems.stream()
-                .map(this::buildIncotermsItem)
+                .map(this::buildIncotermsItemDescription)
                 .collect(Collectors.joining(System.lineSeparator()));
     }
 
-    private String buildIncotermsItem(IncotermsItemDto dto) {
+    private String buildIncotermsItemDescription(IncotermsItemDto dto) {
         return StringUtils.join(", ", dto.getSupplyCondition(), dto.getSupplyDirection())
                 .concat(formatSupplyDirectionAddition(dto.getSupplyDirectionAddition()));
     }
 
     private String formatSupplyDirectionAddition(String addition) {
-        return StringUtils.isNotBlank(addition)
+        return hasText(addition)
                 ? StringUtils.wrapText(" (", ")", addition)
                 : "";
     }
