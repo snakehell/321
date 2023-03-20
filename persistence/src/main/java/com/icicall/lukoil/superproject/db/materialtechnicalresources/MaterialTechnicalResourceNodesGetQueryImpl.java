@@ -24,8 +24,8 @@ import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENT
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
 import static org.jooq.impl.DSL.cast;
-import static org.jooq.impl.DSL.condition;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.withRecursive;
@@ -51,6 +51,20 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
     private final Jooq jooq;
 
     public List<MaterialTechnicalResourceNodeDto> perform(
+            @NonNull MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
+        if (searchCriteria.isFilterEmptyNodes()) {
+            return getWithoutEmptyNodes(searchCriteria);
+        }
+
+        var totalNodesTable = getTotalNodesWithRestrictionsTable(searchCriteria);
+
+        return jooq.create()
+                .selectFrom(totalNodesTable)
+                .where(buildCondition(searchCriteria, totalNodesTable))
+                .fetchInto(MaterialTechnicalResourceNodeDto.class);
+    }
+
+    public List<MaterialTechnicalResourceNodeDto> getWithoutEmptyNodes(
             @NonNull MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
         var totalNodesTable = getTotalNodesWithRestrictionsTable(searchCriteria);
         var filteredNodesTable = getFilteredNodesTable(searchCriteria, totalNodesTable);
@@ -220,7 +234,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
 
     private Condition buildCondition(MaterialTechnicalResourceNodeSearchCriteria searchCriteria,
                                      Table<Record6<UUID, String, String, UUID, Boolean, Boolean>> table) {
-        Condition condition = condition(true);
+        Condition condition = noCondition();
 
         if (hasLength(searchCriteria.getNameTemplate())) {
             String pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());

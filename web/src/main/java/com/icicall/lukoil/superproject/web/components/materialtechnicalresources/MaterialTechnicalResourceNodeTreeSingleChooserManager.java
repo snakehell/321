@@ -5,7 +5,7 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeSearchCriteria;
-import com.icicall.lukoil.superproject.web.config.TreeIconsConfig;
+import com.icicall.lukoil.superproject.web.dictionaries.materialtechnicalresources.MaterialTechnicalResourceTreeBuilder;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.NonNull;
@@ -18,13 +18,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Function;
 
 @Component("mtrTreeSingleChooserManager")
 @ViewScoped
@@ -35,6 +33,7 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
 
     final ResourceBundle applicationBundle;
     final MaterialTechnicalResourceNodeService service;
+    final MaterialTechnicalResourceTreeBuilder treeBuilder;
     final User currentUser;
 
     public TreeNode search(@NonNull Filters filters) {
@@ -43,39 +42,26 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
                         .username(currentUser.getUsername())
                         .nameTemplate(filters.getNameTemplate())
                         .code(filters.getCode())
+                        .filterEmptyNodes(true)
                         .build();
 
         Set<MaterialTechnicalResourceNodeDto> productNodes = getProductNodes(searchCriteria);
 
-        TreeBuilder.Config<MaterialTechnicalResourceNodeDto, UUID> buildConfig =
-                TreeBuilder.Config.<MaterialTechnicalResourceNodeDto, UUID>builder()
-                        .data(productNodes)
-                        .toPrimaryKey(MaterialTechnicalResourceNodeDto::getId)
-                        .toParentPrimaryKey(MaterialTechnicalResourceNodeDto::getParentId)
-                        .toType(convertToType())
-                        .comparator(Comparator.comparing(MaterialTechnicalResourceNodeDto::getName))
-                        .selected(p -> false)
-                        .build();
-
-        TreeNode treeNode = TreeBuilder.buildTyped(buildConfig, DefaultTreeNode::new);
+        TreeNode treeNode = treeBuilder.buildTreeNode(searchCriteria);
 
         if (!StringUtils.hasText(filters.getNameTemplate()) && !StringUtils.hasText(filters.getCode())) {
             return treeNode;
         }
 
-        return TreeBuilder.buildTypedAndExpandFiltered(buildConfig, productNodes::contains, DefaultTreeNode::new);
-    }
+        TreeBuilder.Config<MaterialTechnicalResourceNodeDto, UUID> config = treeBuilder.buildConfig(productNodes);
 
-    protected Function<MaterialTechnicalResourceNodeDto, String> convertToType() {
-        return pn -> pn.isProductClass()
-                ? TreeIconsConfig.FOLDER_TYPE
-                : DefaultTreeNode.DEFAULT_TYPE;
+        return TreeBuilder.buildTypedAndExpandFiltered(config, productNodes::contains, DefaultTreeNode::new);
     }
 
     private Set<MaterialTechnicalResourceNodeDto> getProductNodes(
             MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
 
-        List<MaterialTechnicalResourceNodeDto> productNodes = service.getAllWithoutEmptyClasses(searchCriteria);
+        List<MaterialTechnicalResourceNodeDto> productNodes = service.getAll(searchCriteria);
         return new HashSet<>(productNodes);
     }
 
