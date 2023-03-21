@@ -1,6 +1,7 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
@@ -12,45 +13,49 @@
                   controller="#{contractEditor}"
                   title="#{applicationBundle['contract']}"
                   styleClass="container">
+
+            <c:set var="contract"
+                   value="#{contractEditor.contract}"/>
+
             <div class="row">
-                <i:inputText value="#{contractEditor.contract.id}"
+                <i:inputText value="#{contract.id}"
                              label="#{portalBundle['id']}"
                              disabled="true"
                              styleClass="col s12"/>
 
-                <i:inputText value="#{contractEditor.contract.code}"
+                <i:inputText value="#{contract.code}"
                              label="#{portalBundle['code']}"
                              disabled="true"
                              styleClass="col s12 m6"/>
 
-                <i:inputText value="#{contractEditor.contract.creationDate}"
+                <i:inputText value="#{contract.creationDate}"
                              label="#{applicationBundle['creationDate']}"
                              disabled="true"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{contractEditor.contract.userName}"
+                <i:inputText value="#{contract.userName}"
                              label="#{applicationBundle['executor']}"
                              disabled="true"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{contractEditor.contract.registryNumber}"
+                <i:inputText value="#{contract.registryNumber}"
                              label="#{applicationBundle['registryNumber']}"
                              disabled="true"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{contractEditor.contract.additionalAgreementNumber}"
+                <i:inputText value="#{contract.additionalAgreementNumber}"
                              label="#{applicationBundle['additionalAgreementNumber']}"
                              disabled="true"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{contractEditor.contract.fullNumber}"
+                <i:inputText value="#{contract.fullNumber}"
                              label="#{applicationBundle['fullNumber']}"
                              disabled="true"
                              styleClass="col s12 m6"/>
 
                 <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                                    var="ContractTypes"/>
-                <i:selectOneMenu value="#{contractEditor.contract.contractType}"
+                <i:selectOneMenu value="#{contract.contractType}"
                                  label="#{portalBundle['type']}"
                                  hideNoSelectionOption="true"
                                  styleClass="col s12 m3"
@@ -61,24 +66,24 @@
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, contractType)}"/>
                 </i:selectOneMenu>
 
-                <i:inputText value="#{contractEditor.contract.salesOrganization}"
+                <i:inputText value="#{contract.salesOrganization}"
                              label="#{applicationBundle['salesCompany']}"
                              disabled="true"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{contractEditor.contract.startDate}"
+                <i:inputText value="#{contract.startDate}"
                              label="#{portalBundle['startDate']}"
                              disabled="true"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{contractEditor.contract.endDate}"
+                <i:inputText value="#{contract.endDate}"
                              label="#{portalBundle['endDate']}"
                              disabled="true"
                              styleClass="col s12 m3"/>
 
                 <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
                                    var="TradeDocumentTypes"/>
-                <i:selectOneMenu value="#{contractEditor.contract.tradeDocumentType}"
+                <i:selectOneMenu value="#{contract.tradeDocumentType}"
                                  label="#{applicationBundle['tradeDocumentType']}"
                                  hideNoSelectionOption="true"
                                  styleClass="col s12 m6"
@@ -91,7 +96,7 @@
 
                 <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.DistributionChannel"
                                    var="DistributionChannels"/>
-                <i:selectOneMenu value="#{contractEditor.contract.distributionChannel}"
+                <i:selectOneMenu value="#{contract.distributionChannel}"
                                  label="#{applicationBundle['salesChannel']}"
                                  hideNoSelectionOption="true"
                                  styleClass="col s12 m6"
@@ -102,14 +107,14 @@
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, distributionChannel)}"/>
                 </i:selectOneMenu>
 
-                <i:inputText value="#{contractEditor.contract.customer}"
+                <i:inputText value="#{contract.customer}"
                              label="#{applicationBundle['counterparty']}"
                              disabled="true"
                              styleClass="col s12 m6"/>
 
                 <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.Division"
                                    var="Divisions"/>
-                <i:selectOneMenu value="#{contractEditor.contract.division}"
+                <i:selectOneMenu value="#{contract.division}"
                                  label="#{applicationBundle['division']}"
                                  hideNoSelectionOption="true"
                                  styleClass="col s12 m6"
@@ -120,12 +125,12 @@
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, division)}"/>
                 </i:selectOneMenu>
 
-                <i:inputText value="#{contractEditor.contract.quantityConversionTable}"
+                <i:inputText value="#{contract.quantityConversionTable}"
                              label="#{applicationBundle['quantityConversionTableType']}"
                              disabled="true"
                              styleClass="col s12 m6"/>
 
-                <i:selectBooleanCheckbox value="#{contractEditor.contract.active}"
+                <i:selectBooleanCheckbox value="#{contract.active}"
                                          label="#{applicationBundle['active']}"
                                          disabled="true"
                                          styleClass="col s12 m6"/>
@@ -139,7 +144,7 @@
                 <div class="row">
                     <!--@elvariable id="oilType" type="com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto"-->
                     <p:dataTable id="oilTypes"
-                                 value="#{contractEditor.contract.oilTypes}"
+                                 value="#{contract.oilTypes}"
                                  var="oilType"
                                  emptyMessage="#{dataTableBundle['noData']}"
                                  tableStyleClass="if-data-table highlight">
@@ -163,7 +168,7 @@
                 <div class="row">
                     <!--@elvariable id="position" type="com.icicall.lukoil.superproject.common.contracts.ContractPositionDto"-->
                     <p:dataTable id="contractPositions"
-                                 value="#{contractEditor.contract.positions}"
+                                 value="#{contract.positions}"
                                  var="position"
                                  emptyMessage="#{dataTableBundle['noData']}"
                                  tableStyleClass="if-data-table highlight"
