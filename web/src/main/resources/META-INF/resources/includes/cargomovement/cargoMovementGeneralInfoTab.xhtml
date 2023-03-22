@@ -70,6 +70,14 @@
             <super:wrapper rendered="#{cargoMovementAct.cargoType == CargoType.OIL_PRODUCT}">
                 <ui:include src="fields/cargoMovementActByOilProduct.xhtml"/>
             </super:wrapper>
+
+            <super:wrapper rendered="#{cargoMovementAct.cargoType == CargoType.OIL_PRODUCT}">
+                <ui:include src="fields/cargoMovementActByOilProduct.xhtml"/>
+            </super:wrapper>
+
+            <super:wrapper rendered="#{cargoMovementAct.cargoType == CargoType.GAS_CONDENSATE}">
+                <ui:include src="fields/cargoMovementActByGasCondensate.xhtml"/>
+            </super:wrapper>
         </div>
     </div>
 </ui:composition>

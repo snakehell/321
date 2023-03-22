@@ -42,10 +42,17 @@ public class CargoMovementDto implements Serializable, Identifiable {
     OilTypeDto oilType;
     RouteNodeDto operationPoint;
     RouteNodeDto destinationPoint;
+    RouteNodeDto departurePoint;
     SupplyDirectionDto supplyDirection;
     CounterpartyDto consignee;
     String gtd;
     ContractDto contract;
+    CounterpartyDto shipper;
+    LocalDate shippingDate;
+    String wagonNumber;
+    String railwayBillNumber;
+    LocalDate wagonArrivalDate;
+    BigDecimal netWeight;
 
     @Builder.Default
     List<PlanBatchDto> planBatches = new ArrayList<>();

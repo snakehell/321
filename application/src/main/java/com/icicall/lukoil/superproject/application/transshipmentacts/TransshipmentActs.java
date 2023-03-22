@@ -1,18 +1,18 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 
 import java.util.Collection;
 import java.util.UUID;
 
 public interface TransshipmentActs {
 
-    Collection<TransshipmentAct> get(Collection<UUID> ids);
+    Collection<StTransshipmentAct> get(Collection<UUID> ids);
 
-    Collection<TransshipmentActPosition> getPositions(Collection<UUID> ids);
+    Collection<StTransshipmentActPosition> getPositions(Collection<UUID> ids);
 
-    TransshipmentActPosition getPosition(UUID id);
+    StTransshipmentActPosition getPosition(UUID id);
 
-    TransshipmentActPosition add(TransshipmentActPosition position);
+    StTransshipmentActPosition add(StTransshipmentActPosition position);
 }

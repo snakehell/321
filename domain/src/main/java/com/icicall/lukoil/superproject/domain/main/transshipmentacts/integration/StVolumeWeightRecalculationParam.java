@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
+package com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration;
 
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import lombok.AccessLevel;
@@ -20,37 +20,43 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * Дополнительные единицы измерения для позиций актов слива, отгрузки и перевалки.
+ * Параметры объемно-массового пересчета для актов слива, отгрузки и перевалки.
  */
 @Entity
-@Table(name = "transshipment_act_position_add_uoms")
+@Table(name = "st_transshipment_act_volume_weight_recalc_params")
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class AdditionalUom {
+public class StVolumeWeightRecalculationParam {
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
     UUID id = UUID.randomUUID();
 
     @ManyToOne
-    @JoinColumn(name = "act_position_id", nullable = false)
-    TransshipmentActPosition actPosition;
+    @JoinColumn(name = "act_id", nullable = false)
+    StTransshipmentAct transshipmentAct;
 
     /**
-     * Количество.
+     * Идентификатор параметра.
      */
-    @Column(name = "quantity", nullable = false)
+    @Column(name = "code", nullable = false)
     @NotNull
-    BigDecimal quantity;
+    String code;
 
     /**
-     * Идентификатор дополнительной единицы измерения (код единицы измерения справочника КССС «Единицы измерения»).
+     * Значение параметра.
+     */
+    @Column(name = "value", nullable = false)
+    @NotNull
+    BigDecimal value;
+
+    /**
+     * Единица измерения значения параметра (код единицы измерения справочника КССС «Единицы измерения»).
      */
     @ManyToOne
-    @JoinColumn(name = "uom_id", nullable = false)
-    @NotNull
+    @JoinColumn(name = "uom_id")
     Uom uom;
 }

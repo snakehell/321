@@ -2,11 +2,15 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.AdditionalUom;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.VolumeWeightRecalculationParam;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StAdditionalUom;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StVolumeWeightRecalculationParam;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -27,24 +31,24 @@ public abstract class TransshipmentActIntegrationMapper {
             qualifiedByName = "extractShipmentConditionCode")
     @Mapping(target = "positions", source = "groupedPositions")
     abstract TransshipmentAct mapToDto(
-            com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct entity,
-            Collection<TransshipmentActPosition> groupedPositions);
+            StTransshipmentAct entity,
+            Collection<StTransshipmentActPosition> groupedPositions);
 
     @Mapping(target = "value", source = "value", numberFormat = "#.######")
     @Mapping(target = "uomCode", source = "uom", qualifiedByName = "extractUomCode")
     abstract VolumeWeightRecalculationParam mapToDto(
-            com.icicall.lukoil.superproject.domain.main.transshipmentacts.VolumeWeightRecalculationParam entity);
+            StVolumeWeightRecalculationParam entity);
 
     @Mapping(target = "ticket", source = "externalCode")
     @Mapping(target = "materialCode", source = "material", qualifiedByName = "extractMaterialCode")
     @Mapping(target = "deleted", source = "deleted", qualifiedByName = "resolveDeletedSign")
     @Mapping(target = "uomCode", source = "uom", qualifiedByName = "extractUomCode")
-    abstract com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentActPosition mapToDto(
-            TransshipmentActPosition entity);
+    abstract TransshipmentActPosition mapToDto(
+            StTransshipmentActPosition entity);
 
     @Mapping(target = "uomCode", source = "uom", qualifiedByName = "extractUomCode")
     abstract AdditionalUom mapToDto(
-            com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalUom entity);
+            StAdditionalUom entity);
 
     @Named("extractRouteNodeCode")
     String extractRouteNodeCode(RouteNode routeNode) {

@@ -1,0 +1,49 @@
+package com.icicall.lukoil.superproject.application.externalencodingdictionaries;
+
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.externalencodingdictionaries.ExternalEncodingDictionary;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+import static java.util.stream.Collectors.toList;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ExternalEncodingDictionaryService {
+
+    final ExternalEncodingDictionaries externalEncodingDictionaries;
+    final ExternalEncodingDictionaryMapper mapper;
+
+    public List<ExternalEncodingDictionaryDto> getAll(
+            @NonNull ExternalEncodingDictionarySearchCriteria searchCriteria) {
+        return externalEncodingDictionaries.getAll(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
+    }
+
+    public ExternalEncodingDictionaryDto get(UUID id) {
+        return mapper.mapToDto(externalEncodingDictionaries.get(id));
+    }
+
+    @Transactional
+    public ExternalEncodingDictionary save(ExternalEncodingDictionaryDto dto) {
+        ExternalEncodingDictionary externalEncodingDictionary = mapper.mapToEntity(dto);
+        return externalEncodingDictionaries.add(externalEncodingDictionary);
+    }
+
+    @Transactional
+    public void remove(UUID id) {
+        externalEncodingDictionaries.remove(id);
+    }
+}
