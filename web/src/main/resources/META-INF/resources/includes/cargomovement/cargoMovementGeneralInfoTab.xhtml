@@ -1,0 +1,75 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType"
+                       var="DocumentType"/>
+
+    <c:set var="cargoMovementAct"
+           value="#{cargoMovementEditor.cargoMovement}"/>
+
+    <div class="editor-block">
+        <div class="row">
+            <i:inputText label="#{portalBundle['id']}"
+                         value="#{cargoMovementAct.id}"
+                         disabled="true"
+                         styleClass="col s12 m6"/>
+
+            <i:selectOneMenu value="#{cargoMovementAct.documentType}"
+                             label="#{applicationBundle['documentType']}"
+                             disabled="true"
+                             styleClass="col s12 m6">
+                <f:selectItem/>
+                <f:selectItems value="#{DocumentType.values()}"
+                               var="documentType"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, documentType)}"/>
+            </i:selectOneMenu>
+
+            <i:selectOneMenu value="#{cargoMovementAct.cargoType}"
+                             label="#{applicationBundle['cargoType']}"
+                             disabled="true"
+                             styleClass="col s12 m6">
+                <f:selectItem/>
+                <f:selectItems value="#{CargoType.values()}"
+                               var="cargoType"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+            </i:selectOneMenu>
+
+            <i:selectOneMenu value="#{cargoMovementAct.shipmentCondition}"
+                             label="#{applicationBundle['shipmentCondition']}"
+                             converter="#{selectItemsIdentifiableConverter}"
+                             disabled="true"
+                             styleClass="col s12 m6">
+                <f:selectItem itemLabel=""/>
+                <f:selectItems value="#{cargoMovementEditor.shipmentConditions}"
+                               var="shipmentCondition"
+                               itemLabel="#{shipmentCondition.name}"/>
+            </i:selectOneMenu>
+
+            <i:inputText label="#{applicationBundle['actNumber']}"
+                         value="#{cargoMovementAct.number}"
+                         required="true"
+                         styleClass="col s12 m6"/>
+
+            <i:datepicker label="#{applicationBundle['actDate']}"
+                          value="#{cargoMovementAct.date}"
+                          required="true"
+                          styleClass="col s12 m6"/>
+
+            <super:wrapper rendered="#{cargoMovementAct.cargoType == CargoType.OIL}">
+                <ui:include src="fields/cargoMovementActByOil.xhtml"/>
+            </super:wrapper>
+
+            <super:wrapper rendered="#{cargoMovementAct.cargoType == CargoType.OIL_PRODUCT}">
+                <ui:include src="fields/cargoMovementActByOilProduct.xhtml"/>
+            </super:wrapper>
+        </div>
+    </div>
+</ui:composition>
