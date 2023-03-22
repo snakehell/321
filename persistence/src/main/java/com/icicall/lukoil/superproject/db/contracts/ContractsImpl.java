@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.db.contracts;
 
 import com.icicall.lukoil.superproject.application.contracts.Contracts;
-import com.icicall.lukoil.superproject.common.contracts.SearchCriteria;
+import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
@@ -52,19 +52,19 @@ public class ContractsImpl implements Contracts {
     }
 
     @Override
-    public Collection<Contract> getAll(@NonNull SearchCriteria searchCriteria) {
+    public Collection<Contract> getAll(@NonNull ContractSearchCriteria contractSearchCriteria) {
         val query = jooq.create()
                 .select()
                 .from(CONTRACTS)
-                .where(buildCondition(searchCriteria));
+                .where(buildCondition(contractSearchCriteria));
         return jooq.fetch(query, Contract.class);
     }
 
-    private Condition buildCondition(SearchCriteria searchCriteria) {
+    private Condition buildCondition(ContractSearchCriteria contractSearchCriteria) {
         Condition condition = noCondition();
 
-        if (StringUtils.hasText(searchCriteria.getTemplate())) {
-            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate());
+        if (StringUtils.hasText(contractSearchCriteria.getTemplate())) {
+            val template = QueryUtils.getPatternToLikeCondition(contractSearchCriteria.getTemplate());
             condition = condition.and(CONTRACTS.CODE.likeIgnoreCase(template)
                     .or(CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(template))
                     .or(CONTRACTS.FULL_NUMBER.likeIgnoreCase(template)));

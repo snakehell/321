@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.application.cargomovement;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
 import lombok.AccessLevel;
@@ -23,12 +25,11 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CargoMovementService {
-
-    private static List<CargoMovementDto> dtos = Collections.emptyList();
+    private static List<CargoMovementReportDto> dtos = Collections.emptyList();
 
     @PostConstruct
     private void init() {
-        CargoMovementDto dto1 = CargoMovementDto.builder()
+        CargoMovementReportDto dto1 = CargoMovementReportDto.builder()
                 .id(UUID.randomUUID())
                 .transferStatus(TransferStatus.SUCCESS)
                 .shipmentConditionName("Трубопровод")
@@ -44,7 +45,7 @@ public class CargoMovementService {
                 .manufacturerName("ЮНЭРГО СЕРВИС ООО")
                 .build();
 
-        CargoMovementDto dto2 = CargoMovementDto.builder()
+        CargoMovementReportDto dto2 = CargoMovementReportDto.builder()
                 .id(UUID.randomUUID())
                 .transferStatus(TransferStatus.FAILURE)
                 .shipmentConditionName("Ж/д транспорт")
@@ -63,11 +64,22 @@ public class CargoMovementService {
         dtos = List.of(dto1, dto2);
     }
 
-    public List<CargoMovementDto> getAll(@NotNull CargoMovementSearchCriteria cargoMovementSearchCriteria) {
+    public List<CargoMovementReportDto> getReports(@NotNull CargoMovementSearchCriteria cargoMovementSearchCriteria) {
         return dtos;
     }
 
+    public CargoMovementDto copy(UUID id) {
+        return CargoMovementDto.builder()
+                .id(UUID.randomUUID())
+                .documentType(DocumentType.RECEIPT)
+                .build();
+    }
+
     public CargoMovementDto get(UUID id) {
-        return dtos.get(0);
+        return CargoMovementDto.builder()
+                .id(UUID.randomUUID())
+                .documentType(DocumentType.RECEIPT)
+                .cargoType(CargoType.OIL)
+                .build();
     }
 }

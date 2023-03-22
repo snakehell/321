@@ -1,0 +1,67 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType"
+                       var="DocumentType"/>
+
+    <i:popup id="cargoMovementCreateActPopup"
+             title="#{applicationBundle['registerAct']}"
+             styleClass="selection-popup">
+
+        <h:form id="cargoMovementCreateActPopupForm">
+            <div class="row">
+                <i:selectOneMenu value="#{cargoMovementCreateActPopup.documentType}"
+                                 label="#{applicationBundle['documentType']}"
+                                 required="true"
+                                 styleClass="col s12">
+                    <f:selectItem/>
+                    <f:selectItems value="#{DocumentType.values()}"
+                                   var="documentType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, documentType)}"/>
+                </i:selectOneMenu>
+
+                <i:selectOneMenu value="#{cargoMovementCreateActPopup.cargoType}"
+                                 label="#{applicationBundle['cargoType']}"
+                                 required="true"
+                                 styleClass="col s12">
+                    <f:selectItem/>
+                    <f:selectItems value="#{CargoType.values()}"
+                                   var="cargoType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                </i:selectOneMenu>
+
+                <i:selectOneMenu value="#{cargoMovementCreateActPopup.shipmentCondition}"
+                                 label="#{applicationBundle['shipmentCondition']}"
+                                 converter="#{selectItemsIdentifiableConverter}"
+                                 required="true"
+                                 styleClass="col s12">
+                    <f:selectItem itemLabel=""/>
+                    <f:selectItems value="#{cargoMovementManager.shipmentConditions}"
+                                   var="shipmentCondition"
+                                   itemLabel="#{shipmentCondition.name}"/>
+                </i:selectOneMenu>
+            </div>
+
+            <div class="card-action">
+                <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                object="#{cargoMovementCreateActPopup.createAct()}"
+                                label="#{portalBundle['create']}"
+                                parentComponent="cargoMovementContainer"
+                                afterSave="#{cargoMovementManager.update()}"
+                                renderAfterSave="cargoMovementForm"
+                                execute="@form"
+                                render="@form"
+                                styleClass="btn waves-effect waves-light"/>
+            </div>
+        </h:form>
+    </i:popup>
+</ui:composition>

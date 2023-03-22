@@ -1,0 +1,35 @@
+package com.icicall.lukoil.superproject.web.components.contracts;
+
+import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.lukoil.superproject.application.contracts.ContractService;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+import javax.faces.view.ViewScoped;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+
+
+@Component
+@ViewScoped
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ContractChooserManager {
+    ContractService service;
+    ResourceBundle messagesBundle;
+
+    public List<ContractDto> search(ContractSearchCriteria searchCriteria) {
+        if (!StringUtils.hasText(searchCriteria.getTemplate()) || searchCriteria.getTemplate().length() < 3) {
+            Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            return new ArrayList<>();
+        }
+
+        return service.getAll(searchCriteria);
+    }
+}
