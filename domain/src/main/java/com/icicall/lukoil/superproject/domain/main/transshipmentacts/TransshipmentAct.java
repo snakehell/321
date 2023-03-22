@@ -1,17 +1,24 @@
 package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
 
+import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.CascadeType;
+import javax.persistence.CollectionTable;
 import javax.persistence.Column;
+import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
@@ -72,7 +79,34 @@ public class TransshipmentAct {
     Operation operation;
 
     /**
-     * Место перевалки (код транспортного узла справочника КССС «Транспортные узлы»).
+     * Тип груза.
+     * OIL (Нефть)
+     * GAS_CONDENSATE (Газовый конденсат)
+     * OIL_PRODUCT (Нефтепродукт)
+     */
+    @Column(name = "cargo_type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    CargoType cargoType;
+
+    /**
+     * Материал (справочник КССС «Продукты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "material_id", nullable = false)
+    @NotNull
+    MaterialTechnicalResource material;
+
+    /**
+     * Условие отгрузки (справочника КССС «Условия отгрузки»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "shipment_condition_id", nullable = false)
+    @NotNull
+    ShipmentCondition shipmentCondition;
+
+    /**
+     * Пункт перевалки (справочник КССС «Транспортные узлы»).
      */
     @ManyToOne
     @JoinColumn(name = "transshipment_point_id", nullable = false)
@@ -80,18 +114,36 @@ public class TransshipmentAct {
     RouteNode transshipmentPoint;
 
     /**
-     * Место назначения (код транспортного узла справочника КССС «Транспортные узлы»).
+     * Пункт назначения (справочник КССС «Транспортные узлы»).
      */
     @ManyToOne
     @JoinColumn(name = "destination_point_id")
     RouteNode destinationPoint;
 
     /**
-     * Тип транспорта (код способа транспортировки справочника КССС «Способы транспортировки»).
+     * Танкер (справочник «Танкеры»).
      */
     @ManyToOne
-    @JoinColumn(name = "shipment_condition_id")
-    ShipmentCondition shipmentCondition;
+    @JoinColumn(name = "tanker_id")
+    Tanker tanker;
+
+    /**
+     * Номер транспортного средства (в случае трубной отгрузки 'PIPE').
+     */
+    @Column(name = "vehicle_number")
+    String vehicleNumber;
+
+    /**
+     * Номер грузовой таможенной декларации.
+     */
+    @Column(name = "customs_cargo_declaration")
+    String customsCargoDeclaration;
+
+    @ElementCollection
+    @CollectionTable(name = "transshipment_act_amounts",
+            joinColumns = @JoinColumn(name = "transshipment_act_id"))
+    @Fetch(value = FetchMode.SUBSELECT)
+    Set<Amount> amounts = new HashSet<>();
 
     /**
      * Позиции акта.
@@ -100,7 +152,7 @@ public class TransshipmentAct {
     Set<TransshipmentActPosition> positions = new HashSet<>();
 
     /**
-     * Дополнительные ЕИ.
+     * Параметры объемно-массового пересчета (паспорт качества).
      */
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "transshipmentAct", orphanRemoval = true)
     Set<VolumeWeightRecalculationParam> volumeWeightRecalculationParams = new HashSet<>();

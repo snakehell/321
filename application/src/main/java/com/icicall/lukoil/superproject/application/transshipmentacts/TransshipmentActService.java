@@ -3,8 +3,8 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 import com.icicall.ideal.jobs.api.JobFactory;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDto;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
@@ -65,7 +65,7 @@ public class TransshipmentActService {
     }
 
     public void updateExternalCode(UUID positionId, String externalCode) {
-        TransshipmentActPosition position = transshipmentActs.getPosition(positionId);
+        StTransshipmentActPosition position = transshipmentActs.getPosition(positionId);
         position.setExternalCode(externalCode);
         transshipmentActs.add(position);
     }
@@ -73,9 +73,9 @@ public class TransshipmentActService {
     @Value
     private static class ActGroup {
         String ticket;
-        TransshipmentAct act;
+        StTransshipmentAct act;
 
-        ActGroup(TransshipmentActPosition position) {
+        ActGroup(StTransshipmentActPosition position) {
             this.ticket = position.getExternalCode();
             this.act = position.getTransshipmentAct();
         }

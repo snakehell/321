@@ -1,4 +1,4 @@
-create table if not exists transshipment_acts (
+create table if not exists st_transshipment_acts (
     id                      uuid    not null,
     number                  varchar not null,
     date                    date    not null,
@@ -7,16 +7,16 @@ create table if not exists transshipment_acts (
     destination_point_id    uuid,
     shipment_condition_id   uuid,
 
-    constraint transshipment_acts_pk primary key (id),
-    constraint transshipment_acts_transshipment_point_id_fk
+    constraint st_transshipment_acts_pk primary key (id),
+    constraint st_transshipment_acts_transshipment_point_id_fk
         foreign key (transshipment_point_id) references route_nodes (id),
-    constraint transshipment_acts_destination_point_id_fk
+    constraint st_transshipment_acts_destination_point_id_fk
         foreign key (destination_point_id) references route_nodes (id),
-    constraint transshipment_acts_shipment_condition_id_fk
+    constraint st_transshipment_acts_shipment_condition_id_fk
         foreign key (shipment_condition_id) references shipment_conditions (id)
 );
 
-create table if not exists transshipment_acts_aud (
+create table if not exists st_transshipment_acts_aud (
     id                      uuid    not null,
     rev                     integer not null,
     revtype                 smallint,
@@ -27,11 +27,11 @@ create table if not exists transshipment_acts_aud (
     destination_point_id    uuid,
     shipment_condition_id   uuid,
 
-    constraint transshipment_acts_aud_pk primary key (id, rev),
-    constraint transshipment_acts_aud_rev_fk foreign key (rev) references custom_revinfo(id)
+    constraint st_transshipment_acts_aud_pk primary key (id, rev),
+    constraint st_transshipment_acts_aud_rev_fk foreign key (rev) references custom_revinfo(id)
 );
 
-create table if not exists transshipment_act_positions (
+create table if not exists st_transshipment_act_positions (
     id                          uuid    not null,
     act_id                      uuid    not null,
     external_code               varchar,
@@ -54,16 +54,16 @@ create table if not exists transshipment_act_positions (
     vehicle_number_previous     varchar,
     inventory_batch_prev        varchar,
 
-    constraint transshipment_act_positions_pk primary key (id),
-    constraint transshipment_act_positions_act_id_fk
-        foreign key (act_id) references transshipment_acts (id),
-    constraint transshipment_act_positions_material_id_fk
+    constraint st_transshipment_act_positions_pk primary key (id),
+    constraint st_transshipment_act_positions_act_id_fk
+        foreign key (act_id) references st_transshipment_acts (id),
+    constraint st_transshipment_act_positions_material_id_fk
         foreign key (material_id) references material_technical_resources (id),
-    constraint transshipment_act_positions_uom_id_fk
+    constraint st_transshipment_act_positions_uom_id_fk
         foreign key (uom_id) references uoms (id)
 );
 
-create table if not exists transshipment_act_positions_aud (
+create table if not exists st_transshipment_act_positions_aud (
     id                          uuid    not null,
     rev                         integer not null,
     revtype                     smallint,
@@ -88,50 +88,50 @@ create table if not exists transshipment_act_positions_aud (
     vehicle_number_previous     varchar,
     inventory_batch_prev        varchar,
 
-    constraint transshipment_act_positions_aud_pk primary key (id, rev),
-    constraint transshipment_act_positions_aud_rev_fk foreign key (rev) references custom_revinfo(id)
+    constraint st_transshipment_act_positions_aud_pk primary key (id, rev),
+    constraint st_transshipment_act_positions_aud_rev_fk foreign key (rev) references custom_revinfo(id)
 );
 
-create table if not exists transshipment_act_position_add_uoms (
+create table if not exists st_transshipment_act_position_add_uoms (
     id                  uuid    not null,
     act_position_id     uuid    not null,
     quantity            numeric(16,3)   not null,
     uom_id              uuid    not null,
 
-    constraint transshipment_act_position_add_uoms_pk primary key (id),
-    constraint transshipment_act_position_add_uoms_act_position_id_fk
-       foreign key (act_position_id) references transshipment_act_positions (id),
-    constraint transshipment_act_position_add_uoms_uom_id_fk
+    constraint st_transshipment_act_position_add_uoms_pk primary key (id),
+    constraint st_transshipment_act_position_add_uoms_act_position_id_fk
+       foreign key (act_position_id) references st_transshipment_act_positions (id),
+    constraint st_transshipment_act_position_add_uoms_uom_id_fk
        foreign key (uom_id) references uoms (id)
 );
 
-create table if not exists transshipment_act_position_add_uoms_aud (
+create table if not exists st_transshipment_act_position_add_uoms_aud (
     id                  uuid    not null,
     rev                 integer not null,
     revtype             smallint,
-    act_position_id     uuid    not null,
-    quantity            numeric(16,3)   not null,
-    uom_id              uuid    not null,
+    act_position_id     uuid,
+    quantity            numeric(16,3),
+    uom_id              uuid,
 
-    constraint transshipment_act_position_add_uoms_aud_pk primary key (id, rev),
-    constraint transshipment_act_position_add_uoms_aud_rev_fk foreign key (rev) references custom_revinfo(id)
+    constraint st_transshipment_act_position_add_uoms_aud_pk primary key (id, rev),
+    constraint st_transshipment_act_position_add_uoms_aud_rev_fk foreign key (rev) references custom_revinfo(id)
 );
 
-create table if not exists transshipment_act_volume_weight_recalc_params (
+create table if not exists st_transshipment_act_volume_weight_recalc_params (
     id          uuid    not null,
     act_id      uuid    not null,
     code        varchar not null,
     value       numeric(16,6)   not null,
     uom_id      uuid,
 
-    constraint transshipment_act_volume_weight_recalc_params_pk primary key (id),
-    constraint transshipment_act_volume_weight_recalc_params_act_id_fk
-       foreign key (act_id) references transshipment_acts (id),
-    constraint transshipment_act_volume_weight_recalc_params_uom_id_fk
+    constraint st_transshipment_act_volume_weight_recalc_params_pk primary key (id),
+    constraint st_transshipment_act_volume_weight_recalc_params_act_id_fk
+       foreign key (act_id) references st_transshipment_acts (id),
+    constraint st_transshipment_act_volume_weight_recalc_params_uom_id_fk
        foreign key (uom_id) references uoms (id)
 );
 
-create table if not exists transshipment_act_volume_weight_recalc_params_aud (
+create table if not exists st_transshipment_act_volume_weight_recalc_params_aud (
     id          uuid    not null,
     rev         integer not null,
     revtype     smallint,
@@ -140,6 +140,7 @@ create table if not exists transshipment_act_volume_weight_recalc_params_aud (
     value       numeric(16,6),
     uom_id      uuid,
 
-    constraint transshipment_act_volume_weight_recalc_params_aud_pk primary key (id, rev),
-    constraint transshipment_act_volume_weight_recalc_params_aud_rev_fk foreign key (rev) references custom_revinfo(id)
+    constraint st_transshipment_act_volume_weight_recalc_params_aud_pk primary key (id, rev),
+    constraint st_transshipment_act_volume_weight_recalc_params_aud_rev_fk
+        foreign key (rev) references custom_revinfo (id)
 );
