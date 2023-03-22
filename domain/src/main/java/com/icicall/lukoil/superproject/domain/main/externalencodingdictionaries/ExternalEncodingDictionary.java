@@ -38,7 +38,7 @@ public class ExternalEncodingDictionary {
     @Column(name = "external_code", nullable = false)
     String externalCode;
 
-    @Column(name = "description")
+    @Column(name = "description", nullable = false)
     String description;
 
     @Column(name = "document_type", nullable = true)
