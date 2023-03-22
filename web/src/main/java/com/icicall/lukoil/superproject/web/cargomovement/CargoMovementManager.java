@@ -1,7 +1,10 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
+import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
@@ -37,6 +40,7 @@ public class CargoMovementManager implements Serializable {
     final CargoMovementService cargoMovementService;
     final ShipmentConditionService shipmentConditionService;
     final CargoMovementCopyStrategy copyStrategy;
+    final OilTypeService oilTypeService;
 
     @Getter
     final Filters filters;
@@ -49,12 +53,19 @@ public class CargoMovementManager implements Serializable {
     boolean allSelected;
 
     @Getter
+    List<OilTypeDto> oilTypes;
+
+    @Getter
     List<ShipmentConditionDto> shipmentConditions;
 
     @PostConstruct
     private void init() {
         shipmentConditions = shipmentConditionService.getAll();
         shipmentConditions.sort(Comparator.comparing(ShipmentConditionDto::getName));
+
+        oilTypes = oilTypeService.getAll(OilTypeSearchCriteria.builder()
+                .build());
+
         update();
     }
 
@@ -77,6 +88,12 @@ public class CargoMovementManager implements Serializable {
 
     public CargoMovementDto copy(UUID id) {
         return copyStrategy.copy(cargoMovementService.copy(id));
+    }
+
+    public void onCargoTypeChange() {
+        filters.setMtrNode(null);
+        filters.setOilType(null);
+        filters.setManufacturer(null);
     }
 
     public void onShipmentConditionChange() {
@@ -102,34 +119,37 @@ public class CargoMovementManager implements Serializable {
     public static class Filters implements Serializable {
         DocumentType documentType;
         CargoType cargoType;
-        ShipmentConditionDto shipmentCondition;
         MaterialTechnicalResourceNodeDto mtrNode;
+        OilTypeDto oilType;
+        CounterpartyDto manufacturer;
+        ShipmentConditionDto shipmentCondition;
+        TankerDto tanker;
+        String routeTelegram;
+        String vehicleNumber;
         LocalDate sinceDate = DateUtils.getStartOfCurrentMonth();
         LocalDate tillDate = DateUtils.getEndOfCurrentMonth();
-        String routeTelegram;
-        TankerDto tanker;
-        String vehicleNumber;
         String documentNumber;
         RouteNodeDto operationPoint;
         RouteNodeDto departurePoint;
         RouteNodeDto destinationPoint;
-        CounterpartyDto manufacturer;
 
         public CargoMovementSearchCriteria toSearchCriteria() {
             return CargoMovementSearchCriteria.builder()
                     .documentType(documentType)
                     .cargoType(cargoType)
-                    .shipmentCondition(shipmentCondition)
                     .mtrNode(mtrNode)
+                    .oilType(oilType)
+                    .manufacturer(manufacturer)
+                    .shipmentCondition(shipmentCondition)
+                    .tanker(tanker)
+                    .routeTelegram(routeTelegram)
+                    .vehicleNumber(vehicleNumber)
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
-                    .routeTelegram(routeTelegram)
-                    .tanker(tanker)
-                    .vehicleNumber(vehicleNumber)
+                    .documentNumber(documentNumber)
                     .operationPoint(operationPoint)
                     .departurePoint(departurePoint)
                     .destinationPoint(destinationPoint)
-                    .manufacturer(manufacturer)
                     .build();
         }
     }

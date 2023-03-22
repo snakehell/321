@@ -2,6 +2,7 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:p="http://primefaces.org/ui"
@@ -27,17 +28,51 @@
                                         searchAction="#{cargoMovementManager.update}"
                                         styleClass="card">
                     <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{cargoMovementManager.filters}"/>
+
                         <div class="row">
-                            <i:selectOneMenu value="#{cargoMovementManager.filters.cargoType}"
+                            <i:selectOneMenu value="#{filters.cargoType}"
                                              label="#{applicationBundle['cargoType']}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem/>
                                 <f:selectItems value="#{CargoType.values()}"
                                                var="cargoType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{cargoMovementManager.onCargoTypeChange()}"
+                                        update="cargoMovementForm:cargoMovementWrapper:dependentFieldsOnCargoType"
+                                        partialSubmit="true"/>
                             </i:selectOneMenu>
 
-                            <i:selectOneMenu value="#{cargoMovementManager.filters.shipmentCondition}"
+                            <div jsf:id="dependentFieldsOnCargoType">
+                                <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
+                                                                                  value="#{filters.mtrNode}"
+                                                                                  label="#{applicationBundle['product']}"
+                                                                                  rendered="#{filters.cargoType eq CargoType.GAS_CONDENSATE
+                                                                                          or filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                                                                  styleClass="col s12 m6 xl12"/>
+
+                                <i:selectOneMenu id="oilTypeSelectOneMenu"
+                                                 value="#{filters.oilType}"
+                                                 label="#{applicationBundle['oilType']}"
+                                                 converter="#{selectItemsIdentifiableConverter}"
+                                                 rendered="#{filters.cargoType eq CargoType.OIL}"
+                                                 styleClass="col s12 m6 xl12">
+                                    <f:selectItem itemLabel=""/>
+                                    <f:selectItems value="#{cargoMovementManager.oilTypes}"
+                                                   var="oilType"
+                                                   itemLabel="#{oilType.name}"/>
+                                </i:selectOneMenu>
+
+                                <super:counterpartyChooser label="#{applicationBundle['manufacturer']}"
+                                                           value="#{filters.manufacturer}"
+                                                           rendered="#{not empty filters.cargoType}"
+                                                           styleClass="col s12 m6 xl12"/>
+                            </div>
+
+                            <i:selectOneMenu value="#{filters.shipmentCondition}"
                                              label="#{applicationBundle['shipmentCondition']}"
                                              converter="#{selectItemsIdentifiableConverter}"
                                              styleClass="col s12 m6 xl12">
@@ -52,11 +87,26 @@
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
 
-                            <super:materialTechnicalResourceTreeSingleChooser label="#{applicationBundle['product']}"
-                                                                              value="#{cargoMovementManager.filters.mtrNode}"
-                                                                              styleClass="col s12 m6 xl12"/>
+                            <div jsf:id="dependentFieldsOnShipmentCondition">
+                                <i:inputText label="#{applicationBundle['routeTelegram']}"
+                                             value="#{filters.routeTelegram}"
+                                             rendered="#{cargoMovementManager.isShipmentConditionPipe()}"
+                                             styleClass="col s12 m6 xl12"/>
 
-                            <i:selectOneMenu value="#{cargoMovementManager.filters.documentType}"
+                                <super:tankerChooser label="#{applicationBundle['vehicleNumber']}"
+                                                     value="#{filters.tanker}"
+                                                     rendered="#{cargoMovementManager.isShipmentConditionSea()}"
+                                                     styleClass="col s12 m6 xl12"/>
+
+                                <i:inputText label="#{applicationBundle['vehicleNumber']}"
+                                             value="#{filters.vehicleNumber}"
+                                             rendered="#{not cargoMovementManager.isShipmentConditionSea()
+                                                         and not cargoMovementManager.isShipmentConditionPipe()
+                                                         and not empty filters.shipmentCondition}"
+                                             styleClass="col s12 m6 xl12"/>
+                            </div>
+
+                            <i:selectOneMenu value="#{filters.documentType}"
                                              label="#{applicationBundle['documentType']}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem/>
@@ -66,50 +116,28 @@
                             </i:selectOneMenu>
 
                             <i:datepicker label="#{applicationBundle['since']}"
-                                          value="#{cargoMovementManager.filters.sinceDate}"
+                                          value="#{filters.sinceDate}"
                                           styleClass="col s12 m6 xl12"/>
 
                             <i:datepicker label="#{applicationBundle['till']}"
-                                          value="#{cargoMovementManager.filters.tillDate}"
+                                          value="#{filters.tillDate}"
                                           styleClass="col s12 m6 xl12"/>
 
-                            <div jsf:id="dependentFieldsOnShipmentCondition">
-                                <i:inputText label="#{applicationBundle['routeTelegram']}"
-                                             value="#{cargoMovementManager.filters.routeTelegram}"
-                                             rendered="#{cargoMovementManager.isShipmentConditionPipe()}"
-                                             styleClass="col s12 m6 xl12"/>
-
-                                <super:tankerChooser label="#{applicationBundle['vehicleNumber']}"
-                                                     value="#{cargoMovementManager.filters.tanker}"
-                                                     rendered="#{cargoMovementManager.isShipmentConditionSea()}"
-                                                     styleClass="col s12 m6 xl12"/>
-
-                                <i:inputText label="#{applicationBundle['vehicleNumber']}"
-                                             value="#{cargoMovementManager.filters.vehicleNumber}"
-                                             rendered="#{not cargoMovementManager.isShipmentConditionSea()
-                                                         and not cargoMovementManager.isShipmentConditionPipe()}"
-                                             styleClass="col s12 m6 xl12"/>
-                            </div>
-
                             <i:inputText label="#{applicationBundle['documentNumber']}"
-                                         value="#{cargoMovementManager.filters.documentNumber}"
+                                         value="#{filters.documentNumber}"
                                          styleClass="col s12 m6 xl12"/>
 
                             <super:routeNodeChooser label="#{applicationBundle['operationPoint']}"
-                                                    value="#{cargoMovementManager.filters.operationPoint}"
+                                                    value="#{filters.operationPoint}"
                                                     styleClass="col s12 m6 xl12"/>
 
                             <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
-                                                    value="#{cargoMovementManager.filters.departurePoint}"
+                                                    value="#{filters.departurePoint}"
                                                     styleClass="col s12 m6 xl12"/>
 
                             <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
-                                                    value="#{cargoMovementManager.filters.destinationPoint}"
+                                                    value="#{filters.destinationPoint}"
                                                     styleClass="col s12 m6 xl12"/>
-
-                            <super:counterpartyChooser label="#{applicationBundle['manufacturer']}"
-                                                       value="#{cargoMovementManager.filters.manufacturer}"
-                                                       styleClass="col s12 m6 xl12"/>
                         </div>
                     </f:facet>
 
