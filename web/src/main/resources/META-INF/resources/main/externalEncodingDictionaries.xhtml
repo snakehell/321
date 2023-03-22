@@ -1,0 +1,124 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/externalencodingdictionaries/externalEncodingDictionariesEditor.xhtml"/>
+
+        <div id="externalEncodingDictionariesContainer" class="wide-container">
+            <h:form id="externalEncodingDictionariesForm">
+                <i:dataComponentWrapper id="externalEncodingDictionariesWrapper"
+                                        settingsHolder="#{workplaceSettingsHolder}"
+                                        searchAction="#{externalEncodingDictionaryManager.update}"
+                                        styleClass="card">
+                    <f:facet name="filters">
+                        <div class="row">
+                            <o:importConstants type="com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging"
+                                               var="Belonging"/>
+                            <i:selectOneMenu value="#{externalEncodingDictionaryManager.filters.belonging}"
+                                             label="#{applicationBundle['dictionaryBelonging']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{Belonging.values()}"
+                                               var="belonging"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, belonging)}"/>
+                            </i:selectOneMenu>
+
+                            <i:inputText label="#{applicationBundle['externalCodeOrDescription']}"
+                                         value="#{externalEncodingDictionaryManager.filters.externalCode}"
+                                         styleClass="col s12 m6 xl12"/>
+
+                            <o:importConstants type="com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType"
+                                               var="DocumentType"/>
+                            <i:selectOneMenu value="#{externalEncodingDictionaryManager.filters.documentType}"
+                                             label="#{applicationBundle['documentType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{DocumentType.values()}"
+                                               var="documentType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, documentType)}"/>
+                            </i:selectOneMenu>
+
+                            <i:inputText label="#{applicationBundle['ksssCode']}"
+                                         value="#{externalEncodingDictionaryManager.filters.ksssCode}"
+                                         styleClass="col s12 m6 xl12"/>
+                        </div>
+                    </f:facet>
+
+                    <p:dataTable id="externalEncodingDictionaryTable"
+                                 value="#{externalEncodingDictionaryManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i:editorHandle
+                                        editor="externalEncodingDictionaryEditorForm:editor"
+                                        object="#{externalEncodingDictionaryManager.create()}"
+                                        parentComponent="externalEncodingDictionariesContainer"
+                                        afterSave="#{externalEncodingDictionaryManager.update()}"
+                                        renderAfterSave="externalEncodingDictionariesForm"
+                                        icon="fa fa-plus-circle"
+                                        rendered="#{accessLevels.canWrite()}"
+                                        title="#{portalBundle['create']}"
+                                        styleClass="btn-flat"/>
+                            </f:facet>
+
+                            <i:editorHandle editor="externalEncodingDictionaryEditorForm:editor"
+                                            object="#{externalEncodingDictionaryManager.get(item.id)}"
+                                            parentComponent="externalEncodingDictionariesContainer"
+                                            afterSave="#{externalEncodingDictionaryManager.update}"
+                                            renderAfterSave="externalEncodingDictionariesForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['externalCode']}"
+                                  styleClass="code">
+                            <h:outputText value="#{item.externalCode}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['description']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.description}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['documentType']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.documentType)}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['ksssCode']}"
+                                  styleClass="code">
+                            <h:outputText value="#{item.ksssCode}"/>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  rendered="#{accessLevels.canDelete()}">
+                            <p:commandLink action="#{externalEncodingDictionaryManager.remove(item)}"
+                                           process="@this"
+                                           update="externalEncodingDictionaryTable"
+                                           styleClass="btn-flat">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

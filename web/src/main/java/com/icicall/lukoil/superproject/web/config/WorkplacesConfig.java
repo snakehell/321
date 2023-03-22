@@ -22,6 +22,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Соответствие кодировок справочников.
+     */
+    @Bean
+    public Workplace externalEncodingDictionariesWorkplace() {
+        return Workplace.builder()
+                .id("main.externalEncodingDictionaries")
+                .path("/main/externalEncodingDictionaries.xhtml")
+                .build();
+    }
+
+    /**
      * "Акты слива, отгрузки и перевалки".
      */
     @Bean
