@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.application.contracts;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
-import com.icicall.lukoil.superproject.common.contracts.SearchCriteria;
+import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -33,8 +33,8 @@ public class ContractService {
         return contracts.add(contract);
     }
 
-    public List<ContractDto> getAll(@NonNull SearchCriteria searchCriteria) {
-        return contracts.getAll(searchCriteria)
+    public List<ContractDto> getAll(@NonNull ContractSearchCriteria contractSearchCriteria) {
+        return contracts.getAll(contractSearchCriteria)
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());

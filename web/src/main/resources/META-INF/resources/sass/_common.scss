@@ -100,6 +100,15 @@ table {
   white-space: pre;
 }
 
+.ui-tabs.tabs {
+  height: auto;
+  white-space: normal;
+}
+
+.ui-tabs .ui-tabs-nav li.ui-tabs-selected a {
+  border-bottom: solid 2px;
+}
+
 .if-data-component-wrapper {
   > .toolbar {
     > .actions {

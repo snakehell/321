@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditi
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
@@ -41,7 +42,7 @@ public class CargoMovementManager implements Serializable {
     final Filters filters;
 
     @Getter
-    List<CargoMovementDto> items;
+    List<CargoMovementReportDto> items;
 
     @Getter
     @Setter
@@ -58,7 +59,7 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void update() {
-        items = cargoMovementService.getAll(filters.toSearchCriteria());
+        items = cargoMovementService.getReports(filters.toSearchCriteria());
     }
 
     public void onAllSelected() {
@@ -67,13 +68,7 @@ public class CargoMovementManager implements Serializable {
 
     public void onItemSelected() {
         allSelected = items.stream()
-                .allMatch(CargoMovementDto::isSelected);
-    }
-
-
-    public CargoMovementDto create() {
-        return CargoMovementDto.builder()
-                .build();
+                .allMatch(CargoMovementReportDto::isSelected);
     }
 
     public CargoMovementDto get(UUID id) {
@@ -81,7 +76,7 @@ public class CargoMovementManager implements Serializable {
     }
 
     public CargoMovementDto copy(UUID id) {
-        return copyStrategy.copy(cargoMovementService.get(id));
+        return copyStrategy.copy(cargoMovementService.copy(id));
     }
 
     public void onShipmentConditionChange() {
@@ -90,11 +85,11 @@ public class CargoMovementManager implements Serializable {
         filters.setVehicleNumber(null);
     }
 
-    public boolean isShipmentsConditionSea() {
+    public boolean isShipmentConditionSea() {
         return filters.getShipmentCondition() != null && filters.getShipmentCondition().isSea();
     }
 
-    public boolean isShipmentsConditionPipe() {
+    public boolean isShipmentConditionPipe() {
         return filters.getShipmentCondition() != null && filters.getShipmentCondition().isPipe();
     }
 
@@ -105,10 +100,10 @@ public class CargoMovementManager implements Serializable {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
+        DocumentType documentType;
         CargoType cargoType;
         ShipmentConditionDto shipmentCondition;
         MaterialTechnicalResourceNodeDto mtrNode;
-        DocumentType documentType;
         LocalDate sinceDate = DateUtils.getStartOfCurrentMonth();
         LocalDate tillDate = DateUtils.getEndOfCurrentMonth();
         String routeTelegram;
@@ -122,10 +117,10 @@ public class CargoMovementManager implements Serializable {
 
         public CargoMovementSearchCriteria toSearchCriteria() {
             return CargoMovementSearchCriteria.builder()
+                    .documentType(documentType)
                     .cargoType(cargoType)
                     .shipmentCondition(shipmentCondition)
                     .mtrNode(mtrNode)
-                    .documentType(documentType)
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
                     .routeTelegram(routeTelegram)
