@@ -1,27 +1,36 @@
 package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
 
-import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
-import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
+import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import javax.persistence.CascadeType;
+import javax.persistence.CollectionTable;
 import javax.persistence.Column;
+import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
+import javax.persistence.MapKeyColumn;
+import javax.persistence.MapKeyEnumerated;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -50,52 +59,46 @@ public class TransshipmentActPosition {
     TransshipmentAct transshipmentAct;
 
     /**
-     * Номер квитанции.
-     * OIJ_EL_TKT_KEY/OIJ_EL_TKT_POSNR/OIJ_EL_TKT_VERSION/OIJ_EL_TKT_PURPOSE
-     */
-    @Column(name = "external_code")
-    String externalCode;
-
-    /**
-     * Системный номер сбытового заказа (заявка).
-     */
-    @Column(name = "order_number")
-    String order;
-
-    /**
-     * Номер материала (код продукта справочника КССС «Продукты»).
+     * Предыдущий акт перевалки.
      */
     @ManyToOne
-    @JoinColumn(name = "material_id", nullable = false)
-    @NotNull
-    MaterialTechnicalResource material;
+    @JoinColumn(name = "previous_act_id")
+    TransshipmentAct previousTransshipmentAct;
 
     /**
-     * Плановая партия из СУПер-Т.
+     * Первичная отгрузка.
      */
-    @Column(name = "plan_batch_number")
-    String planBatchNumber;
+    @ManyToOne
+    @JoinColumn(name = "shipment_id")
+    Shipment shipment;
 
     /**
-     * Признак удаления.
-     * Передача в WS S4HANA:
-     * X - удалено
-     * пусто - не удалено
+     * Номер контейнера.
      */
-    @Column(name = "deleted", nullable = false)
-    boolean deleted;
+    //TODO: move to shipment entity
+    @Column(name = "container_number")
+    String containerNumber;
 
     /**
-     * Идентификатор танкера (код танкера справочника СУПер «Танкеры»).
+     * Сбытовой заказ.
      */
-    @Column(name = "vehicle_code")
-    String vehicleCode;
+    @ManyToOne
+    @JoinColumn(name = "sales_order_id")
+    Contract salesOrder;
 
     /**
-     * Номер/наименование транспортного средства.
+     * Позиция контракта.
      */
-    @Column(name = "vehicle_number")
-    String vehicleNumber;
+    @ManyToOne
+    @JoinColumn(name = "sales_order_position_id")
+    ContractPosition salesOrderPosition;
+
+    /**
+     * Плановая партия.
+     */
+    @ManyToOne
+    @JoinColumn(name = "plan_batch_id")
+    PlanBatch planBatch;
 
     /**
      * Индикатор переадресации.
@@ -104,77 +107,24 @@ public class TransshipmentActPosition {
     Boolean routeChangeIndicator;
 
     /**
-     * Масса нетто.
+     * Объемы по позиции.
      */
-    @Column(name = "quantity_net", nullable = false)
-    @NotNull
-    BigDecimal quantityNet;
+    @ElementCollection
+    @CollectionTable(name = "transshipment_act_position_amounts",
+            joinColumns = @JoinColumn(name = "position_id"))
+    @Fetch(value = FetchMode.SUBSELECT)
+    Set<Amount> amounts = new HashSet<>();
+
+    @ElementCollection
+    @CollectionTable(name = "transshipment_act_position_codes", joinColumns = @JoinColumn(name = "position_id"))
+    @MapKeyColumn(name = "type")
+    @MapKeyEnumerated(EnumType.STRING)
+    @Column(name = "value", nullable = false)
+    private Map<EntityCodeType, String> externalCodes = new HashMap<>();
 
     /**
-     * Единица измерения массы (код единицы измерения справочника КССС «Единицы измерения»).
+     * Признак удаления.
      */
-    @ManyToOne
-    @JoinColumn(name = "uom_id", nullable = false)
-    @NotNull
-    Uom uom;
-
-    /**
-     * Номер МП.
-     */
-    @Column(name = "route_telegram_number")
-    String routeTelegramNumber;
-
-    /**
-     * Дата МП.
-     */
-    @Column(name = "route_telegram_date")
-    LocalDate routeTelegramDate;
-
-    /**
-     * Номер контейнера.
-     */
-    @Column(name = "container_number")
-    String containerNumber;
-
-    /**
-     * Номер грузовой таможенной декларации.
-     */
-    @Column(name = "customs_cargo_declaration")
-    String customsCargoDeclaration;
-
-    /**
-     * Номер документа предыдущего плеча (отгрузка).
-     */
-    @Column(name = "act_number_previous")
-    String actNumberPrevious;
-
-    /**
-     * Дата документа предыдущего плеча (отгрузка).
-     */
-    @Column(name = "act_date_previous")
-    LocalDate actDatePrevious;
-
-    /**
-     * Идентификатор танкера предыдущего плеча (отгрузка, код танкера справочника СУПер «Танкеры»).
-     */
-    @Column(name = "vehicle_code_previous")
-    String vehicleCodePrevious;
-
-    /**
-     * Номер/наименование транспортного средства предыдущего плеча (отгрузка).
-     */
-    @Column(name = "vehicle_number_previous")
-    String vehicleNumberPrevious;
-
-    /**
-     * Плановая партия из СУПер-Т.
-     */
-    @Column(name = "inventory_batch_prev")
-    String inventoryBatchPrev;
-
-    /**
-     * Дополнительные ЕИ.
-     */
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "actPosition", orphanRemoval = true)
-    Set<AdditionalUom> additionalUoms = new HashSet<>();
+    @Column(name = "deleted", nullable = false)
+    boolean deleted;
 }

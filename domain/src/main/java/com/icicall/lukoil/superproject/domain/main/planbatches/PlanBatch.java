@@ -1,0 +1,230 @@
+package com.icicall.lukoil.superproject.domain.main.planbatches;
+
+import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
+import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.CargoType;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
+
+import javax.persistence.AttributeOverride;
+import javax.persistence.Column;
+import javax.persistence.Embedded;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
+import java.time.YearMonth;
+
+/**
+ * Плановые партии.
+ */
+@Entity
+@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+@Table(name = "plan_batches")
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@ToString(onlyExplicitlyIncluded = true)
+public class PlanBatch {
+    /**
+     * ID.
+     */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", nullable = false)
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    Integer id;
+
+    /**
+     * Внешний код.
+     */
+    @Column(name = "external_code")
+    String externalCode;
+
+    /**
+     * Дата создания.
+     */
+    @Column(name = "creation_date", nullable = false)
+    @NotNull
+    LocalDate creationDate;
+
+    /**
+     * Хоз. операция.
+     */
+    @ManyToOne
+    @JoinColumn(name = "business_operation_id", nullable = false)
+    @NotNull
+    BusinessOperation businessOperation;
+
+    /**
+     * Тип груза.
+     * OIL (Нефть)
+     * GAS_CONDENSATE (Газовый конденсат)
+     * OIL_PRODUCT (Нефтепродукт)
+     */
+    @Column(name = "cargo_type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    CargoType cargoType;
+
+    /**
+     * Код сорта нефти.
+     */
+    @ManyToOne
+    @JoinColumn(name = "oil_type_id")
+    OilType oilType;
+
+    /**
+     * Материал (справочник КССС «Продукты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "material_id", nullable = false)
+    @NotNull
+    MaterialTechnicalResource material;
+
+    /**
+     * Количество, т.
+     */
+    @Embedded
+    @AttributeOverride(name = "value", column = @Column(name = "quantity_net"))
+    Amount amount;
+
+    /**
+     * Период отгрузки.
+     */
+    @Column(name = "shipping_period", columnDefinition = "date")
+    YearMonth shippingPeriod;
+
+    /**
+     * Договор продажи.
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_contract_id")
+    Contract salesContract;
+
+    /**
+     * Позиция договора продажи.
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_contract_position_id")
+    ContractPosition salesContractPosition;
+
+    /**
+     * Заказ.
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_order_id")
+    Contract salesOrder;
+
+    /**
+     * Позиция заказа.
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_order_position_id")
+    ContractPosition salesOrderPosition;
+
+    /**
+     * Договор закупки.
+     */
+    @ManyToOne
+    @JoinColumn(name = "purchase_contract_id")
+    Contract purchaseContract;
+
+    /**
+     * Позиция договора закупки.
+     */
+    @ManyToOne
+    @JoinColumn(name = "purchase_contract_position_id")
+    ContractPosition purchaseContractPosition;
+
+    /**
+     * Условие поставки (справочник КССС «Условия поставки»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "supply_condition_id")
+    SupplyCondition supplyCondition;
+
+    /**
+     * Направление поставки (справочник КССС «Направления поставки»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "supply_direction_id")
+    SupplyDirection supplyDirectionCode;
+
+    /**
+     * Место отправления (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "departure_point_id")
+    RouteNode departurePoint;
+
+    /**
+     * Место назначения (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "destination_point_id")
+    RouteNode destinationPoint;
+
+    /**
+     * Компания, планирующая отгрузку (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "planning_company_id", nullable = false)
+    @NotNull
+    Counterparty planningCompany;
+
+    /**
+     * Производитель (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "producer_id")
+    Counterparty producer;
+
+    /**
+     * Грузопоучатель (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "consignee_id")
+    Counterparty consignee;
+
+    /**
+     * Покупатель (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "customer_id")
+    Counterparty customer;
+
+    /**
+     * Условие отгрузки (справочник КССС «Условия отгрузки»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "shipment_condition_id")
+    ShipmentCondition shipmentConditionCode;
+
+    /**
+     * Признак удаления.
+     */
+    @Column(name = "deleted", nullable = false)
+    boolean deleted;
+}

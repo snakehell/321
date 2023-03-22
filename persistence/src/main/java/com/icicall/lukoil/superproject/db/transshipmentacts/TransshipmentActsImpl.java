@@ -2,8 +2,8 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -16,8 +16,8 @@ import javax.validation.constraints.NotEmpty;
 import java.util.Collection;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
 import static org.jooq.impl.DSL.selectDistinct;
 
 @Repository
@@ -29,35 +29,35 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     EntityManager entityManager;
 
     @Override
-    public Collection<TransshipmentAct> get(@NotEmpty Collection<UUID> ids) {
+    public Collection<StTransshipmentAct> get(@NotEmpty Collection<UUID> ids) {
         val query = jooq.create()
                 .select()
-                .from(TRANSSHIPMENT_ACTS)
-                .where(TRANSSHIPMENT_ACTS.ID.in(ids));
-        return jooq.fetch(query, TransshipmentAct.class);
+                .from(ST_TRANSSHIPMENT_ACTS)
+                .where(ST_TRANSSHIPMENT_ACTS.ID.in(ids));
+        return jooq.fetch(query, StTransshipmentAct.class);
     }
 
     @Override
-    public Collection<TransshipmentActPosition> getPositions(Collection<UUID> ids) {
+    public Collection<StTransshipmentActPosition> getPositions(Collection<UUID> ids) {
         val query = jooq.create()
                 .select()
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .where(TRANSSHIPMENT_ACT_POSITIONS.EXTERNAL_CODE.in(
-                        selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.EXTERNAL_CODE)
-                                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                                .where(TRANSSHIPMENT_ACT_POSITIONS.ID.in(ids))
+                .from(ST_TRANSSHIPMENT_ACT_POSITIONS)
+                .where(ST_TRANSSHIPMENT_ACT_POSITIONS.EXTERNAL_CODE.in(
+                        selectDistinct(ST_TRANSSHIPMENT_ACT_POSITIONS.EXTERNAL_CODE)
+                                .from(ST_TRANSSHIPMENT_ACT_POSITIONS)
+                                .where(ST_TRANSSHIPMENT_ACT_POSITIONS.ID.in(ids))
                 ));
-        return jooq.fetch(query, TransshipmentActPosition.class);
+        return jooq.fetch(query, StTransshipmentActPosition.class);
     }
 
     @Override
-    public TransshipmentActPosition getPosition(UUID id) {
-        return entityManager.find(TransshipmentActPosition.class, id);
+    public StTransshipmentActPosition getPosition(UUID id) {
+        return entityManager.find(StTransshipmentActPosition.class, id);
     }
 
     @Override
     @Transactional
-    public TransshipmentActPosition add(TransshipmentActPosition position) {
+    public StTransshipmentActPosition add(StTransshipmentActPosition position) {
         return entityManager.merge(position);
     }
 }
