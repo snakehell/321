@@ -29,7 +29,7 @@
                     <i:selectOneMenu value="#{externalEncodingDictionary.belonging}"
                                      label="#{applicationBundle['dictionaryBelonging']}"
                                      required="true"
-                                     styleClass="col s12 m4">
+                                     styleClass="col s12 m3">
                         <f:selectItem/>
                         <f:selectItems value="#{Belonging.values()}"
                                        var="belonging"
@@ -39,12 +39,12 @@
                     <i:inputText label="#{applicationBundle['externalCode']}"
                                  value="#{externalEncodingDictionary.externalCode}"
                                  required="true"
-                                 styleClass="col s12 m4"/>
+                                 styleClass="col s12 m3"/>
 
                     <i:inputText label="#{applicationBundle['description']}"
                                  value="#{externalEncodingDictionary.description}"
                                  required="true"
-                                 styleClass="col s12 m4"/>
+                                 styleClass="col s12 m6"/>
                 </div>
             </div>
 
@@ -63,8 +63,8 @@
                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, documentType)}"/>
                     </i:selectOneMenu>
 
-                    <i:inputText label="#{applicationBundle['ksssCode']}"
-                                 value="#{externalEncodingDictionary.ksssCode}"
+                    <i:inputText label="#{applicationBundle['dictionaryCode']}"
+                                 value="#{externalEncodingDictionary.dictionaryCode}"
                                  required="true"
                                  styleClass="col s12 m6"/>
                 </div>

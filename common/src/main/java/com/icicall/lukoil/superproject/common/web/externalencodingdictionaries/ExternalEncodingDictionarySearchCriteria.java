@@ -9,5 +9,5 @@ public class ExternalEncodingDictionarySearchCriteria {
     ExternalEncodingDictionaryBelonging belonging;
     String externalCode;
     ExternalEncodingDictionaryDocumentType documentType;
-    String ksssCode;
+    String dictionaryCode;
 }

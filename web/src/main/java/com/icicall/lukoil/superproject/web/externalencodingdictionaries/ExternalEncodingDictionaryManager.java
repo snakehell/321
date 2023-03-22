@@ -62,14 +62,14 @@ public class ExternalEncodingDictionaryManager {
         ExternalEncodingDictionaryBelonging belonging;
         String externalCode;
         ExternalEncodingDictionaryDocumentType documentType;
-        String ksssCode;
+        String dictionaryCode;
 
         public ExternalEncodingDictionarySearchCriteria toSearchCriteria() {
             return ExternalEncodingDictionarySearchCriteria.builder()
                     .belonging(belonging)
                     .externalCode(externalCode)
                     .documentType(documentType)
-                    .ksssCode(ksssCode)
+                    .dictionaryCode(dictionaryCode)
                     .build();
         }
     }
