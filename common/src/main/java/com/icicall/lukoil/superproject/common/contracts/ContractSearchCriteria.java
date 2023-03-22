@@ -5,6 +5,6 @@ import lombok.Value;
 
 @Value
 @Builder
-public class SearchCriteria {
+public class ContractSearchCriteria {
     String template;
 }

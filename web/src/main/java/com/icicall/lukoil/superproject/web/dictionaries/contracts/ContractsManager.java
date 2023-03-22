@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.contracts;
 
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
-import com.icicall.lukoil.superproject.common.contracts.SearchCriteria;
+import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -50,8 +50,8 @@ public class ContractsManager implements Serializable {
     public static class Filters implements Serializable {
         String template;
 
-        public SearchCriteria toSearchCriteria() {
-            return SearchCriteria.builder()
+        public ContractSearchCriteria toSearchCriteria() {
+            return ContractSearchCriteria.builder()
                     .template(template)
                     .build();
         }

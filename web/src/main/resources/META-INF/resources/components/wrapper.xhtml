@@ -1,0 +1,14 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.Wrapper"/>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <div jsf:id="content">
+                <cc:insertChildren/>
+            </div>
+        </div>
+    </cc:implementation>
+</ui:composition>

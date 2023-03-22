@@ -1,13 +1,18 @@
 package com.icicall.lukoil.superproject.application.supplydirections;
 
+import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -15,6 +20,7 @@ import java.util.Optional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SupplyDirectionService {
     SupplyDirections supplyDirections;
+    SupplyDirectionMapper mapper;
 
     public Optional<SupplyDirection> findByCode(String code) {
         return supplyDirections.findByCode(code);
@@ -23,5 +29,12 @@ public class SupplyDirectionService {
     @Transactional
     public SupplyDirection save(SupplyDirection supplyDirection) {
         return supplyDirections.add(supplyDirection);
+    }
+
+    public List<SupplyDirectionDto> getAll(@NonNull SupplyDirectionSearchCriteria searchCriteria) {
+        return supplyDirections.getAll(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.toList());
     }
 }
