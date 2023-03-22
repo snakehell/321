@@ -1,0 +1,74 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+    <h:form id="externalEncodingDictionaryEditorForm">
+        <i:editor id="editor"
+                  controller="#{externalEncodingDictionaryEditor}"
+                  title="#{applicationBundle['externalEncodingDictionaries']}"
+                  editable="#{accessLevels.canWrite()}"
+                  styleClass="container">
+
+            <c:set value="#{externalEncodingDictionaryEditor.externalEncodingDictionary}"
+                   var="externalEncodingDictionary"/>
+
+            <div class="editor-block">
+                <div class="row">
+                    <i:inputText value="#{externalEncodingDictionary.id}"
+                                 label="#{portalBundle['id']}"
+                                 disabled="true"
+                                 styleClass="col s12"/>
+
+                    <o:importConstants
+                            type="com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging"
+                            var="Belonging"/>
+                    <i:selectOneMenu value="#{externalEncodingDictionary.belonging}"
+                                     label="#{applicationBundle['dictionaryBelonging']}"
+                                     required="true"
+                                     styleClass="col s12 m4">
+                        <f:selectItem/>
+                        <f:selectItems value="#{Belonging.values()}"
+                                       var="belonging"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, belonging)}"/>
+                    </i:selectOneMenu>
+
+                    <i:inputText label="#{applicationBundle['externalCode']}"
+                                 value="#{externalEncodingDictionary.externalCode}"
+                                 required="true"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText label="#{applicationBundle['description']}"
+                                 value="#{externalEncodingDictionary.description}"
+                                 required="true"
+                                 styleClass="col s12 m4"/>
+                </div>
+            </div>
+
+            <div class="editor-block">
+                <div class="row">
+                    <o:importConstants
+                            type="com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType"
+                            var="DocumentType"/>
+                    <i:selectOneMenu value="#{externalEncodingDictionary.documentType}"
+                                     label="#{applicationBundle['documentType']}"
+                                     required="true"
+                                     styleClass="col s12 m6">
+                        <f:selectItem/>
+                        <f:selectItems value="#{DocumentType.values()}"
+                                       var="documentType"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, documentType)}"/>
+                    </i:selectOneMenu>
+
+                    <i:inputText label="#{applicationBundle['ksssCode']}"
+                                 value="#{externalEncodingDictionary.ksssCode}"
+                                 required="true"
+                                 styleClass="col s12 m6"/>
+                </div>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>
