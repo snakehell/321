@@ -83,8 +83,9 @@ public class ExternalEncodingDictionariesImpl implements ExternalEncodingDiction
                     .eq(searchCriteria.getDocumentType().name()));
         }
 
-        if (StringUtils.hasText(searchCriteria.getKsssCode())) {
-            condition = condition.and(EXTERNAL_ENCODING_DICTIONARIES.KSSS_CODE.eq(searchCriteria.getKsssCode()));
+        if (StringUtils.hasText(searchCriteria.getDictionaryCode())) {
+            condition = condition.and(EXTERNAL_ENCODING_DICTIONARIES.DICTIONARY_CODE
+                    .eq(searchCriteria.getDictionaryCode()));
         }
         return condition;
     }
