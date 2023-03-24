@@ -1,0 +1,46 @@
+package com.icicall.lukoil.superproject.common.web.shipments;
+
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import lombok.Builder;
+import lombok.Value;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
+@Value
+@Builder
+public class ShipmentDto implements Serializable {
+    UUID id;
+    String code;
+    String salesMarket;
+    String shipmentOrder;
+    String shipmentRequest;
+    String shipmentOrderPosition;
+    LocalDate shipmentDate;
+    String ccd;
+    MaterialTechnicalResourceDto materialTechnicalResource;
+    BigDecimal weight;
+    BigDecimal netWeight;
+    BigDecimal quantity;
+    String waybillNumber;
+    String vehicleNumber;
+    String moveCategory;
+    ShipmentConditionDto shipmentCondition;
+    RouteNodeDto departureStation;
+    RouteNodeDto destinationStation;
+    CounterpartyDto refinery;
+    CounterpartyDto shipper;
+    CounterpartyDto consignee;
+    CounterpartyDto forwarder;
+    CounterpartyDto resourceOwner;
+    boolean confirmed;
+    CounterpartyDto payer;
+    String certificateOfQuality;
+    String ticketCode;
+    String routeTelegramNumber;
+}

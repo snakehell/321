@@ -36,6 +36,12 @@ table {
       width: 100px;
     }
 
+    &.extra-short {
+      width: 90px;
+      min-width: 90px;
+      max-width: 90px;
+    }
+
     &.short-text {
       width: 150px;
       word-wrap: break-word;

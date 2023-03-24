@@ -10,10 +10,10 @@
 
     <h:form id="cargoMovementEditorForm">
         <i:editor id="cargoMovementEditor"
-                  title="#{cargoMovementEditor.cargoMovementActName}"
+                  title="#{cargoMovementEditor.transshipmentActName}"
                   controller="#{cargoMovementEditor}"
                   editable="#{accessLevels.canWrite()}"
-                  styleClass="container">
+                  styleClass="wide-container">
 
             <p:tabView id="cargoMovementTabs"
                        styleClass="tabs">
@@ -25,7 +25,7 @@
 
                 <p:tab id="cargoMovementQualitativeInfoTab"
                        title="#{applicationBundle['qualitativeCharacteristics']}"
-                       rendered="#{cargoMovementEditor.cargoMovement.cargoType != CargoType.GAS_CONDENSATE}"
+                       rendered="#{cargoMovementEditor.transshipmentAct.cargoType != CargoType.GAS_CONDENSATE}"
                        titleStyleClass="tab">
                     <ui:include src="cargoMovementQualitativeInfo.xhtml"/>
                 </p:tab>

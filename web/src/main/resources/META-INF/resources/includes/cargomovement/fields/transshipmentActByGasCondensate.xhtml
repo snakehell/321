@@ -1,0 +1,116 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+    <c:set var="transshipmentAct"
+           value="#{cargoMovementEditor.transshipmentAct}"/>
+
+    <div class="row">
+        <super:materialTechnicalResourceTreeSingleChooser label="#{applicationBundle['material']}"
+                                                          value="#{transshipmentAct.material}"
+                                                          required="true"
+                                                          styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['vehicleNumber']}"
+                     value="#{transshipmentAct.vehicleNumber}"
+                     styleClass="col s12 m6"/>
+
+        <div jsf:id="transshipmentActPositions" class="editor-block">
+            <div class="row">
+                <div class="info-row">
+                    <div class="col">
+                        <h:outputText value="#{applicationBundle['actPositions']}: "/>
+                        <h:outputText id="numberOfActPositions"
+                                      value="#{transshipmentAct.positions.size()}"/>
+                    </div>
+                </div>
+
+                <p:dataTable id="positionsTable"
+                             value="#{transshipmentAct.positions}"
+                             rendered="#{not transshipmentActPositionEditor.opened}"
+                             var="position"
+                             tableStyleClass="if-data-table highlight"
+                             emptyMessage="#{dataTableBundle['noData']}">
+                    <p:column styleClass="action">
+                        <f:facet name="header">
+                            <p:commandLink styleClass="btn-flat"
+                                           title="#{portalBundle['create']}"
+                                           partialSubmit="true"
+                                           process="cargoMovementEditorForm:cargoMovementEditor:content"
+                                           update="cargoMovementEditorForm:cargoMovementEditor:content"
+                                           action="#{transshipmentActPositionEditor.prepare(cargoMovementEditor.createPosition())}"
+                                           rendered="#{accessLevels.canWrite()}">
+                                <i class="fa fa-plus-circle"/>
+                                <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
+                            </p:commandLink>
+                        </f:facet>
+
+                        <p:commandLink styleClass="btn-flat"
+                                       title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                       partialSubmit="true"
+                                       process="cargoMovementEditorForm:cargoMovementEditor:content"
+                                       update="cargoMovementEditorForm:cargoMovementEditor:content"
+                                       action="#{transshipmentActPositionEditor.prepare(position)}">
+                            <i class="fa #{(accessLevels.canWrite() ? 'fa-pencil' : 'fa-info')}"/>
+                            <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
+                        </p:commandLink>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['batchNumber']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.planBatch.number}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['producer']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.planBatch.producer.shortName}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.transshipmentAct.number}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['shipmentDate']}"
+                              styleClass="date">
+                        <h:outputText value="#{position.shipment.shipmentDate}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['containerNumber']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.containerNumber}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['contract']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.salesOrder.registryNumber}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['routeChangeIndicator']}"
+                              styleClass="image">
+                        <i class="fa fa-check" jsf:rendered="#{position.routeChangeIndicator}"/>
+                    </p:column>
+
+                    <p:column styleClass="action" rendered="#{accessLevels.canWrite()}">
+                        <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
+                                       process="@this"
+                                       update="positionsTable"
+                                       styleClass="btn-flat">
+                            <p:confirm header="#{portalBundle['deleteRecord']}"
+                                       message="#{portalBundle['deleteConfirmation']}"/>
+                            <i class="fa fa-trash-o"/>
+                        </p:commandLink>
+                    </p:column>
+                </p:dataTable>
+            </div>
+            <ui:include src="positions/transshipmentActPositionByGasCondensateEditor.xhtml"/>
+        </div>
+
+    </div>
+</ui:composition>

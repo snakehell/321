@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement;
 
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
-import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.Builder;
 import lombok.Value;
 
@@ -22,7 +22,7 @@ public class CargoMovementSearchCriteria {
     TankerDto tanker;
     String routeTelegram;
     String vehicleNumber;
-    DocumentType documentType;
+    Operation operation;
     LocalDate sinceDate;
     LocalDate tillDate;
     String documentNumber;
