@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.common.contracts;
 
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -15,9 +17,9 @@ public class ContractPositionDto {
     @EqualsAndHashCode.Include
     UUID id;
     int positionNumber;
-    String material;
+    MaterialTechnicalResourceNodeDto material;
     BigDecimal quantity;
-    String uom;
+    UomDto uom;
     List<IncotermsItemDto> incotermsItems;
     boolean deleted;
 }
