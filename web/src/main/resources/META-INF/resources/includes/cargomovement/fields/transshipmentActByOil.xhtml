@@ -25,6 +25,30 @@
                      value="#{transshipmentAct.customsCargoDeclaration}"
                      styleClass="col s12 m6"/>
 
+        <i:inputText value="#{cargoMovementEditor.volumeTon}"
+                     label="#{applicationBundle['volumeTon']}"
+                     styleClass="col s12 m3">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+        </i:inputText>
+
+        <i:inputText value="#{cargoMovementEditor.volumeTonGross}"
+                     label="#{applicationBundle['volumeTonGross']}"
+                     styleClass="col s12 m3">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+        </i:inputText>
+
+        <i:inputText value="#{cargoMovementEditor.volumeTonAstm}"
+                     label="#{applicationBundle['volumeTonAstm']}"
+                     styleClass="col s12 m3">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+        </i:inputText>
+
+        <i:inputText value="#{cargoMovementEditor.volumeBarrels}"
+                     label="#{applicationBundle['volumeBarrels']}"
+                     styleClass="col s12 m3">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+        </i:inputText>
+
         <div jsf:id="transshipmentActPositions" class="editor-block">
             <div class="row">
                 <div class="info-row">
