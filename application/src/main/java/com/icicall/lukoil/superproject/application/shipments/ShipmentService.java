@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.application.shipments;
 
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -9,7 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -17,6 +21,7 @@ import java.util.Optional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentService {
     Shipments shipments;
+    ShipmentMapper mapper;
 
     public Optional<Shipment> findByCode(String code) {
         return shipments.findByCode(code);
@@ -24,6 +29,13 @@ public class ShipmentService {
 
     public Collection<Shipment> getAllByTicketCode(String ticketCode) {
         return shipments.getAllByTicketCode(ticketCode);
+    }
+
+    public List<ShipmentDto> getAll(@NonNull ShipmentSearchCriteria searchCriteria) {
+        return shipments.getAll(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.toList());
     }
 
     @Transactional

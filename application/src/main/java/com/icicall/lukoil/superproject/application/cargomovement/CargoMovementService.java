@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.application.cargomovement;
 
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -36,7 +36,7 @@ public class CargoMovementService {
                 .number("АКТ Б/Н")
                 .date(LocalDate.parse("2022-12-17"))
                 .mtrName("Топливо дизельное ЕВРО зимнее")
-                .documentType(DocumentType.RECEIPT)
+                .operation(Operation.RECEIPT)
                 .volume(BigDecimal.valueOf(400))
                 .vehicleNumber("ТС AM0759-4/A7534B-4")
                 .operationPointName("ОСТ.ПУНКТ71КМ")
@@ -52,7 +52,7 @@ public class CargoMovementService {
                 .number("47/06/04")
                 .date(LocalDate.parse("2022-12-10"))
                 .mtrName("М04-02 ИТР-2абж Нефть ПРО")
-                .documentType(DocumentType.DISPATCH)
+                .operation(Operation.DISPATCH)
                 .volume(BigDecimal.valueOf(500))
                 .vehicleNumber("65083248")
                 .operationPointName("КАМЕШКОВО")
@@ -68,17 +68,17 @@ public class CargoMovementService {
         return dtos;
     }
 
-    public CargoMovementDto copy(UUID id) {
-        return CargoMovementDto.builder()
+    public TransshipmentActDto copy(UUID id) {
+        return TransshipmentActDto.builder()
                 .id(UUID.randomUUID())
-                .documentType(DocumentType.RECEIPT)
+                .operation(Operation.RECEIPT)
                 .build();
     }
 
-    public CargoMovementDto get(UUID id) {
-        return CargoMovementDto.builder()
+    public TransshipmentActDto get(UUID id) {
+        return TransshipmentActDto.builder()
                 .id(UUID.randomUUID())
-                .documentType(DocumentType.RECEIPT)
+                .operation(Operation.RECEIPT)
                 .cargoType(CargoType.OIL)
                 .build();
     }

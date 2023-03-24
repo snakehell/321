@@ -2,55 +2,16 @@
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:o="http://omnifaces.org/ui"
-                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+>
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
 
-    <c:set var="cargoMovementAct"
-           value="#{cargoMovementEditor.cargoMovement}"/>
+    <c:set var="transshipmentAct"
+           value="#{cargoMovementEditor.transshipmentAct}"/>
 
     <div class="editor-block">
         <div class="row">
-            <i:inputText label="#{applicationBundle['number']}"
-                         value="#{cargoMovementAct.certificateNumber}"
-                         styleClass="col s12 m6"/>
-
-            <i:datepicker label="#{portalBundle['date']}"
-                          value="#{cargoMovementAct.certificateDate}"
-                          styleClass="col s12 m6"/>
-
-            <div class="editor-block">
-                <ui:fragment rendered="#{cargoMovementAct.cargoType == CargoType.OIL}">
-                    <i:inputText label="#{applicationBundle['densityAt15Degrees']}"
-                                 value="#{cargoMovementAct.densityAt15Degrees}"
-                                 styleClass="col s12 m6"/>
-
-                    <i:inputText label="#{applicationBundle['densityAt20Degrees']}"
-                                 value="#{cargoMovementAct.densityAt20Degrees}"
-                                 styleClass="col s12 m6"/>
-
-                    <i:inputText label="#{applicationBundle['saltContent']}"
-                                 value="#{cargoMovementAct.saltContent}"
-                                 styleClass="col s12 m6"/>
-
-                    <i:inputText label="#{applicationBundle['waterContent']}"
-                                 value="#{cargoMovementAct.waterContent}"
-                                 styleClass="col s12 m6"/>
-
-                    <i:inputText label="#{applicationBundle['mechanicalImpuritiesContent']}"
-                                 value="#{cargoMovementAct.mechanicalImpuritiesContent}"
-                                 styleClass="col s12 m6"/>
-
-                    <i:inputText label="#{applicationBundle['sulfurContent']}"
-                                 value="#{cargoMovementAct.sulfurContent}"
-                                 styleClass="col s12 m6"/>
-
-                    <i:inputText label="#{applicationBundle['chlorideSaltsContent']}"
-                                 value="#{cargoMovementAct.chlorideSaltsContent}"
-                                 styleClass="col s12 m6"/>
-                </ui:fragment>
-            </div>
         </div>
     </div>
 </ui:composition>

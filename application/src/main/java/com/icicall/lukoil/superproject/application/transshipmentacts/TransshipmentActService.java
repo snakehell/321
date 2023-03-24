@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.ideal.jobs.api.JobFactory;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
@@ -21,6 +23,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentAct.Constants.JOB_TYPE;
+import static java.util.stream.Collectors.toList;
 
 @Service
 @Transactional(readOnly = true)
@@ -30,10 +33,18 @@ public class TransshipmentActService {
     TransshipmentActs transshipmentActs;
     TransshipmentActIntegrationReportQuery transshipmentActIntegrationReportQuery;
     TransshipmentActIntegrationMapper integrationMapper;
+    TransshipmentActMapper mapper;
     JobFactory jobFactory;
 
     public List<TransshipmentActPositionDto> getAll(@NotNull SearchCriteria searchCriteria) {
         return transshipmentActIntegrationReportQuery.perform(searchCriteria);
+    }
+
+    public List<TransshipmentActDto> getActs(@NotNull TransshipmentActSearchCriteria searchCriteria) {
+        return transshipmentActs.getActs(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
     }
 
     @Transactional

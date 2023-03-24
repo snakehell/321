@@ -5,10 +5,10 @@ import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
-import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -25,16 +25,16 @@ import java.util.ResourceBundle;
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class CargoMovementEditor implements EditorController<CargoMovementDto> {
+public class CargoMovementEditor implements EditorController<TransshipmentActDto> {
     final ShipmentConditionService shipmentConditionService;
     final OilTypeService oilTypeService;
     final ResourceBundle applicationBundle;
 
     @Getter
-    CargoMovementDto cargoMovement;
+    TransshipmentActDto transshipmentAct;
 
     @Getter
-    String cargoMovementActName;
+    String transshipmentActName;
 
     @Getter
     List<ShipmentConditionDto> shipmentConditions;
@@ -52,9 +52,9 @@ public class CargoMovementEditor implements EditorController<CargoMovementDto> {
     }
 
     @Override
-    public void prepare(CargoMovementDto cargoMovement) {
-        this.cargoMovement = cargoMovement;
-        setCargoMovementActName();
+    public void prepare(TransshipmentActDto transshipmentAct) {
+        this.transshipmentAct = transshipmentAct;
+        setTransshipmentActName();
     }
 
     @Override
@@ -62,34 +62,32 @@ public class CargoMovementEditor implements EditorController<CargoMovementDto> {
 
     }
 
-    private void setCargoMovementActName() {
-        if (cargoMovement == null) {
+    private void setTransshipmentActName() {
+        if (transshipmentAct == null) {
             return;
         }
 
-        if (cargoMovement.getShipmentCondition() != null
-                && cargoMovement.getShipmentCondition().isSea()
-                && cargoMovement.getDocumentType() == DocumentType.DISPATCH) {
+        if (transshipmentAct.getShipmentCondition() != null
+                && transshipmentAct.getShipmentCondition().isSea()
+                && transshipmentAct.getOperation() == Operation.DISPATCH) {
 
-            cargoMovementActName = applicationBundle.getString("billOfLading");
+            transshipmentActName = applicationBundle.getString("billOfLading");
             return;
         }
 
-        cargoMovementActName = cargoMovement.getDocumentType() == DocumentType.RECEIPT
+        transshipmentActName = transshipmentAct.getOperation() == Operation.RECEIPT
                 ? applicationBundle.getString("acceptanceAct")
                 : applicationBundle.getString("shipmentAct");
     }
 
-    public void addPlanBatch() {
-        PlanBatchDto planBatch = PlanBatchDto.builder()
+    public TransshipmentActPositionDto createPosition() {
+        return TransshipmentActPositionDto.builder()
+                .transshipmentAct(transshipmentAct)
                 .build();
-
-        cargoMovement.getPlanBatches()
-                .add(planBatch);
     }
 
-    public void removePlanBatch(PlanBatchDto planBatch) {
-        cargoMovement.getPlanBatches()
-                .remove(planBatch);
+    public void removePosition(TransshipmentActPositionDto position) {
+        transshipmentAct.getPositions()
+                .remove(position);
     }
 }

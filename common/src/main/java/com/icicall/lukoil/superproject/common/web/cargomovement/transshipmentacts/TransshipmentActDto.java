@@ -1,0 +1,45 @@
+package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts;
+
+import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.volumeweightrecalculationparams.VolumeWeightRecalculationParamDto;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Data
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class TransshipmentActDto implements Serializable, Identifiable {
+    @EqualsAndHashCode.Include
+    UUID id;
+    String number;
+    LocalDate date;
+    Operation operation;
+    CargoType cargoType;
+    MaterialTechnicalResourceNodeDto material;
+    ShipmentConditionDto shipmentCondition;
+    RouteNodeDto transshipmentPoint;
+    RouteNodeDto destinationPoint;
+    TankerDto tanker;
+    String vehicleNumber;
+    String customsCargoDeclaration;
+    @Builder.Default
+    List<AmountDto> amounts = new ArrayList<>();
+    @Builder.Default
+    List<TransshipmentActPositionDto> positions = new ArrayList<>();
+    @Builder.Default
+    List<VolumeWeightRecalculationParamDto> volumeWeightRecalculationParams = new ArrayList<>();
+}

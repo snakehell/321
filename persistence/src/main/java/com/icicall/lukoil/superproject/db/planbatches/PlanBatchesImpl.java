@@ -1,0 +1,51 @@
+package com.icicall.lukoil.superproject.db.planbatches;
+
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatches;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Condition;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.util.Collection;
+
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static org.jooq.impl.DSL.noCondition;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class PlanBatchesImpl implements PlanBatches {
+    Jooq jooq;
+
+    @Override
+    public Collection<PlanBatch> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(PLAN_BATCHES)
+                .where(buildCondition(searchCriteria));
+        return jooq.fetch(query, PlanBatch.class);
+    }
+
+    private Condition buildCondition(PlanBatchSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getNumber())) {
+            condition = condition.and(PLAN_BATCHES.EXTERNAL_CODE.eq(searchCriteria.getNumber()));
+        }
+
+        if (searchCriteria.getCargoType() != null) {
+            condition = condition.or(PLAN_BATCHES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+
+        return condition;
+    }
+}

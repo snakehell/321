@@ -1,15 +1,20 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import javax.validation.constraints.NotEmpty;
@@ -18,6 +23,8 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectDistinct;
 
 @Repository
@@ -59,5 +66,32 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     @Transactional
     public StTransshipmentActPosition add(StTransshipmentActPosition position) {
         return entityManager.merge(position);
+    }
+
+    @Override
+    public Collection<TransshipmentAct> getActs(@NonNull TransshipmentActSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(TRANSSHIPMENT_ACTS)
+                .where(buildCondition(searchCriteria));
+        return jooq.fetch(query, TransshipmentAct.class);
+    }
+
+    private Condition buildCondition(TransshipmentActSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getNumber())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.NUMBER.eq(searchCriteria.getNumber()));
+        }
+
+        if (searchCriteria.getOperation() != null) {
+            condition = condition.or(TRANSSHIPMENT_ACTS.OPERATION.eq(searchCriteria.getOperation().name()));
+        }
+
+        if (searchCriteria.getCargoType() != null) {
+            condition = condition.or(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+
+        return condition;
     }
 }

@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
-import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -14,17 +14,16 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.UUID;
 
 @Component
 @ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class CargoMovementCreateActPopup implements Serializable {
+public class CreateTransshipmentActPopup implements Serializable {
     @Getter
     @Setter
-    DocumentType documentType;
+    Operation operation;
 
     @Getter
     @Setter
@@ -41,15 +40,14 @@ public class CargoMovementCreateActPopup implements Serializable {
         return true;
     }
 
-    public CargoMovementDto createAct() {
-        Ajax.oncomplete("M.Modal.getInstance(document.getElementById('cargoMovementCreateActPopup')).close();");
+    public TransshipmentActDto createAct() {
+        Ajax.oncomplete("M.Modal.getInstance(document.getElementById('createTransshipmentActPopup')).close();");
 
-        return CargoMovementDto.builder()
+        return TransshipmentActDto.builder()
                 .id(UUID.randomUUID())
-                .documentType(documentType)
+                .operation(operation)
                 .cargoType(cargoType)
                 .shipmentCondition(shipmentCondition)
-                .planBatches(new ArrayList<>())
                 .build();
     }
 }

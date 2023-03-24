@@ -5,17 +5,17 @@ import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
-import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -39,7 +39,7 @@ import java.util.UUID;
 public class CargoMovementManager implements Serializable {
     final CargoMovementService cargoMovementService;
     final ShipmentConditionService shipmentConditionService;
-    final CargoMovementCopyStrategy copyStrategy;
+    final TransshipmentActCopyStrategy copyStrategy;
     final OilTypeService oilTypeService;
 
     @Getter
@@ -82,11 +82,11 @@ public class CargoMovementManager implements Serializable {
                 .allMatch(CargoMovementReportDto::isSelected);
     }
 
-    public CargoMovementDto get(UUID id) {
+    public TransshipmentActDto get(UUID id) {
         return cargoMovementService.get(id);
     }
 
-    public CargoMovementDto copy(UUID id) {
+    public TransshipmentActDto copy(UUID id) {
         return copyStrategy.copy(cargoMovementService.copy(id));
     }
 
@@ -117,7 +117,7 @@ public class CargoMovementManager implements Serializable {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        DocumentType documentType;
+        Operation operation;
         CargoType cargoType;
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
@@ -135,7 +135,7 @@ public class CargoMovementManager implements Serializable {
 
         public CargoMovementSearchCriteria toSearchCriteria() {
             return CargoMovementSearchCriteria.builder()
-                    .documentType(documentType)
+                    .operation(operation)
                     .cargoType(cargoType)
                     .mtrNode(mtrNode)
                     .oilType(oilType)

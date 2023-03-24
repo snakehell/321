@@ -1,0 +1,26 @@
+package com.icicall.lukoil.superproject.application.transshipmentacts;
+
+import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractPositionMapper;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+@Mapper(uses = {
+        TransshipmentActMapper.class,
+        ShipmentMapper.class,
+        ContractMapper.class,
+        ContractPositionMapper.class,
+        PlanBatchMapper.class,
+        AmountMapper.class
+})
+public abstract class TransshipmentActPositionMapper {
+
+    @Mapping(target = "transshipmentAct", ignore = true)
+    @Mapping(target = "previousTransshipmentAct", ignore = true)
+    abstract TransshipmentActPositionDto mapToDto(TransshipmentActPosition entity);
+}
