@@ -1,15 +1,19 @@
-package com.icicall.lukoil.superproject.common.materialtechnicalresourceclasses;
+package com.icicall.lukoil.superproject.common.web.materialtechnicalresourceclasses;
 
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.experimental.FieldDefaults;
 
+import java.io.Serializable;
 import java.util.UUID;
 
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class MaterialTechnicalResourceClassDto {
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class MaterialTechnicalResourceClassDto implements Serializable {
     @EqualsAndHashCode.Include
     UUID id;
     String code;

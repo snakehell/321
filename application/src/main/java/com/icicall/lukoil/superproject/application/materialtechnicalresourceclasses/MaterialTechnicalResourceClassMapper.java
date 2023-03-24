@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.materialtechnicalresourceclasses;
 
-import com.icicall.lukoil.superproject.common.materialtechnicalresourceclasses.MaterialTechnicalResourceClassDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourceclasses.MaterialTechnicalResourceClassDto;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
 import org.mapstruct.Mapper;
 

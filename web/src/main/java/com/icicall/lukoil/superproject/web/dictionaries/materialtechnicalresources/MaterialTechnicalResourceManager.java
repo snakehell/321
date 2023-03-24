@@ -20,6 +20,8 @@ import java.io.Serializable;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDocumentType.DICTIONARY;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -94,6 +96,7 @@ public class MaterialTechnicalResourceManager {
                     .username(username)
                     .nameTemplate(nameTemplate)
                     .code(fullKsssCode)
+                    .documentType(DICTIONARY)
                     .build();
         }
     }

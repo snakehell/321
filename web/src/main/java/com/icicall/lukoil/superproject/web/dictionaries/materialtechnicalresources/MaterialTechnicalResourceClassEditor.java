@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.dictionaries.materialtechnicalresources;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.lukoil.superproject.common.materialtechnicalresourceclasses.MaterialTechnicalResourceClassDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourceclasses.MaterialTechnicalResourceClassDto;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
