@@ -13,6 +13,8 @@ import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.UUID;
 
 /**
@@ -29,22 +31,28 @@ public class ExternalEncodingDictionary {
 
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
+    @EqualsAndHashCode.Include
     UUID id = UUID.randomUUID();
 
     @Column(name = "belonging", nullable = false)
     @Enumerated(EnumType.STRING)
+    @NotNull
     ExternalEncodingDictionaryBelonging belonging;
 
     @Column(name = "external_code", nullable = false)
+    @NotBlank
     String externalCode;
 
     @Column(name = "description", nullable = false)
+    @NotBlank
     String description;
 
     @Column(name = "document_type", nullable = true)
     @Enumerated(EnumType.STRING)
+    @NotNull
     ExternalEncodingDictionaryDocumentType documentType;
 
-    @Column(name = "ksss_code", nullable = true)
-    String ksssCode;
+    @Column(name = "dictionary_code", nullable = true)
+    @NotBlank
+    String dictionaryCode;
 }

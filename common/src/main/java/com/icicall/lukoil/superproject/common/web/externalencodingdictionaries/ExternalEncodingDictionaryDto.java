@@ -24,5 +24,5 @@ public class ExternalEncodingDictionaryDto implements Serializable {
     String externalCode;
     String description;
     ExternalEncodingDictionaryDocumentType documentType;
-    String ksssCode;
+    String dictionaryCode;
 }
