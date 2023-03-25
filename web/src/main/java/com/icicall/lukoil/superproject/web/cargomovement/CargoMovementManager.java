@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
@@ -11,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementRep
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -18,7 +20,6 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -28,6 +29,7 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -90,6 +92,18 @@ public class CargoMovementManager implements Serializable {
         return copyStrategy.copy(cargoMovementService.copy(id));
     }
 
+    public void onReportTypeChange() {
+        items = Collections.emptyList();
+        allSelected = false;
+        if (filters.getReportDataType() == ReportDataType.SHIPMENT) {
+            filters.setOilType(null);
+            filters.setTanker(null);
+            filters.setRouteTelegram(null);
+            filters.setOperation(null);
+            filters.setOperationPoint(null);
+        }
+    }
+
     public void onCargoTypeChange() {
         filters.setMtrNode(null);
         filters.setOilType(null);
@@ -112,11 +126,14 @@ public class CargoMovementManager implements Serializable {
 
     @Component
     @ViewScoped
-    @NoArgsConstructor
+    @RequiredArgsConstructor
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
+        final User currentUser;
+
+        ReportDataType reportDataType = ReportDataType.SHIPMENT;
         Operation operation;
         CargoType cargoType;
         MaterialTechnicalResourceNodeDto mtrNode;
@@ -135,6 +152,7 @@ public class CargoMovementManager implements Serializable {
 
         public CargoMovementSearchCriteria toSearchCriteria() {
             return CargoMovementSearchCriteria.builder()
+                    .reportDataType(reportDataType)
                     .operation(operation)
                     .cargoType(cargoType)
                     .mtrNode(mtrNode)
@@ -150,6 +168,7 @@ public class CargoMovementManager implements Serializable {
                     .operationPoint(operationPoint)
                     .departurePoint(departurePoint)
                     .destinationPoint(destinationPoint)
+                    .username(currentUser.getUsername())
                     .build();
         }
     }

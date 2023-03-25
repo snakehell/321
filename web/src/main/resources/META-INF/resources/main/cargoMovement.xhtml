@@ -20,6 +20,8 @@
                            var="DocumentType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
                            var="TransferStatus"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType"
+                           var="ReportDataType"/>
 
         <div id="cargoMovementContainer" class="wide-container">
             <h:form id="cargoMovementForm">
@@ -31,7 +33,22 @@
                         <c:set var="filters"
                                value="#{cargoMovementManager.filters}"/>
 
-                        <div class="row">
+                        <div class="row" jsf:id="filtersBlock">
+                            <i:selectOneMenu value="#{filters.reportDataType}"
+                                             label="#{applicationBundle['reportDataType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{ReportDataType.values()}"
+                                               var="reportDataType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, reportDataType)}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{cargoMovementManager.onReportTypeChange()}"
+                                        update="cargoMovementForm:cargoMovementWrapper:filtersBlock
+                                                cargoMovementForm:cargoMovementWrapper:componentDiv
+                                                cargoMovementForm:cargoMovementWrapper:info"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
+
                             <i:selectOneMenu value="#{filters.cargoType}"
                                              label="#{applicationBundle['cargoType']}"
                                              styleClass="col s12 m6 xl12">
@@ -254,7 +271,7 @@
                         <p:column id="shipmentCondition"
                                   headerText="#{applicationBundle['shipmentCondition']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.shipmentConditionName}"/>
+                            <h:outputText value="#{item.shipmentCondition.name}"/>
                         </p:column>
 
                         <p:column id="documentType"
@@ -296,7 +313,7 @@
                         <p:column id="operationPoint"
                                   headerText="#{applicationBundle['operationPoint']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.operationPointName}"/>
+                            <h:outputText value="#{item.operationPoint.name}"/>
                         </p:column>
 
                         <p:column id="shipmentPoint"
@@ -308,7 +325,7 @@
                         <p:column id="destinationPoint"
                                   headerText="#{applicationBundle['destinationPoint']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.destinationPointName}"/>
+                            <h:outputText value="#{item.destinationPoint.name}"/>
                         </p:column>
 
                         <p:column id="manufacturer"

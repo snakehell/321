@@ -1,0 +1,16 @@
+package com.icicall.lukoil.superproject.db.views;
+
+import org.jooq.Field;
+
+import java.util.UUID;
+
+import static org.jooq.impl.DSL.field;
+
+public class JooqFields {
+
+    public static final Field<UUID> ID = field("id", UUID.class);
+    public static final Field<String> NAME = field("name", String.class);
+    public static final Field<String> CODE = field("code", String.class);
+    public static final Field<String> PARENT_CLASS = field("parent_class", String.class);
+    public static final Field<String> GARGO_TYPE = field("cargo_type", String.class);
+}

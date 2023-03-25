@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,17 +22,21 @@ import java.util.UUID;
 public class CargoMovementReportDto implements Serializable, Identifiable {
     @EqualsAndHashCode.Include
     UUID id;
+    ReportDataType dataType;
     TransferStatus transferStatus;
+    ShipmentConditionDto shipmentCondition;
     String shipmentConditionName;
     String number;
     LocalDate date;
+    CargoType cargoType;
+    UUID mtrId;
     String mtrName;
     Operation operation;
     BigDecimal volume;
     String vehicleNumber;
-    String operationPointName;
+    RouteNodeDto operationPoint;
+    RouteNodeDto destinationPoint;
     String shipmentPointName;
-    String destinationPointName;
     String manufacturerName;
 
     boolean selected;

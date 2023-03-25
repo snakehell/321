@@ -26,4 +26,11 @@ public class KsssCodeConstants {
         public static final String TON_ASTM = "ТА_";
         public static final String TON_GROSS = "388";
     }
+
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    public static final class CargoTypes {
+        public static final String OIL = "602050200000000";
+        public static final String GAS_CONDENSATE = "602050100000000";
+        public static final String OIL_PRODUCT = "602010000000000";
+    }
 }

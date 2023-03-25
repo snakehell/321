@@ -1,0 +1,163 @@
+package com.icicall.lukoil.superproject.db.shipments;
+
+import com.icicall.lukoil.superproject.application.shipments.ShipmentActsReportQuery;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.db.Constants;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.tables.RouteNodes;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Condition;
+import org.jooq.Record;
+import org.jooq.Table;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.util.List;
+
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.GARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.ProductNodesRestrictionsViews.getAvailableMtrClassesExpression;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
+    Jooq jooq;
+
+    @Override
+    public List<CargoMovementReportDto> perform(CargoMovementSearchCriteria searchCriteria) {
+        val departurePoint = ROUTE_NODES.as("departure_point");
+        val destinationPoint = ROUTE_NODES.as("destination_point");
+        val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+
+        return jooq.create()
+                .withRecursive(availableMtrClasses)
+                .select(SHIPMENTS.ID,
+                        SHIPMENT_CONDITIONS.ID,
+                        SHIPMENT_CONDITIONS.CODE,
+                        SHIPMENT_CONDITIONS.NAME,
+                        SHIPMENTS.WAYBILL_NUMBER,
+                        SHIPMENTS.SHIPMENT_DATE,
+                        availableMtrClasses.field(GARGO_TYPE),
+                        MATERIAL_TECHNICAL_RESOURCES.ID,
+                        MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        SHIPMENTS.WEIGHT,
+                        SHIPMENTS.VEHICLE_NUMBER,
+                        destinationPoint.ID,
+                        destinationPoint.CODE,
+                        destinationPoint.NAME,
+                        departurePoint.NAME,
+                        COUNTERPARTIES.NAME)
+                .from(SHIPMENTS)
+                .join(SHIPMENT_CONDITIONS).on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .join(MATERIAL_TECHNICAL_RESOURCES).on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .join(availableMtrClasses)
+                    .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
+                .join(departurePoint).on(SHIPMENTS.DEPARTURE_STATION_ID.eq(departurePoint.ID))
+                .join(destinationPoint).on(SHIPMENTS.DESTINATION_STATION_ID.eq(destinationPoint.ID))
+                .join(COUNTERPARTIES).on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
+                .where(buildCondition(searchCriteria, availableMtrClasses))
+                .fetch(r -> CargoMovementReportDto.builder()
+                        .id(r.get(SHIPMENTS.ID))
+                        .dataType(ReportDataType.SHIPMENT)
+                        .shipmentCondition(buildShipmentCondition(r))
+                        .number(r.get(SHIPMENTS.WAYBILL_NUMBER))
+                        .date(r.get(SHIPMENTS.SHIPMENT_DATE))
+                        .cargoType(CargoType.getByCode(r.get(availableMtrClasses.field(GARGO_TYPE))))
+                        .mtrId(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
+                        .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                        .operation(Operation.DISPATCH)
+                        .volume(r.get(SHIPMENTS.WEIGHT))
+                        .vehicleNumber(r.get(SHIPMENTS.VEHICLE_NUMBER))
+                        .operationPoint(buildRouteNode(r, destinationPoint))
+                        .shipmentPointName(r.get(departurePoint.NAME))
+                        .destinationPoint(buildRouteNode(r, destinationPoint))
+                        .manufacturerName(r.get(COUNTERPARTIES.NAME))
+                        .build());
+    }
+
+    private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
+                                     Table<? extends Record> availableMtrClasses) {
+        val moveCategoriesForSkip = List.of(Constants.MoveCategories.RESPONSIBLE_STORAGE,
+                Constants.MoveCategories.FOR_OWN_NEEDS,
+                Constants.MoveCategories.FOR_FURTHER_TRANSPORTATION);
+
+        Condition condition = SHIPMENTS.MOVE_CATEGORY.notIn(moveCategoriesForSkip);
+
+        if (searchCriteria.getCargoType() != null) {
+            condition =
+                    condition.and(availableMtrClasses.field(GARGO_TYPE).eq(searchCriteria.getCargoType().getCode()));
+        }
+        if (searchCriteria.getMtrNode() != null) {
+            condition = condition.and(SHIPMENTS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
+        }
+        if (searchCriteria.getManufacturer() != null) {
+            condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getManufacturer().getId()));
+        }
+        if (searchCriteria.getShipmentCondition() != null) {
+            condition =
+                    condition.and(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
+        }
+        if (StringUtils.hasText(searchCriteria.getRouteTelegram())) {
+            val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getRouteTelegram().trim());
+            condition = condition.and(SHIPMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate));
+        }
+        if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {
+            condition =
+                    condition.and(SHIPMENTS.VEHICLE_NUMBER.equalIgnoreCase(searchCriteria.getVehicleNumber().trim()));
+        }
+        if (searchCriteria.getSinceDate() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getSinceDate()));
+        }
+        if (searchCriteria.getTillDate() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.le(searchCriteria.getTillDate()));
+        }
+        if (StringUtils.hasText(searchCriteria.getDocumentNumber())) {
+            val documentNumberTemplate =
+                    QueryUtils.getPatternToLikeCondition(searchCriteria.getDocumentNumber().trim());
+            condition = condition.and(SHIPMENTS.WAYBILL_NUMBER.likeIgnoreCase(documentNumberTemplate));
+        }
+        if (searchCriteria.getDeparturePoint() != null) {
+            condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.eq(searchCriteria.getDeparturePoint().getId()));
+        }
+        if (searchCriteria.getDestinationPoint() != null) {
+            condition =
+                    condition.and(SHIPMENTS.DESTINATION_STATION_ID.eq(searchCriteria.getDestinationPoint().getId()));
+        }
+
+        return condition;
+    }
+
+    private ShipmentConditionDto buildShipmentCondition(Record record) {
+        return ShipmentConditionDto.builder()
+                .id(record.get(SHIPMENT_CONDITIONS.ID))
+                .code(record.get(SHIPMENT_CONDITIONS.CODE))
+                .name(record.get(SHIPMENT_CONDITIONS.NAME))
+                .build();
+    }
+
+    private RouteNodeDto buildRouteNode(Record record, RouteNodes routeNodes) {
+        return RouteNodeDto.builder()
+                .id(record.get(routeNodes.ID))
+                .code(record.get(routeNodes.CODE))
+                .name(record.get(routeNodes.NAME))
+                .build();
+    }
+}

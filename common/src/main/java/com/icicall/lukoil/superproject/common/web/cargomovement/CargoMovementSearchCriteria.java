@@ -14,6 +14,7 @@ import java.time.LocalDate;
 @Value
 @Builder
 public class CargoMovementSearchCriteria {
+    ReportDataType reportDataType;
     CargoType cargoType;
     MaterialTechnicalResourceNodeDto mtrNode;
     OilTypeDto oilType;
@@ -29,4 +30,5 @@ public class CargoMovementSearchCriteria {
     RouteNodeDto operationPoint;
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
+    String username;
 }
