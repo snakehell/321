@@ -7,8 +7,11 @@ import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
 import com.icicall.lukoil.superproject.application.volumeweightrecalculationparams.VolumeWeightRecalculationParamMapper;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto.TransshipmentActDtoBuilder;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
 
 @Mapper(uses = {
         MaterialTechnicalResourceNodeMapper.class,
@@ -21,4 +24,23 @@ import org.mapstruct.Mapper;
 })
 public abstract class TransshipmentActMapper {
     abstract TransshipmentActDto mapToDto(TransshipmentAct entity);
+
+    abstract TransshipmentAct mapToEntity(TransshipmentActDto dto);
+
+    @AfterMapping
+    protected TransshipmentActDto bind(@MappingTarget TransshipmentActDtoBuilder transshipmentActBuilder) {
+        TransshipmentActDto transshipmentActDto = transshipmentActBuilder.build();
+        transshipmentActDto.getPositions()
+                .forEach(p -> p.setTransshipmentAct(transshipmentActDto));
+        return transshipmentActDto;
+    }
+
+    @AfterMapping
+    protected TransshipmentAct bind(@MappingTarget TransshipmentAct transshipmentAct) {
+        transshipmentAct.getPositions()
+                .forEach(p -> p.setTransshipmentAct(transshipmentAct));
+        transshipmentAct.getVolumeWeightRecalculationParams()
+                .forEach(v -> v.setTransshipmentAct(transshipmentAct));
+        return transshipmentAct;
+    }
 }

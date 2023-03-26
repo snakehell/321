@@ -167,6 +167,19 @@
                                 <i class="fa fa-columns"/>
                             </button>
                         </i:toolbarItem>
+
+                        <i:toolbarItem>
+                            <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                            object="#{cargoMovementManager.createDraft()}"
+                                            inspectBeforeShow="#{cargoMovementManager.validateBeforeTransshipmentActCreation()}"
+                                            parentComponent="cargoMovementContainer"
+                                            afterSave="#{cargoMovementManager.update()}"
+                                            renderAfterSave="cargoMovementForm"
+                                            icon="fa fa-exchange"
+                                            rendered="#{accessLevels.canWrite()}"
+                                            title="#{applicationBundle['createTransshipmentAct']}"
+                                            styleClass="btn-flat"/>
+                        </i:toolbarItem>
                     </f:facet>
 
                     <p:columnToggler datasource="cargoMovementTable"
@@ -218,7 +231,8 @@
                         </p:column>
 
                         <p:column styleClass="action"
-                                  toggleable="false">
+                                  toggleable="false"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
                             <f:facet name="header">
                                 <i:popupHandle popup=":createTransshipmentActPopup"
                                                rendered="#{accessLevels.canWrite()}"
@@ -256,7 +270,7 @@
                         </p:column>
 
                         <p:column id="transferStatus"
-                                  headerText="#{applicationBundle['transferStatus']}"
+                                  headerText="#{portalBundle['status']}"
                                   styleClass="image"
                                   toggleable="false">
                             <i class="fa fa-check icon confirmed"

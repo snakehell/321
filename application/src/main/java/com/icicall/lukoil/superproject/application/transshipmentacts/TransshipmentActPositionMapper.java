@@ -11,7 +11,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 @Mapper(uses = {
-        TransshipmentActMapper.class,
+        TransshipmentActShortMapper.class,
         ShipmentMapper.class,
         ContractMapper.class,
         ContractPositionMapper.class,
@@ -21,6 +21,8 @@ import org.mapstruct.Mapping;
 public abstract class TransshipmentActPositionMapper {
 
     @Mapping(target = "transshipmentAct", ignore = true)
-    @Mapping(target = "previousTransshipmentAct", ignore = true)
     abstract TransshipmentActPositionDto mapToDto(TransshipmentActPosition entity);
+
+    @Mapping(target = "transshipmentAct", ignore = true)
+    abstract TransshipmentActPosition mapToEntityDto(TransshipmentActPositionDto dto);
 }

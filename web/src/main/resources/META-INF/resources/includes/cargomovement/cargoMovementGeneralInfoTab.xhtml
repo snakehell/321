@@ -3,8 +3,10 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:if="http://icicall.com/idealfaces/functions">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
@@ -45,12 +47,16 @@
             <i:selectOneMenu value="#{transshipmentAct.shipmentCondition}"
                              label="#{applicationBundle['shipmentCondition']}"
                              converter="#{selectItemsIdentifiableConverter}"
-                             disabled="true"
                              styleClass="col s12 m6">
                 <f:selectItem itemLabel=""/>
                 <f:selectItems value="#{cargoMovementEditor.shipmentConditions}"
                                var="shipmentCondition"
                                itemLabel="#{shipmentCondition.name}"/>
+                <p:ajax event="change"
+                        update=":cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil
+                                :cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct
+                                :cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate"
+                        partialSubmit="true"/>
             </i:selectOneMenu>
 
             <i:inputText label="#{applicationBundle['actNumber']}"
@@ -69,15 +75,15 @@
                                     value="#{transshipmentAct.destinationPoint}"
                                     styleClass="col s12 m6"/>
 
-            <super:wrapper rendered="#{transshipmentAct.cargoType == CargoType.OIL}">
+            <super:wrapper id="transshipmentActByOil" rendered="#{transshipmentAct.cargoType == CargoType.OIL}">
                 <ui:include src="fields/transshipmentActByOil.xhtml"/>
             </super:wrapper>
 
-            <super:wrapper rendered="#{transshipmentAct.cargoType == CargoType.OIL_PRODUCT}">
+            <super:wrapper id="transshipmentActByOilProduct" rendered="#{transshipmentAct.cargoType == CargoType.OIL_PRODUCT}">
                 <ui:include src="fields/transshipmentActByOilProduct.xhtml"/>
             </super:wrapper>
 
-            <super:wrapper rendered="#{transshipmentAct.cargoType == CargoType.GAS_CONDENSATE}">
+            <super:wrapper id="transshipmentActByGasCondensate" rendered="#{transshipmentAct.cargoType == CargoType.GAS_CONDENSATE}">
                 <ui:include src="fields/transshipmentActByGasCondensate.xhtml"/>
             </super:wrapper>
         </div>

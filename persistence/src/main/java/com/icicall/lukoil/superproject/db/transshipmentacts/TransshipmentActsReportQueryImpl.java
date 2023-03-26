@@ -27,6 +27,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -106,7 +107,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
                 .join(transshipmentPoint).on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(transshipmentPoint.ID))
-                .join(destinationPoint).on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
+                .leftJoin(destinationPoint).on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
                 .leftJoin(TANKERS).on(TRANSSHIPMENT_ACTS.TANKER_ID.eq(TANKERS.ID))
                 .outerApply(actAmount)
                 .outerApply(positionsInfo)
@@ -249,10 +250,14 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     }
 
     private RouteNodeDto buildRouteNode(Record record, RouteNodes routeNodes) {
-        return RouteNodeDto.builder()
-                .id(record.get(routeNodes.ID))
-                .code(record.get(routeNodes.CODE))
-                .name(record.get(routeNodes.NAME))
-                .build();
+        UUID routeNodeId = record.get(routeNodes.ID);
+        if (routeNodeId != null) {
+            return RouteNodeDto.builder()
+                    .id(routeNodeId)
+                    .code(record.get(routeNodes.CODE))
+                    .name(record.get(routeNodes.NAME))
+                    .build();
+        }
+        return null;
     }
 }

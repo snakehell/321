@@ -17,18 +17,24 @@
                                                           required="true"
                                                           styleClass="col s12 m6"/>
 
-        <super:tankerChooser label="#{applicationBundle['tanker']}"
-                             value="#{transshipmentAct.tanker}"
-                             rendered="#{transshipmentAct.shipmentCondition.isSea()}"
-                             styleClass="col s12 m6"/>
+        <i:inputText value="#{cargoMovementEditor.volumeTon}"
+                     label="#{applicationBundle['volumeTon']}"
+                     styleClass="col s12 m3">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+        </i:inputText>
 
         <i:inputText label="#{applicationBundle['vehicleNumber']}"
                      value="#{transshipmentAct.vehicleNumber}"
-                     styleClass="col s12 m6"/>
+                     styleClass="col s12 m3"/>
 
         <i:inputText label="#{applicationBundle['gtd']}"
                      value="#{transshipmentAct.customsCargoDeclaration}"
                      styleClass="col s12 m6"/>
+
+        <super:tankerChooser label="#{applicationBundle['tanker']}"
+                             value="#{transshipmentAct.tanker}"
+                             rendered="#{transshipmentAct.shipmentCondition.isSea()}"
+                             styleClass="col s12 m6"/>
 
         <div jsf:id="transshipmentActPositions" class="editor-block">
             <div class="row">
@@ -71,9 +77,14 @@
                         </p:commandLink>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
+                    <p:column headerText="#{applicationBundle['vehicleNumber']}"
                               styleClass="extra-short">
-                        <h:outputText value="#{position.transshipmentAct.number}"/>
+                        <h:outputText value="#{position.shipment.vehicleNumber}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['waybillNumber']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.shipment.waybillNumber}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['shipmentDate']}"
@@ -86,19 +97,22 @@
                         <h:outputText value="#{position.containerNumber}"/>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['contract']}"
+                    <p:column headerText="#{applicationBundle['shipmentRequest']}"
                               styleClass="extra-short">
-                        <h:outputText value="#{position.salesOrder.registryNumber}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['batchNumber']}"
-                              styleClass="extra-short">
-                        <h:outputText value="#{position.planBatch.number}"/>
+                        <h:outputText value="#{position.salesOrder.registryNumber}"
+                                      rendered="#{not empty position.salesOrder}"/>
+                        <h:outputText value="#{position.shipment.shipmentRequest}"
+                                      rendered="#{empty position.salesOrder}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['producer']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.shipment.refinery.name}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
                               styleClass="extra-short">
-                        <h:outputText value="#{position.planBatch.producer.shortName}"/>
+                        <h:outputText value="#{position.previousTransshipmentAct.number}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['routeChangeIndicator']}"

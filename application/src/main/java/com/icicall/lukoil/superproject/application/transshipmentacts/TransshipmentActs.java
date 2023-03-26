@@ -21,5 +21,7 @@ public interface TransshipmentActs {
 
     StTransshipmentActPosition add(StTransshipmentActPosition position);
 
+    TransshipmentAct add(TransshipmentAct transshipmentAct);
+
     Collection<TransshipmentAct> getActs(@NonNull TransshipmentActSearchCriteria searchCriteria);
 }

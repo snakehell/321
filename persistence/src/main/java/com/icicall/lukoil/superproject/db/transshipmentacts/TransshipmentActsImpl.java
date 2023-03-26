@@ -74,6 +74,12 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
+    @Transactional
+    public TransshipmentAct add(TransshipmentAct transshipmentAct) {
+        return entityManager.merge(transshipmentAct);
+    }
+
+    @Override
     public Collection<TransshipmentAct> getActs(@NonNull TransshipmentActSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()

@@ -52,6 +52,11 @@ public class TransshipmentActService {
     }
 
     @Transactional
+    public void save(TransshipmentActDto transshipmentActDto) {
+        transshipmentActs.add(mapper.mapToEntity(transshipmentActDto));
+    }
+
+    @Transactional
     public void exportActs(Collection<UUID> ids, Collection<UUID> positionIds) {
         Collection<com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentAct> acts =
                 new ArrayList<>();
