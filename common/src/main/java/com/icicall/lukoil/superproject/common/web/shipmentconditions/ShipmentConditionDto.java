@@ -12,7 +12,7 @@ import java.util.UUID;
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class ShipmentConditionDto implements Serializable, Identifiable {
+public class ShipmentConditionDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     String code;

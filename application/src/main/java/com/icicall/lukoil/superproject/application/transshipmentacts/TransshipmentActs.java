@@ -13,6 +13,8 @@ public interface TransshipmentActs {
 
     Collection<StTransshipmentAct> get(Collection<UUID> ids);
 
+    TransshipmentAct get(UUID id);
+
     Collection<StTransshipmentActPosition> getPositions(Collection<UUID> ids);
 
     StTransshipmentActPosition getPosition(UUID id);

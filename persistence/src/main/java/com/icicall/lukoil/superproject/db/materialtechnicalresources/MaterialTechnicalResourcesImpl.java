@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 
@@ -36,5 +37,10 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
     @Transactional
     public MaterialTechnicalResource add(MaterialTechnicalResource materialTechnicalResource) {
         return entityManager.merge(materialTechnicalResource);
+    }
+
+    @Override
+    public MaterialTechnicalResource get(UUID id) {
+        return entityManager.find(MaterialTechnicalResource.class, id);
     }
 }

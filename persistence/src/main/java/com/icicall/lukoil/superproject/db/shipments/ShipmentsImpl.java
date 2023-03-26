@@ -74,6 +74,10 @@ public class ShipmentsImpl implements Shipments {
             condition = condition.or(SHIPMENTS.CODE.eq(searchCriteria.getCode()));
         }
 
+        if (searchCriteria.getIds() != null) {
+            condition = condition.and(SHIPMENTS.ID.in(searchCriteria.getIds()));
+        }
+
         return condition;
     }
 }

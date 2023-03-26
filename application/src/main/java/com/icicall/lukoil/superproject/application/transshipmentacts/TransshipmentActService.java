@@ -47,6 +47,10 @@ public class TransshipmentActService {
                 .collect(toList());
     }
 
+    public TransshipmentActDto get(UUID id) {
+        return mapper.mapToDto(transshipmentActs.get(id));
+    }
+
     @Transactional
     public void exportActs(Collection<UUID> ids, Collection<UUID> positionIds) {
         Collection<com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentAct> acts =
