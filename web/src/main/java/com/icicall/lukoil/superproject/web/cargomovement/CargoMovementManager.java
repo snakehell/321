@@ -44,6 +44,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
+import static java.util.Comparator.reverseOrder;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.reducing;
 
@@ -89,6 +92,11 @@ public class CargoMovementManager implements Serializable {
 
     public void update() {
         items = cargoMovementService.getReports(filters.toSearchCriteria());
+        items.sort(Comparator.comparing(CargoMovementReportDto::getDate, nullsLast(reverseOrder()))
+                .thenComparing(CargoMovementReportDto::getOperation, nullsLast(naturalOrder()))
+                .thenComparing(dto -> dto.getShipmentCondition().getName(), nullsLast(naturalOrder()))
+                .thenComparing(CargoMovementReportDto::getVehicleNumber, nullsLast(naturalOrder()))
+                .thenComparing(CargoMovementReportDto::getNumber, nullsLast(naturalOrder())));
     }
 
     public void onAllSelected() {

@@ -1,8 +1,10 @@
 package com.icicall.lukoil.superproject.db.shipments;
 
 import com.icicall.lukoil.superproject.application.shipments.ShipmentActsReportQuery;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
@@ -17,12 +19,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.Record;
+import org.jooq.Select;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -30,15 +35,23 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
+import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.GARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.ProductNodesRestrictionsViews.getAvailableMtrClassesExpression;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.sum;
 
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
+    private static final Field<BigDecimal> RECEIPT_VALUE = field("receipt_value", BigDecimal.class);
     Jooq jooq;
 
     @Override
@@ -46,6 +59,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val departurePoint = ROUTE_NODES.as("departure_point");
         val destinationPoint = ROUTE_NODES.as("destination_point");
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+        val receiptInfo = buildReceiptInfo();
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -64,7 +78,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         destinationPoint.CODE,
                         destinationPoint.NAME,
                         departurePoint.NAME,
-                        COUNTERPARTIES.NAME)
+                        COUNTERPARTIES.NAME,
+                        receiptInfo.field(RECEIPT_VALUE).as(RECEIPT_VALUE))
                 .from(SHIPMENTS)
                 .join(SHIPMENT_CONDITIONS).on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES).on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
@@ -73,10 +88,12 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 .join(departurePoint).on(SHIPMENTS.DEPARTURE_STATION_ID.eq(departurePoint.ID))
                 .join(destinationPoint).on(SHIPMENTS.DESTINATION_STATION_ID.eq(destinationPoint.ID))
                 .join(COUNTERPARTIES).on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
+                .outerApply(receiptInfo)
                 .where(buildCondition(searchCriteria, availableMtrClasses))
                 .fetch(r -> CargoMovementReportDto.builder()
                         .id(r.get(SHIPMENTS.ID))
                         .dataType(ReportDataType.SHIPMENT)
+                        .cargoMovementStatus(resolveStatus(r))
                         .shipmentCondition(buildShipmentCondition(r))
                         .number(r.get(SHIPMENTS.WAYBILL_NUMBER))
                         .date(r.get(SHIPMENTS.SHIPMENT_DATE))
@@ -91,6 +108,19 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         .destinationPoint(buildRouteNode(r, destinationPoint))
                         .manufacturerName(r.get(COUNTERPARTIES.NAME))
                         .build());
+    }
+
+    private Select<? extends Record> buildReceiptInfo() {
+        return select(sum(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE).as(RECEIPT_VALUE))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACT_POSITION_AMOUNTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.POSITION_ID))
+                .join(UOMS).on(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.UOM_ID.eq(UOMS.ID))
+                .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
+                .and(UOMS.CODE.eq(KsssCodeConstants.Uom.TON))
+                .and(TRANSSHIPMENT_ACTS.OPERATION.eq(Operation.RECEIPT.name()));
     }
 
     private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
@@ -159,5 +189,18 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 .code(record.get(routeNodes.CODE))
                 .name(record.get(routeNodes.NAME))
                 .build();
+    }
+
+    private CargoMovementStatus resolveStatus(Record record) {
+        BigDecimal receiptValue = record.getValue(RECEIPT_VALUE);
+        if (receiptValue == null) {
+            return CargoMovementStatus.SHIPPED;
+        }
+
+        BigDecimal shippedValue = record.getValue(SHIPMENTS.WEIGHT);
+        if (shippedValue != null && receiptValue.compareTo(shippedValue) < 0) {
+            return CargoMovementStatus.PARTIALLY_RECEIPT;
+        }
+        return CargoMovementStatus.RECEIPT;
     }
 }

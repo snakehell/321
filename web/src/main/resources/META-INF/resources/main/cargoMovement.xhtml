@@ -271,15 +271,9 @@
 
                         <p:column id="transferStatus"
                                   headerText="#{portalBundle['status']}"
-                                  styleClass="image"
+                                  styleClass="extra-short"
                                   toggleable="false">
-                            <i class="fa fa-check icon confirmed"
-                               title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
-                               jsf:rendered="#{item.transferStatus == TransferStatus.SUCCESS}"/>
-
-                            <i class="fa fa-times icon rejected"
-                               title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
-                               jsf:rendered="#{item.transferStatus == TransferStatus.FAILURE}"/>
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoMovementStatus)}"/>
                         </p:column>
 
                         <p:column id="shipmentCondition"

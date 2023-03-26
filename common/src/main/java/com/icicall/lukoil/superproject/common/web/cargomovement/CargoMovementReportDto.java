@@ -23,6 +23,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     @EqualsAndHashCode.Include
     UUID id;
     ReportDataType dataType;
+    CargoMovementStatus cargoMovementStatus;
     TransferStatus transferStatus;
     ShipmentConditionDto shipmentCondition;
     String shipmentConditionName;
