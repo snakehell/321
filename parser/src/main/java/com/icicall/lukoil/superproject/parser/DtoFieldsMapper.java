@@ -4,8 +4,9 @@ import com.icicall.lukoil.superproject.common.uploads.FieldType;
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto.SearchBinding;
+import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Value;
+import lombok.experimental.FieldDefaults;
 import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Field;
@@ -21,7 +22,6 @@ public class DtoFieldsMapper<T extends UploadDocumentContentDto> {
     String charset;
     @Getter
     Collection<Setting> settings;
-    Collection<Mapping> mappings;
 
     DtoFieldsMapper(UploadConfigurationDto<T> uploadConfiguration) {
         charset = uploadConfiguration.getCharset();
@@ -38,11 +38,6 @@ public class DtoFieldsMapper<T extends UploadDocumentContentDto> {
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .collect(toList());
-
-        mappings = settings.stream()
-                .filter(s -> s.getSearchBinding() == SearchBinding.INDEX)
-                .map(s -> new Mapping(s.getField(), null, s.getIndex()))
-                .collect(toList());
     }
 
     public boolean isRegexpExists() {
@@ -55,12 +50,12 @@ public class DtoFieldsMapper<T extends UploadDocumentContentDto> {
                 .anyMatch(s -> s.getSearchBinding() == SearchBinding.HEADER);
     }
 
-    public void addMapping(String headerName, Integer index) {
+    public void addIndex(String headerName, Integer index) {
         settings.stream()
                 .filter(s -> s.getSearchBinding() == SearchBinding.HEADER)
                 .filter(s -> Objects.equals(s.getHeaderName(), headerName))
                 .findFirst()
-                .ifPresent(s -> mappings.add(new Mapping(s.getField(), null, index)));
+                .ifPresent(s -> s.addMapping(index));
     }
 
     public Optional<Field> findField(String headerName) {
@@ -75,19 +70,22 @@ public class DtoFieldsMapper<T extends UploadDocumentContentDto> {
         return settings.stream()
                 .filter(Setting::isRequired)
                 .map(Setting::getHeaderName)
+                .filter(StringUtils::hasText)
+                .map(String::toUpperCase)
                 .allMatch(headerNames::contains);
     }
 
-    @Value
-    private static class Setting {
-        Field field;
-        boolean required;
-        FieldType fieldType;
-        SearchBinding searchBinding;
+    @Getter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class Setting {
+        final Field field;
+        final boolean required;
+        final FieldType fieldType;
+        final SearchBinding searchBinding;
+        final String headerName;
+        final String regexp;
+        final Collection<String> formats;
         Integer index;
-        String headerName;
-        String regexp;
-        Collection<String> formats;
 
         Setting(Field field,
                 boolean required,
@@ -106,12 +104,9 @@ public class DtoFieldsMapper<T extends UploadDocumentContentDto> {
             this.regexp = configurationValue.getRegexp();
             this.formats = configurationValue.getFormats();
         }
-    }
 
-    @Value
-    private static class Mapping {
-        Field field;
-        Object constant;
-        Integer index;
+        void addMapping(Integer index) {
+            this.index = index;
+        }
     }
 }
