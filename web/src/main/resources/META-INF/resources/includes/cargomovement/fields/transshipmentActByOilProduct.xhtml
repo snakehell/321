@@ -1,6 +1,6 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
-                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
@@ -36,6 +36,9 @@
                              rendered="#{transshipmentAct.shipmentCondition.isSea()}"
                              styleClass="col s12 m6"/>
 
+    </div>
+
+    <div class="row">
         <div jsf:id="transshipmentActPositions" class="editor-block">
             <div class="row">
                 <div class="info-row">
@@ -51,6 +54,7 @@
                              rendered="#{not transshipmentActPositionEditor.opened}"
                              var="position"
                              tableStyleClass="if-data-table highlight"
+                             rowStyleClass="#{position.deleted ? 'deleted' : ''}"
                              emptyMessage="#{dataTableBundle['noData']}">
                     <p:column styleClass="action">
                         <f:facet name="header">
@@ -97,6 +101,11 @@
                         <h:outputText value="#{position.containerNumber}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['volumeTon']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['shipmentRequest']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.salesOrder.registryNumber}"
@@ -134,6 +143,5 @@
             </div>
             <ui:include src="positions/transshipmentActPositionByOilProductEditor.xhtml"/>
         </div>
-
     </div>
 </ui:composition>

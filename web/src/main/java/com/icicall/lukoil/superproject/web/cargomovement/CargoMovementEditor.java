@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -142,19 +143,22 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void fillVolumes() {
-        volumeTon = findAmount(Uom.TON, BigDecimal.ZERO);
-        volumeTonGross = findAmount(Uom.TON_GROSS, null);
-        volumeTonAstm = findAmount(Uom.TON_ASTM, null);
-        volumeBarrels = findAmount(Uom.BARREL, null);
+        volumeTon = findAmount(transshipmentAct.getAmounts(), Uom.TON, BigDecimal.ZERO);
+        volumeTonGross = findAmount(transshipmentAct.getAmounts(), Uom.TON_GROSS, null);
+        volumeTonAstm = findAmount(transshipmentAct.getAmounts(), Uom.TON_ASTM, null);
+        volumeBarrels = findAmount(transshipmentAct.getAmounts(), Uom.BARREL, null);
     }
 
-    private BigDecimal findAmount(String uomCode, BigDecimal defaultValue) {
-        return transshipmentAct.getAmounts()
-                .stream()
+    private BigDecimal findAmount(Collection<AmountDto> amounts, String uomCode, BigDecimal defaultValue) {
+        return amounts.stream()
                 .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
                 .findFirst()
                 .map(AmountDto::getValue)
                 .orElse(defaultValue);
+    }
+
+    public BigDecimal getPositionVolume(TransshipmentActPositionDto position) {
+        return findAmount(position.getAmounts(), Uom.TON, null);
     }
 
     public TransshipmentActPositionDto createPosition() {
@@ -164,7 +168,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public void removePosition(TransshipmentActPositionDto position) {
-        transshipmentAct.getPositions()
-                .remove(position);
+        position.setDeleted(true);
     }
 }
