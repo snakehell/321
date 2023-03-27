@@ -1,0 +1,84 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+    <div jsf:id="transshipmentActPositionEditor"
+         jsf:rendered="#{transshipmentActPositionEditor.opened}"
+         class="card">
+
+        <div class="card-content">
+            <c:set var="position" value="#{transshipmentActPositionEditor.position}"/>
+
+            <div class="card-title">
+                <p:commandLink type="button"
+                               process="transshipmentActPositions"
+                               partialSubmit="true"
+                               update="transshipmentActPositions"
+                               action="#{transshipmentActPositionEditor.close()}"
+                               immediate="true"
+                               class="btn-flat backward-button">
+                    <i class="fa fa-arrow-left"/>
+                </p:commandLink>
+
+                <h:outputText value="#{applicationBundle['actPosition']}"
+                              styleClass="title"/>
+            </div>
+
+            <div class="editor-block">
+                <div class="row">
+                    <super:planBatchChooser label="#{applicationBundle['planBatch']}"
+                                            value="#{position.planBatch}"
+                                            required="true"
+                                            styleClass="col s12 m6"/>
+
+                    <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
+                                                   value="#{position.previousTransshipmentAct}"
+                                                   styleClass="col s12 m6"/>
+                </div>
+
+                <div class="row">
+                    <super:contractChooser label="#{applicationBundle['contract']}"
+                                           value="#{position.salesOrder}"
+                                           styleClass="col s12 m6"/>
+
+                    <super:counterpartyChooser label="#{applicationBundle['producer']}"
+                                               value="#{position.planBatch.producer}"
+                                               disabled="#{empty position.planBatch}"
+                                               styleClass="col s12 m6"/>
+                </div>
+
+                <div class="row">
+                    <super:shipmentChooser label="#{applicationBundle['shipment']}"
+                                           value="#{position.shipment}"
+                                           styleClass="col s12 m6"/>
+
+                    <super:supplyDirectionChooser label="#{applicationBundle['supplyDirection']}"
+                                                  value="#{position.planBatch.supplyDirection}"
+                                                  disabled="#{empty position.planBatch}"
+                                                  styleClass="col s12 m6"/>
+
+                </div>
+            </div>
+
+            <div class="card-action">
+                <p:remoteCommand name="closeTransshipmentActPositionEditor"
+                                 actionListener="#{transshipmentActPositionEditor.close()}"
+                                 process="@this transshipmentActPositions"
+                                 update="transshipmentActPositions"
+                                 partialSubmit="true"/>
+                <p:commandLink value="#{portalBundle['ok']}"
+                               partialSubmit="true"
+                               process="@this transshipmentActPositions"
+                               action="#{transshipmentActPositionEditor.save()}"
+                               rendered="#{accessLevels.canWrite()}"
+                               styleClass="btn waves-effect waves-light"
+                               update="transshipmentActPositions">
+                </p:commandLink>
+            </div>
+        </div>
+    </div>
+</ui:composition>

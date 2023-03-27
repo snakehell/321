@@ -9,20 +9,20 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType"
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.Operation"
                        var="DocumentType"/>
 
-    <c:set var="cargoMovementAct"
-           value="#{cargoMovementEditor.cargoMovement}"/>
+    <c:set var="transshipmentAct"
+           value="#{cargoMovementEditor.transshipmentAct}"/>
 
     <div class="editor-block">
         <div class="row">
             <i:inputText label="#{portalBundle['id']}"
-                         value="#{cargoMovementAct.id}"
+                         value="#{transshipmentAct.id}"
                          disabled="true"
                          styleClass="col s12 m6"/>
 
-            <i:selectOneMenu value="#{cargoMovementAct.documentType}"
+            <i:selectOneMenu value="#{transshipmentAct.operation}"
                              label="#{applicationBundle['documentType']}"
                              disabled="true"
                              styleClass="col s12 m6">
@@ -32,7 +32,7 @@
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, documentType)}"/>
             </i:selectOneMenu>
 
-            <i:selectOneMenu value="#{cargoMovementAct.cargoType}"
+            <i:selectOneMenu value="#{transshipmentAct.cargoType}"
                              label="#{applicationBundle['cargoType']}"
                              disabled="true"
                              styleClass="col s12 m6">
@@ -42,7 +42,7 @@
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
             </i:selectOneMenu>
 
-            <i:selectOneMenu value="#{cargoMovementAct.shipmentCondition}"
+            <i:selectOneMenu value="#{transshipmentAct.shipmentCondition}"
                              label="#{applicationBundle['shipmentCondition']}"
                              converter="#{selectItemsIdentifiableConverter}"
                              disabled="true"
@@ -54,29 +54,31 @@
             </i:selectOneMenu>
 
             <i:inputText label="#{applicationBundle['actNumber']}"
-                         value="#{cargoMovementAct.number}"
-                         required="true"
+                         value="#{transshipmentAct.number}"
                          styleClass="col s12 m6"/>
 
             <i:datepicker label="#{applicationBundle['actDate']}"
-                          value="#{cargoMovementAct.date}"
-                          required="true"
+                          value="#{transshipmentAct.date}"
                           styleClass="col s12 m6"/>
 
-            <super:wrapper rendered="#{cargoMovementAct.cargoType == CargoType.OIL}">
-                <ui:include src="fields/cargoMovementActByOil.xhtml"/>
+            <super:routeNodeChooser label="#{applicationBundle['operationPoint']}"
+                                    value="#{transshipmentAct.transshipmentPoint}"
+                                    styleClass="col s12 m6"/>
+
+            <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
+                                    value="#{transshipmentAct.destinationPoint}"
+                                    styleClass="col s12 m6"/>
+
+            <super:wrapper rendered="#{transshipmentAct.cargoType == CargoType.OIL}">
+                <ui:include src="fields/transshipmentActByOil.xhtml"/>
             </super:wrapper>
 
-            <super:wrapper rendered="#{cargoMovementAct.cargoType == CargoType.OIL_PRODUCT}">
-                <ui:include src="fields/cargoMovementActByOilProduct.xhtml"/>
+            <super:wrapper rendered="#{transshipmentAct.cargoType == CargoType.OIL_PRODUCT}">
+                <ui:include src="fields/transshipmentActByOilProduct.xhtml"/>
             </super:wrapper>
 
-            <super:wrapper rendered="#{cargoMovementAct.cargoType == CargoType.OIL_PRODUCT}">
-                <ui:include src="fields/cargoMovementActByOilProduct.xhtml"/>
-            </super:wrapper>
-
-            <super:wrapper rendered="#{cargoMovementAct.cargoType == CargoType.GAS_CONDENSATE}">
-                <ui:include src="fields/cargoMovementActByGasCondensate.xhtml"/>
+            <super:wrapper rendered="#{transshipmentAct.cargoType == CargoType.GAS_CONDENSATE}">
+                <ui:include src="fields/transshipmentActByGasCondensate.xhtml"/>
             </super:wrapper>
         </div>
     </div>

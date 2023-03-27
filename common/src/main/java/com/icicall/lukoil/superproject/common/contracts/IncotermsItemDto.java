@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.common.contracts;
 
+import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
+import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -13,7 +15,7 @@ public class IncotermsItemDto {
     @EqualsAndHashCode.Include
     UUID id;
     String version;
-    String supplyCondition;
-    String supplyDirection;
-    String supplyDirectionAddition;
+    SupplyConditionDto supplyCondition;
+    SupplyDirectionDto supplyDirection;
+    SupplyDirectionDto supplyDirectionAddition;
 }

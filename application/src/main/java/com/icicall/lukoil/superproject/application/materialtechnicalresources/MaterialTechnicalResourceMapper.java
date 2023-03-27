@@ -6,6 +6,5 @@ import org.mapstruct.Mapper;
 
 @Mapper
 public abstract class MaterialTechnicalResourceMapper {
-
     abstract MaterialTechnicalResourceDto mapToDto(MaterialTechnicalResource entity);
 }

@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.shipmentconditions;
+package com.icicall.lukoil.superproject.common.web.shipmentconditions;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;

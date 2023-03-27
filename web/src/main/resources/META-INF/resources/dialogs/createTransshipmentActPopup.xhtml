@@ -10,16 +10,16 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType"
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.Operation"
                        var="DocumentType"/>
 
-    <i:popup id="cargoMovementCreateActPopup"
+    <i:popup id="createTransshipmentActPopup"
              title="#{applicationBundle['registerAct']}"
              styleClass="selection-popup">
 
-        <h:form id="cargoMovementCreateActPopupForm">
+        <h:form id="createTransshipmentActPopupForm">
             <div class="row">
-                <i:selectOneMenu value="#{cargoMovementCreateActPopup.documentType}"
+                <i:selectOneMenu value="#{createTransshipmentActPopup.operation}"
                                  label="#{applicationBundle['documentType']}"
                                  required="true"
                                  styleClass="col s12">
@@ -29,7 +29,7 @@
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, documentType)}"/>
                 </i:selectOneMenu>
 
-                <i:selectOneMenu value="#{cargoMovementCreateActPopup.cargoType}"
+                <i:selectOneMenu value="#{createTransshipmentActPopup.cargoType}"
                                  label="#{applicationBundle['cargoType']}"
                                  required="true"
                                  styleClass="col s12">
@@ -39,7 +39,7 @@
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                 </i:selectOneMenu>
 
-                <i:selectOneMenu value="#{cargoMovementCreateActPopup.shipmentCondition}"
+                <i:selectOneMenu value="#{createTransshipmentActPopup.shipmentCondition}"
                                  label="#{applicationBundle['shipmentCondition']}"
                                  converter="#{selectItemsIdentifiableConverter}"
                                  required="true"
@@ -53,7 +53,7 @@
 
             <div class="card-action">
                 <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
-                                object="#{cargoMovementCreateActPopup.createAct()}"
+                                object="#{createTransshipmentActPopup.createAct()}"
                                 label="#{portalBundle['create']}"
                                 parentComponent="cargoMovementContainer"
                                 afterSave="#{cargoMovementManager.update()}"

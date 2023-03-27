@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.contracts;
 
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -30,7 +31,7 @@ public class ContractDto implements Serializable {
     String salesOrganization;
     DistributionChannel distributionChannel;
     Division division;
-    String customer;
+    CounterpartyDto customer;
     String registryNumber;
     String fullNumber;
     String additionalAgreementNumber;

@@ -107,7 +107,7 @@
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, distributionChannel)}"/>
                 </i:selectOneMenu>
 
-                <i:inputText value="#{contract.customer}"
+                <i:inputText value="#{contract.customer.name}"
                              label="#{applicationBundle['counterparty']}"
                              disabled="true"
                              styleClass="col s12 m6"/>
@@ -181,7 +181,7 @@
 
                         <p:column headerText="#{applicationBundle['material']}"
                                   styleClass="short-text">
-                            <h:outputText value="#{position.material}"/>
+                            <h:outputText value="#{position.material.name}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['quantity']}"
@@ -194,7 +194,7 @@
 
                         <p:column headerText="#{applicationBundle['uom']}"
                                   styleClass="code">
-                            <h:outputText value="#{position.uom}"/>
+                            <h:outputText value="#{position.uom.name}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['supplyConditionIncoterms']}">

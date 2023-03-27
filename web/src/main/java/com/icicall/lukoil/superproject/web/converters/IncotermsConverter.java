@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.web.converters;
 
 import com.icicall.lukoil.superproject.common.contracts.IncotermsItemDto;
+import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import lombok.val;
 
 import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
@@ -30,13 +32,19 @@ public class IncotermsConverter implements Converter {
     }
 
     private String buildIncotermsItemDescription(IncotermsItemDto dto) {
-        return StringUtils.join(", ", dto.getSupplyCondition(), dto.getSupplyDirection())
+        val supplyCondition = dto.getSupplyCondition() != null
+                ? dto.getSupplyCondition().getName()
+                : null;
+        val supplyDirection = dto.getSupplyDirection() != null
+                ? dto.getSupplyDirection().getName()
+                : null;
+        return StringUtils.join(", ", supplyCondition, supplyDirection)
                 .concat(formatSupplyDirectionAddition(dto.getSupplyDirectionAddition()));
     }
 
-    private String formatSupplyDirectionAddition(String addition) {
-        return hasText(addition)
-                ? StringUtils.wrapText(" (", ")", addition)
+    private String formatSupplyDirectionAddition(SupplyDirectionDto addition) {
+        return addition != null && hasText(addition.getName())
+                ? StringUtils.wrapText(" (", ")", addition.getName())
                 : "";
     }
 }

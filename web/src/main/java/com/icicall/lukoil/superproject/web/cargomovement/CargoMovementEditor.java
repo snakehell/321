@@ -3,20 +3,26 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
+import com.icicall.lukoil.superproject.application.uoms.UomService;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
-import com.icicall.lukoil.superproject.common.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.DocumentType;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -25,22 +31,36 @@ import java.util.ResourceBundle;
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class CargoMovementEditor implements EditorController<CargoMovementDto> {
+public class CargoMovementEditor implements EditorController<TransshipmentActDto> {
     final ShipmentConditionService shipmentConditionService;
     final OilTypeService oilTypeService;
+    final UomService uomService;
     final ResourceBundle applicationBundle;
 
     @Getter
-    CargoMovementDto cargoMovement;
+    TransshipmentActDto transshipmentAct;
 
     @Getter
-    String cargoMovementActName;
+    String transshipmentActName;
 
     @Getter
     List<ShipmentConditionDto> shipmentConditions;
 
     @Getter
     List<OilTypeDto> oilTypes;
+
+    @Getter
+    @Setter
+    BigDecimal volumeTon;
+    @Getter
+    @Setter
+    BigDecimal volumeTonGross;
+    @Getter
+    @Setter
+    BigDecimal volumeTonAstm;
+    @Getter
+    @Setter
+    BigDecimal volumeBarrels;
 
     @PostConstruct
     private void init() {
@@ -52,44 +72,76 @@ public class CargoMovementEditor implements EditorController<CargoMovementDto> {
     }
 
     @Override
-    public void prepare(CargoMovementDto cargoMovement) {
-        this.cargoMovement = cargoMovement;
-        setCargoMovementActName();
+    public void prepare(TransshipmentActDto transshipmentAct) {
+        this.transshipmentAct = transshipmentAct;
+        setTransshipmentActName();
     }
 
     @Override
     public void save() {
-
+        saveVolumes();
     }
 
-    private void setCargoMovementActName() {
-        if (cargoMovement == null) {
+    private void saveVolumes() {
+        if (volumeTon != null) {
+            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
+            transshipmentAct.getAmounts().add(AmountDto.builder()
+                    .value(volumeTon)
+                    .uom(uom)
+                    .build());
+        }
+
+        if (volumeTonGross != null) {
+            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON_GROSS);
+            transshipmentAct.getAmounts().add(AmountDto.builder()
+                    .value(volumeTonGross)
+                    .uom(uom)
+                    .build());
+        }
+
+        if (volumeTonAstm != null) {
+            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON_ASTM);
+            transshipmentAct.getAmounts().add(AmountDto.builder()
+                    .value(volumeTonAstm)
+                    .uom(uom)
+                    .build());
+        }
+
+        if (volumeBarrels != null) {
+            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.BARREL);
+            transshipmentAct.getAmounts().add(AmountDto.builder()
+                    .value(volumeBarrels)
+                    .uom(uom)
+                    .build());
+        }
+    }
+
+    private void setTransshipmentActName() {
+        if (transshipmentAct == null) {
             return;
         }
 
-        if (cargoMovement.getShipmentCondition() != null
-                && cargoMovement.getShipmentCondition().isSea()
-                && cargoMovement.getDocumentType() == DocumentType.DISPATCH) {
+        if (transshipmentAct.getShipmentCondition() != null
+                && transshipmentAct.getShipmentCondition().isSea()
+                && transshipmentAct.getOperation() == Operation.DISPATCH) {
 
-            cargoMovementActName = applicationBundle.getString("billOfLading");
+            transshipmentActName = applicationBundle.getString("billOfLading");
             return;
         }
 
-        cargoMovementActName = cargoMovement.getDocumentType() == DocumentType.RECEIPT
+        transshipmentActName = transshipmentAct.getOperation() == Operation.RECEIPT
                 ? applicationBundle.getString("acceptanceAct")
                 : applicationBundle.getString("shipmentAct");
     }
 
-    public void addPlanBatch() {
-        PlanBatchDto planBatch = PlanBatchDto.builder()
+    public TransshipmentActPositionDto createPosition() {
+        return TransshipmentActPositionDto.builder()
+                .transshipmentAct(transshipmentAct)
                 .build();
-
-        cargoMovement.getPlanBatches()
-                .add(planBatch);
     }
 
-    public void removePlanBatch(PlanBatchDto planBatch) {
-        cargoMovement.getPlanBatches()
-                .remove(planBatch);
+    public void removePosition(TransshipmentActPositionDto position) {
+        transshipmentAct.getPositions()
+                .remove(position);
     }
 }

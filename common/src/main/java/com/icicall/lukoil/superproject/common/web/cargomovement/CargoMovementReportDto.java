@@ -25,7 +25,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable {
     String number;
     LocalDate date;
     String mtrName;
-    DocumentType documentType;
+    Operation operation;
     BigDecimal volume;
     String vehicleNumber;
     String operationPointName;
