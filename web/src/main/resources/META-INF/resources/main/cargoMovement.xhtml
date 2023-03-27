@@ -273,7 +273,8 @@
                                   headerText="#{portalBundle['status']}"
                                   styleClass="extra-short"
                                   toggleable="false">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoMovementStatus)}"/>
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoMovementStatus)}"
+                                          rendered="#{not empty item.cargoMovementStatus}"/>
                         </p:column>
 
                         <p:column id="shipmentCondition"

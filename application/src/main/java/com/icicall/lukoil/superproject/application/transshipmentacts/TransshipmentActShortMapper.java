@@ -23,5 +23,8 @@ public abstract class TransshipmentActShortMapper {
     @Mapping(target = "amounts", ignore = true)
     abstract TransshipmentActDto mapToShortVersionDto(TransshipmentAct entity);
 
+    @Mapping(target = "positions", ignore = true)
+    @Mapping(target = "volumeWeightRecalculationParams", ignore = true)
+    @Mapping(target = "amounts", ignore = true)
     abstract TransshipmentAct mapToEntity(TransshipmentActDto dto);
 }

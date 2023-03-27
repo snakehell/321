@@ -308,6 +308,10 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 return CargoMovementStatus.PARTIALLY_RECEIPT;
             }
         }
-        return null;
+        if (actOperation == Operation.RECEIPT) {
+            return CargoMovementStatus.SHIPPED;
+        } else {
+            return CargoMovementStatus.RECEIPT;
+        }
     }
 }
