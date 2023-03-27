@@ -80,6 +80,12 @@ public class MaterialTechnicalResourceManager {
                 .map(MaterialTechnicalResourceNodeDto.class::cast);
     }
 
+    public String getEditorTitile() {
+        return isSelectedProductClass()
+                ? "editMtrClass"
+                : "editMtr";
+    }
+
     @Component
     @ViewScoped
     @NoArgsConstructor
