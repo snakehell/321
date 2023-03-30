@@ -14,7 +14,7 @@
              class="wide-container">
             <h:form id="mtrForm">
                 <i:dataComponentWrapper id="mtrWrapper"
-                                        searchAction="#{materialTechnicalResourceManager.update}"
+                                        searchAction="#{mtrManager.update}"
                                         styleClass="card">
                     <f:facet name="info">
                         <div></div>
@@ -23,28 +23,28 @@
                     <f:facet name="toolbarItems">
                         <i:toolbarItem id="editorBlockItem">
                             <i:editorHandle id="mtrEditor"
-                                            editor="#{materialTechnicalResourceManager.isSelectedProductClass()
+                                            editor="#{mtrManager.isSelectedProductClass()
                                                 ? 'materialTechnicalResourceClassEditorForm:editor'
                                                 : 'materialTechnicalResourceEditorForm:editor'}"
-                                            object="#{materialTechnicalResourceManager.getSelectedEntity()}"
+                                            object="#{mtrManager.getSelectedEntity()}"
                                             execute="mtrForm:mtrWrapper:mtrTreeTable"
                                             parentComponent="mtrContainer"
-                                            afterSave="#{materialTechnicalResourceManager.update()}"
+                                            afterSave="#{mtrManager.update()}"
                                             renderAfterSave="mtrForm"
-                                            rendered="#{not empty materialTechnicalResourceManager.selectedTreeNode}"
+                                            rendered="#{not empty mtrManager.selectedTreeNode}"
                                             icon="fa fa-pencil"
                                             styleClass="btn-flat waves-effect"
-                                            title="#{applicationBundle[materialTechnicalResourceManager.editorTitile]}"/>
+                                            title="#{applicationBundle[mtrManager.editorTitile]}"/>
                         </i:toolbarItem>
                     </f:facet>
 
                     <f:facet name="filters">
                         <div class="row">
-                            <i:inputText value="#{materialTechnicalResourceManager.filters.nameTemplate}"
+                            <i:inputText value="#{mtrManager.filters.nameTemplate}"
                                          label="#{portalBundle['name']}"
                                          styleClass="col s12 m4 xl12"/>
                             <i:inputText label="#{applicationBundle['ksssCode']}"
-                                         value="#{materialTechnicalResourceManager.filters.fullKsssCode}"
+                                         value="#{mtrManager.filters.fullKsssCode}"
                                          styleClass="col s12 m4 xl12"/>
                         </div>
                     </f:facet>
@@ -52,8 +52,8 @@
                     <!--@elvariable id="mtrTreeNode" type="org.primefaces.model.TreeNode"-->
                     <p:treeTable id="mtrTreeTable"
                                  selectionMode="single"
-                                 selection="#{materialTechnicalResourceManager.selectedTreeNode}"
-                                 value="#{materialTechnicalResourceManager.mtrsTreeNode}"
+                                 selection="#{mtrManager.selectedTreeNode}"
+                                 value="#{mtrManager.mtrsTreeNode}"
                                  nodeVar="mtrTreeNode"
                                  expandMode="self"
                                  var="mtrNode"

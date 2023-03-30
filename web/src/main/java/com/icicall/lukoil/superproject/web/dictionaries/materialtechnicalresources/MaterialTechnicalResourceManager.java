@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.dictionaries.materialtechnicalresources;
 
-import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourceclasses.MaterialTechnicalResourceClassService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -22,7 +21,7 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDocumentType.DICTIONARY;
 
-@Component
+@Component("mtrManager")
 @ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -41,12 +40,9 @@ public class MaterialTechnicalResourceManager {
 
     @Getter
     final Filters filters;
-    final User currentUser;
 
     @PostConstruct
     public void init() {
-        filters.setUsername(currentUser.getUsername());
-
         update();
     }
 
@@ -93,13 +89,11 @@ public class MaterialTechnicalResourceManager {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        String username;
         String nameTemplate;
         String fullKsssCode;
 
         public MaterialTechnicalResourceNodeSearchCriteria toSearchCriteria() {
             return MaterialTechnicalResourceNodeSearchCriteria.builder()
-                    .username(username)
                     .nameTemplate(nameTemplate)
                     .code(fullKsssCode)
                     .documentType(DICTIONARY)

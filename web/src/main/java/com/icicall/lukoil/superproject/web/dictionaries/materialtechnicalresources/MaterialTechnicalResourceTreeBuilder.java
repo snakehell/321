@@ -5,10 +5,13 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourcenode
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeSearchCriteria;
 import com.icicall.lukoil.superproject.web.config.TreeIconsConfig;
-import lombok.AllArgsConstructor;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 import org.primefaces.model.DefaultTreeNode;
 import org.primefaces.model.TreeNode;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.io.Serializable;
 import java.util.Comparator;
@@ -18,23 +21,38 @@ import java.util.UUID;
 import java.util.function.Function;
 
 @Component
-@AllArgsConstructor
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class MaterialTechnicalResourceTreeBuilder implements Serializable {
-    private final MaterialTechnicalResourceNodeService nodeService;
+    final MaterialTechnicalResourceNodeService nodeService;
 
     public TreeNode buildTreeNode(MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
-        Set<MaterialTechnicalResourceNodeDto> productNodes =
-                new HashSet<>(nodeService.getAll(searchCriteria));
+        if (!StringUtils.hasText(searchCriteria.getNameTemplate()) && !StringUtils.hasText(searchCriteria.getCode())) {
+            return buildTreeNode(searchCriteria, false);
+        }
 
-        TreeBuilder.Config<MaterialTechnicalResourceNodeDto, UUID> config = buildConfig(productNodes);
-
-        return TreeBuilder.buildTyped(config, DefaultTreeNode::new);
+        return buildTreeNode(searchCriteria, true);
     }
 
-    public TreeBuilder.Config<MaterialTechnicalResourceNodeDto, UUID> buildConfig(
-            Set<MaterialTechnicalResourceNodeDto> productNodes) {
+    public TreeNode buildTreeNode(MaterialTechnicalResourceNodeSearchCriteria searchCriteria, boolean expanded) {
+        Set<MaterialTechnicalResourceNodeDto> mtrNodes = getMtrNodes(searchCriteria);
+
+        TreeBuilder.Config<MaterialTechnicalResourceNodeDto, UUID> config = buildConfig(mtrNodes);
+
+        return expanded
+                ? TreeBuilder.buildTypedAndExpandFiltered(config, mtrNodes::contains, DefaultTreeNode::new)
+                : TreeBuilder.buildTyped(config, DefaultTreeNode::new);
+    }
+
+    private Set<MaterialTechnicalResourceNodeDto> getMtrNodes(
+            MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
+        return new HashSet<>(nodeService.getAll(searchCriteria));
+    }
+
+    private TreeBuilder.Config<MaterialTechnicalResourceNodeDto, UUID> buildConfig(
+            Set<MaterialTechnicalResourceNodeDto> mtrNodes) {
         return TreeBuilder.Config.<MaterialTechnicalResourceNodeDto, UUID>builder()
-                .data(productNodes)
+                .data(mtrNodes)
                 .toPrimaryKey(MaterialTechnicalResourceNodeDto::getId)
                 .toParentPrimaryKey(MaterialTechnicalResourceNodeDto::getParentId)
                 .toType(getToTypeFunction())

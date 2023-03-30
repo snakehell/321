@@ -11,12 +11,13 @@ import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record1;
-import org.jooq.Record2;
 import org.jooq.Record6;
-import org.jooq.Row2;
+import org.jooq.Row1;
 import org.jooq.SelectConditionStep;
+import org.jooq.SelectConnectByStep;
 import org.jooq.SelectJoinStep;
 import org.jooq.Table;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -31,7 +32,6 @@ import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.values;
@@ -42,9 +42,8 @@ import static org.springframework.util.StringUtils.hasLength;
 @RequiredArgsConstructor
 public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechnicalResourceNodesGetQuery {
 
-    private static final Table<Record2<String, String>> DICTIONARY_USER_RESTRICTIONS =
-            buildDictionaryUserRestrictionsTable();
-    private static final Field<String> USERNAME = field("username", String.class);
+    private static final Table<Record1<String>> DICTIONARY_MTR_RESTRICTIONS =
+            buildDictionaryMtrRestrictionsTable();
     private static final Field<String> PRODUCT_CODE = field("product_code", String.class);
     private static final Field<UUID> ID = field("id", UUID.class);
     private static final Field<String> NAME = field("name", String.class);
@@ -62,16 +61,16 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
     private final Jooq jooq;
 
     @SuppressWarnings({"unchecked"})
-    private static Table<Record2<String, String>> buildDictionaryUserRestrictionsTable() {
-        var userRestrictions = List.of("602010000000000", "602050000000000");
+    private static Table<Record1<String>> buildDictionaryMtrRestrictionsTable() {
+        var mtrRestrictions = List.of("602010000000000", "602050100000000", "602050200000000");
 
-        return select(USERNAME, PRODUCT_CODE)
-                .from(values(userRestrictions
+        return select(PRODUCT_CODE)
+                .from(values(mtrRestrictions
                         .stream()
-                        .map(productCode -> row("admin", productCode))
-                        .toArray(Row2[]::new))
-                        .as("dictionary_user_restrictions_table", "username", "product_code"))
-                .asTable("dictionary_user_restrictions_table");
+                        .map(DSL::row)
+                        .toArray(Row1[]::new))
+                        .as("dictionary_mtr_restrictions_table", "product_code"))
+                .asTable("dictionary_mtr_restrictions_table");
     }
 
     public List<MaterialTechnicalResourceNodeDto> perform(
@@ -80,15 +79,10 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
             return getWithoutEmptyNodes(searchCriteria);
         }
 
-        var totalNodesTable = getTotalNodesWithRestrictionsTable(searchCriteria);
-
-        return jooq.create()
-                .selectFrom(totalNodesTable)
-                .where(buildCondition(searchCriteria, totalNodesTable))
-                .fetchInto(MaterialTechnicalResourceNodeDto.class);
+        return getAllFilteredNodes(searchCriteria);
     }
 
-    public List<MaterialTechnicalResourceNodeDto> getWithoutEmptyNodes(
+    private List<MaterialTechnicalResourceNodeDto> getWithoutEmptyNodes(
             @NonNull MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
         var totalNodesTable = getTotalNodesWithRestrictionsTable(searchCriteria);
         var filteredNodesTable = getFilteredNodesTable(searchCriteria, totalNodesTable);
@@ -168,6 +162,63 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .fetchInto(MaterialTechnicalResourceNodeDto.class);
     }
 
+    private List<MaterialTechnicalResourceNodeDto> getAllFilteredNodes(
+            MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
+        var totalNodesTable = getTotalNodesWithRestrictionsTable(searchCriteria);
+        var filteredNodesTable = getFilteredNodesTable(searchCriteria, totalNodesTable);
+
+        return jooq.create()
+                .withRecursive(FILTERED_NODES_WITH_CHILDREN,
+                        ID.getName(),
+                        NAME.getName(),
+                        CODE.getName(),
+                        PARENT_ID.getName(),
+                        ACTIVE.getName(),
+                        PRODUCT_CLASS.getName())
+                .as(getSelectFrom(filteredNodesTable)
+                        .union(select(totalNodesTable.field(ID),
+                                totalNodesTable.field(NAME),
+                                totalNodesTable.field(CODE),
+                                totalNodesTable.field(PARENT_ID),
+                                totalNodesTable.field(ACTIVE),
+                                totalNodesTable.field(PRODUCT_CLASS))
+                                .from(totalNodesTable)
+                                .join(getTable(FILTERED_NODES_WITH_CHILDREN))
+                                .on(totalNodesTable.field(PARENT_ID)
+                                        .eq(getField(FILTERED_NODES_WITH_CHILDREN, ID)))
+                        )
+                )
+                .with(RESULTS,
+                        ID.getName(),
+                        NAME.getName(),
+                        CODE.getName(),
+                        PARENT_ID.getName(),
+                        ACTIVE.getName(),
+                        PRODUCT_CLASS.getName())
+                .as(getSelectFrom(FILTERED_NODES_WITH_CHILDREN)
+                        .union(select(totalNodesTable.field(ID),
+                                totalNodesTable.field(NAME),
+                                totalNodesTable.field(CODE),
+                                totalNodesTable.field(PARENT_ID),
+                                totalNodesTable.field(ACTIVE),
+                                totalNodesTable.field(PRODUCT_CLASS))
+                                .from(totalNodesTable)
+                                .join(getTable(RESULTS))
+                                .on(totalNodesTable.field(ID)
+                                        .eq(getField(RESULTS, PARENT_ID)))
+                        )
+                )
+                .select(ID,
+                        NAME,
+                        CODE,
+                        PARENT_ID,
+                        ACTIVE,
+                        PRODUCT_CLASS)
+                .from(getTable(RESULTS))
+                .groupBy(ID, NAME, CODE, PARENT_ID, ACTIVE, PRODUCT_CLASS)
+                .fetchInto(MaterialTechnicalResourceNodeDto.class);
+    }
+
     private Table<Record6<UUID, String, String, UUID, Boolean, Boolean>> getTotalNodesWithRestrictionsTable(
             MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
 
@@ -222,19 +273,24 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
                 .asTable(totalNodesWithRestrictions);
     }
 
-    private SelectConditionStep<Record1<String>> getAvailableProductClasses(
+    private SelectConnectByStep<Record1<String>> getAvailableProductClasses(
             MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
-        var dictionaryRestrictions = select(PRODUCT_CODE).from(DICTIONARY_USER_RESTRICTIONS)
-                .where(DICTIONARY_USER_RESTRICTIONS.field(USERNAME).eq(searchCriteria.getUsername()));
+        return searchCriteria.getDocumentType() == DICTIONARY
+                ? getSelectFromDictionaryMtrRestrictions()
+                : getSelectFromUserRestrictionElements(searchCriteria);
+    }
 
-        var userRestrictions = select(USER_RESTRICTION_ELEMENTS.VALUE)
+    private SelectJoinStep<Record1<String>> getSelectFromDictionaryMtrRestrictions() {
+        return select(PRODUCT_CODE)
+                .from(DICTIONARY_MTR_RESTRICTIONS);
+    }
+
+    private SelectConditionStep<Record1<String>> getSelectFromUserRestrictionElements(
+            MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
+        return select(USER_RESTRICTION_ELEMENTS.VALUE)
                 .from(USER_RESTRICTION_ELEMENTS)
                 .where(USER_RESTRICTION_ELEMENTS.USERNAME.eq(searchCriteria.getUsername()))
                 .and(USER_RESTRICTION_ELEMENTS.TYPE.eq(UserRestrictionType.PRODUCT_CLASS.name()));
-
-        return searchCriteria.getDocumentType() == DICTIONARY
-                ? dictionaryRestrictions
-                : userRestrictions;
     }
 
     private Table<Record6<UUID, String, String, UUID, Boolean, Boolean>> getFilteredNodesTable(
