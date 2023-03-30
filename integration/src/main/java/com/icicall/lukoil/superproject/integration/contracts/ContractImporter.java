@@ -38,6 +38,8 @@ public class ContractImporter {
     @com.icicall.ideal.integrator.importer.impl.Transactional
     Importer importer;
     ApplicationEventPublisher publisher;
+    @org.springframework.beans.factory.annotation.Value("${integration.system.sender}")
+    String systemSender;
 
     @RabbitListener(queues = RabbitConfig.CONTRACTS_QUEUE)
     public void doImport(Collection<ContractDto> dtos) {
@@ -52,7 +54,7 @@ public class ContractImporter {
         groups.forEach((group, documents) -> {
             TransferDto<Collection<DocumentStatus>> processingStatus = TransferDto.<Collection<DocumentStatus>>builder()
                     .systemReceivers(List.of(group.getSystemSender()))
-                    .systemSender(group.getSystemReceiver())
+                    .systemSender(systemSender)
                     .messageGuid(group.getMessageGuid())
                     .messageTimestamp(currentTime)
                     .exportObject(documents)
@@ -74,13 +76,11 @@ public class ContractImporter {
 
     @Value
     private static class MessageGroup {
-        String systemReceiver;
         String systemSender;
         UUID messageGuid;
 
         static MessageGroup of(ContractDto contractDto) {
-            return new MessageGroup(contractDto.getSystemReceiver(),
-                    contractDto.getSystemSender(),
+            return new MessageGroup(contractDto.getSystemSender(),
                     UUID.fromString(contractDto.getMessageGuid()));
         }
     }
