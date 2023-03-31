@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.shipments;
 
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.Builder;
@@ -23,7 +23,7 @@ public class ShipmentDto implements Serializable {
     String shipmentOrderPosition;
     LocalDate shipmentDate;
     String ccd;
-    MaterialTechnicalResourceDto materialTechnicalResource;
+    MaterialTechnicalResourceNodeDto materialTechnicalResource;
     BigDecimal weight;
     BigDecimal netWeight;
     BigDecimal quantity;

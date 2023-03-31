@@ -1,0 +1,174 @@
+package com.icicall.lukoil.superproject.web.components.shipments;
+
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
+
+import javax.faces.component.FacesComponent;
+import javax.faces.component.UINamingContainer;
+import java.time.LocalDate;
+
+@FacesComponent(ShipmentChooser.COMPONENT_TYPE)
+public class ShipmentChooser extends UINamingContainer {
+    static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.shipments.ShipmentChooser";
+
+    public ShipmentSearchCriteria getSearchCriteria() {
+        RouteNodeDto destinationStation = getDestinationStation();
+        CounterpartyDto refinery = getRefinery();
+        MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
+
+        return ShipmentSearchCriteria.builder()
+                .destinationStationId(destinationStation == null
+                        ? null
+                        : destinationStation.getId())
+                .destinationStationName(destinationStation == null
+                        ? getDestinationStationNameTemplateValue()
+                        : null)
+                .refineryId(refinery == null
+                        ? null
+                        : refinery.getId())
+                .refineryName(refinery == null
+                        ? getRefineryNameTemplateValue()
+                        : null)
+                .materialTechnicalResourceId(mtrNode == null
+                        ? null
+                        : mtrNode.getId())
+                .materialTechnicalResourceName(mtrNode == null
+                        ? getMaterialTechnicalResourceNameTemplateValue()
+                        : null)
+                .shipmentCondition(getShipmentConditionType())
+                .vehicleNumber(getVehicleNumberTemplate())
+                .shippingDocumentNumber(getShippingDocumentNumberTemplate())
+                .shipmentDate(getShipmentDate())
+                .shipmentRequest(getShipmentRequestTemplate())
+                .build();
+    }
+
+    public String getDestinationStationNameTemplate() {
+        RouteNodeDto destinationStation = getDestinationStation();
+        if (destinationStation != null) {
+            return destinationStation.getName();
+        }
+
+        return getDestinationStationNameTemplateValue();
+    }
+
+    private String getDestinationStationNameTemplateValue() {
+        return (String) getStateHelper().get(PropertyKeys.destinationStationNameTemplate);
+    }
+
+    public void setDestinationStationNameTemplate(String destinationStationNameTemplate) {
+        getStateHelper().put(PropertyKeys.destinationStationNameTemplate, destinationStationNameTemplate);
+    }
+
+    public String getRefineryNameTemplate() {
+        CounterpartyDto refinery = getRefinery();
+        if (refinery != null) {
+            return refinery.getName();
+        }
+
+        return getRefineryNameTemplateValue();
+    }
+
+    private String getRefineryNameTemplateValue() {
+        return (String) getStateHelper().get(PropertyKeys.refineryNameTemplate);
+    }
+
+    public void setRefineryNameTemplate(String refineryNameTemplate) {
+        getStateHelper().put(PropertyKeys.refineryNameTemplate, refineryNameTemplate);
+    }
+
+    public String getMaterialTechnicalResourceNameTemplate() {
+        MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
+        if (mtrNode != null) {
+            return mtrNode.getName();
+        }
+
+        return getMaterialTechnicalResourceNameTemplateValue();
+    }
+
+    private String getMaterialTechnicalResourceNameTemplateValue() {
+        return (String) getStateHelper().get(PropertyKeys.materialTechnicalResourceNameTemplate);
+    }
+
+    public void setMaterialTechnicalResourceNameTemplate(String materialTechnicalResourceNameTemplate) {
+        getStateHelper().put(PropertyKeys.materialTechnicalResourceNameTemplate, materialTechnicalResourceNameTemplate);
+    }
+
+    public ShipmentConditionDto getShipmentConditionType() {
+        if (getShipmentCondition() != null) {
+            return getShipmentCondition();
+        }
+
+        return (ShipmentConditionDto) getStateHelper().get(PropertyKeys.shipmentConditionType);
+    }
+
+    public void setShipmentConditionType(ShipmentConditionDto shipmentConditionType) {
+        getStateHelper().put(PropertyKeys.shipmentConditionType, shipmentConditionType);
+    }
+
+    public String getVehicleNumberTemplate() {
+        return (String) getStateHelper().get(PropertyKeys.vehicleNumberTemplate);
+    }
+
+    public void setVehicleNumberTemplate(String template) {
+        getStateHelper().put(PropertyKeys.vehicleNumberTemplate, template);
+    }
+
+    public String getShippingDocumentNumberTemplate() {
+        return (String) getStateHelper().get(PropertyKeys.shippingDocumentNumberTemplate);
+    }
+
+    public void setShippingDocumentNumberTemplate(String template) {
+        getStateHelper().put(PropertyKeys.shippingDocumentNumberTemplate, template);
+    }
+
+    public LocalDate getShipmentDate() {
+        return (LocalDate) getStateHelper().get(PropertyKeys.shipmentDate);
+    }
+
+    public void setShipmentDate(LocalDate date) {
+        getStateHelper().put(PropertyKeys.shipmentDate, date);
+    }
+
+    public String getShipmentRequestTemplate() {
+        return (String) getStateHelper().get(PropertyKeys.shipmentRequestTemplate);
+    }
+
+    public void setShipmentRequestTemplate(String template) {
+        getStateHelper().put(PropertyKeys.shipmentRequestTemplate, template);
+    }
+
+    private ShipmentConditionDto getShipmentCondition() {
+        return (ShipmentConditionDto) getStateHelper().eval(PropertyKeys.shipmentCondition);
+    }
+
+    private MaterialTechnicalResourceNodeDto getMaterialTechnicalResource() {
+        return (MaterialTechnicalResourceNodeDto) getStateHelper().eval(PropertyKeys.materialTechnicalResource);
+    }
+
+    private CounterpartyDto getRefinery() {
+        return (CounterpartyDto) getStateHelper().eval(PropertyKeys.refinery);
+    }
+
+    private RouteNodeDto getDestinationStation() {
+        return (RouteNodeDto) getStateHelper().eval(PropertyKeys.destinationStation);
+    }
+
+    private enum PropertyKeys {
+        destinationStation,
+        destinationStationNameTemplate,
+        refinery,
+        refineryNameTemplate,
+        materialTechnicalResource,
+        materialTechnicalResourceNameTemplate,
+        shipmentCondition,
+        shipmentConditionType,
+        vehicleNumberTemplate,
+        shippingDocumentNumberTemplate,
+        shipmentDate,
+        shipmentRequestTemplate
+    }
+}
