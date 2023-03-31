@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,6 +30,10 @@ public class CounterpartyService {
     @Transactional
     public Counterparty save(Counterparty counterparty) {
         return counterparties.add(counterparty);
+    }
+
+    public CounterpartyDto get(UUID id) {
+        return mapper.mapToDto(counterparties.get(id));
     }
 
     public List<CounterpartyDto> getAll(@NonNull CounterpartySearchCriteria searchCriteria) {

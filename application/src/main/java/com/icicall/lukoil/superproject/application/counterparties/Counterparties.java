@@ -6,12 +6,15 @@ import lombok.NonNull;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface Counterparties {
 
     Optional<Counterparty> findByCode(String code);
 
     Counterparty add(Counterparty counterparty);
+
+    Counterparty get(UUID id);
 
     Collection<Counterparty> getAll(@NonNull CounterpartySearchCriteria searchCriteria);
 }
