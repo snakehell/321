@@ -30,22 +30,7 @@ public enum TradeDocumentType {
     SHIPMENT,
 
     /**
-     * ZCRO О:КТ ДогКомис(ком-т).
+     * ZZAG О:ЗК Поставки.
      */
-    COMMITTEE,
-
-    /**
-     * ZFUT О:КТ Фьючерсный.
-     */
-    FUTURES,
-
-    /**
-     * ZCFC О:КТ КонПк(сторонн).
-     */
-    THIRD_PARTY_SHIPMENT,
-
-    /**
-     * ZDSC О:КТ ЦенДопСогл.
-     */
-    PRICE_ADD_AGREEMENT
+    SHIPMENT_SO
 }
