@@ -30,14 +30,13 @@ import java.util.UUID;
 @Component
 @Transactional
 @RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @Slf4j
 public class ContractImporter {
-
-    Config<ContractDto, Contract> importConfiguration;
+    final Config<ContractDto, Contract> importConfiguration;
     @com.icicall.ideal.integrator.importer.impl.Transactional
-    Importer importer;
-    ApplicationEventPublisher publisher;
+    final Importer importer;
+    final ApplicationEventPublisher publisher;
     @org.springframework.beans.factory.annotation.Value("${integration.system.sender}")
     String systemSender;
 
