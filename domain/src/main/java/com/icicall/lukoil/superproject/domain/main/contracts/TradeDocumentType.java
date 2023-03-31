@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 
-import javax.validation.constraints.NotNull;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -68,9 +67,8 @@ public enum TradeDocumentType {
     Collection<ContractType> contractTypes;
     String code;
 
-    public static Optional<TradeDocumentType> find(@NotNull ContractType contractType, String code) {
+    public static Optional<TradeDocumentType> find(String code) {
         return VALUES.stream()
-                .filter(v -> v.getContractTypes().contains(contractType))
                 .filter(v -> v.getCode().equalsIgnoreCase(code))
                 .findAny();
     }
