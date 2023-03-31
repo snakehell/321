@@ -52,7 +52,7 @@ public class ContractsManager implements Serializable {
 
         public ContractSearchCriteria toSearchCriteria() {
             return ContractSearchCriteria.builder()
-                    .template(template)
+                    .numberTemplate(template)
                     .build();
         }
     }

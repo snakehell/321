@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -52,23 +53,42 @@ public class ContractsImpl implements Contracts {
     }
 
     @Override
-    public Collection<Contract> getAll(@NonNull ContractSearchCriteria contractSearchCriteria) {
+    public Collection<Contract> getAll(@NonNull ContractSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
                 .from(CONTRACTS)
-                .where(buildCondition(contractSearchCriteria));
+                .join(COUNTERPARTIES)
+                    .on(CONTRACTS.CUSTOMER_ID.eq(COUNTERPARTIES.ID))
+                .where(buildCondition(searchCriteria));
         return jooq.fetch(query, Contract.class);
     }
 
-    private Condition buildCondition(ContractSearchCriteria contractSearchCriteria) {
+    private Condition buildCondition(ContractSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
-        if (StringUtils.hasText(contractSearchCriteria.getTemplate())) {
-            val template = QueryUtils.getPatternToLikeCondition(contractSearchCriteria.getTemplate());
-            condition = condition.and(CONTRACTS.CODE.likeIgnoreCase(template)
-                    .or(CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(template))
-                    .or(CONTRACTS.FULL_NUMBER.likeIgnoreCase(template)));
+        if (StringUtils.hasText(searchCriteria.getNumberTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNumberTemplate());
+            condition = condition.and(CONTRACTS.CODE.likeIgnoreCase(pattern)
+                    .or(CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(pattern))
+                    .or(CONTRACTS.FULL_NUMBER.likeIgnoreCase(pattern)));
         }
+
+        if (searchCriteria.getCustomerId() != null) {
+            condition = condition.and(COUNTERPARTIES.ID.eq(searchCriteria.getCustomerId()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getCustomerNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomerNameTemplate());
+            condition = condition.and(COUNTERPARTIES.NAME.likeIgnoreCase(pattern)
+                    .or(COUNTERPARTIES.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(COUNTERPARTIES.SHORT_NAME.likeIgnoreCase(pattern))
+                    .or(COUNTERPARTIES.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (searchCriteria.getContractType() != null) {
+            condition = condition.and(CONTRACTS.TYPE.eq(searchCriteria.getContractType().name()));
+        }
+
         return condition;
     }
 }
