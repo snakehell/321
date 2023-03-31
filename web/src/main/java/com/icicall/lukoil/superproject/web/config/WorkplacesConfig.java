@@ -75,4 +75,15 @@ public class WorkplacesConfig {
                 .path("/dictionaries/tankers.xhtml")
                 .build();
     }
+
+    /**
+     * Справочник КССС "Контрагенты".
+     */
+    @Bean
+    public Workplace counterpartiesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.counterparties")
+                .path("/dictionaries/counterparties.xhtml")
+                .build();
+    }
 }
