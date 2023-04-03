@@ -25,7 +25,13 @@ public class ContractChooserManager {
     ResourceBundle messagesBundle;
 
     public List<ContractDto> search(ContractSearchCriteria searchCriteria) {
-        if (!StringUtils.hasText(searchCriteria.getTemplate()) || searchCriteria.getTemplate().length() < 3) {
+
+        if ((searchCriteria.getCustomerId() == null
+                && !StringUtils.hasText(searchCriteria.getCustomerNameTemplate())
+                && searchCriteria.getContractType() == null)
+                && (!StringUtils.hasText(searchCriteria.getNumberTemplate())
+                        || searchCriteria.getNumberTemplate().length() < 3)) {
+
             Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return new ArrayList<>();
         }

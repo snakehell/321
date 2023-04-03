@@ -18,6 +18,7 @@ import org.springframework.util.StringUtils;
 import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static org.jooq.impl.DSL.noCondition;
@@ -43,6 +44,11 @@ public class CounterpartiesImpl implements Counterparties {
     @Transactional
     public Counterparty add(Counterparty counterparty) {
         return entityManager.merge(counterparty);
+    }
+
+    @Override
+    public Counterparty get(UUID id) {
+        return entityManager.find(Counterparty.class, id);
     }
 
     @Override

@@ -2,14 +2,22 @@
                 xmlns:cc="http://xmlns.jcp.org/jsf/composite"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
-                xmlns:p="http://primefaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core">
+
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.shipments.ShipmentChooser">
         <cc:attribute name="value" required="true"/>
         <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
         <cc:attribute name="label" type="java.lang.String" required="false"/>
         <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="destinationStation"
+                      type="com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto"/>
+        <cc:attribute name="refinery" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
+        <cc:attribute name="materialTechnicalResource"
+                      type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"/>
+        <cc:attribute name="shipmentCondition"
+                      type="com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto"/>
         <cc:attribute name="required" type="java.lang.Boolean"/>
         <cc:attribute name="disabled" type="java.lang.Boolean"/>
         <cc:attribute name="onChange"
@@ -26,29 +34,92 @@
                        searchAction="#{shipmentChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{shipment -> shipment.code}"
-                       renderOnSearch="code"
+                       renderOnSearch="searchPanel"
+                       focusFieldId="vehicleNumberTemplateId"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
-                       styleClass="#{cc.attrs.styleClass} chooser-with-details">
+                       styleClass="#{cc.attrs.styleClass} chooser-with-details"
+                       valueFormatter="#{shipment -> shipmentChooserManager.getFormatValue(shipment)}">
 
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.code}"/>
+                        <h:outputText value="#{applicationBundle['material']}: #{item.materialTechnicalResource.name}"/>
+
+                        <h:outputText
+                                value="; #{applicationBundle['shipmentCondition']}: #{item.shipmentCondition.name}"
+                                rendered="#{not empty item.shipmentCondition}"/>
+
+                        <h:outputText
+                                value="; #{applicationBundle['shipmentDate']}: #{if:formatDateTime(item.shipmentDate, 'dd.MM.yyyy')}"
+                                rendered="#{not empty item.shipmentDate}"/>
+
+                        <h:outputText value="; #{applicationBundle['vehicleNumber']} № #{(item.vehicleNumber)}"
+                                      rendered="#{not empty item.vehicleNumber}"/>
+
+                        <h:outputText value="; #{applicationBundle['waybill']} № #{item.waybillNumber}"
+                                      rendered="#{not empty item.waybillNumber}"/>
+
+                        <h:outputText
+                                value="; #{applicationBundle['routeTelegramNumber']} № #{item.routeTelegramNumber}"
+                                rendered="#{not empty item.routeTelegramNumber}"/>
                     </div>
 
                     <div class="details">
-                        #{applicationBundle['salesMarket']}: #{item.salesMarket}
+                        <h:outputText value="#{applicationBundle['refinery']}: #{item.refinery.name}"/>
+
+                        <h:outputText
+                                value="; #{applicationBundle['destinationPoint']}: #{item.destinationStation.name}"
+                                rendered="#{not empty item.destinationStation}"/>
+
+                        <h:outputText value="; #{applicationBundle['shipmentRequest']} № #{(item.shipmentRequest)}"
+                                      rendered="#{not empty item.shipmentRequest}"/>
                     </div>
                 </f:facet>
 
                 <div class="row">
-                    <div class="input-field col s6">
-                        <p:inputText id="code"
-                                     value="#{cc.code}"
-                                     placeholder="#{portalBundle['code']}"/>
-                    </div>
+                    <i:inputText id="vehicleNumberTemplateId"
+                                 value="#{cc.vehicleNumberTemplate}"
+                                 label="#{applicationBundle['vehicleNumber']}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{cc.shippingDocumentNumberTemplate}"
+                                 label="#{applicationBundle['shippingDocument']} №"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{cc.shipmentRequestTemplate}"
+                                 label="#{applicationBundle['shipmentRequest']} №"
+                                 styleClass="col s12 m3"/>
+
+                    <i:datepicker label="#{applicationBundle['shipmentDate']}"
+                                  value="#{cc.shipmentDate}"
+                                  styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{cc.destinationStationNameTemplate}"
+                                 label="#{applicationBundle['destinationPoint']}"
+                                 disabled="#{not empty cc.attrs.destinationStation}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{cc.refineryNameTemplate}"
+                                 label="#{applicationBundle['refinery']}"
+                                 disabled="#{not empty cc.attrs.refinery}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{cc.materialTechnicalResourceNameTemplate}"
+                                 label="#{applicationBundle['material']}"
+                                 disabled="#{not empty cc.attrs.materialTechnicalResource}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:selectOneMenu value="#{cc.shipmentConditionType}"
+                                     label="#{applicationBundle['shipmentCondition']}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     disabled="#{not empty cc.attrs.shipmentCondition}"
+                                     styleClass="col s12 m3">
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{shipmentChooserManager.shipmentConditions}"
+                                       var="shipmentCondition"
+                                       itemLabel="#{shipmentCondition.name}"/>
+                    </i:selectOneMenu>
                 </div>
             </i:chooser>
         </div>
