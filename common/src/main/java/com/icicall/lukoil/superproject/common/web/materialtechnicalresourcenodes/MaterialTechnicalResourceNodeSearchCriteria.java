@@ -9,4 +9,6 @@ public class MaterialTechnicalResourceNodeSearchCriteria {
     String username;
     String nameTemplate;
     String code;
+    boolean filterEmptyNodes;
+    MaterialTechnicalResourceNodeDocumentType documentType;
 }

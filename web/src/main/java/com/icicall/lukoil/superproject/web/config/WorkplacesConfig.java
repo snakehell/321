@@ -66,6 +66,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "ТМЦ и услуги".
+     */
+    @Bean
+    public Workplace materialTechnicalResourcesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.materialTechnicalResources")
+                .path("/dictionaries/materialTechnicalResources.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Танкеры".
      */
     @Bean

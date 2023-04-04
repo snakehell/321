@@ -1,0 +1,79 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/materialtechnicalresources/materialTechnicalResourceEditor.xhtml"/>
+        <ui:include src="/includes/materialtechnicalresources/materialTechnicalResourceClassEditor.xhtml"/>
+
+        <div id="mtrContainer"
+             class="wide-container">
+            <h:form id="mtrForm">
+                <i:dataComponentWrapper id="mtrWrapper"
+                                        searchAction="#{mtrManager.update}"
+                                        styleClass="card">
+                    <f:facet name="info">
+                        <div></div>
+                    </f:facet>
+
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem id="editorBlockItem">
+                            <i:editorHandle id="mtrEditor"
+                                            editor="#{mtrManager.isSelectedProductClass()
+                                                ? 'materialTechnicalResourceClassEditorForm:editor'
+                                                : 'materialTechnicalResourceEditorForm:editor'}"
+                                            object="#{mtrManager.getSelectedEntity()}"
+                                            execute="mtrForm:mtrWrapper:mtrTreeTable"
+                                            parentComponent="mtrContainer"
+                                            afterSave="#{mtrManager.update()}"
+                                            renderAfterSave="mtrForm"
+                                            rendered="#{not empty mtrManager.selectedTreeNode}"
+                                            icon="fa fa-pencil"
+                                            styleClass="btn-flat waves-effect"
+                                            title="#{applicationBundle[mtrManager.editorTitile]}"/>
+                        </i:toolbarItem>
+                    </f:facet>
+
+                    <f:facet name="filters">
+                        <div class="row">
+                            <i:inputText value="#{mtrManager.filters.nameTemplate}"
+                                         label="#{portalBundle['name']}"
+                                         styleClass="col s12 m4 xl12"/>
+                            <i:inputText label="#{applicationBundle['ksssCode']}"
+                                         value="#{mtrManager.filters.fullKsssCode}"
+                                         styleClass="col s12 m4 xl12"/>
+                        </div>
+                    </f:facet>
+
+                    <!--@elvariable id="mtrTreeNode" type="org.primefaces.model.TreeNode"-->
+                    <p:treeTable id="mtrTreeTable"
+                                 selectionMode="single"
+                                 selection="#{mtrManager.selectedTreeNode}"
+                                 value="#{mtrManager.mtrsTreeNode}"
+                                 nodeVar="mtrTreeNode"
+                                 expandMode="self"
+                                 var="mtrNode"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 tableStyleClass="if-data-table">
+                        <p:ajax event="select"
+                                update="mtrForm:mtrWrapper:toolbarItems
+                                        mtrForm:mtrWrapper:editorBlockItem:mtrEditor:link"/>
+                        <p:column headerText="#{portalBundle['name']}">
+                            <i class="#{productNodeTypeIcons.getExpandedIconForType(mtrTreeNode.type)}"
+                               jsf:rendered="#{mtrTreeNode.expanded}"/>
+
+                            <i class="#{productNodeTypeIcons.getCollapsedIconForType(mtrTreeNode.type)}"
+                               jsf:rendered="#{not mtrTreeNode.expanded}"/>
+
+                            <span>#{mtrNode.name}</span>
+                        </p:column>
+                    </p:treeTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

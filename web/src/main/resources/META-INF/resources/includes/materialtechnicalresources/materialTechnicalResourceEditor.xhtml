@@ -1,0 +1,51 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+    <h:form id="materialTechnicalResourceEditorForm">
+        <i:editor id="editor"
+                  controller="#{materialTechnicalResourceEditor}"
+                  editable="false"
+                  title="#{applicationBundle['mtr']}"
+                  styleClass="container">
+
+            <c:set var="mtr"
+                   value="#{materialTechnicalResourceEditor.mtr}"/>
+
+            <div class="row">
+                <i:inputText value="#{mtr.id}"
+                             label="#{portalBundle['id']}"
+                             styleClass="col s12"/>
+
+                <i:inputText value="#{mtr.code}"
+                             label="#{portalBundle['code']}"
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{mtr.name}"
+                             label="#{applicationBundle['name']}"
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{mtr.englishName}"
+                             label="#{applicationBundle['englishName']}"
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{mtr.materialClassCode}"
+                             label="#{applicationBundle['mtrClassKsssCode']}"
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{mtr.fullName}"
+                             label="#{applicationBundle['fullName']}"
+                             styleClass="col s12 m8"/>
+
+                <i:inputText value="#{mtr.regulatoryDocument}"
+                             label="#{applicationBundle['regulatoryDocument']}"
+                             styleClass="col s12 m4"/>
+
+                <i:selectBooleanCheckbox value="#{mtr.active}"
+                                         label="#{applicationBundle['active']}"
+                                         styleClass="col s12 m8"/>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

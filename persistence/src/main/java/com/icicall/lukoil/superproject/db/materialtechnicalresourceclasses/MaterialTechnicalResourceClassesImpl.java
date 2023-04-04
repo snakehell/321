@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourceclas
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresourceclasses.MaterialTechnicalResourceClass;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -12,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCE_CLASSES;
 
@@ -22,6 +24,11 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 public class MaterialTechnicalResourceClassesImpl implements MaterialTechnicalResourceClasses {
     Jooq jooq;
     EntityManager entityManager;
+
+    @Override
+    public MaterialTechnicalResourceClass get(@NonNull UUID id) {
+        return entityManager.find(MaterialTechnicalResourceClass.class, id);
+    }
 
     @Override
     public Optional<MaterialTechnicalResourceClass> findByCode(String code) {
