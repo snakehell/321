@@ -30,6 +30,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.FIELDS_MISMATCHED;
 import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
@@ -62,11 +63,18 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
 
         EntityUtils.setFieldValue(ContractDto.Fields.documentType,
                 dto.getDocumentType(),
-                v -> TradeDocumentType.find(entity.getType(), v),
+                TradeDocumentType::find,
                 true,
                 entity::setTradeDocumentType,
                 status,
                 messagesBundle);
+
+        if (entity.getType() != null
+                && entity.getTradeDocumentType() != null
+                && !entity.getTradeDocumentType().getContractTypes().contains(entity.getType())) {
+            status.addValidationError(ContractDto.Fields.documentType,
+                    format(messagesBundle.getString(FIELDS_MISMATCHED), dto.getDocumentType(), dto.getContractType()));
+        }
 
         entity.setStartDate(dto.getStartDate());
         entity.setEndDate(dto.getEndDate());

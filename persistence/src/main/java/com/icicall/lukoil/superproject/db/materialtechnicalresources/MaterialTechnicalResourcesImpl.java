@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -25,6 +26,11 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
     EntityManager entityManager;
 
     @Override
+    public MaterialTechnicalResource get(@NonNull UUID id) {
+        return entityManager.find(MaterialTechnicalResource.class, id);
+    }
+
+    @Override
     public Optional<MaterialTechnicalResource> findByCode(String code) {
         val query = jooq.create()
                 .selectFrom(MATERIAL_TECHNICAL_RESOURCES)
@@ -37,10 +43,5 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
     @Transactional
     public MaterialTechnicalResource add(MaterialTechnicalResource materialTechnicalResource) {
         return entityManager.merge(materialTechnicalResource);
-    }
-
-    @Override
-    public MaterialTechnicalResource get(UUID id) {
-        return entityManager.find(MaterialTechnicalResource.class, id);
     }
 }

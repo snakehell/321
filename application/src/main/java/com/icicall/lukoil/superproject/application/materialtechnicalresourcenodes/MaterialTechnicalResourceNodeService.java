@@ -22,7 +22,7 @@ public class MaterialTechnicalResourceNodeService {
     MaterialTechnicalResources materialTechnicalResources;
     MaterialTechnicalResourceNodeMapper mapper;
 
-    public List<MaterialTechnicalResourceNodeDto> getAllWithoutEmptyClasses(
+    public List<MaterialTechnicalResourceNodeDto> getAll(
             @NonNull MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
         return materialTechnicalResourceNodesGetQuery.perform(searchCriteria);
     }

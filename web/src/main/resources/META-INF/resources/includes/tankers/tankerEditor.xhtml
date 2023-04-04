@@ -1,6 +1,7 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core">
     <h:form id="tankerEditorForm">
@@ -9,108 +10,112 @@
                   title="#{applicationBundle['tanker']}"
                   editable="#{accessLevels.canWrite()}"
                   styleClass="container">
+
+            <c:set var="tanker"
+                   value="#{tankerEditor.tanker}"/>
+
             <div class="row">
-                <i:inputText value="#{tankerEditor.tanker.id}"
+                <i:inputText value="#{tanker.id}"
                              label="#{portalBundle['id']}"
                              disabled="true"
                              styleClass="col s12"/>
 
-                <i:inputText value="#{tankerEditor.tanker.imo}"
+                <i:inputText value="#{tanker.imo}"
                              label="#{applicationBundle['imo']}"
                              styleClass="col s12 m6">
                     <f:validateLongRange for="input" minimum="0"/>
                 </i:inputText>
 
-                <i:inputText value="#{tankerEditor.tanker.mmsi}"
+                <i:inputText value="#{tanker.mmsi}"
                              label="#{applicationBundle['mmsi']}"
                              styleClass="col s12 m6">
                     <f:validateLongRange for="input" minimum="0"/>
                 </i:inputText>
 
-                <i:inputText value="#{tankerEditor.tanker.englishName}"
+                <i:inputText value="#{tanker.englishName}"
                              label="#{portalBundle['englishName']}"
                              required="true"
                              styleClass="col s12 m6">
                     <f:validateLength for="input" maximum="60"/>
                 </i:inputText>
 
-                <i:inputText value="#{tankerEditor.tanker.name}"
+                <i:inputText value="#{tanker.name}"
                              label="#{portalBundle['name']}"
                              styleClass="col s12 m6">
                     <f:validateLength for="input" maximum="60"/>
                 </i:inputText>
 
-                <i:datepicker value="#{tankerEditor.tanker.nameStartDate}"
+                <i:datepicker value="#{tanker.nameStartDate}"
                              label="#{applicationBundle['nameStartDate']}"
                              styleClass="col s12 m6"/>
 
-                <i:datepicker value="#{tankerEditor.tanker.nameEndDate}"
+                <i:datepicker value="#{tanker.nameEndDate}"
                              label="#{applicationBundle['nameEndDate']}"
                              styleClass="col s12 m6"/>
 
-                <i:inputText value="#{tankerEditor.tanker.nameHistory}"
+                <i:inputText value="#{tanker.nameHistory}"
                              label="#{applicationBundle['nameHistory']}"
                              styleClass="col s12"/>
 
-                <i:inputText value="#{tankerEditor.tanker.status}"
+                <i:inputText value="#{tanker.status}"
                              label="#{portalBundle['status']}"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{tankerEditor.tanker.type}"
+                <i:inputText value="#{tanker.type}"
                              label="#{portalBundle['type']}"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{tankerEditor.tanker.subType}"
+                <i:inputText value="#{tanker.subType}"
                              label="#{applicationBundle['subType']}"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{tankerEditor.tanker.subSubType}"
+                <i:inputText value="#{tanker.subSubType}"
                              label="#{applicationBundle['subSubType']}"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{tankerEditor.tanker.dwt}"
+                <i:inputText value="#{tanker.dwt}"
                              label="#{applicationBundle['maxVolume']}"
                              styleClass="col s12 m3">
                     <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                 </i:inputText>
 
-                <i:inputText value="#{tankerEditor.tanker.loa}"
+                <i:inputText value="#{tanker.loa}"
                              label="#{applicationBundle['length']}"
                              styleClass="col s12 m3">
                     <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                 </i:inputText>
 
-                <i:inputText value="#{tankerEditor.tanker.beam}"
+                <i:inputText value="#{tanker.beam}"
                              label="#{applicationBundle['width']}"
                              styleClass="col s12 m3">
                     <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                 </i:inputText>
 
-                <i:inputText value="#{tankerEditor.tanker.draught}"
+                <i:inputText value="#{tanker.draught}"
                              label="#{applicationBundle['draught']}"
                              styleClass="col s12 m3">
                     <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                 </i:inputText>
 
-                <i:inputText value="#{tankerEditor.tanker.hullType}"
+                <i:inputText value="#{tanker.hullType}"
                              label="#{applicationBundle['hullType']}"
                              styleClass="col s12 m6"/>
 
-                <i:datepicker value="#{tankerEditor.tanker.buildDate}"
+                <i:datepicker value="#{tanker.buildDate}"
                               label="#{applicationBundle['buildDate']}"
                               styleClass="col s12 m6"/>
 
-                <i:inputText value="#{tankerEditor.tanker.flag}"
+                <i:inputText value="#{tanker.flag}"
                              label="#{applicationBundle['flag']}"
                              styleClass="col s12 m6"/>
 
-                <i:inputText value="#{tankerEditor.tanker.owner}"
+                <i:inputText value="#{tanker.owner}"
                              label="#{applicationBundle['owner']}"
                              styleClass="col s12 m6">
                     <f:validateLength for="input" maximum="130"/>
                 </i:inputText>
 
-                <i:selectBooleanCheckbox value="#{tankerEditor.tanker.deleted}"
+                <i:selectBooleanCheckbox value="#{tanker.deleted}"
                                          label="#{applicationBundle['deleted']}"
                                          styleClass="col s12 m6"/>
             </div>

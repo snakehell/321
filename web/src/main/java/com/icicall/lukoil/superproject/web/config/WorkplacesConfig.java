@@ -66,6 +66,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "ТМЦ и услуги".
+     */
+    @Bean
+    public Workplace materialTechnicalResourcesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.materialTechnicalResources")
+                .path("/dictionaries/materialTechnicalResources.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Танкеры".
      */
     @Bean
@@ -73,6 +84,17 @@ public class WorkplacesConfig {
         return Workplace.builder()
                 .id("dictionaries.tankers")
                 .path("/dictionaries/tankers.xhtml")
+                .build();
+    }
+
+    /**
+     * Справочник КССС "Контрагенты".
+     */
+    @Bean
+    public Workplace counterpartiesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.counterparties")
+                .path("/dictionaries/counterparties.xhtml")
                 .build();
     }
 }

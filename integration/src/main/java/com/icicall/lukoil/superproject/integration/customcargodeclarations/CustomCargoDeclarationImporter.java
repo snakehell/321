@@ -30,13 +30,15 @@ import java.util.UUID;
 @Component
 @Transactional
 @RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @Slf4j
 public class CustomCargoDeclarationImporter {
-    Config<CustomCargoDeclarationDto, CustomCargoDeclaration> importConfiguration;
+    final Config<CustomCargoDeclarationDto, CustomCargoDeclaration> importConfiguration;
     @com.icicall.ideal.integrator.importer.impl.Transactional
-    Importer importer;
-    ApplicationEventPublisher publisher;
+    final Importer importer;
+    final ApplicationEventPublisher publisher;
+    @org.springframework.beans.factory.annotation.Value("${integration.system.sender}")
+    String systemSender;
 
     @RabbitListener(queues = RabbitConfig.CUSTOM_CARGO_DECLARATION_QUEUE)
     public void doImport(Collection<CustomCargoDeclarationDto> dtos) {
@@ -51,8 +53,8 @@ public class CustomCargoDeclarationImporter {
         Instant currentTime = Instant.now();
         groups.forEach((group, documents) -> {
             TransferDto<Collection<DocumentStatus>> processingStatus = TransferDto.<Collection<DocumentStatus>>builder()
-                    .systemReceivers(List.of(group.getSystemReceiver()))
-                    .systemSender(group.getSystemSender())
+                    .systemReceivers(List.of(group.getSystemSender()))
+                    .systemSender(systemSender)
                     .messageGuid(group.getMessageGuid())
                     .messageTimestamp(currentTime)
                     .exportObject(documents)
@@ -74,13 +76,11 @@ public class CustomCargoDeclarationImporter {
 
     @Value
     private static class MessageGroup {
-        String systemReceiver;
         String systemSender;
         UUID messageGuid;
 
         static CustomCargoDeclarationImporter.MessageGroup of(CustomCargoDeclarationDto ccdDto) {
-            return new CustomCargoDeclarationImporter.MessageGroup(ccdDto.getSystemReceiver(),
-                    ccdDto.getSystemSender(),
+            return new CustomCargoDeclarationImporter.MessageGroup(ccdDto.getSystemSender(),
                     UUID.fromString(ccdDto.getMessageGuid()));
         }
     }
