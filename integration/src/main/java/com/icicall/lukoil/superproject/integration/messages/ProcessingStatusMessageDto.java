@@ -99,6 +99,16 @@ public class ProcessingStatusMessageDto {
         /**
          * Фрахтовые расходы.
          */
-        FREIGHT_COSTS
+        FREIGHT_COSTS,
+
+        /**
+         * Связь плановых партий.
+         */
+        PLAN_BATCHES_LINKS,
+
+        /**
+         * Тарифные участки.
+         */
+        TARIFF_SECTIONS
     }
 }
