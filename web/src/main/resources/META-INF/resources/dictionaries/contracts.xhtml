@@ -74,17 +74,20 @@
 
                         <p:column headerText="#{applicationBundle['tradeDocumentType']}"
                                   styleClass="text">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.tradeDocumentType)}"/>
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.tradeDocumentType)}"
+                                          rendered="#{not empty item.tradeDocumentType}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['division']}"
                                   styleClass="short-text">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.division)}"/>
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.division)}"
+                                          rendered="#{not empty item.division}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['salesChannel']}"
                                   styleClass="text">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.distributionChannel)}"/>
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.distributionChannel)}"
+                                          rendered="#{not empty item.distributionChannel}"/>
                         </p:column>
 
                         <p:column headerText="#{portalBundle['startDate']}"

@@ -6,6 +6,7 @@ import lombok.experimental.FieldNameConstants;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -54,5 +55,5 @@ public class ContractPositionDto {
      * Массив условий инкотермс.
      */
     @Valid
-    List<IncotermsItemDto> incotermsItems;
+    List<IncotermsItemDto> incotermsItems = new ArrayList<>();
 }
