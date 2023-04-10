@@ -129,7 +129,7 @@ public class ContractDto implements Identifiable {
      * Массив сортов нефти.
      */
     @Valid
-    List<ContractOilTypeItemDto> oilTypesItems;
+    List<ContractOilTypeItemDto> oilTypesItems = new ArrayList<>();
 
     /**
      * Массив позиций договоров.
