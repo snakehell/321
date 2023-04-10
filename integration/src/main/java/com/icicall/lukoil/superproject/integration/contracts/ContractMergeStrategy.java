@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.Collection;
@@ -158,7 +159,11 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
                             status,
                             messagesBundle);
 
-                    position.setQuantity(new BigDecimal(dto.getQuantity()));
+                    if (StringUtils.hasText(dto.getQuantity())) {
+                        position.setQuantity(new BigDecimal(dto.getQuantity()));
+                    } else {
+                        position.setQuantity(null);
+                    }
 
                     EntityUtils.setFieldValue(scope.getChild(ContractPositionDto.Fields.uom),
                             dto.getUom(),
