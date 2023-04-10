@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.materialtechnicalresources;
 
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeSearchCriteria;
 import com.icicall.lukoil.superproject.web.dictionaries.materialtechnicalresources.MaterialTechnicalResourceTreeBuilder;
@@ -25,7 +24,6 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
     private static final String EMPTY = "";
 
     final ResourceBundle applicationBundle;
-    final MaterialTechnicalResourceNodeService service;
     final MaterialTechnicalResourceTreeBuilder treeBuilder;
     final User currentUser;
 

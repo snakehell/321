@@ -40,7 +40,7 @@ public class ContractPosition {
     @Id
     @Column(columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
-    final UUID id = UUID.randomUUID();
+    UUID id = UUID.randomUUID();
 
     /**
      * Торговый документ.

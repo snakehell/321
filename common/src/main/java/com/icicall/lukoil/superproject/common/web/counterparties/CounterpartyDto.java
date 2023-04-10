@@ -16,7 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class CounterpartyDto implements Serializable, Identifiable {
+public class CounterpartyDto implements Serializable, Identifiable<UUID> {
     UUID id;
     String code;
     String name;

@@ -1,10 +1,12 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
-                xmlns:p="http://primefaces.org/ui"
-                xmlns:jsf="http://xmlns.jcp.org/jsf"
-                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
-                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
 
     <div jsf:id="transshipmentActPositionEditor"
          jsf:rendered="#{transshipmentActPositionEditor.opened}"
@@ -32,35 +34,41 @@
                 <div class="row">
                     <super:planBatchChooser label="#{applicationBundle['planBatch']}"
                                             value="#{position.planBatch}"
-                                            required="true"
                                             styleClass="col s12 m6"/>
 
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
                                                    styleClass="col s12 m6"/>
-                </div>
 
-                <div class="row">
-                    <super:contractChooser label="#{applicationBundle['contract']}"
+                    <super:shipmentChooser label="#{applicationBundle['shipment']}"
+                                           value="#{position.shipment}"
+                                           styleClass="col s12 m3"/>
+
+                    <i:inputText label="#{applicationBundle['containerNumber']}"
+                                 value="#{position.containerNumber}"
+                                 styleClass="col s12 m3"/>
+
+                    <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
                                            value="#{position.salesOrder}"
                                            styleClass="col s12 m6"/>
 
-                    <super:counterpartyChooser label="#{applicationBundle['producer']}"
-                                               value="#{position.planBatch.producer}"
-                                               disabled="#{empty position.planBatch}"
+                    <i:inputText label="#{applicationBundle['producer']}"
+                                               value="#{empty position.planBatch
+                                                        ? position.shipment.refinery.name
+                                                        : position.planBatch.producer.name}"
+                                               disabled="true"
                                                styleClass="col s12 m6"/>
-                </div>
 
-                <div class="row">
-                    <super:shipmentChooser label="#{applicationBundle['shipment']}"
-                                           value="#{position.shipment}"
-                                           styleClass="col s12 m6"/>
+                    <i:inputText label="#{applicationBundle['supplyDirection']}"
+                                 value="#{position.planBatch.supplyDirection.name}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
-                    <super:supplyDirectionChooser label="#{applicationBundle['supplyDirection']}"
-                                                  value="#{position.planBatch.supplyDirection}"
-                                                  disabled="#{empty position.planBatch}"
-                                                  styleClass="col s12 m6"/>
-
+                    <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
+                                 label="#{applicationBundle['volumeTon']}"
+                                 styleClass="col s12 m6 offset-m6">
+                        <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    </i:inputText>
                 </div>
             </div>
 

@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.common.web.transshipmentacts.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDto;

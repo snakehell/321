@@ -1,85 +1,107 @@
 package com.icicall.lukoil.superproject.application.cargomovement;
 
+import com.icicall.lukoil.superproject.application.shipments.ShipmentActsReportQuery;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
+import com.icicall.lukoil.superproject.application.uoms.UomService;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
-import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CargoMovementService {
-    private static List<CargoMovementReportDto> dtos = Collections.emptyList();
-
-    @PostConstruct
-    private void init() {
-        CargoMovementReportDto dto1 = CargoMovementReportDto.builder()
-                .id(UUID.randomUUID())
-                .transferStatus(TransferStatus.SUCCESS)
-                .shipmentConditionName("Трубопровод")
-                .number("АКТ Б/Н")
-                .date(LocalDate.parse("2022-12-17"))
-                .mtrName("Топливо дизельное ЕВРО зимнее")
-                .operation(Operation.RECEIPT)
-                .volume(BigDecimal.valueOf(400))
-                .vehicleNumber("ТС AM0759-4/A7534B-4")
-                .operationPointName("ОСТ.ПУНКТ71КМ")
-                .shipmentPointName("НЕФ-ПАС.")
-                .destinationPointName("ТЕСОВКА")
-                .manufacturerName("ЮНЭРГО СЕРВИС ООО")
-                .build();
-
-        CargoMovementReportDto dto2 = CargoMovementReportDto.builder()
-                .id(UUID.randomUUID())
-                .transferStatus(TransferStatus.FAILURE)
-                .shipmentConditionName("Ж/д транспорт")
-                .number("47/06/04")
-                .date(LocalDate.parse("2022-12-10"))
-                .mtrName("М04-02 ИТР-2абж Нефть ПРО")
-                .operation(Operation.DISPATCH)
-                .volume(BigDecimal.valueOf(500))
-                .vehicleNumber("65083248")
-                .operationPointName("КАМЕШКОВО")
-                .shipmentPointName("Разъезд №4")
-                .destinationPointName("п. Даммам")
-                .manufacturerName("ХТК ООО")
-                .build();
-
-        dtos = List.of(dto1, dto2);
-    }
+    TransshipmentActsReportQuery transshipmentActsReportQuery;
+    ShipmentActsReportQuery shipmentActsReportQuery;
+    ShipmentService shipmentService;
+    TransshipmentActService transshipmentActService;
+    UomService uomService;
 
     public List<CargoMovementReportDto> getReports(@NotNull CargoMovementSearchCriteria cargoMovementSearchCriteria) {
-        return dtos;
+        if (cargoMovementSearchCriteria.getReportDataType() == ReportDataType.SHIPMENT) {
+            return shipmentActsReportQuery.perform(cargoMovementSearchCriteria);
+        }
+        if (cargoMovementSearchCriteria.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
+            return transshipmentActsReportQuery.perform(cargoMovementSearchCriteria);
+        }
+        return Collections.emptyList();
     }
 
-    public TransshipmentActDto copy(UUID id) {
-        return TransshipmentActDto.builder()
-                .id(UUID.randomUUID())
-                .operation(Operation.RECEIPT)
-                .build();
+    public List<TransshipmentActPositionDto> buildPositions(@NotEmpty List<CargoMovementReportDto> dtos) {
+        ReportDataType dataType = dtos.get(0).getDataType();
+        Collection<UUID> ids = dtos.stream()
+                .map(CargoMovementReportDto::getId)
+                .collect(Collectors.toList());
+        if (dataType == ReportDataType.SHIPMENT) {
+            return buildActPositionsFromShipments(ids);
+        }
+        if (dataType == ReportDataType.TRANSSHIPMENT) {
+            return buildActPositionsFromActs(ids);
+        }
+        return Collections.emptyList();
     }
 
-    public TransshipmentActDto get(UUID id) {
-        return TransshipmentActDto.builder()
-                .id(UUID.randomUUID())
-                .operation(Operation.RECEIPT)
-                .cargoType(CargoType.OIL)
+    private List<TransshipmentActPositionDto> buildActPositionsFromShipments(Collection<UUID> ids) {
+        UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
+        ShipmentSearchCriteria searchCriteria = ShipmentSearchCriteria.builder()
+                .ids(ids)
                 .build();
+
+        return shipmentService.getAll(searchCriteria)
+                .stream()
+                .map(shipment -> TransshipmentActPositionDto.builder()
+                        .id(UUID.randomUUID())
+                        .shipment(shipment)
+                        .amounts(List.of(AmountDto.builder().uom(uom).value(shipment.getWeight()).build()))
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    private List<TransshipmentActPositionDto> buildActPositionsFromActs(Collection<UUID> ids) {
+        TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
+                .ids(ids)
+                .build();
+
+        return transshipmentActService.getActs(searchCriteria)
+                .stream()
+                .flatMap(act -> act.getPositions().stream()
+                        .map(position -> TransshipmentActPositionDto.builder()
+                                .id(UUID.randomUUID())
+                                .previousTransshipmentAct(act)
+                                .shipment(position.getShipment())
+                                .planBatch(position.getPlanBatch())
+                                .salesOrder(position.getSalesOrder())
+                                .salesOrderPosition(position.getSalesOrderPosition())
+                                .amounts(copy(position.getAmounts()))
+                                .build()))
+                .collect(Collectors.toList());
+    }
+
+    private List<AmountDto> copy(List<AmountDto> amounts) {
+        return amounts.stream()
+                .map(i -> AmountDto.builder().value(i.getValue()).uom(i.getUom()).build())
+                .collect(Collectors.toList());
     }
 }

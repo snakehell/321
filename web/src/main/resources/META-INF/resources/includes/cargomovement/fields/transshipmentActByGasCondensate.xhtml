@@ -1,12 +1,12 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
-                xmlns:f="http://java.sun.com/jsf/core"
-                xmlns:p="http://primefaces.org/ui"
-                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
-                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
 
     <c:set var="transshipmentAct"
            value="#{cargoMovementEditor.transshipmentAct}"/>
@@ -17,10 +17,19 @@
                                                           required="true"
                                                           styleClass="col s12 m6"/>
 
+        <i:inputText value="#{cargoMovementEditor.volumeTon}"
+                     label="#{applicationBundle['volumeTon']}"
+                     styleClass="col s12 m3">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+        </i:inputText>
+
         <i:inputText label="#{applicationBundle['vehicleNumber']}"
                      value="#{transshipmentAct.vehicleNumber}"
-                     styleClass="col s12 m6"/>
+                     styleClass="col s12 m3"/>
 
+    </div>
+
+    <div class="row">
         <div jsf:id="transshipmentActPositions" class="editor-block">
             <div class="row">
                 <div class="info-row">
@@ -36,6 +45,7 @@
                              rendered="#{not transshipmentActPositionEditor.opened}"
                              var="position"
                              tableStyleClass="if-data-table highlight"
+                             rowStyleClass="#{position.deleted ? 'deleted' : ''}"
                              emptyMessage="#{dataTableBundle['noData']}">
                     <p:column styleClass="action">
                         <f:facet name="header">
@@ -72,24 +82,24 @@
                         <h:outputText value="#{position.planBatch.producer.shortName}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['shippingPeriod']}"
+                              styleClass="date">
+                        <h:outputText value="#{position.planBatch.shippingPeriod}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['volumeTon']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['shipmentRequest']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.salesOrder.registryNumber}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['actNumberPrevious']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.transshipmentAct.number}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['shipmentDate']}"
-                              styleClass="date">
-                        <h:outputText value="#{position.shipment.shipmentDate}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['containerNumber']}"
-                              styleClass="extra-short">
-                        <h:outputText value="#{position.containerNumber}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['contract']}"
-                              styleClass="extra-short">
-                        <h:outputText value="#{position.salesOrder.registryNumber}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['routeChangeIndicator']}"
@@ -111,6 +121,5 @@
             </div>
             <ui:include src="positions/transshipmentActPositionByGasCondensateEditor.xhtml"/>
         </div>
-
     </div>
 </ui:composition>

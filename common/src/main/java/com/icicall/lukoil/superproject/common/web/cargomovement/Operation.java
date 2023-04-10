@@ -7,10 +7,22 @@ public enum Operation {
     /**
      * Прием.
      */
-    RECEIPT,
+    RECEIPT {
+        @Override
+        public Operation getNextOperation() {
+            return DISPATCH;
+        }
+    },
 
     /**
      * Отгрузка.
      */
-    DISPATCH
+    DISPATCH {
+        @Override
+        public Operation getNextOperation() {
+            return RECEIPT;
+        }
+    };
+
+    public abstract Operation getNextOperation();
 }

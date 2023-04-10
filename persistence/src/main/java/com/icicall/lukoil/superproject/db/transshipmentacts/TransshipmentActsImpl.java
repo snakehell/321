@@ -45,6 +45,11 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
+    public TransshipmentAct get(UUID id) {
+        return entityManager.find(TransshipmentAct.class, id);
+    }
+
+    @Override
     public Collection<StTransshipmentActPosition> getPositions(Collection<UUID> ids) {
         val query = jooq.create()
                 .select()
@@ -69,6 +74,12 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
+    @Transactional
+    public TransshipmentAct add(TransshipmentAct transshipmentAct) {
+        return entityManager.merge(transshipmentAct);
+    }
+
+    @Override
     public Collection<TransshipmentAct> getActs(@NonNull TransshipmentActSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
@@ -90,6 +101,10 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
         if (searchCriteria.getCargoType() != null) {
             condition = condition.or(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (searchCriteria.getIds() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(searchCriteria.getIds()));
         }
 
         return condition;

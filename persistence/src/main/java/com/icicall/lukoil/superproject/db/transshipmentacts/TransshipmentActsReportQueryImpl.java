@@ -1,0 +1,318 @@
+package com.icicall.lukoil.superproject.db.transshipmentacts;
+
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementStatus;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.OperationConverter;
+import com.icicall.lukoil.superproject.db.tables.RouteNodes;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Condition;
+import org.jooq.Field;
+import org.jooq.Record;
+import org.jooq.Select;
+import org.jooq.Table;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_AMOUNTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
+import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.countDistinct;
+import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.groupConcatDistinct;
+import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.sum;
+import static org.jooq.impl.DSL.when;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TransshipmentActsReportQueryImpl implements TransshipmentActsReportQuery {
+    private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
+    private static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
+    private static final Field<Integer> PRODUCERS_COUNT = field("producer_count", Integer.class);
+    private static final Field<String> PRODUCERS = field("producers", String.class);
+    private static final Field<Integer> DEPARTURE_POINTS_COUNT = field("departure_points_count", Integer.class);
+    private static final Field<String> DEPARTURE_POINTS = field("departure_points", String.class);
+
+    Jooq jooq;
+
+    @Override
+    public List<CargoMovementReportDto> perform(CargoMovementSearchCriteria searchCriteria) {
+        val transshipmentPoint = ROUTE_NODES.as("transshipment_point");
+        val destinationPoint = ROUTE_NODES.as("destination_point");
+        val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+        val actAmount = buildActAmount(KsssCodeConstants.Uom.TON);
+        val positionsInfo = buildPositionsInfo();
+        val transshipmentInfo = buildTransshipmentInfo();
+        val operationConverter = new OperationConverter();
+        val cargoTypeConverter = new CargoTypeConverter();
+
+        return jooq.create()
+                .withRecursive(availableMtrClasses)
+                .select(TRANSSHIPMENT_ACTS.ID,
+                        SHIPMENT_CONDITIONS.ID,
+                        SHIPMENT_CONDITIONS.CODE,
+                        SHIPMENT_CONDITIONS.NAME,
+                        TRANSSHIPMENT_ACTS.NUMBER,
+                        TRANSSHIPMENT_ACTS.DATE,
+                        availableMtrClasses.field(CARGO_TYPE),
+                        MATERIAL_TECHNICAL_RESOURCES.ID,
+                        MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        TRANSSHIPMENT_ACTS.OPERATION,
+                        actAmount.field(VALUE),
+                        coalesce(TANKERS.NAME, TRANSSHIPMENT_ACTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
+                        transshipmentPoint.ID,
+                        transshipmentPoint.CODE,
+                        transshipmentPoint.NAME,
+                        when(positionsInfo.field(DEPARTURE_POINTS_COUNT).le(2), positionsInfo.field(DEPARTURE_POINTS))
+                                .otherwise("...").as(DEPARTURE_POINTS),
+                        destinationPoint.ID,
+                        destinationPoint.CODE,
+                        destinationPoint.NAME,
+                        when(positionsInfo.field(PRODUCERS_COUNT).le(2), positionsInfo.field(PRODUCERS))
+                                .otherwise("...").as(PRODUCERS),
+                        transshipmentInfo.field(VALUE))
+                .from(TRANSSHIPMENT_ACTS)
+                .join(SHIPMENT_CONDITIONS).on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .join(MATERIAL_TECHNICAL_RESOURCES)
+                    .on(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .join(availableMtrClasses)
+                    .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
+                .join(transshipmentPoint).on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(transshipmentPoint.ID))
+                .leftJoin(destinationPoint).on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
+                .leftJoin(TANKERS).on(TRANSSHIPMENT_ACTS.TANKER_ID.eq(TANKERS.ID))
+                .outerApply(actAmount)
+                .outerApply(positionsInfo)
+                .outerApply(transshipmentInfo)
+                .where(buildCondition(searchCriteria, availableMtrClasses))
+                .fetch(r -> {
+                    BigDecimal volume = r.get(actAmount.field(VALUE));
+                    BigDecimal transshipmentVolume = r.get(transshipmentInfo.field(VALUE));
+                    Operation operation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
+
+                    return CargoMovementReportDto.builder()
+                            .id(r.get(TRANSSHIPMENT_ACTS.ID))
+                            .dataType(ReportDataType.TRANSSHIPMENT)
+                            .cargoMovementStatus(resolveStatus(volume, operation, transshipmentVolume))
+                            .shipmentCondition(buildShipmentCondition(r))
+                            .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
+                            .date(r.get(TRANSSHIPMENT_ACTS.DATE))
+                            .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
+                            .mtrId(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
+                            .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                            .operation(operation)
+                            .volume(volume)
+                            .vehicleNumber(r.get(VEHICLE_NUMBER))
+                            .operationPoint(buildRouteNode(r, transshipmentPoint))
+                            .shipmentPointName(r.get(DEPARTURE_POINTS))
+                            .destinationPoint(buildRouteNode(r, destinationPoint))
+                            .manufacturerName(r.get(PRODUCERS))
+                            .build();
+                });
+    }
+
+    private Select<? extends Record> buildActAmount(String uomCode) {
+        return select(TRANSSHIPMENT_ACT_AMOUNTS.VALUE.as(VALUE))
+                .from(TRANSSHIPMENT_ACT_AMOUNTS)
+                .join(UOMS).on(TRANSSHIPMENT_ACT_AMOUNTS.UOM_ID.eq(UOMS.ID))
+                .where(TRANSSHIPMENT_ACT_AMOUNTS.TRANSSHIPMENT_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                    .and(UOMS.CODE.eq(uomCode));
+    }
+
+    private Select<? extends Record> buildPositionsInfo() {
+        val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
+        val positionDeparturePointId = coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
+                PLAN_BATCHES.DEPARTURE_POINT_ID,
+                SHIPMENTS.DEPARTURE_STATION_ID);
+
+        return select(countDistinct(COUNTERPARTIES.ID).as(PRODUCERS_COUNT),
+                    groupConcatDistinct(COUNTERPARTIES.NAME).separator(System.lineSeparator()).as(PRODUCERS),
+                    countDistinct(ROUTE_NODES.ID).as(DEPARTURE_POINTS_COUNT),
+                    groupConcatDistinct(ROUTE_NODES.NAME).separator(System.lineSeparator()).as(DEPARTURE_POINTS))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .leftJoin(SHIPMENTS).on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .leftJoin(PLAN_BATCHES).on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(COUNTERPARTIES)
+                    .on(coalesce(PLAN_BATCHES.PRODUCER_ID, SHIPMENTS.REFINERY_ID).eq(COUNTERPARTIES.ID))
+                .leftJoin(previousAct).on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
+                .leftJoin(ROUTE_NODES).on(positionDeparturePointId.eq(ROUTE_NODES.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
+    }
+
+    private Select<? extends Record> buildTransshipmentInfo() {
+        val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
+        val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
+        val nextActPositionAmounts = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("next_act_position_amounts");
+        return select(sum(nextActPositionAmounts.VALUE).as(VALUE))
+                .from(nextActPositions)
+                .join(nextActPositionAmounts)
+                    .on(nextActPositions.ID.eq(nextActPositionAmounts.POSITION_ID))
+                .join(UOMS).on(nextActPositionAmounts.UOM_ID.eq(UOMS.ID))
+                .join(nextActs).on(nextActPositions.ACT_ID.eq(nextActs.ID))
+                .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .and(UOMS.CODE.eq(KsssCodeConstants.Uom.TON))
+                .and(nextActs.OPERATION.notEqual(TRANSSHIPMENT_ACTS.OPERATION));
+    }
+
+    private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
+                                     Table<? extends Record> availableMtrClasses) {
+        Condition condition = noCondition();
+
+        if (searchCriteria.getCargoType() != null) {
+            condition =
+                    condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().getCode()));
+        }
+        if (searchCriteria.getMtrNode() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
+        }
+        if (searchCriteria.getShipmentCondition() != null) {
+            condition = condition.and(
+                    TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
+        }
+        if (searchCriteria.getTanker() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
+        }
+        if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {
+            condition = condition.and(
+                    TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.equalIgnoreCase(searchCriteria.getVehicleNumber().trim()));
+        }
+        if (searchCriteria.getOperation() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.OPERATION.eq(searchCriteria.getOperation().name()));
+        }
+        if (searchCriteria.getSinceDate() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.ge(searchCriteria.getSinceDate()));
+        }
+        if (searchCriteria.getTillDate() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getTillDate()));
+        }
+        if (StringUtils.hasText(searchCriteria.getDocumentNumber())) {
+            val documentNumberTemplate =
+                    QueryUtils.getPatternToLikeCondition(searchCriteria.getDocumentNumber().trim());
+            condition = condition.and(TRANSSHIPMENT_ACTS.NUMBER.likeIgnoreCase(documentNumberTemplate));
+        }
+        if (searchCriteria.getOperationPoint() != null) {
+            condition = condition.and(
+                    TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getOperationPoint().getId()));
+        }
+        if (searchCriteria.getDestinationPoint() != null) {
+            condition = condition.and(
+                    TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(searchCriteria.getDestinationPoint().getId()));
+        }
+        if (searchCriteria.getOilType() != null
+                || searchCriteria.getManufacturer() != null
+                || StringUtils.hasText(searchCriteria.getRouteTelegram())
+                || searchCriteria.getDeparturePoint() != null) {
+            condition = condition.and(addPositionCondition(searchCriteria));
+        }
+
+        return condition;
+    }
+
+    public Condition addPositionCondition(CargoMovementSearchCriteria searchCriteria) {
+        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
+
+        if (searchCriteria.getOilType() != null) {
+            condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
+        }
+        if (searchCriteria.getManufacturer() != null) {
+            condition = condition.and(
+                    coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID)
+                            .eq(searchCriteria.getManufacturer().getId()));
+        }
+        if (StringUtils.hasText(searchCriteria.getRouteTelegram())) {
+            val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getRouteTelegram().trim());
+            condition = condition.and(SHIPMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate));
+        }
+        if (searchCriteria.getDeparturePoint() != null) {
+            condition = condition.and(
+                    coalesce(SHIPMENTS.DEPARTURE_STATION_ID, PLAN_BATCHES.DEPARTURE_POINT_ID)
+                            .eq(searchCriteria.getDeparturePoint().getId()));
+        }
+
+        return exists(selectOne()
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .leftJoin(SHIPMENTS).on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .leftJoin(PLAN_BATCHES).on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .where(condition));
+    }
+
+    private ShipmentConditionDto buildShipmentCondition(Record record) {
+        return ShipmentConditionDto.builder()
+                .id(record.get(SHIPMENT_CONDITIONS.ID))
+                .code(record.get(SHIPMENT_CONDITIONS.CODE))
+                .name(record.get(SHIPMENT_CONDITIONS.NAME))
+                .build();
+    }
+
+    private RouteNodeDto buildRouteNode(Record record, RouteNodes routeNodes) {
+        UUID routeNodeId = record.get(routeNodes.ID);
+        if (routeNodeId != null) {
+            return RouteNodeDto.builder()
+                    .id(routeNodeId)
+                    .code(record.get(routeNodes.CODE))
+                    .name(record.get(routeNodes.NAME))
+                    .build();
+        }
+        return null;
+    }
+
+    private CargoMovementStatus resolveStatus(BigDecimal actVolume,
+                                              Operation actOperation,
+                                              BigDecimal transshipmentVolume) {
+        if (transshipmentVolume == null) {
+            if (actOperation == Operation.RECEIPT) {
+                return CargoMovementStatus.RECEIPT;
+            } else {
+                return CargoMovementStatus.SHIPPED;
+            }
+        }
+
+        if (actVolume != null && transshipmentVolume.compareTo(actVolume) < 0) {
+            if (actOperation == Operation.RECEIPT) {
+                return CargoMovementStatus.PARTIALLY_SHIPPED;
+            } else {
+                return CargoMovementStatus.PARTIALLY_RECEIPT;
+            }
+        }
+        if (actOperation == Operation.RECEIPT) {
+            return CargoMovementStatus.SHIPPED;
+        } else {
+            return CargoMovementStatus.RECEIPT;
+        }
+    }
+}

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes;
 
+import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResources;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeSearchCriteria;
 import lombok.AccessLevel;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional(readOnly = true)
@@ -17,9 +19,15 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MaterialTechnicalResourceNodeService {
     MaterialTechnicalResourceNodesGetQuery materialTechnicalResourceNodesGetQuery;
+    MaterialTechnicalResources materialTechnicalResources;
+    MaterialTechnicalResourceNodeMapper mapper;
 
     public List<MaterialTechnicalResourceNodeDto> getAll(
             @NonNull MaterialTechnicalResourceNodeSearchCriteria searchCriteria) {
         return materialTechnicalResourceNodesGetQuery.perform(searchCriteria);
+    }
+
+    public MaterialTechnicalResourceNodeDto get(UUID id) {
+        return mapper.mapToDto(materialTechnicalResources.get(id));
     }
 }

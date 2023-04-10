@@ -38,7 +38,7 @@ public class Shipment {
 
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
-    final UUID id = UUID.randomUUID();
+    UUID id = UUID.randomUUID();
 
     /**
      * Идентификатор позиции в ИСУ Переработка.

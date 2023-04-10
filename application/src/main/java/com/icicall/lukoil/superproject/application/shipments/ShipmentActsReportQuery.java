@@ -1,0 +1,12 @@
+package com.icicall.lukoil.superproject.application.shipments;
+
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+
+import javax.validation.constraints.NotNull;
+import java.util.List;
+
+public interface ShipmentActsReportQuery {
+
+    List<CargoMovementReportDto> perform(@NotNull CargoMovementSearchCriteria searchCriteria);
+}

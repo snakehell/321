@@ -5,10 +5,14 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import lombok.Builder;
 import lombok.Value;
 
+import java.util.Collection;
+import java.util.UUID;
+
 @Value
 @Builder
 public class TransshipmentActSearchCriteria {
     String number;
     Operation operation;
     CargoType cargoType;
+    Collection<UUID> ids;
 }

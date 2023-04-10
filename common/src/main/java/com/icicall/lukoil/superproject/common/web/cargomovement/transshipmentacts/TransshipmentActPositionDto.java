@@ -19,7 +19,7 @@ import java.util.UUID;
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransshipmentActPositionDto implements Serializable, Identifiable {
+public class TransshipmentActPositionDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     @ToString.Exclude

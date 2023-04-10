@@ -139,6 +139,10 @@ public class ShipmentsImpl implements Shipments {
             condition = condition.and(SHIPMENTS.SHIPMENT_REQUEST.likeIgnoreCase(pattern));
         }
 
+        if (searchCriteria.getIds() != null) {
+            condition = condition.and(SHIPMENTS.ID.in(searchCriteria.getIds()));
+        }
+
         return condition;
     }
 }

@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.UUID;
 
 @Value
@@ -21,4 +22,5 @@ public class ShipmentSearchCriteria {
     String shippingDocumentNumber;
     LocalDate shipmentDate;
     String shipmentRequest;
+    Collection<UUID> ids;
 }
