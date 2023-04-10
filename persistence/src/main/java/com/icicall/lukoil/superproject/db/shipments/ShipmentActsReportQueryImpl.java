@@ -5,13 +5,13 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementStatus;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.db.Constants;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -39,9 +39,9 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.GARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.ProductNodesRestrictionsViews.getAvailableMtrClassesExpression;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
@@ -60,6 +60,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val destinationPoint = ROUTE_NODES.as("destination_point");
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val receiptInfo = buildReceiptInfo();
+        val cargoTypeConverter = new CargoTypeConverter();
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -69,7 +70,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         SHIPMENT_CONDITIONS.NAME,
                         SHIPMENTS.WAYBILL_NUMBER,
                         SHIPMENTS.SHIPMENT_DATE,
-                        availableMtrClasses.field(GARGO_TYPE),
+                        availableMtrClasses.field(CARGO_TYPE),
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         SHIPMENTS.WEIGHT,
@@ -97,7 +98,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         .shipmentCondition(buildShipmentCondition(r))
                         .number(r.get(SHIPMENTS.WAYBILL_NUMBER))
                         .date(r.get(SHIPMENTS.SHIPMENT_DATE))
-                        .cargoType(CargoType.getByCode(r.get(availableMtrClasses.field(GARGO_TYPE))))
+                        .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
                         .mtrId(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
                         .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
                         .operation(Operation.DISPATCH)
@@ -133,7 +134,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
 
         if (searchCriteria.getCargoType() != null) {
             condition =
-                    condition.and(availableMtrClasses.field(GARGO_TYPE).eq(searchCriteria.getCargoType().getCode()));
+                    condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().getCode()));
         }
         if (searchCriteria.getMtrNode() != null) {
             condition = condition.and(SHIPMENTS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));

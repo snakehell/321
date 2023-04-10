@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.Builder;
 import lombok.Value;
 
@@ -11,4 +12,5 @@ public class MaterialTechnicalResourceNodeSearchCriteria {
     String code;
     boolean filterEmptyNodes;
     MaterialTechnicalResourceNodeDocumentType documentType;
+    CargoType cargoType;
 }

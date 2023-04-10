@@ -66,6 +66,7 @@
                             <div jsf:id="dependentFieldsOnCargoType">
                                 <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                                                   value="#{filters.mtrNode}"
+                                                                                  selectOnlyFinalProduct="true"
                                                                                   label="#{applicationBundle['product']}"
                                                                                   rendered="#{filters.cargoType eq CargoType.GAS_CONDENSATE
                                                                                           or filters.cargoType eq CargoType.OIL_PRODUCT}"
