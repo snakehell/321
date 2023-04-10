@@ -67,8 +67,7 @@ public class ContractPosition {
     /**
      * Договорное количество в ПЕ.
      */
-    @Column(name = "quantity", nullable = false)
-    @NotNull
+    @Column(name = "quantity")
     BigDecimal quantity;
 
     /**

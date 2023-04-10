@@ -37,7 +37,6 @@ public class ContractPositionDto {
     /**
      * Договорное количество в ПЕ.
      */
-    @NotBlank(message = "Договорное количество не указано")
     String quantity;
 
     /**
