@@ -35,8 +35,7 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
     @Override
     public Optional<CustomCargoDeclaration> findByNumber(@NonNull String number) {
         var query = jooq.create()
-                .select()
-                .from()
+                .selectFrom(CUSTOM_CARGO_DECLARATIONS)
                 .where(CUSTOM_CARGO_DECLARATIONS.NUMBER.eq(number));
 
         return jooq.fetchOptional(query, CustomCargoDeclaration.class);
