@@ -218,4 +218,10 @@ public class Shipment {
      */
     @Column(name = "route_telegram_number")
     String routeTelegramNumber;
+
+    /**
+     * Номер разнарядки (месячной) ИСУ ЛУКОЙЛ / ИСУ ЛЛК.
+     */
+    @Column(name = "order_number_lukoil")
+    String orderNumberLukoil;
 }
