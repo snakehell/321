@@ -158,7 +158,7 @@ public class ShipmentDto {
     String routeTelegramNumber;
 
     /**
-     * Номер разнарядки (месячной) ИСУ ЛУКОЙЛ / ИСУ ЛЛК.
+     * Номер разнарядки ИСУ ЛУКОЙЛ.
      */
     String orderNumberLukoil;
 }

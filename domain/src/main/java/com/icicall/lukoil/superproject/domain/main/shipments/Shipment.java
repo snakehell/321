@@ -220,7 +220,7 @@ public class Shipment {
     String routeTelegramNumber;
 
     /**
-     * Номер разнарядки (месячной) ИСУ ЛУКОЙЛ / ИСУ ЛЛК.
+     * Номер разнарядки ИСУ ЛУКОЙЛ.
      */
     @Column(name = "order_number_lukoil")
     String orderNumberLukoil;
