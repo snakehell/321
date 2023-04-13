@@ -118,7 +118,11 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
         entity.setQuantityConversionTable(dto.getQuantityConversionTable());
         entity.setOilTypes(buildOilTypes(dto.getOilTypesItems(), status));
 
-        Collection<ContractPosition> positions = buildPositions(entity.getPositions(), dto.getPositions(), status);
+        Collection<ContractPosition> positions = buildPositions(entity.getPositions(),
+                dto.getPositions(),
+                entity.getType(),
+                entity.getTradeDocumentType(),
+                status);
         entity.setPositions(positions);
     }
 
@@ -142,6 +146,8 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
 
     private Collection<ContractPosition> buildPositions(Collection<ContractPosition> existing,
                                                         Collection<ContractPositionDto> dtos,
+                                                        ContractType contractType,
+                                                        TradeDocumentType tradeDocumentType,
                                                         Status.Builder<Contract> status) {
         return dtos.stream()
                 .map(dto -> {
@@ -151,10 +157,13 @@ public class ContractMergeStrategy implements DtoMergeStrategy<ContractDto, Cont
                             .orElseGet(ContractPosition::new);
                     position.setPositionNumber(dto.getContractPosition());
 
+                    boolean nonRequiredMaterial = contractType == ContractType.MM
+                            && tradeDocumentType == TradeDocumentType.SERVICES;
+
                     EntityUtils.setFieldValue(scope.getChild(ContractPositionDto.Fields.materialCode),
                             dto.getMaterialCode(),
                             materialTechnicalResourceService::findByCode,
-                            true,
+                            !nonRequiredMaterial,
                             position::setMaterial,
                             status,
                             messagesBundle);
