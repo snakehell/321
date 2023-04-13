@@ -156,4 +156,9 @@ public class ShipmentDto {
      * Номер маршрутного поручения в ИСУ Поставки.
      */
     String routeTelegramNumber;
+
+    /**
+     * Номер разнарядки ИСУ ЛУКОЙЛ.
+     */
+    String orderNumberLukoil;
 }

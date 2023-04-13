@@ -120,6 +120,7 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
         entity.setCertificateOfQuality(dto.getCertificateOfQuality());
         entity.setTicketCode(dto.getTicketCode());
         entity.setRouteTelegramNumber(dto.getRouteTelegramNumber());
+        entity.setOrderNumberLukoil(dto.getOrderNumberLukoil());
     }
 
     private <T> void validateAndSetValue(String field,
