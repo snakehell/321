@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.dictionaries.counterparties;
 
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
@@ -11,12 +12,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
-import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.UUID;
 
 @Component
@@ -26,14 +28,23 @@ import java.util.UUID;
 public class CounterpartiesManager implements Serializable {
 
     final CounterpartyService counterpartyService;
+    final ResourceBundle messagesBundle;
+
     @Getter
     final Filters filters;
 
     @Getter
     List<CounterpartyDto> items = Collections.emptyList();
 
-    @PostConstruct
     public void update() {
+        CounterpartySearchCriteria searchCriteria = filters.toSearchCriteria();
+
+        if (!StringUtils.hasText(searchCriteria.getNameTemplate())
+                && !StringUtils.hasText(searchCriteria.getCode())) {
+            Toasts.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
+            return;
+        }
+
         items = counterpartyService.getAll(filters.toSearchCriteria());
     }
 
