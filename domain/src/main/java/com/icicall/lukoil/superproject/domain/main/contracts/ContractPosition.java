@@ -60,8 +60,7 @@ public class ContractPosition {
      * Продукт (справочник КССС "ТМЦ и услуги").
      */
     @ManyToOne
-    @JoinColumn(name = "material_id", nullable = false)
-    @NotNull
+    @JoinColumn(name = "material_id")
     MaterialTechnicalResource material;
 
     /**

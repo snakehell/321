@@ -31,7 +31,6 @@ public class ContractPositionDto {
     /**
      * Код продукта справочника КССС «Продукты» (Продукт).
      */
-    @NotBlank(message = "Номер материала не указан")
     String materialCode;
 
     /**
