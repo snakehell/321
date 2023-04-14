@@ -29,29 +29,47 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class ExternalEncodingDictionary {
 
+    /**
+     * ID.
+     */
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
     UUID id = UUID.randomUUID();
 
+    /**
+     * Принадлежность справочника.
+     */
     @Column(name = "belonging", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
     ExternalEncodingDictionaryBelonging belonging;
 
+    /**
+     * Внешний код.
+     */
     @Column(name = "external_code", nullable = false)
     @NotBlank
     String externalCode;
 
+    /**
+     * Описание.
+     */
     @Column(name = "description", nullable = false)
     @NotBlank
     String description;
 
+    /**
+     * Вид справочника.
+     */
     @Column(name = "document_type", nullable = true)
     @Enumerated(EnumType.STRING)
     @NotNull
     ExternalEncodingDictionaryDocumentType documentType;
 
+    /**
+     * Код справочника.
+     */
     @Column(name = "dictionary_code", nullable = true)
     @NotBlank
     String dictionaryCode;
