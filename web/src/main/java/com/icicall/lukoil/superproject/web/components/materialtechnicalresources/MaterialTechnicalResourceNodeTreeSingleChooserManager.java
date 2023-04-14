@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.components.materialtechnicalresources;
 
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeSearchCriteria;
 import com.icicall.lukoil.superproject.web.dictionaries.materialtechnicalresources.MaterialTechnicalResourceTreeBuilder;
@@ -37,6 +38,7 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
                 .nameTemplate(filters.getNameTemplate())
                 .code(filters.getCode())
                 .filterEmptyNodes(true)
+                .cargoType(filters.getCargoType())
                 .build();
     }
 
@@ -62,5 +64,6 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
     public static class Filters {
         String nameTemplate;
         String code;
+        CargoType cargoType;
     }
 }

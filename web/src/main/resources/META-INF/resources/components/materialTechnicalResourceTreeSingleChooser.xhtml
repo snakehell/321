@@ -16,6 +16,7 @@
         <cc:attribute name="selectOnlyFinalProduct" type="boolean"/>
         <cc:attribute name="searchOnlyByProduct" type="boolean"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
         <cc:attribute name="value"
                       type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"
                       required="true"/>
@@ -42,12 +43,13 @@
                            styleClass="#{cc.attrs.styleClass}"
                            typeIcons="#{productNodeTypeIcons}"
                            valueFormatter="#{node -> mtrTreeSingleChooserManager.getFormatValue(node)}">
+
                 <div class="row">
                     <div class="input-field col s6">
-                        <p:inputText id="searchField"
-                                     value="#{cc.nameSearchTemplate}"
+                        <p:inputText value="#{cc.nameSearchTemplate}"
                                      placeholder="#{portalBundle['name']}"/>
                     </div>
+
                     <div class="input-field col s6">
                         <p:inputText value="#{cc.fullKsssCode}"
                                      placeholder="#{applicationBundle['ksssCode']}"/>
