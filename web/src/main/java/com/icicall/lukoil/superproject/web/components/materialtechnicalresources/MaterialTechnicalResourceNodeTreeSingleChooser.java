@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.web.components.materialtechnicalresources;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
@@ -9,25 +11,30 @@ public class MaterialTechnicalResourceNodeTreeSingleChooser extends UINamingCont
             + "MaterialTechnicalResourceNodeTreeSingleChooser";
 
     public String getNameSearchTemplate() {
-        return (String) getStateHelper().get(Property.NAME_SEARCH_TEMPLATE);
+        return (String) getStateHelper().get(PropertyKeys.nameSearchTemplate);
     }
 
-    public void setNameSearchTemplate(String ksssSearchTemplate) {
-        getStateHelper().put(Property.NAME_SEARCH_TEMPLATE, ksssSearchTemplate);
+    public void setNameSearchTemplate(String nameSearchTemplate) {
+        getStateHelper().put(PropertyKeys.nameSearchTemplate, nameSearchTemplate);
     }
 
     public String getFullKsssCode() {
-        return (String) getStateHelper().get(Property.FULL_KSSS_CODE);
+        return (String) getStateHelper().get(PropertyKeys.fullKsssCode);
     }
 
     public void setFullKsssCode(String fullKsssCode) {
-        getStateHelper().put(Property.FULL_KSSS_CODE, fullKsssCode);
+        getStateHelper().put(PropertyKeys.fullKsssCode, fullKsssCode);
+    }
+
+    private CargoType getCargoType() {
+        return (CargoType) getStateHelper().eval(PropertyKeys.cargoType);
     }
 
     public MaterialTechnicalResourceNodeTreeSingleChooserManager.Filters getFilters() {
         return MaterialTechnicalResourceNodeTreeSingleChooserManager.Filters.builder()
                 .nameTemplate(getNameSearchTemplate())
                 .code(getFullKsssCode())
+                .cargoType(getCargoType())
                 .build();
     }
 
@@ -36,8 +43,9 @@ public class MaterialTechnicalResourceNodeTreeSingleChooser extends UINamingCont
         setFullKsssCode(null);
     }
 
-    private enum Property {
-        NAME_SEARCH_TEMPLATE,
-        FULL_KSSS_CODE
+    private enum PropertyKeys {
+        nameSearchTemplate,
+        fullKsssCode,
+        cargoType
     }
 }
