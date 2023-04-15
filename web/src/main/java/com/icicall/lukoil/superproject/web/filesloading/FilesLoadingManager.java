@@ -70,7 +70,11 @@ public class FilesLoadingManager {
         joiner.add("Content type: " + dto.getContentType());
         joiner.add("File size: " + dto.getSize());
         joiner.add("Description: " + dto.getDescription());
-        joiner.add("Data type: " + getEnumDescriptionFromBundle(enumsBundle, dto.getDataType()));
+
+        if (dto.getDataType() != null) {
+            joiner.add("Data type: " + getEnumDescriptionFromBundle(enumsBundle, dto.getDataType()));
+        }
+
         joiner.add("Status: " + getEnumDescriptionFromBundle(enumsBundle, dto.getStatus()));
         joiner.add("Upload username: " + dto.getUploadUsername());
         joiner.add("Upload timestamp: " + dto.getUploadTimestamp());

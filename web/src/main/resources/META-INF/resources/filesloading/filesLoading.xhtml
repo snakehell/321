@@ -2,6 +2,7 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
@@ -40,12 +41,10 @@
 
                             <i:datepicker value="#{filesLoadingManager.filters.processedFrom}"
                                           label="#{applicationBundle['processed']} #{portalBundle['from']}"
-                                          required="true"
                                           styleClass="col s12 m6 xl12"/>
 
                             <i:datepicker value="#{filesLoadingManager.filters.processedTo}"
                                           label="#{applicationBundle['processed']} #{portalBundle['to']}"
-                                          required="true"
                                           styleClass="col s12 m6 xl12"/>
 
                             <i:selectOneMenu id="dataTypeFilter"
@@ -87,7 +86,7 @@
                                         title="#{portalBundle['menu']}"
                                         constrainWidth="false"
                                         handleStyleClass="btn-flat">
-                                <li>
+                                <li jsf:rendered="#{not empty item.dataType}">
                                     <i:popupHandle popup=":uploadDocumentContentPopupForm:uploadDocumentContentPopup"
                                                    listener="#{uploadDocumentContentPopup.prepare(item)}"
                                                    render=":uploadDocumentContentPopupForm:uploadDocumentContentPopup:content"
@@ -119,7 +118,8 @@
 
                         <p:column headerText="#{applicationBundle['dataType']}"
                                   styleClass="text">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.dataType)}"/>
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.dataType)}"
+                                          rendered="#{not empty item.dataType}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['uploaded']}"

@@ -25,6 +25,9 @@ public class UploadConfigurationService {
     UploadConfigurations uploadConfigurations;
 
     public List<UploadConfigurationDto<UploadDocumentContentDto>> find(DataType dataType) {
+        if (dataType == null) {
+            return Collections.emptyList();
+        }
         return uploadConfigurations.find(dataType)
                 .stream()
                 .map(c -> convert(dataType, c))

@@ -41,9 +41,10 @@
         <module>application</module>
         <module>common</module>
         <module>domain</module>
+        <module>persistence</module>
         <module>integration</module>
         <module>parser</module>
-        <module>persistence</module>
+        <module>mail-uploader</module>
         <module>web</module>
     </modules>
 

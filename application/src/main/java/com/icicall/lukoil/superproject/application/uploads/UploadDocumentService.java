@@ -47,7 +47,11 @@ public class UploadDocumentService {
                     header.setContentType(headerDto.getContentType());
                     header.setDescription(headerDto.getDescription());
                     header.setEntityId(headerDto.getEntityId());
-                    header.setSource(headerDto.getDataType().name());
+
+                    if (headerDto.getDataType() != null) {
+                        header.setSource(headerDto.getDataType().name());
+                    }
+
                     header.setUsername(headerDto.getUsername());
 
                     UploadDocument document = new UploadDocument();

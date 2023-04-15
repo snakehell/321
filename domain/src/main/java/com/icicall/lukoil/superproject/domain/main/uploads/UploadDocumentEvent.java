@@ -50,9 +50,8 @@ public class UploadDocumentEvent {
     @Column(name = "description")
     String description;
 
-    @Column(name = "data_type", nullable = false)
+    @Column(name = "data_type")
     @Enumerated(EnumType.STRING)
-    @NotNull
     DataType dataType;
 
     @Column(name = "status", nullable = false)
