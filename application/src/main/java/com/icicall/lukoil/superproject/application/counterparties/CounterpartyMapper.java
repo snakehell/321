@@ -7,4 +7,6 @@ import org.mapstruct.Mapper;
 @Mapper
 public abstract class CounterpartyMapper {
     abstract CounterpartyDto mapToDto(Counterparty entity);
+
+    abstract Counterparty mapToEntity(CounterpartyDto dto);
 }
