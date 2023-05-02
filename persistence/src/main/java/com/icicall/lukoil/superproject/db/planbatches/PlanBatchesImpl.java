@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import javax.persistence.EntityManager;
 import java.util.Collection;
 
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -25,6 +26,7 @@ import static org.jooq.impl.DSL.noCondition;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchesImpl implements PlanBatches {
     Jooq jooq;
+    EntityManager entityManager;
 
     @Override
     public Collection<PlanBatch> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
@@ -47,5 +49,10 @@ public class PlanBatchesImpl implements PlanBatches {
         }
 
         return condition;
+    }
+
+    @Override
+    public PlanBatch get(Integer id) {
+        return entityManager.find(PlanBatch.class, id);
     }
 }

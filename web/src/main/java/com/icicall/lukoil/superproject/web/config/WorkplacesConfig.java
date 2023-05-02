@@ -22,6 +22,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * "Работа с партиями".
+     */
+    @Bean
+    public Workplace planBatchesWorkplace() {
+        return Workplace.builder()
+                .id("main.planBatches")
+                .path("/main/planBatches.xhtml")
+                .build();
+    }
+
+    /**
      * Соответствие кодировок справочников.
      */
     @Bean

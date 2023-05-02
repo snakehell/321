@@ -51,5 +51,6 @@ public class PlanBatchDto implements Serializable {
     CounterpartyDto consignee;
     CounterpartyDto customer;
     ShipmentConditionDto shipmentCondition;
+    PlanBatchType planBatchType;
     boolean deleted;
 }
