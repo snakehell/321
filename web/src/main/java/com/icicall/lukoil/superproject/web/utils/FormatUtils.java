@@ -1,0 +1,16 @@
+package com.icicall.lukoil.superproject.web.utils;
+
+import com.icicall.ideal.idealfaces.util.DateUtils;
+
+import java.time.Month;
+import java.time.YearMonth;
+import java.util.Locale;
+
+public class FormatUtils {
+    public static String getLocalizedYearMonth(YearMonth shippingPeriod, Locale locale) {
+        String monthName = DateUtils.getFullStandaloneMonthName(Month.of(shippingPeriod.getMonthValue()), locale);
+        int year = shippingPeriod.getYear();
+
+        return String.format("%s %d", monthName, year);
+    }
+}

@@ -9,4 +9,6 @@ import java.util.Collection;
 public interface PlanBatches {
 
     Collection<PlanBatch> getAll(@NonNull PlanBatchSearchCriteria searchCriteria);
+
+    PlanBatch get(Integer id);
 }

@@ -1,0 +1,13 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <h:form id="planBatchEditorForm">
+        <i:editor id="planBatchEditor"
+                  controller="#{planBatchEditor}"
+                  editable="#{accessLevels.canWrite()}"
+                  styleClass="wide-container">
+        </i:editor>
+    </h:form>
+</ui:composition>
