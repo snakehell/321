@@ -8,7 +8,6 @@ import org.springframework.util.CollectionUtils;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
-import java.util.Collections;
 import java.util.List;
 
 @FacesComponent(ContractChooser.COMPONENT_TYPE)
@@ -61,7 +60,7 @@ public class ContractChooser extends UINamingContainer {
 
         return getStateHelper().eval(PropertyKeys.documentTypes) != null
                 ? (List<TradeDocumentType>) getStateHelper().eval(PropertyKeys.documentTypes)
-                : Collections.emptyList();
+                : null;
     }
 
     public void setType(ContractType type) {
@@ -96,7 +95,7 @@ public class ContractChooser extends UINamingContainer {
     private List<TradeDocumentType> getTradeDocumentTypes() {
         return getStateHelper().eval(PropertyKeys.tradeDocumentTypes) != null
                 ? (List<TradeDocumentType>) getStateHelper().eval(PropertyKeys.tradeDocumentTypes)
-                : Collections.emptyList();
+                : null;
     }
 
     private enum PropertyKeys {
