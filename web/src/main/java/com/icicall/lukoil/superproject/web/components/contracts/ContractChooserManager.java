@@ -8,6 +8,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
@@ -28,7 +29,8 @@ public class ContractChooserManager {
 
         if ((searchCriteria.getCustomerId() == null
                 && !StringUtils.hasText(searchCriteria.getCustomerNameTemplate())
-                && searchCriteria.getContractType() == null)
+                && searchCriteria.getContractType() == null
+                && CollectionUtils.isEmpty(searchCriteria.getTradeDocumentTypes()))
                 && (!StringUtils.hasText(searchCriteria.getNumberTemplate())
                         || searchCriteria.getNumberTemplate().length() < 3)) {
 
