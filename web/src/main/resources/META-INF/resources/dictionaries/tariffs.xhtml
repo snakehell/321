@@ -88,7 +88,7 @@
                                                 styleClass="btn-flat waves-effect"/>
                             </p:column>
                             <p:column styleClass="group-row small-action">
-                                <h:outputText value="Icon status"/>
+                                <h:outputText value=""/> <!-- this column should contain status info, data will be filled later-->
                             </p:column>
                             <p:column styleClass="group-row" colspan="5">
                                 <h:outputText
@@ -105,10 +105,12 @@
                         <p:column headerText="#{applicationBundle['service']}">
                             <h:outputText value="#{row.serviceTypeName}"/>
                         </p:column>
+
                         <p:column headerText="#{applicationBundle['actionStartDate']}"
                                   styleClass="text date">
                             <h:outputText value="#{row.startDate}"/>
                         </p:column>
+
                         <p:column headerText="#{applicationBundle['price']}"
                                   styleClass="numeric">
                             <h:outputText value="#{row.price}">
@@ -116,10 +118,12 @@
                                                  maxFractionDigits="2"/>
                             </h:outputText>
                         </p:column>
+
                         <p:column headerText="#{applicationBundle['currency']}"
                                   styleClass="short-text">
                             <h:outputText value="#{row.currency}"/>
                         </p:column>
+
                         <p:column headerText="#{applicationBundle['unit']}"
                                   styleClass="short-text">
                             <h:outputText value="#{row.unit}"/>

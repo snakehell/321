@@ -1,11 +1,17 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:h="http://xmlns.jcp.org/jsf/html">
+                xmlns:h="http://xmlns.jcp.org/jsf/html" xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
     <h:form id="tariffSectionEditorForm">
         <i:editor id="tariffSectionEditor"
                   controller="#{tariffSectionEditor}"
+                  editable="#{accessLevels.canWrite()}"
                   title="#{applicationBundle['tariffSection']}"
                   styleClass="container">
 
@@ -13,7 +19,110 @@
                    value="#{tariffSectionEditor.tariffSection}"/>
 
             <div class="row">
+                <p:column headerText="#{portalBundle['id']}"
+                          styleClass="">
+                    <i:inputText value="#{tariffSection.id}"
+                                 label="#{portalBundle['id']}"
+                                 disabled="true"
+                                 styleClass="col s12"/>
+                </p:column>
+
+                <i:inputText value="#{tariffSection.name}"
+                             label="#{applicationBundle['sectionName']}"
+                             styleClass="col s6"/>
+
+                <i:inputText value="#{tariffSection.code}"
+                             label="#{applicationBundle['externalCode']}"
+                             disabled="true"
+                             styleClass="col s6"/>
+
+                <super:counterpartyChooser value="#{tariffSection.serviceProvider}"
+                                           label="#{applicationBundle['producer']}"
+                                           styleClass="col s12 m6"/>
+
+                <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                                   var="CargoType"/>
+                <i:selectOneMenu value="#{tariffSection.cargoType}"
+                                 label="#{applicationBundle['cargoType']}"
+                                 required="true"
+                                 styleClass="col s6">
+                    <f:selectItem/>
+                    <f:selectItems value="#{CargoType.values()}"
+                                   var="cargoType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            partialSubmit="true"
+                            update="@this tariffSectionTariffEditor"/>
+                </i:selectOneMenu>
+
+                <i:inputText value="#{tariffSection.length}"
+                             label="#{applicationBundle['pipelineLength']}"
+                             styleClass="col s6">
+                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                </i:inputText>
+
+                <i:selectBooleanCheckbox value="#{tariffSection.active}"
+                                         label="#{applicationBundle['active']}"
+                                         styleClass="col s6"/>
             </div>
+
+            <div jsf:id="tariffSectionTariffs" class="editor-block">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['tariffs']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+
+                <div class="row">
+                    <!--@elvariable id="tariff" type="com.icicall.lukoil.superproject.common.web.tariffs.TariffDto"-->
+                    <p:dataTable id="tariffs"
+                                 value="#{tariffSection.tariffs}"
+                                 var="tariff"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 rendered="#{not tariffEditor.opened}"
+                                 tableStyleClass="if-data-table highlight">
+                        <p:column styleClass="action">
+                            <p:commandLink styleClass="btn-flat"
+                                           title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                           partialSubmit="true"
+                                           process="tariffSectionEditorForm:tariffSectionEditor:content"
+                                           update="tariffSectionEditorForm:tariffSectionEditor:content"
+                                           action="#{tariffEditor.prepare(tariff)}">
+                                <i class="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info'}"/>
+                                <f:actionListener binding="#{tariffEditor.open()}"/>
+                            </p:commandLink>
+
+                        </p:column>
+                        <p:column headerText="#{applicationBundle['actionStartDate']}"
+                                  styleClass="date">
+                            <h:outputText value="#{tariff.startDate}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['service']}">
+                            <h:outputText value="#{tariff.serviceType.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['price']}"
+                                  styleClass="numeric">
+                            <h:outputText value="#{tariff.price}">
+                                <f:convertNumber minFractionDigits="0"
+                                                 maxFractionDigits="2"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['currency']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{tariff.currency.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['unit']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{tariff.unit}"/>
+                        </p:column>
+                    </p:dataTable>
+                </div>
+            </div>
+            <ui:include src="/includes/tariffs/tariffEditor.xhtml"/>
         </i:editor>
     </h:form>
 </ui:composition>

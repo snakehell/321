@@ -1,33 +1,58 @@
 package com.icicall.lukoil.superproject.web.dictionaries.tariffs;
 
-import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.lukoil.superproject.application.tariffs.TariffService;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
+import java.util.Comparator;
+
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.reverseOrder;
 
 @ViewScoped
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class TariffEditor implements EditorController<TariffDto> {
-    TariffService tariffService;
+public class TariffEditor {
+
+    @Getter
+    boolean opened;
 
     @Getter
     TariffDto tariff;
 
-    @Override
     public void prepare(TariffDto tariff) {
         this.tariff = tariff;
     }
 
-    @Override
+    public void close() {
+        opened = false;
+    }
+
+    public void open() {
+        opened = true;
+    }
+
     public void save() {
-        tariffService.save(tariff);
+        var tariffs = tariff.getTariffSection().getTariffs();
+        tariffs.remove(tariff);
+        tariffs.add(tariff);
+
+        tariffs.sort(getTariffComparator());
+
+        Ajax.oncomplete("closeTariffSectionTariffEditor()");
+    }
+
+    private Comparator<TariffDto> getTariffComparator() {
+        Comparator<TariffDto> comparing = comparing(t -> t.getServiceType().getName(), naturalOrder());
+
+        return comparing
+                .thenComparing(TariffDto::getStartDate, reverseOrder());
     }
 }
