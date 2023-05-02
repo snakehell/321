@@ -38,12 +38,12 @@
                        onChange="#{cc.attrs.onChange}"
                        focusFieldId="numberTemplate"
                        styleClass="#{cc.attrs.styleClass} chooser-with-details"
-                       valueFormatter="#{contract -> contract.getDocumentNumber()}">
+                       valueFormatter="#{contract -> contractNamingHelper.getDocumentNumber(contract)}">
 
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.contracts.ContractDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.getDocumentNumber()}"/>
+                        <h:outputText value="#{contractNamingHelper.getDocumentNumber(item)}"/>
                     </div>
 
                     <div class="details">

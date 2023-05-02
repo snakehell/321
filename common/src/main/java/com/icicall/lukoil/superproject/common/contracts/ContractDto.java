@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.common.contracts;
 
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -40,10 +39,4 @@ public class ContractDto implements Serializable {
     boolean active;
     List<OilTypeDto> oilTypes;
     List<ContractPositionDto> positions;
-
-    public String getDocumentNumber() {
-        return StringUtils.isBlank(additionalAgreementNumber)
-                ? registryNumber
-                : String.format("%s (ДС %s)", registryNumber, additionalAgreementNumber);
-    }
 }
