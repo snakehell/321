@@ -37,6 +37,9 @@
                                 <f:selectItems value="#{CargoType.values()}"
                                                var="cargoType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                                <p:ajax event="change"
+                                        partialSubmit="true"
+                                        update="tariffForm:tariffWrapper:filtersBlock"/>
                             </i:selectOneMenu>
 
                             <i:datepicker label="#{applicationBundle['since']}"
@@ -91,8 +94,7 @@
                                 <h:outputText value=""/> <!-- this column should contain status info, data will be filled later-->
                             </p:column>
                             <p:column styleClass="group-row" colspan="5">
-                                <h:outputText
-                                        value="#{tariffManager.getTariffSectionGroupedColumnDefinition(tariffManager.getTariffSection(row.tariffSectionId))}"/>
+                                <h:outputText value="#{row.name} / #{row.serviceProviderName}"/>
                             </p:column>
                         </p:headerRow>
                         <p:column styleClass="small-action"/>

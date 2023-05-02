@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.dictionaries.tariffs;
 
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
-import com.icicall.lukoil.superproject.application.tariffs.TariffService;
 import com.icicall.lukoil.superproject.application.tariffs.TariffsReportQuery;
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
@@ -10,7 +9,6 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
-import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
@@ -41,7 +39,6 @@ public class TariffManager {
 
     final TariffsReportQuery tariffsReportQuery;
     final TariffSectionService tariffSectionService;
-    final TariffService tariffService;
     final OilTypeService oilTypeService;
 
     @Getter
@@ -84,14 +81,6 @@ public class TariffManager {
 
     public TariffSectionDto getTariffSection(UUID id) {
         return tariffSectionService.get(id);
-    }
-
-    public TariffDto getTariff(UUID id) {
-        return tariffService.get(id);
-    }
-
-    public String getTariffSectionGroupedColumnDefinition(TariffSectionDto tariffSection) {
-        return tariffSection.getName().concat(" / ").concat(tariffSection.getServiceProvider().getName());
     }
 
     @Component

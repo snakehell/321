@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.tariffsections;
 
 import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
+import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionChooserSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
 import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
 import lombok.AccessLevel;
@@ -27,6 +28,12 @@ public class TariffSectionService {
     public List<TariffSectionDto> getAll(@NonNull SearchCriteria searchCriteria) {
         return tariffSections.getAll(searchCriteria)
                 .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
+    }
+
+    public List<TariffSectionDto> getForChooser(@NonNull TariffSectionChooserSearchCriteria searchCriteria) {
+        return tariffSections.getForChooser(searchCriteria).stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
     }
