@@ -22,6 +22,22 @@ table {
       text-align: center;
     }
 
+    &.small-action {
+      width: 55px;
+      min-width: 55px;
+      max-width: 55px;
+      padding-left: 4px;
+      padding-right: 4px;
+      white-space: normal;
+      text-align: center;
+    }
+
+    &.double-action {
+      width: 120px;
+      white-space: normal;
+      text-align: center;
+    }
+
     &.date {
       width: 80px;
       text-align: center;
