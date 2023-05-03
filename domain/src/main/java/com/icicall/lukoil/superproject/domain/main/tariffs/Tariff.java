@@ -66,7 +66,7 @@ public class Tariff {
     /**
      * Цена.
      */
-    @Column(name = "price", precision = 19, scale = 2)
+    @Column(name = "price", precision = 19, scale = 4)
     BigDecimal price;
 
     /**
