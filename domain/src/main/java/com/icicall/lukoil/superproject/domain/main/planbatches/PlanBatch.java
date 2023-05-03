@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOp
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.countries.Country;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -111,6 +112,12 @@ public class PlanBatch {
     Amount amount;
 
     /**
+     * Признак расчета потерь с начала маршрута.
+     */
+    @Column(name = "head_loss_calculated", nullable = false)
+    boolean headLossCalculated;
+
+    /**
      * Период отгрузки.
      */
     @Column(name = "shipping_period", columnDefinition = "date")
@@ -202,7 +209,7 @@ public class PlanBatch {
     Counterparty producer;
 
     /**
-     * Грузопоучатель (код справочника КССС «Контрагенты»).
+     * Грузополучатель (код справочника КССС «Контрагенты»).
      */
     @ManyToOne
     @JoinColumn(name = "consignee_id")
@@ -221,6 +228,27 @@ public class PlanBatch {
     @ManyToOne
     @JoinColumn(name = "shipment_condition_id")
     ShipmentCondition shipmentConditionCode;
+
+    /**
+     * Страна назначения (код справочника КССС «Страны»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "destination_country_id")
+    Country destinationCountry;
+
+    /**
+     * Экспортер (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "exporter_id")
+    Counterparty exporter;
+
+    /**
+     * Плательщик тарифа на транспортировку (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "transportation_tariff_payer_id")
+    Counterparty transportationTariffPayer;
 
     /**
      * Признак удаления.
