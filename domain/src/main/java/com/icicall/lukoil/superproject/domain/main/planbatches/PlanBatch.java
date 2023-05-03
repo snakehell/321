@@ -177,7 +177,7 @@ public class PlanBatch {
      */
     @ManyToOne
     @JoinColumn(name = "supply_direction_id")
-    SupplyDirection supplyDirectionCode;
+    SupplyDirection supplyDirection;
 
     /**
      * Место отправления (справочник КССС «Транспортные узлы»).
@@ -194,12 +194,13 @@ public class PlanBatch {
     RouteNode destinationPoint;
 
     /**
-     * Компания, планирующая отгрузку (код справочника КССС «Контрагенты»).
+     * Грузоотправитель (код справочника КССС «Контрагенты»).
+     * Компания, планирующая отгрузку.
      */
     @ManyToOne
-    @JoinColumn(name = "planning_company_id", nullable = false)
+    @JoinColumn(name = "consignor_id", nullable = false)
     @NotNull
-    Counterparty planningCompany;
+    Counterparty consignor;
 
     /**
      * Производитель (код справочника КССС «Контрагенты»).
@@ -227,7 +228,7 @@ public class PlanBatch {
      */
     @ManyToOne
     @JoinColumn(name = "shipment_condition_id")
-    ShipmentCondition shipmentConditionCode;
+    ShipmentCondition shipmentCondition;
 
     /**
      * Страна назначения (код справочника КССС «Страны»).

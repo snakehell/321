@@ -46,7 +46,7 @@ public class PlanBatchDto implements Serializable {
     SupplyDirectionDto supplyDirection;
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
-    CounterpartyDto planningCompany;
+    CounterpartyDto consignor;
     CounterpartyDto producer;
     CounterpartyDto consignee;
     CounterpartyDto customer;
