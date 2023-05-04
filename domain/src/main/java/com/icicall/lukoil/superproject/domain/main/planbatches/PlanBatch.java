@@ -255,6 +255,13 @@ public class PlanBatch {
     Counterparty exporter;
 
     /**
+     * Договор с перевозчиком (транспортировка).
+     */
+    @ManyToOne
+    @JoinColumn(name = "transportation_contract_id")
+    Contract transportationContract;
+
+    /**
      * Плательщик тарифа на транспортировку (код справочника КССС «Контрагенты»).
      */
     @ManyToOne
