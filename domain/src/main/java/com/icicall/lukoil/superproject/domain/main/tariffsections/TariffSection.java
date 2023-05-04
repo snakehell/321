@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.domain.main.tariffsections;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.tariffs.Tariff;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.CargoType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
