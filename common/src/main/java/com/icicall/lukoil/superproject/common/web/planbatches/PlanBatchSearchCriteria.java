@@ -28,7 +28,4 @@ public class PlanBatchSearchCriteria {
     ContractDto purchaseContract;
     ContractDto salesContract;
     ShipmentConditionDto shipmentCondition;
-    String orderNumberTemplate;
-    String paymentAssignmentNumberTemplate;
-    String routeTelegramNumberTemplate;
 }

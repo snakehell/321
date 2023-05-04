@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.application.userinfo;
+package com.icicall.lukoil.superproject.application.cargotypes;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 

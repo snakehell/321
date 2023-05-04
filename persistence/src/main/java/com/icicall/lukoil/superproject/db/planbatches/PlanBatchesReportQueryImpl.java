@@ -59,6 +59,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
+    private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
 
     Jooq jooq;
 
@@ -84,6 +85,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         SALES_CONTRACTS.ID,
                         SALES_CONTRACTS.REGISTRY_NUMBER,
                         SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
+                        SALES_ORDERS.ID,
+                        SALES_ORDERS.REGISTRY_NUMBER,
+                        SALES_ORDERS.ADDITIONAL_AGREEMENT_NUMBER,
                         SHIPMENT_CONDITIONS.NAME,
                         availableMtrClasses.field(CARGO_TYPE))
                 .from(PLAN_BATCHES)
@@ -95,6 +99,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(COUNTERPARTIES).on(PLAN_BATCHES.PRODUCER_ID.eq(COUNTERPARTIES.ID))
                 .leftJoin(PURCHASE_CONTRACTS).on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(SALES_CONTRACTS).on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
+                .leftJoin(SALES_ORDERS).on(PLAN_BATCHES.SALES_ORDER_ID.eq(SALES_ORDERS.ID))
                 .leftJoin(SHIPMENT_CONDITIONS).on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
@@ -122,6 +127,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .shippedVolume(shippedVolume)
                 .purchaseContract(buildContract(row, PURCHASE_CONTRACTS))
                 .salesContract(buildContract(row, SALES_CONTRACTS))
+                .salesOrder(buildContract(row, SALES_ORDERS))
                 .shipmentConditionName(row.get(SHIPMENT_CONDITIONS.NAME))
                 .build();
     }
