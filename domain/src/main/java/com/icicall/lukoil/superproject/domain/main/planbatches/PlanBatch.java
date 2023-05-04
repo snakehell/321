@@ -269,6 +269,12 @@ public class PlanBatch {
     Counterparty transportationTariffPayer;
 
     /**
+     * Ответственный исполнитель.
+     */
+    @Column(name = "executive")
+    String executive;
+
+    /**
      * Признак удаления.
      */
     @Column(name = "deleted", nullable = false)
