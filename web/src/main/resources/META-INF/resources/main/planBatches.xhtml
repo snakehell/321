@@ -52,7 +52,7 @@
                                              label="#{applicationBundle['cargoType']}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem/>
-                                <f:selectItems value="#{CargoType.values()}"
+                                <f:selectItems value="#{availableCargoTypes.values}"
                                                var="cargoType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                                 <p:ajax event="change"
@@ -74,12 +74,12 @@
 
                                 <i:selectOneMenu id="oilTypeSelectOneMenu"
                                                  value="#{filters.oilType}"
-                                                 label="#{applicationBundle['oilType']}"
+                                                 label="#{applicationBundle['cargo']}"
                                                  converter="#{selectItemsIdentifiableConverter}"
                                                  rendered="#{filters.cargoType eq CargoType.OIL}"
                                                  styleClass="col s12 m6 xl12">
                                     <f:selectItem itemLabel=""/>
-                                    <f:selectItems value="#{cargoMovementManager.oilTypes}"
+                                    <f:selectItems value="#{oilTypes.values}"
                                                    var="oilType"
                                                    itemLabel="#{oilType.name}"/>
                                 </i:selectOneMenu>
@@ -112,22 +112,10 @@
                                              converter="#{selectItemsIdentifiableConverter}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem itemLabel=""/>
-                                <f:selectItems value="#{cargoMovementManager.shipmentConditions}"
+                                <f:selectItems value="#{shipmentConditions.values}"
                                                var="shipmentCondition"
                                                itemLabel="#{shipmentCondition.name}"/>
                             </i:selectOneMenu>
-
-                            <i:inputText label="#{applicationBundle['order']}"
-                                         value="#{filters.orderNumberTemplate}"
-                                         styleClass="col s12 m6 xl12"/>
-
-                            <i:inputText label="#{applicationBundle['paymentAssignment']}"
-                                         value="#{filters.paymentAssignmentNumberTemplate}"
-                                         styleClass="col s12 m6 xl12"/>
-
-                            <i:inputText label="#{applicationBundle['routeTelegram']}"
-                                         value="#{filters.routeTelegramNumberTemplate}"
-                                         styleClass="col s12 m6 xl12"/>
 
                             <i:selectOneMenu value="#{filters.transferStatus}"
                                              label="#{portalBundle['status']}"
@@ -324,7 +312,7 @@
                             <h:outputText value="#{item.orderNumber}"/>
                         </p:column>
 
-                        <p:column id="paymentOrder"
+                        <p:column id="paymentAssignment"
                                   headerText="#{applicationBundle['paymentAssignment']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.paymentAssignmentNumber}"/>

@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.cargotyperestrictions;
 
-import com.icicall.lukoil.superproject.application.userinfo.UserCargoTypeRestrictionsQuery;
+import com.icicall.lukoil.superproject.application.cargotypes.UserCargoTypeRestrictionsQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;

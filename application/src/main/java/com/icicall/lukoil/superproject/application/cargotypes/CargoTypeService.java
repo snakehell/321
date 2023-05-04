@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.application.userinfo;
+package com.icicall.lukoil.superproject.application.cargotypes;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.AccessLevel;
@@ -14,7 +14,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class UserInfoService {
+public class CargoTypeService {
     UserCargoTypeRestrictionsQuery userCargoTypeRestrictionsQuery;
 
     public List<CargoType> getAvailableCargoTypes(@NotBlank String username) {

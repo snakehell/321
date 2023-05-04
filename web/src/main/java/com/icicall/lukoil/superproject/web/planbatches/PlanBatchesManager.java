@@ -1,12 +1,10 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
-import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
-import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -17,6 +15,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCri
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +27,8 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.YearMonth;
-import java.util.Comparator;
 import java.util.List;
+import java.util.ResourceBundle;
 
 @Component
 @ViewScoped
@@ -37,9 +36,8 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
-    final ShipmentConditionService shipmentConditionService;
     final PlanBatchCopyStrategy copyStrategy;
-    final OilTypeService oilTypeService;
+    final ResourceBundle messagesBundle;
 
     @Getter
     final Filters filters;
@@ -51,24 +49,19 @@ public class PlanBatchesManager implements Serializable {
     @Setter
     boolean allSelected;
 
-    @Getter
-    List<OilTypeDto> oilTypes;
-
-    @Getter
-    List<ShipmentConditionDto> shipmentConditions;
-
     @PostConstruct
     private void init() {
-        shipmentConditions = shipmentConditionService.getAll();
-        shipmentConditions.sort(Comparator.comparing(ShipmentConditionDto::getName));
-
-        oilTypes = oilTypeService.getAll(OilTypeSearchCriteria.builder()
-                .build());
-
-        update();
+        if (filters.isFilledCorrectly()) {
+            items = planBatchService.getReports(filters.toSearchCriteria());
+        }
     }
 
     public void update() {
+        if (!filters.isFilledCorrectly()) {
+            Toasts.showError(messagesBundle.getString("needChooseCargoType"));
+            return;
+        }
+
         items = planBatchService.getReports(filters.toSearchCriteria());
     }
 
@@ -96,12 +89,11 @@ public class PlanBatchesManager implements Serializable {
 
     @Component
     @ViewScoped
-    @RequiredArgsConstructor
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        final User currentUser;
+        String userName;
         String template;
         PlanBatchType planBatchType;
         CargoType cargoType;
@@ -109,18 +101,26 @@ public class PlanBatchesManager implements Serializable {
         OilTypeDto oilType;
         CounterpartyDto producer;
         SupplyDirectionDto supplyDirection;
-        YearMonth shippingPeriod = YearMonth.now();
+        YearMonth shippingPeriod;
         ContractDto purchaseContract;
         ContractDto salesContract;
         ShipmentConditionDto shipmentCondition;
-        String orderNumberTemplate;
-        String paymentAssignmentNumberTemplate;
-        String routeTelegramNumberTemplate;
         TransferStatus transferStatus;
+
+        public Filters(User currentUser, AvailableCargoTypes availableCargoTypes) {
+            this.userName = currentUser.getUsername();
+
+            this.cargoType = availableCargoTypes.getValues()
+                    .stream()
+                    .findFirst()
+                    .orElse(null);
+
+            shippingPeriod = YearMonth.now();
+        }
 
         public PlanBatchSearchCriteria toSearchCriteria() {
             return PlanBatchSearchCriteria.builder()
-                    .username(currentUser.getUsername())
+                    .username(userName)
                     .template(template)
                     .planBatchType(planBatchType)
                     .cargoType(cargoType)
@@ -132,10 +132,11 @@ public class PlanBatchesManager implements Serializable {
                     .purchaseContract(purchaseContract)
                     .salesContract(salesContract)
                     .shipmentCondition(shipmentCondition)
-                    .orderNumberTemplate(orderNumberTemplate)
-                    .paymentAssignmentNumberTemplate(paymentAssignmentNumberTemplate)
-                    .routeTelegramNumberTemplate(routeTelegramNumberTemplate)
                     .build();
+        }
+
+        boolean isFilledCorrectly() {
+            return cargoType != null;
         }
     }
 }
