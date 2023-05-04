@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
+package com.icicall.lukoil.superproject.domain.main.enums;
 
 /**
  * Тип груза.
