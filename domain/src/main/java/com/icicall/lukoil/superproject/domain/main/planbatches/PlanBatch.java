@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
+import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -77,6 +78,15 @@ public class PlanBatch {
     @JoinColumn(name = "business_operation_id", nullable = false)
     @NotNull
     BusinessOperation businessOperation;
+
+    /**
+     * Рынок.
+     */
+    //TODO: Define default value by rules (?) or drop
+    @Column(name = "market", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    Market market = Market.INTERNAL;
 
     /**
      * Тип груза.
