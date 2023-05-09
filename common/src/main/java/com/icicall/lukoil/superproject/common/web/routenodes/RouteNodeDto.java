@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.routenodes;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.Builder;
 import lombok.Value;
 
@@ -8,7 +9,7 @@ import java.util.UUID;
 
 @Value
 @Builder
-public class RouteNodeDto implements Serializable {
+public class RouteNodeDto implements Serializable, Identifiable<UUID> {
     UUID id;
     String code;
     String name;

@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.application.planbatches;
 
+import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
+import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractPositionMapper;
@@ -25,7 +27,13 @@ import org.mapstruct.Mapping;
         CounterpartyMapper.class,
         ShipmentConditionMapper.class
 })
-public abstract class PlanBatchMapper {
+public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, PlanBatchDto, Integer>
+        implements DtoMapper<PlanBatch, PlanBatchDto> {
     @Mapping(target = "number", source = "externalCode")
-    abstract PlanBatchDto mapToDto(PlanBatch entity);
+    public abstract PlanBatchDto mapToDto(PlanBatch entity);
+
+    @Override
+    protected PlanBatch newInstance() {
+        return new PlanBatch();
+    }
 }
