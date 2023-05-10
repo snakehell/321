@@ -5,13 +5,15 @@ import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOp
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.countries.Country;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.CargoType;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -78,6 +80,15 @@ public class PlanBatch {
     BusinessOperation businessOperation;
 
     /**
+     * Рынок.
+     */
+    //TODO: Define default value by rules (?) or drop
+    @Column(name = "market", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    Market market = Market.INTERNAL;
+
+    /**
      * Тип груза.
      * OIL (Нефть)
      * GAS_CONDENSATE (Газовый конденсат)
@@ -109,6 +120,12 @@ public class PlanBatch {
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "quantity_net"))
     Amount amount;
+
+    /**
+     * Признак расчета потерь с начала маршрута.
+     */
+    @Column(name = "head_loss_calculated", nullable = false)
+    boolean headLossCalculated;
 
     /**
      * Период отгрузки.
@@ -170,7 +187,7 @@ public class PlanBatch {
      */
     @ManyToOne
     @JoinColumn(name = "supply_direction_id")
-    SupplyDirection supplyDirectionCode;
+    SupplyDirection supplyDirection;
 
     /**
      * Место отправления (справочник КССС «Транспортные узлы»).
@@ -187,12 +204,13 @@ public class PlanBatch {
     RouteNode destinationPoint;
 
     /**
-     * Компания, планирующая отгрузку (код справочника КССС «Контрагенты»).
+     * Грузоотправитель (код справочника КССС «Контрагенты»).
+     * Компания, планирующая отгрузку.
      */
     @ManyToOne
-    @JoinColumn(name = "planning_company_id", nullable = false)
+    @JoinColumn(name = "consignor_id", nullable = false)
     @NotNull
-    Counterparty planningCompany;
+    Counterparty consignor;
 
     /**
      * Производитель (код справочника КССС «Контрагенты»).
@@ -202,7 +220,7 @@ public class PlanBatch {
     Counterparty producer;
 
     /**
-     * Грузопоучатель (код справочника КССС «Контрагенты»).
+     * Грузополучатель (код справочника КССС «Контрагенты»).
      */
     @ManyToOne
     @JoinColumn(name = "consignee_id")
@@ -220,7 +238,41 @@ public class PlanBatch {
      */
     @ManyToOne
     @JoinColumn(name = "shipment_condition_id")
-    ShipmentCondition shipmentConditionCode;
+    ShipmentCondition shipmentCondition;
+
+    /**
+     * Страна назначения (код справочника КССС «Страны»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "destination_country_id")
+    Country destinationCountry;
+
+    /**
+     * Экспортер (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "exporter_id")
+    Counterparty exporter;
+
+    /**
+     * Договор с перевозчиком (транспортировка).
+     */
+    @ManyToOne
+    @JoinColumn(name = "transportation_contract_id")
+    Contract transportationContract;
+
+    /**
+     * Плательщик тарифа на транспортировку (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "transportation_tariff_payer_id")
+    Counterparty transportationTariffPayer;
+
+    /**
+     * Ответственный исполнитель.
+     */
+    @Column(name = "executive")
+    String executive;
 
     /**
      * Признак удаления.
