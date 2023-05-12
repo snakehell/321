@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
+import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
+import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractPositionMapper;
@@ -10,6 +12,8 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.util.UUID;
+
 @Mapper(uses = {
         TransshipmentActShortMapper.class,
         ShipmentMapper.class,
@@ -18,11 +22,18 @@ import org.mapstruct.Mapping;
         PlanBatchMapper.class,
         AmountMapper.class
 })
-public abstract class TransshipmentActPositionMapper {
+public abstract class TransshipmentActPositionMapper
+        extends AbstractEntityMapper<TransshipmentActPosition, TransshipmentActPositionDto, UUID>
+        implements DtoMapper<TransshipmentActPosition, TransshipmentActPositionDto> {
 
     @Mapping(target = "transshipmentAct", ignore = true)
-    abstract TransshipmentActPositionDto mapToDto(TransshipmentActPosition entity);
+    public abstract TransshipmentActPositionDto mapToDto(TransshipmentActPosition entity);
 
     @Mapping(target = "transshipmentAct", ignore = true)
-    abstract TransshipmentActPosition mapToEntityDto(TransshipmentActPositionDto dto);
+    public abstract TransshipmentActPosition mapToEntity(TransshipmentActPositionDto dto);
+
+    @Override
+    protected TransshipmentActPosition newInstance() {
+        return new TransshipmentActPosition();
+    }
 }

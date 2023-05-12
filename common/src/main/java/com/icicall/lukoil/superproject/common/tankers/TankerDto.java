@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.tankers;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -18,7 +19,7 @@ import java.time.LocalDate;
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class TankerDto implements Serializable {
+public class TankerDto implements Serializable, Identifiable<Integer> {
     @EqualsAndHashCode.Include
     Integer id;
     Integer imo;

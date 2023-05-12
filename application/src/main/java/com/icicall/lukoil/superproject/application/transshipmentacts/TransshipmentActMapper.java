@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
+import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
+import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
@@ -13,6 +15,8 @@ import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 
+import java.util.UUID;
+
 @Mapper(uses = {
         MaterialTechnicalResourceNodeMapper.class,
         ShipmentConditionMapper.class,
@@ -22,10 +26,8 @@ import org.mapstruct.MappingTarget;
         TransshipmentActPositionMapper.class,
         VolumeWeightRecalculationParamMapper.class
 })
-public abstract class TransshipmentActMapper {
-    abstract TransshipmentActDto mapToDto(TransshipmentAct entity);
-
-    abstract TransshipmentAct mapToEntity(TransshipmentActDto dto);
+public abstract class TransshipmentActMapper extends AbstractEntityMapper<TransshipmentAct, TransshipmentActDto, UUID>
+        implements DtoMapper<TransshipmentAct, TransshipmentActDto> {
 
     @AfterMapping
     protected TransshipmentActDto bind(@MappingTarget TransshipmentActDtoBuilder transshipmentActBuilder) {
@@ -42,5 +44,10 @@ public abstract class TransshipmentActMapper {
         transshipmentAct.getVolumeWeightRecalculationParams()
                 .forEach(v -> v.setTransshipmentAct(transshipmentAct));
         return transshipmentAct;
+    }
+
+    @Override
+    protected TransshipmentAct newInstance() {
+        return new TransshipmentAct();
     }
 }

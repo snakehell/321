@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -32,6 +33,7 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -123,6 +125,7 @@ public class PlanBatch {
 
     /**
      * Признак расчета потерь с начала маршрута.
+     * true – расчет с начала маршрута, false – расчет с конца маршрута.
      */
     @Column(name = "head_loss_calculated", nullable = false)
     boolean headLossCalculated;
@@ -279,4 +282,8 @@ public class PlanBatch {
      */
     @Column(name = "deleted", nullable = false)
     boolean deleted;
+
+    @OneToOne
+    @JoinColumn(name = "transportation_order_id")
+    private TransportationOrder transportationOrder;
 }
