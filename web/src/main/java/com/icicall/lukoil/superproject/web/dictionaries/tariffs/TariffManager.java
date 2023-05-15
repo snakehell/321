@@ -5,13 +5,13 @@ import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.tariffs.TariffsReportQuery;
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
-import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
+import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -47,17 +47,7 @@ public class TariffManager {
     @Getter
     List<TariffReportDto> items;
 
-    @Getter
-    List<OilTypeDto> oilTypes;
-
     @PostConstruct
-    private void init() {
-        oilTypes = oilTypeService.getAll(OilTypeSearchCriteria.builder()
-                .build());
-
-        update();
-    }
-
     public void update() {
         items = tariffsReportQuery.perform(filters.toSearchCriteria())
                 .stream()
@@ -81,12 +71,10 @@ public class TariffManager {
 
     @Component
     @ViewScoped
-    @RequiredArgsConstructor
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        final User currentUser;
         CargoType cargoType;
         LocalDate sinceDate;
         LocalDate tillDate;
@@ -95,7 +83,19 @@ public class TariffManager {
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
         CounterpartyDto manufacturer;
-        Boolean active = true;
+        Boolean active;
+        String username;
+
+        public Filters(User currentUser, AvailableCargoTypes availableCargoTypes) {
+            this.username = currentUser.getUsername();
+
+            this.cargoType = availableCargoTypes.getValues()
+                    .stream()
+                    .findFirst()
+                    .orElse(null);
+
+            this.active = true;
+        }
 
         public TariffReportSearchCriteria toSearchCriteria() {
             return TariffReportSearchCriteria.builder()
@@ -105,7 +105,7 @@ public class TariffManager {
                     .tariffSection(tariffSection)
                     .serviceProvider(serviceProvider)
                     .active(active)
-                    .username(currentUser.getUsername())
+                    .username(username)
                     .build();
         }
     }
