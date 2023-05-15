@@ -1,0 +1,106 @@
+create table if not exists transportation_orders (
+    id                              uuid    not null,
+    plan_batch_id                   integer not null,
+    external_code                   varchar,
+    creation_date                   date    not null,
+    transportation_contract_id      uuid    not null,
+    number                          varchar not null,
+    serial_number                   integer not null,
+    change_number                   integer,
+    market                          varchar not null,
+    shipping_period                 date,
+    material_id                     uuid    not null,
+    quantity                        numeric(16, 3)  not null,
+    head_loss_calculated            boolean not null,
+    departure_point_id              uuid,
+    destination_point_id            uuid,
+    producer_id                     uuid,
+    consignor_id                    uuid    not null,
+    consignee_id                    uuid,
+    tariff_payer_id                 uuid,
+    exporter_id                     uuid,
+    ccd                             varchar,
+    conditions                      varchar,
+    notes                           varchar,
+    executive                       varchar,
+    order_document_header_id        uuid,
+    status_id                       uuid,
+    payment_assignment_number       varchar,
+    payment_assignment_date         date,
+    plan_payment_date               date,
+    payment_type_id                 uuid,
+    route_telegram_number           varchar,
+    route_telegram_date             date,
+    compounding                     boolean,
+    licence                         varchar,
+    declaration                     varchar,
+    deleted                         boolean not null default false,
+
+    constraint transportation_orders_pk primary key (id),
+    constraint transportation_orders_plan_batch_id_fk
+        foreign key (plan_batch_id) references plan_batches (id),
+    constraint transportation_orders_material_id_fk
+        foreign key (material_id) references material_technical_resources (id),
+    constraint transportation_orders_departure_point_id_fk
+        foreign key (departure_point_id) references route_nodes (id),
+    constraint transportation_orders_destination_point_id_fk
+        foreign key (destination_point_id) references route_nodes (id),
+    constraint transportation_orders_producer_id_fk
+        foreign key (producer_id) references counterparties (id),
+    constraint transportation_orders_consignor_id_fk
+        foreign key (consignor_id) references counterparties (id),
+    constraint transportation_orders_consignee_id_fk
+        foreign key (consignee_id) references counterparties (id),
+    constraint transportation_orders_tariff_payer_id_fk
+        foreign key (tariff_payer_id) references counterparties (id),
+    constraint transportation_orders_exporter_id_fk
+        foreign key (exporter_id) references counterparties (id),
+    constraint transportation_orders_status_id_fk
+        foreign key (status_id) references transportation_order_statuses (id),
+    constraint transportation_orders_payment_type_id_fk
+        foreign key (payment_type_id) references payment_types (id)
+);
+
+create table if not exists transportation_orders_aud (
+    id                              uuid    not null,
+    rev                             integer not null,
+    revtype                         smallint,
+    plan_batch_id                   integer,
+    external_code                   varchar,
+    creation_date                   date,
+    transportation_contract_id      uuid,
+    number                          varchar,
+    serial_number                   integer,
+    change_number                   integer,
+    market                          varchar,
+    shipping_period                 date,
+    material_id                     uuid,
+    quantity                        numeric(16, 3),
+    head_loss_calculated            boolean,
+    departure_point_id              uuid,
+    destination_point_id            uuid,
+    producer_id                     uuid,
+    consignor_id                    uuid,
+    consignee_id                    uuid,
+    tariff_payer_id                 uuid,
+    exporter_id                     uuid,
+    ccd                             varchar,
+    conditions                      varchar,
+    notes                           varchar,
+    executive                       varchar,
+    order_document_header_id        uuid,
+    status_id                       uuid,
+    payment_assignment_number       varchar,
+    payment_assignment_date         date,
+    plan_payment_date               date,
+    payment_type_id                 uuid,
+    route_telegram_number           varchar,
+    route_telegram_date             date,
+    compounding                     boolean,
+    licence                         varchar,
+    declaration                     varchar,
+    deleted                         boolean,
+
+    constraint transportation_orders_aud_pk primary key (id, rev),
+    constraint transportation_orders_rev_fk foreign key (rev) references custom_revinfo(id)
+);

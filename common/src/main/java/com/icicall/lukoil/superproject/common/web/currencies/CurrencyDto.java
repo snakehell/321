@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.currencies;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,7 +18,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class CurrencyDto implements Serializable {
+public class CurrencyDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     String name;

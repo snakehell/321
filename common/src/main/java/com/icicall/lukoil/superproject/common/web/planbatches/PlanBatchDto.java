@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.planbatches;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
@@ -27,7 +28,7 @@ import java.time.YearMonth;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class PlanBatchDto implements Serializable {
+public class PlanBatchDto implements Serializable, Identifiable<Integer> {
     Integer id;
     String number;
     LocalDate creationDate;

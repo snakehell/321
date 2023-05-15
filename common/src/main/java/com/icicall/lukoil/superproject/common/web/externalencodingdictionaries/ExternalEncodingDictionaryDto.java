@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.externalencodingdictionaries;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +18,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class ExternalEncodingDictionaryDto implements Serializable {
+public class ExternalEncodingDictionaryDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     ExternalEncodingDictionaryBelonging belonging;

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.customcargodeclarations;
 
+import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
@@ -18,13 +19,14 @@ import static com.icicall.lukoil.superproject.application.customcargodeclaration
 import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationMapper.MethodNames.EXTRACT_SUPPLY_DIRECTION;
 
 @Mapper(uses = CustomCargoDeclarationPositionMapper.class)
-public abstract class CustomCargoDeclarationMapper {
+public abstract class CustomCargoDeclarationMapper implements
+        DtoMapper<CustomCargoDeclaration, CustomCargoDeclarationDto> {
     @Mapping(target = "contractNumber", source = "contract", qualifiedByName = EXTRACT_CONTRACT)
     @Mapping(target = "recipient", source = "recipient", qualifiedByName = EXTRACT_COUNTERPARTY)
     @Mapping(target = "customer", source = "customer", qualifiedByName = EXTRACT_COUNTERPARTY)
     @Mapping(target = "supplyCondition", source = "supplyCondition", qualifiedByName = EXTRACT_SUPPLY_CONDITION)
     @Mapping(target = "supplyDirection", source = "supplyDirection", qualifiedByName = EXTRACT_SUPPLY_DIRECTION)
-    abstract CustomCargoDeclarationDto mapToDto(CustomCargoDeclaration customCargoDeclaration);
+    public abstract CustomCargoDeclarationDto mapToDto(CustomCargoDeclaration customCargoDeclaration);
 
     @Named(EXTRACT_CONTRACT)
     String extractContract(Contract contract) {

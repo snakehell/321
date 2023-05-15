@@ -58,6 +58,7 @@ public class ContractChooser extends UINamingContainer {
             return tradeDocumentTypes;
         }
 
+        //noinspection unchecked
         return getStateHelper().eval(PropertyKeys.documentTypes) != null
                 ? (List<TradeDocumentType>) getStateHelper().eval(PropertyKeys.documentTypes)
                 : null;
@@ -92,6 +93,7 @@ public class ContractChooser extends UINamingContainer {
         return (ContractType) getStateHelper().eval(PropertyKeys.contractType);
     }
 
+    @SuppressWarnings("unchecked")
     private List<TradeDocumentType> getTradeDocumentTypes() {
         return getStateHelper().eval(PropertyKeys.tradeDocumentTypes) != null
                 ? (List<TradeDocumentType>) getStateHelper().eval(PropertyKeys.tradeDocumentTypes)
