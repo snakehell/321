@@ -38,6 +38,7 @@ import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
@@ -60,6 +61,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
+    private static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
 
     Jooq jooq;
 
@@ -89,11 +91,19 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         SALES_ORDERS.REGISTRY_NUMBER,
                         SALES_ORDERS.ADDITIONAL_AGREEMENT_NUMBER,
                         SHIPMENT_CONDITIONS.NAME,
+                        TRANSPORTATION_CONTRACTS.ID,
+                        TRANSPORTATION_CONTRACTS.REGISTRY_NUMBER,
+                        TRANSPORTATION_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
+                        TRANSPORTATION_ORDERS.NUMBER,
+                        TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER,
+                        TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER,
                         availableMtrClasses.field(CARGO_TYPE))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .leftJoin(TRANSPORTATION_CONTRACTS)
+                    .on(PLAN_BATCHES.TRANSPORTATION_CONTRACT_ID.eq(TRANSPORTATION_CONTRACTS.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
                 .leftJoin(COUNTERPARTIES).on(PLAN_BATCHES.PRODUCER_ID.eq(COUNTERPARTIES.ID))
@@ -103,6 +113,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(SHIPMENT_CONDITIONS).on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
+                .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
                 .outerApply(volumeAmount)
                 .where(buildCondition(searchCriteria, availableMtrClasses));
 
@@ -129,6 +140,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .salesContract(buildContract(row, SALES_CONTRACTS))
                 .salesOrder(buildContract(row, SALES_ORDERS))
                 .shipmentConditionName(row.get(SHIPMENT_CONDITIONS.NAME))
+                .transportationContract(buildContract(row, TRANSPORTATION_CONTRACTS))
+                .transportationOrderNumber(row.get(TRANSPORTATION_ORDERS.NUMBER))
+                .paymentAssignmentNumber(row.get(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER))
+                .routeTelegramNumber(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER))
                 .build();
     }
 
@@ -184,7 +199,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .or(PURCHASE_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(PURCHASE_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(SALES_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate));
+                .or(SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate))
+                .or(TRANSPORTATION_ORDERS.NUMBER.likeIgnoreCase(searchTemplate))
+                .or(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER.likeIgnoreCase(searchTemplate))
+                .or(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(searchTemplate));
     }
 
     private Select<? extends Record> buildVolumeAmount(String uomCode) {

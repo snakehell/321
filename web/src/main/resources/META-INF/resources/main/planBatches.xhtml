@@ -301,15 +301,15 @@
                         </p:column>
 
                         <p:column id="carrierContract"
-                                  headerText="#{applicationBundle['carrierContract']}"
+                                  headerText="#{applicationBundle['transportationContract']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.carrierContractNumber}"/>
+                            <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.transportationContract)}"/>
                         </p:column>
 
                         <p:column id="order"
                                   headerText="#{applicationBundle['order']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.orderNumber}"/>
+                            <h:outputText value="#{item.transportationOrderNumber}"/>
                         </p:column>
 
                         <p:column id="paymentAssignment"
