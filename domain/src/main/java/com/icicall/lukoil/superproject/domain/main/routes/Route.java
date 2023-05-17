@@ -71,7 +71,6 @@ public class Route {
         this.routeSections.clear();
 
         if (routeSections != null) {
-            routeSections.forEach(rs -> rs.setRoute(this));
             this.routeSections.addAll(routeSections);
         }
     }
