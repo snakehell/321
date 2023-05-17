@@ -33,7 +33,12 @@ public class PlanBatchService {
         return planBatchesReportQuery.perform(searchCriteria);
     }
 
-    public PlanBatchDto get(Integer id) {
+    public PlanBatchDto get(@NonNull Integer id) {
         return mapper.mapToDto(planBatches.get(id));
+    }
+
+    @Transactional
+    public void save(PlanBatchDto planBatchDto) {
+        planBatches.add(mapper.mapToEntity(planBatchDto));
     }
 }

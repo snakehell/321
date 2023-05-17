@@ -1,0 +1,33 @@
+package com.icicall.lukoil.superproject.web.components.countries;
+
+import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.lukoil.superproject.application.countries.CountryService;
+import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.countries.CountrySearchCriteria;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+import javax.faces.view.ViewScoped;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+
+@Component
+@ViewScoped
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class CountryChooserManager {
+    CountryService service;
+    ResourceBundle messagesBundle;
+
+    public List<CountryDto> search(CountrySearchCriteria searchCriteria) {
+        if (!StringUtils.hasText(searchCriteria.getNameTemplate()) && !StringUtils.hasText(searchCriteria.getCode())) {
+            Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            return new ArrayList<>();
+        }
+        return service.getAll(searchCriteria);
+    }
+}
