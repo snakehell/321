@@ -14,7 +14,7 @@ public class TariffReportSearchCriteria {
     CargoType cargoType;
     LocalDate sinceDate;
     LocalDate tillDate;
-    String tariffSection;
+    String tariffSectionTemplate;
     CounterpartyDto serviceProvider;
     Boolean active;
 }

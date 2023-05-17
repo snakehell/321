@@ -12,7 +12,6 @@
                 template="/templates/layout.xhtml">
     <ui:define name="prContent">
         <ui:include src="/includes/tariffsections/tariffSectionEditor.xhtml"/>
-        <ui:include src="/includes/tariffs/tariffEditor.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
@@ -32,19 +31,23 @@
                         <div class="row" jsf:id="filtersBlock">
                             <i:selectOneMenu value="#{filters.cargoType}"
                                              label="#{applicationBundle['cargoType']}"
+                                             hideNoSelectionOption="true"
+                                             required="true"
                                              styleClass="col s12 m6 xl12">
-                                <f:selectItem/>
-                                <f:selectItems value="#{CargoType.values()}"
+                                <f:selectItem noSelectionOption="true"/>
+                                <f:selectItems value="#{availableCargoTypes.values}"
                                                var="cargoType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                             </i:selectOneMenu>
 
                             <i:datepicker label="#{applicationBundle['since']}"
                                           value="#{filters.sinceDate}"
+                                          required="true"
                                           styleClass="col s12 m6 xl12"/>
 
                             <i:datepicker label="#{applicationBundle['till']}"
                                           value="#{filters.tillDate}"
+                                          required="true"
                                           styleClass="col s12 m6 xl12"/>
 
                             <i:inputText label="#{applicationBundle['section']}"
@@ -75,8 +78,8 @@
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:headerRow groupBy="#{row.tariffSectionId}"
                                      expandable="true">
-                            <p:column styleClass="group-row small-action"/>
-                            <p:column styleClass="group-row double-action">
+                            <p:column styleClass="group-row action"/>
+                            <p:column styleClass="group-row action">
                                 <i:editorHandle editor="tariffSectionEditorForm:tariffSectionEditor"
                                                 object="#{tariffManager.getTariffSection(row.tariffSectionId)}"
                                                 parentComponent="tariffContainer"
@@ -87,17 +90,16 @@
                                                 title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
                                                 styleClass="btn-flat waves-effect"/>
                             </p:column>
-                            <p:column styleClass="group-row small-action">
-                                 <!-- This place will contain icon status info-->
+                            <p:column styleClass="group-row action">
+                                 <!-- This place will contain exchange status info-->
                             </p:column>
                             <p:column styleClass="group-row" colspan="5">
-                                <h:outputText
-                                        value="#{tariffManager.getTariffSectionGroupedColumnDefinition(tariffManager.getTariffSection(row.tariffSectionId))}"/>
+                                #{row.name} / #{row.serviceProviderName}
                             </p:column>
                         </p:headerRow>
-                        <p:column styleClass="small-action"/>
-                        <p:column styleClass="double-action"/>
-                        <p:column styleClass="small-action">
+                        <p:column styleClass="action"/>
+                        <p:column styleClass="action"/>
+                        <p:column styleClass="action">
                             <f:facet name="header">
                                 <i class="fa fa-exchange"/>
                             </f:facet>
@@ -106,14 +108,14 @@
                             <h:outputText value="#{row.serviceTypeName}"/>
                         </p:column>
                         <p:column headerText="#{applicationBundle['actionStartDate']}"
-                                  styleClass="text date">
+                                  styleClass="date">
                             <h:outputText value="#{row.startDate}"/>
                         </p:column>
                         <p:column headerText="#{applicationBundle['price']}"
                                   styleClass="numeric">
                             <h:outputText value="#{row.price}">
                                 <f:convertNumber minFractionDigits="0"
-                                                 maxFractionDigits="2"/>
+                                                 maxFractionDigits="4"/>
                             </h:outputText>
                         </p:column>
                         <p:column headerText="#{applicationBundle['currency']}"

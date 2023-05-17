@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.dictionaries.tariffs;
 
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.tariffs.TariffsReportQuery;
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -39,7 +39,6 @@ public class TariffManager {
 
     final TariffsReportQuery tariffsReportQuery;
     final TariffSectionService tariffSectionService;
-    final OilTypeService oilTypeService;
 
     @Getter
     final Filters filters;
@@ -63,10 +62,6 @@ public class TariffManager {
 
     public TariffSectionDto getTariffSection(UUID id) {
         return tariffSectionService.get(id);
-    }
-
-    public String getTariffSectionGroupedColumnDefinition(TariffSectionDto tariffSection) {
-        return tariffSection.getName().concat(" / ").concat(tariffSection.getServiceProvider().getName());
     }
 
     @Component
@@ -94,6 +89,9 @@ public class TariffManager {
                     .findFirst()
                     .orElse(null);
 
+            this.sinceDate = DateUtils.getStartOfCurrentMonth();
+            this.tillDate = DateUtils.getEndOfCurrentMonth();
+
             this.active = true;
         }
 
@@ -102,7 +100,7 @@ public class TariffManager {
                     .cargoType(cargoType)
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
-                    .tariffSection(tariffSection)
+                    .tariffSectionTemplate(tariffSection)
                     .serviceProvider(serviceProvider)
                     .active(active)
                     .username(username)

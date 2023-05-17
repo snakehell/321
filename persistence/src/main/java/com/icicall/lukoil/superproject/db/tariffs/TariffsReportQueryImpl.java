@@ -103,8 +103,8 @@ public class TariffsReportQueryImpl implements TariffsReportQuery {
             condition = condition.and(TARIFFS.START_DATE.le(searchCriteria.getTillDate()));
         }
 
-        if (StringUtils.hasText(searchCriteria.getTariffSection())) {
-            val tariffSectionName = QueryUtils.getPatternToLikeCondition(searchCriteria.getTariffSection());
+        if (StringUtils.hasText(searchCriteria.getTariffSectionTemplate())) {
+            val tariffSectionName = QueryUtils.getPatternToLikeCondition(searchCriteria.getTariffSectionTemplate());
             condition = condition.and(TARIFF_SECTIONS.NAME.likeIgnoreCase(tariffSectionName));
         }
 
