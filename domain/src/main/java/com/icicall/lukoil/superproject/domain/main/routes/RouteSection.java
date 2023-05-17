@@ -6,6 +6,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -13,6 +15,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
 import java.util.UUID;
 
 /**
@@ -20,6 +23,7 @@ import java.util.UUID;
  */
 @Entity
 @Table(name = "route_sections")
+@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
@@ -43,7 +47,8 @@ public class RouteSection {
     /**
      * Порядковый номер.
      */
-    @Column(name = "ordinal")
+    @Column(name = "ordinal", nullable = false)
+    @NotNull
     Integer ordinal;
 
     /**
