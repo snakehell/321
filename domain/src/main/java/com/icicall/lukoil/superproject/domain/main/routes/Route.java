@@ -17,6 +17,7 @@ import javax.persistence.Id;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -53,6 +54,7 @@ public class Route {
      */
     @Column(name = "cargo_type", nullable = false)
     @Enumerated(EnumType.STRING)
+    @NotNull
     CargoType cargoType;
 
     /**
@@ -71,6 +73,7 @@ public class Route {
         this.routeSections.clear();
 
         if (routeSections != null) {
+            routeSections.forEach(rs -> rs.setRoute(this));
             this.routeSections.addAll(routeSections);
         }
     }

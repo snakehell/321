@@ -42,6 +42,7 @@ public class RouteSection {
      */
     @ManyToOne
     @JoinColumn(name = "route_id", nullable = false)
+    @NotNull
     Route route;
 
     /**
@@ -56,5 +57,6 @@ public class RouteSection {
      */
     @ManyToOne
     @JoinColumn(name = "tariff_section_id", nullable = false)
+    @NotNull
     TariffSection tariffSection;
 }
