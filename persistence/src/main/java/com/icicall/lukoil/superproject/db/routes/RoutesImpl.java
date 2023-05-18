@@ -1,0 +1,78 @@
+package com.icicall.lukoil.superproject.db.routes;
+
+import com.icicall.lukoil.superproject.application.routes.Routes;
+import com.icicall.lukoil.superproject.common.web.routes.RouteSearchCriteria;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.domain.main.routes.Route;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Condition;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import javax.persistence.EntityManager;
+import java.util.Collection;
+import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.db.tables.Routes.ROUTES;
+import static org.jooq.impl.DSL.noCondition;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class RoutesImpl implements Routes {
+
+    Jooq jooq;
+    EntityManager entityManager;
+
+    @Override
+    public Collection<Route> getAll(RouteSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(ROUTES)
+                .where(buildCondition(searchCriteria));
+
+        return jooq.fetch(query, Route.class);
+    }
+
+    @Override
+    public Route get(@NonNull UUID id) {
+        return entityManager.find(Route.class, id);
+    }
+
+    @Override
+    @Transactional
+    public Route add(Route route) {
+        return entityManager.merge(route);
+    }
+
+    @Override
+    @Transactional
+    public void remove(@NonNull UUID id) {
+        Route route = entityManager.find(Route.class, id);
+        entityManager.remove(route);
+    }
+
+    private Condition buildCondition(RouteSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (searchCriteria.getCargoType() != null) {
+            condition = condition.and(ROUTES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getRoute())) {
+            condition = condition.and(ROUTES.NAME.eq(searchCriteria.getRoute()));
+        }
+
+        if (searchCriteria.getActive() != null) {
+            condition = condition.and(ROUTES.ACTIVE.eq(searchCriteria.getActive()));
+        }
+
+        return condition;
+    }
+}
