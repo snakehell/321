@@ -29,8 +29,10 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import javax.persistence.Version;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -139,6 +141,14 @@ public class TransshipmentAct {
      */
     @Column(name = "customs_cargo_declaration")
     String customsCargoDeclaration;
+
+    /**
+     * Время последнего изменения задачи (время последнего сохранения в БД).
+     */
+    @Version
+    @Column(name = "last_change_timestamp", nullable = false)
+    @EqualsAndHashCode.Include
+    Instant lastChangeTimestamp;
 
     @ElementCollection
     @CollectionTable(name = "transshipment_act_amounts",
