@@ -157,4 +157,31 @@ public class TransshipmentAct {
      */
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "transshipmentAct", orphanRemoval = true)
     Set<VolumeWeightRecalculationParam> volumeWeightRecalculationParams = new HashSet<>();
+
+    public void setAmounts(Set<Amount> amounts) {
+        this.amounts.clear();
+
+        if (amounts != null) {
+            this.amounts.addAll(amounts);
+        }
+    }
+
+    public void setPositions(Set<TransshipmentActPosition> positions) {
+        this.positions.clear();
+
+        if (positions != null) {
+            positions.forEach(p -> p.setTransshipmentAct(this));
+            this.positions.addAll(positions);
+        }
+    }
+
+    public void setVolumeWeightRecalculationParams(
+            Set<VolumeWeightRecalculationParam> volumeWeightRecalculationParams) {
+        this.volumeWeightRecalculationParams.clear();
+
+        if (volumeWeightRecalculationParams != null) {
+            volumeWeightRecalculationParams.forEach(p -> p.setTransshipmentAct(this));
+            this.volumeWeightRecalculationParams.addAll(volumeWeightRecalculationParams);
+        }
+    }
 }
