@@ -47,6 +47,11 @@
             <version>${mapstruct.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+
         <!--Provided dependencies-->
         <dependency>
             <groupId>org.projectlombok</groupId>
