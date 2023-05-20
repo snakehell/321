@@ -1,29 +1,263 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
+import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.uoms.UomService;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
+import com.icicall.lukoil.superproject.common.contracts.IncotermsItemDto;
+import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchLicenseAreaDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
+import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @ViewScoped
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchEditor implements EditorController<PlanBatchDto> {
+    final PlanBatchService planBatchService;
+    final MaterialTechnicalResourceNodeService mtrNodeService;
+    final UomService uomService;
+    final BusinessOperationService businessOperationService;
+    final OilTypes oilTypes;
+
     @Getter
-    PlanBatchDto planBatchDto;
+    PlanBatchDto planBatch;
+
+    @Getter
+    List<CargoType> cargoTypesWithoutOilProduct;
+
+    @Getter
+    List<BusinessOperationDto> businessOperations;
+
+    @Getter
+    List<OilTypeDto> filteredOilTypes;
+
+    @Getter
+    List<TradeDocumentType> tradeDocTypesForTransportationContract;
+
+    @Getter
+    @Setter
+    BigDecimal volumeTon;
+
+    @PostConstruct
+    private void init() {
+        cargoTypesWithoutOilProduct = Arrays.stream(CargoType.values())
+                .filter(t -> t != CargoType.OIL_PRODUCT)
+                .collect(Collectors.toList());
+
+        businessOperations = new ArrayList<>();
+        filteredOilTypes = new ArrayList<>();
+        tradeDocTypesForTransportationContract = List.of(TradeDocumentType.SERVICES);
+    }
 
     @Override
-    public void prepare(PlanBatchDto planBatchDto) {
-        this.planBatchDto = planBatchDto;
+    public void prepare(PlanBatchDto planBatch) {
+        this.planBatch = planBatch;
+        fillBusinessOperations();
+        fillVolumeTon();
+        fillOilTypes();
     }
 
     @Override
     public void save() {
+        saveVolumeTon();
+        saveMaterialTechnicalResource();
+        planBatchService.save(planBatch);
+    }
+
+    private void fillBusinessOperations() {
+        if (planBatch.getPlanBatchType() == null) {
+            return;
+        }
+
+        businessOperations = planBatch.getPlanBatchType()
+                .getCodes()
+                .stream()
+                .map(businessOperationService::getByCode)
+                .collect(Collectors.toList());
+    }
+
+    private void fillOilTypes() {
+        if (planBatch.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH) {
+            fillOilTypesFromContract(planBatch.getPurchaseContract());
+            return;
+        }
+
+        fillOilTypesFromContract(planBatch.getSalesContract());
+    }
+
+    private void fillVolumeTon() {
+        if (planBatch.getAmount() == null) {
+            volumeTon = null;
+            return;
+        }
+
+        UomDto uom = planBatch.getAmount().getUom();
+
+        if (uom != null && Objects.equals(uom.getCode(), KsssCodeConstants.Uom.TON)) {
+            volumeTon = planBatch.getAmount().getValue();
+        }
+    }
+
+    private void saveMaterialTechnicalResource() {
+        if (planBatch.getMaterial() != null || planBatch.getCargoType() != CargoType.OIL) {
+            return;
+        }
+
+        MaterialTechnicalResourceNodeDto material =
+                mtrNodeService.findByCode(KsssCodeConstants.MaterialTechnicalResources.OIL)
+                        .orElseThrow();
+
+        planBatch.setMaterial(material);
+    }
+
+    private void saveVolumeTon() {
+        if (volumeTon != null) {
+            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
+            AmountDto amount = AmountDto.builder()
+                    .value(volumeTon)
+                    .uom(uom)
+                    .build();
+
+            planBatch.setAmount(amount);
+        }
+    }
+
+    public void onSalesContractChange() {
+        if (planBatch.getCargoType() == CargoType.OIL) {
+            setOilTypeFromContract(planBatch.getSalesContract());
+        }
+    }
+
+    public void onSalesContractPositionChange() {
+        if (planBatch.getCargoType() == CargoType.OIL_PRODUCT) {
+            setMaterialFromContractPosition(planBatch.getSalesContractPosition());
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+
+            setIncoterms1FromContractPosition(planBatch.getSalesContractPosition());
+        }
+    }
+
+    public void onPurchaseContractChange() {
+        if (planBatch.getCargoType() == CargoType.OIL) {
+            setOilTypeFromContract(planBatch.getPurchaseContract());
+        }
+    }
+
+    public void onPurchaseContractPositionChange() {
+        if (planBatch.getCargoType() == CargoType.GAS_CONDENSATE) {
+            setMaterialFromContractPosition(planBatch.getPurchaseContractPosition());
+        }
+    }
+
+    public void onCargoTypeChange() {
+        planBatch.setMaterial(null);
+        planBatch.setOilType(null);
+
+        if (planBatch.getPlanBatchType() != PlanBatchType.PURCHASING_BATCH) {
+            return;
+        }
+
+        if (planBatch.getCargoType() == CargoType.OIL) {
+            setOilTypeFromContract(planBatch.getPurchaseContract());
+        }
+
+        if (planBatch.getCargoType() == CargoType.GAS_CONDENSATE) {
+            setMaterialFromContractPosition(planBatch.getPurchaseContractPosition());
+        }
+    }
+
+    private void fillOilTypesFromContract(ContractDto contract) {
+        if (contract == null) {
+            return;
+        }
+
+        List<OilTypeDto> contractOilTypes = contract.getOilTypes();
+        if (CollectionUtils.isEmpty(contractOilTypes)) {
+            filteredOilTypes = oilTypes.getValues();
+            return;
+        }
+
+        filteredOilTypes = contractOilTypes;
+    }
+
+    private void setOilTypeFromContract(ContractDto contract) {
+        fillOilTypesFromContract(contract);
+
+        if (filteredOilTypes.size() == 1) {
+            planBatch.setOilType(filteredOilTypes.get(0));
+        }
+    }
+
+    private void setMaterialFromContractPosition(ContractPositionDto contractPosition) {
+        if (contractPosition == null) {
+            return;
+        }
+
+        MaterialTechnicalResourceNodeDto material = contractPosition.getMaterial();
+        planBatch.setMaterial(material);
+    }
+
+    private void setIncoterms1FromContractPosition(ContractPositionDto contractPosition) {
+        if (contractPosition == null) {
+            return;
+        }
+
+        if (!CollectionUtils.isEmpty(contractPosition.getIncotermsItems())) {
+            contractPosition.getIncotermsItems()
+                    .stream()
+                    .map(IncotermsItemDto::getSupplyCondition)
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .ifPresent(s -> planBatch.setSupplyCondition(s));
+        }
+    }
+
+    public void addLicenseArea() {
+        PlanBatchLicenseAreaDto licenseArea = PlanBatchLicenseAreaDto.builder()
+                .id(UUID.randomUUID())
+                .build();
+        planBatch.getLicenseAreas().add(licenseArea);
+    }
+
+    public void removeLicenseArea(PlanBatchLicenseAreaDto licenseArea) {
+        planBatch.getLicenseAreas().remove(licenseArea);
+    }
+
+    public void sendToLukoil() {
+        save();
     }
 }

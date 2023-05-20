@@ -27,6 +27,12 @@ public class CounterpartyService {
         return counterparties.findByCode(code);
     }
 
+    public CounterpartyDto getByCode(String code) {
+        return findByCode(code)
+                .map(mapper::mapToDto)
+                .orElse(null);
+    }
+
     @Transactional
     public Counterparty save(Counterparty counterparty) {
         return counterparties.add(counterparty);

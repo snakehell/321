@@ -52,7 +52,13 @@ public class PlanBatchesImpl implements PlanBatches {
     }
 
     @Override
-    public PlanBatch get(Integer id) {
+    public PlanBatch get(@NonNull Integer id) {
         return entityManager.find(PlanBatch.class, id);
+    }
+
+    @Override
+    @Transactional
+    public PlanBatch add(PlanBatch planBatch) {
+        return entityManager.merge(planBatch);
     }
 }

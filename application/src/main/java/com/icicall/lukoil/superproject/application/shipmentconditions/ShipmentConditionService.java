@@ -31,4 +31,10 @@ public class ShipmentConditionService {
                 .map(mapper::mapToDto)
                 .collect(toList());
     }
+
+    public ShipmentConditionDto getByCode(String code) {
+        return findByCode(code)
+                .map(mapper::mapToDto)
+                .orElseThrow();
+    }
 }

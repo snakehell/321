@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -29,5 +30,10 @@ public class MaterialTechnicalResourceNodeService {
 
     public MaterialTechnicalResourceNodeDto get(UUID id) {
         return mapper.mapToDto(materialTechnicalResources.get(id));
+    }
+
+    public Optional<MaterialTechnicalResourceNodeDto> findByCode(String code) {
+        return materialTechnicalResources.findByCode(code)
+                .map(mapper::mapToDto);
     }
 }
