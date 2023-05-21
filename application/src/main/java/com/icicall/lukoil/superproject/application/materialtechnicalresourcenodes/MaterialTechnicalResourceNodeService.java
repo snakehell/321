@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,5 +36,10 @@ public class MaterialTechnicalResourceNodeService {
     public Optional<MaterialTechnicalResourceNodeDto> findByCode(String code) {
         return materialTechnicalResources.findByCode(code)
                 .map(mapper::mapToDto);
+    }
+
+    public MaterialTechnicalResourceNodeDto getByCode(String code) {
+        return findByCode(code)
+                .orElseThrow(() -> new NoSuchElementException("No entity found with code " + code));
     }
 }
