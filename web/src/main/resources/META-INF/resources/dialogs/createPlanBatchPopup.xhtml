@@ -22,7 +22,7 @@
                                  required="true"
                                  styleClass="col s12">
                     <f:selectItem/>
-                    <f:selectItems value="#{createPlanBatchPopup.planBatchTypes}"
+                    <f:selectItems value="#{availablePlanBatchTypes.values}"
                                    var="planBatchType"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchType)}"/>
                 </i:selectOneMenu>

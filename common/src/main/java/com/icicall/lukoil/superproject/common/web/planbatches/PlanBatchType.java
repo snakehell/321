@@ -7,8 +7,9 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Тип плановой партии.
@@ -69,21 +70,8 @@ public enum PlanBatchType {
     }
 
     public static List<PlanBatchType> getByCargoType(CargoType cargoType) {
-        switch (cargoType) {
-            case OIL:
-                return List.of(COMMISSION_OIL_WITH_TRANSPORTATION,
-                        COMMISSION_OIL_WITHOUT_TRANSPORTATION,
-                        AGENT_OIL,
-                        PURCHASING_BATCH);
-
-            case OIL_PRODUCT:
-                return List.of(OIL_PRODUCTS);
-
-            case GAS_CONDENSATE:
-                return List.of(PURCHASING_BATCH);
-
-            default:
-                return Collections.emptyList();
-        }
+        return Arrays.stream(PlanBatchType.values())
+                .filter(planBatchType -> planBatchType.getCargoTypes().contains(cargoType))
+                .collect(Collectors.toList());
     }
 }

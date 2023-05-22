@@ -16,11 +16,9 @@ import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.util.List;
 
 @Component
 @ViewScoped
@@ -29,19 +27,10 @@ import java.util.List;
 public class CreatePlanBatchPopup implements Serializable {
     final ShipmentConditionService shipmentConditionService;
     final CounterpartyService counterpartyService;
-    final AvailablePlanBatchTypes availablePlanBatchTypes;
 
     @Getter
     @Setter
     PlanBatchType planBatchType;
-
-    @Getter
-    List<PlanBatchType> planBatchTypes;
-
-    @PostConstruct
-    private void init() {
-        planBatchTypes = availablePlanBatchTypes.getValues();
-    }
 
     public boolean prepare() {
         planBatchType = null;
