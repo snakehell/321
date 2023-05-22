@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.cargotyperestrictions;
+package com.icicall.lukoil.superproject.db.cargotyperestrictions;
 
 import com.icicall.lukoil.superproject.application.cargotypes.UserCargoTypeRestrictionsQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;

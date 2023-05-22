@@ -33,13 +33,11 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
         implements DtoMapper<PlanBatch, PlanBatchDto> {
 
     @Override
-    @Mapping(target = "number", source = "externalCode")
     @Mapping(target = "planBatchType", expression = "java(com.icicall.lukoil.superproject.common.web.planbatches"
             + ".PlanBatchType.getByBusinessOperationCode(entity.getBusinessOperation().getCode()))")
     public abstract PlanBatchDto mapToDto(PlanBatch entity);
 
     @Override
-    @Mapping(target = "externalCode", source = "number")
     public abstract PlanBatch mapToEntity(PlanBatchDto dto);
 
     @Override

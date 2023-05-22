@@ -1,14 +1,17 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
@@ -39,6 +42,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final ShipmentConditionService shipmentConditionService;
     final OilTypeService oilTypeService;
     final UomService uomService;
+    final MaterialTechnicalResourceNodeService mtrNodeService;
     final ResourceBundle applicationBundle;
 
     @Getter
@@ -85,6 +89,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Override
     public void save() {
         saveVolumes();
+        ensureMaterialTechnicalResource();
         transshipmentActService.save(transshipmentAct);
     }
 
@@ -121,6 +126,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                     .value(volumeBarrels)
                     .uom(uom)
                     .build());
+        }
+    }
+
+    private void ensureMaterialTechnicalResource() {
+        if (transshipmentAct.getCargoType() == CargoType.OIL) {
+            transshipmentAct.setMaterial(mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL));
         }
     }
 
