@@ -70,7 +70,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer> {
     CounterpartyDto transportationTariffPayer;
     String executive;
     PlanBatchType planBatchType;
-    TransportationOrderDto transportationOrderDto;
+    TransportationOrderDto transportationOrder;
     String materialSupplyPlan;
     String oilProductSupplyPlan;
     String exportChart;
