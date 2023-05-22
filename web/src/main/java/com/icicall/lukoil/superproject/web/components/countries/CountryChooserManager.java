@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -26,7 +26,7 @@ public class CountryChooserManager {
     public List<CountryDto> search(CountrySearchCriteria searchCriteria) {
         if (!StringUtils.hasText(searchCriteria.getNameTemplate()) && !StringUtils.hasText(searchCriteria.getCode())) {
             Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
-            return new ArrayList<>();
+            return Collections.emptyList();
         }
         return service.getAll(searchCriteria);
     }

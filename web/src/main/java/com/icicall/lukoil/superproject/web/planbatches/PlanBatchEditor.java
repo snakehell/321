@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchLicenseAr
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
+import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +33,6 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -48,6 +48,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final UomService uomService;
     final BusinessOperationService businessOperationService;
     final OilTypes oilTypes;
+    final AvailableCargoTypes availableCargoTypes;
 
     @Getter
     PlanBatchDto planBatch;
@@ -70,7 +71,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     @PostConstruct
     private void init() {
-        cargoTypesWithoutOilProduct = Arrays.stream(CargoType.values())
+        cargoTypesWithoutOilProduct = availableCargoTypes.getValues()
+                .stream()
                 .filter(t -> t != CargoType.OIL_PRODUCT)
                 .collect(Collectors.toList());
 
@@ -107,6 +109,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillOilTypes() {
+        if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
+            filteredOilTypes = oilTypes.getValues();
+            return;
+        }
+
         if (planBatch.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH) {
             fillOilTypesFromContract(planBatch.getPurchaseContract());
             return;
@@ -246,6 +253,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
+    //TODO: dummy (without saving to the database)
     public void addLicenseArea() {
         PlanBatchLicenseAreaDto licenseArea = PlanBatchLicenseAreaDto.builder()
                 .id(UUID.randomUUID())

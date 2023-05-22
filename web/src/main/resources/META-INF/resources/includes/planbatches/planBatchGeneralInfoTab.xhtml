@@ -58,6 +58,11 @@
                 <f:selectItems value="#{Market.values()}"
                                var="market"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
+
+                <p:ajax event="change"
+                        process="@this"
+                        update="planBatchEditorForm:planBatchEditor:planBatchTabs:cargoTypeSelectOneMenu"
+                        partialSubmit="true"/>
             </i:selectOneMenu>
         </div>
 
@@ -75,7 +80,7 @@
                 <p:remoteCommand name="onPurchaseContractChange"
                                  process="@this purchaseContract"
                                  actionListener="#{planBatchEditor.onPurchaseContractChange()}"
-                                 update="purchaseContractPosition oilTypeSelectOneMenu"
+                                 update="purchaseContractPosition oilTypeSelectOneMenu cargoTypeSelectOneMenu"
                                  partialSubmit="true"/>
 
                 <i:selectOneMenu id="purchaseContractPosition"
@@ -146,7 +151,7 @@
                 <f:selectItem/>
                 <f:selectItems value="#{planBatch.planBatchType eq PlanBatchType.PURCHASING_BATCH
                                         ? planBatchEditor.cargoTypesWithoutOilProduct
-                                        : CargoType.values()}"
+                                        : availableCargoTypes.values}"
                                var="cargoType"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                 <p:ajax event="change"
