@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.integration.transshipmentacts;
+package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -72,9 +72,5 @@ public class TransshipmentAct {
         DISPATCH("2");
 
         String code;
-    }
-
-    public static class Constants {
-        public static String JOB_TYPE = "transshipmentActs";
     }
 }
