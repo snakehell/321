@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -270,6 +271,13 @@ public class TransportationOrder {
      */
     @Column(name = "declaration")
     String declaration;
+
+    /**
+     * Маршрут (справочник ТН «Маршруты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "route_id")
+    Route route;
 
     /**
      * Признак удаления.
