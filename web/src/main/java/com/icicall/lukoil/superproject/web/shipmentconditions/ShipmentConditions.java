@@ -7,22 +7,47 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+
+import static java.util.stream.Collectors.toList;
 
 @Component
 @ViewScoped
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentConditions {
-    List<ShipmentConditionDto> values;
+    List<ShipmentConditionDto> allValues;
+    List<ShipmentConditionDto> visibleValues;
 
     public ShipmentConditions(ShipmentConditionService service) {
-        this.values = service.getAll();
-        this.values.sort(Comparator.comparing(ShipmentConditionDto::getName));
+        this.allValues = service.getAll();
+        this.allValues.sort(Comparator.comparing(ShipmentConditionDto::getName));
+
+        this.visibleValues = this.allValues.stream()
+                .filter(ShipmentConditionDto::isVisible)
+                .collect(toList());
+        this.visibleValues.sort(Comparator.comparing(ShipmentConditionDto::getName));
     }
 
-    public List<ShipmentConditionDto> getValues() {
-        return Collections.unmodifiableList(values);
+    public List<ShipmentConditionDto> getAllValues() {
+        return Collections.unmodifiableList(allValues);
+    }
+
+    public List<ShipmentConditionDto> getVisibleValues() {
+        return Collections.unmodifiableList(visibleValues);
+    }
+
+    public List<ShipmentConditionDto> getVisibleValuesWithAddition(ShipmentConditionDto shipmentCondition) {
+        if (shipmentCondition != null && !visibleValues.contains(shipmentCondition)) {
+            List<ShipmentConditionDto> values = new ArrayList<>(visibleValues);
+            values.add(shipmentCondition);
+            values.sort(Comparator.comparing(ShipmentConditionDto::getName));
+
+            return Collections.unmodifiableList(values);
+        }
+
+        return getVisibleValues();
     }
 }

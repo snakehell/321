@@ -8,35 +8,46 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
+import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchDto implements Serializable, Identifiable<Integer> {
+    @EqualsAndHashCode.Include
     Integer id;
     String number;
     LocalDate creationDate;
     BusinessOperationDto businessOperation;
+    Market market;
     CargoType cargoType;
     OilTypeDto oilType;
-    MaterialTechnicalResourceDto mtr;
+    MaterialTechnicalResourceNodeDto material;
     AmountDto amount;
+    boolean headLossCalculated;
     YearMonth shippingPeriod;
     ContractDto salesContract;
     ContractPositionDto salesContractPosition;
@@ -44,6 +55,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer> {
     ContractPositionDto salesOrderPosition;
     ContractDto purchaseContract;
     ContractPositionDto purchaseContractPosition;
+    SupplyConditionDto supplyCondition;
     SupplyDirectionDto supplyDirection;
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
@@ -52,6 +64,20 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer> {
     CounterpartyDto consignee;
     CounterpartyDto customer;
     ShipmentConditionDto shipmentCondition;
+    CountryDto destinationCountry;
+    CounterpartyDto exporter;
+    ContractDto transportationContract;
+    CounterpartyDto transportationTariffPayer;
+    String executive;
     PlanBatchType planBatchType;
+    TransportationOrderDto transportationOrder;
+    String materialSupplyPlan;
+    String oilProductSupplyPlan;
+    String exportChart;
+    String route;
+
+    @Builder.Default
+    List<PlanBatchLicenseAreaDto> licenseAreas = new ArrayList<>();
+
     boolean deleted;
 }

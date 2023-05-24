@@ -12,6 +12,7 @@ import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.UUID;
 
 /**
@@ -46,4 +47,12 @@ public class ShipmentCondition {
     @Column(name = "name", nullable = false)
     @NotBlank
     String name;
+
+    /**
+     * Признак отображения в выборке.
+     */
+    @Column(name = "visible", nullable = false)
+    @NotNull
+    boolean visible;
+
 }

@@ -1,11 +1,13 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:cc="http://xmlns.jcp.org/jsf/composite"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:if="http://icicall.com/idealfaces/functions"
-                xmlns:f="http://xmlns.jcp.org/jsf/core">
+                xmlns:if="http://icicall.com/idealfaces/functions">
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.planbatches.PlanBatchChooser">
         <cc:attribute name="value" required="true"/>
         <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
@@ -17,6 +19,8 @@
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
+        <cc:attribute name="shippingPeriod" type="java.time.YearMonth"/>
     </cc:interface>
 
     <cc:implementation>
@@ -27,7 +31,9 @@
                        searchAction="#{planBatchChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{planBatch -> planBatch.number}"
+                       valueFormatter="#{planBatch -> of:format2('&#123;0&#125;, &#123;1&#125;',
+                                                                   of:formatNumber(planBatch.id, '#'),
+                                                                   planBatch.shippingPeriod)}"
                        renderOnSearch="number"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
@@ -36,20 +42,37 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.number}"/>
+                        <h:outputText value="#{item.id}, #{item.shippingPeriod}"/>
                     </div>
 
                     <div class="details">
-                        #{applicationBundle['cargoType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoType)}}
+                        #{applicationBundle['cargoType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoType)},
+                        #{of:formatNumber(item.amount.value, '#,##0.###')}, #{item.producer.name}, #{item.supplyDirection.name}
                     </div>
                 </f:facet>
 
                 <div class="row">
-                    <div class="input-field col s6">
+                    <div class="input-field col s12 m6">
                         <p:inputText id="number"
                                      value="#{cc.number}"
                                      placeholder="#{applicationBundle['batchNumber']}"/>
                     </div>
+
+                    <i:selectOneMenu value="#{cc.cargoType}"
+                                     label="#{applicationBundle['cargoType']}"
+                                     disabled="#{not empty cc.attrs.cargoType}"
+                                     styleClass="col s12 m3">
+                        <f:selectItem/>
+                        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                                           var="CargoTypes"/>
+                        <f:selectItems value="#{availableCargoTypes.values}"
+                                       var="planBatchCargoType"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchCargoType)}"/>
+                    </i:selectOneMenu>
+
+                    <i:yearMonthChooser value="#{cc.shippingPeriod}"
+                                        label="#{portalBundle['month']}"
+                                        styleClass="col s12 m3"/>
                 </div>
             </i:chooser>
         </div>

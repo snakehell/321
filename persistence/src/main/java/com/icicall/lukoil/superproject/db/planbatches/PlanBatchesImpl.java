@@ -45,14 +45,24 @@ public class PlanBatchesImpl implements PlanBatches {
         }
 
         if (searchCriteria.getCargoType() != null) {
-            condition = condition.or(PLAN_BATCHES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+            condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (searchCriteria.getShippingPeriod() != null) {
+            condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getShippingPeriod().atDay(1)));
         }
 
         return condition;
     }
 
     @Override
-    public PlanBatch get(Integer id) {
+    public PlanBatch get(@NonNull Integer id) {
         return entityManager.find(PlanBatch.class, id);
+    }
+
+    @Override
+    @Transactional
+    public PlanBatch add(PlanBatch planBatch) {
+        return entityManager.merge(planBatch);
     }
 }

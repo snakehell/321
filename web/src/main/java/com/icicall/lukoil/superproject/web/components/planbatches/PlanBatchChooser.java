@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCri
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import java.time.YearMonth;
 
 @FacesComponent(PlanBatchChooser.COMPONENT_TYPE)
 public class PlanBatchChooser extends UINamingContainer {
@@ -14,6 +15,7 @@ public class PlanBatchChooser extends UINamingContainer {
         return PlanBatchSearchCriteria.builder()
                 .number(getNumber())
                 .cargoType(getCargoType())
+                .shippingPeriod(getShippingPeriod())
                 .build();
     }
 
@@ -26,15 +28,33 @@ public class PlanBatchChooser extends UINamingContainer {
     }
 
     public CargoType getCargoType() {
-        return (CargoType) getStateHelper().get(PropertyKeys.cargoType);
+        CargoType cargoType = getConfiguredCargoType();
+        if (cargoType != null) {
+            return cargoType;
+        }
+        return (CargoType) getStateHelper().get(PropertyKeys.chosenCargoType);
+    }
+
+    private CargoType getConfiguredCargoType() {
+        return (CargoType) getStateHelper().eval(PropertyKeys.cargoType);
     }
 
     public void setCargoType(CargoType cargoType) {
-        getStateHelper().put(PropertyKeys.cargoType, cargoType);
+        getStateHelper().put(PropertyKeys.chosenCargoType, cargoType);
+    }
+
+    public YearMonth getShippingPeriod() {
+        return (YearMonth) getStateHelper().get(PropertyKeys.shippingPeriod);
+    }
+
+    public void setShippingPeriod(YearMonth shippingPeriod) {
+        getStateHelper().put(PropertyKeys.shippingPeriod, shippingPeriod);
     }
 
     private enum PropertyKeys {
         number,
-        cargoType
+        cargoType,
+        chosenCargoType,
+        shippingPeriod
     }
 }
