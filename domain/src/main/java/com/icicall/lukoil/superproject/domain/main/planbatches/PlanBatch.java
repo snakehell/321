@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import com.icicall.lukoil.superproject.domain.main.subsoiltracts.SubsoilTract;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -32,12 +33,16 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Плановые партии.
@@ -270,6 +275,12 @@ public class PlanBatch {
     @ManyToOne
     @JoinColumn(name = "transportation_tariff_payer_id")
     Counterparty transportationTariffPayer;
+
+    @ManyToMany
+    @JoinTable(name = "plan_batches_subsoil_tracts",
+            joinColumns = @JoinColumn(name = "plan_batch_id"),
+            inverseJoinColumns = @JoinColumn(name = "subsoil_tract_id"))
+    List<SubsoilTract> subsoilTracts = new ArrayList<>();
 
     /**
      * Ответственный исполнитель.
