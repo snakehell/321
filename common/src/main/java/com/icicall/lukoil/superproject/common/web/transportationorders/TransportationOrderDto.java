@@ -17,6 +17,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -62,4 +63,5 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     String licence;
     String declaration;
     boolean deleted;
+    List<OrderServiceDto> services;
 }

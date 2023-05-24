@@ -10,5 +10,6 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
     @Override
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "number", ignore = true)
+    @Mapping(target = "transportationOrder", ignore = true)
     public abstract PlanBatchDto copy(PlanBatchDto source);
 }
