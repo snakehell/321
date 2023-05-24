@@ -13,7 +13,6 @@ import lombok.ToString;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
@@ -281,6 +280,6 @@ public class TransportationOrder {
     /**
      * Раскладка по сервисным участкам, плановый объем.
      */
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "transportationOrder", orphanRemoval = true)
+    @OneToMany(mappedBy = "transportationOrder")
     List<OrderService> services = new ArrayList<>();
 }
