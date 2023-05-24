@@ -179,12 +179,20 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onPurchaseContractChange() {
+        if (planBatch.getPlanBatchType() != PlanBatchType.PURCHASING_BATCH) {
+            return;
+        }
+
         if (planBatch.getCargoType() == CargoType.OIL) {
             setOilTypeFromContract(planBatch.getPurchaseContract());
         }
     }
 
     public void onPurchaseContractPositionChange() {
+        if (planBatch.getPlanBatchType() != PlanBatchType.PURCHASING_BATCH) {
+            return;
+        }
+
         if (planBatch.getCargoType() == CargoType.GAS_CONDENSATE) {
             setMaterialFromContractPosition(planBatch.getPurchaseContractPosition());
         }
