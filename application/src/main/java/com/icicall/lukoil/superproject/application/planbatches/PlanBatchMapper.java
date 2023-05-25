@@ -38,9 +38,6 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
     public abstract PlanBatchDto mapToDto(PlanBatch entity);
 
     @Override
-    public abstract PlanBatch mapToEntity(PlanBatchDto dto);
-
-    @Override
     protected PlanBatch newInstance() {
         return new PlanBatch();
     }

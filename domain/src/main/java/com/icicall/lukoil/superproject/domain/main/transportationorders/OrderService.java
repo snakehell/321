@@ -7,7 +7,6 @@ import lombok.Setter;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
@@ -111,6 +110,6 @@ public class OrderService {
     /**
      * Платежи по сервисным участкам.
      */
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "orderService", orphanRemoval = true)
+    @OneToMany(mappedBy = "orderService")
     List<ServicePayment> payments = new ArrayList<>();
 }
