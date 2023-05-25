@@ -1,0 +1,134 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/tariffsections/tariffSectionEditor.xhtml"/>
+
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                           var="CargoType"/>
+
+        <div id="tariffContainer"
+             class="wide-container">
+            <h:form id="tariffForm">
+                <i:dataComponentWrapper id="tariffWrapper"
+                                        settingsHolder="#{workplaceSettingsHolder}"
+                                        searchAction="#{tariffManager.update}"
+                                        styleClass="card">
+
+                    <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{tariffManager.filters}"/>
+
+                        <div class="row" jsf:id="filtersBlock">
+                            <i:selectOneMenu value="#{filters.cargoType}"
+                                             label="#{applicationBundle['cargoType']}"
+                                             hideNoSelectionOption="true"
+                                             required="true"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem noSelectionOption="true"/>
+                                <f:selectItems value="#{availableCargoTypes.values}"
+                                               var="cargoType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                            </i:selectOneMenu>
+
+                            <i:datepicker label="#{applicationBundle['since']}"
+                                          value="#{filters.sinceDate}"
+                                          required="true"
+                                          styleClass="col s12 m6 xl12"/>
+
+                            <i:datepicker label="#{applicationBundle['till']}"
+                                          value="#{filters.tillDate}"
+                                          required="true"
+                                          styleClass="col s12 m6 xl12"/>
+
+                            <i:inputText label="#{applicationBundle['section']}"
+                                         value="#{filters.tariffSection}"
+                                         styleClass="col s12 m6 xl12"/>
+
+                            <super:counterpartyChooser label="#{applicationBundle['producer']}"
+                                                       value="#{filters.serviceProvider}"
+                                                       styleClass="col s12 m6 xl12"/>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['status']}"
+                                             value="#{filters.active}">
+                                <f:selectItem itemLabel="#{applicationBundle['all']}"/>
+                                <f:selectItem itemLabel="#{applicationBundle['activeStatuses']}"
+                                              itemValue="true"/>
+                                <f:selectItem itemLabel="#{applicationBundle['inactiveStatuses']}"
+                                              itemValue="false"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="tariffTable"/>
+                    <p:dataTable id="tariffTable"
+                                 value="#{tariffManager.items}"
+                                 var="row"
+                                 tableStyleClass="if-data-table highlight tariffs-table"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+                        <p:headerRow groupBy="#{row.tariffSectionId}"
+                                     expandable="true">
+                            <p:column styleClass="group-row action"/>
+                            <p:column styleClass="group-row action">
+                                <i:editorHandle editor="tariffSectionEditorForm:tariffSectionEditor"
+                                                object="#{tariffManager.getTariffSection(row.tariffSectionId)}"
+                                                parentComponent="tariffContainer"
+                                                afterSave="#{tariffManager.update()}"
+                                                renderAfterSave="tariffForm"
+                                                icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                                styleClass="btn-flat waves-effect"/>
+                            </p:column>
+                            <p:column styleClass="group-row action">
+                                 <!-- This place will contain exchange status info-->
+                            </p:column>
+                            <p:column styleClass="group-row" colspan="5">
+                                #{row.name} / #{row.serviceProviderName}
+                            </p:column>
+                        </p:headerRow>
+                        <p:column styleClass="action"/>
+                        <p:column styleClass="action"/>
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i class="fa fa-exchange"/>
+                            </f:facet>
+                        </p:column>
+                        <p:column headerText="#{applicationBundle['service']}">
+                            <h:outputText value="#{row.serviceTypeName}"/>
+                        </p:column>
+                        <p:column headerText="#{applicationBundle['actionStartDate']}"
+                                  styleClass="date">
+                            <h:outputText value="#{row.startDate}"/>
+                        </p:column>
+                        <p:column headerText="#{applicationBundle['price']}"
+                                  styleClass="numeric">
+                            <h:outputText value="#{row.price}">
+                                <f:convertNumber minFractionDigits="0"
+                                                 maxFractionDigits="4"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="#{applicationBundle['currency']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{row.currency}"/>
+                        </p:column>
+                        <p:column headerText="#{applicationBundle['unit']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{row.unit}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
