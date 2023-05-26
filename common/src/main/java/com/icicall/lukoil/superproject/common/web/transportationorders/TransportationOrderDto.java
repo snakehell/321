@@ -1,0 +1,67 @@
+package com.icicall.lukoil.superproject.common.web.transportationorders;
+
+import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.UUID;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class TransportationOrderDto implements Serializable, Identifiable<UUID> {
+    @EqualsAndHashCode.Include
+    UUID id;
+    PlanBatchDto planBatch;
+    String externalCode;
+    LocalDate creationDate;
+    ContractDto transportationContract;
+    String number;
+    int serialNumber;
+    Integer changeNumber;
+    Market market;
+    YearMonth shippingPeriod;
+    MaterialTechnicalResourceNodeDto material;
+    BigDecimal quantity;
+    boolean headLossCalculated;
+    RouteNodeDto departurePoint;
+    RouteNodeDto destinationPoint;
+    CounterpartyDto producer;
+    CounterpartyDto consignor;
+    CounterpartyDto consignee;
+    CounterpartyDto tariffPayer;
+    CounterpartyDto exporter;
+    String ccd;
+    String conditions;
+    String notes;
+    String executive;
+    UUID uploadDocumentHeaderId;
+    StatusDto status;
+    String paymentAssignmentNumber;
+    LocalDate paymentAssignmentDate;
+    LocalDate planPaymentDate;
+    PaymentTypeDto paymentType;
+    String routeTelegramNumber;
+    LocalDate routeTelegramDate;
+    Boolean compounding;
+    String licence;
+    String declaration;
+    boolean deleted;
+    List<OrderServiceDto> services;
+}

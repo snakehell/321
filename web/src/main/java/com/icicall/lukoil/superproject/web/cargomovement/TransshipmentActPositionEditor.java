@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.Objects;
 
 @Component
@@ -121,5 +122,14 @@ public class TransshipmentActPositionEditor {
                 .findFirst()
                 .map(AmountDto::getValue)
                 .orElse(defaultValue);
+    }
+
+    public YearMonth getShippingPeriod() {
+        if (position == null
+                || position.getTransshipmentAct() == null
+                || position.getTransshipmentAct().getDate() == null) {
+            return null;
+        }
+        return YearMonth.from(position.getTransshipmentAct().getDate());
     }
 }

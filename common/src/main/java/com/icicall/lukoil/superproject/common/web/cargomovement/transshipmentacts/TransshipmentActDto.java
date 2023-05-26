@@ -14,6 +14,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +37,7 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID> {
     TankerDto tanker;
     String vehicleNumber;
     String customsCargoDeclaration;
+    Instant lastChangeTimestamp;
     @Builder.Default
     List<AmountDto> amounts = new ArrayList<>();
     @Builder.Default

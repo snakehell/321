@@ -1,19 +1,17 @@
 package com.icicall.lukoil.superproject.web.dictionaries.tariffs;
 
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
-import com.icicall.lukoil.superproject.application.tariffs.TariffService;
 import com.icicall.lukoil.superproject.application.tariffs.TariffsReportQuery;
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
-import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
-import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
+import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -41,8 +39,6 @@ public class TariffManager {
 
     final TariffsReportQuery tariffsReportQuery;
     final TariffSectionService tariffSectionService;
-    final TariffService tariffService;
-    final OilTypeService oilTypeService;
 
     @Getter
     final Filters filters;
@@ -50,30 +46,12 @@ public class TariffManager {
     @Getter
     List<TariffReportDto> items;
 
-    @Getter
-    List<OilTypeDto> oilTypes;
-
     @PostConstruct
-    private void init() {
-        oilTypes = oilTypeService.getAll(OilTypeSearchCriteria.builder()
-                .build());
-
-        update();
-    }
-
     public void update() {
         items = tariffsReportQuery.perform(filters.toSearchCriteria())
                 .stream()
                 .sorted(getTariffSectionComparator())
                 .collect(Collectors.toList());
-    }
-
-    public String getTariffRows(UUID tariffSectionId) {
-        long tariffRowQuantity = items.stream()
-                .filter(t -> t.getTariffSectionId().equals(tariffSectionId))
-                .count();
-
-        return Long.toString(tariffRowQuantity);
     }
 
     private Comparator<TariffReportDto> getTariffSectionComparator() {
@@ -86,22 +64,12 @@ public class TariffManager {
         return tariffSectionService.get(id);
     }
 
-    public TariffDto getTariff(UUID id) {
-        return tariffService.get(id);
-    }
-
-    public String getTariffSectionGroupedColumnDefinition(TariffSectionDto tariffSection) {
-        return tariffSection.getName().concat(" / ").concat(tariffSection.getServiceProvider().getName());
-    }
-
     @Component
     @ViewScoped
-    @RequiredArgsConstructor
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        final User currentUser;
         CargoType cargoType;
         LocalDate sinceDate;
         LocalDate tillDate;
@@ -111,16 +79,31 @@ public class TariffManager {
         OilTypeDto oilType;
         CounterpartyDto manufacturer;
         Boolean active;
+        String username;
+
+        public Filters(User currentUser, AvailableCargoTypes availableCargoTypes) {
+            this.username = currentUser.getUsername();
+
+            this.cargoType = availableCargoTypes.getValues()
+                    .stream()
+                    .findFirst()
+                    .orElse(null);
+
+            this.sinceDate = DateUtils.getStartOfCurrentMonth();
+            this.tillDate = DateUtils.getEndOfCurrentMonth();
+
+            this.active = true;
+        }
 
         public TariffReportSearchCriteria toSearchCriteria() {
             return TariffReportSearchCriteria.builder()
                     .cargoType(cargoType)
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
-                    .tariffSection(tariffSection)
+                    .tariffSectionTemplate(tariffSection)
                     .serviceProvider(serviceProvider)
                     .active(active)
-                    .username(currentUser.getUsername())
+                    .username(username)
                     .build();
         }
     }

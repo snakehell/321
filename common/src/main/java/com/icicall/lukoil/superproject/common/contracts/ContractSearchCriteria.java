@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.contracts;
 import lombok.Builder;
 import lombok.Value;
 
+import java.util.List;
 import java.util.UUID;
 
 @Value
@@ -12,4 +13,5 @@ public class ContractSearchCriteria {
     UUID customerId;
     String customerNameTemplate;
     ContractType contractType;
+    List<TradeDocumentType> tradeDocumentTypes;
 }

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.history;
 
+import com.icicall.lukoil.superproject.utils.CustomRevisionListener;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.DefaultRevisionEntity;
@@ -11,7 +12,7 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "custom_revinfo")
-@RevisionEntity
+@RevisionEntity(CustomRevisionListener.class)
 public class CustomRevisionEntity extends DefaultRevisionEntity {
 
     @Getter

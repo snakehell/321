@@ -2,10 +2,13 @@ package com.icicall.lukoil.superproject.web.components.contracts;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
+import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import org.springframework.util.CollectionUtils;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import java.util.List;
 
 @FacesComponent(ContractChooser.COMPONENT_TYPE)
 public class ContractChooser extends UINamingContainer {
@@ -23,6 +26,7 @@ public class ContractChooser extends UINamingContainer {
                         ? getCustomerNameTemplateValue()
                         : null)
                 .contractType(getType())
+                .tradeDocumentTypes(getDocumentTypes())
                 .build();
     }
 
@@ -41,6 +45,23 @@ public class ContractChooser extends UINamingContainer {
             return contractType;
         }
         return (ContractType) getStateHelper().eval(PropertyKeys.type);
+    }
+
+    public void setDocumentTypes(List<TradeDocumentType> documentTypes) {
+        getStateHelper().put(PropertyKeys.documentTypes, documentTypes);
+    }
+
+    public List<TradeDocumentType> getDocumentTypes() {
+        List<TradeDocumentType> tradeDocumentTypes = getTradeDocumentTypes();
+
+        if (!CollectionUtils.isEmpty(tradeDocumentTypes)) {
+            return tradeDocumentTypes;
+        }
+
+        //noinspection unchecked
+        return getStateHelper().eval(PropertyKeys.documentTypes) != null
+                ? (List<TradeDocumentType>) getStateHelper().eval(PropertyKeys.documentTypes)
+                : null;
     }
 
     public void setType(ContractType type) {
@@ -72,11 +93,20 @@ public class ContractChooser extends UINamingContainer {
         return (ContractType) getStateHelper().eval(PropertyKeys.contractType);
     }
 
+    @SuppressWarnings("unchecked")
+    private List<TradeDocumentType> getTradeDocumentTypes() {
+        return getStateHelper().eval(PropertyKeys.tradeDocumentTypes) != null
+                ? (List<TradeDocumentType>) getStateHelper().eval(PropertyKeys.tradeDocumentTypes)
+                : null;
+    }
+
     private enum PropertyKeys {
         numberTemplate,
         customer,
         customerNameTemplate,
         contractType,
-        type
+        type,
+        tradeDocumentTypes,
+        documentTypes
     }
 }

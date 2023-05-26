@@ -1,0 +1,42 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <h:form id="planBatchEditorForm">
+        <i:editor id="planBatchEditor"
+                  title="#{applicationBundle['planBatch']}"
+                  controller="#{planBatchEditor}"
+                  editable="#{accessLevels.canWrite()}"
+                  styleClass="wide-container">
+
+            <c:set var="planBatch"
+                   value="#{planBatchEditor.planBatch}"/>
+
+            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatch.planBatchType)}"
+                          rendered="#{not empty planBatch.planBatchType}"
+                          styleClass="section-header"/>
+
+            <p:tabView id="planBatchTabs"
+                       styleClass="tabs">
+                <p:tab id="planBatchGeneralInfoTab"
+                       title="#{applicationBundle['batch']}"
+                       titleStyleClass="tab">
+                    <ui:include src="planBatchGeneralInfoTab.xhtml"/>
+                </p:tab>
+            </p:tabView>
+
+            <div class="right-align">
+                <p:commandLink id="close"
+                               value="#{applicationBundle['sendToLukoil']}"
+                               process="@form"
+                               action="#{planBatchEditor.sendToLukoil()}"
+                               styleClass="btn waves-effect waves-light">
+                </p:commandLink>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

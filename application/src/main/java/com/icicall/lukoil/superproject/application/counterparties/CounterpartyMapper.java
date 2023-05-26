@@ -1,12 +1,18 @@
 package com.icicall.lukoil.superproject.application.counterparties;
 
+import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
+import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import org.mapstruct.Mapper;
 
-@Mapper
-public abstract class CounterpartyMapper {
-    abstract CounterpartyDto mapToDto(Counterparty entity);
+import java.util.UUID;
 
-    abstract Counterparty mapToEntity(CounterpartyDto dto);
+@Mapper
+public abstract class CounterpartyMapper extends AbstractEntityMapper<Counterparty, CounterpartyDto, UUID>
+        implements DtoMapper<Counterparty, CounterpartyDto> {
+    @Override
+    protected Counterparty newInstance() {
+        return new Counterparty();
+    }
 }

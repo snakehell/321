@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.domain.main.tariffsections;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.tariffs.Tariff;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.CargoType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -24,6 +24,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -92,4 +93,13 @@ public class TariffSection {
      */
     @Column(name = "active")
     boolean active = true;
+
+    public void setTariffs(Collection<Tariff> tariffs) {
+        this.tariffs.clear();
+
+        if (tariffs != null) {
+            tariffs.forEach(t -> t.setTariffSection(this));
+            this.tariffs.addAll(tariffs);
+        }
+    }
 }

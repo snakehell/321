@@ -1,0 +1,293 @@
+package com.icicall.lukoil.superproject.domain.main.transportationorders;
+
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.enums.Market;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.routes.Route;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
+import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Заказ на транспортировку (ТН).
+ */
+@Entity
+@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+@Table(name = "transportation_orders")
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@ToString(onlyExplicitlyIncluded = true)
+public class TransportationOrder {
+    /**
+     * ID.
+     */
+    @Id
+    @Column(name = "id", columnDefinition = "uuid", nullable = false)
+    @ToString.Include
+    UUID id = UUID.randomUUID();
+
+    /**
+     * Плановая партия.
+     */
+    @ManyToOne
+    @JoinColumn(name = "plan_batch_id", nullable = false)
+    @NotNull
+    PlanBatch planBatch;
+
+    /**
+     * Внешний код.
+     */
+    @Column(name = "external_code")
+    String externalCode;
+
+    /**
+     * Дата создания.
+     */
+    @Column(name = "creation_date", nullable = false)
+    @NotNull
+    LocalDate creationDate;
+
+    /**
+     * Договор с перевозчиком (транспортировка).
+     */
+    @ManyToOne
+    @JoinColumn(name = "transportation_contract_id", nullable = false)
+    @NotNull
+    Contract transportationContract;
+
+    /**
+     * Порядковый номер заказа по контракту.
+     */
+    @Column(name = "number", nullable = false)
+    String number;
+
+    /**
+     * Порядковый номер заказа по контракту.
+     */
+    @Column(name = "serial_number", nullable = false)
+    int serialNumber;
+
+    /**
+     * Порядковый номер изменения заказа.
+     */
+    @Column(name = "change_number")
+    Integer changeNumber;
+
+    /**
+     * Рынок/Категория поставки.
+     */
+    @Column(name = "market", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    Market market;
+
+    /**
+     * Период отгрузки.
+     */
+    @Column(name = "shipping_period", columnDefinition = "date")
+    YearMonth shippingPeriod;
+
+    /**
+     * Материал (справочник КССС «Продукты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "material_id", nullable = false)
+    @NotNull
+    MaterialTechnicalResource material;
+
+    /**
+     * Количество, т.
+     */
+    @Column(name = "quantity", nullable = false)
+    @NotNull
+    BigDecimal quantity;
+
+    /**
+     * Признак расчета потерь с начала маршрута.
+     */
+    @Column(name = "head_loss_calculated", nullable = false)
+    boolean headLossCalculated;
+
+    /**
+     * Место отправления (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "departure_point_id")
+    RouteNode departurePoint;
+
+    /**
+     * Место назначения (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "destination_point_id")
+    RouteNode destinationPoint;
+
+    /**
+     * Производитель (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "producer_id")
+    Counterparty producer;
+
+    /**
+     * Грузоотправитель (код справочника КССС «Контрагенты»).
+     * Компания, планирующая отгрузку.
+     */
+    @ManyToOne
+    @JoinColumn(name = "consignor_id", nullable = false)
+    @NotNull
+    Counterparty consignor;
+
+    /**
+     * Грузополучатель (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "consignee_id")
+    Counterparty consignee;
+
+    /**
+     * Плательщик тарифа на транспортировку (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "tariff_payer_id")
+    Counterparty tariffPayer;
+
+    /**
+     * Экспортер (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "exporter_id")
+    Counterparty exporter;
+
+    /**
+     * Номер декларации на товары (Customs Cargo Declaration).
+     */
+    @Column(name = "ccd")
+    String ccd;
+
+    /**
+     * Прочие условия.
+     */
+    @Column(name = "conditions")
+    String conditions;
+
+    /**
+     * Примечания.
+     */
+    @Column(name = "notes")
+    String notes;
+
+    /**
+     * Ответственный исполнитель.
+     */
+    @Column(name = "executive")
+    String executive;
+
+    @Column(name = "order_document_header_id", columnDefinition = "uuid")
+    UUID uploadDocumentHeaderId;
+
+    /**
+     * Статус (код справочника ТН «Статусы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "status_id")
+    Status status;
+
+    /**
+     * Номер ЗП.
+     */
+    @Column(name = "payment_assignment_number")
+    String paymentAssignmentNumber;
+
+    /**
+     * Дата ЗП.
+     */
+    @Column(name = "payment_assignment_date")
+    LocalDate paymentAssignmentDate;
+
+    /**
+     * Плановая дата платежа.
+     */
+    @Column(name = "plan_payment_date")
+    LocalDate planPaymentDate;
+
+    /**
+     * Тип оплаты (код справочника ТН «Типы оплаты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "payment_type_id")
+    PaymentType paymentType;
+
+    /**
+     * Номер МП.
+     */
+    @Column(name = "route_telegram_number")
+    String routeTelegramNumber;
+
+    /**
+     * Дата МП.
+     */
+    @Column(name = "route_telegram_date")
+    LocalDate routeTelegramDate;
+
+    /**
+     * Признак компаундирования.
+     */
+    @Column(name = "compounding")
+    Boolean compounding;
+
+    /**
+     * Лицензия.
+     */
+    @Column(name = "licence")
+    String licence;
+
+    /**
+     * Декларация.
+     */
+    @Column(name = "declaration")
+    String declaration;
+
+    /**
+     * Маршрут (справочник ТН «Маршруты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "route_id")
+    Route route;
+
+    /**
+     * Признак удаления.
+     */
+    @Column(name = "deleted", nullable = false)
+    boolean deleted = false;
+
+    /**
+     * Раскладка по сервисным участкам, плановый объем.
+     */
+    @OneToMany(mappedBy = "transportationOrder")
+    List<OrderService> services = new ArrayList<>();
+}

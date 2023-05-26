@@ -9,6 +9,14 @@ table {
     &.numeric {
       text-align: right;
     }
+
+    .ui-icon-circle-triangle-s {
+      display: inline;
+    }
+
+    .ui-icon-circle-triangle-e {
+      display: inline;
+    }
   }
 
   td, th {
@@ -16,24 +24,18 @@ table {
       padding: 0 0.5rem;
     }
 
-    &.action, &.image {
+    &.image {
       width: 80px;
       white-space: normal;
       text-align: center;
     }
 
-    &.small-action {
+    &.action {
       width: 55px;
       min-width: 55px;
       max-width: 55px;
       padding-left: 4px;
       padding-right: 4px;
-      white-space: normal;
-      text-align: center;
-    }
-
-    &.double-action {
-      width: 120px;
       white-space: normal;
       text-align: center;
     }

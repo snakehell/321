@@ -1,0 +1,42 @@
+package com.icicall.lukoil.superproject.common.web.planbatches;
+
+import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.YearMonth;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
+    @EqualsAndHashCode.Include
+    Integer id;
+    TransferStatus transferStatus;
+    PlanBatchType planBatchType;
+    String producerName;
+    String supplyDirectionName;
+    YearMonth shippingPeriod;
+    String cargoName;
+    BigDecimal volume;
+    BigDecimal shippedVolume;
+    ContractDto purchaseContract;
+    ContractDto salesContract;
+    String shipmentConditionName;
+    ContractDto transportationContract;
+    String transportationOrderNumber;
+    ContractDto salesOrder;
+    String paymentAssignmentNumber;
+    String routeTelegramNumber;
+
+    boolean selected;
+}

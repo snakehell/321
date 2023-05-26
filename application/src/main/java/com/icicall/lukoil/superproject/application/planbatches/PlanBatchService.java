@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.planbatches;
 
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -19,11 +20,25 @@ import java.util.stream.Collectors;
 public class PlanBatchService {
     PlanBatches planBatches;
     PlanBatchMapper mapper;
+    PlanBatchesReportQuery planBatchesReportQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatches.getAll(searchCriteria)
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    public List<PlanBatchReportDto> getReports(@NonNull PlanBatchSearchCriteria searchCriteria) {
+        return planBatchesReportQuery.perform(searchCriteria);
+    }
+
+    public PlanBatchDto get(@NonNull Integer id) {
+        return mapper.mapToDto(planBatches.get(id));
+    }
+
+    @Transactional
+    public void save(PlanBatchDto planBatchDto) {
+        planBatches.add(mapper.mapToEntity(planBatchDto));
     }
 }
