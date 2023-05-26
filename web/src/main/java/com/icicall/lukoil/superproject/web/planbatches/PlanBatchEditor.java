@@ -22,6 +22,7 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -31,8 +32,11 @@ import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -66,6 +70,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     List<TradeDocumentType> tradeDocTypesForTransportationContract;
 
     @Getter
+    List<OrderServicePaymentDto> orderServicePayments;
+
+    @Getter
     @Setter
     BigDecimal volumeTon;
 
@@ -79,6 +86,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         businessOperations = new ArrayList<>();
         filteredOilTypes = new ArrayList<>();
         tradeDocTypesForTransportationContract = List.of(TradeDocumentType.SERVICES);
+        orderServicePayments = Collections.emptyList();
     }
 
     @Override
@@ -87,6 +95,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillBusinessOperations();
         fillVolumeTon();
         fillOilTypes();
+        fillServicePayments();
     }
 
     @Override
@@ -229,6 +238,40 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         filteredOilTypes = contractOilTypes;
     }
 
+    private void fillServicePayments() {
+        if (planBatch.getTransportationOrder() == null
+                || CollectionUtils.isEmpty(planBatch.getTransportationOrder().getServices())) {
+
+            orderServicePayments = Collections.emptyList();
+            return;
+        }
+
+        orderServicePayments = planBatch.getTransportationOrder()
+                .getServices()
+                .stream()
+                .flatMap(o -> o.getPayments()
+                        .stream()
+                        .map(s -> OrderServicePaymentDto.builder()
+                                .paymentAssignmentOrderNumber(s.getPaymentAssignmentOrderNumber())
+                                .serviceProviderName(o.getServiceProvider().getName())
+                                .serviceName(s.getService().getName())
+                                .quantityIn(s.getQuantityIn())
+                                .quantityOut(s.getQuantityOut())
+                                .tariffRate(s.getTariffRate())
+                                .paymentSum(s.getPaymentSum())
+                                .taxSum(s.getTaxSum())
+                                .taxRate(s.getTaxRate())
+                                .currency(s.getCurrency().getCode())
+                                .providerSerialNumber(o.getProviderSerialNumber())
+                                .serviceSerialNumber(o.getServiceSerialNumber())
+                                .build()))
+                .collect(Collectors.toList());
+
+        orderServicePayments.sort(Comparator.comparing(OrderServicePaymentDto::getProviderSerialNumber)
+                .thenComparing(OrderServicePaymentDto::getServiceSerialNumber)
+                .thenComparing(OrderServicePaymentDto::getServiceName));
+    }
+
     private void setOilTypeFromContract(ContractDto contract) {
         fillOilTypesFromContract(contract);
 
@@ -275,5 +318,25 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void sendToLukoil() {
         save();
+    }
+
+    @Component
+    @ViewScoped
+    @Getter
+    @Builder
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class OrderServicePaymentDto implements Serializable {
+        Integer paymentAssignmentOrderNumber;
+        String serviceProviderName;
+        String serviceName;
+        BigDecimal quantityIn;
+        BigDecimal quantityOut;
+        BigDecimal tariffRate;
+        BigDecimal paymentSum;
+        BigDecimal taxSum;
+        BigDecimal taxRate;
+        String currency;
+        int providerSerialNumber;
+        int serviceSerialNumber;
     }
 }

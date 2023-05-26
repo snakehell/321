@@ -2,9 +2,13 @@
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:o="http://omnifaces.org/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
+                       var="PlanBatchType"/>
 
     <h:form id="planBatchEditorForm">
         <i:editor id="planBatchEditor"
@@ -27,15 +31,22 @@
                        titleStyleClass="tab">
                     <ui:include src="planBatchGeneralInfoTab.xhtml"/>
                 </p:tab>
+
+                <p:tab id="planBatchTransportDocumentsTab"
+                       title="#{applicationBundle['transportDocuments']}"
+                       rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
+                                   or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                   or planBatch.planBatchType eq PlanBatchType.AGENT_OIL}"
+                       titleStyleClass="tab">
+                    <ui:include src="planBatchTransportDocumentsTab.xhtml"/>
+                </p:tab>
             </p:tabView>
 
-            <div class="right-align">
-                <p:commandLink id="close"
-                               value="#{applicationBundle['sendToLukoil']}"
+            <div class="card-action right-align">
+                <p:commandLink value="#{applicationBundle['sendToLukoil']}"
                                process="@form"
                                action="#{planBatchEditor.sendToLukoil()}"
-                               styleClass="btn waves-effect waves-light">
-                </p:commandLink>
+                               styleClass="btn waves-effect"/>
             </div>
         </i:editor>
     </h:form>
