@@ -8,7 +8,9 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -17,6 +19,13 @@ import java.util.Optional;
 public class CurrencyService {
     Currencies currencies;
     CurrencyMapper mapper;
+
+    public List<CurrencyDto> getAll() {
+        return currencies.getAll()
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.toList());
+    }
 
     public Optional<Currency> findByCode(String code) {
         return currencies.findByCode(code);

@@ -83,4 +83,10 @@ public class Tariff {
     @JoinColumn(name = "currency_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     Currency currency;
+
+    /**
+     * Признак ручного создания.
+     */
+    @Column(name = "manually", nullable = false)
+    boolean manually = false;
 }
