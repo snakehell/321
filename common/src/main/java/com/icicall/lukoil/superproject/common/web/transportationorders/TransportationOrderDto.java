@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -62,6 +63,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     Boolean compounding;
     String licence;
     String declaration;
+    RouteDto route;
     boolean deleted;
     List<OrderServiceDto> services;
 }
