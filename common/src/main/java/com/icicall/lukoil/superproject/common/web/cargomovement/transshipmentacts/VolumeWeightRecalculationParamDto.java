@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.volumeweightrecalculationparams;
+package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
@@ -13,7 +13,7 @@ import java.util.UUID;
 @Builder
 public class VolumeWeightRecalculationParamDto implements Serializable, Identifiable<UUID> {
     UUID id;
-    String code;
+    OilQualityIndicator qualityIndicator;
     BigDecimal value;
     UomDto uom;
 }
