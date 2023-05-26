@@ -19,13 +19,10 @@
                    value="#{tariffSectionEditor.tariffSection}"/>
 
             <div class="row">
-                <p:column headerText="#{portalBundle['id']}"
-                          styleClass="">
-                    <i:inputText value="#{tariffSection.id}"
-                                 label="#{portalBundle['id']}"
-                                 disabled="true"
-                                 styleClass="col s12"/>
-                </p:column>
+                <i:inputText value="#{tariffSection.id}"
+                             label="#{portalBundle['id']}"
+                             disabled="true"
+                             styleClass="col s12"/>
 
                 <i:inputText value="#{tariffSection.name}"
                              label="#{applicationBundle['sectionName']}"
@@ -44,16 +41,17 @@
                                    var="CargoType"/>
                 <i:selectOneMenu value="#{tariffSection.cargoType}"
                                  label="#{applicationBundle['cargoType']}"
+                                 hideNoSelectionOption="true"
                                  required="true"
                                  styleClass="col s6">
-                    <f:selectItem/>
-                    <f:selectItems value="#{CargoType.values()}"
+                    <f:selectItem noSelectionOption="true"/>
+                    <f:selectItems value="#{availableCargoTypes.values}"
                                    var="cargoType"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                     <p:ajax event="change"
                             process="@this"
                             partialSubmit="true"
-                            update="@this tariffSectionTariffEditor"/>
+                            update="@this tariffSectionEditorForm:tariffSectionEditor:tariffSectionTariffEditor"/>
                 </i:selectOneMenu>
 
                 <i:inputText value="#{tariffSection.length}"
@@ -106,7 +104,7 @@
                                   styleClass="numeric">
                             <h:outputText value="#{tariff.price}">
                                 <f:convertNumber minFractionDigits="0"
-                                                 maxFractionDigits="2"/>
+                                                 maxFractionDigits="4"/>
                             </h:outputText>
                         </p:column>
 

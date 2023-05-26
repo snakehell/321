@@ -42,35 +42,30 @@
 
                     <i:datepicker value="#{tariff.startDate}"
                                   label="#{applicationBundle['actionStartDate']}"
-                                  styleClass="col s12 m6"/>
+                                  styleClass="col s12 m4"/>
 
                     <super:materialTechnicalResourceTreeSingleChooser value="#{tariff.serviceType}"
                                                                       label="#{applicationBundle['material']}"
                                                                       required="true"
                                                                       cargoType="#{tariff.tariffSection.cargoType}"
-                                                                      styleClass="col s12 m6"/>
-
-                    <i:inputText value="#{tariff.serviceType.name}"
-                                 label="#{applicationBundle['service']}"
-                                 disabled="true"
-                                 styleClass="col s12 m6"/>
+                                                                      styleClass="col s12 m8"/>
 
                     <i:inputText value="#{tariff.price}"
                                  label="#{applicationBundle['price']}"
-                                 styleClass="col s12 m6">
+                                 styleClass="col s12 m4">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
 
                     <i:inputText value="#{tariff.currency.name}"
                                  label="#{applicationBundle['currency']}"
                                  disabled="true"
-                                 styleClass="col s12 m6"/>
+                                 styleClass="col s12 m4"/>
 
                     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Unit"
                                        var="Unit"/>
                     <i:selectOneMenu value="#{tariff.unit}"
                                      label="#{applicationBundle['unit']}"
-                                     styleClass="col s12 m6">
+                                     styleClass="col s12 m4">
                         <f:selectItem/>
                         <f:selectItems value="#{Unit.values()}"
                                        var="unit"
