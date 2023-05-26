@@ -29,4 +29,11 @@ public class ApplicationResourceBundleConfig {
         final String messagesName = "com.icicall.lukoil.superproject.web.Messages";
         return ResourceBundle.getBundle(messagesName, localeController.getLocale());
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle printedFormBundle(LocaleController localeController) {
+        final String printedFormName = "com.icicall.lukoil.superproject.web.PrintedForm";
+        return ResourceBundle.getBundle(printedFormName, localeController.getLocale());
+    }
 }

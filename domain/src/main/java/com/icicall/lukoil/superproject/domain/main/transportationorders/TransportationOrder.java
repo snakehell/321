@@ -94,8 +94,8 @@ public class TransportationOrder {
     /**
      * Порядковый номер изменения заказа.
      */
-    @Column(name = "change_number")
-    Integer changeNumber;
+    @Column(name = "change_number", nullable = false)
+    int changeNumber = 0;
 
     /**
      * Рынок/Категория поставки.

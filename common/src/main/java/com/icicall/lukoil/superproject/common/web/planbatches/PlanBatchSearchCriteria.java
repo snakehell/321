@@ -11,10 +11,12 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.YearMonth;
+import java.util.List;
 
 @Value
 @Builder
 public class PlanBatchSearchCriteria {
+    List<Integer> ids;
     String username;
     String template;
     String number;

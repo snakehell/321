@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.application.planbatches;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -40,5 +41,10 @@ public class PlanBatchService {
     @Transactional
     public void save(PlanBatchDto planBatchDto) {
         planBatches.add(mapper.mapToEntity(planBatchDto));
+    }
+
+    @Transactional
+    public PlanBatch save(PlanBatch planBatch) {
+        return planBatches.add(planBatch);
     }
 }

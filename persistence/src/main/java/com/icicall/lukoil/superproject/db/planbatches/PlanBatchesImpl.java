@@ -12,6 +12,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
@@ -39,6 +40,10 @@ public class PlanBatchesImpl implements PlanBatches {
 
     private Condition buildCondition(PlanBatchSearchCriteria searchCriteria) {
         Condition condition = noCondition();
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            condition = condition.and(PLAN_BATCHES.ID.in(searchCriteria.getIds()));
+        }
 
         if (StringUtils.hasText(searchCriteria.getNumber())) {
             condition = condition.and(PLAN_BATCHES.EXTERNAL_CODE.eq(searchCriteria.getNumber()));

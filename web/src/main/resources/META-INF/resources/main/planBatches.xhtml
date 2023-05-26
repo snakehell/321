@@ -137,6 +137,29 @@
                                 <i class="fa fa-columns"/>
                             </button>
                         </i:toolbarItem>
+
+                        <i:dropdown id="excelDropdown"
+                                    title="#{portalBundle['exportToExcel']}"
+                                    constrainWidth="false"
+                                    rendered="#{planBatchesManager.items.size() > 0}"
+                                    handleStyleClass="header-button dropdown-button btn-flat waves-effect"
+                                    icon="fa fa-file-excel-o">
+                            <li>
+                                <p:commandLink value="#{applicationBundle['generateOrder']}"
+                                               action="#{planBatchesManager.generateOrderExcel()}"/>
+                            </li>
+                            <li>
+                                <p:commandLink value="#{applicationBundle['generateOrderCorrection']}"
+                                               action="#{planBatchesManager.generateOrderCorrectionExcel()}"/>
+                            </li>
+                        </i:dropdown>
+
+                        <div>
+                            <button id="hiddenDownloadTransportationOrderReportButton"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{planBatchesManager.downloadReport()}"/>
+                        </div>
                     </f:facet>
 
                     <p:columnToggler datasource="planBatchesTable"
