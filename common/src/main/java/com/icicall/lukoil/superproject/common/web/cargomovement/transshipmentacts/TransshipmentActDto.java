@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.volumeweightrecalculationparams.VolumeWeightRecalculationParamDto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

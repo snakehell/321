@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 import javax.faces.view.ViewScoped;
 import java.util.Comparator;
 
-import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.reverseOrder;
 
@@ -21,6 +20,8 @@ import static java.util.Comparator.reverseOrder;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TariffEditor {
 
+    final TariffCopyStrategy tariffCopyStrategy;
+
     @Getter
     boolean opened;
 
@@ -28,7 +29,7 @@ public class TariffEditor {
     TariffDto tariff;
 
     public void prepare(TariffDto tariff) {
-        this.tariff = tariff;
+        this.tariff = tariffCopyStrategy.copy(tariff);
     }
 
     public void close() {
@@ -50,9 +51,7 @@ public class TariffEditor {
     }
 
     private Comparator<TariffDto> getTariffComparator() {
-        Comparator<TariffDto> comparing = comparing(t -> t.getServiceType().getName(), naturalOrder());
-
-        return comparing
+        return Comparator.<TariffDto, String>comparing(t -> t.getServiceType().getName(), naturalOrder())
                 .thenComparing(TariffDto::getStartDate, reverseOrder());
     }
 }

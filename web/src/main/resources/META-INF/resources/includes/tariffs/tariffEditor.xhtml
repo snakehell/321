@@ -43,7 +43,7 @@
                     <i:datepicker value="#{tariff.startDate}"
                                   label="#{applicationBundle['actionStartDate']}"
                                   disabled="#{!tariff.manually}"
-                                  styleClass="col s12 m6"/>
+                                  styleClass="col s12 m4"/>
 
                     <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                                       value="#{tariff.serviceType}"
@@ -52,7 +52,7 @@
                                                                       cargoType="#{tariff.tariffSection.cargoType}"
                                                                       onChange="onMtrChange()"
                                                                       disabled="#{!tariff.manually}"
-                                                                      styleClass="col s12 m6"/>
+                                                                      styleClass="col s12 m8"/>
                     <p:remoteCommand name="onMtrChange"
                                      process="@this mtrChooser"
                                      update="serviceTypeName"
@@ -67,7 +67,7 @@
                     <i:inputText value="#{tariff.price}"
                                  label="#{applicationBundle['price']}"
                                  disabled="#{!tariff.manually}"
-                                 styleClass="col s12 m6">
+                                 styleClass="col s12 m4">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
 
@@ -86,7 +86,7 @@
                     <i:selectOneMenu value="#{tariff.unit}"
                                      label="#{applicationBundle['unit']}"
                                      disabled="#{!tariff.manually}"
-                                     styleClass="col s12 m6">
+                                     styleClass="col s12 m4">
                         <f:selectItem/>
                         <f:selectItems value="#{Unit.values()}"
                                        var="unit"
