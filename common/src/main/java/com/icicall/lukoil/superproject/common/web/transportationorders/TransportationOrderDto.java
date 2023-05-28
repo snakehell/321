@@ -66,4 +66,5 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     RouteDto route;
     boolean deleted;
     List<OrderServiceDto> services;
+    String unloadType;
 }

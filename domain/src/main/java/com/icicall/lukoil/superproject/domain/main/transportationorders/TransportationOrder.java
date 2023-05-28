@@ -290,4 +290,8 @@ public class TransportationOrder {
      */
     @OneToMany(mappedBy = "transportationOrder")
     List<OrderService> services = new ArrayList<>();
+
+    @Column(name = "unload_type")
+    @Enumerated(EnumType.STRING)
+    UnloadType unloadType;
 }
