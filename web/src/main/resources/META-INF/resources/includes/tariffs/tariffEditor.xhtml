@@ -50,19 +50,8 @@
                                                                       label="#{applicationBundle['material']}"
                                                                       required="true"
                                                                       cargoType="#{tariff.tariffSection.cargoType}"
-                                                                      onChange="onMtrChange()"
                                                                       disabled="#{!tariff.manually}"
                                                                       styleClass="col s12 m8"/>
-                    <p:remoteCommand name="onMtrChange"
-                                     process="@this mtrChooser"
-                                     update="serviceTypeName"
-                                     partialSubmit="true"/>
-
-                    <i:inputText id="serviceTypeName"
-                                 value="#{tariff.serviceType.name}"
-                                 label="#{applicationBundle['service']}"
-                                 disabled="true"
-                                 styleClass="col s12 m6"/>
 
                     <i:inputText value="#{tariff.price}"
                                  label="#{applicationBundle['price']}"
@@ -75,7 +64,7 @@
                                      label="#{applicationBundle['currency']}"
                                      disabled="#{!tariff.manually}"
                                      converter="#{selectItemsIdentifiableConverter}"
-                                     styleClass="col s12 m6">
+                                     styleClass="col s12 m4">
                         <f:selectItems value="#{tariffManager.currencies}"
                                        var="cur"
                                        itemLabel="#{cur.name}"/>
