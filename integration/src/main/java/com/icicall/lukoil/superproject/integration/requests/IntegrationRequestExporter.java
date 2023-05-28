@@ -1,0 +1,86 @@
+package com.icicall.lukoil.superproject.integration.requests;
+
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.domain.main.requests.DataFlow;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
+import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
+import com.icicall.lukoil.superproject.integration.exporter.Exporter;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.validation.constraints.NotEmpty;
+import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SENT;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SKIPPED_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.UNKNOWN;
+
+@Component
+@Transactional
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class IntegrationRequestExporter {
+    @Value("${integration.system.receiver.lukoil}")
+    String systemReceiverLukoil;
+    @Value("${integration.system.receiver.ngdo}")
+    String tankerSystemReceiverNgdo;
+    @Value("${integration.system.sender}")
+    String systemSender;
+
+    IntegrationRequestExporterConfigFactory configFactory;
+    IntegrationRequestService integrationRequestService;
+    Exporter exporter;
+
+    public ExportResult<IntegrationRequest> export(@NotEmpty UUID integrationRequestId) {
+        IntegrationRequest integrationRequest = integrationRequestService.get(integrationRequestId);
+        DataFlow dataFlow = integrationRequest.getDataFlow();
+        ExportResult<IntegrationRequest> exportResult;
+
+        if (dataFlow == DataFlow.TANKERS) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil, tankerSystemReceiverNgdo);
+            exportResult = exporter.export(integrationRequest, configFactory.getTankerExportConfig(integrationRequest));
+        } else {
+            exportResult = ExportResult.builder(integrationRequest)
+                    .addError("Export configuration for data flow not found!")
+                    .build();
+        }
+
+        integrationRequestService.addIntegrationStatus(integrationRequest,
+                mapStatus(exportResult.getStatus()),
+                exportResult.getMessage());
+
+        return exportResult;
+    }
+
+    //TODO: refactor systems' updates
+    private IntegrationRequest completeRequest(IntegrationRequest integrationRequest, String... systemReceivers) {
+        integrationRequest.setSystemSender(systemSender);
+        integrationRequest.setSystemReceivers(systemReceivers);
+        return integrationRequestService.save(integrationRequest);
+    }
+
+    private IntegrationRequestStatus.Status mapStatus(ExportResult.Status status) {
+        if (status == null || status == ExportResult.Status.UNKNOWN) {
+            return UNKNOWN;
+        }
+        if (status == ExportResult.Status.FAILURE) {
+            return FAILED_TRANSFER;
+        }
+        if (status == ExportResult.Status.SUCCESS) {
+            return SENT;
+        }
+        if (status == ExportResult.Status.SKIPPED) {
+            return SKIPPED_TRANSFER;
+        }
+        log.warn("Return unknown ExportResult.Status: {}", status);
+        return UNKNOWN;
+    }
+}

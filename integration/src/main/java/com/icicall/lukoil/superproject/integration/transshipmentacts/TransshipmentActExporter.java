@@ -39,7 +39,7 @@ import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.EXPO
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Slf4j
 public class TransshipmentActExporter {
-    @Value("${integration.system.receiver}")
+    @Value("${integration.system.receiver.lukoil}")
     String systemReceiver;
 
     final TransshipmentActService transshipmentActService;
