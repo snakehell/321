@@ -20,8 +20,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransportationOrderExcelExporter {
-    private static final String SINGLE = "/META-INF/resources/exceltemplates/transportationOrderTemplate.xlsx";
-    private static final String MULTIPLE = "/META-INF/resources/exceltemplates/transportationOrdersTemplate.xlsx";
+    public static final String SINGLE = "/META-INF/resources/exceltemplates/transportationOrderSingleTemplate.xlsx";
+    public static final String MULTIPLE = "/META-INF/resources/exceltemplates/transportationOrderMultipleTemplate.xlsx";
 
     final PrintedFormHelper printedFormHelper;
 
@@ -29,19 +29,13 @@ public class TransportationOrderExcelExporter {
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
 
-        ExcelProcessor excelProcessor = new ExcelProcessor(getTemplatePath(printedForm));
+        ExcelProcessor excelProcessor = new ExcelProcessor(printedForm.getTemplatePath());
 
         byte[] bytes = excelProcessor.process(data);
 
         Faces.sendFile(bytes,
                 generateFileName(printedForm),
                 true);
-    }
-
-    private String getTemplatePath(TransportationOrderPrintedForm printedForm) {
-        return printedForm.getItems().size() == 1
-                ? SINGLE
-                : MULTIPLE;
     }
 
     private String generateFileName(TransportationOrderPrintedForm printedForm) {

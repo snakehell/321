@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.NonNull;
 
 import java.util.Collection;
+import java.util.Optional;
 
 public interface PlanBatches {
 
@@ -13,4 +14,6 @@ public interface PlanBatches {
     PlanBatch get(@NonNull Integer id);
 
     PlanBatch add(PlanBatch planBatch);
+
+    Optional<PlanBatch> findLastLinkedTransportationOrder(@NonNull Integer id);
 }

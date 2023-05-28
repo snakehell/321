@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
+import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.EmpowermentPrintedForm;
@@ -14,16 +15,22 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
+
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
 
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderPrintedFormBuilder {
     List<TransportationOrderPrintedFormHolder> holders;
+    ResourceBundle customEnumValuesBundle;
 
     public TransportationOrderPrintedForm generatePrintedForm() {
         var items = holders.stream()
                 .map(this::buildItem)
+                .sorted(comparing(TransportationOrderPrintedFormItem::getMaterial, naturalOrder()))
                 .collect(Collectors.toList());
 
         return TransportationOrderPrintedForm.builder()
@@ -38,11 +45,12 @@ public class TransportationOrderPrintedFormBuilder {
     private TransportationOrderPrintedFormHeaderInfo buildHeaderInfo() {
         var holder = extractSingle();
         var transportationOrder = holder.getTransportationOrder();
+        var planBatch = holder.getPlanBatch();
 
         return TransportationOrderPrintedFormHeaderInfo.builder()
                 .currentYearMonth(buildCurrentYearMonth())
                 .consignor(transportationOrder.getConsignor().getName())
-                .cargoType(buildCargoType(holder.getCargoType()))
+                .cargoType(buildCargoType(planBatch.getCargoType()))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .build();
@@ -80,23 +88,15 @@ public class TransportationOrderPrintedFormBuilder {
     }
 
     private String buildMarket(Market market) {
-        return market == Market.INTERNAL
-                ? "Внутренние поставки"
-                : "Экспорт";
+        return Functions.getEnumDescriptionFromBundle(customEnumValuesBundle, market);
     }
 
     private String buildCurrentYearMonth() {
-        Calendar calendar = Calendar.getInstance();
-
-        return new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(calendar.getTime());
+        return new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(Calendar.getInstance());
     }
 
     private String buildCargoType(CargoType cargoType) {
-        return cargoType == CargoType.OIL
-                ? "нефти"
-                : cargoType == CargoType.OIL_PRODUCT
-                ? "нефтепродуктов"
-                : "";
+        return Functions.getEnumDescriptionFromBundle(customEnumValuesBundle, cargoType).toLowerCase();
     }
 
     private boolean isCreation() {

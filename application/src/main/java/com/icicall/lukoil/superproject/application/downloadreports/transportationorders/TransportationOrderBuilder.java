@@ -17,13 +17,14 @@ import java.util.UUID;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class TransportationOrderReportService {
+public class TransportationOrderBuilder {
     final TransportationOrderService transportationOrderService;
 
     public TransportationOrderDto buildTransportationOrder(PlanBatchDto planBatch) {
         TransportationOrderDto transportationOrder = planBatch.getTransportationOrder();
 
         if (transportationOrder != null) {
+            transportationOrder.setId(UUID.randomUUID());
             transportationOrder.setQuantity(planBatch.getAmount().getValue());
             transportationOrder.setChangeNumber(transportationOrder.getChangeNumber() + 1);
             transportationOrder.setPlanBatch(planBatch);
@@ -31,7 +32,7 @@ public class TransportationOrderReportService {
             return transportationOrder;
         }
 
-        int serialNumber = transportationOrderService.getNextSerialNumber();
+        int serialNumber = transportationOrderService.getNextSerialNumber(planBatch);
         String generatedNumber = generateNumber(planBatch, serialNumber);
 
         var newTransportationOrder = TransportationOrderDto.builder()
@@ -61,24 +62,15 @@ public class TransportationOrderReportService {
     }
 
     private String generateNumber(PlanBatchDto planBatch, int serialNumber) {
-        final int minimumRequiredLength = 5;
-
         String cargoType = planBatch.getCargoType() == CargoType.OIL
                 ? "Н"
                 : "НП";
         String registryNumber = planBatch.getTransportationContract().getRegistryNumber();
 
-        String number = registryNumber.contains("НП")
-                ? registryNumber.replaceAll("НП00", "")
-                : registryNumber.replaceAll("00", "");
+        String number = registryNumber.contains(cargoType)
+                ? registryNumber.replaceAll("\\D+0*", "")
+                : registryNumber.replaceAll("^0+", "");
 
-        String serialNumberString = String.valueOf(serialNumber);
-
-        if (serialNumberString.length() < minimumRequiredLength) {
-            serialNumberString = "0".repeat(minimumRequiredLength - serialNumberString.length())
-                    .concat(serialNumberString);
-        }
-
-        return cargoType.concat(number).concat("-").concat(serialNumberString);
+        return String.format("%s%s-%05d", cargoType, number, serialNumber);
     }
 }

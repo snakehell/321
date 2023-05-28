@@ -12,6 +12,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderExcelExporter.MULTIPLE;
+import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderExcelExporter.SINGLE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BIG_DECIMAL_VALUE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BOOLEAN;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_DATE;
@@ -254,6 +256,12 @@ public class TransportationOrderPrintedForm {
         @Builder.Default
         Boolean headLossCalculated = DEFAULT_BOOLEAN;
 
+    }
+
+    public String getTemplatePath() {
+        return getItems().size() == 1
+                ? SINGLE
+                : MULTIPLE;
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

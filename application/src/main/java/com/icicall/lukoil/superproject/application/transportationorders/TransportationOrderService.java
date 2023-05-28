@@ -41,7 +41,7 @@ public class TransportationOrderService {
         return transportationOrders.add(entity);
     }
 
-    public int getNextSerialNumber() {
-        return transportationOrders.getNextSerialNumber();
+    public int getNextSerialNumber(PlanBatchDto planBatch) {
+        return transportationOrders.getNextSerialNumber(planBatch.getTransportationContract().getId());
     }
 }

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.application.planbatches;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -46,5 +48,14 @@ public class PlanBatchService {
     @Transactional
     public PlanBatch save(PlanBatch planBatch) {
         return planBatches.add(planBatch);
+    }
+
+    public TransportationOrderDto getLastLinkedTransportationOrder(@NonNull Integer id) {
+        Optional<PlanBatch> lastLinkedTransportationOrder = planBatches.findLastLinkedTransportationOrder(id);
+
+        return lastLinkedTransportationOrder
+                .map(mapper::mapToDto)
+                .map(PlanBatchDto::getTransportationOrder)
+                .orElse(null);
     }
 }
