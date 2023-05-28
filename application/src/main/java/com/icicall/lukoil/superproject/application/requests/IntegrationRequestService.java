@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.constraints.NotNull;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -39,8 +40,17 @@ public class IntegrationRequestService {
     public void post(DataFlow dataFlow, Collection<? extends ExportEntity> entities) {
         IntegrationRequest integrationRequest = save(buildRequest(dataFlow, entities));
 
-        jobFactory.createJob(JobTypes.INTEGRATION_REQUEST, integrationRequest.getId());
+        post(integrationRequest);
+    }
 
+    @Transactional
+    public void post(DataFlow dataFlow, ExportEntity entity) {
+        IntegrationRequest integrationRequest = save(buildRequest(dataFlow, List.of(entity)));
+        post(integrationRequest);
+    }
+
+    private void post(IntegrationRequest integrationRequest) {
+        jobFactory.createJob(JobTypes.INTEGRATION_REQUEST, integrationRequest.getId());
         addIntegrationStatus(integrationRequest, IntegrationRequestStatus.Status.POSTED);
     }
 

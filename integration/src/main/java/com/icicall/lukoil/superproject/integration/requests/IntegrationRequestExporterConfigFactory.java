@@ -1,14 +1,18 @@
 package com.icicall.lukoil.superproject.integration.requests;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.integration.common.TransferDto;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportConfig;
+import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
+import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
 import com.icicall.lukoil.superproject.integration.utils.RpcSender;
@@ -33,6 +37,7 @@ import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.EXPO
 public class IntegrationRequestExporterConfigFactory {
     IntegrationRequestService integrationRequestService;
     TankerService tankerService;
+    PlanBatchService planBatchService;
     ResourceBundle messagesBundle;
     ObjectMapper objectMapper;
     RpcSender sender;
@@ -50,6 +55,27 @@ public class IntegrationRequestExporterConfigFactory {
                         return false;
                     }
                     return sender.send(RabbitConfig.TANKERS_QUEUE, requestDto);
+                },
+                (entity, response, exportResult) -> {
+                    if (!response) {
+                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
+                    }
+                });
+    }
+
+    public ExportConfig<Collection<PlanBatch>, IntegrationRequest, TransferDto<Collection<PlanBatchDto>>, Boolean>
+            getPlanBatchExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> planBatchService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertPlanBatchToPlanBatchDtoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.PLAN_BATCHES_QUEUE, requestDto);
                 },
                 (entity, response, exportResult) -> {
                     if (!response) {

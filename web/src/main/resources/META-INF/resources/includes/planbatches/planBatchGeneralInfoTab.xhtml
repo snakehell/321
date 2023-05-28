@@ -18,6 +18,8 @@
                        var="ContractType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Market"
                        var="Market"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
+                       var="ApprovalStatus"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
@@ -28,32 +30,33 @@
                              label="#{applicationBundle['businessOperation']}"
                              converter="#{selectItemsIdentifiableConverter}"
                              required="true"
-                             styleClass="col s12 m6">
+                             styleClass="col s12">
                 <f:selectItems value="#{planBatchEditor.businessOperations}"
                                var="businessOperation"
                                itemLabel="#{businessOperation.name}"/>
             </i:selectOneMenu>
 
+        </div>
+        <div class="row">
             <i:inputText label="#{applicationBundle['number']}"
                          value="#{planBatch.id}"
                          disabled="true"
-                         styleClass="col s12 m6"/>
-        </div>
-        <div class="row">
+                         styleClass="col s12 m3"/>
+
             <i:datepicker label="#{applicationBundle['creationDate']}"
                           value="#{planBatch.creationDate}"
                           disabled="true"
-                          styleClass="col s12 m2"/>
+                          styleClass="col s12 m3"/>
 
             <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
                                 value="#{planBatch.shippingPeriod}"
-                                styleClass="col s12 m4"/>
+                                styleClass="col s12 m3"/>
 
             <i:selectOneMenu id="marketSelectOneMenu"
                              value="#{planBatch.market}"
                              label="#{applicationBundle['market']}"
                              required="true"
-                             styleClass="col s12 m6">
+                             styleClass="col s12 m3">
                 <f:selectItem/>
                 <f:selectItems value="#{Market.values()}"
                                var="market"
@@ -381,6 +384,17 @@
                                    label="#{applicationBundle['salesOrder']}"
                                    contractType="#{ContractType.SO}"
                                    styleClass="col s12 m6"/>
+        </div>
+
+        <div class="row">
+            <i:selectOneMenu value="#{planBatch.approvalStatus}"
+                             label="#{applicationBundle['status']}"
+                             required="true"
+                             styleClass="col s12 m6">
+                <f:selectItems value="#{ApprovalStatus.values()}"
+                               var="approvalStatus"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
+            </i:selectOneMenu>
         </div>
     </div>
 </ui:composition>

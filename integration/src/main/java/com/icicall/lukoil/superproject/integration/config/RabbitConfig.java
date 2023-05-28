@@ -40,6 +40,7 @@ public class RabbitConfig {
     public static final String SHIPMENTS_QUEUE = "super.shipments_queue";
     public static final String TRANSSHIPMENT_ACTS_QUEUE = "super.integration_transshipment_acts_queue";
     public static final String TANKERS_QUEUE = "super.integration_tankers_queue";
+    public static final String PLAN_BATCHES_QUEUE = "super.integration_plan_batches_queue";
     public static final String INCOMING_PROCESSING_STATUSES_QUEUE =
             "super.integration_incoming_processing_statuses_queue";
     public static final String KSSS_COUNTERPARTIES_QUEUE = "super.ksss_counterparties_queue";

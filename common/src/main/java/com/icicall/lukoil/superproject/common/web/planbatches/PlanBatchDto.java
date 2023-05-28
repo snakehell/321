@@ -4,11 +4,13 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -25,6 +27,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -36,7 +39,7 @@ import java.util.List;
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class PlanBatchDto implements Serializable, Identifiable<Integer> {
+public class PlanBatchDto implements Serializable, Identifiable<Integer>, ExportEntity {
     @EqualsAndHashCode.Include
     Integer id;
     String number;
@@ -75,9 +78,24 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer> {
     String oilProductSupplyPlan;
     String exportChart;
     String route;
+    @Builder.Default
+    ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
+    Instant approvalStatusTimestamp;
 
     @Builder.Default
     List<PlanBatchLicenseAreaDto> licenseAreas = new ArrayList<>();
 
     boolean deleted;
+
+    @Override
+    public String getEntityId() {
+        return id == null
+                ? null
+                : String.valueOf(id);
+    }
+
+    @Override
+    public Instant getEntityIntegrationVersion() {
+        return approvalStatusTimestamp;
+    }
 }

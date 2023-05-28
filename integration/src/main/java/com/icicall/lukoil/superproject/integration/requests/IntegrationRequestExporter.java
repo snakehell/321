@@ -47,6 +47,10 @@ public class IntegrationRequestExporter {
         if (dataFlow == DataFlow.TANKERS) {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil, tankerSystemReceiverNgdo);
             exportResult = exporter.export(integrationRequest, configFactory.getTankerExportConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.PLAN_BATCHES) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest,
+                    configFactory.getPlanBatchExportConfig(integrationRequest));
         } else {
             exportResult = ExportResult.builder(integrationRequest)
                     .addError("Export configuration for data flow not found!")
