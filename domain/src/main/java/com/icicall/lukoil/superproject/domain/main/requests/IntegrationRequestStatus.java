@@ -58,12 +58,6 @@ public class IntegrationRequestStatus {
     @Column(name = "message")
     String message;
 
-    public static IntegrationRequestStatus of(IntegrationRequest integrationRequest) {
-        IntegrationRequestStatus integrationRequestStatus = new IntegrationRequestStatus();
-        integrationRequestStatus.setIntegrationRequestId(integrationRequest.getId());
-        return integrationRequestStatus;
-    }
-
     /**
      * Статус запроса.
      */

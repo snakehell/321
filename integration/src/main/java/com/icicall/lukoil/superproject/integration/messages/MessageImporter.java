@@ -4,8 +4,10 @@ import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
 import com.icicall.ideal.integrator.importer.impl.DtoValidation;
 import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMessageService;
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.domain.main.messages.Response;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ public class MessageImporter {
     OutboundMessageService service;
     @com.icicall.ideal.integrator.importer.impl.Transactional
     Importer importer;
+    IntegrationRequestService integrationRequestService;
     TransshipmentActService transshipmentActService;
 
     @RabbitListener(queues = RabbitConfig.INCOMING_PROCESSING_STATUSES_QUEUE)
@@ -53,7 +56,15 @@ public class MessageImporter {
 
                     updateEntity(dto);
                 },
-                (entity, status) -> Optional.of(service.save(entity)));
+                (entity, status) -> {
+                    IntegrationRequestStatus.Status requestStatus = entity.getStatus() > 0
+                            ? IntegrationRequestStatus.Status.ERROR
+                            : IntegrationRequestStatus.Status.SUCCESS;
+                    integrationRequestService.addIntegrationStatus(entity.getMessageId(),
+                            requestStatus,
+                            entity.getSerializedMessages());
+                    return Optional.of(service.save(entity));
+                });
     }
 
     private void updateEntity(ProcessingStatusMessageDto dto) {

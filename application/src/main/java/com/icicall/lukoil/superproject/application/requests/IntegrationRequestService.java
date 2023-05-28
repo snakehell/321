@@ -69,13 +69,22 @@ public class IntegrationRequestService {
     }
 
     @Transactional
-    public void addIntegrationStatus(@NotNull IntegrationRequest integrationRequest,
+    public void addIntegrationStatus(@NotNull UUID integrationRequestId,
                                      @NotNull IntegrationRequestStatus.Status status,
                                      String message) {
-        IntegrationRequestStatus integrationRequestStatus = IntegrationRequestStatus.of(integrationRequest);
+        IntegrationRequestStatus integrationRequestStatus = new IntegrationRequestStatus();
+
+        integrationRequestStatus.setIntegrationRequestId(integrationRequestId);
         integrationRequestStatus.setStatus(status);
         integrationRequestStatus.setMessage(message);
         integrationRequests.add(integrationRequestStatus);
+    }
+
+    @Transactional
+    public void addIntegrationStatus(@NotNull IntegrationRequest integrationRequest,
+                                     @NotNull IntegrationRequestStatus.Status status,
+                                     String message) {
+        addIntegrationStatus(integrationRequest.getId(), status, message);
     }
 
     @Transactional
