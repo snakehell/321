@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.integration.notifications;
 
-import com.icicall.lukoil.superproject.integration.common.DocumentStatus;
 import com.icicall.lukoil.superproject.integration.common.TransferDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -8,7 +7,6 @@ import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 
 import javax.validation.constraints.NotNull;
-import java.util.Collection;
 
 /**
  * Событие о передаче статуса обработки.
@@ -16,9 +14,9 @@ import java.util.Collection;
 @AllArgsConstructor
 @Getter
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public abstract class DocumentStatusTransferQueueEvent {
+public abstract class TransferQueueMessage<T> {
 
-    TransferDto<Collection<DocumentStatus>> transferDto;
+    TransferDto<T> transferDto;
 
     @NotNull
     abstract String getQueueName();
