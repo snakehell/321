@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.tankers;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,6 +12,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 
 @Data
@@ -19,9 +21,10 @@ import java.time.LocalDate;
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class TankerDto implements Serializable, Identifiable<Integer> {
+public class TankerDto implements Serializable, Identifiable<Integer>, ExportEntity {
     @EqualsAndHashCode.Include
     Integer id;
+    Instant lastChangeTimestamp;
     Integer imo;
     Integer mmsi;
     String englishName;
@@ -42,4 +45,17 @@ public class TankerDto implements Serializable, Identifiable<Integer> {
     String owner;
     BigDecimal draught;
     boolean deleted;
+    boolean selected;
+
+    @Override
+    public String getEntityId() {
+        return id == null
+                ? null
+                : String.valueOf(id);
+    }
+
+    @Override
+    public Instant getEntityIntegrationVersion() {
+        return lastChangeTimestamp;
+    }
 }
