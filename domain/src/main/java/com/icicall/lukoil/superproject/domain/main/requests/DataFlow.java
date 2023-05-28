@@ -1,0 +1,56 @@
+package com.icicall.lukoil.superproject.domain.main.requests;
+
+/**
+ * Потоки интеграции.
+ */
+public enum DataFlow {
+    /**
+     * Справочник Танкеры.
+     */
+    TANKERS,
+
+    /**
+     * Акты слива, отгрузки и перевалки.
+     */
+    ACTS,
+
+    /**
+     * Акты инвентаризации.
+     */
+    INVENTORY_ACTS,
+
+    /**
+     * Дополнительные документы к актам слива, отгрузки и перевалки.
+     */
+    ACT_ADDITIONAL_DOCUMENTS,
+
+    /**
+     * Плановые партии.
+     */
+    PLAN_BATCHES,
+
+    /**
+     * Задания на платеж.
+     */
+    PAYMENT_ASSIGNMENTS,
+
+    /**
+     * Маршрутные поручения.
+     */
+    ROUTE_TELEGRAMS,
+
+    /**
+     * Фрахтовые расходы.
+     */
+    FREIGHT_COSTS,
+
+    /**
+     * Связь плановых партий.
+     */
+    PLAN_BATCHES_LINKS,
+
+    /**
+     * Справочник Тарифные участки.
+     */
+    TARIFF_SECTIONS
+}
