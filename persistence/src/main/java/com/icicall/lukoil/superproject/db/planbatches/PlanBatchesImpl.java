@@ -17,8 +17,10 @@ import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.Collection;
+import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -69,5 +71,18 @@ public class PlanBatchesImpl implements PlanBatches {
     @Transactional
     public PlanBatch add(PlanBatch planBatch) {
         return entityManager.merge(planBatch);
+    }
+
+    @Override
+    public Optional<PlanBatch> findLastLinkedTransportationOrder(@NonNull Integer id) {
+        val query = jooq.create()
+                .select()
+                .from(PLAN_BATCHES)
+                .join(TRANSPORTATION_ORDERS).on(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .where(PLAN_BATCHES.ID.eq(id))
+                .orderBy(TRANSPORTATION_ORDERS.SERIAL_NUMBER.desc(), TRANSPORTATION_ORDERS.CHANGE_NUMBER.desc())
+                .limit(1);
+
+        return jooq.fetchOptional(query, PlanBatch.class);
     }
 }

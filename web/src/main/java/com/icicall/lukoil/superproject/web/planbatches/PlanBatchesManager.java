@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.lukoil.superproject.application.downloadreports.transportationorders.TransportationOrderReportService;
+import com.icicall.lukoil.superproject.application.downloadreports.transportationorders.TransportationOrderBuilder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -20,7 +20,6 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormItem;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormBuilder;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormHolder;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
@@ -51,10 +50,11 @@ import java.util.stream.Collectors;
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
     final TransportationOrderService transportationOrderService;
-    final TransportationOrderReportService transportationOrderReportService;
+    final TransportationOrderBuilder transportationOrderBuilder;
     final TransportationOrderExcelExporter transportationOrderExporter;
     final PlanBatchCopyStrategy copyStrategy;
     final ResourceBundle messagesBundle;
+    final ResourceBundle customEnumValuesBundle;
 
     TransportationOrderPrintedForm printedForm;
 
@@ -113,7 +113,7 @@ public class PlanBatchesManager implements Serializable {
             return;
         }
 
-        downloadReport(selectedItems);
+        prepareReport(selectedItems);
 
         clickHiddenDownloadTransportationOrderReportButton();
     }
@@ -139,46 +139,7 @@ public class PlanBatchesManager implements Serializable {
                 return false;
             }
 
-            var planBatchWithExportMarket = planBatches.stream()
-                    .filter(pb -> pb.getMarket() == Market.EXPORT)
-                    .map(PlanBatchDto::getId)
-                    .sorted(Comparator.naturalOrder())
-                    .map(String::valueOf)
-                    .collect(Collectors.joining(", "));
-
-            if (StringUtils.hasText(planBatchWithExportMarket)) {
-                String errorMessage = String.format(
-                        messagesBundle.getString("selectedPlanBatchesHaveExportMarket"), planBatchWithExportMarket);
-                Toasts.showError(errorMessage);
-                return false;
-            }
-
-            var cargoType = planBatches.stream()
-                    .filter(pb -> pb.getCargoType() != CargoType.OIL_PRODUCT)
-                    .map(PlanBatchDto::getId)
-                    .sorted(Comparator.naturalOrder())
-                    .map(String::valueOf)
-                    .collect(Collectors.joining(", "));
-
-            if (StringUtils.hasText(cargoType)) {
-                String errorMessage = String.format(
-                        messagesBundle.getString("selectedPlanBatchesAreNotOilProduct"), cargoType);
-                Toasts.showError(errorMessage);
-                return false;
-            }
-
-            var planBatch = planBatches.get(0);
-            Predicate<PlanBatchDto> equalityFields = pb -> !pb.getConsignee().equals(planBatch.getConsignee())
-                    || !pb.getTransportationTariffPayer().equals(planBatch.getTransportationTariffPayer())
-                    || pb.isHeadLossCalculated() != planBatch.isHeadLossCalculated();
-            var differentData = planBatches.stream()
-                    .filter(pb -> !pb.equals(planBatch))
-                    .filter(equalityFields)
-                    .findAny();
-
-            if (differentData.isPresent()) {
-                String errorMessage = messagesBundle.getString("selectedPlanBatchesHaveDifferentFields");
-                Toasts.showError(errorMessage);
+            if (!isValidToGenerateTransportationOrderReport(planBatches)) {
                 return false;
             }
         }
@@ -193,6 +154,53 @@ public class PlanBatchesManager implements Serializable {
         return true;
     }
 
+    private boolean isValidToGenerateTransportationOrderReport(List<PlanBatchDto> planBatches) {
+        var planBatchWithExportMarket = planBatches.stream()
+                .filter(pb -> pb.getMarket() == Market.EXPORT)
+                .map(PlanBatchDto::getId)
+                .sorted(Comparator.naturalOrder())
+                .map(String::valueOf)
+                .collect(Collectors.joining(", "));
+
+        if (StringUtils.hasText(planBatchWithExportMarket)) {
+            String errorMessage = String.format(
+                    messagesBundle.getString("selectedPlanBatchesHaveExportMarket"), planBatchWithExportMarket);
+            Toasts.showError(errorMessage);
+            return false;
+        }
+
+        var cargoType = planBatches.stream()
+                .filter(pb -> pb.getCargoType() != CargoType.OIL_PRODUCT)
+                .map(PlanBatchDto::getId)
+                .sorted(Comparator.naturalOrder())
+                .map(String::valueOf)
+                .collect(Collectors.joining(", "));
+
+        if (StringUtils.hasText(cargoType)) {
+            String errorMessage = String.format(
+                    messagesBundle.getString("selectedPlanBatchesAreNotOilProduct"), cargoType);
+            Toasts.showError(errorMessage);
+            return false;
+        }
+
+        var planBatch = planBatches.get(0);
+        Predicate<PlanBatchDto> equalityFields = pb -> !pb.getConsignee().equals(planBatch.getConsignee())
+                || !pb.getTransportationTariffPayer().equals(planBatch.getTransportationTariffPayer())
+                || pb.isHeadLossCalculated() != planBatch.isHeadLossCalculated();
+        var differentData = planBatches.stream()
+                .filter(pb -> !pb.equals(planBatch))
+                .filter(equalityFields)
+                .findAny();
+
+        if (differentData.isPresent()) {
+            String errorMessage = messagesBundle.getString("selectedPlanBatchesHaveDifferentFields");
+            Toasts.showError(errorMessage);
+            return false;
+        }
+
+        return true;
+    }
+
     public void generateOrderCorrectionExcel() {
         List<PlanBatchDto> selectedItems = getSelectedItems();
 
@@ -200,7 +208,7 @@ public class PlanBatchesManager implements Serializable {
             return;
         }
 
-        downloadReport(selectedItems);
+        prepareReport(selectedItems);
 
         clickHiddenDownloadTransportationOrderReportButton();
     }
@@ -221,46 +229,7 @@ public class PlanBatchesManager implements Serializable {
                 return false;
             }
 
-            var planBatchWithExportMarket = planBatches.stream()
-                    .filter(pb -> pb.getMarket() == Market.EXPORT)
-                    .map(PlanBatchDto::getId)
-                    .sorted(Comparator.naturalOrder())
-                    .map(String::valueOf)
-                    .collect(Collectors.joining(", "));
-
-            if (StringUtils.hasText(planBatchWithExportMarket)) {
-                String errorMessage = String.format(
-                        messagesBundle.getString("selectedPlanBatchesHaveExportMarket"), planBatchWithExportMarket);
-                Toasts.showError(errorMessage);
-                return false;
-            }
-
-            var cargoType = planBatches.stream()
-                    .filter(pb -> pb.getCargoType() != CargoType.OIL_PRODUCT)
-                    .map(PlanBatchDto::getId)
-                    .sorted(Comparator.naturalOrder())
-                    .map(String::valueOf)
-                    .collect(Collectors.joining(", "));
-
-            if (StringUtils.hasText(cargoType)) {
-                String errorMessage = String.format(
-                        messagesBundle.getString("selectedPlanBatchesAreNotOilProduct"), cargoType);
-                Toasts.showError(errorMessage);
-                return false;
-            }
-
-            var planBatch = planBatches.get(0);
-            Predicate<PlanBatchDto> equalityFields = pb -> !pb.getConsignee().equals(planBatch.getConsignee())
-                    || !pb.getTransportationTariffPayer().equals(planBatch.getTransportationTariffPayer())
-                    || pb.isHeadLossCalculated() != planBatch.isHeadLossCalculated();
-            var differentData = planBatches.stream()
-                    .filter(pb -> !pb.equals(planBatch))
-                    .filter(equalityFields)
-                    .findAny();
-
-            if (differentData.isPresent()) {
-                String errorMessage = messagesBundle.getString("selectedPlanBatchesHaveDifferentFields");
-                Toasts.showError(errorMessage);
+            if (!isValidToGenerateTransportationOrderReport(planBatches)) {
                 return false;
             }
         }
@@ -275,34 +244,39 @@ public class PlanBatchesManager implements Serializable {
         return true;
     }
 
-    private void downloadReport(List<PlanBatchDto> planBatches) {
+    private void prepareReport(List<PlanBatchDto> planBatches) {
         var holders = planBatches.stream()
-                .map(TransportationOrderPrintedFormHolder::of)
+                .map(pb -> TransportationOrderPrintedFormHolder.of(
+                        pb,
+                        planBatchService.getLastLinkedTransportationOrder(pb.getId()))
+                )
                 .collect(Collectors.toList());
 
         holders.forEach(holder -> {
             var builtTransportationOrder =
-                    transportationOrderReportService.buildTransportationOrder(holder.getPlanBatch());
+                    transportationOrderBuilder.buildTransportationOrder(holder.getPlanBatch());
             holder.setTransportationOrder(builtTransportationOrder);
             transportationOrderService.save(builtTransportationOrder);
         });
 
-        printedForm = new TransportationOrderPrintedFormBuilder(holders).generatePrintedForm();
-
-        printedForm.getItems()
-                .sort(Comparator.comparing(TransportationOrderPrintedFormItem::getMaterial, Comparator.naturalOrder()));
+        printedForm = new TransportationOrderPrintedFormBuilder(holders, customEnumValuesBundle).generatePrintedForm();
     }
 
-    public void downloadReport() throws IOException {
+    public void prepareReport() throws IOException {
         transportationOrderExporter.downloadReport(printedForm);
     }
 
     private List<PlanBatchDto> getSelectedItems() {
-        return items.stream()
+        var itemIds = items.stream()
                 .filter(PlanBatchReportDto::isSelected)
                 .map(PlanBatchReportDto::getId)
-                .map(planBatchService::get)
                 .collect(Collectors.toList());
+
+        var searchCriteria = PlanBatchSearchCriteria.builder()
+                .ids(itemIds)
+                .build();
+
+        return planBatchService.getAll(searchCriteria);
     }
 
     @Component
