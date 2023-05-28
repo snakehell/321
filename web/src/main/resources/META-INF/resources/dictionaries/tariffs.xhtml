@@ -107,10 +107,12 @@
                         <p:column headerText="#{applicationBundle['service']}">
                             <h:outputText value="#{row.serviceTypeName}"/>
                         </p:column>
+
                         <p:column headerText="#{applicationBundle['actionStartDate']}"
                                   styleClass="date">
                             <h:outputText value="#{row.startDate}"/>
                         </p:column>
+
                         <p:column headerText="#{applicationBundle['price']}"
                                   styleClass="numeric">
                             <h:outputText value="#{row.price}">
@@ -118,10 +120,12 @@
                                                  maxFractionDigits="4"/>
                             </h:outputText>
                         </p:column>
+
                         <p:column headerText="#{applicationBundle['currency']}"
                                   styleClass="short-text">
                             <h:outputText value="#{row.currency}"/>
                         </p:column>
+
                         <p:column headerText="#{applicationBundle['unit']}"
                                   styleClass="short-text">
                             <h:outputText value="#{row.unit}"/>

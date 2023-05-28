@@ -18,6 +18,7 @@ import javax.faces.view.ViewScoped;
 public class TariffSectionEditor implements EditorController<TariffSectionDto> {
 
     final TariffSectionService tariffSectionService;
+    final TariffEditor tariffEditor;
 
     @Getter
     TariffSectionDto tariffSection;
@@ -25,6 +26,7 @@ public class TariffSectionEditor implements EditorController<TariffSectionDto> {
     @Override
     public void prepare(TariffSectionDto tariffSection) {
         this.tariffSection = tariffSection;
+        tariffEditor.close();
     }
 
     @Override
