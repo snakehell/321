@@ -92,7 +92,7 @@ public class TransportationOrderPrintedFormBuilder {
     }
 
     private String buildCurrentYearMonth() {
-        return new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(Calendar.getInstance());
+        return new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(Calendar.getInstance().getTime());
     }
 
     private String buildCargoType(CargoType cargoType) {
