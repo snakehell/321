@@ -32,7 +32,8 @@ public class TransportationOrderBuilder {
             return transportationOrder;
         }
 
-        int serialNumber = transportationOrderService.getNextSerialNumber(planBatch);
+        int serialNumber =
+                transportationOrderService.getNextSerialNumber(planBatch.getTransportationContract().getId());
         String generatedNumber = generateNumber(planBatch, serialNumber);
 
         var newTransportationOrder = TransportationOrderDto.builder()
@@ -67,10 +68,9 @@ public class TransportationOrderBuilder {
                 : "НП";
         String registryNumber = planBatch.getTransportationContract().getRegistryNumber();
 
-        String number = registryNumber.contains(cargoType)
-                ? registryNumber.replaceAll("\\D+0*", "")
-                : registryNumber.replaceAll("^0+", "");
+        String removedLetterPrefix = registryNumber.replaceAll(cargoType, "");
+        String removedLeadingZeroes = removedLetterPrefix.replaceAll("^0+", "");
 
-        return String.format("%s%s-%05d", cargoType, number, serialNumber);
+        return String.format("%s%s-%05d", cargoType, removedLeadingZeroes, serialNumber);
     }
 }

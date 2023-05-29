@@ -11,6 +11,8 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -41,7 +43,7 @@ public class TransportationOrderService {
         return transportationOrders.add(entity);
     }
 
-    public int getNextSerialNumber(PlanBatchDto planBatch) {
-        return transportationOrders.getNextSerialNumber(planBatch.getTransportationContract().getId());
+    public int getNextSerialNumber(UUID transportationContractId) {
+        return transportationOrders.getNextSerialNumber(transportationContractId);
     }
 }

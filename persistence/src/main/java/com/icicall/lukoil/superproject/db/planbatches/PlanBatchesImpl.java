@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatches;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -74,15 +76,14 @@ public class PlanBatchesImpl implements PlanBatches {
     }
 
     @Override
-    public Optional<PlanBatch> findLastLinkedTransportationOrder(@NonNull Integer id) {
+    public Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
         val query = jooq.create()
-                .select()
-                .from(PLAN_BATCHES)
-                .join(TRANSPORTATION_ORDERS).on(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .where(PLAN_BATCHES.ID.eq(id))
+                .select(asterisk())
+                .from(TRANSPORTATION_ORDERS)
+                .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(planBatchId))
                 .orderBy(TRANSPORTATION_ORDERS.SERIAL_NUMBER.desc(), TRANSPORTATION_ORDERS.CHANGE_NUMBER.desc())
                 .limit(1);
 
-        return jooq.fetchOptional(query, PlanBatch.class);
+        return jooq.fetchOptional(query, TransportationOrder.class);
     }
 }

@@ -25,7 +25,7 @@ import static java.util.Comparator.naturalOrder;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderPrintedFormBuilder {
     List<TransportationOrderPrintedFormHolder> holders;
-    ResourceBundle customEnumValuesBundle;
+    ResourceBundle transportationOrderPlacementBundle;
 
     public TransportationOrderPrintedForm generatePrintedForm() {
         var items = holders.stream()
@@ -88,15 +88,15 @@ public class TransportationOrderPrintedFormBuilder {
     }
 
     private String buildMarket(Market market) {
-        return Functions.getEnumDescriptionFromBundle(customEnumValuesBundle, market);
+        return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, market);
     }
 
     private String buildCurrentYearMonth() {
-        return new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(Calendar.getInstance());
+        return new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(Calendar.getInstance().getTime());
     }
 
     private String buildCargoType(CargoType cargoType) {
-        return Functions.getEnumDescriptionFromBundle(customEnumValuesBundle, cargoType).toLowerCase();
+        return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, cargoType).toLowerCase();
     }
 
     private boolean isCreation() {
