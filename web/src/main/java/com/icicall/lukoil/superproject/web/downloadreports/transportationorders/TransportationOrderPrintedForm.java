@@ -264,6 +264,23 @@ public class TransportationOrderPrintedForm {
                 : MULTIPLE;
     }
 
+    public String generateFileName() {
+        String fileName;
+        boolean isSingle = getItems().size() == 1;
+
+        if (isCreation) {
+            fileName = isSingle
+                    ? "transportationOrder"
+                    : "transportationOrderMultiple";
+        } else {
+            fileName = isSingle
+                    ? "transportationOrderCorrection"
+                    : "transportationOrderCorrectionMultiple";
+        }
+
+        return fileName;
+    }
+
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static final class DefaultValues {
         static final String DEFAULT_VALUE = "";

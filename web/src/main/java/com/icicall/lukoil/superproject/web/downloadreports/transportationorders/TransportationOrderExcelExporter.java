@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,26 +33,11 @@ public class TransportationOrderExcelExporter {
 
         byte[] bytes = excelProcessor.process(data);
 
+        var fileName = printedFormHelper.generateFileName(printedForm.generateFileName(),
+                List.of(PrintedFormHelper.DATE_TIME_FORMATTER.format(LocalDateTime.now())));
+
         Faces.sendFile(bytes,
-                generateFileName(printedForm),
+                fileName,
                 true);
-    }
-
-    private String generateFileName(TransportationOrderPrintedForm printedForm) {
-        String fileName;
-        boolean isSingle = printedForm.getItems().size() == 1;
-
-        if (printedForm.getIsCreation()) {
-            fileName = isSingle
-                    ? "transportationOrder"
-                    : "transportationOrderMultiple";
-        } else {
-            fileName = isSingle
-                    ? "transportationOrderCorrection"
-                    : "transportationOrderCorrectionMultiple";
-        }
-
-        return printedFormHelper.generateFileName(fileName,
-                List.of(PrintedFormHelper.DATE_FORMATTER.format(LocalDate.now())));
     }
 }

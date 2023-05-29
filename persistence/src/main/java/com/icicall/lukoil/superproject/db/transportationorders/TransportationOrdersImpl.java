@@ -40,10 +40,11 @@ public class TransportationOrdersImpl implements TransportationOrders {
                 .from(TRANSPORTATION_ORDERS)
                 .where(TRANSPORTATION_ORDERS.TRANSPORTATION_CONTRACT_ID.eq(transportationContractId));
 
-        int defaultSerialNumber = 0;
+        int defaultSerialNumber = 1;
         int maxSerialNumber = query.fetchOptional(r -> r.get(maxSerialNumberField))
+                .map(maxSerialNumberr -> ++maxSerialNumberr)
                 .orElse(defaultSerialNumber);
 
-        return ++maxSerialNumber;
+        return maxSerialNumber;
     }
 }

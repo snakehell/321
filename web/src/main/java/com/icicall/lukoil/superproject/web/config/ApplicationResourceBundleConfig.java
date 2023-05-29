@@ -32,15 +32,15 @@ public class ApplicationResourceBundleConfig {
 
     @Bean
     @ViewScoped
-    public ResourceBundle printedFormBundle(LocaleController localeController) {
+    public ResourceBundle printedFormBundle() {
         final String printedFormName = "com.icicall.lukoil.superproject.web.PrintedForm";
-        return ResourceBundle.getBundle(printedFormName, localeController.getLocale());
+        return ResourceBundle.getBundle(printedFormName);
     }
 
     @Bean
     @ViewScoped
-    public ResourceBundle customEnumValuesBundle(LocaleController localeController) {
-        final String printedFormName = "com.icicall.lukoil.superproject.web.CustomEnumValues";
-        return ResourceBundle.getBundle(printedFormName, localeController.getLocale());
+    public ResourceBundle transportationOrderPlacementBundle() {
+        final String printedFormName = "com.icicall.lukoil.superproject.web.TransportationOrderPlacement";
+        return ResourceBundle.getBundle(printedFormName);
     }
 }
