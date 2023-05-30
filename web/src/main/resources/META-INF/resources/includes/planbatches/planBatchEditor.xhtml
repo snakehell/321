@@ -9,6 +9,8 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
                        var="PlanBatchType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
+                       var="ApprovalStatus"/>
 
     <h:form id="planBatchEditorForm">
         <i:editor id="planBatchEditor"
@@ -48,13 +50,6 @@
                     <ui:include src="planBatchShipmentsTab.xhtml"/>
                 </p:tab>
             </p:tabView>
-
-            <div class="card-action right-align">
-                <p:commandLink value="#{applicationBundle['sendToLukoil']}"
-                               process="@form"
-                               action="#{planBatchEditor.sendToLukoil()}"
-                               styleClass="btn waves-effect"/>
-            </div>
         </i:editor>
     </h:form>
 </ui:composition>

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.tankers;
 
+import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
@@ -10,7 +11,9 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 import static java.util.stream.Collectors.toList;
 
@@ -21,6 +24,7 @@ import static java.util.stream.Collectors.toList;
 public class TankerService {
     Tankers tankers;
     TankerMapper mapper;
+    RequestedEntitiesFindQuery<Tanker> requestedEntitiesFindQuery;
 
     @Transactional
     public Tanker save(TankerDto dto) {
@@ -37,5 +41,9 @@ public class TankerService {
 
     public TankerDto get(Integer id) {
         return mapper.mapToDto(tankers.get(id));
+    }
+
+    public Collection<Tanker> getRequestedEntities(@NonNull UUID integrationRequestId) {
+        return requestedEntitiesFindQuery.perform(integrationRequestId);
     }
 }

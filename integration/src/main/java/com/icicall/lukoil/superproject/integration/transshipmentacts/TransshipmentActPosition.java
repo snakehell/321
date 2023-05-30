@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.integration.transshipmentacts;
+package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

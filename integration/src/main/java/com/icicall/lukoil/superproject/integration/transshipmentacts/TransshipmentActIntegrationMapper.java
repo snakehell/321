@@ -1,9 +1,5 @@
-package com.icicall.lukoil.superproject.application.transshipmentacts;
+package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
-import com.icicall.lukoil.superproject.common.integration.transshipmentacts.AdditionalUom;
-import com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentActPosition;
-import com.icicall.lukoil.superproject.common.integration.transshipmentacts.VolumeWeightRecalculationParam;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;

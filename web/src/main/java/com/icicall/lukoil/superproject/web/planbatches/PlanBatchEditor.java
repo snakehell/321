@@ -356,10 +356,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.getLicenseAreas().remove(licenseArea);
     }
 
-    public void sendToLukoil() {
-        save();
-    }
-
     @Component
     @ViewScoped
     @Getter
