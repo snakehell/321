@@ -1,13 +1,13 @@
 package com.icicall.lukoil.superproject.mail.uploader;
 
-import com.icicall.lukoil.superproject.application.uploads.UploadConfigurationService;
-import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.application.uploads.mail.UploadMessageService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.mail.AttachmentDto;
 import com.icicall.lukoil.superproject.common.uploads.mail.UploadMessageDto;
+import com.icicall.lukoil.superproject.upload.files.importer.UploadConfigurationService;
+import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
@@ -25,16 +25,16 @@ import java.util.Map;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MessageProcessor {
     UploadMessageService uploadMessageService;
-    UploadDocumentEventService uploadDocumentEventService;
+    UploadDocumentImporter uploadDocumentImporter;
     UploadConfigurationService uploadConfigurationService;
     @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
     Map<String, DataType> dataTypesMapper;
 
     public MessageProcessor(UploadMessageService uploadMessageService,
-                            UploadDocumentEventService uploadDocumentEventService,
+                            UploadDocumentImporter uploadDocumentImporter,
                             UploadConfigurationService uploadConfigurationService) {
         this.uploadMessageService = uploadMessageService;
-        this.uploadDocumentEventService = uploadDocumentEventService;
+        this.uploadDocumentImporter = uploadDocumentImporter;
         this.uploadConfigurationService = uploadConfigurationService;
         //TODO: save as properties?
         this.dataTypesMapper = new HashMap<>() {{
@@ -76,10 +76,10 @@ public class MessageProcessor {
                 .uploadDocumentHeaderId(attachment.getUploadDocumentHeaderId())
                 .build();
 
-        UploadResult uploadResult = uploadDocumentEventService.upload(event,
+        UploadResult uploadResult = uploadDocumentImporter.doImport(event,
                 uploadConfigurationService.find(dataType),
                 attachment.getContent());
-        log.info("Attachment upload result: {}", uploadResult);
+        log.info("Attachment import result: {}", uploadResult);
     }
 
     private DataType resolveDataType(String fileName) {

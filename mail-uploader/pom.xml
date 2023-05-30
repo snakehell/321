@@ -29,6 +29,11 @@
         </dependency>
 
         <dependency>
+            <groupId>com.icicall.lukoil</groupId>
+            <artifactId>super-upload-files-importer</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>com.sun.mail</groupId>
             <artifactId>javax.mail</artifactId>
             <version>1.6.2</version>

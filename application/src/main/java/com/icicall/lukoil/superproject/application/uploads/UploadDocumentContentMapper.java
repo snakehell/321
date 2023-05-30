@@ -35,7 +35,7 @@ public abstract class UploadDocumentContentMapper {
     @SubclassMapping(source = TnTariffCatalogItem.class, target = TariffCatalogItemDto.class)
     @SubclassMapping(source = TnTariffSection.class, target = TariffSectionDto.class)
     @SubclassMapping(source = TnRouteTelegramReceipt.class, target = RouteTelegramReceiptDto.class)
-    abstract UploadDocumentContentDto mapToDto(UploadDocumentContent entity);
+    public abstract UploadDocumentContentDto mapToDto(UploadDocumentContent entity);
 
     @SubclassMapping(source = ServicePaymentDto.class, target = TnServicePayment.class)
     @SubclassMapping(source = OrderDto.class, target = TnOrder.class)
@@ -45,5 +45,5 @@ public abstract class UploadDocumentContentMapper {
     @SubclassMapping(source = TariffCatalogItemDto.class, target = TnTariffCatalogItem.class)
     @SubclassMapping(source = TariffSectionDto.class, target = TnTariffSection.class)
     @SubclassMapping(source = RouteTelegramReceiptDto.class, target = TnRouteTelegramReceipt.class)
-    abstract UploadDocumentContent mapToEntity(UploadDocumentContentDto dto);
+    public abstract UploadDocumentContent mapToEntity(UploadDocumentContentDto dto);
 }

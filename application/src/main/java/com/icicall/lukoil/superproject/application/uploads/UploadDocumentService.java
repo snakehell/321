@@ -13,28 +13,20 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
-@Transactional(readOnly = true)
+@Transactional
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class UploadDocumentService {
 
     UploadDocuments uploadDocuments;
 
-    public List<UploadDocumentHeaderDto> getHeaders(UUID entityId) {
-        return uploadDocuments.getHeaders(entityId)
-                .stream()
-                .map(this::mapHeaderToDto)
-                .collect(Collectors.toList());
-    }
-
+    @Transactional(readOnly = true)
     public UploadDocumentDto getDocumentDtoByHeaderId(UUID id) {
         return mapDocumentToDto(uploadDocuments.getDocumentByHeader(id));
     }
 
-    @Transactional
     public void save(List<UploadDocumentDto> documents) {
         for (UploadDocumentDto documentDto : documents) {
             switch (documentDto.getHeader().getState()) {

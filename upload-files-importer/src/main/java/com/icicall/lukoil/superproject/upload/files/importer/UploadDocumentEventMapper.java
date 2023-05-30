@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.application.uploads;
+package com.icicall.lukoil.superproject.upload.files.importer;
 
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
@@ -12,7 +12,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
-import static com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventMapper.MethodNames.CONVERT_TO_INSTANT;
+import static com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentEventMapper.MethodNames.CONVERT_TO_INSTANT;
 
 @Mapper
 public abstract class UploadDocumentEventMapper {

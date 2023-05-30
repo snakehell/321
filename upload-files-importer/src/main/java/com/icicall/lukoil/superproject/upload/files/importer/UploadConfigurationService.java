@@ -1,5 +1,6 @@
-package com.icicall.lukoil.superproject.application.uploads;
+package com.icicall.lukoil.superproject.upload.files.importer;
 
+import com.icicall.lukoil.superproject.application.uploads.UploadConfigurations;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadConfiguration;

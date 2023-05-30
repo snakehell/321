@@ -2,11 +2,11 @@ package com.icicall.lukoil.superproject.web.uploads;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.lukoil.superproject.application.uploads.UploadConfigurationService;
-import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.upload.files.importer.UploadConfigurationService;
+import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import com.icicall.lukoil.superproject.web.filesloading.FilesLoadingManager;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -33,7 +33,7 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DocumentUploaderPopupManager {
 
-    final UploadDocumentEventService uploadDocumentEventService;
+    final UploadDocumentImporter uploadDocumentImporter;
     final UploadConfigurationService uploadConfigurationService;
     final FilesLoadingManager filesLoadingManager;
     final ResourceBundle messagesBundle;
@@ -68,7 +68,7 @@ public class DocumentUploaderPopupManager {
                     .uploadDocumentHeaderId(UUID.randomUUID())
                     .build();
 
-            UploadResult uploadResult = uploadDocumentEventService.upload(event,
+            UploadResult uploadResult = uploadDocumentImporter.doImport(event,
                     uploadConfigurationService.find(dataType),
                     file.getInputStream().readAllBytes());
 
