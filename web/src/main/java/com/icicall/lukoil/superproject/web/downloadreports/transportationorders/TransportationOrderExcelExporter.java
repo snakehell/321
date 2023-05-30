@@ -37,7 +37,34 @@ public class TransportationOrderExcelExporter {
                 List.of(PrintedFormHelper.DATE_TIME_FORMATTER.format(LocalDateTime.now())));
 
         Faces.sendFile(bytes,
-                fileName,
+                generateFileName(printedForm),
                 true);
+    }
+
+    private String generateFileName(TransportationOrderPrintedForm printedForm) {
+        String fileName;
+        boolean isSingle = printedForm.getItems().size() == 1;
+        var dateTime = PrintedFormHelper.DATE_TIME_FORMATTER.format(LocalDateTime.now());
+
+        if (printedForm.getIsCreation()) {
+            if (isSingle) {
+                var formatParameters = List.of(printedForm.getItem().getSalesOrder(), dateTime);
+                fileName = "transportationOrder";
+                return printedFormHelper.generateFileName(fileName, formatParameters);
+            } else {
+                fileName = "transportationOrderMultiple";
+            }
+        } else {
+            if (isSingle) {
+                var formatParameters = List.of(
+                        printedForm.getItem().getSalesOrder(), dateTime);
+                fileName = "transportationOrderCorrection";
+                return printedFormHelper.generateFileName(fileName, formatParameters);
+            } else {
+                fileName = "transportationOrderCorrectionMultiple";
+            }
+        }
+
+        return printedFormHelper.generateFileName(fileName, List.of(dateTime));
     }
 }
