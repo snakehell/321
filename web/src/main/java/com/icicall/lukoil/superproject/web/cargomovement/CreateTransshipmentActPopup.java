@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Component
@@ -45,6 +46,7 @@ public class CreateTransshipmentActPopup implements Serializable {
 
         return TransshipmentActDto.builder()
                 .id(UUID.randomUUID())
+                .date(LocalDate.now())
                 .operation(operation)
                 .cargoType(cargoType)
                 .shipmentCondition(shipmentCondition)
