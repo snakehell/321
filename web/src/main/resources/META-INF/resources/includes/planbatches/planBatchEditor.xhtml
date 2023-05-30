@@ -40,6 +40,13 @@
                        titleStyleClass="tab">
                     <ui:include src="planBatchTransportDocumentsTab.xhtml"/>
                 </p:tab>
+
+                <p:tab id="planBatchShipmentsTab"
+                       title="#{applicationBundle['shipments']}"
+                       rendered="#{planBatch.planBatchType ne PlanBatchType.PURCHASING_BATCH}"
+                       titleStyleClass="tab">
+                    <ui:include src="planBatchShipmentsTab.xhtml"/>
+                </p:tab>
             </p:tabView>
 
             <div class="card-action right-align">
