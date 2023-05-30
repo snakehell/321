@@ -64,7 +64,9 @@ public class TransportationOrderPrintedFormBuilder {
             materialQuantityBefore = holder.getMaterialQuantityBefore();
         }
 
-        BigDecimal materialQuantityDifference = transportationOrder.getQuantity().subtract(materialQuantityBefore);
+        var exporter = transportationOrder.getExporter() != null
+                ? transportationOrder.getExporter().getName()
+                : "";
 
         return TransportationOrderPrintedFormItem.builder()
                 .consignor(transportationOrder.getConsignor().getName())
@@ -74,7 +76,6 @@ public class TransportationOrderPrintedFormBuilder {
                 .material(transportationOrder.getMaterial().getName())
                 .materialQuantity(transportationOrder.getQuantity())
                 .materialQuantityBefore(materialQuantityBefore)
-                .materialQuantityDifference(materialQuantityDifference)
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())
                 .destinationPoint(transportationOrder.getDestinationPoint().getName())
@@ -82,7 +83,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .market(buildMarket(transportationOrder.getMarket()))
-                .exporter(transportationOrder.getExporter().getName())
+                .exporter(exporter)
                 .isExport(transportationOrder.getMarket() == Market.EXPORT)
                 .build();
     }

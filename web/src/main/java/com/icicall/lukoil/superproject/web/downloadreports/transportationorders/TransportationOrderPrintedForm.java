@@ -127,12 +127,6 @@ public class TransportationOrderPrintedForm {
         BigDecimal materialQuantityBefore = DEFAULT_BIG_DECIMAL_VALUE;
 
         /**
-         * Количество нефтепродукта, т (разница между текущим кол-вом и предыдущим кол-вом).
-         */
-        @Builder.Default
-        BigDecimal materialQuantityDifference = DEFAULT_BIG_DECIMAL_VALUE;
-
-        /**
          * НПЗ - производитель.
          */
         @Builder.Default
