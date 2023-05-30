@@ -17,6 +17,8 @@ import com.icicall.lukoil.superproject.integration.paymentassignments.ConvertTra
 import com.icicall.lukoil.superproject.integration.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.integration.routetelegrams.ConvertTransportationOrderToRouteTelegramDtoStrategy;
+import com.icicall.lukoil.superproject.integration.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
 import com.icicall.lukoil.superproject.integration.utils.RpcSender;
@@ -105,6 +107,30 @@ public class IntegrationRequestExporterConfigFactory {
                         return false;
                     }
                     return sender.send(RabbitConfig.PAYMENT_ASSIGNMENTS_QUEUE, requestDto);
+                },
+                (entity, response, exportResult) -> {
+                    if (!response) {
+                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
+                    }
+                });
+    }
+
+    public ExportConfig<Collection<TransportationOrder>,
+                IntegrationRequest,
+                TransferDto<Collection<RouteTelegramDto>>,
+                Boolean>
+            getRouteTelegramExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertTransportationOrderToRouteTelegramDtoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.ROUTE_TELEGRAMS_QUEUE, requestDto);
                 },
                 (entity, response, exportResult) -> {
                     if (!response) {
