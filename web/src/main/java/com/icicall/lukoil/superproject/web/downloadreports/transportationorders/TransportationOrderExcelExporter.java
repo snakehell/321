@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,18 +41,27 @@ public class TransportationOrderExcelExporter {
     private String generateFileName(TransportationOrderPrintedForm printedForm) {
         String fileName;
         boolean isSingle = printedForm.getItems().size() == 1;
+        var dateTime = PrintedFormHelper.DATE_TIME_FORMATTER.format(LocalDateTime.now());
 
         if (printedForm.getIsCreation()) {
-            fileName = isSingle
-                    ? "transportationOrder"
-                    : "transportationOrderMultiple";
+            if (isSingle) {
+                var formatParameters = List.of(printedForm.getItem().getSalesOrder(), dateTime);
+                fileName = "transportationOrder";
+                return printedFormHelper.generateFileName(fileName, formatParameters);
+            } else {
+                fileName = "transportationOrderMultiple";
+            }
         } else {
-            fileName = isSingle
-                    ? "transportationOrderCorrection"
-                    : "transportationOrderCorrectionMultiple";
+            if (isSingle) {
+                var formatParameters = List.of(
+                        printedForm.getItem().getSalesOrder(), dateTime);
+                fileName = "transportationOrderCorrection";
+                return printedFormHelper.generateFileName(fileName, formatParameters);
+            } else {
+                fileName = "transportationOrderCorrectionMultiple";
+            }
         }
 
-        return printedFormHelper.generateFileName(fileName,
-                List.of(PrintedFormHelper.DATE_FORMATTER.format(LocalDate.now())));
+        return printedFormHelper.generateFileName(fileName, List.of(dateTime));
     }
 }
