@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
@@ -28,6 +29,7 @@ import com.icicall.lukoil.superproject.parser.Parser;
 import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -264,6 +266,17 @@ public class UploadDocumentImporter {
                     importConfigFactory.orderServiceImportConfiguration();
 
             Status<OrderServicesData> status = importer.importData((Collection<ServiceDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
+        } else if (dataType == DataType.TN_SERVICE_PAYMENTS) {
+            Config<Collection<ServicePaymentDto>, ServicePaymentsData> config =
+                    importConfigFactory.servicePaymentImportConfiguration();
+
+            Status<ServicePaymentsData> status = importer.importData((Collection<ServicePaymentDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
             if (status.hasErrors()) {
                 importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);

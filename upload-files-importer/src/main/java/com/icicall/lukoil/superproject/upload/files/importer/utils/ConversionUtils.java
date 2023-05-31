@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.upload.files.importer.utils;
 
 import lombok.experimental.UtilityClass;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,6 +12,7 @@ import java.util.Optional;
 //TODO: refactor data parsers
 public class ConversionUtils {
     public static BigDecimal THOUSAND = new BigDecimal(1000);
+    public static BigDecimal HUNDRED = new BigDecimal(100);
 
     public Optional<Integer> convertToInteger(String code) {
         return convertToBigDecimal(code)
@@ -23,6 +25,7 @@ public class ConversionUtils {
 
     public Optional<BigDecimal> convertToBigDecimal(String code) {
         return Optional.ofNullable(code)
+                .filter(StringUtils::hasText)
                 .map(String::trim)
                 .map(BigDecimal::new);
     }
@@ -33,6 +36,7 @@ public class ConversionUtils {
 
     public Optional<LocalDate> convertToLocalDate(String code, DateTimeFormatter dateFormatter) {
         return Optional.ofNullable(code)
+                .filter(StringUtils::hasText)
                 .map(String::trim)
                 .map(d -> LocalDate.parse(d, dateFormatter));
     }
