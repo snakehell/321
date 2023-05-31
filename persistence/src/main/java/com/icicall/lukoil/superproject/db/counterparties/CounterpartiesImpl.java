@@ -2,6 +2,8 @@ package com.icicall.lukoil.superproject.db.counterparties;
 
 import com.icicall.lukoil.superproject.application.counterparties.Counterparties;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
@@ -21,6 +23,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -36,6 +39,22 @@ public class CounterpartiesImpl implements Counterparties {
         val query = jooq.create()
                 .selectFrom(COUNTERPARTIES)
                 .where(COUNTERPARTIES.CODE.eq(code));
+
+        return jooq.fetchOptional(query, Counterparty.class);
+    }
+
+    @Override
+    public Optional<Counterparty> findByCode(String code,
+                                             ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging) {
+        val query = jooq.create()
+                .select(COUNTERPARTIES.asterisk())
+                .from(COUNTERPARTIES)
+                .join(EXTERNAL_ENCODING_DICTIONARIES)
+                    .on(EXTERNAL_ENCODING_DICTIONARIES.DICTIONARY_CODE.eq(COUNTERPARTIES.CODE))
+                    .and(EXTERNAL_ENCODING_DICTIONARIES.DOCUMENT_TYPE
+                            .eq(ExternalEncodingDictionaryDocumentType.COUNTERPARTY.name()))
+                .where(EXTERNAL_ENCODING_DICTIONARIES.EXTERNAL_CODE.eq(code))
+                    .and(EXTERNAL_ENCODING_DICTIONARIES.BELONGING.eq(externalEncodingDictionaryBelonging.name()));
 
         return jooq.fetchOptional(query, Counterparty.class);
     }
