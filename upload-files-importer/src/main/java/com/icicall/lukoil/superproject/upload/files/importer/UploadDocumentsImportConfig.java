@@ -3,9 +3,14 @@ package com.icicall.lukoil.superproject.upload.files.importer;
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceSaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSearchStrategy;
@@ -33,6 +38,9 @@ public class UploadDocumentsImportConfig {
     RouteSearchStrategy routeSearchStrategy;
     RouteMergeStrategy routeMergeStrategy;
     RouteSaveStrategy routeSaveStrategy;
+    OrderServicesSearchStrategy orderServicesSearchStrategy;
+    OrderServiceMergeStrategy orderServiceMergeStrategy;
+    OrderServiceSaveStrategy orderServiceSaveStrategy;
 
     public Config<OrderDto, TransportationOrder> transportationOrderImportConfiguration() {
         return new Config<>((dto, status) -> {},
@@ -48,5 +56,13 @@ public class UploadDocumentsImportConfig {
                 () -> null,
                 routeMergeStrategy,
                 routeSaveStrategy);
+    }
+
+    public Config<Collection<ServiceDto>, OrderServicesData> orderServiceImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                orderServicesSearchStrategy,
+                () -> null,
+                orderServiceMergeStrategy,
+                orderServiceSaveStrategy);
     }
 }
