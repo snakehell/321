@@ -16,9 +16,10 @@ import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.db.tables.Routes.ROUTES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTES;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -26,15 +27,23 @@ import static org.jooq.impl.DSL.noCondition;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RoutesImpl implements Routes {
-
     Jooq jooq;
     EntityManager entityManager;
+
+    @Override
+    public Optional<Route> findByCode(String code) {
+        val query = jooq.create()
+                .selectFrom(ROUTES)
+                .where(ROUTES.CODE.eq(code));
+
+        return jooq.fetchOptional(query, Route.class);
+    }
 
     @Override
     public Collection<Route> getAll(RouteSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
-                .from(ROUTES)
+                .from(com.icicall.lukoil.superproject.db.tables.Routes.ROUTES)
                 .where(buildCondition(searchCriteria));
 
         return jooq.fetch(query, Route.class);

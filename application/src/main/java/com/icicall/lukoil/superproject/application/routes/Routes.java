@@ -5,12 +5,16 @@ import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import lombok.NonNull;
 
 import java.util.Collection;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface Routes {
+
     Collection<Route> getAll(RouteSearchCriteria searchCriteria);
 
     Route get(@NonNull UUID id);
+
+    Optional<Route> findByCode(String code);
 
     Route add(Route route);
 

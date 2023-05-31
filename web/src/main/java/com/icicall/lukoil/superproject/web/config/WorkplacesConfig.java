@@ -54,6 +54,14 @@ public class WorkplacesConfig {
                 .build();
     }
 
+    @Bean
+    public Workplace documentsUploaderWorkplace() {
+        return Workplace.builder()
+                .id("main.filesLoading")
+                .path("/filesloading/filesLoading.xhtml")
+                .build();
+    }
+
     /**
      * Справочник "Контракты".
      */
