@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.currencies;
 
 import com.icicall.lukoil.superproject.common.web.currencies.CurrencyDto;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.domain.main.currencies.Currency;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,11 @@ public class CurrencyService {
 
     public Optional<Currency> findByCode(String code) {
         return currencies.findByCode(code);
+    }
+
+    public Optional<Currency> findByCode(
+            String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging) {
+        return currencies.findByCode(code, externalEncodingDictionaryBelonging);
     }
 
     public CurrencyDto getByCode(String code) {

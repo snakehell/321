@@ -1,0 +1,51 @@
+package com.icicall.lukoil.superproject.upload.files.importer.servicepayments;
+
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.ServicePayment;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.ServiceType;
+import lombok.Value;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Objects;
+import java.util.Optional;
+
+@Value
+public class ServicePaymentsData {
+    Collection<OrderService> services;
+    Collection<ServicePayment> updated;
+
+    public ServicePaymentsData(Collection<OrderService> services) {
+        this.services = services;
+        this.updated = new ArrayList<>();
+    }
+
+    public Optional<OrderService> find(Counterparty serviceProvider,
+                                       Integer providerSerialNumber,
+                                       Integer serviceSerialNumber,
+                                       ServiceType serviceType) {
+        return services.stream()
+                .filter(s -> Objects.equals(s.getServiceProvider(), serviceProvider)
+                        && Objects.equals(s.getProviderSerialNumber(), providerSerialNumber)
+                        && Objects.equals(s.getServiceSerialNumber(), serviceSerialNumber)
+                        && Objects.equals(s.getServiceType(), serviceType))
+                .findFirst();
+    }
+
+    public ServicePayment find(MaterialTechnicalResource service, OrderService orderService) {
+        ServicePayment servicePayment = orderService.getPayments()
+                .stream()
+                .filter(p -> Objects.equals(p.getService(), service))
+                .findFirst()
+                .orElseGet(() -> {
+                    ServicePayment newServicePayment = new ServicePayment();
+                    newServicePayment.setService(service);
+                    newServicePayment.setOrderService(orderService);
+                    return newServicePayment;
+                });
+        updated.add(servicePayment);
+        return servicePayment;
+    }
+}

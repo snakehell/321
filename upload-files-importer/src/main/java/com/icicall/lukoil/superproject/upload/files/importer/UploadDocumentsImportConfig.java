@@ -4,6 +4,7 @@ import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -14,6 +15,10 @@ import com.icicall.lukoil.superproject.upload.files.importer.orderservices.Order
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderSearchStrategy;
 import lombok.AccessLevel;
@@ -41,6 +46,9 @@ public class UploadDocumentsImportConfig {
     OrderServicesSearchStrategy orderServicesSearchStrategy;
     OrderServiceMergeStrategy orderServiceMergeStrategy;
     OrderServiceSaveStrategy orderServiceSaveStrategy;
+    ServicePaymentSearchStrategy servicePaymentSearchStrategy;
+    ServicePaymentMergeStrategy servicePaymentMergeStrategy;
+    ServicePaymentSaveStrategy servicePaymentSaveStrategy;
 
     public Config<OrderDto, TransportationOrder> transportationOrderImportConfiguration() {
         return new Config<>((dto, status) -> {},
@@ -64,5 +72,13 @@ public class UploadDocumentsImportConfig {
                 () -> null,
                 orderServiceMergeStrategy,
                 orderServiceSaveStrategy);
+    }
+
+    public Config<Collection<ServicePaymentDto>, ServicePaymentsData> servicePaymentImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                servicePaymentSearchStrategy,
+                () -> null,
+                servicePaymentMergeStrategy,
+                servicePaymentSaveStrategy);
     }
 }
