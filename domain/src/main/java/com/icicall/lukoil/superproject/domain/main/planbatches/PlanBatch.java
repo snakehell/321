@@ -304,4 +304,46 @@ public class PlanBatch {
      */
     @Embedded
     Approval approval;
+
+    /**
+     * Декларация на товары.
+     */
+    @Column(name = "goods_declaration")
+    String goodsDeclaration;
+
+    /**
+     * Номер позиции в порту.
+     */
+    @Column(name = "port_position_number")
+    String portPositionNumber;
+
+    /**
+     * Дата начала отгрузки.
+     */
+    @Column(name = "shipping_date_since")
+    LocalDate shippingDateSince;
+
+    /**
+     * Дата окончания отгрузки.
+     */
+    @Column(name = "shipping_date_till")
+    LocalDate shippingDateTill;
+
+    /**
+     * Примечание.
+     */
+    @Column(name = "note")
+    String note;
+
+    /**
+     * Доверенность.
+     */
+    @Column(name = "attorney")
+    String attorney;
+
+    /**
+     * Представитель по доверенности.
+     */
+    @Column(name = "attorney_representative")
+    String attorneyRepresentative;
 }
