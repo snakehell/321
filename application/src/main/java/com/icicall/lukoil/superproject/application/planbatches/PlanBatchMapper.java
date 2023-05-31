@@ -35,7 +35,13 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
     @Override
     @Mapping(target = "planBatchType", expression = "java(com.icicall.lukoil.superproject.common.web.planbatches"
             + ".PlanBatchType.getByBusinessOperationCode(entity.getBusinessOperation().getCode()))")
+    @Mapping(target = "approvalStatus", source = "approval.status")
     public abstract PlanBatchDto mapToDto(PlanBatch entity);
+
+    @Override
+    @Mapping(target = "approval.status", source = "approvalStatus")
+    @Mapping(target = "approval.timestamp", source = "approvalStatusTimestamp")
+    public abstract PlanBatch mapToEntity(PlanBatchDto dto);
 
     @Override
     protected PlanBatch newInstance() {

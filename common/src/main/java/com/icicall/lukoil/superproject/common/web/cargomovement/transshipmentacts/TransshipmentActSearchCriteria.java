@@ -15,4 +15,5 @@ public class TransshipmentActSearchCriteria {
     Operation operation;
     CargoType cargoType;
     Collection<UUID> ids;
+    Integer planBatchId;
 }

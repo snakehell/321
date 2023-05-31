@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.materialtechnicalresources;
 
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import lombok.NonNull;
 
@@ -11,6 +12,9 @@ public interface MaterialTechnicalResources {
     MaterialTechnicalResource get(@NonNull UUID id);
 
     Optional<MaterialTechnicalResource> findByCode(String code);
+
+    Optional<MaterialTechnicalResource> findByCode(
+            String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging);
 
     MaterialTechnicalResource add(MaterialTechnicalResource materialTechnicalResource);
 }

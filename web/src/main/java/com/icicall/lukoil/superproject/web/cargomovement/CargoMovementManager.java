@@ -4,11 +4,8 @@ import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
-import com.icicall.lukoil.superproject.application.oiltypes.OilTypeService;
-import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
-import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -57,10 +54,8 @@ import static java.util.stream.Collectors.reducing;
 public class CargoMovementManager implements Serializable {
     final CargoMovementService cargoMovementService;
     final TransshipmentActService transshipmentActService;
-    final ShipmentConditionService shipmentConditionService;
     final MaterialTechnicalResourceNodeService materialTechnicalResourceNodeService;
     final TransshipmentActCopyStrategy copyStrategy;
-    final OilTypeService oilTypeService;
     final ResourceBundle messagesBundle;
 
     @Getter
@@ -73,20 +68,8 @@ public class CargoMovementManager implements Serializable {
     @Setter
     boolean allSelected;
 
-    @Getter
-    List<OilTypeDto> oilTypes;
-
-    @Getter
-    List<ShipmentConditionDto> shipmentConditions;
-
     @PostConstruct
     private void init() {
-        shipmentConditions = shipmentConditionService.getAll();
-        shipmentConditions.sort(Comparator.comparing(ShipmentConditionDto::getName));
-
-        oilTypes = oilTypeService.getAll(OilTypeSearchCriteria.builder()
-                .build());
-
         update();
     }
 
@@ -137,7 +120,7 @@ public class CargoMovementManager implements Serializable {
                 .map(e -> AmountDto.builder().value(e.getValue()).uom(e.getKey()).build())
                 .collect(Collectors.toList());
 
-        return TransshipmentActDto.builder()
+        TransshipmentActDto transshipmentAct = TransshipmentActDto.builder()
                 .id(UUID.randomUUID())
                 .date(LocalDate.now())
                 .operation(currentOperation.getNextOperation())
@@ -149,6 +132,10 @@ public class CargoMovementManager implements Serializable {
                 .amounts(amounts)
                 .positions(positions)
                 .build();
+
+        positions.forEach(p -> p.setTransshipmentAct(transshipmentAct));
+
+        return transshipmentAct;
     }
 
     public InspectionResult validateBeforeTransshipmentActCreation() {
@@ -175,7 +162,10 @@ public class CargoMovementManager implements Serializable {
             operations.add(i.getOperation());
             shipmentConditionIds.add(i.getShipmentCondition().getId());
             transshipmentPointIds.add(i.getOperationPoint().getId());
-            destinationPointIds.add(i.getDestinationPoint().getId());
+
+            if (i.getDestinationPoint() != null) {
+                destinationPointIds.add(i.getDestinationPoint().getId());
+            }
         });
 
         if (cargoTypes.size() > 1) {

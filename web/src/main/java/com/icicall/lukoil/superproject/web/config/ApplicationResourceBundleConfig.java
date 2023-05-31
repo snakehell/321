@@ -32,6 +32,13 @@ public class ApplicationResourceBundleConfig {
 
     @Bean
     @ViewScoped
+    public ResourceBundle filesLoadingBundle(LocaleController localeController) {
+        return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.FilesLoading",
+                localeController.getLocale());
+    }
+
+    @Bean
+    @ViewScoped
     public ResourceBundle printedFormBundle() {
         final String printedFormName = "com.icicall.lukoil.superproject.web.PrintedForm";
         return ResourceBundle.getBundle(printedFormName);

@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -69,6 +70,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     public List<PlanBatchReportDto> perform(PlanBatchSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val volumeAmount = buildVolumeAmount(KsssCodeConstants.Uom.TON);
+        val cargoTypeConverter = new CargoTypeConverter();
+        val approvalStatusConverter = new ApprovalStatusConverter();
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -91,6 +94,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         SALES_ORDERS.REGISTRY_NUMBER,
                         SALES_ORDERS.ADDITIONAL_AGREEMENT_NUMBER,
                         SHIPMENT_CONDITIONS.NAME,
+                        PLAN_BATCHES.APPROVAL_STATUS,
                         TRANSPORTATION_CONTRACTS.ID,
                         TRANSPORTATION_CONTRACTS.REGISTRY_NUMBER,
                         TRANSPORTATION_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
@@ -117,13 +121,16 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .outerApply(volumeAmount)
                 .where(buildCondition(searchCriteria, availableMtrClasses));
 
-        return  query.fetch(r -> convert(r, availableMtrClasses, volumeAmount));
+        return query.fetch(
+                r -> convert(r, availableMtrClasses, volumeAmount, cargoTypeConverter, approvalStatusConverter));
     }
 
     private PlanBatchReportDto convert(Record row,
                                        Table<? extends Record> availableMtrClasses,
-                                       Select<? extends Record> volumeAmount) {
-        CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), new CargoTypeConverter());
+                                       Select<? extends Record> volumeAmount,
+                                       CargoTypeConverter cargoTypeConverter,
+                                       ApprovalStatusConverter approvalStatusConverter) {
+        CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = PlanBatchType.getByBusinessOperationCode(row.get(BUSINESS_OPERATIONS.CODE));
         BigDecimal shippedVolume = row.get(volumeAmount.field(VALUE));
 
@@ -144,6 +151,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .transportationOrderNumber(row.get(TRANSPORTATION_ORDERS.NUMBER))
                 .paymentAssignmentNumber(row.get(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER))
                 .routeTelegramNumber(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER))
+                .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
                 .build();
     }
 

@@ -203,6 +203,7 @@ public class PlanBatchesManager implements Serializable {
 
             this.cargoType = availableCargoTypes.getValues()
                     .stream()
+                    .filter(c -> c.equals(CargoType.OIL_PRODUCT))
                     .findFirst()
                     .orElse(null);
 

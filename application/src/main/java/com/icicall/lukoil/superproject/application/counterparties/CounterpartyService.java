@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.counterparties;
 
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -25,6 +26,11 @@ public class CounterpartyService {
 
     public Optional<Counterparty> findByCode(String code) {
         return counterparties.findByCode(code);
+    }
+
+    public Optional<Counterparty> findByCode(String code,
+                                             ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging) {
+        return counterparties.findByCode(code, externalEncodingDictionaryBelonging);
     }
 
     public CounterpartyDto getByCode(String code) {

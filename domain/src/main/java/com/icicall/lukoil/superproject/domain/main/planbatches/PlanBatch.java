@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.domain.main.planbatches;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
@@ -297,4 +298,10 @@ public class PlanBatch {
     @OneToOne
     @JoinColumn(name = "transportation_order_id")
     private TransportationOrder transportationOrder;
+
+    /**
+     * Статус согласования партии.
+     */
+    @Embedded
+    Approval approval;
 }

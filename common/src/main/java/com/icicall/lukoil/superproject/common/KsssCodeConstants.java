@@ -27,6 +27,8 @@ public class KsssCodeConstants {
         public static final String BARREL = "267";
         public static final String TON_ASTM = "ТА_";
         public static final String TON_GROSS = "388";
+        public static final String KG_PER_CUBIC_METER = "35";
+        public static final String CELSIUS = "212";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

@@ -6,7 +6,7 @@ import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 
 import java.util.Collection;
 
-public class CustomCargoDeclarationProcessingStatusEvent extends DocumentStatusTransferQueueEvent {
+public class CustomCargoDeclarationProcessingStatusEvent extends TransferQueueMessage<Collection<DocumentStatus>> {
 
     public CustomCargoDeclarationProcessingStatusEvent(TransferDto<Collection<DocumentStatus>> transferDto) {
         super(transferDto);
