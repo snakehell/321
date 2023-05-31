@@ -26,6 +26,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
     PlanBatchType planBatchType;
     String producerName;
     String supplyDirectionName;
+    String destinationPointName;
     YearMonth shippingPeriod;
     String cargoName;
     BigDecimal volume;
