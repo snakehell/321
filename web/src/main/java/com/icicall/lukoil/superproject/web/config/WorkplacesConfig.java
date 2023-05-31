@@ -119,4 +119,15 @@ public class WorkplacesConfig {
                 .path("/dictionaries/counterparties.xhtml")
                 .build();
     }
+
+    /**
+     * Справочник "Тарифы".
+     */
+    @Bean
+    public Workplace tariffsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.tariffs")
+                .path("/dictionaries/tariffs.xhtml")
+                .build();
+    }
 }

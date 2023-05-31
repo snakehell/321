@@ -27,6 +27,8 @@ public class KsssCodeConstants {
         public static final String BARREL = "267";
         public static final String TON_ASTM = "ТА_";
         public static final String TON_GROSS = "388";
+        public static final String KG_PER_CUBIC_METER = "35";
+        public static final String CELSIUS = "212";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -44,5 +46,15 @@ public class KsssCodeConstants {
         public static final List<String> COMMISSION_OIL_WITHOUT_TRANSPORTATION = List.of("102050");
         public static final List<String> AGENT_OIL = List.of("302010", "302020", "302030", "301010");
         public static final List<String> PURCHASING_BATCH = List.of("201010", "201020", "201030");
+    }
+
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    public static final class Counterparties {
+        public static final String LUKOIL_COUNTERPARTY_CODE = "1071";
+    }
+
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    public static final class MaterialTechnicalResources {
+        public static final String OIL = "2054";
     }
 }

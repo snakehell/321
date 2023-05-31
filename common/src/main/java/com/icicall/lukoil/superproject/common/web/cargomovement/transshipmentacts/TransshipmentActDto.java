@@ -8,12 +8,12 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.volumeweightrecalculationparams.VolumeWeightRecalculationParamDto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +36,7 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID> {
     TankerDto tanker;
     String vehicleNumber;
     String customsCargoDeclaration;
+    Instant lastChangeTimestamp;
     @Builder.Default
     List<AmountDto> amounts = new ArrayList<>();
     @Builder.Default

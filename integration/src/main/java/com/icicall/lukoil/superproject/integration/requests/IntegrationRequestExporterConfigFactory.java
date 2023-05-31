@@ -1,0 +1,150 @@
+package com.icicall.lukoil.superproject.integration.requests;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.tankers.TankerService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.integration.common.TransferDto;
+import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
+import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
+import com.icicall.lukoil.superproject.integration.exporter.ExportConfig;
+import com.icicall.lukoil.superproject.integration.paymentassignments.ConvertTransportationOrderToPaymentAssignmentDtoStrategy;
+import com.icicall.lukoil.superproject.integration.paymentassignments.PaymentAssignmentDto;
+import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
+import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.integration.routetelegrams.ConvertTransportationOrderToRouteTelegramDtoStrategy;
+import com.icicall.lukoil.superproject.integration.routetelegrams.RouteTelegramDto;
+import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
+import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
+import com.icicall.lukoil.superproject.integration.utils.RpcSender;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.validation.constraints.NotEmpty;
+import java.util.Collection;
+import java.util.ResourceBundle;
+
+import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.EXPORT_DATA_ERROR;
+
+@Component
+@Transactional
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class IntegrationRequestExporterConfigFactory {
+    IntegrationRequestService integrationRequestService;
+    TankerService tankerService;
+    PlanBatchService planBatchService;
+    TransportationOrderService transportationOrderService;
+    ResourceBundle messagesBundle;
+    ObjectMapper objectMapper;
+    RpcSender sender;
+
+    public ExportConfig<Collection<Tanker>, IntegrationRequest, TransferDto<Collection<TankerDto>>, Boolean>
+            getTankerExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> tankerService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertTankerToTankerDtoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.TANKERS_QUEUE, requestDto);
+                },
+                (entity, response, exportResult) -> {
+                    if (!response) {
+                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
+                    }
+                });
+    }
+
+    public ExportConfig<Collection<PlanBatch>, IntegrationRequest, TransferDto<Collection<PlanBatchDto>>, Boolean>
+            getPlanBatchExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> planBatchService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertPlanBatchToPlanBatchDtoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.PLAN_BATCHES_QUEUE, requestDto);
+                },
+                (entity, response, exportResult) -> {
+                    if (!response) {
+                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
+                    }
+                });
+    }
+
+    public ExportConfig<Collection<TransportationOrder>,
+                IntegrationRequest,
+                TransferDto<Collection<PaymentAssignmentDto>>,
+                Boolean>
+            getPaymentAssignmentExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertTransportationOrderToPaymentAssignmentDtoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.PAYMENT_ASSIGNMENTS_QUEUE, requestDto);
+                },
+                (entity, response, exportResult) -> {
+                    if (!response) {
+                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
+                    }
+                });
+    }
+
+    public ExportConfig<Collection<TransportationOrder>,
+                IntegrationRequest,
+                TransferDto<Collection<RouteTelegramDto>>,
+                Boolean>
+            getRouteTelegramExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertTransportationOrderToRouteTelegramDtoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.ROUTE_TELEGRAMS_QUEUE, requestDto);
+                },
+                (entity, response, exportResult) -> {
+                    if (!response) {
+                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
+                    }
+                });
+    }
+
+    private <E, R> ConvertEntityToRequestDtoStrategy<E, TransferDto<R>>
+            getConvertEntityToTransferDtoStrategyWrapper(IntegrationRequest integrationRequest,
+                                                         ConvertEntityToRequestDtoStrategy<E, R> convertStrategy) {
+        return new ConvertEntityToRequestDtoStrategyWrapper<>(integrationRequest,
+                integrationRequestService,
+                objectMapper,
+                convertStrategy);
+    }
+}

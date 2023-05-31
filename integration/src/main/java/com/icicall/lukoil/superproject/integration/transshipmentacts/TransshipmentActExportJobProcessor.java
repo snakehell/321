@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.icicall.ideal.jobs.api.JobProcessor;
-import com.icicall.lukoil.superproject.common.integration.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.common.integration.JobTypes;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -13,23 +13,23 @@ import java.util.Collection;
 import java.util.UUID;
 
 /**
- * Обработчик задач по отправлению e-mail.
+ * Обработчик задач по отправлению StTransshipmentAct.
  */
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class TransshipmentActExportJobProcessor implements JobProcessor<Collection<TransshipmentAct>> {
+public class TransshipmentActExportJobProcessor implements JobProcessor<Collection<UUID>> {
     TransshipmentActExporter exporter;
 
     @Override
     public String getProcessingJobsType() {
-        return TransshipmentAct.Constants.JOB_TYPE;
+        return JobTypes.ST_TRANSSHIPMENT_ACTS;
     }
 
     @SneakyThrows
     @Override
-    public String processJobBody(Collection<TransshipmentAct> acts) {
-        UUID messageId = exporter.export(acts);
+    public String processJobBody(Collection<UUID> ids) {
+        UUID messageId = exporter.exportActs(ids);
         if (messageId != null) {
             return "Сообщение отправлено успешно.\nGUID сообщения:" + messageId;
         } else {
@@ -38,7 +38,7 @@ public class TransshipmentActExportJobProcessor implements JobProcessor<Collecti
     }
 
     @Override
-    public TypeReference<Collection<TransshipmentAct>> getJobBodyTypeReference() {
+    public TypeReference<Collection<UUID>> getJobBodyTypeReference() {
         return new TypeReference<>() {};
     }
 }

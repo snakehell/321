@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,7 +14,6 @@ import lombok.ToString;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
@@ -273,6 +273,13 @@ public class TransportationOrder {
     String declaration;
 
     /**
+     * Маршрут (справочник ТН «Маршруты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "route_id")
+    Route route;
+
+    /**
      * Признак удаления.
      */
     @Column(name = "deleted", nullable = false)
@@ -281,6 +288,6 @@ public class TransportationOrder {
     /**
      * Раскладка по сервисным участкам, плановый объем.
      */
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "transportationOrder", orphanRemoval = true)
+    @OneToMany(mappedBy = "transportationOrder")
     List<OrderService> services = new ArrayList<>();
 }

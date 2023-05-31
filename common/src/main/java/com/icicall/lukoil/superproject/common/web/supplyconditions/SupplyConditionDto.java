@@ -1,18 +1,14 @@
 package com.icicall.lukoil.superproject.common.web.supplyconditions;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import lombok.Value;
 
 import java.io.Serializable;
 import java.util.UUID;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
+@Value
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class SupplyConditionDto implements Serializable, Identifiable<UUID> {
@@ -20,5 +16,6 @@ public class SupplyConditionDto implements Serializable, Identifiable<UUID> {
     UUID id;
     String code;
     String name;
+    String description;
     boolean active;
 }

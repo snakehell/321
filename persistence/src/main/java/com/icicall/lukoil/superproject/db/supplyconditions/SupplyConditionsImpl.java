@@ -1,19 +1,26 @@
 package com.icicall.lukoil.superproject.db.supplyconditions;
 
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditions;
+import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
+import java.util.Collection;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
+import static org.jooq.impl.DSL.noCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -35,5 +42,30 @@ public class SupplyConditionsImpl implements SupplyConditions {
     @Override
     public SupplyCondition add(SupplyCondition supplyCondition) {
         return entityManager.merge(supplyCondition);
+    }
+
+    @Override
+    public Collection<SupplyCondition> getAll(@NonNull SupplyConditionSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(SUPPLY_CONDITIONS)
+                .where(buildCondition(searchCriteria));
+        return jooq.fetch(query, SupplyCondition.class);
+    }
+
+    private Condition buildCondition(SupplyConditionSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getNameTemplate())) {
+            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());
+
+            condition = condition.and(SUPPLY_CONDITIONS.NAME.likeIgnoreCase(template));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getCode())) {
+            condition = condition.or(SUPPLY_CONDITIONS.CODE.eq(searchCriteria.getCode()));
+        }
+
+        return condition;
     }
 }
