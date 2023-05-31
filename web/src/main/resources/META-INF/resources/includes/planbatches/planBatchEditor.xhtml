@@ -17,6 +17,7 @@
                   title="#{applicationBundle['planBatch']}"
                   controller="#{planBatchEditor}"
                   editable="#{accessLevels.canWrite()}"
+                  validator="#{planBatchEditor.validate()}"
                   styleClass="wide-container">
 
             <c:set var="planBatch"
