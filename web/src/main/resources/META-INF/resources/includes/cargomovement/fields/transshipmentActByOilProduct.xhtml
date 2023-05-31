@@ -121,7 +121,9 @@
 
                     <p:column headerText="#{applicationBundle['producer']}"
                               styleClass="short-text">
-                        <h:outputText value="#{position.shipment.refinery.name}"/>
+                        <h:outputText value="#{empty position.shipment
+                                                ? position.planBatch.producer.name
+                                                : position.shipment.refinery.name}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['actNumberPrevious']}"

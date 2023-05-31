@@ -47,6 +47,10 @@ public class TransportationOrderService {
         return transportationOrders.find(searchCriteria);
     }
 
+    public Optional<TransportationOrder> find(TransportationOrderSearchCriteria searchCriteria) {
+        return transportationOrders.find(searchCriteria);
+    }
+
     @Transactional
     public void save(TransportationOrderDto transportationOrder) {
         PlanBatchDto planBatch = transportationOrder.getPlanBatch();

@@ -16,12 +16,14 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.uploads.ProcessingStatus;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
 import com.icicall.lukoil.superproject.parser.FileType;
@@ -49,6 +51,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECEIPTS;
 import static org.springframework.util.StringUtils.getFilenameExtension;
 
 @Service
@@ -283,6 +286,19 @@ public class UploadDocumentImporter {
             } else {
                 importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
             }
+        } else if (dataType == TN_ROUTE_TELEGRAM_RECEIPTS) {
+            Config<RouteTelegramReceiptDto, TransshipmentAct> config =
+                    importConfigFactory.transshipmentActImportConfiguration();
+
+            data.forEach(d -> {
+                Status<TransshipmentAct> status = importer.importData((RouteTelegramReceiptDto) d, config);
+                status.getMessages().forEach(m -> addImportMessage(m, (d).getId(), importResultBuilder));
+                if (status.hasErrors()) {
+                    importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, d.getId());
+                } else {
+                    importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, d.getId());
+                }
+            });
         } else {
             importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
             importResultBuilder.addError("Не определена последовательность обработки", null);
