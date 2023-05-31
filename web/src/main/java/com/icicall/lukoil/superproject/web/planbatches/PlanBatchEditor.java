@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
@@ -30,6 +31,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -43,6 +45,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -58,6 +61,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final OilTypes oilTypes;
     final AvailableCargoTypes availableCargoTypes;
     final TransshipmentActService transshipmentActService;
+    final ResourceBundle messagesBundle;
 
     @Getter
     PlanBatchDto planBatch;
@@ -113,6 +117,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         saveVolumeTon();
         saveMaterialTechnicalResource();
         planBatchService.save(planBatch);
+    }
+
+    public void validate() {
+        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS && !isShippingDateValid()) {
+            Toasts.showError(messagesBundle.getString("invalidShippingDateSinceAfterDateTill"));
+            Faces.validationFailed();
+        }
     }
 
     private void fillBusinessOperations() {
@@ -218,6 +229,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .collect(Collectors.toList());
     }
 
+    private boolean isShippingDateValid() {
+        return planBatch.getShippingDateSince() == null
+                || planBatch.getShippingDateTill() == null
+                || !planBatch.getShippingDateSince().isAfter(planBatch.getShippingDateTill());
+    }
+
     private void saveMaterialTechnicalResource() {
         if (planBatch.getMaterial() != null || planBatch.getCargoType() != CargoType.OIL) {
             return;
@@ -253,8 +270,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             setMaterialFromContractPosition(planBatch.getSalesContractPosition());
         }
 
-        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+        if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                 || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
 
             setIncoterms1FromContractPosition(planBatch.getSalesContractPosition());
