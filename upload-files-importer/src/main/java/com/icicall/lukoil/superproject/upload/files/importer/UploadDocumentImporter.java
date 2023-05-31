@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
@@ -26,6 +27,7 @@ import com.icicall.lukoil.superproject.parser.FileType;
 import com.icicall.lukoil.superproject.parser.Parser;
 import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -33,6 +35,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -250,6 +253,18 @@ public class UploadDocumentImporter {
             Config<Collection<TariffSectionDto>, Route> config = importConfigFactory.routeSectionImportConfiguration();
 
             Status<Route> status = importer.importData((Collection<TariffSectionDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
+        } else if (dataType == DataType.TN_SERVICE) {
+            Config<Collection<ServiceDto>, OrderServicesData> config =
+                    importConfigFactory.orderServiceImportConfiguration();
+
+            Status<OrderServicesData> status = importer.importData((Collection<ServiceDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
             if (status.hasErrors()) {
                 importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
             } else {
@@ -265,13 +280,20 @@ public class UploadDocumentImporter {
                                   UUID id,
                                   UploadResult.CollectionBuilder<UUID> importResultBuilder) {
         switch (message.getType()) {
-            case INFO:      importResultBuilder.addInfo(message.getMessage(), id);
+            case INFO:      importResultBuilder.addInfo(buildImportResultMessage(message), id);
                 break;
-            case WARNING:   importResultBuilder.addWarning(message.getMessage(), id);
+            case WARNING:   importResultBuilder.addWarning(buildImportResultMessage(message), id);
                 break;
-            case ERROR:     importResultBuilder.addError(message.getMessage(), id);
+            case ERROR:     importResultBuilder.addError(buildImportResultMessage(message), id);
                 break;
             default:    throw new IllegalArgumentException("Unknown message type: " + message.getType());
         }
+    }
+
+    private String buildImportResultMessage(Status.Message message) {
+        if (StringUtils.hasText(message.getMarker())) {
+            return message.getMarker() + ": " + message.getMessage();
+        }
+        return message.getMessage();
     }
 }
