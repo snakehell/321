@@ -64,6 +64,9 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     String licence;
     String declaration;
     RouteDto route;
+    String portPositionNumber;
+    LocalDate shippingDateSince;
+    LocalDate shippingDateTill;
     boolean deleted;
     List<OrderServiceDto> services;
     String unloadType;

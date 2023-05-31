@@ -280,6 +280,24 @@ public class TransportationOrder {
     Route route;
 
     /**
+     * Номер позиции в порту.
+     */
+    @Column(name = "port_position_number")
+    String portPositionNumber;
+
+    /**
+     * Дата начала отгрузки.
+     */
+    @Column(name = "shipping_date_since")
+    LocalDate shippingDateSince;
+
+    /**
+     * Дата окончания отгрузки.
+     */
+    @Column(name = "shipping_date_till")
+    LocalDate shippingDateTill;
+
+    /**
      * Признак удаления.
      */
     @Column(name = "deleted", nullable = false)

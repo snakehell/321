@@ -14,11 +14,10 @@ import java.util.List;
 
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderExcelExporter.MULTIPLE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderExcelExporter.SINGLE;
+import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ATTORNEY;
+import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ATTORNEY_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BIG_DECIMAL_VALUE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BOOLEAN;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_DATE;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_EMPOWERMENT;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_EMPOWERMENT_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_EMPOWERMENT_NUMBER;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_HEADER_INFO;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_INTEGER;
@@ -60,7 +59,7 @@ public class TransportationOrderPrintedForm {
      * Данные доверенности.
      */
     @Builder.Default
-    EmpowermentPrintedForm empowerment = DEFAULT_EMPOWERMENT;
+    AttorneyPrintedForm attorney = DEFAULT_ATTORNEY;
 
     @Data
     @Builder
@@ -164,22 +163,28 @@ public class TransportationOrderPrintedForm {
         String exporter = DEFAULT_VALUE;
 
         /**
-         * № Позиции договора.
+         * № Позиции в порту.
          */
         @Builder.Default
-        String contractPositionNumber = DEFAULT_VALUE;
+        String portPositionNumber = DEFAULT_VALUE;
 
         /**
-         * Дата отгрузки.
+         * Дата начала отгрузки.
          */
         @Builder.Default
-        LocalDate shipmentDate = DEFAULT_DATE;
+        String shippingDateSince = DEFAULT_VALUE;
 
         /**
-         * Декларация на товары (пока остаются пустыми).
+         * Дата окончания отгрузки.
          */
         @Builder.Default
-        String declaration = DEFAULT_VALUE;
+        String shippingDateTill = DEFAULT_VALUE;
+
+        /**
+         * Декларация на товары.
+         */
+        @Builder.Default
+        String ccd = DEFAULT_VALUE;
 
         /**
          * Прочие условия (пока остаются пустыми).
@@ -202,18 +207,18 @@ public class TransportationOrderPrintedForm {
 
     @Data
     @Builder
-    public static class EmpowermentPrintedForm {
+    public static class AttorneyPrintedForm {
         /**
          * Номер доверенности.
          */
         @Builder.Default
-        String empowermentNumber = DEFAULT_EMPOWERMENT_NUMBER;
+        String attorneyNumber = DEFAULT_EMPOWERMENT_NUMBER;
 
         /**
          * Дата доверенности.
          */
         @Builder.Default
-        LocalDate empowermentDate = DEFAULT_EMPOWERMENT_DATE;
+        LocalDate attorneyDate = DEFAULT_ATTORNEY_DATE;
     }
 
     @Data
@@ -281,14 +286,13 @@ public class TransportationOrderPrintedForm {
         static final Integer DEFAULT_INTEGER = 0;
         static final BigDecimal DEFAULT_BIG_DECIMAL_VALUE = BigDecimal.ZERO;
         static final String DEFAULT_EMPOWERMENT_NUMBER = "Д - 4891";
-        static final LocalDate DEFAULT_EMPOWERMENT_DATE = LocalDate.of(2022, 12, 15);
-        static final LocalDate DEFAULT_DATE = null;
+        static final LocalDate DEFAULT_ATTORNEY_DATE = LocalDate.of(2022, 12, 15);
         static final Boolean DEFAULT_BOOLEAN = null;
         static final TransportationOrderPrintedFormHeaderInfo DEFAULT_HEADER_INFO =
                 TransportationOrderPrintedFormHeaderInfo.builder().build();
         static final TransportationOrderPrintedFormItem DEFAULT_ITEM =
                 TransportationOrderPrintedFormItem.builder().build();
         static final List<TransportationOrderPrintedFormItem> DEFAULT_ITEMS = new ArrayList<>();
-        static final EmpowermentPrintedForm DEFAULT_EMPOWERMENT = EmpowermentPrintedForm.builder().build();
+        static final AttorneyPrintedForm DEFAULT_ATTORNEY = AttorneyPrintedForm.builder().build();
     }
 }

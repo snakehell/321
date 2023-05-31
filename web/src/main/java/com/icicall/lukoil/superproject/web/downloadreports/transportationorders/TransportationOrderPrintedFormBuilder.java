@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.web.downloadreports.transportationorders
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.EmpowermentPrintedForm;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.AttorneyPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormHeaderInfo;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormItem;
 import lombok.AccessLevel;
@@ -38,7 +38,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .item(buildItem(extractSingle()))
                 .items(items)
                 .isCreation(isCreation())
-                .empowerment(buildEmpowerment())
+                .attorney(buildAttorney())
                 .build();
     }
 
@@ -68,6 +68,22 @@ public class TransportationOrderPrintedFormBuilder {
                 ? transportationOrder.getExporter().getName()
                 : "";
 
+        var ccd = transportationOrder.getCcd() != null
+                ? transportationOrder.getCcd()
+                : "";
+
+        var portPositionNumber = transportationOrder.getPortPositionNumber() != null
+                ? transportationOrder.getPortPositionNumber()
+                : "";
+
+        var shippingDateSince = transportationOrder.getShippingDateSince() != null
+                ? TransportationOrderPrintedForm.dateFormatter.format(transportationOrder.getShippingDateSince())
+                : "";
+
+        var shippingDateTill = transportationOrder.getShippingDateTill() != null
+                ? TransportationOrderPrintedForm.dateFormatter.format(transportationOrder.getShippingDateTill())
+                : "";
+
         return TransportationOrderPrintedFormItem.builder()
                 .consignor(transportationOrder.getConsignor().getName())
                 .salesOrder(transportationOrder.getNumber())
@@ -83,6 +99,10 @@ public class TransportationOrderPrintedFormBuilder {
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .market(buildMarket(transportationOrder.getMarket()))
+                .ccd(ccd)
+                .portPositionNumber(portPositionNumber)
+                .shippingDateSince(shippingDateSince)
+                .shippingDateTill(shippingDateTill)
                 .exporter(exporter)
                 .isExport(transportationOrder.getMarket() == Market.EXPORT)
                 .build();
@@ -106,8 +126,8 @@ public class TransportationOrderPrintedFormBuilder {
 
     //TODO на текущий момент хардкодим доверенность из шаблона
     // в дальнейшем информация будет тянуться из справочника подписантов с доверенностями
-    private EmpowermentPrintedForm buildEmpowerment() {
-        return TransportationOrderPrintedForm.EmpowermentPrintedForm.builder().build();
+    private AttorneyPrintedForm buildAttorney() {
+        return TransportationOrderPrintedForm.AttorneyPrintedForm.builder().build();
     }
 
     /**
