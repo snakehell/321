@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.application.routes;
 
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSearchCriteria;
-import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -31,12 +30,6 @@ public class RouteService {
 
     public RouteDto get(@NonNull UUID id) {
         return mapper.mapToDto(routes.get(id));
-    }
-
-    @Transactional
-    public Route save(RouteDto route) {
-        Route entity = mapper.mapToEntity(route);
-        return routes.add(entity);
     }
 
     @Transactional
