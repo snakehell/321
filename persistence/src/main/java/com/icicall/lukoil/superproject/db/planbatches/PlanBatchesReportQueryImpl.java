@@ -37,6 +37,7 @@ import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
@@ -79,6 +80,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         BUSINESS_OPERATIONS.CODE,
                         COUNTERPARTIES.NAME,
                         SUPPLY_DIRECTIONS.NAME,
+                        ROUTE_NODES.NAME,
                         PLAN_BATCHES.SHIPPING_PERIOD,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         OIL_TYPES.NAME,
@@ -116,6 +118,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(SALES_ORDERS).on(PLAN_BATCHES.SALES_ORDER_ID.eq(SALES_ORDERS.ID))
                 .leftJoin(SHIPMENT_CONDITIONS).on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
+                .leftJoin(ROUTE_NODES).on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(ROUTE_NODES.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
                 .outerApply(volumeAmount)
@@ -139,6 +142,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .planBatchType(planBatchType)
                 .producerName(row.get(COUNTERPARTIES.NAME))
                 .supplyDirectionName(row.get(SUPPLY_DIRECTIONS.NAME))
+                .destinationPointName(row.get(ROUTE_NODES.NAME))
                 .shippingPeriod(YearMonth.from(row.get(PLAN_BATCHES.SHIPPING_PERIOD)))
                 .cargoName(buildCargoName(row, cargoType))
                 .volume(row.get(PLAN_BATCHES.QUANTITY_NET))
