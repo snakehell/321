@@ -8,12 +8,6 @@
              title="#{applicationBundle['uploadResult']}">
         <h:form id="uploaderResultsPopupForm">
             <div jsf:id="messages">
-                <ui:repeat value="#{documentUploaderPopupManager.parsingMessages}"
-                           var="parsingMessage">
-                    <h:outputText value="#{parsingMessage.message}"
-                                  styleClass="#{parsingMessage.type == 'ERROR' ? 'rejected' : ''}"/><br/>
-                </ui:repeat>
-
                 <ui:repeat value="#{documentUploaderPopupManager.processingMessages}"
                            var="processingMessage">
                     <h:outputText value="#{processingMessage.message}"

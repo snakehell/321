@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.mail.AttachmentDto;
 import com.icicall.lukoil.superproject.common.uploads.mail.UploadMessageDto;
-import com.icicall.lukoil.superproject.upload.files.importer.UploadConfigurationService;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
@@ -17,8 +16,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 
 @Slf4j
 @Component
@@ -26,16 +30,14 @@ import java.util.Map;
 public class MessageProcessor {
     UploadMessageService uploadMessageService;
     UploadDocumentImporter uploadDocumentImporter;
-    UploadConfigurationService uploadConfigurationService;
     @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
     Map<String, DataType> dataTypesMapper;
 
     public MessageProcessor(UploadMessageService uploadMessageService,
-                            UploadDocumentImporter uploadDocumentImporter,
-                            UploadConfigurationService uploadConfigurationService) {
+                            UploadDocumentImporter uploadDocumentImporter) {
         this.uploadMessageService = uploadMessageService;
         this.uploadDocumentImporter = uploadDocumentImporter;
-        this.uploadConfigurationService = uploadConfigurationService;
+
         //TODO: save as properties?
         this.dataTypesMapper = new HashMap<>() {{
                 put("order", DataType.TN_ORDERS);
@@ -53,9 +55,10 @@ public class MessageProcessor {
         uploadMessageService.save(message);
 
         if (message.getAttachments() != null) {
-            for (AttachmentDto attachment : message.getAttachments()) {
-                uploadAttachment(attachment, message.getFrom(), message.getUploadTimestamp());
-            }
+            message.getAttachments()
+                    .stream()
+                    .sorted(Comparator.comparing(a -> resolveDataType(a.getFileName()), nullsLast(naturalOrder())))
+                    .forEach(a -> uploadAttachment(a, message.getFrom(), message.getUploadTimestamp()));
         }
     }
 
@@ -76,9 +79,8 @@ public class MessageProcessor {
                 .uploadDocumentHeaderId(attachment.getUploadDocumentHeaderId())
                 .build();
 
-        UploadResult uploadResult = uploadDocumentImporter.doImport(event,
-                uploadConfigurationService.find(dataType),
-                attachment.getContent());
+        Collection<UploadResult.Message> uploadResult =
+                uploadDocumentImporter.importData(event, attachment.getContent());
         log.info("Attachment import result: {}", uploadResult);
     }
 

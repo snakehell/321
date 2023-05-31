@@ -5,7 +5,6 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
-import com.icicall.lukoil.superproject.upload.files.importer.UploadConfigurationService;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import com.icicall.lukoil.superproject.web.filesloading.FilesLoadingManager;
 import lombok.AccessLevel;
@@ -21,6 +20,7 @@ import javax.servlet.http.Part;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
@@ -34,7 +34,6 @@ import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_
 public class DocumentUploaderPopupManager {
 
     final UploadDocumentImporter uploadDocumentImporter;
-    final UploadConfigurationService uploadConfigurationService;
     final FilesLoadingManager filesLoadingManager;
     final ResourceBundle messagesBundle;
     final User currentUser;
@@ -45,8 +44,6 @@ public class DocumentUploaderPopupManager {
     @Getter
     @Setter
     DataType dataType;
-    @Getter
-    List<UploadResult.Message> parsingMessages;
     @Getter
     List<UploadResult.Message> processingMessages;
 
@@ -68,12 +65,8 @@ public class DocumentUploaderPopupManager {
                     .uploadDocumentHeaderId(UUID.randomUUID())
                     .build();
 
-            UploadResult uploadResult = uploadDocumentImporter.doImport(event,
-                    uploadConfigurationService.find(dataType),
-                    file.getInputStream().readAllBytes());
-
-            parsingMessages = uploadResult.getParsingMessages();
-            processingMessages = uploadResult.getProcessingMessages();
+            processingMessages = new ArrayList<>();
+            processingMessages.addAll(uploadDocumentImporter.importData(event, file.getInputStream().readAllBytes()));
 
             String script = "M.Modal.getInstance(document.getElementById('documentUploaderPopup')).close();";
 

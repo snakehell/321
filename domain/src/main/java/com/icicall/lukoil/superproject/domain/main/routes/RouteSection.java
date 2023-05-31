@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
@@ -27,6 +28,7 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
+@NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class RouteSection {
     /**
@@ -59,4 +61,8 @@ public class RouteSection {
     @JoinColumn(name = "tariff_section_id", nullable = false)
     @NotNull
     TariffSection tariffSection;
+
+    public RouteSection(TariffSection tariffSection) {
+        this.tariffSection = tariffSection;
+    }
 }

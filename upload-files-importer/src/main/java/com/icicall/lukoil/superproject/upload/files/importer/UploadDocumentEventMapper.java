@@ -19,7 +19,6 @@ public abstract class UploadDocumentEventMapper {
     @Mapping(target = "createdTimestamp", ignore = true)
     @Mapping(target = "uploadTimestamp", source = "uploadTimestamp", qualifiedByName = CONVERT_TO_INSTANT)
     @Mapping(target = "processedTimestamp", source = "processedTimestamp", qualifiedByName = CONVERT_TO_INSTANT)
-    @Mapping(target = "status", ignore = true)
     abstract UploadDocumentEvent mapToEntity(UploadDocumentEventDto dto);
 
     @Named(CONVERT_TO_INSTANT)

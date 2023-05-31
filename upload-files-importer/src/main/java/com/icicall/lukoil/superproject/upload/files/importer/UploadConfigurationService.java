@@ -50,6 +50,7 @@ public class UploadConfigurationService {
                 ))
                 .collect(Collectors.toList());
         return new UploadConfigurationDto<>(
+                dataType,
                 configuration.getName(),
                 dataType.getClazz(),
                 "Cp866",
