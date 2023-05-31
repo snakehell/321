@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <artifactId>super-parent</artifactId>
+        <groupId>com.icicall.lukoil</groupId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>super-upload-files-importer</artifactId>
+
+    <name>Lukoil SUPer Upload Files Importer Module</name>
+
+    <dependencies>
+        <!--Compile dependencies-->
+        <dependency>
+            <groupId>com.icicall.ideal</groupId>
+            <artifactId>ideal-integrator-api</artifactId>
+            <version>1.0.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.icicall.lukoil</groupId>
+            <artifactId>super-application</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.icicall.lukoil</groupId>
+            <artifactId>super-common</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.icicall.lukoil</groupId>
+            <artifactId>super-domain</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.icicall.lukoil</groupId>
+            <artifactId>super-parser</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+            <version>${mapstruct.version}</version>
+        </dependency>
+
+        <!--Provided dependencies-->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok-mapstruct-binding</artifactId>
+                            <version>${lombok.mapstruct.binding.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>
+                            -Amapstruct.defaultComponentModel=spring
+                        </arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

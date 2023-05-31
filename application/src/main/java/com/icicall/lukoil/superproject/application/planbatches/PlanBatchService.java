@@ -1,8 +1,14 @@
 package com.icicall.lukoil.superproject.application.planbatches;
 
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.Approval;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +16,10 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -21,6 +30,8 @@ public class PlanBatchService {
     PlanBatches planBatches;
     PlanBatchMapper mapper;
     PlanBatchesReportQuery planBatchesReportQuery;
+    IntegrationRequestService integrationRequestService;
+    RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatches.getAll(searchCriteria)
@@ -39,6 +50,39 @@ public class PlanBatchService {
 
     @Transactional
     public void save(PlanBatchDto planBatchDto) {
-        planBatches.add(mapper.mapToEntity(planBatchDto));
+        Approval currentApproval = planBatchDto.getId() == null
+                ? null
+                : planBatches.get(planBatchDto.getId()).getApproval();
+
+        PlanBatch mapped = mapper.mapToEntity(planBatchDto);
+
+        //TODO: move to mapper?
+        if (currentApproval == null
+                || currentApproval.getStatus() == null
+                || currentApproval.getStatus() != mapped.getApproval().getStatus()) {
+            Instant currentTimestamp = Instant.now();
+            mapped.getApproval()
+                    .setTimestamp(currentTimestamp);
+            planBatchDto.setApprovalStatusTimestamp(currentTimestamp);
+        }
+
+        planBatches.add(mapped);
+
+        if (planBatchDto.getApprovalStatus() == ApprovalStatus.APPROVED
+                && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
+            integrationRequestService.post(DataFlow.PLAN_BATCHES, planBatchDto);
+        }
+    }
+
+    public Collection<PlanBatch> getRequestedEntities(@NonNull UUID integrationRequestId) {
+        return requestedEntitiesFindQuery.perform(integrationRequestId);
+    }
+
+    @Transactional
+    public void updateExternalCode(Integer id, String externalCode) {
+        //TODO: check message order
+        PlanBatch planBatch = planBatches.get(id);
+        planBatch.setExternalCode(externalCode);
+        planBatches.add(planBatch);
     }
 }

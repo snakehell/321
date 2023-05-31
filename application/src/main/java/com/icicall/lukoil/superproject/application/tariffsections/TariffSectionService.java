@@ -40,4 +40,9 @@ public class TariffSectionService {
         TariffSection tariffSection = mapper.mapToEntity(dto);
         return tariffSections.add(tariffSection);
     }
+
+    @Transactional
+    public TariffSection save(TariffSection tariffSection) {
+        return tariffSections.add(tariffSection);
+    }
 }

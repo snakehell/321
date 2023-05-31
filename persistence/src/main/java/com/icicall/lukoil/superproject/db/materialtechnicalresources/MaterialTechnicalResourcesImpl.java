@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.db.materialtechnicalresources;
 
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResources;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import lombok.AccessLevel;
@@ -15,6 +17,7 @@ import javax.persistence.EntityManager;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 
 @Repository
@@ -35,6 +38,22 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
         val query = jooq.create()
                 .selectFrom(MATERIAL_TECHNICAL_RESOURCES)
                 .where(MATERIAL_TECHNICAL_RESOURCES.CODE.eq(code));
+
+        return jooq.fetchOptional(query, MaterialTechnicalResource.class);
+    }
+
+    @Override
+    public Optional<MaterialTechnicalResource> findByCode(
+            String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging) {
+        val query = jooq.create()
+                .select(MATERIAL_TECHNICAL_RESOURCES.asterisk())
+                .from(MATERIAL_TECHNICAL_RESOURCES)
+                .join(EXTERNAL_ENCODING_DICTIONARIES)
+                .on(EXTERNAL_ENCODING_DICTIONARIES.DICTIONARY_CODE.eq(MATERIAL_TECHNICAL_RESOURCES.CODE))
+                .and(EXTERNAL_ENCODING_DICTIONARIES.DOCUMENT_TYPE
+                        .eq(ExternalEncodingDictionaryDocumentType.PRODUCT.name()))
+                .where(EXTERNAL_ENCODING_DICTIONARIES.EXTERNAL_CODE.eq(code))
+                .and(EXTERNAL_ENCODING_DICTIONARIES.BELONGING.eq(externalEncodingDictionaryBelonging.name()));
 
         return jooq.fetchOptional(query, MaterialTechnicalResource.class);
     }

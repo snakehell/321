@@ -1,0 +1,57 @@
+package com.icicall.lukoil.superproject.db.transportationorders;
+
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrders;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Condition;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import javax.persistence.EntityManager;
+import java.util.Optional;
+
+import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static org.jooq.impl.DSL.noCondition;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TransportationOrdersImpl implements TransportationOrders {
+    Jooq jooq;
+    EntityManager entityManager;
+
+    @Override
+    public Optional<TransportationOrder> find(TransportationOrderSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .selectFrom(TRANSPORTATION_ORDERS)
+                .where(buildCondition(searchCriteria));
+
+        return jooq.fetchOptional(query, TransportationOrder.class);
+    }
+
+    @Override
+    public TransportationOrder add(TransportationOrder transportationOrder) {
+        return entityManager.merge(transportationOrder);
+    }
+
+    private Condition buildCondition(TransportationOrderSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getCode())) {
+            condition = condition.and(TRANSPORTATION_ORDERS.EXTERNAL_CODE.equalIgnoreCase(searchCriteria.getCode()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getNumber())) {
+            condition = condition.or(TRANSPORTATION_ORDERS.NUMBER.equalIgnoreCase(searchCriteria.getNumber()));
+        }
+
+        return condition;
+    }
+}

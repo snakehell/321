@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -14,6 +15,8 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchLicenseAreaDto;
@@ -34,6 +37,7 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -53,6 +57,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final BusinessOperationService businessOperationService;
     final OilTypes oilTypes;
     final AvailableCargoTypes availableCargoTypes;
+    final TransshipmentActService transshipmentActService;
 
     @Getter
     PlanBatchDto planBatch;
@@ -73,6 +78,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     List<OrderServicePaymentDto> orderServicePayments;
 
     @Getter
+    List<PlanBatchTransshipmentActDto> transshipmentActs;
+
+    @Getter
     @Setter
     BigDecimal volumeTon;
 
@@ -87,6 +95,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         filteredOilTypes = new ArrayList<>();
         tradeDocTypesForTransportationContract = List.of(TradeDocumentType.SERVICES);
         orderServicePayments = Collections.emptyList();
+        transshipmentActs = Collections.emptyList();
     }
 
     @Override
@@ -96,6 +105,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillVolumeTon();
         fillOilTypes();
         fillServicePayments();
+        fillTranshipmentActs();
     }
 
     @Override
@@ -142,6 +152,70 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (uom != null && Objects.equals(uom.getCode(), KsssCodeConstants.Uom.TON)) {
             volumeTon = planBatch.getAmount().getValue();
         }
+    }
+
+    private void fillServicePayments() {
+        if (planBatch.getTransportationOrder() == null
+                || CollectionUtils.isEmpty(planBatch.getTransportationOrder().getServices())) {
+
+            orderServicePayments = Collections.emptyList();
+            return;
+        }
+
+        orderServicePayments = planBatch.getTransportationOrder()
+                .getServices()
+                .stream()
+                .flatMap(o -> o.getPayments()
+                        .stream()
+                        .map(s -> OrderServicePaymentDto.builder()
+                                .paymentAssignmentOrderNumber(s.getPaymentAssignmentOrderNumber())
+                                .serviceProviderName(o.getServiceProvider().getName())
+                                .serviceName(s.getService().getName())
+                                .quantityIn(s.getQuantityIn())
+                                .quantityOut(s.getQuantityOut())
+                                .tariffRate(s.getTariffRate())
+                                .paymentSum(s.getPaymentSum())
+                                .taxSum(s.getTaxSum())
+                                .taxRate(s.getTaxRate())
+                                .currency(s.getCurrency().getCode())
+                                .providerSerialNumber(o.getProviderSerialNumber())
+                                .serviceSerialNumber(o.getServiceSerialNumber())
+                                .build()))
+                .collect(Collectors.toList());
+
+        orderServicePayments.sort(Comparator.comparing(OrderServicePaymentDto::getProviderSerialNumber)
+                .thenComparing(OrderServicePaymentDto::getServiceSerialNumber)
+                .thenComparing(OrderServicePaymentDto::getServiceName));
+    }
+
+    private void fillTranshipmentActs() {
+        if (planBatch.getId() == null) {
+            transshipmentActs = Collections.emptyList();
+            return;
+        }
+
+        TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
+                .planBatchId(planBatch.getId())
+                .build();
+
+        transshipmentActs = transshipmentActService.getActs(searchCriteria)
+                .stream()
+                .map(act -> {
+                    BigDecimal volume = act.getAmounts()
+                            .stream()
+                            .filter(amount -> Objects.equals(KsssCodeConstants.Uom.TON, amount.getUom().getCode()))
+                            .findFirst()
+                            .map(AmountDto::getValue)
+                            .orElse(null);
+
+                    return PlanBatchTransshipmentActDto.builder()
+                            .operation(act.getOperation())
+                            .number(act.getNumber())
+                            .date(act.getDate())
+                            .volume(volume)
+                            .build();
+                })
+                .collect(Collectors.toList());
     }
 
     private void saveMaterialTechnicalResource() {
@@ -238,40 +312,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         filteredOilTypes = contractOilTypes;
     }
 
-    private void fillServicePayments() {
-        if (planBatch.getTransportationOrder() == null
-                || CollectionUtils.isEmpty(planBatch.getTransportationOrder().getServices())) {
-
-            orderServicePayments = Collections.emptyList();
-            return;
-        }
-
-        orderServicePayments = planBatch.getTransportationOrder()
-                .getServices()
-                .stream()
-                .flatMap(o -> o.getPayments()
-                        .stream()
-                        .map(s -> OrderServicePaymentDto.builder()
-                                .paymentAssignmentOrderNumber(s.getPaymentAssignmentOrderNumber())
-                                .serviceProviderName(o.getServiceProvider().getName())
-                                .serviceName(s.getService().getName())
-                                .quantityIn(s.getQuantityIn())
-                                .quantityOut(s.getQuantityOut())
-                                .tariffRate(s.getTariffRate())
-                                .paymentSum(s.getPaymentSum())
-                                .taxSum(s.getTaxSum())
-                                .taxRate(s.getTaxRate())
-                                .currency(s.getCurrency().getCode())
-                                .providerSerialNumber(o.getProviderSerialNumber())
-                                .serviceSerialNumber(o.getServiceSerialNumber())
-                                .build()))
-                .collect(Collectors.toList());
-
-        orderServicePayments.sort(Comparator.comparing(OrderServicePaymentDto::getProviderSerialNumber)
-                .thenComparing(OrderServicePaymentDto::getServiceSerialNumber)
-                .thenComparing(OrderServicePaymentDto::getServiceName));
-    }
-
     private void setOilTypeFromContract(ContractDto contract) {
         fillOilTypesFromContract(contract);
 
@@ -316,10 +356,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.getLicenseAreas().remove(licenseArea);
     }
 
-    public void sendToLukoil() {
-        save();
-    }
-
     @Component
     @ViewScoped
     @Getter
@@ -338,5 +374,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         String currency;
         int providerSerialNumber;
         int serviceSerialNumber;
+    }
+
+    @Component
+    @ViewScoped
+    @Getter
+    @Builder
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class PlanBatchTransshipmentActDto implements Serializable {
+        Operation operation;
+        String number;
+        LocalDate date;
+        BigDecimal volume;
     }
 }

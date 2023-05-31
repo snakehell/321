@@ -13,8 +13,10 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import javax.persistence.Version;
 import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 
 /**
@@ -158,4 +160,12 @@ public class Tanker {
      */
     @Column(name = "deleted")
     boolean deleted = false;
+
+    /**
+     * Время последнего изменения задачи (время последнего сохранения в БД).
+     */
+    @Version
+    @Column(name = "last_change_timestamp", nullable = false)
+    @EqualsAndHashCode.Include
+    Instant lastChangeTimestamp;
 }

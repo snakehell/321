@@ -6,7 +6,7 @@ import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 
 import java.util.Collection;
 
-public class ContractProcessingStatusEvent extends DocumentStatusTransferQueueEvent {
+public class ContractProcessingStatusEvent extends TransferQueueMessage<Collection<DocumentStatus>> {
 
     public ContractProcessingStatusEvent(TransferDto<Collection<DocumentStatus>> transferDto) {
         super(transferDto);
