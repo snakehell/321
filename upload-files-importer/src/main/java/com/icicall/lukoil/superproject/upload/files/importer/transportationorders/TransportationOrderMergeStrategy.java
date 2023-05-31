@@ -11,7 +11,7 @@ import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentType;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.Status;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
-import com.icicall.lukoil.superproject.upload.files.importer.utils.ExternalCodeUtils;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -39,7 +39,11 @@ public class TransportationOrderMergeStrategy implements DtoMergeStrategy<OrderD
 
     @Override
     public void merge(OrderDto dto, TransportationOrder entity, Builder<TransportationOrder> status) {
-        Optional<Status> foundStatus = ExternalCodeUtils.convertToInteger(dto.getStatusId())
+        if (!StringUtils.hasText(entity.getExternalCode())) {
+            entity.setExternalCode(ConversionUtils.convertToExistInteger(dto.getOrderId()).toString());
+        }
+
+        Optional<Status> foundStatus = ConversionUtils.convertToInteger(dto.getStatusId())
                         .map(String::valueOf)
                         .flatMap(statusService::findByCode);
         if (foundStatus.isPresent()) {
@@ -63,7 +67,7 @@ public class TransportationOrderMergeStrategy implements DtoMergeStrategy<OrderD
             entity.setPlanPaymentDate(LocalDate.parse(dto.getPaymentPlanDate().trim(), dateFormatter));
         }
 
-        Optional<PaymentType> foundPaymentType = ExternalCodeUtils.convertToInteger(dto.getPaymentConditionId())
+        Optional<PaymentType> foundPaymentType = ConversionUtils.convertToInteger(dto.getPaymentConditionId())
                 .map(String::valueOf)
                 .flatMap(paymentTypeService::findByCode);
         if (foundPaymentType.isPresent()) {
@@ -91,7 +95,7 @@ public class TransportationOrderMergeStrategy implements DtoMergeStrategy<OrderD
             entity.setDeclaration(dto.getDeclaration().trim());
         }
 
-        ExternalCodeUtils.convertToInteger(dto.getRouteId().trim())
+        ConversionUtils.convertToInteger(dto.getRouteId().trim())
                 .map(String::valueOf)
                 .ifPresent(code -> {
                     Supplier<Route> defaultRouteSupplier = () -> {

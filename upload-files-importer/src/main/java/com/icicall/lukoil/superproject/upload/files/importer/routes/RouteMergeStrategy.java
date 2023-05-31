@@ -9,7 +9,7 @@ import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.routes.RouteSection;
 import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
-import com.icicall.lukoil.superproject.upload.files.importer.utils.ExternalCodeUtils;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -48,7 +48,7 @@ public class RouteMergeStrategy implements DtoMergeStrategy<Collection<TariffSec
     }
 
     private Optional<RouteSection> findRouteSection(Route route, String tariffSectionId) {
-        String code = ExternalCodeUtils.convertToInteger(tariffSectionId)
+        String code = ConversionUtils.convertToInteger(tariffSectionId)
                 .map(String::valueOf)
                 .orElse(null);
         return route.getRouteSections()
@@ -58,7 +58,7 @@ public class RouteMergeStrategy implements DtoMergeStrategy<Collection<TariffSec
     }
 
     private void map(RouteSection routeSection, TariffSectionDto dto, Builder<Route> status) {
-        routeSection.setOrdinal(ExternalCodeUtils.convertToInteger(dto.getTariffSectionOrderNumber()).get());
+        routeSection.setOrdinal(ConversionUtils.convertToExistInteger(dto.getTariffSectionOrderNumber()));
 
         TariffSection tariffSection = routeSection.getTariffSection();
 
@@ -67,13 +67,12 @@ public class RouteMergeStrategy implements DtoMergeStrategy<Collection<TariffSec
         }
 
         if (!StringUtils.hasText(tariffSection.getCode())) {
-            val code = ExternalCodeUtils.convertToInteger(dto.getTariffSectionId())
-                    .map(String::valueOf)
-                    .get();
+            val code = String.valueOf(ConversionUtils.convertToExistInteger(dto.getTariffSectionId()));
+
             tariffSection.setCode(code);
         }
 
-        Optional<Counterparty> foundServiceProvider = ExternalCodeUtils.convertToInteger(dto.getServiceProviderId())
+        Optional<Counterparty> foundServiceProvider = ConversionUtils.convertToInteger(dto.getServiceProviderId())
                 .map(String::valueOf)
                 .flatMap(c -> counterpartyService.findByCode(c, ExternalEncodingDictionaryBelonging.TN));
         if (foundServiceProvider.isPresent()) {
