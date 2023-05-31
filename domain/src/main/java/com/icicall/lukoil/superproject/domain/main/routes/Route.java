@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
@@ -33,6 +34,7 @@ import java.util.UUID;
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@NoArgsConstructor
 public class Route {
     /**
      * ID.
@@ -41,6 +43,12 @@ public class Route {
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
     UUID id = UUID.randomUUID();
+
+    /**
+     * Код.
+     */
+    @Column(name = "code", unique = true)
+    String code;
 
     /**
      * Наименование.
@@ -68,6 +76,12 @@ public class Route {
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "route", orphanRemoval = true)
     List<RouteSection> routeSections = new ArrayList<>();
+
+    public Route(String code, String name, CargoType cargoType) {
+        this.code = code;
+        this.name = name;
+        this.cargoType = cargoType;
+    }
 
     public void setRouteSections(Collection<RouteSection> routeSections) {
         this.routeSections.clear();
