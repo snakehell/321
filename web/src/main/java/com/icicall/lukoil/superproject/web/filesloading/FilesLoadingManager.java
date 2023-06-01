@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -37,6 +38,7 @@ import static java.util.Comparator.reverseOrder;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class FilesLoadingManager {
+    final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     final UploadDocumentEventService uploadDocumentEventService;
     final UploadDocumentService uploadDocumentService;
     final ResourceBundle enumsBundle;
@@ -77,9 +79,16 @@ public class FilesLoadingManager {
 
         joiner.add("Status: " + getEnumDescriptionFromBundle(enumsBundle, dto.getStatus()));
         joiner.add("Upload username: " + dto.getUploadUsername());
-        joiner.add("Upload timestamp: " + dto.getUploadTimestamp());
+
+        if (dto.getUploadTimestamp() != null) {
+            joiner.add("Upload timestamp: " + dto.getUploadTimestamp().format(dateTimeFormatter));
+        }
+
         joiner.add("Processing username: " + dto.getProcessedUsername());
-        joiner.add("Processing timestamp: " + dto.getProcessedTimestamp());
+
+        if (dto.getProcessedTimestamp() != null) {
+            joiner.add("Processing timestamp: " + dto.getProcessedTimestamp().format(dateTimeFormatter));
+        }
 
         return joiner.toString();
     }

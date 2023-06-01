@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -35,6 +36,9 @@ import java.util.List;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUESTS;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -67,6 +71,7 @@ import static org.jooq.impl.DSL.trunc;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
+    private static final Field<String> STATUS = field("status", String.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
@@ -78,15 +83,18 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     public List<PlanBatchReportDto> perform(PlanBatchSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val volumeAmount = buildVolumeAmount(KsssCodeConstants.Uom.TON);
+        val currentRequestStatus = buildCurrentRequestStatus();
         val cargoTypeConverter = new CargoTypeConverter();
         val approvalStatusConverter = new ApprovalStatusConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
+        val requestStatusConverter = new RequestStatusConverter();
 
         var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(PLAN_BATCHES.ID,
+                        currentRequestStatus.field(STATUS),
                         BUSINESS_OPERATIONS.CODE,
                         COUNTERPARTIES.NAME,
                         SUPPLY_DIRECTIONS.NAME,
@@ -138,14 +146,17 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .outerApply(volumeAmount)
+                .outerApply(currentRequestStatus)
                 .where(buildCondition(searchCriteria, availableMtrClasses));
 
         return query.fetch(
                 r -> convert(r,
                         availableMtrClasses,
                         volumeAmount,
+                        currentRequestStatus,
                         cargoTypeConverter,
                         approvalStatusConverter,
+                        requestStatusConverter,
                         transportationOrderTypeConverter,
                         lastUnloadedOrdersTable)
         );
@@ -154,8 +165,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private PlanBatchReportDto convert(Record row,
                                        Table<? extends Record> availableMtrClasses,
                                        Select<? extends Record> volumeAmount,
+                                       Select<? extends Record> currentRequestStatus,
                                        CargoTypeConverter cargoTypeConverter,
                                        ApprovalStatusConverter approvalStatusConverter,
+                                       RequestStatusConverter requestStatusConverter,
                                        TransportationOrderTypeConverter transportationOrderTypeConverter,
                                        Table<? extends Record> lastUnloadOrders) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
@@ -164,6 +177,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
         return PlanBatchReportDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
+                .transferStatus(row.get(currentRequestStatus.field(STATUS), requestStatusConverter))
                 .planBatchType(planBatchType)
                 .producerName(row.get(COUNTERPARTIES.NAME))
                 .supplyDirectionName(row.get(SUPPLY_DIRECTIONS.NAME))
@@ -270,5 +284,17 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         }
 
         return row.get(MATERIAL_TECHNICAL_RESOURCES.NAME);
+    }
+
+    private Select<? extends Record> buildCurrentRequestStatus() {
+        return select(INTEGRATION_REQUEST_STATUSES.STATUS.as(STATUS))
+                .from(INTEGRATION_REQUESTS)
+                .join(INTEGRATION_REQUEST_ENTITIES)
+                    .on(INTEGRATION_REQUESTS.ID.eq(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID))
+                .join(INTEGRATION_REQUEST_STATUSES)
+                    .on(INTEGRATION_REQUESTS.ID.eq(INTEGRATION_REQUEST_STATUSES.INTEGRATION_REQUEST_ID))
+                .where(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID.eq(PLAN_BATCHES.ID.cast(String.class)))
+                .orderBy(INTEGRATION_REQUEST_STATUSES.TIMESTAMP.desc())
+                .limit(1);
     }
 }

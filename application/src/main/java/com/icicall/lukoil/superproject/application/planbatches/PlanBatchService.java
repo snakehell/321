@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.AccessLevel;
@@ -16,6 +17,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -30,6 +32,7 @@ public class PlanBatchService {
     PlanBatches planBatches;
     PlanBatchMapper mapper;
     PlanBatchesReportQuery planBatchesReportQuery;
+    PlanBatchRequestHistoryQuery planBatchRequestHistoryQuery;
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
 
@@ -90,5 +93,9 @@ public class PlanBatchService {
         PlanBatch planBatch = planBatches.get(id);
         planBatch.setExternalCode(externalCode);
         planBatches.add(planBatch);
+    }
+
+    public Collection<RequestHistory> getPlanBatchRequestHistory(@NotNull Integer id) {
+        return planBatchRequestHistoryQuery.perform(id);
     }
 }

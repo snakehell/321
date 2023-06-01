@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
@@ -45,6 +46,8 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -123,6 +126,13 @@ public class PlanBatchesManager implements Serializable {
     private void clickHiddenDownloadButton() {
         String script = "document.getElementById('hiddenDownloadPlaceOrder').click()";
         Ajax.oncomplete(script);
+    }
+
+    public Collection<RequestHistory> getPlanBatchRequestHistory(Integer planBatchId) {
+        if (planBatchId != null) {
+            return planBatchService.getPlanBatchRequestHistory(planBatchId);
+        }
+        return Collections.emptyList();
     }
 
     @Component
