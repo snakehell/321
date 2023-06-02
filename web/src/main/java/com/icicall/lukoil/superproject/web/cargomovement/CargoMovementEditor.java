@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
@@ -332,5 +333,18 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void removePosition(TransshipmentActPositionDto position) {
         position.setDeleted(true);
+    }
+
+    public void addAdditionalDocument() {
+        AdditionalDocumentDto additionalDocument = AdditionalDocumentDto.builder()
+                .id(UUID.randomUUID())
+                .build();
+
+        transshipmentAct.getAdditionalDocuments()
+                .add(additionalDocument);
+    }
+
+    public void removeAdditionalDocument(AdditionalDocumentDto additionalDocument) {
+        transshipmentAct.getAdditionalDocuments().remove(additionalDocument);
     }
 }

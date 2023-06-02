@@ -70,7 +70,9 @@
         </div>
 
         <div jsf:id="purchaseContractFields"
-             jsf:rendered="#{planBatch.planBatchType ne PlanBatchType.AGENT_OIL}">
+             jsf:rendered="#{planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                             or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                             or planBatch.planBatchType eq PlanBatchType.PURCHASING_BATCH}">
             <div class="row">
                 <super:contractChooser id="purchaseContract"
                                        label="#{applicationBundle['purchaseContract']}"
@@ -106,8 +108,7 @@
         </div>
 
         <div jsf:id="salesContractFields"
-             jsf:rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
-                             or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+             jsf:rendered="#{planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                              or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}">
             <div class="row">
                 <super:contractChooser id="salesContract"
@@ -292,8 +293,7 @@
 
             <super:counterpartyChooser value="#{planBatch.customer}"
                                        label="#{applicationBundle['buyer']}"
-                                       rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
-                                                   or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                       rendered="#{planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                    or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                                        styleClass="col s12 m6"/>
 
@@ -383,7 +383,43 @@
             <super:contractChooser value="#{planBatch.salesOrder}"
                                    label="#{applicationBundle['salesOrder']}"
                                    contractType="#{ContractType.SO}"
+                                   rendered="#{planBatch.planBatchType ne PlanBatchType.OIL_PRODUCTS}"
                                    styleClass="col s12 m6"/>
+
+            <i:inputText label="#{applicationBundle['goodsDeclaration']}"
+                         value="#{planBatch.goodsDeclaration}"
+                         rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         styleClass="col s12 m6"/>
+
+            <i:inputText label="#{applicationBundle['portPositionNumber']}"
+                         value="#{planBatch.portPositionNumber}"
+                         rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         styleClass="col s12 m2"/>
+
+            <i:datepicker label="#{applicationBundle['shipmentDate']} #{applicationBundle['sinceLowerCase']}"
+                          value="#{planBatch.shippingDateSince}"
+                          rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                          styleClass="col s12 m2"/>
+
+            <i:datepicker label="#{applicationBundle['tillLowerCase']}"
+                          value="#{planBatch.shippingDateTill}"
+                          rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                          styleClass="col s12 m2"/>
+
+            <i:inputText label="#{applicationBundle['note']}"
+                         value="#{planBatch.note}"
+                         rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         styleClass="col s12"/>
+
+            <i:inputText label="#{applicationBundle['attorney']}"
+                         value="#{planBatch.attorney}"
+                         rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         styleClass="col s12 m6"/>
+
+            <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
+                         value="#{planBatch.attorneyRepresentative}"
+                         rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         styleClass="col s12 m6"/>
         </div>
 
         <div class="row">

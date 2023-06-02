@@ -1,0 +1,21 @@
+package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
+
+/**
+ * Типы доп.документов к актам слива, отгрузки и перевалки.
+ */
+public enum AdditionalDocumentType {
+    /**
+     * Поручение на погрузку.
+     */
+    LOADING_ORDER,
+
+    /**
+     * Отчет РОСИНСПЕКТОРАТА.
+     */
+    RU_INSPECTORATE_REPORT,
+
+    /**
+     * Сертификат качества.
+     */
+    QUALITY_CERTIFICATE
+}

@@ -3,12 +3,22 @@ package com.icicall.lukoil.superproject.upload.files.importer;
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceSaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderSearchStrategy;
 import lombok.AccessLevel;
@@ -33,6 +43,12 @@ public class UploadDocumentsImportConfig {
     RouteSearchStrategy routeSearchStrategy;
     RouteMergeStrategy routeMergeStrategy;
     RouteSaveStrategy routeSaveStrategy;
+    OrderServicesSearchStrategy orderServicesSearchStrategy;
+    OrderServiceMergeStrategy orderServiceMergeStrategy;
+    OrderServiceSaveStrategy orderServiceSaveStrategy;
+    ServicePaymentSearchStrategy servicePaymentSearchStrategy;
+    ServicePaymentMergeStrategy servicePaymentMergeStrategy;
+    ServicePaymentSaveStrategy servicePaymentSaveStrategy;
 
     public Config<OrderDto, TransportationOrder> transportationOrderImportConfiguration() {
         return new Config<>((dto, status) -> {},
@@ -48,5 +64,21 @@ public class UploadDocumentsImportConfig {
                 () -> null,
                 routeMergeStrategy,
                 routeSaveStrategy);
+    }
+
+    public Config<Collection<ServiceDto>, OrderServicesData> orderServiceImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                orderServicesSearchStrategy,
+                () -> null,
+                orderServiceMergeStrategy,
+                orderServiceSaveStrategy);
+    }
+
+    public Config<Collection<ServicePaymentDto>, ServicePaymentsData> servicePaymentImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                servicePaymentSearchStrategy,
+                () -> null,
+                servicePaymentMergeStrategy,
+                servicePaymentSaveStrategy);
     }
 }

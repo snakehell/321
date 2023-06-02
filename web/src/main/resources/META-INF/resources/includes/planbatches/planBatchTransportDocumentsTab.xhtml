@@ -60,7 +60,7 @@
                      emptyMessage="#{dataTableBundle['noData']}">
 
             <p:column headerText="#{applicationBundle['ordinalNumber']}"
-                      styleClass="number">
+                      styleClass="extra-short code">
                 <h:outputText value="#{indexNumber + 1}"/>
             </p:column>
 
@@ -122,7 +122,7 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['paymentSheetAssignmentNumber']}"
-                      styleClass="numeric">
+                      styleClass="code">
                 <h:outputText value="#{payment.paymentAssignmentOrderNumber}"/>
             </p:column>
         </p:dataTable>

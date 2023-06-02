@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
@@ -21,6 +22,8 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchLicenseAreaDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
@@ -30,6 +33,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -43,8 +47,10 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @ViewScoped
 @Component
@@ -58,6 +64,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final OilTypes oilTypes;
     final AvailableCargoTypes availableCargoTypes;
     final TransshipmentActService transshipmentActService;
+    final ResourceBundle messagesBundle;
 
     @Getter
     PlanBatchDto planBatch;
@@ -115,6 +122,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatchService.save(planBatch);
     }
 
+    public void validate() {
+        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS && !isShippingDateValid()) {
+            Toasts.showError(messagesBundle.getString("invalidShippingDateSinceAfterDateTill"));
+            Faces.validationFailed();
+        }
+    }
+
     private void fillBusinessOperations() {
         if (planBatch.getPlanBatchType() == null) {
             return;
@@ -165,27 +179,45 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         orderServicePayments = planBatch.getTransportationOrder()
                 .getServices()
                 .stream()
-                .flatMap(o -> o.getPayments()
-                        .stream()
-                        .map(s -> OrderServicePaymentDto.builder()
-                                .paymentAssignmentOrderNumber(s.getPaymentAssignmentOrderNumber())
-                                .serviceProviderName(o.getServiceProvider().getName())
-                                .serviceName(s.getService().getName())
-                                .quantityIn(s.getQuantityIn())
-                                .quantityOut(s.getQuantityOut())
-                                .tariffRate(s.getTariffRate())
-                                .paymentSum(s.getPaymentSum())
-                                .taxSum(s.getTaxSum())
-                                .taxRate(s.getTaxRate())
-                                .currency(s.getCurrency().getCode())
-                                .providerSerialNumber(o.getProviderSerialNumber())
-                                .serviceSerialNumber(o.getServiceSerialNumber())
-                                .build()))
+                .flatMap(this::buildServicePayments)
                 .collect(Collectors.toList());
 
         orderServicePayments.sort(Comparator.comparing(OrderServicePaymentDto::getProviderSerialNumber)
                 .thenComparing(OrderServicePaymentDto::getServiceSerialNumber)
                 .thenComparing(OrderServicePaymentDto::getServiceName));
+    }
+
+    private Stream<OrderServicePaymentDto> buildServicePayments(OrderServiceDto orderService) {
+        if (orderService.getPayments().isEmpty()) {
+            return Stream.of(OrderServicePaymentDto.builder()
+                    .serviceProviderName(orderService.getServiceProvider().getName())
+                    .serviceName(orderService.getServiceType().getName())
+                    .quantityIn(orderService.getQuantityIn())
+                    .quantityOut(orderService.getQuantityOut())
+                    .providerSerialNumber(orderService.getProviderSerialNumber())
+                    .serviceSerialNumber(orderService.getServiceSerialNumber())
+                    .build());
+        }
+        return orderService.getPayments()
+                .stream()
+                .map(s -> OrderServicePaymentDto.builder()
+                        .paymentAssignmentOrderNumber(s.getPaymentAssignmentOrderNumber())
+                        .serviceProviderName(orderService.getServiceProvider().getName())
+                        .serviceName(buildComplexServiceName(s, orderService))
+                        .quantityIn(s.getQuantityIn())
+                        .quantityOut(s.getQuantityOut())
+                        .tariffRate(s.getTariffRate())
+                        .paymentSum(s.getPaymentSum())
+                        .taxSum(s.getTaxSum())
+                        .taxRate(s.getTaxRate())
+                        .currency(s.getCurrency().getName())
+                        .providerSerialNumber(orderService.getProviderSerialNumber())
+                        .serviceSerialNumber(orderService.getServiceSerialNumber())
+                        .build());
+    }
+
+    private String buildComplexServiceName(ServicePaymentDto servicePayment, OrderServiceDto orderService) {
+        return String.format("%s (%s)", servicePayment.getService().getName(), orderService.getServiceType().getName());
     }
 
     private void fillTranshipmentActs() {
@@ -216,6 +248,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                             .build();
                 })
                 .collect(Collectors.toList());
+    }
+
+    private boolean isShippingDateValid() {
+        return planBatch.getShippingDateSince() == null
+                || planBatch.getShippingDateTill() == null
+                || !planBatch.getShippingDateSince().isAfter(planBatch.getShippingDateTill());
     }
 
     private void saveMaterialTechnicalResource() {
@@ -253,8 +291,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             setMaterialFromContractPosition(planBatch.getSalesContractPosition());
         }
 
-        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+        if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                 || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
 
             setIncoterms1FromContractPosition(planBatch.getSalesContractPosition());

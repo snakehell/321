@@ -39,6 +39,10 @@
                                          value="#{filters.template}"
                                          styleClass="col s12 m6 xl12"/>
 
+                            <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
+                                                value="#{filters.shippingPeriod}"
+                                                styleClass="col s12 m6 xl12"/>
+
                             <i:selectOneMenu value="#{filters.planBatchType}"
                                              label="#{applicationBundle['planBatchType']}"
                                              styleClass="col s12 m6 xl12">
@@ -92,10 +96,6 @@
                             <super:supplyDirectionChooser label="#{applicationBundle['supplyDirection']}"
                                                           value="#{filters.supplyDirection}"
                                                           styleClass="col s12 m6 xl12"/>
-
-                            <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
-                                                value="#{filters.shippingPeriod}"
-                                                styleClass="col s12 m6 xl12"/>
 
                             <super:contractChooser label="#{applicationBundle['purchaseContract']}"
                                                    value="#{filters.purchaseContract}"
@@ -244,7 +244,7 @@
 
                         <p:column id="planBatchNumber"
                                   headerText="#{applicationBundle['number']}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="extra-short #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.id}"/>
                         </p:column>
 
@@ -254,10 +254,10 @@
                             <h:outputText value="#{item.producerName}"/>
                         </p:column>
 
-                        <p:column id="supplyDirection"
-                                  headerText="#{applicationBundle['supplyDirection']}"
+                        <p:column id="destinationPoint"
+                                  headerText="#{applicationBundle['destinationPoint']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.supplyDirectionName}"/>
+                            <h:outputText value="#{item.destinationPointName}"/>
                         </p:column>
 
                         <p:column id="shippingMonth"
@@ -270,7 +270,7 @@
 
                         <p:column id="cargo"
                                   headerText="#{applicationBundle['cargo']}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.cargoName}"/>
                         </p:column>
 

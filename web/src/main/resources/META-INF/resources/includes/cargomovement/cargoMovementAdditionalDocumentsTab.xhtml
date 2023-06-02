@@ -1,0 +1,70 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants
+            type="com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType"
+            var="AdditionalDocumentType"/>
+
+    <c:set var="transshipmentAct"
+           value="#{cargoMovementEditor.transshipmentAct}"/>
+
+    <div class="editor-block">
+        <p:dataTable id="additionalDocumentsTable"
+                     value="#{transshipmentAct.additionalDocuments}"
+                     var="additionalDocument"
+                     tableStyleClass="if-data-table highlight"
+                     emptyMessage="#{dataTableBundle['noData']}">
+
+            <p:column styleClass="action"
+                      rendered="#{accessLevels.canWrite()}">
+                <f:facet name="header">
+                    <p:commandLink action="#{cargoMovementEditor.addAdditionalDocument()}"
+                                   process="@this additionalDocumentsTable"
+                                   update="additionalDocumentsTable"
+                                   styleClass="btn-flat"
+                                   title="#{portalBundle['create']}">
+                        <i class="fa fa-plus-circle"/>
+                    </p:commandLink>
+                </f:facet>
+
+                <p:commandLink
+                        action="#{cargoMovementEditor.removeAdditionalDocument(additionalDocument)}"
+                        process="@this"
+                        update="additionalDocumentsTable"
+                        styleClass="btn-flat">
+                    <p:confirm header="#{portalBundle['deleteRecord']}"
+                               message="#{portalBundle['deleteConfirmation']}"/>
+                    <i class="fa fa-trash-o"/>
+                </p:commandLink>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['documentType']}">
+                <i:selectOneMenu value="#{additionalDocument.type}"
+                                 required="true"
+                                 styleClass="col s12 m3">
+                    <f:selectItem/>
+                    <f:selectItems value="#{AdditionalDocumentType.values()}"
+                                   var="additionalDocumentType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, additionalDocumentType)}"/>
+                </i:selectOneMenu>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['documentNumber']}">
+                <i:inputText value="#{additionalDocument.number}"
+                             required="true"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['documentDate']}">
+                <i:datepicker label=""
+                              value="#{additionalDocument.date}"
+                              required="true"/>
+            </p:column>
+        </p:dataTable>
+    </div>
+</ui:composition>
