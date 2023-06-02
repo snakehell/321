@@ -74,6 +74,13 @@ table {
       word-wrap: break-word;
     }
 
+    &.long-text {
+      width: 210px;
+      min-width: 210px;
+      max-width: 210px;
+      word-wrap: break-word;
+    }
+
     &.code {
       width: 80px;
       text-align: center;

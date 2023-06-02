@@ -207,10 +207,7 @@ public class CargoMovementManager implements Serializable {
     }
 
     public TransshipmentActDto copy(UUID id) {
-        TransshipmentActDto copy = copyStrategy.copy(transshipmentActService.get(id));
-        copy.setId(UUID.randomUUID());
-
-        return copy;
+        return copyStrategy.copy(transshipmentActService.get(id));
     }
 
     public void onReportTypeChange() {

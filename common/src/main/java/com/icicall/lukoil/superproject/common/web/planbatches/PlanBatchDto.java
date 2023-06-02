@@ -81,6 +81,13 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     @Builder.Default
     ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
     Instant approvalStatusTimestamp;
+    String goodsDeclaration;
+    String portPositionNumber;
+    LocalDate shippingDateSince;
+    LocalDate shippingDateTill;
+    String note;
+    String attorney;
+    String attorneyRepresentative;
 
     @Builder.Default
     List<PlanBatchLicenseAreaDto> licenseAreas = new ArrayList<>();

@@ -31,7 +31,9 @@ public class TransportationOrdersImpl implements TransportationOrders {
     public Optional<TransportationOrder> find(TransportationOrderSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .selectFrom(TRANSPORTATION_ORDERS)
-                .where(buildCondition(searchCriteria));
+                .where(buildCondition(searchCriteria))
+                .orderBy(TRANSPORTATION_ORDERS.SERIAL_NUMBER.desc(), TRANSPORTATION_ORDERS.CHANGE_NUMBER.desc())
+                .limit(1);
 
         return jooq.fetchOptional(query, TransportationOrder.class);
     }

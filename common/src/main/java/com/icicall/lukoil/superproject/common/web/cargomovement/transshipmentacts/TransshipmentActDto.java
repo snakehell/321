@@ -43,4 +43,6 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID> {
     List<TransshipmentActPositionDto> positions = new ArrayList<>();
     @Builder.Default
     List<VolumeWeightRecalculationParamDto> volumeWeightRecalculationParams = new ArrayList<>();
+    @Builder.Default
+    List<AdditionalDocumentDto> additionalDocuments = new ArrayList<>();
 }
