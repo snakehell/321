@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.routes;
 import com.icicall.lukoil.superproject.application.routes.Routes;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -74,8 +75,9 @@ public class RoutesImpl implements Routes {
             condition = condition.and(ROUTES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
         }
 
-        if (StringUtils.hasText(searchCriteria.getRoute())) {
-            condition = condition.and(ROUTES.NAME.eq(searchCriteria.getRoute()));
+        if (StringUtils.hasText(searchCriteria.getTemplate())) {
+            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate());
+            condition = condition.and(ROUTES.NAME.likeIgnoreCase(template));
         }
 
         if (searchCriteria.getActive() != null) {

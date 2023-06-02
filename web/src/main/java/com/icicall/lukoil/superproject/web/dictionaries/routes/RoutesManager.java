@@ -75,7 +75,7 @@ public class RoutesManager implements Serializable {
         public RouteSearchCriteria toSearchCriteria() {
             return RouteSearchCriteria.builder()
                     .cargoType(cargoType)
-                    .route(route)
+                    .template(route)
                     .active(active)
                     .username(username)
                     .build();

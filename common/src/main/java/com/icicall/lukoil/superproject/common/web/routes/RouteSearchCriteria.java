@@ -8,7 +8,7 @@ import lombok.Value;
 @Builder
 public class RouteSearchCriteria {
     CargoType cargoType;
-    String route;
+    String template;
     Boolean active;
     String username;
 }
