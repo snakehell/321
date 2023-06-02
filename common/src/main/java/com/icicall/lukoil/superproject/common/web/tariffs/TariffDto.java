@@ -29,6 +29,7 @@ public class TariffDto implements Serializable, Identifiable<UUID> {
     BigDecimal price;
     Unit unit;
     CurrencyDto currency;
+    boolean manually;
     @ToString.Exclude
     TariffSectionDto tariffSection;
 }
