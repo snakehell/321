@@ -1,7 +1,6 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
-                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
 
@@ -16,81 +15,77 @@
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>
 
-            <div jsf:id="oilQualityFields"
-                 jsf:rendered="#{cargoMovementEditor.transshipmentAct.cargoType eq CargoType.OIL}">
+            <i:inputText value="#{cargoMovementEditor.materialTemperature}"
+                         label="#{applicationBundle['materialTemperature']}"
+                         styleClass="col s12 m6">
+                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            </i:inputText>
 
-                <i:inputText value="#{cargoMovementEditor.materialTemperature}"
-                             label="#{applicationBundle['materialTemperature']}"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
+            <i:inputText value="#{cargoMovementEditor.density15}"
+                         label="#{applicationBundle['oilDensity15']}"
+                         styleClass="col s12 m3">
+                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            </i:inputText>
 
-                <i:inputText value="#{cargoMovementEditor.density15}"
-                             label="#{applicationBundle['oilDensity15']}"
+            <i:selectOneMenu value="#{cargoMovementEditor.density15Uom}"
+                             converter="#{selectItemsIdentifiableConverter}"
                              styleClass="col s12 m3">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
+                <f:selectItem itemLabel=""/>
+                <f:selectItems value="#{uoms.values}"
+                               var="uom"
+                               itemLabel="#{uom.name}"/>
+            </i:selectOneMenu>
 
-                <i:selectOneMenu value="#{cargoMovementEditor.density15Uom}"
-                                 converter="#{selectItemsIdentifiableConverter}"
-                                 styleClass="col s12 m3">
-                    <f:selectItem itemLabel=""/>
-                    <f:selectItems value="#{uoms.values}"
-                                   var="uom"
-                                   itemLabel="#{uom.name}"/>
-                </i:selectOneMenu>
+            <i:inputText value="#{cargoMovementEditor.density20}"
+                         label="#{applicationBundle['oilDensity20']}"
+                         styleClass="col s12 m3">
+                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            </i:inputText>
 
-                <i:inputText value="#{cargoMovementEditor.density20}"
-                             label="#{applicationBundle['oilDensity20']}"
+            <i:selectOneMenu value="#{cargoMovementEditor.density20Uom}"
+                             converter="#{selectItemsIdentifiableConverter}"
                              styleClass="col s12 m3">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
+                <f:selectItem itemLabel=""/>
+                <f:selectItems value="#{uoms.values}"
+                               var="uom"
+                               itemLabel="#{uom.name}"/>
+            </i:selectOneMenu>
 
-                <i:selectOneMenu value="#{cargoMovementEditor.density20Uom}"
-                                 converter="#{selectItemsIdentifiableConverter}"
-                                 styleClass="col s12 m3">
-                    <f:selectItem itemLabel=""/>
-                    <f:selectItems value="#{uoms.values}"
-                                   var="uom"
-                                   itemLabel="#{uom.name}"/>
-                </i:selectOneMenu>
+            <i:inputText value="#{cargoMovementEditor.massFractionWater}"
+                         label="#{applicationBundle['massFractionWater']}"
+                         styleClass="col s12 m6">
+                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            </i:inputText>
 
-                <i:inputText value="#{cargoMovementEditor.massFractionWater}"
-                             label="#{applicationBundle['massFractionWater']}"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
+            <i:inputText value="#{cargoMovementEditor.massFractionSalts}"
+                         label="#{applicationBundle['massFractionSalts']}"
+                         styleClass="col s12 m6">
+                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            </i:inputText>
 
-                <i:inputText value="#{cargoMovementEditor.massFractionSalts}"
-                             label="#{applicationBundle['massFractionSalts']}"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
+            <i:inputText value="#{cargoMovementEditor.massFractionSediments}"
+                         label="#{applicationBundle['massFractionSediments']}"
+                         styleClass="col s12 m6">
+                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            </i:inputText>
 
-                <i:inputText value="#{cargoMovementEditor.massFractionSediments}"
-                             label="#{applicationBundle['massFractionSediments']}"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
+            <i:inputText value="#{cargoMovementEditor.massFractionSulfur}"
+                         label="#{applicationBundle['massFractionSulfur']}"
+                         styleClass="col s12 m6">
+                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            </i:inputText>
 
-                <i:inputText value="#{cargoMovementEditor.massFractionSulfur}"
-                             label="#{applicationBundle['massFractionSulfur']}"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
+            <i:inputText value="#{cargoMovementEditor.massFractionChlorineSalts}"
+                         label="#{applicationBundle['massFractionChlorineSalts']}"
+                         styleClass="col s12 m6">
+                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            </i:inputText>
 
-                <i:inputText value="#{cargoMovementEditor.massFractionChlorineSalts}"
-                             label="#{applicationBundle['massFractionChlorineSalts']}"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
-
-                <i:inputText value="#{cargoMovementEditor.massFractionChlorineSaltsMg}"
-                             label="#{applicationBundle['massFractionChlorineSaltsMg']}"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
-            </div>
+            <i:inputText value="#{cargoMovementEditor.massFractionChlorineSaltsMg}"
+                         label="#{applicationBundle['massFractionChlorineSaltsMg']}"
+                         styleClass="col s12 m6">
+                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            </i:inputText>
         </div>
     </div>
 </ui:composition>
