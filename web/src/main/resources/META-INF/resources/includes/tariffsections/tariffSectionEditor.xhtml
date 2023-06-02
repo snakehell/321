@@ -79,7 +79,7 @@
                                  var="tariff"
                                  emptyMessage="#{dataTableBundle['noData']}"
                                  rendered="#{not tariffEditor.opened}"
-                                 rowStyleClass="#{tariff.manually ? 'yellow' : ''}"
+                                 rowStyleClass="#{tariff.manually ? 'manual-created' : ''}"
                                  tableStyleClass="if-data-table highlight">
                         <p:column styleClass="action">
                             <f:facet name="header">

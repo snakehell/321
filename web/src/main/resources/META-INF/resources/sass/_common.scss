@@ -101,6 +101,12 @@ table {
       background-color: #ffe0e0;
     }
   }
+
+  .manual-created {
+    td {
+      background-color: #ffeb3b !important;
+    }
+  }
 }
 
 .table-with-sticky-elements.highlight tbody tr:hover td {
