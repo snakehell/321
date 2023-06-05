@@ -13,6 +13,7 @@
 
     <ui:define name="prContent">
         <ui:include src="/dialogs/createPlanBatchPopup.xhtml"/>
+        <ui:include src="/dialogs/transportationOrderMultiplePlacementPopup.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
                            var="TransferStatus"/>
@@ -138,28 +139,32 @@
                             </button>
                         </i:toolbarItem>
 
-                        <i:dropdown id="excelDropdown"
-                                    title="#{portalBundle['exportToExcel']}"
+                        <!--  Не работает должным образом под тегом toolbarItem  -->
+
+                        <i:dropdown id="dropdownMenu"
+                                    icon="fa fa-list-ol"
+                                    title="#{applicationBundle['unloadMultipleOrder']}"
+                                    rendered="#{filters.cargoType == CargoType.OIL_PRODUCT}"
                                     constrainWidth="false"
-                                    rendered="#{planBatchesManager.items.size() > 0}"
-                                    handleStyleClass="header-button dropdown-button btn-flat waves-effect"
-                                    icon="fa fa-file-excel-o">
+                                    handleStyleClass="btn-flat waves-effect">
                             <li>
-                                <p:commandLink value="#{applicationBundle['generateOrder']}"
-                                               action="#{planBatchesManager.generateOrderExcel()}"/>
+                                <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
+                                               listener="#{transportationOrderMultiplePlacementPopup.prepareToCreate(planBatchesManager.filters)}"
+                                               render=":transportationOrderMultiplePlacementPopup:content"
+                                               rendered="#{accessLevels.canWrite()}"
+                                               label="#{applicationBundle['transportationOrdersPlacement']}">
+                                </i:popupHandle>
                             </li>
+
                             <li>
-                                <p:commandLink value="#{applicationBundle['generateOrderCorrection']}"
-                                               action="#{planBatchesManager.generateOrderCorrectionExcel()}"/>
+                                <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
+                                               listener="#{transportationOrderMultiplePlacementPopup.prepareToCorrect(planBatchesManager.filters)}"
+                                               render=":transportationOrderMultiplePlacementPopup:content"
+                                               rendered="#{accessLevels.canWrite()}"
+                                               label="#{applicationBundle['transportationOrdersCorrection']}">
+                                </i:popupHandle>
                             </li>
                         </i:dropdown>
-
-                        <div>
-                            <button id="hiddenDownloadTransportationOrderReportButton"
-                                    style="display: none"
-                                    jsf:immediate="true"
-                                    jsf:action="#{planBatchesManager.prepareReport()}"/>
-                        </div>
                     </f:facet>
 
                     <p:columnToggler datasource="planBatchesTable"
@@ -247,7 +252,24 @@
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
+                                <li jsf:id="creation"
+                                    jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCreated(item)}">
+                                    <p:commandLink value="#{applicationBundle['formOrder']}"
+                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"
+                                                   update="@this dropdownMenu"/>
+                                </li>
+                                <li jsf:id="correction"
+                                    jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCorrected(item)}">
+                                    <p:commandLink value="#{applicationBundle['correctOrder']}"
+                                                   immediate="true"
+                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"
+                                                   update="@this dropdownMenu"/>
+                                </li>
                             </i:dropdown>
+                            <button id="hiddenDownloadPlaceOrder"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{planBatchesManager.downloadTransportationOrderPlacement()}"/>
                         </p:column>
 
                         <p:column id="transferStatus"

@@ -56,11 +56,10 @@ public class TransportationOrdersImpl implements TransportationOrders {
                 .where(TRANSPORTATION_ORDERS.TRANSPORTATION_CONTRACT_ID.eq(transportationContractId));
 
         int defaultSerialNumber = 1;
-        int maxSerialNumber = query.fetchOptional(r -> r.get(maxSerialNumberField))
-                .map(maxSerialNumberr -> ++maxSerialNumberr)
-                .orElse(defaultSerialNumber);
 
-        return maxSerialNumber;
+        return query.fetchOptional(r -> r.get(maxSerialNumberField))
+                .map(maxSerialNumber -> ++maxSerialNumber)
+                .orElse(defaultSerialNumber);
     }
 
     private Condition buildCondition(TransportationOrderSearchCriteria searchCriteria) {

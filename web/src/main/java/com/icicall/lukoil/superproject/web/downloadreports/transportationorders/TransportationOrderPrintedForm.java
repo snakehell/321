@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
+import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -8,12 +9,13 @@ import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderExcelExporter.MULTIPLE;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderExcelExporter.SINGLE;
+import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter.MULTIPLE;
+import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter.SINGLE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ATTORNEY;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ATTORNEY_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BIG_DECIMAL_VALUE;
@@ -54,6 +56,12 @@ public class TransportationOrderPrintedForm {
      */
     @Builder.Default
     Boolean isCreation = DEFAULT_BOOLEAN;
+
+    /**
+     * Булево поле, определяющее тип отчета (одиночный или множественный).
+     */
+    @Builder.Default
+    Boolean isSingle = DEFAULT_BOOLEAN;
 
     /**
      * Данные доверенности.
@@ -258,14 +266,13 @@ public class TransportationOrderPrintedForm {
     }
 
     public String getTemplatePath() {
-        return getItems().size() == 1
+        return isSingle
                 ? SINGLE
                 : MULTIPLE;
     }
 
-    public String generateFileName() {
+    public String getFilename() {
         String fileName;
-        boolean isSingle = getItems().size() == 1;
 
         if (isCreation) {
             fileName = isSingle
@@ -278,6 +285,14 @@ public class TransportationOrderPrintedForm {
         }
 
         return fileName;
+    }
+
+    public List<String> getParametersForFilename() {
+        var formattedDate = PrintedFormHelper.DATE_TIME_FORMATTER.format(LocalDateTime.now());
+
+        return isSingle
+                ? List.of(getItem().getSalesOrder(), formattedDate)
+                : List.of(formattedDate);
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

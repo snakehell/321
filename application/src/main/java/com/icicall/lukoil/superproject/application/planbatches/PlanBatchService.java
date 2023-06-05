@@ -1,20 +1,16 @@
 package com.icicall.lukoil.superproject.application.planbatches;
 
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderMapper;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderMapper;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderMapper;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
-import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -58,6 +54,11 @@ public class PlanBatchService {
     }
 
     @Transactional
+    public PlanBatch save(PlanBatch planBatch) {
+        return planBatches.add(planBatch);
+    }
+
+    @Transactional
     public void save(PlanBatchDto planBatchDto) {
         Approval currentApproval = planBatchDto.getId() == null
                 ? null
@@ -93,11 +94,6 @@ public class PlanBatchService {
         PlanBatch planBatch = planBatches.get(id);
         planBatch.setExternalCode(externalCode);
         planBatches.add(planBatch);
-    }
-
-    @Transactional
-    public PlanBatch save(PlanBatch planBatch) {
-        return planBatches.add(planBatch);
     }
 
     public TransportationOrderDto getLastLinkedTransportationOrder(@NonNull Integer planBatchId) {

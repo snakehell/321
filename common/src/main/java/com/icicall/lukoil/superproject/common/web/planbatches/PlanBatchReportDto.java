@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -40,6 +41,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
     String paymentAssignmentNumber;
     String routeTelegramNumber;
     ApprovalStatus approvalStatus;
+    TransportationOrderDto lastUnloadedOrder;
 
     boolean selected;
 }

@@ -3,6 +3,8 @@ package com.icicall.lukoil.superproject.web.downloadreports.transportationorders
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.UnloadType;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.AttorneyPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormHeaderInfo;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormItem;
@@ -28,22 +30,27 @@ public class TransportationOrderPrintedFormBuilder {
     ResourceBundle transportationOrderPlacementBundle;
 
     public TransportationOrderPrintedForm generatePrintedForm() {
-        var items = holders.stream()
-                .map(this::buildItem)
-                .sorted(comparing(TransportationOrderPrintedFormItem::getMaterial, naturalOrder()))
-                .collect(Collectors.toList());
+        var builder = TransportationOrderPrintedForm.builder();
 
-        return TransportationOrderPrintedForm.builder()
-                .headerInfo(buildHeaderInfo())
-                .item(buildItem(extractSingle()))
-                .items(items)
-                .isCreation(isCreation())
-                .attorney(buildAttorney())
-                .build();
+        var holder = extractAny();
+        var transportationOrder = holder.getTransportationOrder();
+
+        builder.headerInfo(buildHeaderInfo(holder));
+
+        if (transportationOrder.getUnloadType() == UnloadType.SINGLE) {
+            builder.item(buildItem(holder));
+        } else {
+            builder.items(buildItems(holders));
+        }
+
+        builder.isCreation(isCreation(transportationOrder));
+        builder.isSingle(isSingle(transportationOrder));
+        builder.attorney(buildAttorney());
+
+        return builder.build();
     }
 
-    private TransportationOrderPrintedFormHeaderInfo buildHeaderInfo() {
-        var holder = extractSingle();
+    private TransportationOrderPrintedFormHeaderInfo buildHeaderInfo(TransportationOrderPrintedFormHolder holder) {
         var transportationOrder = holder.getTransportationOrder();
         var planBatch = holder.getPlanBatch();
 
@@ -56,6 +63,14 @@ public class TransportationOrderPrintedFormBuilder {
                 .build();
     }
 
+    private String buildCurrentYearMonth() {
+        return new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(Calendar.getInstance().getTime());
+    }
+
+    private String buildCargoType(CargoType cargoType) {
+        return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, cargoType).toLowerCase();
+    }
+
     private TransportationOrderPrintedFormItem buildItem(TransportationOrderPrintedFormHolder holder) {
         var transportationOrder = holder.getTransportationOrder();
 
@@ -66,14 +81,6 @@ public class TransportationOrderPrintedFormBuilder {
 
         var exporter = transportationOrder.getExporter() != null
                 ? transportationOrder.getExporter().getName()
-                : "";
-
-        var ccd = transportationOrder.getCcd() != null
-                ? transportationOrder.getCcd()
-                : "";
-
-        var portPositionNumber = transportationOrder.getPortPositionNumber() != null
-                ? transportationOrder.getPortPositionNumber()
                 : "";
 
         var shippingDateSince = transportationOrder.getShippingDateSince() != null
@@ -99,29 +106,32 @@ public class TransportationOrderPrintedFormBuilder {
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .market(buildMarket(transportationOrder.getMarket()))
-                .ccd(ccd)
-                .portPositionNumber(portPositionNumber)
+                .ccd(transportationOrder.getCcd())
+                .exporter(exporter)
+                .portPositionNumber(transportationOrder.getPortPositionNumber())
                 .shippingDateSince(shippingDateSince)
                 .shippingDateTill(shippingDateTill)
-                .exporter(exporter)
                 .isExport(transportationOrder.getMarket() == Market.EXPORT)
                 .build();
+    }
+
+    private List<TransportationOrderPrintedFormItem> buildItems(List<TransportationOrderPrintedFormHolder> holders) {
+        return holders.stream()
+                .map(this::buildItem)
+                .sorted(comparing(TransportationOrderPrintedFormItem::getMaterial, naturalOrder()))
+                .collect(Collectors.toList());
     }
 
     private String buildMarket(Market market) {
         return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, market);
     }
 
-    private String buildCurrentYearMonth() {
-        return new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(Calendar.getInstance().getTime());
+    private boolean isCreation(TransportationOrderDto transportationOrder) {
+        return transportationOrder.getChangeNumber() == 0;
     }
 
-    private String buildCargoType(CargoType cargoType) {
-        return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, cargoType).toLowerCase();
-    }
-
-    private boolean isCreation() {
-        return extractSingle().getTransportationOrder().getChangeNumber() == 0;
+    private boolean isSingle(TransportationOrderDto transportationOrder) {
+        return transportationOrder.getUnloadType().equals(UnloadType.SINGLE);
     }
 
     //TODO на текущий момент хардкодим доверенность из шаблона
@@ -132,8 +142,13 @@ public class TransportationOrderPrintedFormBuilder {
 
     /**
      * Возвращает первый элемент коллекции (Элемент гарантированно будет существовать в коллекции).
+     * Для билда печатной формы нам не важно, какой это именно объект, если в листе их более 1.
+     * Поскольку у всех объектов множественной выгрузки всегда одинаковые поля в хедере печатной формы:
+     * Тип груза, Грузоотправитель, Плательщик тарифа, Расчет потерь.
      */
-    private TransportationOrderPrintedFormHolder extractSingle() {
-        return this.holders.get(0);
+    private TransportationOrderPrintedFormHolder extractAny() {
+        return this.holders.stream()
+                .findAny()
+                .orElse(null);
     }
 }
