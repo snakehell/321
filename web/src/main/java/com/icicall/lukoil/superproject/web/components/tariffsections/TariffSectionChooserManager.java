@@ -11,6 +11,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -21,8 +22,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TariffSectionChooserManager {
+    static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     final TariffSectionService service;
-    final ResourceBundle enumsBundle;
+    final ResourceBundle tariffsBundle;
     final ResourceBundle applicationBundle;
 
     public List<TariffSectionDto> search(TariffSectionChooserSearchCriteria searchCriteria) {
@@ -34,7 +36,7 @@ public class TariffSectionChooserManager {
                 .stream()
                 .sorted(Comparator.comparing(TariffDto::getStartDate, Comparator.reverseOrder()))
                 .map(this::getTariffDescription)
-                .collect(Collectors.joining(";"));
+                .collect(Collectors.joining("; "));
 
     }
 
@@ -43,15 +45,15 @@ public class TariffSectionChooserManager {
 
         descriptionBuilder.append(tariff.getServiceType().getName());
         descriptionBuilder.append(" ");
-        descriptionBuilder.append(applicationBundle.getString("from"));
+        descriptionBuilder.append(applicationBundle.getString("fromLowerCase"));
         descriptionBuilder.append(" ");
-        descriptionBuilder.append(tariff.getStartDate());
+        descriptionBuilder.append(DATE_FORMATTER.format(tariff.getStartDate()));
         descriptionBuilder.append(": ");
         descriptionBuilder.append(tariff.getPrice());
         descriptionBuilder.append(" ");
-        descriptionBuilder.append(tariff.getCurrency().getFullName());
+        descriptionBuilder.append(tariff.getCurrency().getName());
         descriptionBuilder.append(" ");
-        descriptionBuilder.append(Functions.getEnumDescriptionFromBundle(enumsBundle, tariff.getUnit()));
+        descriptionBuilder.append(Functions.getEnumDescriptionFromBundle(tariffsBundle, tariff.getUnit()));
 
         return descriptionBuilder.toString();
     }
