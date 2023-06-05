@@ -11,7 +11,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Обработчик опубликованного события {@link DocumentStatusTransferQueueEvent}.
+ * Обработчик опубликованного события отправки данных {@link TransferQueueMessage}.
  */
 @Component
 @RequiredArgsConstructor
@@ -24,11 +24,11 @@ public class StatusTransferQueueEventListener {
     /**
      * Запускает обработку события только в случае успешного завершения транзакции.
      *
-     * @param event  событие e-mail рассылки.
+     * @param event  событие отправки данных.
      */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
-    public void processEventOnSuccess(DocumentStatusTransferQueueEvent event) {
+    public <T> void processEventOnSuccess(TransferQueueMessage<T> event) {
         log.debug("Process statusTransferQueue event on transaction commit");
         sender.send(event.getQueueName(), event.getTransferDto());
     }

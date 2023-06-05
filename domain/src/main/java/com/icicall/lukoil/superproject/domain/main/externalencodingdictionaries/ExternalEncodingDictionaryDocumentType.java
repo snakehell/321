@@ -5,5 +5,6 @@ package com.icicall.lukoil.superproject.domain.main.externalencodingdictionaries
  */
 public enum ExternalEncodingDictionaryDocumentType {
     COUNTERPARTY,
-    PRODUCT
+    PRODUCT,
+    CURRENCY
 }

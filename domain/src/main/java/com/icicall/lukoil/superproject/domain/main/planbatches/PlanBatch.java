@@ -1,17 +1,22 @@
 package com.icicall.lukoil.superproject.domain.main.planbatches;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.countries.Country;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import com.icicall.lukoil.superproject.domain.main.subsoiltracts.SubsoilTract;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.CargoType;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,11 +34,16 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Плановые партии.
@@ -78,6 +88,15 @@ public class PlanBatch {
     BusinessOperation businessOperation;
 
     /**
+     * Рынок.
+     */
+    //TODO: Define default value by rules (?) or drop
+    @Column(name = "market", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    Market market = Market.INTERNAL;
+
+    /**
      * Тип груза.
      * OIL (Нефть)
      * GAS_CONDENSATE (Газовый конденсат)
@@ -109,6 +128,13 @@ public class PlanBatch {
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "quantity_net"))
     Amount amount;
+
+    /**
+     * Признак расчета потерь с начала маршрута.
+     * true – расчет с начала маршрута, false – расчет с конца маршрута.
+     */
+    @Column(name = "head_loss_calculated", nullable = false)
+    boolean headLossCalculated;
 
     /**
      * Период отгрузки.
@@ -170,7 +196,7 @@ public class PlanBatch {
      */
     @ManyToOne
     @JoinColumn(name = "supply_direction_id")
-    SupplyDirection supplyDirectionCode;
+    SupplyDirection supplyDirection;
 
     /**
      * Место отправления (справочник КССС «Транспортные узлы»).
@@ -187,12 +213,13 @@ public class PlanBatch {
     RouteNode destinationPoint;
 
     /**
-     * Компания, планирующая отгрузку (код справочника КССС «Контрагенты»).
+     * Грузоотправитель (код справочника КССС «Контрагенты»).
+     * Компания, планирующая отгрузку.
      */
     @ManyToOne
-    @JoinColumn(name = "planning_company_id", nullable = false)
+    @JoinColumn(name = "consignor_id", nullable = false)
     @NotNull
-    Counterparty planningCompany;
+    Counterparty consignor;
 
     /**
      * Производитель (код справочника КССС «Контрагенты»).
@@ -202,7 +229,7 @@ public class PlanBatch {
     Counterparty producer;
 
     /**
-     * Грузопоучатель (код справочника КССС «Контрагенты»).
+     * Грузополучатель (код справочника КССС «Контрагенты»).
      */
     @ManyToOne
     @JoinColumn(name = "consignee_id")
@@ -220,11 +247,103 @@ public class PlanBatch {
      */
     @ManyToOne
     @JoinColumn(name = "shipment_condition_id")
-    ShipmentCondition shipmentConditionCode;
+    ShipmentCondition shipmentCondition;
+
+    /**
+     * Страна назначения (код справочника КССС «Страны»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "destination_country_id")
+    Country destinationCountry;
+
+    /**
+     * Экспортер (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "exporter_id")
+    Counterparty exporter;
+
+    /**
+     * Договор с перевозчиком (транспортировка).
+     */
+    @ManyToOne
+    @JoinColumn(name = "transportation_contract_id")
+    Contract transportationContract;
+
+    /**
+     * Плательщик тарифа на транспортировку (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "transportation_tariff_payer_id")
+    Counterparty transportationTariffPayer;
+
+    @ManyToMany
+    @JoinTable(name = "plan_batches_subsoil_tracts",
+            joinColumns = @JoinColumn(name = "plan_batch_id"),
+            inverseJoinColumns = @JoinColumn(name = "subsoil_tract_id"))
+    List<SubsoilTract> subsoilTracts = new ArrayList<>();
+
+    /**
+     * Ответственный исполнитель.
+     */
+    @Column(name = "executive")
+    String executive;
 
     /**
      * Признак удаления.
      */
     @Column(name = "deleted", nullable = false)
     boolean deleted;
+
+    @OneToOne
+    @JoinColumn(name = "transportation_order_id")
+    private TransportationOrder transportationOrder;
+
+    /**
+     * Статус согласования партии.
+     */
+    @Embedded
+    Approval approval;
+
+    /**
+     * Декларация на товары.
+     */
+    @Column(name = "goods_declaration")
+    String goodsDeclaration;
+
+    /**
+     * Номер позиции в порту.
+     */
+    @Column(name = "port_position_number")
+    String portPositionNumber;
+
+    /**
+     * Дата начала отгрузки.
+     */
+    @Column(name = "shipping_date_since")
+    LocalDate shippingDateSince;
+
+    /**
+     * Дата окончания отгрузки.
+     */
+    @Column(name = "shipping_date_till")
+    LocalDate shippingDateTill;
+
+    /**
+     * Примечание.
+     */
+    @Column(name = "note")
+    String note;
+
+    /**
+     * Доверенность.
+     */
+    @Column(name = "attorney")
+    String attorney;
+
+    /**
+     * Представитель по доверенности.
+     */
+    @Column(name = "attorney_representative")
+    String attorneyRepresentative;
 }

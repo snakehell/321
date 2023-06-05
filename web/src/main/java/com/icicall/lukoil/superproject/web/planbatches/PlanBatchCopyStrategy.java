@@ -1,0 +1,15 @@
+package com.icicall.lukoil.superproject.web.planbatches;
+
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.web.CopyStrategy;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+@Mapper
+public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto> {
+    @Override
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "number", ignore = true)
+    @Mapping(target = "transportationOrder", ignore = true)
+    public abstract PlanBatchDto copy(PlanBatchDto source);
+}

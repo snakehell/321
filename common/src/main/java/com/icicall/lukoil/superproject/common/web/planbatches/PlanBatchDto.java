@@ -1,41 +1,56 @@
 package com.icicall.lukoil.superproject.common.web.planbatches;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
+import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class PlanBatchDto implements Serializable {
+public class PlanBatchDto implements Serializable, Identifiable<Integer>, ExportEntity {
+    @EqualsAndHashCode.Include
     Integer id;
     String number;
     LocalDate creationDate;
     BusinessOperationDto businessOperation;
+    Market market;
     CargoType cargoType;
     OilTypeDto oilType;
-    MaterialTechnicalResourceDto mtr;
+    MaterialTechnicalResourceNodeDto material;
     AmountDto amount;
+    boolean headLossCalculated;
     YearMonth shippingPeriod;
     ContractDto salesContract;
     ContractPositionDto salesContractPosition;
@@ -43,13 +58,51 @@ public class PlanBatchDto implements Serializable {
     ContractPositionDto salesOrderPosition;
     ContractDto purchaseContract;
     ContractPositionDto purchaseContractPosition;
+    SupplyConditionDto supplyCondition;
     SupplyDirectionDto supplyDirection;
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
-    CounterpartyDto planningCompany;
+    CounterpartyDto consignor;
     CounterpartyDto producer;
     CounterpartyDto consignee;
     CounterpartyDto customer;
     ShipmentConditionDto shipmentCondition;
+    CountryDto destinationCountry;
+    CounterpartyDto exporter;
+    ContractDto transportationContract;
+    CounterpartyDto transportationTariffPayer;
+    String executive;
+    PlanBatchType planBatchType;
+    TransportationOrderDto transportationOrder;
+    String materialSupplyPlan;
+    String oilProductSupplyPlan;
+    String exportChart;
+    String route;
+    @Builder.Default
+    ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
+    Instant approvalStatusTimestamp;
+    String goodsDeclaration;
+    String portPositionNumber;
+    LocalDate shippingDateSince;
+    LocalDate shippingDateTill;
+    String note;
+    String attorney;
+    String attorneyRepresentative;
+
+    @Builder.Default
+    List<PlanBatchLicenseAreaDto> licenseAreas = new ArrayList<>();
+
     boolean deleted;
+
+    @Override
+    public String getEntityId() {
+        return id == null
+                ? null
+                : String.valueOf(id);
+    }
+
+    @Override
+    public Instant getEntityIntegrationVersion() {
+        return approvalStatusTimestamp;
+    }
 }

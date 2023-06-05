@@ -19,15 +19,22 @@
                        styleClass="tabs">
                 <p:tab id="cargoMovementGeneralInfoTab"
                        title="#{applicationBundle['generalInfo']}"
+
                        titleStyleClass="tab">
                     <ui:include src="cargoMovementGeneralInfoTab.xhtml"/>
                 </p:tab>
 
                 <p:tab id="cargoMovementQualitativeInfoTab"
                        title="#{applicationBundle['qualitativeCharacteristics']}"
-                       rendered="#{cargoMovementEditor.transshipmentAct.cargoType != CargoType.GAS_CONDENSATE}"
+                       rendered="#{cargoMovementEditor.transshipmentAct.cargoType == CargoType.OIL}"
                        titleStyleClass="tab">
-                    <ui:include src="cargoMovementQualitativeInfo.xhtml"/>
+                    <ui:include src="cargoMovementQualityParamsTab.xhtml"/>
+                </p:tab>
+
+                <p:tab id="cargoMovementAdditionalDocumentsTab"
+                       title="#{applicationBundle['additionalDocuments']}"
+                       titleStyleClass="tab">
+                    <ui:include src="cargoMovementAdditionalDocumentsTab.xhtml"/>
                 </p:tab>
             </p:tabView>
         </i:editor>

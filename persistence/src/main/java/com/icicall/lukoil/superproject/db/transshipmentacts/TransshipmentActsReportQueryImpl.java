@@ -195,7 +195,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
         if (searchCriteria.getCargoType() != null) {
             condition =
-                    condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().getCode()));
+                    condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
         }
         if (searchCriteria.getMtrNode() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));

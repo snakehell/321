@@ -12,7 +12,8 @@
         <div id="tankersContainer"
              class="wide-container">
             <h:form id="tankersForm">
-                <i:dataComponentWrapper searchAction="#{tankersManager.update}"
+                <i:dataComponentWrapper id="tankersWrapper"
+                                        searchAction="#{tankersManager.update}"
                                         styleClass="card">
                     <f:facet name="filters">
                         <div class="row">
@@ -20,6 +21,22 @@
                                          label="#{portalBundle['search']}"
                                          value="#{tankersManager.filters.template}"/>
                         </div>
+                    </f:facet>
+
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem id="exportActs">
+                            <div jsf:id="toolbarItem">
+                                <p:commandLink action="#{tankersManager.export()}"
+                                               process="@this"
+                                               update=":tankersForm:tankersWrapper:tankersTable"
+                                               partialSubmit="true"
+                                               styleClass="btn-flat waves-effect">
+                                    <p:confirm header="#{applicationBundle['confirmation']}"
+                                               message="#{applicationBundle['confirmExport']}"/>
+                                    <i class="fa fa-paper-plane-o"/>
+                                </p:commandLink>
+                            </div>
+                        </i:toolbarItem>
                     </f:facet>
 
                     <i:stickyTableHeader for="tankersTable"/>
@@ -34,6 +51,15 @@
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action">
+                            <i:selectBooleanCheckbox value="#{item.selected}">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="@this"
+                                        partialSubmit="true"/>
+                            </i:selectBooleanCheckbox>
+                        </p:column>
 
                         <p:column styleClass="action">
                             <f:facet name="header">

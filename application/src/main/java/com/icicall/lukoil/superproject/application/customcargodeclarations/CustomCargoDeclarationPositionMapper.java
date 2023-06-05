@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.customcargodeclarations;
 
+import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationPositionDto;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclarationPosition;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
@@ -12,10 +13,11 @@ import org.mapstruct.Named;
 import static com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationPositionMapper.MethodNames.EXTRACT_UOM;
 
 @Mapper
-public abstract class CustomCargoDeclarationPositionMapper {
+public abstract class CustomCargoDeclarationPositionMapper implements
+        DtoMapper<CustomCargoDeclarationPosition, CustomCargoDeclarationPositionDto> {
 
     @Mapping(source = "uom", target = "uom", qualifiedByName = EXTRACT_UOM)
-    abstract CustomCargoDeclarationPositionDto mapToDto(CustomCargoDeclarationPosition position);
+    public abstract CustomCargoDeclarationPositionDto mapToDto(CustomCargoDeclarationPosition position);
 
     @Named(EXTRACT_UOM)
     String extractUom(Uom uom) {

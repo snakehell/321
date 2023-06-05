@@ -17,6 +17,7 @@ public class ShipmentConditionDto implements Serializable, Identifiable<UUID> {
     UUID id;
     String code;
     String name;
+    boolean visible;
 
     public boolean isPipe() {
         return KsssCodeConstants.ShipmentCondition.PIPE.equals(code);

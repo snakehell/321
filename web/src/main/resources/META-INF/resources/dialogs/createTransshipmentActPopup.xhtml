@@ -45,7 +45,7 @@
                                  required="true"
                                  styleClass="col s12">
                     <f:selectItem itemLabel=""/>
-                    <f:selectItems value="#{cargoMovementManager.shipmentConditions}"
+                    <f:selectItems value="#{shipmentConditions.visibleValues}"
                                    var="shipmentCondition"
                                    itemLabel="#{shipmentCondition.name}"/>
                 </i:selectOneMenu>

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.shipments;
 
+import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
@@ -14,6 +15,5 @@ import org.mapstruct.Mapper;
         RouteNodeMapper.class,
         CounterpartyMapper.class
 })
-public abstract class ShipmentMapper {
-    abstract ShipmentDto mapToDto(Shipment entity);
+public abstract class ShipmentMapper implements DtoMapper<Shipment, ShipmentDto> {
 }

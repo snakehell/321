@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.uoms;
 
+import com.icicall.lukoil.superproject.common.Identifiable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +15,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class UomDto implements Serializable {
+public class UomDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     String code;

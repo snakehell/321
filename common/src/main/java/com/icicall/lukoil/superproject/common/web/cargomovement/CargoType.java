@@ -20,14 +20,14 @@ public enum CargoType {
     OIL(KsssCodeConstants.CargoTypes.OIL),
 
     /**
-     * Газовый конденсат.
-     */
-    GAS_CONDENSATE(KsssCodeConstants.CargoTypes.GAS_CONDENSATE),
-
-    /**
      * Нефтепродукт.
      */
-    OIL_PRODUCT(KsssCodeConstants.CargoTypes.OIL_PRODUCT);
+    OIL_PRODUCT(KsssCodeConstants.CargoTypes.OIL_PRODUCT),
+
+    /**
+     * Газовый конденсат.
+     */
+    GAS_CONDENSATE(KsssCodeConstants.CargoTypes.GAS_CONDENSATE);
 
     String code;
 

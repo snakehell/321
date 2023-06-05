@@ -13,12 +13,15 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -87,6 +90,15 @@ public class ContractsImpl implements Contracts {
 
         if (searchCriteria.getContractType() != null) {
             condition = condition.and(CONTRACTS.TYPE.eq(searchCriteria.getContractType().name()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getTradeDocumentTypes())) {
+            List<String> tradeDocumentTypeNames = searchCriteria.getTradeDocumentTypes()
+                    .stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(CONTRACTS.TRADE_DOCUMENT_TYPE.in(tradeDocumentTypeNames));
         }
 
         return condition;

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import javax.persistence.EntityManager;
 import java.util.Collection;
 
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -25,6 +26,7 @@ import static org.jooq.impl.DSL.noCondition;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchesImpl implements PlanBatches {
     Jooq jooq;
+    EntityManager entityManager;
 
     @Override
     public Collection<PlanBatch> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
@@ -43,9 +45,24 @@ public class PlanBatchesImpl implements PlanBatches {
         }
 
         if (searchCriteria.getCargoType() != null) {
-            condition = condition.or(PLAN_BATCHES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+            condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (searchCriteria.getShippingPeriod() != null) {
+            condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getShippingPeriod().atDay(1)));
         }
 
         return condition;
+    }
+
+    @Override
+    public PlanBatch get(@NonNull Integer id) {
+        return entityManager.find(PlanBatch.class, id);
+    }
+
+    @Override
+    @Transactional
+    public PlanBatch add(PlanBatch planBatch) {
+        return entityManager.merge(planBatch);
     }
 }

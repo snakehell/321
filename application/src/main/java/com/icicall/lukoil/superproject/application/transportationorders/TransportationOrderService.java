@@ -1,0 +1,47 @@
+package com.icicall.lukoil.superproject.application.transportationorders;
+
+import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TransportationOrderService {
+    RequestedEntitiesFindQuery<TransportationOrder> requestedEntitiesFindQuery;
+    TransportationOrders transportationOrders;
+
+    public Collection<TransportationOrder> getRequestedEntities(@NonNull UUID integrationRequestId) {
+        return requestedEntitiesFindQuery.perform(integrationRequestId);
+    }
+
+    public Optional<TransportationOrder> findByCode(String code) {
+        TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
+                .code(code)
+                .build();
+        return transportationOrders.find(searchCriteria);
+    }
+
+    public Optional<TransportationOrder> findByNumber(String number) {
+        TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
+                .number(number)
+                .build();
+        return transportationOrders.find(searchCriteria);
+    }
+
+    @Transactional
+    public TransportationOrder save(TransportationOrder transportationOrder) {
+        return transportationOrders.add(transportationOrder);
+    }
+}

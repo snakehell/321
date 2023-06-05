@@ -1,0 +1,7 @@
+// NOTE: suppress false-positive error message here, because IDEA don't know about Sass files from classpath
+//noinspection CssUnknownTarget
+@import "META-INF/resources/portal/sass/portal";
+
+@import "common";
+@import "tariffs";
+@import "files_loading";

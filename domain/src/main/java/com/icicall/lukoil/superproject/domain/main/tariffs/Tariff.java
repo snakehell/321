@@ -66,7 +66,7 @@ public class Tariff {
     /**
      * Цена.
      */
-    @Column(name = "price", precision = 19, scale = 2)
+    @Column(name = "price", precision = 19, scale = 4)
     BigDecimal price;
 
     /**
@@ -83,4 +83,10 @@ public class Tariff {
     @JoinColumn(name = "currency_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     Currency currency;
+
+    /**
+     * Признак ручного создания.
+     */
+    @Column(name = "manually", nullable = false)
+    boolean manually = false;
 }

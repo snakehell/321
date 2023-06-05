@@ -25,7 +25,7 @@ public class CounterpartyChooserManager {
 
     public List<CounterpartyDto> search(CounterpartySearchCriteria searchCriteria) {
         if (!StringUtils.hasText(searchCriteria.getNameTemplate()) && !StringUtils.hasText(searchCriteria.getCode())) {
-            Toasts.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
+            Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return new ArrayList<>();
         }
         return service.getAll(searchCriteria);

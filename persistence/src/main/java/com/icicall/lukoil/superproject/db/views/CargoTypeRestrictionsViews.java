@@ -60,7 +60,7 @@ public class CargoTypeRestrictionsViews {
                 );
     }
 
-    private static Select<Record2<String, String>> buildUserCargoTypeRestrictions(@NotBlank String username) {
+    public static Select<Record2<String, String>> buildUserCargoTypeRestrictions(@NotBlank String username) {
         return select(PROJECT_SETTINGS.NAME.as(CARGO_TYPE),
                     PROJECT_SETTINGS.VALUE.as(CARGO_TYPE_MTR_CLASS))
                 .from(USER_RESTRICTION_ELEMENTS)

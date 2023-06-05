@@ -10,6 +10,10 @@ import java.util.stream.Collectors;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class StringUtils {
+    public static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
     public static String wrapText(CharSequence prefix, CharSequence suffix, CharSequence source) {
         return new StringJoiner("", prefix, suffix)
                 .add(source)

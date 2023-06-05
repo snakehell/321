@@ -1,0 +1,339 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                template="/templates/layout.xhtml">
+
+    <ui:define name="prContent">
+        <ui:include src="/dialogs/createPlanBatchPopup.xhtml"/>
+
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
+                           var="TransferStatus"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
+                           var="PlanBatchType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                           var="CargoType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                           var="ContractType"/>
+
+        <div id="planBatchesContainer" class="wide-container">
+            <h:form id="planBatchesForm">
+                <i:dataComponentWrapper id="planBatchesWrapper"
+                                        settingsHolder="#{workplaceSettingsHolder}"
+                                        searchAction="#{planBatchesManager.update}"
+                                        styleClass="card">
+
+                    <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{planBatchesManager.filters}"/>
+
+                        <div class="row" jsf:id="filtersBlock">
+                            <i:inputText label="#{portalBundle['search']}"
+                                         value="#{filters.template}"
+                                         styleClass="col s12 m6 xl12"/>
+
+                            <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
+                                                value="#{filters.shippingPeriod}"
+                                                styleClass="col s12 m6 xl12"/>
+
+                            <i:selectOneMenu value="#{filters.planBatchType}"
+                                             label="#{applicationBundle['planBatchType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{PlanBatchType.values()}"
+                                               var="planBatchType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchType)}"/>
+                            </i:selectOneMenu>
+
+                            <i:selectOneMenu value="#{filters.cargoType}"
+                                             label="#{applicationBundle['cargoType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{availableCargoTypes.values}"
+                                               var="cargoType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{planBatchesManager.onCargoTypeChange()}"
+                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
+
+                            <div jsf:id="dependentFieldsOnCargoType">
+                                <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
+                                                                                  value="#{filters.mtrNode}"
+                                                                                  selectOnlyFinalProduct="true"
+                                                                                  label="#{applicationBundle['cargo']}"
+                                                                                  cargoType="#{filters.cargoType}"
+                                                                                  rendered="#{filters.cargoType eq CargoType.GAS_CONDENSATE
+                                                                                            or filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                                                                  styleClass="col s12 m6 xl12"/>
+
+                                <i:selectOneMenu id="oilTypeSelectOneMenu"
+                                                 value="#{filters.oilType}"
+                                                 label="#{applicationBundle['cargo']}"
+                                                 converter="#{selectItemsIdentifiableConverter}"
+                                                 rendered="#{filters.cargoType eq CargoType.OIL}"
+                                                 styleClass="col s12 m6 xl12">
+                                    <f:selectItem itemLabel=""/>
+                                    <f:selectItems value="#{oilTypes.values}"
+                                                   var="oilType"
+                                                   itemLabel="#{oilType.name}"/>
+                                </i:selectOneMenu>
+                            </div>
+
+                            <super:counterpartyChooser label="#{applicationBundle['producer']}"
+                                                       value="#{filters.producer}"
+                                                       styleClass="col s12 m6 xl12"/>
+
+                            <super:supplyDirectionChooser label="#{applicationBundle['supplyDirection']}"
+                                                          value="#{filters.supplyDirection}"
+                                                          styleClass="col s12 m6 xl12"/>
+
+                            <super:contractChooser label="#{applicationBundle['purchaseContract']}"
+                                                   value="#{filters.purchaseContract}"
+                                                   contractType="#{ContractType.MM}"
+                                                   styleClass="col s12 m6 xl12"/>
+
+                            <super:contractChooser label="#{applicationBundle['salesContract']}"
+                                                   value="#{filters.salesContract}"
+                                                   contractType="#{ContractType.SD}"
+                                                   styleClass="col s12 m6 xl12"/>
+
+                            <i:selectOneMenu value="#{filters.shipmentCondition}"
+                                             label="#{applicationBundle['shipmentCondition']}"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem itemLabel=""/>
+                                <f:selectItems value="#{shipmentConditions.visibleValues}"
+                                               var="shipmentCondition"
+                                               itemLabel="#{shipmentCondition.name}"/>
+                            </i:selectOneMenu>
+
+                            <i:selectOneMenu value="#{filters.transferStatus}"
+                                             label="#{portalBundle['status']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{TransferStatus.values()}"
+                                               var="status"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem id="columnToggler">
+                            <button jsf:id="columnTogglerButton"
+                                    type="button"
+                                    class="btn-flat waves-effect"
+                                    title="#{portalBundle['columns']}">
+                                <i class="fa fa-columns"/>
+                            </button>
+                        </i:toolbarItem>
+                    </f:facet>
+
+                    <p:columnToggler datasource="planBatchesTable"
+                                     trigger="columnToggler:columnTogglerButton">
+                        <p:ajax listener="#{columnVisibilityController.onToggle}"
+                                process="@this"
+                                partialSubmit="true"
+                                oncomplete="updateplanBatchesTable();"/>
+                    </p:columnToggler>
+
+                    <p:remoteCommand name="updateplanBatchesTable"
+                                     process="@this"
+                                     update="planBatchesTable"
+                                     partialSubmit="true"/>
+
+                    <i:stickyTableHeader for="planBatchesTable"/>
+                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto"-->
+                    <p:dataTable id="planBatchesTable"
+                                 value="#{planBatchesManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action"
+                                  toggleable="false">
+                            <f:facet name="header">
+                                <i:selectBooleanCheckbox id="allSelectedCheckbox"
+                                                         value="#{planBatchesManager.allSelected}">
+                                    <p:ajax event="change"
+                                            listener="#{planBatchesManager.onAllSelected}"
+                                            process="@this"
+                                            update="planBatchesForm:planBatchesWrapper:planBatchesTable"
+                                            partialSubmit="true"/>
+                                </i:selectBooleanCheckbox>
+                            </f:facet>
+
+                            <i:selectBooleanCheckbox value="#{item.selected}">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{planBatchesManager.onItemSelected}"
+                                        update="planBatchesForm:planBatchesWrapper:planBatchesTable"
+                                        partialSubmit="true"/>
+                            </i:selectBooleanCheckbox>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  toggleable="false">
+                            <f:facet name="header">
+                                <i:popupHandle popup=":createPlanBatchPopup"
+                                               rendered="#{accessLevels.canWrite()}"
+                                               styleClass="btn-flat"
+                                               listener="#{createPlanBatchPopup.prepare()}"
+                                               render="createPlanBatchPopup:content">
+                                    <i class="fa fa-plus-circle"/>
+                                </i:popupHandle>
+                            </f:facet>
+                            <i:dropdown id="dropdownMenu"
+                                        icon="fa fa-ellipsis-v"
+                                        title="#{portalBundle['menu']}"
+                                        constrainWidth="false"
+                                        handleStyleClass="btn-flat">
+                                <li>
+                                    <i:editorHandle
+                                            editor="planBatchEditorForm:planBatchEditor"
+                                            object="#{planBatchesManager.get(item.id)}"
+                                            parentComponent="planBatchesContainer"
+                                            afterSave="#{planBatchesManager.update()}"
+                                            renderAfterSave="planBatchesForm"
+                                            label="#{portalBundle['edit']}"
+                                            icon="fa fa-pencil"/>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite()}">
+                                    <i:editorHandle
+                                            editor="planBatchEditorForm:planBatchEditor"
+                                            object="#{planBatchesManager.copy(item.id)}"
+                                            parentComponent="planBatchesContainer"
+                                            afterSave="#{planBatchesManager.update()}"
+                                            renderAfterSave="planBatchesForm"
+                                            label="#{portalBundle['copy']}"
+                                            icon="fa fa-copy"/>
+                                </li>
+                            </i:dropdown>
+                        </p:column>
+
+                        <p:column id="transferStatus"
+                                  headerText="#{portalBundle['status']}"
+                                  styleClass="extra-short"
+                                  toggleable="false">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
+                                          rendered="#{not empty item.transferStatus}"/>
+                        </p:column>
+
+                        <p:column id="planBatchType"
+                                  headerText="#{applicationBundle['planBatchType']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.planBatchType)}"
+                                          rendered="#{not empty item.planBatchType}"/>
+                        </p:column>
+
+                        <p:column id="planBatchNumber"
+                                  headerText="#{applicationBundle['number']}"
+                                  styleClass="extra-short #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.id}"/>
+                        </p:column>
+
+                        <p:column id="producer"
+                                  headerText="#{applicationBundle['producer']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.producerName}"/>
+                        </p:column>
+
+                        <p:column id="destinationPoint"
+                                  headerText="#{applicationBundle['destinationPoint']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.destinationPointName}"/>
+                        </p:column>
+
+                        <p:column id="shippingMonth"
+                                  headerText="#{applicationBundle['shippingMonth']}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.shippingPeriod}">
+                                <f:converter converterId="LocalizedYearMonthConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="cargo"
+                                  headerText="#{applicationBundle['cargo']}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.cargoName}"/>
+                        </p:column>
+
+                        <p:column id="volume"
+                                  headerText="#{applicationBundle['volumeTon']}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.volume}">
+                                <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="shippedVolume"
+                                  headerText="#{applicationBundle['shippedVolume']}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.shippedVolume}">
+                                <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="purchaseContract"
+                                  headerText="#{applicationBundle['purchaseContract']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.purchaseContract)}"/>
+                        </p:column>
+
+                        <p:column id="salesContract"
+                                  headerText="#{applicationBundle['salesContract']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.salesContract)}"/>
+                        </p:column>
+
+                        <p:column id="shipmentCondition"
+                                  headerText="#{applicationBundle['shipmentCondition']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.shipmentConditionName}"/>
+                        </p:column>
+
+                        <p:column id="carrierContract"
+                                  headerText="#{applicationBundle['transportationContract']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.transportationContract)}"/>
+                        </p:column>
+
+                        <p:column id="order"
+                                  headerText="#{applicationBundle['order']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.transportationOrderNumber}"/>
+                        </p:column>
+
+                        <p:column id="paymentAssignment"
+                                  headerText="#{applicationBundle['paymentAssignment']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.paymentAssignmentNumber}"/>
+                        </p:column>
+
+                        <p:column id="routeTelegramNumber"
+                                  headerText="#{applicationBundle['routeTelegramNumber']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.routeTelegramNumber}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
