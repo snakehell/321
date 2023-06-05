@@ -1,12 +1,14 @@
 package com.icicall.lukoil.superproject.web.dictionaries.tariffs;
 
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.lukoil.superproject.application.currencies.CurrencyService;
 import com.icicall.lukoil.superproject.application.tariffs.TariffsReportQuery;
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.currencies.CurrencyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffReportSearchCriteria;
@@ -39,6 +41,7 @@ public class TariffManager {
 
     final TariffsReportQuery tariffsReportQuery;
     final TariffSectionService tariffSectionService;
+    final CurrencyService currencyService;
 
     @Getter
     final Filters filters;
@@ -58,6 +61,10 @@ public class TariffManager {
         return Comparator.comparing(TariffReportDto::getName, naturalOrder())
                 .thenComparing(TariffReportDto::getServiceTypeName, naturalOrder())
                 .thenComparing(TariffReportDto::getStartDate, reverseOrder());
+    }
+
+    public List<CurrencyDto> getCurrencies() {
+        return currencyService.getAll();
     }
 
     public TariffSectionDto getTariffSection(UUID id) {

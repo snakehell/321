@@ -75,6 +75,7 @@
                                  value="#{tariffManager.items}"
                                  var="row"
                                  tableStyleClass="if-data-table highlight tariffs-table"
+                                 rowStyleClass="#{row.manually ? 'manual-created' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:headerRow groupBy="#{row.tariffSectionId}"
                                      expandable="true">
@@ -127,7 +128,7 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['unit']}"
-                                  styleClass="short-text">
+                                  styleClass="short-text" >
                             <h:outputText value="#{row.unit}"/>
                         </p:column>
                     </p:dataTable>

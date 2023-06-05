@@ -5,7 +5,8 @@
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:h="http://xmlns.jcp.org/jsf/html" xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
     <h:form id="tariffSectionEditorForm">
@@ -26,12 +27,12 @@
 
                 <i:inputText value="#{tariffSection.name}"
                              label="#{applicationBundle['sectionName']}"
-                             styleClass="col s6"/>
+                             styleClass="col s12 m6"/>
 
                 <i:inputText value="#{tariffSection.code}"
                              label="#{applicationBundle['externalCode']}"
                              disabled="true"
-                             styleClass="col s6"/>
+                             styleClass="col s12 m6"/>
 
                 <super:counterpartyChooser value="#{tariffSection.serviceProvider}"
                                            label="#{applicationBundle['producer']}"
@@ -43,7 +44,7 @@
                                  label="#{applicationBundle['cargoType']}"
                                  hideNoSelectionOption="true"
                                  required="true"
-                                 styleClass="col s6">
+                                 styleClass="col s12 m6">
                     <f:selectItem noSelectionOption="true"/>
                     <f:selectItems value="#{availableCargoTypes.values}"
                                    var="cargoType"
@@ -56,13 +57,13 @@
 
                 <i:inputText value="#{tariffSection.length}"
                              label="#{applicationBundle['pipelineLength']}"
-                             styleClass="col s6">
+                             styleClass="col s12 m6">
                     <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                 </i:inputText>
 
                 <i:selectBooleanCheckbox value="#{tariffSection.active}"
                                          label="#{applicationBundle['active']}"
-                                         styleClass="col s6"/>
+                                         styleClass="col s12 m6"/>
             </div>
 
             <div jsf:id="tariffSectionTariffs" class="editor-block">
@@ -78,15 +79,28 @@
                                  var="tariff"
                                  emptyMessage="#{dataTableBundle['noData']}"
                                  rendered="#{not tariffEditor.opened}"
+                                 rowStyleClass="#{tariff.manually ? 'manual-created' : ''}"
                                  tableStyleClass="if-data-table highlight">
                         <p:column styleClass="action">
+                            <f:facet name="header">
+                                <p:commandLink styleClass="btn-flat"
+                                               title="#{portalBundle['create']}"
+                                               partialSubmit="true"
+                                               process="tariffSectionEditorForm:tariffSectionEditor:content"
+                                               update="tariffSectionEditorForm:tariffSectionEditor:content"
+                                               action="#{tariffEditor.prepare(tariffSectionEditor.createTariff())}">
+                                    <i class="fa fa-plus-circle"/>
+                                    <f:actionListener binding="#{tariffEditor.open()}"/>
+                                </p:commandLink>
+                            </f:facet>
+
                             <p:commandLink styleClass="btn-flat"
-                                           title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                           title="#{portalBundle[(accessLevels.canWrite() and tariff.manually) ? 'edit' : 'view']}"
                                            partialSubmit="true"
                                            process="tariffSectionEditorForm:tariffSectionEditor:content"
                                            update="tariffSectionEditorForm:tariffSectionEditor:content"
                                            action="#{tariffEditor.prepare(tariff)}">
-                                <i class="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info'}"/>
+                                <i class="fa #{accessLevels.canWrite() and tariff.manually ? 'fa-pencil' : 'fa-info'}"/>
                                 <f:actionListener binding="#{tariffEditor.open()}"/>
                             </p:commandLink>
 

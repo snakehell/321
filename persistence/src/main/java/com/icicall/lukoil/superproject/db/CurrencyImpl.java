@@ -11,6 +11,7 @@ import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.CURRENCIES;
@@ -22,6 +23,15 @@ import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIO
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CurrencyImpl implements Currencies {
     Jooq jooq;
+
+
+    @Override
+    public List<Currency> getAll() {
+        val query = jooq.create()
+                .select()
+                .from(CURRENCIES);
+        return jooq.fetch(query, Currency.class);
+    }
 
     @Override
     public Optional<Currency> findByCode(String code) {
