@@ -1,0 +1,173 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus"
+                           var="LoadingStatus"/>
+
+        <div id="tankerloadsContainer" class="wide-container">
+            <h:form id="tankerloadsForm">
+                <i:dataComponentWrapper id="tankerloadsWrapper"
+                                        settingsHolder="#{workplaceSettingsHolder}"
+                                        searchAction="#{tankerloadsManager.update}"
+                                        styleClass="card">
+
+                    <f:facet name="filters">
+                        <div class="row" jsf:id="filtersBlock">
+                            <i:yearMonthChooser label="#{portalBundle['month']}"
+                                                value="#{tankerloadsManager.filters.month}"
+                                                styleClass="col s12 m6 xl12"/>
+
+                            <i:selectOneMenu value="#{tankerloadsManager.filters.cargoType}"
+                                             label="#{applicationBundle['cargoType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{availableCargoTypes.values}"
+                                               var="cargoType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                            </i:selectOneMenu>
+
+                            <super:routeNodeChooser value="#{tankerloadsManager.filters.port}"
+                                                    label="#{applicationBundle['destinationPoint']}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                            <i:selectOneMenu value="#{tankerloadsManager.filters.loadingStatus}"
+                                             label="#{portalBundle['status']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{LoadingStatus.values()}"
+                                               var="status"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem id="columnToggler">
+                            <button jsf:id="columnTogglerButton"
+                                    type="button"
+                                    class="btn-flat waves-effect"
+                                    title="#{portalBundle['columns']}">
+                                <i class="fa fa-columns"/>
+                            </button>
+                        </i:toolbarItem>
+                    </f:facet>
+
+                    <p:columnToggler datasource="tankerloadsTable"
+                                     trigger="columnToggler:columnTogglerButton">
+                        <p:ajax listener="#{columnVisibilityController.onToggle}"
+                                process="@this"
+                                partialSubmit="true"
+                                oncomplete="updatetankerloadsTable();"/>
+                    </p:columnToggler>
+
+                    <p:remoteCommand name="updatetankerloadsTable"
+                                     process="@this"
+                                     update="tankerloadsTable"
+                                     partialSubmit="true"/>
+
+                    <i:stickyTableHeader for="tankerloadsTable"/>
+                    <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto"-->
+                    <p:dataTable id="tankerloadsTable"
+                                 value="#{tankerloadsManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="20"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+                        <p:column styleClass="action"
+                                  toggleable="false">
+                            <f:facet name="header">
+                                <!--TODO implement-->
+                                <i class="fa fa-plus-circle icon"
+                                   title="#{portalBundle['create']}"/>
+                            </f:facet>
+                            <i:dropdown id="dropdownMenu"
+                                        icon="fa fa-ellipsis-v"
+                                        title="#{portalBundle['menu']}"
+                                        constrainWidth="false"
+                                        handleStyleClass="btn-flat">
+                                <li>
+                                    <!--TODO implement-->
+                                    <i class="fa fa-pencil icon"
+                                       title="#{portalBundle['edit']}"/>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite()}">
+                                    <!--TODO implement-->
+                                    <i class="fa fa-copy icon"
+                                       title="#{portalBundle['copy']}"/>
+                                </li>
+                            </i:dropdown>
+                        </p:column>
+
+                        <p:column id="port"
+                                  headerText="#{applicationBundle['port']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.departurePointName}"/>
+                        </p:column>
+
+                        <p:column id="loadingStatus"
+                                  headerText="#{portalBundle['status']}"
+                                  styleClass="short-short"
+                                  toggleable="false">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.loadingStatus)}"
+                                          rendered="#{not empty item.loadingStatus}"/>
+                        </p:column>
+
+                        <p:column id="tanker"
+                                  headerText="#{applicationBundle['tanker']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.tankerName}"/>
+                        </p:column>
+
+                        <p:column id="portLoadingOrderPosition"
+                                  headerText="#{applicationBundle['portLoadingOrderPosition']}"
+                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.portLoadingOrderPosition}"/>
+                        </p:column>
+
+                        <p:column id="cargoType"
+                                  headerText="#{applicationBundle['cargoType']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoType)}"/>
+                        </p:column>
+
+                        <p:column id="plannedVolume"
+                                  headerText="#{applicationBundle['plannedVolume']}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.plannedVolume}">
+                                <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="shippedVolume"
+                                  headerText="#{applicationBundle['shippedVolume']}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.shippedVolume}">
+                                <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="actualLoadingDate"
+                                  headerText="#{applicationBundle['purchaseContract']}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{if:formatDateTime(item.actualLoadingDate, 'dd.MM.yyyy')}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

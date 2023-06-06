@@ -33,6 +33,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Танкерные номинации.
+     */
+    @Bean
+    public Workplace tankerloadsWorkplace() {
+        return Workplace.builder()
+                .id("main.tankerloads")
+                .path("/main/tankerloads.xhtml")
+                .build();
+    }
+
+    /**
      * Соответствие кодировок справочников.
      */
     @Bean
