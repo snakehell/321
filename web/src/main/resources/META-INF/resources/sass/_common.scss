@@ -23,6 +23,12 @@ table {
     }
   }
 
+  tr, td.nested-table-holder {
+    padding: 0;
+    border: 0;
+    height: 100%;
+  }
+
   td, th {
     .btn-flat {
       padding: 0 0.5rem;
@@ -94,12 +100,24 @@ table {
         font-weight: normal;
       }
     }
+
+    &.second-level-group-row {
+      background-color: #f0f0f0;
+      font-weight: bold;
+      .label {
+        font-weight: normal;
+      }
+    }
   }
 
   .deleted {
     td {
       background-color: #ffe0e0;
     }
+  }
+
+  &.hidden-thead-table > thead {
+    display: none;
   }
 }
 
@@ -165,5 +183,25 @@ table {
 .block-content-popup {
   .modal-content {
     display: inline-block;
+  }
+}
+
+.inline-info {
+  div {
+    display: inline-block;
+  }
+
+  .numeric input {
+    text-align: right;
+  }
+
+  input {
+    &.datepicker {
+      text-align: center;
+    }
+  }
+
+  .helper-text {
+    display: none;
   }
 }

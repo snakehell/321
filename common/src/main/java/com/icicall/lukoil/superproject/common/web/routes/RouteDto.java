@@ -21,6 +21,7 @@ public class RouteDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     String name;
+    String code;
     CargoType cargoType;
     boolean active;
     @Builder.Default
