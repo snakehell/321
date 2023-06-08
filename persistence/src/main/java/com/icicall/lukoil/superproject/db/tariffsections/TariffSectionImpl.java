@@ -1,8 +1,7 @@
 package com.icicall.lukoil.superproject.db.tariffsections;
 
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSections;
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
-import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionChooserSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
@@ -34,17 +33,7 @@ public class TariffSectionImpl implements TariffSections {
     Jooq jooq;
 
     @Override
-    public Collection<TariffSection> getAll(@NonNull SearchCriteria searchCriteria) {
-        var query = jooq.create()
-                .select()
-                .from(TARIFF_SECTIONS)
-                .where(buildCondition(searchCriteria));
-
-        return jooq.fetch(query, TariffSection.class);
-    }
-
-    @Override
-    public Collection<TariffSection> getForChooser(@NonNull TariffSectionChooserSearchCriteria searchCriteria) {
+    public Collection<TariffSection> getForChooser(@NonNull TariffSectionSearchCriteria searchCriteria) {
         var query = jooq.create()
                 .select()
                 .from(TARIFF_SECTIONS)
@@ -54,23 +43,14 @@ public class TariffSectionImpl implements TariffSections {
         return jooq.fetch(query, TariffSection.class);
     }
 
-    private Condition buildCondition(SearchCriteria searchCriteria) {
-        Condition condition = noCondition();
 
-        if (StringUtils.hasText(searchCriteria.getTemplate())) {
-            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate());
 
-            condition = condition.and(TARIFF_SECTIONS.NAME.likeIgnoreCase(template));
-        }
-        return condition;
-    }
-
-    private Condition buildConditionForChooser(TariffSectionChooserSearchCriteria searchCriteria) {
+    private Condition buildConditionForChooser(TariffSectionSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getTariffSectionName())) {
             val tariffSectionName = QueryUtils.getPatternToLikeCondition(searchCriteria.getTariffSectionName());
-            condition = condition.and(TARIFF_SECTIONS.NAME.likeIgnoreCase(searchCriteria.getTariffSectionName()));
+            condition = condition.and(TARIFF_SECTIONS.NAME.likeIgnoreCase(tariffSectionName));
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {

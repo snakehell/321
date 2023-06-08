@@ -6,7 +6,7 @@ import lombok.Value;
 
 @Value
 @Builder
-public class TariffSectionChooserSearchCriteria {
+public class TariffSectionSearchCriteria {
     String tariffSectionName;
     String code;
     String serviceProviderName;

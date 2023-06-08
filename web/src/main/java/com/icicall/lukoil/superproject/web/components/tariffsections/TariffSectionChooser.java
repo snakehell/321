@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.components.tariffsections;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionChooserSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionSearchCriteria;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -12,12 +12,8 @@ public class TariffSectionChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.tariffSections.TariffSectionChooser";
 
-    public TariffSectionChooser() {
-        setActive(true);
-    }
-
-    public TariffSectionChooserSearchCriteria getSearchCriteria() {
-        return TariffSectionChooserSearchCriteria.builder()
+    public TariffSectionSearchCriteria getSearchCriteria() {
+        return TariffSectionSearchCriteria.builder()
                 .tariffSectionName(getTariffSectionNameTemplate())
                 .code(getCodeTemplate())
                 .serviceProviderName(getServiceProviderNameTemplate())
@@ -52,7 +48,7 @@ public class TariffSectionChooser extends UINamingContainer {
     }
 
     public boolean getActive() {
-        return (boolean) getStateHelper().get(TariffSectionChooser.PropertyKeys.active);
+        return (boolean) getStateHelper().eval(TariffSectionChooser.PropertyKeys.active, true);
     }
 
     public void setActive(boolean active) {
