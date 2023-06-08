@@ -58,4 +58,14 @@ public class TankerDto implements Serializable, Identifiable<Integer>, ExportEnt
     public Instant getEntityIntegrationVersion() {
         return lastChangeTimestamp;
     }
+
+    public String getDisplayName() {
+        if (imo != null) {
+            return String.format("%s (IMO %d)", name, imo);
+        }
+        if (mmsi != null) {
+            return String.format("%s (MMSI %d)", name, mmsi);
+        }
+        return name;
+    }
 }

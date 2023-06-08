@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,15 +27,10 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     LocalDate shippingDateSince;
     LocalDate shippingDateTill;
     String loadingOrderPosition;
-    String tankerName;
+    TankerDto tanker;
     LocalDate actualLoadingDate;
     LoadingStatus loadingStatus;
 
     BigDecimal plannedVolume;
     BigDecimal shippedVolume;
-
-    //TODO: implement
-    public String getPortLoadingOrderPosition() {
-        return "";
-    }
 }

@@ -34,6 +34,10 @@ public class TankerloadsManager implements Serializable {
     List<TankerloadReportDto> items;
 
     @PostConstruct
+    private void init() {
+        update();
+    }
+
     public void update() {
         items = tankerloadService.getReport(filters.toSearchCriteria());
     }
