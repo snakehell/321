@@ -104,7 +104,21 @@ public class RouteEditor implements EditorController<RouteDto> {
         routeService.save(route);
     }
 
-    public void remove(RouteSectionDto routeSection) {
+    public void remove(RouteSectionTableDto routeSectionTable,
+                       RouteSectionDto routeSection) {
+        var routeSectionsToBeChangedOrdinal =
+                routeSections.subList(routeSections.indexOf(routeSectionTable), routeSections.size())
+                        .stream()
+                        .flatMap(rst -> rst.getRouteSections()
+                                .stream()
+                                .filter(rs -> rs.getOrdinal().compareTo(routeSection.getOrdinal()) > 0))
+                        .collect(Collectors.toList());
+
+        route.getRouteSections()
+                .stream()
+                .filter(routeSectionsToBeChangedOrdinal::contains)
+                .forEach(rs -> rs.setOrdinal(rs.getOrdinal() - 1));
+
         route.getRouteSections().remove(routeSection);
 
         routeSections.stream()

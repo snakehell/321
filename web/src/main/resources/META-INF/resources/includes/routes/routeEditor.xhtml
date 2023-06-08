@@ -142,10 +142,11 @@
                                      value="#{routeSectionTable.routeSections}"
                                      var="routeSection"
                                      emptyMessage=""
-                                     tableStyleClass="if-data-table highlight hidden-thead-table route-sections-table">
+                                     tableStyleClass="if-data-table highlight hidden-thead-table route-sections-table"
+                                     lazy="true">
                             <p:headerRow groupBy="#{routeSection}">
                                 <p:column styleClass="second-level-group-row action">
-                                    <p:commandLink action="#{routeEditor.remove(routeSection)}"
+                                    <p:commandLink action="#{routeEditor.remove(routeSectionTable, routeSection)}"
                                                    process="@this"
                                                    update="routeEditorForm:routeEditor:routeSectionsTable"
                                                    rendered="#{accessLevels.canWrite() and not empty routeEditor.route.code}"
