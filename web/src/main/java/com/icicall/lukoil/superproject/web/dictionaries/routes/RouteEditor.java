@@ -1,9 +1,11 @@
 package com.icicall.lukoil.superproject.web.dictionaries.routes;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.currencies.CurrencyDto;
+import com.icicall.lukoil.superproject.common.web.enums.Unit;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionTableDto;
@@ -18,10 +20,13 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @ViewScoped
@@ -32,20 +37,22 @@ public class RouteEditor implements EditorController<RouteDto> {
 
     final RouteService routeService;
     final RouteProcessor routeProcessor;
+    final ResourceBundle messagesBundle;
 
     @Getter
     RouteDto route;
 
     @Getter
     @Setter
-    LocalDate calcDate;
+    LocalDate tariffStartDate;
 
     @Getter
     @Setter
-    BigDecimal quantity;
+    BigDecimal volume;
 
     @Getter
-    String calculated;
+    @Setter
+    String total;
 
     @Getter
     List<RouteSectionTableDto> routeSections;
@@ -56,9 +63,13 @@ public class RouteEditor implements EditorController<RouteDto> {
 
         prepareTariffSectionTable();
 
-        this.calcDate = LocalDate.now();
-        quantity = BigDecimal.ONE;
-        calculateCost();
+        this.tariffStartDate = LocalDate.now();
+        volume = BigDecimal.ONE;
+        total = getFormattedCostForRoute();
+    }
+
+    public void updateTotalValue() {
+        total = getFormattedCostForRoute();
     }
 
     private void prepareTariffSectionTable() {
@@ -95,10 +106,30 @@ public class RouteEditor implements EditorController<RouteDto> {
                 .ifPresent(rst -> rst.getRouteSections().remove(routeSection));
     }
 
-    public void calculateCost() {
-        var calc = routeProcessor.calculateCost(route, quantity, calcDate);
+    private void validateRouteBeforeCalculation() {
+        route.getRouteSections()
+                .stream()
+                .map(RouteSectionDto::getTariffSection)
+                .forEach(this::validateEmptyLengthForTariffSection);
+    }
 
-        calculated =  getFormattedCost(calc);
+    private void validateEmptyLengthForTariffSection(TariffSectionDto tariffSection) {
+        Predicate<TariffDto> validateTariff = t -> (t.getUnit() == Unit.TKM_1 || t.getUnit() == Unit.T_100)
+                && (tariffSection.getLength() == null || tariffSection.getLength().equals(BigDecimal.ZERO));
+
+        var isPresentInvalidTariff = routeProcessor.getTariffsFilteredByDate(tariffSection, tariffStartDate)
+                .stream()
+                .anyMatch(validateTariff);
+
+        if (isPresentInvalidTariff) {
+            var errorMessage = messagesBundle.getString("thereIsNoLengthToPerformCalculationForTariffSection");
+            Toasts.showError(MessageFormat.format(errorMessage, tariffSection.getName()));
+        }
+    }
+
+    public List<TariffDto> getTariffsFilteredByDate(TariffSectionDto tariffSection) {
+        return routeProcessor.getTariffsFilteredByDate(tariffSection, tariffStartDate);
+
     }
 
     public String getFormattedCostForRoute() {
@@ -106,41 +137,49 @@ public class RouteEditor implements EditorController<RouteDto> {
             return "";
         }
 
-        var summedByCurrency =
-                routeProcessor.calculateCostForRoute(route, quantity);
+        validateRouteBeforeCalculation();
+
+        var summedByCurrency = routeProcessor.calculateCostForRoute(route, volume, tariffStartDate);
 
         return getFormattedCost(summedByCurrency);
     }
 
     public String getFormattedCostForTariffSection(TariffSectionDto tariffSection) {
-        var summedByCurrency =
-                routeProcessor.calculateCostForTariffSection(tariffSection, quantity);
+        var summedByCurrency = routeProcessor.calculateCostForTariffSection(tariffSection, volume, tariffStartDate);
 
         return getFormattedCost(summedByCurrency);
     }
 
     public String getFormattedCostForServiceProvider(CounterpartyDto serviceProvider) {
-        var summedByCurrency = routeProcessor.calculateForServiceProvider(route, serviceProvider, quantity);
+        var summedByCurrency =
+                routeProcessor.calculateCostForServiceProvider(route, serviceProvider, volume, tariffStartDate);
 
         return getFormattedCost(summedByCurrency);
+    }
+
+    public String getFormattedCostForTariff(TariffDto tariff) {
+        var cost = routeProcessor.calculateCostForTariff(tariff, volume);
+
+        if (cost.equals(BigDecimal.ZERO)) {
+            return "";
+        }
+
+        var formattedCost = routeProcessor.formatDecimalValue(cost);
+
+        return String.format("%s %s", formattedCost, tariff.getCurrency().getName());
     }
 
     private String getFormattedCost(Map<CurrencyDto, BigDecimal> summedByCurrency) {
         return summedByCurrency
                 .entrySet()
                 .stream()
+                .filter(e -> !e.getValue().equals(BigDecimal.ZERO))
                 .map(this::getFormattedCost)
                 .collect(Collectors.joining("<br />"));
     }
 
     private String getFormattedCost(Map.Entry<CurrencyDto, BigDecimal> entry) {
-        return String.format("%s %s", entry.getValue(), entry.getKey().getName());
-    }
-
-    public String getFormattedCost(TariffDto tariff) {
-        var cost =
-                routeProcessor.calculateCostForTariff(tariff, quantity);
-
-        return String.format("%s %s", cost, tariff.getCurrency().getName());
+        var formattedCost = routeProcessor.formatDecimalValue(entry.getValue());
+        return String.format("%s %s", formattedCost, entry.getKey().getName());
     }
 }

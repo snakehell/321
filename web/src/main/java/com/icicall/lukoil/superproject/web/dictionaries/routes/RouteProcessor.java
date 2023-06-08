@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.routes;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.currencies.CurrencyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Unit;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
@@ -12,14 +13,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
-import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.ResourceBundle;
 import java.util.function.BiConsumer;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
@@ -27,57 +28,45 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static java.math.RoundingMode.HALF_UP;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.reducing;
 
 @Component
-@ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RouteProcessor {
 
-    final ResourceBundle messagesBundle;
-
-    public Map<CurrencyDto, BigDecimal> calculateCost(RouteDto route,
-                                                      BigDecimal quantity,
-                                                      LocalDate date) {
-        Function<TariffDto, BigDecimal> priceMapper = tariff ->
-                calculateCostForTariff(tariff, quantity);
-
-        return route.getRouteSections()
-                .stream()
-                .map(RouteSectionDto::getTariffSection)
-                .flatMap(rs -> rs.getTariffs().stream()
-                        .filter(t -> t.getStartDate().isBefore(date) || t.getStartDate().isEqual(date)))
-                .max(Comparator.comparing(TariffDto::getStartDate))
-                .stream().collect(Collectors.groupingBy(TariffDto::getCurrency,
-                        reducing(BigDecimal.ZERO, priceMapper, BigDecimal::add)));
-    }
-
-    public Map<CurrencyDto, BigDecimal> calculateForServiceProvider(RouteDto route,
-                                                                    CounterpartyDto serviceProvider,
-                                                                    BigDecimal quantity) {
+    public Map<CurrencyDto, BigDecimal> calculateCostForRoute(RouteDto route,
+                                                              BigDecimal volume,
+                                                              LocalDate tariffStartDate) {
         Stream<Map<CurrencyDto, BigDecimal>> mapStream = route.getRouteSections().stream()
                 .map(RouteSectionDto::getTariffSection)
-                .filter(ts -> ts.getServiceProvider().equals(serviceProvider))
-                .map(tariffSection -> calculateCostForTariffSection(tariffSection, quantity));
+                .map(tariffSection -> calculateCostForTariffSection(tariffSection, volume, tariffStartDate));
 
         return mergeMaps(mapStream);
     }
 
-    public Map<CurrencyDto, BigDecimal> calculateCostForRoute(RouteDto route, BigDecimal quantity) {
+    public Map<CurrencyDto, BigDecimal> calculateCostForServiceProvider(RouteDto route,
+                                                                        CounterpartyDto serviceProvider,
+                                                                        BigDecimal volume,
+                                                                        LocalDate tariffStartDate) {
         Stream<Map<CurrencyDto, BigDecimal>> mapStream = route.getRouteSections().stream()
                 .map(RouteSectionDto::getTariffSection)
-                .map(tariffSection -> calculateCostForTariffSection(tariffSection, quantity));
+                .filter(ts -> ts.getServiceProvider().equals(serviceProvider))
+                .map(tariffSection -> calculateCostForTariffSection(tariffSection, volume, tariffStartDate));
 
         return mergeMaps(mapStream);
     }
 
     public Map<CurrencyDto, BigDecimal> calculateCostForTariffSection(TariffSectionDto tariffSection,
-                                                                      BigDecimal quantity) {
-        Function<TariffDto, BigDecimal> priceMapper = tariff -> calculateCostForTariff(tariff, quantity);
+                                                                      BigDecimal volume,
+                                                                      LocalDate tariffStartDate) {
+        Function<TariffDto, BigDecimal> priceMapper = tariff -> calculateCostForTariff(tariff, volume);
 
-        return tariffSection.getTariffs()
+        var filteredTariffByDate = getTariffsFilteredByDate(tariffSection, tariffStartDate);
+
+        return filteredTariffByDate
                 .stream()
                 .collect(groupingBy(
                         TariffDto::getCurrency,
@@ -85,17 +74,31 @@ public class RouteProcessor {
                 );
     }
 
-    public BigDecimal calculateCostForTariff(TariffDto tariff, BigDecimal quantity) {
+    public BigDecimal calculateCostForTariff(TariffDto tariff, BigDecimal volume) {
         var tariffSection = tariff.getTariffSection();
-        var multiplied = tariff.getPrice().multiply(quantity);
+        BigDecimal length = tariffSection.getLength();
+        var multiplied = volume;
 
         boolean isPresentUnitTkm = tariff.getUnit() == Unit.TKM_1 || tariff.getUnit() == Unit.TKM_100;
+        var isPresentUnitT = tariff.getUnit() == Unit.T_1 || tariff.getUnit() == Unit.T_100;
 
-        multiplied = isPresentUnitTkm
-                ? multiplied.multiply(tariffSection.getLength())
-                : multiplied;
+        if (isPresentUnitTkm) {
+            if (length == null || length.equals(BigDecimal.ZERO)) {
+                return BigDecimal.ZERO;
+            }
 
-        return multiplied.setScale(4, RoundingMode.HALF_UP);
+            var priceMultipliedByLength = tariff.getPrice().multiply(length);
+
+            multiplied = tariff.getUnit() == Unit.TKM_1
+                    ? multiplied.multiply(priceMultipliedByLength)
+                    : multiplied.multiply(priceMultipliedByLength.divide(BigDecimal.valueOf(100), HALF_UP));
+        } else if (isPresentUnitT) {
+            multiplied = tariff.getUnit() == Unit.T_1
+                    ? multiplied.multiply(tariff.getPrice())
+                    : multiplied.multiply(tariff.getPrice().divide(BigDecimal.valueOf(100), HALF_UP));
+        }
+
+        return multiplied.setScale(2, HALF_UP);
     }
 
     private Map<CurrencyDto, BigDecimal> mergeMaps(Stream<Map<CurrencyDto, BigDecimal>> mapStream) {
@@ -110,5 +113,41 @@ public class RouteProcessor {
                 accumulator,
                 combiner
         );
+    }
+
+    public List<TariffDto> getTariffsFilteredByDate(TariffSectionDto tariffSection,
+                                                    LocalDate tariffStartDate) {
+        var groupedByServiceType = tariffSection.getTariffs().stream()
+                .collect(Collectors.groupingBy(TariffDto::getServiceType));
+
+        return tariffSection.getTariffs()
+                .stream()
+                .filter(t -> filteringByDate(t, groupedByServiceType, tariffStartDate))
+                .collect(Collectors.toList());
+
+    }
+
+    private boolean filteringByDate(TariffDto tariff,
+                                    Map<MaterialTechnicalResourceNodeDto, List<TariffDto>> groupedByServiceType,
+                                    LocalDate tariffStartDate) {
+        return groupedByServiceType.get(tariff.getServiceType()).stream()
+                .filter(t -> t.getStartDate().isBefore(tariffStartDate) || t.getStartDate().isEqual(tariffStartDate))
+                .max(Comparator.comparing(TariffDto::getStartDate))
+                .filter(tariffByDate -> tariffByDate.equals(tariff))
+                .isPresent();
+    }
+
+    public String formatDecimalValue(BigDecimal value) {
+        String pattern = "#,##0.####";
+
+        DecimalFormatSymbols dfs = new DecimalFormatSymbols();
+        dfs.setGroupingSeparator(' ');
+        dfs.setDecimalSeparator('.');
+
+        DecimalFormat decimalFormat = new DecimalFormat(pattern, dfs);
+
+        return value != null
+                ? decimalFormat.format(value)
+                : "";
     }
 }
