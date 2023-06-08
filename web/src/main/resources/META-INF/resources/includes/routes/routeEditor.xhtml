@@ -99,7 +99,8 @@
                              value="#{routeEditor.routeSections}"
                              var="routeSectionTable"
                              emptyMessage="#{dataTableBundle['noData']}"
-                             tableStyleClass="if-data-table highlight route-sections-table">
+                             tableStyleClass="if-data-table highlight route-sections-table"
+                             lazy="true">
                     <p:columnGroup type="header">
                         <p:row>
                             <p:column styleClass="action">
@@ -140,10 +141,9 @@
                         <p:dataTable id="routeSections"
                                      value="#{routeSectionTable.routeSections}"
                                      var="routeSection"
-                                     sortBy="#{routeSection.tariffSection.name}"
                                      emptyMessage=""
                                      tableStyleClass="if-data-table highlight hidden-thead-table route-sections-table">
-                            <p:headerRow groupBy="#{routeSection.tariffSection.name}">
+                            <p:headerRow groupBy="#{routeSection}">
                                 <p:column styleClass="second-level-group-row action">
                                     <p:commandLink action="#{routeEditor.remove(routeSection)}"
                                                    process="@this"

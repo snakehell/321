@@ -29,6 +29,9 @@ import java.util.ResourceBundle;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+
 @ViewScoped
 @Component
 @RequiredArgsConstructor
@@ -75,20 +78,24 @@ public class RouteEditor implements EditorController<RouteDto> {
     private void prepareTariffSectionTable() {
         Map<CounterpartyDto, List<RouteSectionDto>> collect = route.getRouteSections()
                 .stream()
-                .sorted(Comparator.comparing(RouteSectionDto::getOrdinal, Comparator.naturalOrder()))
                 .collect(Collectors.groupingBy(rs -> rs.getTariffSection().getServiceProvider()));
 
         routeSections = collect.entrySet()
                 .stream()
                 .map(this::buildRouteSectionTable)
+                .sorted(comparing(RouteSectionTableDto::getMinOrdinalNumberFromSections, naturalOrder()))
                 .collect(Collectors.toList());
     }
 
     private RouteSectionTableDto buildRouteSectionTable(
             Map.Entry<CounterpartyDto, List<RouteSectionDto>> groupedByServiceProvider) {
+        var sortedRouteSections = groupedByServiceProvider.getValue().stream()
+                .sorted(Comparator.comparing(RouteSectionDto::getOrdinal, naturalOrder()))
+                .collect(Collectors.toList());
+
         return RouteSectionTableDto.builder()
                 .serviceProvider(groupedByServiceProvider.getKey())
-                .routeSections(groupedByServiceProvider.getValue())
+                .routeSections(sortedRouteSections)
                 .build();
     }
 

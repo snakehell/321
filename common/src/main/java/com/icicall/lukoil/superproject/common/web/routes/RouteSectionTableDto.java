@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.util.Comparator;
 import java.util.List;
 
 @Data
@@ -15,4 +16,11 @@ import java.util.List;
 public class RouteSectionTableDto implements Serializable {
     CounterpartyDto serviceProvider;
     List<RouteSectionDto> routeSections;
+
+    public int getMinOrdinalNumberFromSections() {
+        return routeSections.stream()
+                .min(Comparator.comparing(RouteSectionDto::getOrdinal))
+                .map(RouteSectionDto::getOrdinal)
+                .orElse(Integer.MAX_VALUE);
+    }
 }
