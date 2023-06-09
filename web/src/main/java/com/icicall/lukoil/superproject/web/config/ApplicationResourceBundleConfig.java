@@ -36,4 +36,11 @@ public class ApplicationResourceBundleConfig {
         return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.FilesLoading",
                 localeController.getLocale());
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle tariffsBundle(LocaleController localeController) {
+        final String tariffsName = "com.icicall.lukoil.superproject.web.Tariffs";
+        return ResourceBundle.getBundle(tariffsName, localeController.getLocale());
+    }
 }

@@ -1,0 +1,73 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.tariffSections.TariffSectionChooser">
+        <cc:attribute name="value" required="true"/>
+        <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
+        <cc:attribute name="label" type="java.lang.String" required="false"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="required" type="java.lang.Boolean"/>
+        <cc:attribute name="disabled" type="java.lang.Boolean"/>
+        <cc:attribute name="onChange"
+                      type="java.lang.String"
+                      shortDescription="JS code executed when chooser value changed"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="cargoType" required="true" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <i:chooser id="chooser"
+                       value="#{cc.attrs.value}"
+                       label="#{cc.attrs.label}"
+                       searchAction="#{tariffSectionChooserManager.search(cc.getSearchCriteria())}"
+                       popupTitle="#{cc.attrs.popupTitle}"
+                       required="#{cc.attrs.required}"
+                       valueFormatter="#{tariffSection -> tariffSection.name}"
+                       renderOnSearch="searchPanel"
+                       disabled="#{cc.attrs.disabled}"
+                       onChange="#{cc.attrs.onChange}"
+                       styleClass="#{cc.attrs.styleClass} chooser-with-details">
+
+                <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto"-->
+                <f:facet name="itemLayout">
+                    <div class="name">
+                        <h:outputText value="#{item.name} (#{item.code}) / #{item.serviceProvider.name}"/>
+                    </div>
+                </f:facet>
+
+                <div class="row">
+                    <i:inputText id="tariffSection"
+                                 value="#{cc.tariffSectionNameTemplate}"
+                                 label="#{portalBundle['name']}"
+                                 styleClass="col s6"/>
+
+                    <i:inputText id="code"
+                                 value="#{cc.codeTemplate}"
+                                 label="#{portalBundle['code']}"
+                                 styleClass="col s3"/>
+
+                    <i:inputText id="cargoType"
+                                 value="#{if:getEnumDescriptionFromBundle(enumsBundle, cc.attrs.cargoType)}"
+                                 label="#{applicationBundle['cargoType']}"
+                                 disabled="true"
+                                 styleClass="col s3"/>
+
+                    <i:inputText id="serviceProvider"
+                                 value="#{cc.serviceProviderNameTemplate}"
+                                 label="#{applicationBundle['serviceProvider']}"
+                                 styleClass="col s6"/>
+
+                    <i:selectBooleanCheckbox id="active"
+                                             value="#{cc.active}"
+                                             label="#{applicationBundle['active']}"
+                                             styleClass="col s6"/>
+                </div>
+            </i:chooser>
+        </div>
+    </cc:implementation>
+</ui:composition>
