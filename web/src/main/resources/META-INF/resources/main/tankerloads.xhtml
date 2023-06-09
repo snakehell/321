@@ -1,8 +1,9 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
@@ -11,7 +12,7 @@
                 template="/templates/layout.xhtml">
     <ui:define name="prContent">
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus"
-                           var="LoadingStatus"/>
+                           var="LoadingStatusEnum"/>
 
         <div id="tankerloadsContainer" class="wide-container">
             <h:form id="tankerloadsForm">
@@ -21,12 +22,15 @@
                                         styleClass="card">
 
                     <f:facet name="filters">
-                        <div class="row" jsf:id="filtersBlock">
+                        <c:set var="filters"
+                               value="#{tankerloadsManager.filters}"/>
+
+                        <div class="row">
                             <i:yearMonthChooser label="#{portalBundle['month']}"
-                                                value="#{tankerloadsManager.filters.month}"
+                                                value="#{filters.month}"
                                                 styleClass="col s12 m6 xl12"/>
 
-                            <i:selectOneMenu value="#{tankerloadsManager.filters.cargoType}"
+                            <i:selectOneMenu value="#{filters.cargoType}"
                                              label="#{applicationBundle['cargoType']}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem/>
@@ -35,17 +39,17 @@
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                             </i:selectOneMenu>
 
-                            <super:routeNodeChooser value="#{tankerloadsManager.filters.port}"
-                                                    label="#{applicationBundle['destinationPoint']}"
+                            <super:routeNodeChooser value="#{filters.port}"
+                                                    label="#{applicationBundle['port']}"
                                                     styleClass="col s12 m6 xl12"/>
 
-                            <i:selectOneMenu value="#{tankerloadsManager.filters.loadingStatus}"
+                            <i:selectOneMenu value="#{filters.loadingStatus}"
                                              label="#{portalBundle['status']}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem/>
-                                <f:selectItems value="#{LoadingStatus.values()}"
-                                               var="status"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
+                                <f:selectItems value="#{LoadingStatusEnum.values()}"
+                                               var="loadingStatusEnum"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
                             </i:selectOneMenu>
                         </div>
                     </f:facet>
@@ -66,10 +70,10 @@
                         <p:ajax listener="#{columnVisibilityController.onToggle}"
                                 process="@this"
                                 partialSubmit="true"
-                                oncomplete="updatetankerloadsTable();"/>
+                                oncomplete="updateTankerloadsTable();"/>
                     </p:columnToggler>
 
-                    <p:remoteCommand name="updatetankerloadsTable"
+                    <p:remoteCommand name="updateTankerloadsTable"
                                      process="@this"
                                      update="tankerloadsTable"
                                      partialSubmit="true"/>
@@ -78,7 +82,7 @@
                     <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto"-->
                     <p:dataTable id="tankerloadsTable"
                                  value="#{tankerloadsManager.items}"
-                                 var="item"
+                                 var="reportItem"
                                  paginator="true"
                                  pageLinks="5"
                                  rows="20"
@@ -115,55 +119,57 @@
                         <p:column id="port"
                                   headerText="#{applicationBundle['port']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.departurePointName}"/>
+                            <h:outputText value="#{reportItem.departurePointName}"/>
                         </p:column>
 
-                        <p:column id="loadingStatus"
+                        <p:column id="loadingStatusField"
                                   headerText="#{portalBundle['status']}"
-                                  styleClass="short-short"
+                                  styleClass="short-text"
                                   toggleable="false">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.loadingStatus)}"
-                                          rendered="#{not empty item.loadingStatus}"/>
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.loadingStatus)}"
+                                          rendered="#{not empty reportItem.loadingStatus}"/>
                         </p:column>
 
                         <p:column id="tanker"
                                   headerText="#{applicationBundle['tanker']}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.tankerName}"/>
+                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.tanker.displayName}"/>
                         </p:column>
 
                         <p:column id="portLoadingOrderPosition"
                                   headerText="#{applicationBundle['portLoadingOrderPosition']}"
                                   styleClass="text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.portLoadingOrderPosition}"/>
+                            <h:outputText value="#{reportItem.loadingOrderPosition},"
+                                          rendered="#{not empty reportItem.loadingOrderPosition}"/>
+                            <h:outputText value="#{if:formatDateTime(reportItem.shippingDateSince, 'dd.MM.yyyy')} - #{if:formatDateTime(reportItem.shippingDateTill, 'dd.MM.yyyy')}"/>
                         </p:column>
 
                         <p:column id="cargoType"
                                   headerText="#{applicationBundle['cargoType']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoType)}"/>
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.cargoType)}"/>
                         </p:column>
 
                         <p:column id="plannedVolume"
                                   headerText="#{applicationBundle['plannedVolume']}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.plannedVolume}">
-                                <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                            <h:outputText value="#{reportItem.plannedVolume}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column id="shippedVolume"
                                   headerText="#{applicationBundle['shippedVolume']}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.shippedVolume}">
-                                <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                            <h:outputText value="#{reportItem.shippedVolume}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column id="actualLoadingDate"
-                                  headerText="#{applicationBundle['purchaseContract']}"
+                                  headerText="#{applicationBundle['actualLoadingDate']}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{if:formatDateTime(item.actualLoadingDate, 'dd.MM.yyyy')}"/>
+                            <h:outputText value="#{if:formatDateTime(reportItem.actualLoadingDate, 'dd.MM.yyyy')}"/>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>
