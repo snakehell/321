@@ -3,11 +3,13 @@ package com.icicall.lukoil.superproject.common.web.transportationorders.orderpla
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 
@@ -16,6 +18,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchOrderPlacementDto {
     @EqualsAndHashCode.Include
     Integer id;
@@ -34,7 +37,7 @@ public class PlanBatchOrderPlacementDto {
 
     boolean selected;
 
-    public String getGroupingByKey() {
+    public String getGroupKey() {
         return String.format("%s-%s-%s", this.consignor, this.tariffPayer, this.headLossCalculated);
     }
 }

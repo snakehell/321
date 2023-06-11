@@ -9,14 +9,11 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
-import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Component
@@ -28,11 +25,8 @@ public class TransportationOrderPlacementValidator implements Serializable {
     final ResourceBundle messagesBundle;
 
     public String validateEqualityFields(List<PlanBatchOrderPlacementDto> planBatches) {
-        var withInconsistentFields = getIdsWithInconsistentFields(planBatches);
-
-        if (StringUtils.hasText(withInconsistentFields)) {
-            return String.format(
-                    messagesBundle.getString("selectedPlanBatchesHaveDifferentFields"), withInconsistentFields);
+        if (isPresentInconsistentField(planBatches)) {
+            return messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups");
         }
 
         return null;
@@ -76,7 +70,8 @@ public class TransportationOrderPlacementValidator implements Serializable {
         );
 
         var approvalStatus = orderPlacementDto.getApprovalStatus();
-        if (approvalStatus == null || approvalStatus.equals(ApprovalStatus.DRAFT)) {
+
+        if (!ApprovalStatus.APPROVED.equals(approvalStatus)) {
             return false;
         }
 
@@ -91,19 +86,10 @@ public class TransportationOrderPlacementValidator implements Serializable {
                 .build();
     }
 
-    private String getIdsWithInconsistentFields(List<PlanBatchOrderPlacementDto> planBatches) {
-        var planBatch = planBatches.get(0);
+    private boolean isPresentInconsistentField(List<PlanBatchOrderPlacementDto> planBatches) {
+        var groupedByKey = planBatches.stream()
+                .collect(Collectors.groupingBy(PlanBatchOrderPlacementDto::getGroupKey));
 
-        Predicate<PlanBatchOrderPlacementDto> equalityFields = pb -> !pb.getConsignor().equals(planBatch.getConsignor())
-                || !pb.getTariffPayer().equals(planBatch.getTariffPayer())
-                || pb.isHeadLossCalculated() != planBatch.isHeadLossCalculated();
-
-        return planBatches.stream()
-                .filter(pb -> !pb.equals(planBatch))
-                .filter(equalityFields)
-                .map(PlanBatchOrderPlacementDto::getId)
-                .sorted(Comparator.naturalOrder())
-                .map(String::valueOf)
-                .collect(Collectors.joining(", "));
+        return groupedByKey.entrySet().size() > 1;
     }
 }

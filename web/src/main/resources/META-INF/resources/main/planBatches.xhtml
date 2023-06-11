@@ -238,7 +238,7 @@
                                             object="#{planBatchesManager.get(item.id)}"
                                             parentComponent="planBatchesContainer"
                                             afterSave="#{planBatchesManager.update()}"
-                                            renderAfterSave="planBatchesForm"
+                                            renderAfterSave="@form"
                                             label="#{portalBundle['edit']}"
                                             icon="fa fa-pencil"/>
                                 </li>
@@ -248,22 +248,21 @@
                                             object="#{planBatchesManager.copy(item.id)}"
                                             parentComponent="planBatchesContainer"
                                             afterSave="#{planBatchesManager.update()}"
-                                            renderAfterSave="planBatchesForm"
+                                            renderAfterSave="@form"
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
                                 <li jsf:id="creation"
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCreated(item)}">
                                     <p:commandLink value="#{applicationBundle['formOrder']}"
-                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"
-                                                   update="@this dropdownMenu"/>
+                                                   immediate="true"
+                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
                                 </li>
                                 <li jsf:id="correction"
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCorrected(item)}">
                                     <p:commandLink value="#{applicationBundle['correctOrder']}"
                                                    immediate="true"
-                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"
-                                                   update="@this dropdownMenu"/>
+                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
                                 </li>
                             </i:dropdown>
                             <button id="hiddenDownloadPlaceOrder"

@@ -90,10 +90,6 @@ public class PlanBatchesImpl implements PlanBatches {
                     .or(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(pattern)));
         }
 
-        if (StringUtils.hasText(searchCriteria.getNumber())) {
-            condition = condition.and(PLAN_BATCHES.EXTERNAL_CODE.eq(searchCriteria.getNumber()));
-        }
-
         if (searchCriteria.getCargoType() != null) {
             condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
         }
