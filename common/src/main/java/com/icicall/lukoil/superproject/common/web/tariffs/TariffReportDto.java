@@ -33,4 +33,5 @@ public class TariffReportDto implements Serializable {
     String currency;
     Unit unit;
     boolean active;
+    boolean manually;
 }

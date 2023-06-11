@@ -58,7 +58,8 @@ public class TariffsReportQueryImpl implements TariffsReportQuery {
                         TARIFFS.PRICE,
                         CURRENCIES.NAME,
                         TARIFFS.UNIT,
-                        TARIFF_SECTIONS.ACTIVE)
+                        TARIFF_SECTIONS.ACTIVE,
+                        TARIFFS.MANUALLY)
                 .from(TARIFF_SECTIONS)
                 .join(TARIFFS).on(TARIFFS.TARIFF_SECTION_ID.eq(TARIFF_SECTIONS.ID))
                 .join(COUNTERPARTIES).on(COUNTERPARTIES.ID.eq(TARIFF_SECTIONS.SERVICE_PROVIDER_ID))
@@ -83,6 +84,7 @@ public class TariffsReportQueryImpl implements TariffsReportQuery {
                 .currency(r.get(CURRENCIES.NAME))
                 .unit(r.get(TARIFFS.UNIT, unitConverter))
                 .active(r.get(TARIFF_SECTIONS.ACTIVE))
+                .manually(r.get(TARIFFS.MANUALLY))
                 .build());
     }
 
