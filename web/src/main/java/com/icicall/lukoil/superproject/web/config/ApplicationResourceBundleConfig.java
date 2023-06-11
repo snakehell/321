@@ -39,6 +39,13 @@ public class ApplicationResourceBundleConfig {
 
     @Bean
     @ViewScoped
+    public ResourceBundle tariffsBundle(LocaleController localeController) {
+        final String tariffsName = "com.icicall.lukoil.superproject.web.Tariffs";
+        return ResourceBundle.getBundle(tariffsName, localeController.getLocale());
+    }
+
+    @Bean
+    @ViewScoped
     public ResourceBundle printedFormBundle() {
         final String printedFormName = "com.icicall.lukoil.superproject.web.PrintedForm";
         return ResourceBundle.getBundle(printedFormName);

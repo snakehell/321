@@ -19,13 +19,14 @@ public class PlanBatchSearchCriteria {
     List<Integer> ids;
     String username;
     String template;
-    String number;
     CargoType cargoType;
     PlanBatchType planBatchType;
     MaterialTechnicalResourceNodeDto mtrNode;
     OilTypeDto oilType;
     CounterpartyDto producer;
+    String producerNameTemplate;
     SupplyDirectionDto supplyDirection;
+    String supplyDirectionNameTemplate;
     YearMonth shippingPeriod;
     ContractDto purchaseContract;
     ContractDto salesContract;
