@@ -38,6 +38,11 @@
                     <div class="name">
                         <h:outputText value="#{item.name} (#{item.code}) / #{item.serviceProvider.name}"/>
                     </div>
+
+                    <div class="details">
+                        <h:outputText value="#{tariffSectionChooserManager.getDescriptionForTariffs(item)}"
+                                      escape="false"/>
+                    </div>
                 </f:facet>
 
                 <div class="row">
