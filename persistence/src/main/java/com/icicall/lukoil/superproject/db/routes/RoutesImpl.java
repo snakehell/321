@@ -43,8 +43,7 @@ public class RoutesImpl implements Routes {
     @Override
     public Collection<Route> getAll(RouteSearchCriteria searchCriteria) {
         val query = jooq.create()
-                .select()
-                .from(com.icicall.lukoil.superproject.db.tables.Routes.ROUTES)
+                .selectFrom(ROUTES)
                 .where(buildCondition(searchCriteria));
 
         return jooq.fetch(query, Route.class);
