@@ -85,10 +85,11 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void fillActualLoadingData() {
+        actualLoadingDate = null;
+        actualLoadingVolumeTon = null;
+        loadingStatus = LoadingStatus.AWAITING;
+
         if (tankerload.getId() == null) {
-            actualLoadingDate = null;
-            actualLoadingVolumeTon = null;
-            loadingStatus = LoadingStatus.AWAITING;
             return;
         }
 
@@ -116,7 +117,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         tankerloadPlanBatches = tankerload.getPlanBatches()
                 .stream()
                 .map(TankerloadPlanBatchDto::new)
-                .collect(Collectors.toList());
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     private void savePlanBatchTankerloads() {
