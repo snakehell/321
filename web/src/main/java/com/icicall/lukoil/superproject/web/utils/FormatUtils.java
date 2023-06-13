@@ -18,14 +18,16 @@ public class FormatUtils {
     }
 
     public static String formatDecimalValue(String pattern, BigDecimal value) {
+        if (value == null) {
+            return "";
+        }
+
         DecimalFormatSymbols dfs = new DecimalFormatSymbols();
         dfs.setGroupingSeparator(' ');
         dfs.setDecimalSeparator('.');
 
         DecimalFormat decimalFormat = new DecimalFormat(pattern, dfs);
 
-        return value != null
-                ? decimalFormat.format(value)
-                : "";
+        return decimalFormat.format(value);
     }
 }

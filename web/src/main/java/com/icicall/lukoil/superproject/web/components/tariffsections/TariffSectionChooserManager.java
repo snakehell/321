@@ -22,11 +22,11 @@ import java.util.stream.Collectors;
 @Component
 @ViewScoped
 @RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE)
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TariffSectionChooserManager {
-    final TariffSectionService service;
-    final ResourceBundle tariffsBundle;
-    final ResourceBundle applicationBundle;
+    TariffSectionService service;
+    ResourceBundle tariffsBundle;
+    ResourceBundle applicationBundle;
 
     public List<TariffSectionDto> search(TariffSectionSearchCriteria searchCriteria) {
         return service.getForChooser(searchCriteria);
