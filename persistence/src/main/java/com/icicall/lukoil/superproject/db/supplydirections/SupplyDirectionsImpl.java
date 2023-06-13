@@ -18,6 +18,7 @@ import org.springframework.util.StringUtils;
 import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static org.jooq.impl.DSL.noCondition;
@@ -52,6 +53,11 @@ public class SupplyDirectionsImpl implements SupplyDirections {
                 .from(SUPPLY_DIRECTIONS)
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, SupplyDirection.class);
+    }
+
+    @Override
+    public SupplyDirection get(UUID id) {
+        return entityManager.find(SupplyDirection.class, id);
     }
 
     private Condition buildCondition(SupplyDirectionSearchCriteria searchCriteria) {

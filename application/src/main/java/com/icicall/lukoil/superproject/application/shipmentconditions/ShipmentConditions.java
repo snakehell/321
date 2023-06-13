@@ -4,10 +4,13 @@ import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCo
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface ShipmentConditions {
 
     Optional<ShipmentCondition> findByCode(String code);
 
     Collection<ShipmentCondition> getAll();
+
+    ShipmentCondition get(UUID id);
 }
