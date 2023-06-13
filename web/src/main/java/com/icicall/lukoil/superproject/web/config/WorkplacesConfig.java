@@ -96,6 +96,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Маршруты".
+     */
+    @Bean
+    public Workplace routesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.routes")
+                .path("/dictionaries/routes.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Танкеры".
      */
     @Bean

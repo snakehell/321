@@ -1,0 +1,102 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/routes/routeEditor.xhtml"/>
+
+        <div id="routesContainer"
+             class="wide-container">
+            <h:form id="routesForm">
+                <i:dataComponentWrapper searchAction="#{routesManager.update}"
+                                        styleClass="card">
+                    <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{routesManager.filters}"/>
+
+                        <div class="row">
+                            <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                                               var="CargoType"/>
+                            <i:selectOneMenu value="#{filters.cargoType}"
+                                             label="#{applicationBundle['cargoType']}"
+                                             hideNoSelectionOption="true"
+                                             required="true"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem noSelectionOption="true"/>
+                                <f:selectItems value="#{availableCargoTypes.values}"
+                                               var="cargoType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                            </i:selectOneMenu>
+                        </div>
+
+                        <div class="row">
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{applicationBundle['route']}"
+                                         value="#{filters.route}"/>
+                        </div>
+
+                        <div class="row">
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{portalBundle['status']}"
+                                             value="#{filters.active}">
+                                <f:selectItem itemLabel="#{portalBundle['all']}"/>
+                                <f:selectItem itemLabel="#{applicationBundle['activeStatuses']}"
+                                              itemValue="true"/>
+                                <f:selectItem itemLabel="#{applicationBundle['inactiveStatuses']}"
+                                              itemValue="false"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="routesTable"/>
+                    <p:dataTable id="routesTable"
+                                 value="#{routesManager.items}"
+                                 var="item"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action">
+                            <i:editorHandle editor="routeEditorForm:routeEditor"
+                                            object="#{routesManager.get(item.id)}"
+                                            parentComponent="routesContainer"
+                                            afterSave="#{routesManager.update}"
+                                            renderAfterSave="routesForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['route']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['activeShort']}"
+                                  styleClass="image">
+                            <i class="fa fa-check icon" jsf:rendered="#{item.active}"/>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  rendered="#{accessLevels.canDelete()}">
+                            <p:commandLink action="#{routesManager.remove(item)}"
+                                           process="@this"
+                                           update="routesTable"
+                                           styleClass="btn-flat">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
