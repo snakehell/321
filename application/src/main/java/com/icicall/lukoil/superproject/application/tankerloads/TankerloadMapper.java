@@ -1,0 +1,44 @@
+package com.icicall.lukoil.superproject.application.tankerloads;
+
+import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
+import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
+import org.mapstruct.AfterMapping;
+import org.mapstruct.BeforeMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+
+import java.util.UUID;
+
+@Mapper(uses = PlanBatchMapper.class)
+public abstract class TankerloadMapper extends AbstractEntityMapper<Tankerload, TankerloadDto, UUID>
+        implements DtoMapper<Tankerload, TankerloadDto> {
+
+    @Override
+    protected Tankerload newInstance() {
+        return new Tankerload();
+    }
+
+    @AfterMapping
+    protected TankerloadDto bind(@MappingTarget TankerloadDto.TankerloadDtoBuilder tankerloadDtoBuilder) {
+        TankerloadDto tankerloadDto = tankerloadDtoBuilder.build();
+        tankerloadDto.getPlanBatches()
+                .forEach(p -> p.setTankerload(tankerloadDto));
+        return tankerloadDto;
+    }
+
+    @AfterMapping
+    protected Tankerload bind(@MappingTarget Tankerload tankerload) {
+        tankerload.getPlanBatches()
+                .forEach(p -> p.setTankerload(tankerload));
+        return tankerload;
+    }
+
+    @BeforeMapping
+    public void unbind(TankerloadDto source, @MappingTarget Tankerload tankerload) {
+        tankerload.getPlanBatches()
+                .forEach(p -> p.setTankerload(null));
+    }
+}

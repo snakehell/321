@@ -18,6 +18,7 @@ import org.springframework.util.StringUtils;
 import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static org.jooq.impl.DSL.noCondition;
@@ -29,7 +30,6 @@ import static org.jooq.impl.DSL.noCondition;
 public class OilTypesImpl implements OilTypes {
     Jooq jooq;
     EntityManager entityManager;
-
 
     @Override
     public Optional<OilType> findByCode(String code) {
@@ -52,6 +52,11 @@ public class OilTypesImpl implements OilTypes {
                 .from(OIL_TYPES)
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, OilType.class);
+    }
+
+    @Override
+    public OilType get(UUID id) {
+        return entityManager.find(OilType.class, id);
     }
 
     private Condition buildCondition(OilTypeSearchCriteria searchCriteria) {

@@ -2,16 +2,20 @@ package com.icicall.lukoil.superproject.common.web.routes;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 @Data
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class RouteDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
@@ -19,5 +23,6 @@ public class RouteDto implements Serializable, Identifiable<UUID> {
     String name;
     CargoType cargoType;
     boolean active;
-    List<RouteSectionDto> routeSections;
+    @Builder.Default
+    List<RouteSectionDto> routeSections = new ArrayList<>();
 }

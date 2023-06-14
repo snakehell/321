@@ -1,0 +1,25 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+    <h:form id="routeEditorForm">
+        <i:editor id="routeEditor"
+                  controller="#{routeEditor}"
+                  editable="#{accessLevels.canWrite()}"
+                  title="#{applicationBundle['route']}"
+                  styleClass="container">
+
+            <c:set var="route"
+                   value="#{routeEditor.route}"/>
+
+            <div class="row">
+
+            </div>
+
+            <div class="editor-block">
+
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

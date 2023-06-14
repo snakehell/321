@@ -33,6 +33,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Танкерные номинации.
+     */
+    @Bean
+    public Workplace tankerloadsWorkplace() {
+        return Workplace.builder()
+                .id("main.tankerloads")
+                .path("/main/tankerloads.xhtml")
+                .build();
+    }
+
+    /**
      * Соответствие кодировок справочников.
      */
     @Bean
@@ -92,6 +103,17 @@ public class WorkplacesConfig {
         return Workplace.builder()
                 .id("dictionaries.materialTechnicalResources")
                 .path("/dictionaries/materialTechnicalResources.xhtml")
+                .build();
+    }
+
+    /**
+     * Справочник "Маршруты".
+     */
+    @Bean
+    public Workplace routesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.routes")
+                .path("/dictionaries/routes.xhtml")
                 .build();
     }
 
