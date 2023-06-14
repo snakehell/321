@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionSearchCriteria;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
+import com.icicall.lukoil.superproject.web.utils.TariffSectionHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -33,7 +34,7 @@ public class TariffSectionChooserManager {
     }
 
     public String getDescriptionForTariffs(TariffSectionDto tariffSection) {
-        return service.getTariffsFilteredByDate(tariffSection, LocalDate.now())
+        return TariffSectionHelper.getTariffsFilteredByDate(tariffSection, LocalDate.now())
                 .stream()
                 .sorted(Comparator.comparing(TariffDto::getStartDate, Comparator.reverseOrder()))
                 .map(this::getTariffDescription)
