@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.domain.main.subsoiltracts.SubsoilTract;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -277,6 +278,13 @@ public class PlanBatch {
     @JoinColumn(name = "transportation_tariff_payer_id")
     Counterparty transportationTariffPayer;
 
+    /**
+     * Танкерная партия.
+     */
+    @ManyToOne
+    @JoinColumn(name = "tankerload_id")
+    Tankerload tankerload;
+
     @ManyToMany
     @JoinTable(name = "plan_batches_subsoil_tracts",
             joinColumns = @JoinColumn(name = "plan_batch_id"),
@@ -295,6 +303,9 @@ public class PlanBatch {
     @Column(name = "deleted", nullable = false)
     boolean deleted;
 
+    /**
+     * Заказ на транспортировку (ТН).
+     */
     @OneToOne
     @JoinColumn(name = "transportation_order_id")
     private TransportationOrder transportationOrder;
@@ -315,18 +326,21 @@ public class PlanBatch {
      * Номер позиции в порту.
      */
     @Column(name = "port_position_number")
+    //TODO: replace with tankerload
     String portPositionNumber;
 
     /**
      * Дата начала отгрузки.
      */
     @Column(name = "shipping_date_since")
+    //TODO: replace with tankerload
     LocalDate shippingDateSince;
 
     /**
      * Дата окончания отгрузки.
      */
     @Column(name = "shipping_date_till")
+    //TODO: replace with tankerload
     LocalDate shippingDateTill;
 
     /**
