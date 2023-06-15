@@ -102,7 +102,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TRANSPORTATION_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
                         TRANSPORTATION_ORDERS.NUMBER,
                         TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER,
+                        TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE,
                         TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER,
+                        TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE,
                         availableMtrClasses.field(CARGO_TYPE))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -154,7 +156,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .transportationContract(buildContract(row, TRANSPORTATION_CONTRACTS))
                 .transportationOrderNumber(row.get(TRANSPORTATION_ORDERS.NUMBER))
                 .paymentAssignmentNumber(row.get(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER))
+                .paymentAssignmentDate(row.get(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE))
                 .routeTelegramNumber(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER))
+                .routeTelegramDate(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE))
                 .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
                 .build();
     }
