@@ -2,6 +2,9 @@ package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.ideal.idealfaces.util.DateUtils;
 
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.Month;
 import java.time.YearMonth;
 import java.util.Locale;
@@ -12,5 +15,19 @@ public class FormatUtils {
         int year = shippingPeriod.getYear();
 
         return String.format("%s %d", monthName, year);
+    }
+
+    public static String formatDecimalValue(String pattern, BigDecimal value) {
+        if (value == null) {
+            return "";
+        }
+
+        DecimalFormatSymbols dfs = new DecimalFormatSymbols();
+        dfs.setGroupingSeparator(' ');
+        dfs.setDecimalSeparator('.');
+
+        DecimalFormat decimalFormat = new DecimalFormat(pattern, dfs);
+
+        return decimalFormat.format(value);
     }
 }

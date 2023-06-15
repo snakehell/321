@@ -16,7 +16,7 @@
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
-        <cc:attribute name="cargoType" required="true" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>/>
+        <cc:attribute name="cargoType" required="true" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
     </cc:interface>
 
     <cc:implementation>
@@ -37,6 +37,11 @@
                 <f:facet name="itemLayout">
                     <div class="name">
                         <h:outputText value="#{item.name} (#{item.code}) / #{item.serviceProvider.name}"/>
+                    </div>
+
+                    <div class="details">
+                        <h:outputText value="#{tariffSectionChooserManager.getDescriptionForTariffs(item)}"
+                                      escape="false"/>
                     </div>
                 </f:facet>
 
