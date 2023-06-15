@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TariffSectionChooserManager {
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     TariffSectionService service;
     ResourceBundle tariffsBundle;
     ResourceBundle applicationBundle;
@@ -42,7 +43,6 @@ public class TariffSectionChooserManager {
     }
 
     private String getTariffDescription(TariffDto tariff) {
-        final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
         final String pricePattern = "#,##0.##";
 
         StringBuilder descriptionBuilder = new StringBuilder();
@@ -51,7 +51,7 @@ public class TariffSectionChooserManager {
         descriptionBuilder.append(" ");
         descriptionBuilder.append(applicationBundle.getString("fromLowerCase"));
         descriptionBuilder.append(" ");
-        descriptionBuilder.append(dateFormatter.format(tariff.getStartDate()));
+        descriptionBuilder.append(DATE_FORMATTER.format(tariff.getStartDate()));
         descriptionBuilder.append(": ");
         descriptionBuilder.append(FormatUtils.formatDecimalValue(pricePattern, tariff.getPrice()));
         descriptionBuilder.append(" ");
