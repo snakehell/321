@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.web.components.planbatches;
 
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 
@@ -13,13 +15,22 @@ import java.time.YearMonth;
 public class PlanBatchChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.planbatches.PlanBatchChooser";
 
-    public PlanBatchSearchCriteria getSearchCriteria() {
+    public PlanBatchSearchCriteria getSearchCriteria(String userName) {
         CounterpartyDto producer = getProducer();
         SupplyDirectionDto supplyDirection = getSupplyDirection();
+        String cargoNameTemplate = getCargoNameTemplate();
 
         return PlanBatchSearchCriteria.builder()
+                .username(userName)
                 .template(getTemplate())
                 .cargoType(getCargoType())
+                .cargoNameTemplate(cargoNameTemplate)
+                .mtrNode(cargoNameTemplate == null
+                        ? getMaterialTechnicalResource()
+                        : null)
+                .oilType(cargoNameTemplate == null
+                        ? getOilType()
+                        : null)
                 .shippingPeriod(getShippingPeriod())
                 .producer(producer)
                 .producerNameTemplate(producer == null
@@ -106,9 +117,55 @@ public class PlanBatchChooser extends UINamingContainer {
         return (String) getStateHelper().get(PropertyKeys.supplyDirectionNameTemplate);
     }
 
+    public String getCargoNameTemplate() {
+        OilTypeDto oilType = getOilType();
+        MaterialTechnicalResourceNodeDto material = getMaterialTechnicalResource();
+
+        if (oilType != null && material != null) {
+            CargoType cargoType = getCargoType();
+
+            if (cargoType == null) {
+                return null;
+            }
+
+            return cargoType == CargoType.OIL
+                    ? oilType.getName()
+                    : material.getName();
+        }
+
+        if (oilType != null) {
+            return oilType.getName();
+        }
+
+        if (material != null) {
+            return material.getName();
+        }
+
+        return getCargoNameTemplateValue();
+    }
+
+    private MaterialTechnicalResourceNodeDto getMaterialTechnicalResource() {
+        return (MaterialTechnicalResourceNodeDto) getStateHelper().eval(PropertyKeys.materialTechnicalResource);
+    }
+
+    private OilTypeDto getOilType() {
+        return (OilTypeDto) getStateHelper().eval(PropertyKeys.oilType);
+    }
+
+    public void setCargoNameTemplate(String cargoNameTemplate) {
+        getStateHelper().put(PropertyKeys.cargoNameTemplate, cargoNameTemplate);
+    }
+
+    private String getCargoNameTemplateValue() {
+        return (String) getStateHelper().get(PropertyKeys.cargoNameTemplate);
+    }
+
     private enum PropertyKeys {
         template,
         cargoType,
+        materialTechnicalResource,
+        oilType,
+        cargoNameTemplate,
         chosenCargoType,
         shippingPeriod,
         producer,
