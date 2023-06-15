@@ -7,7 +7,7 @@ import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionSearchCriteria;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
-import com.icicall.lukoil.superproject.web.utils.TariffSectionHelper;
+import com.icicall.lukoil.superproject.web.utils.TariffHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -36,7 +36,7 @@ public class TariffSectionChooserManager {
     }
 
     public String getDescriptionForTariffs(TariffSectionDto tariffSection) {
-        return TariffSectionHelper.getTariffsFilteredByDate(tariffSection, LocalDate.now())
+        return TariffHelper.getTariffsFilteredByDate(tariffSection.getTariffs(), LocalDate.now())
                 .stream()
                 .sorted(Comparator.comparing(TariffDto::getStartDate, Comparator.reverseOrder()))
                 .map(this::getTariffDescription)
@@ -50,7 +50,7 @@ public class TariffSectionChooserManager {
         descriptionBuilder.append(" ");
         descriptionBuilder.append(applicationBundle.getString("fromLowerCase"));
         descriptionBuilder.append(" ");
-        descriptionBuilder.append(DateUtils.DATE_FORMATTER.format(tariff.getStartDate()));
+        descriptionBuilder.append(DateUtils.getDateFormatter().format(tariff.getStartDate()));
         descriptionBuilder.append(": ");
         descriptionBuilder.append(FormatUtils.formatDecimalValue(PRICE_PATTERN, tariff.getPrice()));
         descriptionBuilder.append(" ");

@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
-import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
+import lombok.experimental.UtilityClass;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -13,10 +13,11 @@ import static java.util.stream.Collectors.filtering;
 import static java.util.stream.Collectors.maxBy;
 import static java.util.stream.Collectors.toList;
 
-public class TariffSectionHelper {
-    public static List<TariffDto> getTariffsFilteredByDate(TariffSectionDto tariffSection,
+@UtilityClass
+public class TariffHelper {
+    public static List<TariffDto> getTariffsFilteredByDate(List<TariffDto> tariffs,
                                                            LocalDate date) {
-        return tariffSection.getTariffs()
+        return tariffs
                 .stream()
                 .collect(Collectors.groupingBy(TariffDto::getServiceType,
                         filtering(t -> t.getStartDate().isBefore(date) || t.getStartDate().isEqual(date),
