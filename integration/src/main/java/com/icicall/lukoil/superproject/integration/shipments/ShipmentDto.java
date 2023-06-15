@@ -161,4 +161,9 @@ public class ShipmentDto {
      * Номер разнарядки ИСУ ЛУКОЙЛ.
      */
     String orderNumberLukoil;
+
+    /**
+     * Код станции пограничного перехода, КССС.
+     */
+    String borderCrossingStationCode;
 }
