@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Record;
+import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -27,6 +29,9 @@ import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -53,21 +58,26 @@ public class PlanBatchesImpl implements PlanBatches {
 
     @Override
     public Collection<PlanBatch> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
+        val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val query = jooq.create()
+                .withRecursive(availableMtrClasses)
                 .select()
                 .from(PLAN_BATCHES)
                 .join(MATERIAL_TECHNICAL_RESOURCES).on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .join(availableMtrClasses)
+                    .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
                 .leftJoin(PURCHASE_CONTRACTS).on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(SALES_CONTRACTS).on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
                 .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
                 .leftJoin(COUNTERPARTIES).on(PLAN_BATCHES.PRODUCER_ID.eq(COUNTERPARTIES.ID))
                 .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
-                .where(buildCondition(searchCriteria));
+                .where(buildCondition(searchCriteria, availableMtrClasses));
         return jooq.fetch(query, PlanBatch.class);
     }
 
-    private Condition buildCondition(@NonNull PlanBatchSearchCriteria searchCriteria) {
+    private Condition buildCondition(@NonNull PlanBatchSearchCriteria searchCriteria,
+                                     Table<? extends Record> availableMtrClasses) {
         Condition condition = noCondition();
 
         if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
@@ -88,7 +98,24 @@ public class PlanBatchesImpl implements PlanBatches {
         }
 
         if (searchCriteria.getCargoType() != null) {
-            condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+            condition = condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getCargoNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getCargoNameTemplate());
+
+            condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.NAME.likeIgnoreCase(pattern)
+                    .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME.likeIgnoreCase(pattern))
+                    .or(OIL_TYPES.NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (searchCriteria.getMtrNode() != null) {
+            condition = condition.and(PLAN_BATCHES.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
+        }
+
+        if (searchCriteria.getOilType() != null) {
+            condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
         }
 
         if (searchCriteria.getShippingPeriod() != null) {

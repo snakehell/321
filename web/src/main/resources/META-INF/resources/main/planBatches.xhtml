@@ -372,10 +372,22 @@
                             <h:outputText value="#{item.paymentAssignmentNumber}"/>
                         </p:column>
 
+                        <p:column id="paymentAssignmentDate"
+                                  headerText="#{applicationBundle['paymentAssignmentDate']}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.paymentAssignmentDate}"/>
+                        </p:column>
+
                         <p:column id="routeTelegramNumber"
                                   headerText="#{applicationBundle['routeTelegramNumber']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.routeTelegramNumber}"/>
+                        </p:column>
+
+                        <p:column id="routeTelegramDate"
+                                  headerText="#{applicationBundle['routeTelegramDate']}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.routeTelegramDate}"/>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>
