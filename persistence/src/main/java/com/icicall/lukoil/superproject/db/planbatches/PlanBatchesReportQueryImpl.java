@@ -68,9 +68,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
     private static final Field<Integer> MAX_SERIAL_NUMBER = field("max_serial_number", Integer.class);
     private static final Field<Integer> MAX_CHANGE_NUMBER = field("max_change_number", Integer.class);
-    private static final Field<UUID> ID = field("id", UUID.class);
-    private static final Field<Integer> PLAN_BATCH_ID = field("plan_batch_id", Integer.class);
-    private static final Field<String> TRANSPORTATION_ORDER_TYPE = field("transportation_order_type", String.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
@@ -118,9 +115,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER,
                         TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER,
                         availableMtrClasses.field(CARGO_TYPE),
-                        lastUnloadedOrdersTable.field(ID),
+                        lastUnloadedOrdersTable.field(LAST_UNLOADED_ORDERS.ID),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE))
+                        lastUnloadedOrdersTable.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -138,7 +135,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(ROUTE_NODES).on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(ROUTE_NODES.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
-                .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
+                .leftJoin(lastUnloadedOrdersTable)
+                    .on(lastUnloadedOrdersTable.field(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .outerApply(volumeAmount)
                 .where(buildCondition(searchCriteria, availableMtrClasses));
 
@@ -154,8 +152,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
     private Table<Record4<UUID, Integer, Integer, String>> getLastUnloadedOrdersTable() {
         val lastUnloadedOrders = select(
-                LAST_UNLOADED_ORDERS.ID.as(ID),
-                LAST_UNLOADED_ORDERS.PLAN_BATCH_ID.as(PLAN_BATCH_ID),
+                LAST_UNLOADED_ORDERS.ID,
+                LAST_UNLOADED_ORDERS.PLAN_BATCH_ID,
                 LAST_UNLOADED_ORDERS.SERIAL_NUMBER,
                 max(LAST_UNLOADED_ORDERS.SERIAL_NUMBER).over()
                         .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
@@ -164,10 +162,14 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 max(LAST_UNLOADED_ORDERS.CHANGE_NUMBER).over()
                         .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
                         .as(MAX_CHANGE_NUMBER),
-                LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE.as(TRANSPORTATION_ORDER_TYPE))
+                LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE)
                 .from(LAST_UNLOADED_ORDERS);
 
-        return select(ID, PLAN_BATCH_ID, MAX_SERIAL_NUMBER, TRANSPORTATION_ORDER_TYPE
+        return select(
+                lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.ID),
+                lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID),
+                lastUnloadedOrders.field(MAX_SERIAL_NUMBER),
+                lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE)
         )
                 .from(lastUnloadedOrders)
                 .where(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.SERIAL_NUMBER)
@@ -212,17 +214,18 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
     private TransportationOrderDto buildLastUnloadedOrder(Record row,
                                                           Table<? extends Record> lastUnloadOrders) {
-        var lastTransportationOrderId = row.get(lastUnloadOrders.field(ID));
+        var lastTransportationOrderId = row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.ID));
 
         if (lastTransportationOrderId == null) {
             return null;
         }
 
         return TransportationOrderDto.builder()
-                .id(row.get(lastUnloadOrders.field(ID)))
+                .id(row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.ID)))
                 .changeNumber(row.get(lastUnloadOrders.field(MAX_SERIAL_NUMBER)))
                 .transportationOrderType(
-                        TransportationOrderType.valueOf(row.get(lastUnloadOrders.field(TRANSPORTATION_ORDER_TYPE))))
+                        TransportationOrderType.valueOf(
+                                row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE))))
                 .build();
     }
 

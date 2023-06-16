@@ -56,9 +56,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
 
     private static final Field<Integer> MAX_SERIAL_NUMBER = field("max_serial_number", Integer.class);
     private static final Field<Integer> MAX_CHANGE_NUMBER = field("max_change_number", Integer.class);
-    private static final Field<UUID> ID = field("id", UUID.class);
-    private static final Field<Integer> PLAN_BATCH_ID = field("plan_batch_id", Integer.class);
-    private static final Field<String> TRANSPORTATION_ORDER_TYPE = field("transportation_order_type", String.class);
     private static final Counterparties CONSIGNOR = COUNTERPARTIES.as("consignor");
     private static final Counterparties TARIFF_PAYER = COUNTERPARTIES.as("tariff_payer");
     private static final Counterparties PRODUCER = COUNTERPARTIES.as("producer");
@@ -92,9 +89,9 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         TARIFF_PAYER.NAME,
                         PLAN_BATCHES.HEAD_LOSS_CALCULATED,
                         availableMtrClasses.field(CARGO_TYPE),
-                        lastUnloadedOrdersTable.field(ID),
+                        lastUnloadedOrdersTable.field(LAST_UNLOADED_ORDERS.ID),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE)
+                        lastUnloadedOrdersTable.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE)
                 )
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -107,7 +104,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .leftJoin(CONSIGNEE).on(CONSIGNEE.ID.eq(PLAN_BATCHES.CONSIGNEE_ID))
                 .join(CONSIGNOR).on(CONSIGNOR.ID.eq(PLAN_BATCHES.CONSIGNOR_ID))
                 .leftJoin(TARIFF_PAYER).on(TARIFF_PAYER.ID.eq(PLAN_BATCHES.TRANSPORTATION_TARIFF_PAYER_ID))
-                .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
+                .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
+                        .eq(PLAN_BATCHES.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .where(buildCondition(searchCriteria));
 
@@ -122,8 +120,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
 
     private Table<Record4<UUID, Integer, Integer, String>> getLastUnloadedOrdersTable() {
         val lastUnloadedOrders = select(
-                LAST_UNLOADED_ORDERS.ID.as(ID),
-                LAST_UNLOADED_ORDERS.PLAN_BATCH_ID.as(PLAN_BATCH_ID),
+                LAST_UNLOADED_ORDERS.ID,
+                LAST_UNLOADED_ORDERS.PLAN_BATCH_ID,
                 LAST_UNLOADED_ORDERS.SERIAL_NUMBER,
                 max(LAST_UNLOADED_ORDERS.SERIAL_NUMBER).over()
                         .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
@@ -132,10 +130,14 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 max(LAST_UNLOADED_ORDERS.CHANGE_NUMBER).over()
                         .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
                         .as(MAX_CHANGE_NUMBER),
-                LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE.as(TRANSPORTATION_ORDER_TYPE))
+                LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE)
                 .from(LAST_UNLOADED_ORDERS);
 
-        return select(ID, PLAN_BATCH_ID, MAX_SERIAL_NUMBER, TRANSPORTATION_ORDER_TYPE
+        return select(
+                lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.ID),
+                lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID),
+                lastUnloadedOrders.field(MAX_SERIAL_NUMBER),
+                lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE)
         )
                 .from(lastUnloadedOrders)
                 .where(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.SERIAL_NUMBER)
@@ -180,17 +182,18 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
 
     private TransportationOrderDto buildLastUnloadedOrder(Record row,
                                                           Table<? extends Record> lastUnloadOrders) {
-        var lastTransportationOrderId = row.get(lastUnloadOrders.field(ID));
+        var lastTransportationOrderId = row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.ID));
 
         if (lastTransportationOrderId == null) {
             return null;
         }
 
         return TransportationOrderDto.builder()
-                .id(row.get(lastUnloadOrders.field(ID)))
+                .id(row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.ID)))
                 .changeNumber(row.get(lastUnloadOrders.field(MAX_SERIAL_NUMBER)))
                 .transportationOrderType(
-                        TransportationOrderType.valueOf(row.get(lastUnloadOrders.field(TRANSPORTATION_ORDER_TYPE))))
+                        TransportationOrderType.valueOf(
+                                row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE))))
                 .build();
     }
 
