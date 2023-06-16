@@ -36,7 +36,8 @@
             <i:chooser id="chooser"
                        value="#{cc.attrs.value}"
                        label="#{cc.attrs.label}"
-                       searchAction="#{planBatchChooserManager.search(cc.getSearchCriteria())}"
+                       searchAction="#{planBatchChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                       clearSearchResultBeforePopupOpen="true"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
                        valueFormatter="#{planBatch -> of:format2('&#123;0&#125;, &#123;1&#125;',
@@ -86,6 +87,30 @@
                                        var="planBatchCargoType"
                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchCargoType)}"/>
                     </i:selectOneMenu>
+
+                    <i:inputText value="#{cc.cargoNameTemplate}"
+                                 label="#{applicationBundle['cargo']}"
+                                 rendered="#{empty cc.attrs.oilType
+                                            or empty cc.attrs.materialTechnicalResource
+                                            or not empty cc.attrs.cargoType}"
+                                 disabled="#{not empty cc.attrs.oilType or not empty cc.attrs.materialTechnicalResource}"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.attrs.materialTechnicalResource.name}"
+                                 label="#{applicationBundle['material']}"
+                                 rendered="#{not empty cc.attrs.oilType
+                                             and not empty cc.attrs.materialTechnicalResource
+                                             and empty cc.attrs.cargoType}"
+                                 disabled="true"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.attrs.oilType.name}"
+                                 label="#{applicationBundle['oilType']}"
+                                 rendered="#{not empty cc.attrs.oilType
+                                             and not empty cc.attrs.materialTechnicalResource
+                                             and empty cc.attrs.cargoType}"
+                                 disabled="true"
+                                 styleClass="col s12 m4"/>
 
                     <i:yearMonthChooser value="#{cc.shippingPeriod}"
                                         label="#{portalBundle['month']}"
