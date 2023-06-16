@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -24,6 +25,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
@@ -88,6 +90,8 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     String note;
     String attorney;
     String attorneyRepresentative;
+    @ToString.Exclude
+    TankerloadDto tankerload;
 
     @Builder.Default
     List<PlanBatchLicenseAreaDto> licenseAreas = new ArrayList<>();

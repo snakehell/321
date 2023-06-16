@@ -69,19 +69,22 @@ public class PlanBatchService {
         //TODO: move to mapper?
         if (currentApproval == null
                 || currentApproval.getStatus() == null
-                || currentApproval.getStatus() != mapped.getApproval().getStatus()) {
+                || isStatusChanged(currentApproval.getStatus(), planBatchDto.getApprovalStatus())) {
             Instant currentTimestamp = Instant.now();
-            mapped.getApproval()
-                    .setTimestamp(currentTimestamp);
             planBatchDto.setApprovalStatusTimestamp(currentTimestamp);
         }
 
-        planBatches.add(mapped);
+        planBatches.add(planBatchMapper.mapToEntity(planBatchDto));
 
         if (planBatchDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
             integrationRequestService.post(DataFlow.PLAN_BATCHES, planBatchDto);
         }
+    }
+
+    private boolean isStatusChanged(Approval.Status currentStatus, ApprovalStatus changed) {
+        return (currentStatus == Approval.Status.DRAFT && changed != ApprovalStatus.DRAFT)
+                || (currentStatus == Approval.Status.APPROVED && changed != ApprovalStatus.APPROVED);
     }
 
     public Collection<PlanBatch> getRequestedEntities(@NonNull UUID integrationRequestId) {

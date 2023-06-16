@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.planbatches;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractPositionMapper;
@@ -11,9 +12,12 @@ import com.icicall.lukoil.superproject.application.oiltypes.OilTypeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionMapper;
+import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderMapper;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -27,7 +31,9 @@ import org.mapstruct.Mapping;
         RouteNodeMapper.class,
         CounterpartyMapper.class,
         ShipmentConditionMapper.class,
-        TransportationOrderMapper.class
+        TransportationOrderMapper.class,
+        TankerMapper.class,
+        AmountMapper.class
 })
 public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, PlanBatchDto, Integer>
         implements DtoMapper<PlanBatch, PlanBatchDto> {
@@ -36,15 +42,20 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
     @Mapping(target = "planBatchType", expression = "java(com.icicall.lukoil.superproject.common.web.planbatches"
             + ".PlanBatchType.getByBusinessOperationCode(entity.getBusinessOperation().getCode()))")
     @Mapping(target = "approvalStatus", source = "approval.status")
+    @Mapping(target = "approvalStatusTimestamp", source = "approval.timestamp")
     public abstract PlanBatchDto mapToDto(PlanBatch entity);
 
     @Override
     @Mapping(target = "approval.status", source = "approvalStatus")
     @Mapping(target = "approval.timestamp", source = "approvalStatusTimestamp")
+    @Mapping(target = "tankerload", ignore = true)
     public abstract PlanBatch mapToEntity(PlanBatchDto dto);
 
     @Override
     protected PlanBatch newInstance() {
         return new PlanBatch();
     }
+
+    @Mapping(target = "planBatches", ignore = true)
+    protected abstract TankerloadDto mapToTankerloadDto(Tankerload entity);
 }

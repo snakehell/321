@@ -6,6 +6,7 @@ import lombok.NonNull;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface OilTypes {
     Optional<OilType> findByCode(String code);
@@ -13,4 +14,6 @@ public interface OilTypes {
     OilType add(OilType oilType);
 
     Collection<OilType> getAll(@NonNull OilTypeSearchCriteria searchCriteria);
+
+    OilType get(UUID id);
 }
