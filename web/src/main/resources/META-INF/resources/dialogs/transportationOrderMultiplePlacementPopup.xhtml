@@ -14,7 +14,7 @@
         <h:form id="transportationOrderMultiplePlacementPopupForm">
             <div class="card-content">
                 <div jsf:id="searchPanel">
-                    <div class="row">
+                    <div class="multiple-placement-popup row">
                         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                                            var="CargoType"/>
                         <i:selectOneMenu label="#{applicationBundle['cargoType']}"
@@ -30,25 +30,22 @@
                         <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
                                             value="#{transportationOrderMultiplePlacementPopup.shippingPeriod}"
                                             styleClass="col s6"/>
+
+                        <div class="inline-search-button">
+                            <p:commandLink styleClass="btn-small btn-outlined-neutral"
+                                           value="#{portalBundle['refresh']}"
+                                           update="planBatchReportCandidatesTable"
+                                           partialSubmit="true"
+                                           action="#{transportationOrderMultiplePlacementPopup.update()}">
+                            </p:commandLink>
+                        </div>
                     </div>
                 </div>
 
                 <div class="editor-block">
                     <div class="row">
-                        <div class="col">
-                            <h:outputText value="#{applicationBundle['planBatches']}"
-                                          styleClass="editor-block-title"/>
-                        </div>
-
-
-                        <div class="right">
-                            <p:commandLink styleClass="btn-flat waves-effect editor-block-title"
-                                           title="#{portalBundle['refresh']}"
-                                           update="planBatchReportCandidatesTable"
-                                           action="#{transportationOrderMultiplePlacementPopup.update()}">
-                                <i class="fa fa-refresh"/>
-                            </p:commandLink>
-                        </div>
+                        <h:outputText value="#{applicationBundle['planBatches']}"
+                                      styleClass="editor-block-title"/>
                     </div>
 
                     <div class="row">

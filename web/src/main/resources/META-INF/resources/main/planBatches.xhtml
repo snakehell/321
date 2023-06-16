@@ -63,7 +63,8 @@
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{planBatchesManager.onCargoTypeChange()}"
-                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType"
+                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType
+                                                planBatchesForm:planBatchesWrapper:toolbarItems"
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
 
@@ -238,9 +239,10 @@
                                             object="#{planBatchesManager.get(item.id)}"
                                             parentComponent="planBatchesContainer"
                                             afterSave="#{planBatchesManager.update()}"
-                                            renderAfterSave="@form"
+                                            renderAfterSave="planBatchesForm"
                                             label="#{portalBundle['edit']}"
                                             icon="fa fa-pencil"/>
+<!--                                    planBatchesForm:planBatchesWrapper:toolbarItems"-->
                                 </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()}">
                                     <i:editorHandle
@@ -248,7 +250,7 @@
                                             object="#{planBatchesManager.copy(item.id)}"
                                             parentComponent="planBatchesContainer"
                                             afterSave="#{planBatchesManager.update()}"
-                                            renderAfterSave="@form"
+                                            renderAfterSave="planBatchesForm"
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
