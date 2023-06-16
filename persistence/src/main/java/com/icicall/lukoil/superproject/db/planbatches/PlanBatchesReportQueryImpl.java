@@ -67,7 +67,6 @@ import static org.jooq.impl.DSL.trunc;
 public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
     private static final Field<Integer> MAX_SERIAL_NUMBER = field("max_serial_number", Integer.class);
-    private static final Field<Integer> MAX_CHANGE_NUMBER = field("max_change_number", Integer.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
@@ -161,7 +160,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 LAST_UNLOADED_ORDERS.CHANGE_NUMBER,
                 max(LAST_UNLOADED_ORDERS.CHANGE_NUMBER).over()
                         .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
-                        .as(MAX_CHANGE_NUMBER),
+                        .as("max_change_number"),
                 LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE)
                 .from(LAST_UNLOADED_ORDERS);
 
@@ -175,7 +174,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .where(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.SERIAL_NUMBER)
                         .eq(lastUnloadedOrders.field(MAX_SERIAL_NUMBER))
                         .and(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.CHANGE_NUMBER)
-                                .eq(lastUnloadedOrders.field(MAX_CHANGE_NUMBER))))
+                                .eq(lastUnloadedOrders.field("max_change_number", Integer.class))))
                 .asTable("last_uploaded_orders");
     }
 

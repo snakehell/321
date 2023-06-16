@@ -55,7 +55,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     final Jooq jooq;
 
     private static final Field<Integer> MAX_SERIAL_NUMBER = field("max_serial_number", Integer.class);
-    private static final Field<Integer> MAX_CHANGE_NUMBER = field("max_change_number", Integer.class);
     private static final Counterparties CONSIGNOR = COUNTERPARTIES.as("consignor");
     private static final Counterparties TARIFF_PAYER = COUNTERPARTIES.as("tariff_payer");
     private static final Counterparties PRODUCER = COUNTERPARTIES.as("producer");
@@ -129,7 +128,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 LAST_UNLOADED_ORDERS.CHANGE_NUMBER,
                 max(LAST_UNLOADED_ORDERS.CHANGE_NUMBER).over()
                         .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
-                        .as(MAX_CHANGE_NUMBER),
+                        .as("max_change_number"),
                 LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE)
                 .from(LAST_UNLOADED_ORDERS);
 
@@ -143,7 +142,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .where(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.SERIAL_NUMBER)
                         .eq(lastUnloadedOrders.field(MAX_SERIAL_NUMBER))
                         .and(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.CHANGE_NUMBER)
-                                .eq(lastUnloadedOrders.field(MAX_CHANGE_NUMBER))))
+                                .eq(lastUnloadedOrders.field("max_change_number", Integer.class))))
                 .asTable("last_uploaded_orders");
     }
 
