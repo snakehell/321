@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.transportationorders;
 
-public enum UnloadType {
+public enum TransportationOrderType {
     /**
      * Одиночная выгрузка заказа ТН.
      */

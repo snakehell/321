@@ -4,7 +4,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesReport
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.enums.UnloadType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -70,7 +70,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<Integer> MAX_CHANGE_NUMBER = field("max_change_number", Integer.class);
     private static final Field<UUID> ID = field("id", UUID.class);
     private static final Field<Integer> PLAN_BATCH_ID = field("plan_batch_id", Integer.class);
-    private static final Field<String> UNLOAD_TYPE = field("unload_type", String.class);
+    private static final Field<String> TRANSPORTATION_ORDER_TYPE = field("transportation_order_type", String.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
@@ -120,7 +120,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
-                        lastUnloadedOrdersTable.field(UNLOAD_TYPE))
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -164,10 +164,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 max(LAST_UNLOADED_ORDERS.CHANGE_NUMBER).over()
                         .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
                         .as(MAX_CHANGE_NUMBER),
-                LAST_UNLOADED_ORDERS.UNLOAD_TYPE.as(UNLOAD_TYPE))
+                LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE.as(TRANSPORTATION_ORDER_TYPE))
                 .from(LAST_UNLOADED_ORDERS);
 
-        return select(ID, PLAN_BATCH_ID, MAX_SERIAL_NUMBER, UNLOAD_TYPE
+        return select(ID, PLAN_BATCH_ID, MAX_SERIAL_NUMBER, TRANSPORTATION_ORDER_TYPE
         )
                 .from(lastUnloadedOrders)
                 .where(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.SERIAL_NUMBER)
@@ -221,7 +221,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         return TransportationOrderDto.builder()
                 .id(row.get(lastUnloadOrders.field(ID)))
                 .changeNumber(row.get(lastUnloadOrders.field(MAX_SERIAL_NUMBER)))
-                .unloadType(UnloadType.valueOf(row.get(lastUnloadOrders.field(UNLOAD_TYPE))))
+                .transportationOrderType(
+                        TransportationOrderType.valueOf(row.get(lastUnloadOrders.field(TRANSPORTATION_ORDER_TYPE))))
                 .build();
     }
 

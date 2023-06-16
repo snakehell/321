@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
 import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class TransportationOrderPlacementExcelExporter {
     public void downloadReport(TransportationOrderPrintedForm printedForm) throws IOException {
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
+        data.put("dateFormatter", DateUtils.getDateFormatter());
 
         ExcelProcessor excelProcessor = new ExcelProcessor(printedForm.getTemplatePath());
 

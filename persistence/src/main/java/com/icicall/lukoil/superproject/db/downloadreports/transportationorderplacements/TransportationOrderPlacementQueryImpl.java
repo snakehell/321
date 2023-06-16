@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.db.downloadreports.transportationorderpl
 
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.enums.UnloadType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -58,7 +58,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     private static final Field<Integer> MAX_CHANGE_NUMBER = field("max_change_number", Integer.class);
     private static final Field<UUID> ID = field("id", UUID.class);
     private static final Field<Integer> PLAN_BATCH_ID = field("plan_batch_id", Integer.class);
-    private static final Field<String> UNLOAD_TYPE = field("unload_type", String.class);
+    private static final Field<String> TRANSPORTATION_ORDER_TYPE = field("transportation_order_type", String.class);
     private static final Counterparties CONSIGNOR = COUNTERPARTIES.as("consignor");
     private static final Counterparties TARIFF_PAYER = COUNTERPARTIES.as("tariff_payer");
     private static final Counterparties PRODUCER = COUNTERPARTIES.as("producer");
@@ -94,7 +94,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
-                        lastUnloadedOrdersTable.field(UNLOAD_TYPE)
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE)
                 )
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -132,10 +132,10 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 max(LAST_UNLOADED_ORDERS.CHANGE_NUMBER).over()
                         .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
                         .as(MAX_CHANGE_NUMBER),
-                LAST_UNLOADED_ORDERS.UNLOAD_TYPE.as(UNLOAD_TYPE))
+                LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE.as(TRANSPORTATION_ORDER_TYPE))
                 .from(LAST_UNLOADED_ORDERS);
 
-        return select(ID, PLAN_BATCH_ID, MAX_SERIAL_NUMBER, UNLOAD_TYPE
+        return select(ID, PLAN_BATCH_ID, MAX_SERIAL_NUMBER, TRANSPORTATION_ORDER_TYPE
         )
                 .from(lastUnloadedOrders)
                 .where(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.SERIAL_NUMBER)
@@ -189,7 +189,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         return TransportationOrderDto.builder()
                 .id(row.get(lastUnloadOrders.field(ID)))
                 .changeNumber(row.get(lastUnloadOrders.field(MAX_SERIAL_NUMBER)))
-                .unloadType(UnloadType.valueOf(row.get(lastUnloadOrders.field(UNLOAD_TYPE))))
+                .transportationOrderType(
+                        TransportationOrderType.valueOf(row.get(lastUnloadOrders.field(TRANSPORTATION_ORDER_TYPE))))
                 .build();
     }
 

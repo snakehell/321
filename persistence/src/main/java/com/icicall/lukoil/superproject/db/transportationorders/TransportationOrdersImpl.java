@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static org.jooq.impl.DSL.asterisk;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
 
@@ -60,6 +61,18 @@ public class TransportationOrdersImpl implements TransportationOrders {
         return query.fetchOptional(r -> r.get(maxSerialNumberField))
                 .map(maxSerialNumber -> ++maxSerialNumber)
                 .orElse(defaultSerialNumber);
+    }
+
+    @Override
+    public Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
+        val query = jooq.create()
+                .select(asterisk())
+                .from(TRANSPORTATION_ORDERS)
+                .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(planBatchId))
+                .orderBy(TRANSPORTATION_ORDERS.SERIAL_NUMBER.desc(), TRANSPORTATION_ORDERS.CHANGE_NUMBER.desc())
+                .limit(1);
+
+        return jooq.fetchOptional(query, TransportationOrder.class);
     }
 
     private Condition buildCondition(TransportationOrderSearchCriteria searchCriteria) {

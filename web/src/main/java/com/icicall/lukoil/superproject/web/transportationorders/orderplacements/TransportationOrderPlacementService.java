@@ -1,9 +1,8 @@
 package com.icicall.lukoil.superproject.web.transportationorders.orderplacements;
 
-import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.enums.UnloadType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
@@ -27,14 +26,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderPlacementService {
-    final PlanBatchService planBatchService;
     final TransportationOrderService transportationOrderService;
     final ResourceBundle transportationOrderPlacementBundle;
 
     @Transactional
     public TransportationOrderPrintedForm buildPrintedForm(List<PlanBatchDto> planBatches,
-                                                           UnloadType unloadType) {
-        var holders = buildHoldersFromPlanBatches(planBatches, unloadType);
+                                                           TransportationOrderType transportationOrderType) {
+        var holders = buildHoldersFromPlanBatches(planBatches, transportationOrderType);
 
         var transportationOrderPrintedFormBuilder =
                 new TransportationOrderPrintedFormBuilder(holders, transportationOrderPlacementBundle);
@@ -46,21 +44,27 @@ public class TransportationOrderPlacementService {
     }
 
     private List<TransportationOrderPrintedFormHolder> buildHoldersFromPlanBatches(List<PlanBatchDto> planBatches,
-                                                                                   UnloadType unloadType) {
-        var holders = planBatches.stream()
-                .map(pb -> TransportationOrderPrintedFormHolder.of(
-                        pb,
-                        planBatchService.getLastLinkedTransportationOrder(pb.getId()))
-                )
+                                                                      TransportationOrderType transportationOrderType) {
+        var holders = planBatches
+                .stream()
+                .map(this::buildHolder)
                 .collect(Collectors.toList());
 
         holders.forEach(holder -> {
             var builtTransportationOrder = buildTransportationOrder(holder.getPlanBatch());
-            builtTransportationOrder.setUnloadType(unloadType);
+            builtTransportationOrder.setTransportationOrderType(transportationOrderType);
             holder.setTransportationOrder(builtTransportationOrder);
         });
 
         return holders;
+    }
+
+    private TransportationOrderPrintedFormHolder buildHolder(PlanBatchDto planBatch) {
+        var lastLinkedTransportationOrder =
+                transportationOrderService.findLastLinkedTransportationOrder(planBatch.getId())
+                        .orElse(null);
+
+        return TransportationOrderPrintedFormHolder.of(planBatch, lastLinkedTransportationOrder);
     }
 
     private void saveBuiltTransportationOrders(List<TransportationOrderPrintedFormHolder> holders) {

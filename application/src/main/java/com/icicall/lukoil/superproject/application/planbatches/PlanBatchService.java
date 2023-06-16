@@ -2,16 +2,13 @@ package com.icicall.lukoil.superproject.application.planbatches;
 
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderMapper;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -32,8 +28,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchService {
     PlanBatches planBatches;
-    PlanBatchMapper planBatchMapper;
-    TransportationOrderMapper transportationOrderMapper;
+    PlanBatchMapper mapper;
     PlanBatchesReportQuery planBatchesReportQuery;
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
@@ -41,7 +36,7 @@ public class PlanBatchService {
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatches.getAll(searchCriteria)
                 .stream()
-                .map(planBatchMapper::mapToDto)
+                .map(mapper::mapToDto)
                 .collect(Collectors.toList());
     }
 
@@ -50,7 +45,7 @@ public class PlanBatchService {
     }
 
     public PlanBatchDto get(@NonNull Integer id) {
-        return planBatchMapper.mapToDto(planBatches.get(id));
+        return mapper.mapToDto(planBatches.get(id));
     }
 
     @Transactional
@@ -64,7 +59,7 @@ public class PlanBatchService {
                 ? null
                 : planBatches.get(planBatchDto.getId()).getApproval();
 
-        PlanBatch mapped = planBatchMapper.mapToEntity(planBatchDto);
+        PlanBatch mapped = mapper.mapToEntity(planBatchDto);
 
         //TODO: move to mapper?
         if (currentApproval == null
@@ -74,7 +69,7 @@ public class PlanBatchService {
             planBatchDto.setApprovalStatusTimestamp(currentTimestamp);
         }
 
-        planBatches.add(planBatchMapper.mapToEntity(planBatchDto));
+        planBatches.add(mapper.mapToEntity(planBatchDto));
 
         if (planBatchDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
@@ -97,14 +92,5 @@ public class PlanBatchService {
         PlanBatch planBatch = planBatches.get(id);
         planBatch.setExternalCode(externalCode);
         planBatches.add(planBatch);
-    }
-
-    public TransportationOrderDto getLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
-        Optional<TransportationOrder> lastLinkedTransportationOrder =
-                planBatches.findLastLinkedTransportationOrder(planBatchId);
-
-        return lastLinkedTransportationOrder
-                .map(transportationOrderMapper::mapToDto)
-                .orElse(null);
     }
 }

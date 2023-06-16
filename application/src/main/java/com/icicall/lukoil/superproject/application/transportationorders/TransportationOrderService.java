@@ -70,4 +70,9 @@ public class TransportationOrderService {
     public int getNextSerialNumber(UUID transportationContractId) {
         return transportationOrders.getNextSerialNumber(transportationContractId);
     }
+
+    public Optional<TransportationOrderDto> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
+        return transportationOrders.findLastLinkedTransportationOrder(planBatchId)
+                .map(transportationOrderMapper::mapToDto);
+    }
 }

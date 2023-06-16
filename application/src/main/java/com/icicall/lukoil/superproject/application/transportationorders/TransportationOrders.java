@@ -14,4 +14,6 @@ public interface TransportationOrders {
     TransportationOrder add(TransportationOrder transportationOrder);
 
     int getNextSerialNumber(@NonNull UUID transportationContractId);
+
+    Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
 }

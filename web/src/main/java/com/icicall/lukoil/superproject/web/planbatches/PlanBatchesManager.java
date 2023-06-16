@@ -10,7 +10,7 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.enums.UnloadType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
@@ -18,9 +18,6 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCri
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
@@ -31,6 +28,9 @@ import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SupplyDirectionConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusFilterConverter;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -112,7 +112,7 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void prepareToPlaceOrder(PlanBatchDto planBatch) {
-        printedForm = placementService.buildPrintedForm(List.of(planBatch), UnloadType.SINGLE);
+        printedForm = placementService.buildPrintedForm(List.of(planBatch), TransportationOrderType.SINGLE);
 
         clickHiddenDownloadButton();
     }

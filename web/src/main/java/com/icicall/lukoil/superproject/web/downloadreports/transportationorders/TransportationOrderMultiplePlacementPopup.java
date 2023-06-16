@@ -4,7 +4,7 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.enums.UnloadType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -86,7 +86,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
         Predicate<PlanBatchOrderPlacementDto> filterPredicate = pb -> isCreation()
                 ? orderPlacementValidator.canBeCreated(pb)
-                : orderPlacementValidator.canBeCorrected(pb, UnloadType.MULTIPLE);
+                : orderPlacementValidator.canBeCorrected(pb, TransportationOrderType.MULTIPLE);
 
         var filteredItems = planBatches.stream()
                 .filter(filterPredicate)
@@ -116,7 +116,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         var searchCriteria = PlanBatchSearchCriteria.builder().ids(ids).build();
         var dtos = planBatchService.getAll(searchCriteria);
 
-        printedForm = orderPlacementService.buildPrintedForm(dtos, UnloadType.MULTIPLE);
+        printedForm = orderPlacementService.buildPrintedForm(dtos, TransportationOrderType.MULTIPLE);
 
         clickHiddenDownloadButton();
 

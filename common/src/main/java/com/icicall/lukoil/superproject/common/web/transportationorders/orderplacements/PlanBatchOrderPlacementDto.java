@@ -37,7 +37,7 @@ public class PlanBatchOrderPlacementDto {
 
     boolean selected;
 
-    public String getGroupKey() {
-        return String.format("%s-%s-%s", this.consignor, this.tariffPayer, this.headLossCalculated);
+    public PlanBatchOrderPlacementGroupRow getGroupKey() {
+        return new PlanBatchOrderPlacementGroupRow(this.consignor, this.tariffPayer, this.headLossCalculated);
     }
 }

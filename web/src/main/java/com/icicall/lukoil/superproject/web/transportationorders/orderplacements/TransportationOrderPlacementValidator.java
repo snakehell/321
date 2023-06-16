@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.transportationorders.orderplacements;
 
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
-import com.icicall.lukoil.superproject.common.web.enums.UnloadType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
@@ -46,7 +46,8 @@ public class TransportationOrderPlacementValidator implements Serializable {
         return canBeCreated(convertToOrderPlacementDto(planBatchReport));
     }
 
-    public boolean canBeCorrected(PlanBatchOrderPlacementDto orderPlacementDto, UnloadType unloadType) {
+    public boolean canBeCorrected(PlanBatchOrderPlacementDto orderPlacementDto,
+                                  TransportationOrderType transportationOrderType) {
         var lastPlacedOrder = orderPlacementDto.getLastUnloadedOrder();
 
         if (lastPlacedOrder == null) {
@@ -55,11 +56,11 @@ public class TransportationOrderPlacementValidator implements Serializable {
 
         var commonValidation = commonValidation(orderPlacementDto);
 
-        return commonValidation && unloadType.equals(lastPlacedOrder.getUnloadType());
+        return commonValidation && transportationOrderType.equals(lastPlacedOrder.getTransportationOrderType());
     }
 
     public boolean canBeCorrected(PlanBatchReportDto planBatchReport) {
-        return canBeCorrected(convertToOrderPlacementDto(planBatchReport), UnloadType.SINGLE);
+        return canBeCorrected(convertToOrderPlacementDto(planBatchReport), TransportationOrderType.SINGLE);
     }
 
     private boolean commonValidation(PlanBatchOrderPlacementDto orderPlacementDto) {

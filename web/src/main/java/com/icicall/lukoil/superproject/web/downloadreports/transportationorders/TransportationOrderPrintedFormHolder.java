@@ -21,11 +21,13 @@ public class TransportationOrderPrintedFormHolder {
                                                           TransportationOrderDto lastTransportationOrder) {
         boolean isCorrection = lastTransportationOrder != null;
 
+        BigDecimal materialQuantityBefore = isCorrection
+                ? lastTransportationOrder.getQuantity()
+                : BigDecimal.ZERO;
+
         return TransportationOrderPrintedFormHolder.builder()
                 .planBatch(planBatch)
-                .materialQuantityBefore(isCorrection
-                        ? lastTransportationOrder.getQuantity()
-                        : BigDecimal.ZERO)
+                .materialQuantityBefore(materialQuantityBefore)
                 .build();
     }
 }

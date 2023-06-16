@@ -1,9 +1,10 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
 import com.icicall.ideal.idealfaces.el.Functions;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
-import com.icicall.lukoil.superproject.common.web.enums.UnloadType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.AttorneyPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormHeaderInfo;
@@ -37,7 +38,7 @@ public class TransportationOrderPrintedFormBuilder {
 
         builder.headerInfo(buildHeaderInfo(holder));
 
-        if (transportationOrder.getUnloadType() == UnloadType.SINGLE) {
+        if (transportationOrder.getTransportationOrderType() == TransportationOrderType.SINGLE) {
             builder.item(buildItem(holder));
         } else {
             builder.items(buildItems(holders));
@@ -84,11 +85,11 @@ public class TransportationOrderPrintedFormBuilder {
                 : "";
 
         var shippingDateSince = transportationOrder.getShippingDateSince() != null
-                ? TransportationOrderPrintedForm.dateFormatter.format(transportationOrder.getShippingDateSince())
+                ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateSince())
                 : "";
 
         var shippingDateTill = transportationOrder.getShippingDateTill() != null
-                ? TransportationOrderPrintedForm.dateFormatter.format(transportationOrder.getShippingDateTill())
+                ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateTill())
                 : "";
 
         return TransportationOrderPrintedFormItem.builder()
@@ -131,7 +132,7 @@ public class TransportationOrderPrintedFormBuilder {
     }
 
     private boolean isSingle(TransportationOrderDto transportationOrder) {
-        return transportationOrder.getUnloadType().equals(UnloadType.SINGLE);
+        return transportationOrder.getTransportationOrderType().equals(TransportationOrderType.SINGLE);
     }
 
     //TODO на текущий момент хардкодим доверенность из шаблона
