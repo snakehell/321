@@ -121,6 +121,12 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
         entity.setTicketCode(dto.getTicketCode());
         entity.setRouteTelegramNumber(dto.getRouteTelegramNumber());
         entity.setOrderNumberLukoil(dto.getOrderNumberLukoil());
+
+        validateAndSetValue(dto.getBorderCrossingStationCode(),
+                routeNodeService::findByCode,
+                entity::setBorderCrossingStation,
+                "borderCrossingStationCode",
+                status);
     }
 
     private <T> void validateAndSetValue(String field,
