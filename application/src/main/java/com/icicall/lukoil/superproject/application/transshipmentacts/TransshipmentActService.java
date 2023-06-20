@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.AccessLevel;
@@ -53,6 +54,11 @@ public class TransshipmentActService {
 
     public TransshipmentActDto get(UUID id) {
         return mapper.mapToDto(transshipmentActs.get(id));
+    }
+
+    @Transactional
+    public TransshipmentAct save(TransshipmentAct transshipmentAct) {
+        return transshipmentActs.add(transshipmentAct);
     }
 
     @Transactional

@@ -5,6 +5,7 @@ import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -29,6 +30,8 @@ public class RouteSearchStrategy implements EntitySearchStrategy<Collection<Tari
         Optional<Route> found = dto.stream()
                 .findFirst()
                 .map(TariffSectionDto::getRouteId)
+                .map(ConversionUtils::convertToExistInteger)
+                .map(String::valueOf)
                 .flatMap(routeService::findByCode);
 
         if (found.isPresent()) {

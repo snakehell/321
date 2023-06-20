@@ -24,7 +24,8 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
-import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static java.text.MessageFormat.format;
 
 @Component
 @RequiredArgsConstructor
@@ -59,7 +60,7 @@ public class OrderServiceMergeStrategy implements DtoMergeStrategy<Collection<Se
             orderService.setServiceProvider(foundServiceProvider.get());
         } else {
             status.addValidationError(ServiceDto.Fields.serviceProviderId,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getServiceProviderId()));
         }
 
         Optional<ServiceType> foundServiceType = ConversionUtils.convertToInteger(dto.getServiceTypeId())
@@ -69,7 +70,7 @@ public class OrderServiceMergeStrategy implements DtoMergeStrategy<Collection<Se
             orderService.setServiceType(foundServiceType.get());
         } else {
             status.addValidationError(ServiceDto.Fields.serviceTypeId,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getServiceTypeId()));
         }
 
         orderService.setProviderSerialNumber(

@@ -180,6 +180,21 @@ public class RabbitConfig {
     }
 
     @Bean
+    public Queue planBatchesQueue() {
+        return new Queue(PLAN_BATCHES_QUEUE);
+    }
+
+    @Bean
+    public Queue paymentAssignmentsQueue() {
+        return new Queue(PAYMENT_ASSIGNMENTS_QUEUE);
+    }
+
+    @Bean
+    public Queue routeTelegramsQueue() {
+        return new Queue(ROUTE_TELEGRAMS_QUEUE);
+    }
+
+    @Bean
     public Queue incomingProcessingStatusesQueue() {
         return new Queue(INCOMING_PROCESSING_STATUSES_QUEUE);
     }

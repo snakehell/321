@@ -81,7 +81,19 @@ public class TransportationOrdersImpl implements TransportationOrders {
         }
 
         if (StringUtils.hasText(searchCriteria.getNumber())) {
-            condition = condition.or(TRANSPORTATION_ORDERS.NUMBER.equalIgnoreCase(searchCriteria.getNumber()));
+            condition = condition.and(TRANSPORTATION_ORDERS.NUMBER.equalIgnoreCase(searchCriteria.getNumber()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getRouteTelegramNumber())) {
+            condition = condition.and(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER
+                    .equalIgnoreCase(searchCriteria.getRouteTelegramNumber()));
+        }
+
+        if (searchCriteria.getRouteTelegramPeriod() != null) {
+            condition = condition.and(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE
+                    .ge(searchCriteria.getRouteTelegramPeriod().atDay(1))
+                    .and(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE.lt(
+                            searchCriteria.getRouteTelegramPeriod().plusYears(1).atDay(1))));
         }
 
         return condition;
