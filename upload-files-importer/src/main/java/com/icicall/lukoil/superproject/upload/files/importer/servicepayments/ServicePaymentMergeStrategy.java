@@ -32,6 +32,8 @@ import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static java.text.MessageFormat.format;
 
 @Component
 @RequiredArgsConstructor
@@ -58,7 +60,7 @@ public class ServicePaymentMergeStrategy
                 .flatMap(c -> counterpartyService.findByCode(c, ExternalEncodingDictionaryBelonging.TN));
         if (serviceProvider.isEmpty()) {
             status.addValidationError(ServicePaymentDto.Fields.serviceProviderId,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getServiceProviderId()));
         }
 
         Optional<Integer> serviceProviderOrderNumber =
@@ -79,7 +81,7 @@ public class ServicePaymentMergeStrategy
                 .flatMap(serviceTypeService::findByCode);
         if (serviceType.isEmpty()) {
             status.addValidationError(ServicePaymentDto.Fields.serviceId,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getServiceId()));
         }
 
         if (status.hasErrors()) {
@@ -104,7 +106,7 @@ public class ServicePaymentMergeStrategy
                 .flatMap(c -> mtrService.findByCode(c, ExternalEncodingDictionaryBelonging.TN));
         if (service.isEmpty()) {
             status.addValidationError(ServicePaymentDto.Fields.financialServiceId,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getFinancialServiceId()));
             return;
         }
 
@@ -125,7 +127,7 @@ public class ServicePaymentMergeStrategy
             servicePayment.setCurrency(foundCurrency.get());
         } else {
             status.addValidationError(ServicePaymentDto.Fields.tariffCurrency,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getTariffCurrency()));
         }
 
         servicePayment.setTariffRate(convertToVolume(dto.getTariffRate(), ConversionUtils.HUNDRED));
@@ -137,7 +139,7 @@ public class ServicePaymentMergeStrategy
             servicePayment.setUnit(foundUnit.get());
         } else {
             status.addValidationError(ServicePaymentDto.Fields.unitCode,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getUnitCode()));
         }
 
         Optional<BigDecimal> length = ConversionUtils.convertToBigDecimal(dto.getServiceLength());

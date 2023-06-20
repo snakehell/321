@@ -5,6 +5,7 @@ import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -27,8 +28,12 @@ public class TransportationOrderSearchStrategy implements EntitySearchStrategy<O
     @Override
     public TransportationOrder findCorrespondingEntity(OrderDto dto, Status.Builder<TransportationOrder> status) {
         Optional<TransportationOrder> found =
-                Optionals.firstNonEmpty(() -> transportationOrderService.findByCode(dto.getOrderId()),
-                    () -> transportationOrderService.findByNumber(dto.getOrderNumber()));
+                Optionals.firstNonEmpty(
+                        () -> Optional.of(dto.getOrderId())
+                                .map(ConversionUtils::convertToExistInteger)
+                                .map(String::valueOf)
+                                .flatMap(transportationOrderService::findByCode),
+                        () -> transportationOrderService.findByNumber(dto.getOrderNumber()));
 
         if (found.isPresent()) {
             return found.get();
