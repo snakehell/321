@@ -134,8 +134,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .consignor(row.get(CONSIGNOR.NAME))
                 .tariffPayer(row.get(TARIFF_PAYER.NAME))
                 .headLossCalculated(row.get(PLAN_BATCHES.HEAD_LOSS_CALCULATED))
-                .lastUnloadedOrder(
-                        buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders, transportationOrderTypeConverter))
+                .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
+                        transportationOrderTypeConverter))
                 .build();
     }
 

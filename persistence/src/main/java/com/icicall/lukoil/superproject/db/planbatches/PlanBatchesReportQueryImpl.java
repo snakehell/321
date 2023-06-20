@@ -183,8 +183,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .routeTelegramNumber(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER))
                 .routeTelegramDate(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE))
                 .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
-                .lastUnloadedOrder(
-                        buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders, transportationOrderTypeConverter))
+                .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
+                        transportationOrderTypeConverter))
                 .build();
     }
 
