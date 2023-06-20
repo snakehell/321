@@ -52,8 +52,6 @@ import static org.jooq.impl.DSL.select;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderPlacementQueryImpl implements TransportationOrderPlacementQuery {
-    final Jooq jooq;
-
     private static final Field<Integer> MAX_SERIAL_NUMBER = field("max_serial_number", Integer.class);
     private static final Counterparties CONSIGNOR = COUNTERPARTIES.as("consignor");
     private static final Counterparties TARIFF_PAYER = COUNTERPARTIES.as("tariff_payer");
@@ -63,6 +61,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     private static final Counterparties CONSIGNEE = COUNTERPARTIES.as("consignee");
     private static final TransportationOrders LAST_UNLOADED_ORDERS = TRANSPORTATION_ORDERS.as("last_unloaded_orders");
 
+    final Jooq jooq;
 
     @Override
     public List<PlanBatchOrderPlacementDto> perform(PlanBatchSearchCriteria searchCriteria) {

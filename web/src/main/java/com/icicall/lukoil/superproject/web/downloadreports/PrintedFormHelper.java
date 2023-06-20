@@ -15,9 +15,17 @@ import java.util.ResourceBundle;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PrintedFormHelper {
-    public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm");
-
     final ResourceBundle printedFormBundle;
+
+    public static DateTimeFormatter getDateTimeFormatter() {
+        return getDateTimeFormatter(false);
+    }
+
+    public static DateTimeFormatter getDateTimeFormatter(boolean isPresentSeconds) {
+        return isPresentSeconds
+                ? DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss")
+                : DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm");
+    }
 
     public String generateFileName(String fileNameTemplateBundleName, List<String> params) {
         String fileNameTemplate = printedFormBundle.getString(fileNameTemplateBundleName);

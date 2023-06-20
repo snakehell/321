@@ -140,19 +140,17 @@
                             </button>
                         </i:toolbarItem>
 
-                        <!--  Не работает должным образом под тегом toolbarItem  -->
-
+                        <!--  Не работает должным образом под тегом toolbarItem-->
                         <i:dropdown id="dropdownMenu"
                                     icon="fa fa-list-ol"
                                     title="#{applicationBundle['unloadMultipleOrder']}"
-                                    rendered="#{filters.cargoType == CargoType.OIL_PRODUCT}"
+                                    rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}"
                                     constrainWidth="false"
                                     handleStyleClass="btn-flat waves-effect">
                             <li>
                                 <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
                                                listener="#{transportationOrderMultiplePlacementPopup.prepareToCreate(planBatchesManager.filters)}"
                                                render=":transportationOrderMultiplePlacementPopup:content"
-                                               rendered="#{accessLevels.canWrite()}"
                                                label="#{applicationBundle['transportationOrdersPlacement']}">
                                 </i:popupHandle>
                             </li>
@@ -161,7 +159,6 @@
                                 <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
                                                listener="#{transportationOrderMultiplePlacementPopup.prepareToCorrect(planBatchesManager.filters)}"
                                                render=":transportationOrderMultiplePlacementPopup:content"
-                                               rendered="#{accessLevels.canWrite()}"
                                                label="#{applicationBundle['transportationOrdersCorrection']}">
                                 </i:popupHandle>
                             </li>
@@ -242,7 +239,6 @@
                                             renderAfterSave="planBatchesForm"
                                             label="#{portalBundle['edit']}"
                                             icon="fa fa-pencil"/>
-<!--                                    planBatchesForm:planBatchesWrapper:toolbarItems"-->
                                 </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()}">
                                     <i:editorHandle
@@ -257,13 +253,11 @@
                                 <li jsf:id="creation"
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCreated(item)}">
                                     <p:commandLink value="#{applicationBundle['formOrder']}"
-                                                   immediate="true"
                                                    action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
                                 </li>
                                 <li jsf:id="correction"
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCorrected(item)}">
                                     <p:commandLink value="#{applicationBundle['correctOrder']}"
-                                                   immediate="true"
                                                    action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
                                 </li>
                             </i:dropdown>

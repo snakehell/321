@@ -14,8 +14,8 @@ import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -44,8 +44,8 @@ public class TransportationOrderPrintedFormBuilder {
             builder.items(buildItems(holders));
         }
 
-        builder.isCreation(isCreation(transportationOrder));
-        builder.isSingle(isSingle(transportationOrder));
+        builder.creation(isCreation(transportationOrder));
+        builder.single(isSingle(transportationOrder));
         builder.attorney(buildAttorney());
 
         return builder.build();
@@ -56,7 +56,7 @@ public class TransportationOrderPrintedFormBuilder {
         var planBatch = holder.getPlanBatch();
 
         return TransportationOrderPrintedFormHeaderInfo.builder()
-                .currentYearMonth(buildCurrentYearMonth())
+                .currentYearMonth(buildCurrentYearMonth(transportationOrder.getShippingPeriod()))
                 .consignor(transportationOrder.getConsignor().getName())
                 .cargoType(buildCargoType(planBatch.getCargoType()))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
@@ -64,8 +64,8 @@ public class TransportationOrderPrintedFormBuilder {
                 .build();
     }
 
-    private String buildCurrentYearMonth() {
-        return new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(Calendar.getInstance().getTime());
+    private String buildCurrentYearMonth(YearMonth shippingPeriod) {
+        return shippingPeriod.format(DateTimeFormatter.ofPattern("LLLL yyyy", new Locale("ru")));
     }
 
     private String buildCargoType(CargoType cargoType) {
@@ -112,7 +112,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .portPositionNumber(transportationOrder.getPortPositionNumber())
                 .shippingDateSince(shippingDateSince)
                 .shippingDateTill(shippingDateTill)
-                .isExport(transportationOrder.getMarket() == Market.EXPORT)
+                .export(transportationOrder.getMarket() == Market.EXPORT)
                 .build();
     }
 
@@ -150,6 +150,6 @@ public class TransportationOrderPrintedFormBuilder {
     private TransportationOrderPrintedFormHolder extractAny() {
         return this.holders.stream()
                 .findAny()
-                .orElse(null);
+                .orElseThrow(() -> new RuntimeException("Data for the report is not present"));
     }
 }

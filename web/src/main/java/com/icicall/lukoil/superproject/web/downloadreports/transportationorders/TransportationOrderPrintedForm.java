@@ -1,25 +1,18 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
-import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import lombok.AccessLevel;
 import lombok.Builder;
-import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.experimental.FieldDefaults;
+import lombok.Value;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter.MULTIPLE;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter.SINGLE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ATTORNEY;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ATTORNEY_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BIG_DECIMAL_VALUE;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BOOLEAN;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_EMPOWERMENT_NUMBER;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_HEADER_INFO;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_INTEGER;
@@ -27,12 +20,9 @@ import static com.icicall.lukoil.superproject.web.downloadreports.transportation
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ITEMS;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_VALUE;
 
-@Data
+@Value
 @Builder
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransportationOrderPrintedForm {
-    public static final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-
     /**
      * Верхняя информация.
      */
@@ -54,14 +44,12 @@ public class TransportationOrderPrintedForm {
     /**
      * Булево поле, определяющее тип отчета (создание или корректировка).
      */
-    @Builder.Default
-    Boolean isCreation = DEFAULT_BOOLEAN;
+    boolean creation;
 
     /**
      * Булево поле, определяющее тип отчета (одиночный или множественный).
      */
-    @Builder.Default
-    Boolean isSingle = DEFAULT_BOOLEAN;
+    boolean single;
 
     /**
      * Данные доверенности.
@@ -69,7 +57,7 @@ public class TransportationOrderPrintedForm {
     @Builder.Default
     AttorneyPrintedForm attorney = DEFAULT_ATTORNEY;
 
-    @Data
+    @Value
     @Builder
     public static class TransportationOrderPrintedFormItem {
         /**
@@ -94,8 +82,7 @@ public class TransportationOrderPrintedForm {
          * Расчет потерь.
          * true - расчет с начала маршрута, false - расчет с конца маршрута.
          */
-        @Builder.Default
-        Boolean headLossCalculated = DEFAULT_BOOLEAN;
+        boolean headLossCalculated;
 
         /**
          * Номер Заказа.
@@ -209,11 +196,10 @@ public class TransportationOrderPrintedForm {
         /**
          * Булево поле, определяющее тип рынка.
          */
-        @Builder.Default
-        Boolean isExport = DEFAULT_BOOLEAN;
+        boolean export;
     }
 
-    @Data
+    @Value
     @Builder
     public static class AttorneyPrintedForm {
         /**
@@ -229,7 +215,7 @@ public class TransportationOrderPrintedForm {
         LocalDate attorneyDate = DEFAULT_ATTORNEY_DATE;
     }
 
-    @Data
+    @Value
     @Builder
     public static class TransportationOrderPrintedFormHeaderInfo {
         /**
@@ -260,39 +246,8 @@ public class TransportationOrderPrintedForm {
          * Расчет потерь.
          * true - расчет с начала маршрута, false - расчет с конца маршрута.
          */
-        @Builder.Default
-        Boolean headLossCalculated = DEFAULT_BOOLEAN;
+        boolean headLossCalculated;
 
-    }
-
-    public String getTemplatePath() {
-        return isSingle
-                ? SINGLE
-                : MULTIPLE;
-    }
-
-    public String getFilename() {
-        String fileName;
-
-        if (isCreation) {
-            fileName = isSingle
-                    ? "transportationOrder"
-                    : "transportationOrderMultiple";
-        } else {
-            fileName = isSingle
-                    ? "transportationOrderCorrection"
-                    : "transportationOrderCorrectionMultiple";
-        }
-
-        return fileName;
-    }
-
-    public List<String> getParametersForFilename() {
-        var formattedDate = PrintedFormHelper.DATE_TIME_FORMATTER.format(LocalDateTime.now());
-
-        return isSingle
-                ? List.of(getItem().getSalesOrder(), formattedDate)
-                : List.of(formattedDate);
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -302,7 +257,6 @@ public class TransportationOrderPrintedForm {
         static final BigDecimal DEFAULT_BIG_DECIMAL_VALUE = BigDecimal.ZERO;
         static final String DEFAULT_EMPOWERMENT_NUMBER = "Д - 4891";
         static final LocalDate DEFAULT_ATTORNEY_DATE = LocalDate.of(2022, 12, 15);
-        static final Boolean DEFAULT_BOOLEAN = null;
         static final TransportationOrderPrintedFormHeaderInfo DEFAULT_HEADER_INFO =
                 TransportationOrderPrintedFormHeaderInfo.builder().build();
         static final TransportationOrderPrintedFormItem DEFAULT_ITEM =

@@ -54,7 +54,6 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     boolean creation;
 
     @Getter
-    @Setter
     List<PlanBatchOrderPlacementDto> items;
 
     TransportationOrderPrintedForm printedForm;
@@ -88,7 +87,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 ? orderPlacementValidator.canBeCreated(pb)
                 : orderPlacementValidator.canBeCorrected(pb, TransportationOrderType.MULTIPLE);
 
-        var filteredItems = planBatches.stream()
+        var filteredItems = planBatches
+                .stream()
                 .filter(filterPredicate)
                 .sorted(Comparator.comparing(PlanBatchOrderPlacementDto::getId, Comparator.naturalOrder()))
                 .collect(Collectors.toList());
@@ -113,7 +113,12 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 .map(PlanBatchOrderPlacementDto::getId)
                 .collect(Collectors.toList());
 
-        var searchCriteria = PlanBatchSearchCriteria.builder().ids(ids).build();
+        var searchCriteria = PlanBatchSearchCriteria
+                .builder()
+                .ids(ids)
+                .username(currentUsername)
+                .build();
+
         var dtos = planBatchService.getAll(searchCriteria);
 
         printedForm = orderPlacementService.buildPrintedForm(dtos, TransportationOrderType.MULTIPLE);

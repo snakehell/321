@@ -105,6 +105,7 @@ public class TransportationOrderPlacementService {
                 .portPositionNumber(planBatch.getPortPositionNumber())
                 .shippingDateSince(planBatch.getShippingDateSince())
                 .shippingDateTill(planBatch.getShippingDateTill())
+                .shippingPeriod(planBatch.getShippingPeriod())
                 .creationDate(LocalDate.now())
                 .number(generatedNumber)
                 .serialNumber(serialNumber)
@@ -119,11 +120,11 @@ public class TransportationOrderPlacementService {
 
     private String generateNumber(PlanBatchDto planBatch, int serialNumber) {
         String cargoType = planBatch.getCargoType() == CargoType.OIL
-                ? "Н"
-                : "НП";
+                ? transportationOrderPlacementBundle.getString("oilShort")
+                : transportationOrderPlacementBundle.getString("oilProductShort");
         String registryNumber = planBatch.getTransportationContract().getRegistryNumber();
 
-        String removedLetterPrefix = registryNumber.replaceAll(cargoType, "");
+        String removedLetterPrefix = registryNumber.replaceAll(String.format("^%s", cargoType), "");
         String removedLeadingZeroes = removedLetterPrefix.replaceAll("^0+", "");
 
         return String.format("%s%s-%05d", cargoType, removedLeadingZeroes, serialNumber);

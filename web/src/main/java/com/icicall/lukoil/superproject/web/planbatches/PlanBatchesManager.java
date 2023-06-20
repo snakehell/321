@@ -65,7 +65,6 @@ public class PlanBatchesManager implements Serializable {
     @Getter
     List<PlanBatchReportDto> items;
 
-    @Getter
     TransportationOrderPrintedForm printedForm;
 
     @Getter

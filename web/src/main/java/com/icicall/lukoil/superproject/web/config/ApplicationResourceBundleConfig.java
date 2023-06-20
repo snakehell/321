@@ -47,14 +47,14 @@ public class ApplicationResourceBundleConfig {
     @Bean
     @ViewScoped
     public ResourceBundle printedFormBundle() {
-        final String printedFormName = "com.icicall.lukoil.superproject.web.PrintedForm";
-        return ResourceBundle.getBundle(printedFormName);
+        final String bundleName = "com.icicall.lukoil.superproject.web.PrintedForm";
+        return ResourceBundle.getBundle(bundleName);
     }
 
     @Bean
     @ViewScoped
     public ResourceBundle transportationOrderPlacementBundle() {
-        final String printedFormName = "com.icicall.lukoil.superproject.web.TransportationOrderPlacement";
-        return ResourceBundle.getBundle(printedFormName);
+        final String transportationOrderName = "com.icicall.lukoil.superproject.web.TransportationOrderPlacement";
+        return ResourceBundle.getBundle(transportationOrderName);
     }
 }

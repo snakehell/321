@@ -14,7 +14,6 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 @Component
 @ViewScoped
@@ -72,7 +71,7 @@ public class TransportationOrderPlacementValidator implements Serializable {
 
         var approvalStatus = orderPlacementDto.getApprovalStatus();
 
-        if (!ApprovalStatus.APPROVED.equals(approvalStatus)) {
+        if (ApprovalStatus.APPROVED != approvalStatus) {
             return false;
         }
 
@@ -88,9 +87,10 @@ public class TransportationOrderPlacementValidator implements Serializable {
     }
 
     private boolean isPresentInconsistentField(List<PlanBatchOrderPlacementDto> planBatches) {
-        var groupedByKey = planBatches.stream()
-                .collect(Collectors.groupingBy(PlanBatchOrderPlacementDto::getGroupKey));
-
-        return groupedByKey.entrySet().size() > 1;
+        return planBatches
+                .stream()
+                .map(PlanBatchOrderPlacementDto::getGroupKey)
+                .distinct()
+                .count() > 1;
     }
 }

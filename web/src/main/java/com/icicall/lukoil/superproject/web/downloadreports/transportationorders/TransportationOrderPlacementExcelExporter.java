@@ -11,7 +11,9 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -19,8 +21,10 @@ import java.util.Map;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransportationOrderPlacementExcelExporter {
-    public static final String SINGLE = "/META-INF/resources/exceltemplates/transportationOrderSingleTemplate.xlsx";
-    public static final String MULTIPLE = "/META-INF/resources/exceltemplates/transportationOrderMultipleTemplate.xlsx";
+    private static final String SINGLE_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/transportationOrderSingleTemplate.xlsx";
+    private static final String MULTIPLE_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/transportationOrderMultipleTemplate.xlsx";
 
     final PrintedFormHelper printedFormHelper;
 
@@ -29,15 +33,45 @@ public class TransportationOrderPlacementExcelExporter {
         data.put("report", printedForm);
         data.put("dateFormatter", DateUtils.getDateFormatter());
 
-        ExcelProcessor excelProcessor = new ExcelProcessor(printedForm.getTemplatePath());
+        ExcelProcessor excelProcessor = new ExcelProcessor(getTemplatePath(printedForm.isSingle()));
 
         byte[] bytes = excelProcessor.process(data);
 
         var fileName = printedFormHelper.generateFileName(
-                printedForm.getFilename(),
-                printedForm.getParametersForFilename()
+                getFilename(printedForm.isCreation(), printedForm.isSingle()),
+                getParametersForFilename(printedForm)
         );
 
         Faces.sendFile(bytes, fileName, true);
+    }
+
+    private String getTemplatePath(boolean isSingle) {
+        return isSingle
+                ? SINGLE_TEMPLATE_PATH
+                : MULTIPLE_TEMPLATE_PATH;
+    }
+
+    private String getFilename(boolean isCreation, boolean isSingle) {
+        String fileName;
+
+        if (isCreation) {
+            fileName = isSingle
+                    ? "transportationOrder"
+                    : "transportationOrderMultiple";
+        } else {
+            fileName = isSingle
+                    ? "transportationOrderCorrection"
+                    : "transportationOrderCorrectionMultiple";
+        }
+
+        return fileName;
+    }
+
+    private List<String> getParametersForFilename(TransportationOrderPrintedForm printedForm) {
+        var formattedDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
+
+        return printedForm.isSingle()
+                ? List.of(printedForm.getItem().getSalesOrder(), formattedDate)
+                : List.of(formattedDate);
     }
 }

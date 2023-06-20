@@ -59,8 +59,6 @@ public class PlanBatchService {
                 ? null
                 : planBatches.get(planBatchDto.getId()).getApproval();
 
-        PlanBatch mapped = mapper.mapToEntity(planBatchDto);
-
         //TODO: move to mapper?
         if (currentApproval == null
                 || currentApproval.getStatus() == null

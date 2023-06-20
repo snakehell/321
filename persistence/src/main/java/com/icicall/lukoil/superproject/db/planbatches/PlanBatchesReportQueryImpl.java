@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesReport
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -12,6 +11,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.TransportationOrders;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -81,6 +81,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val volumeAmount = buildVolumeAmount(KsssCodeConstants.Uom.TON);
         val cargoTypeConverter = new CargoTypeConverter();
         val approvalStatusConverter = new ApprovalStatusConverter();
+        val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
 
         var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
 
@@ -147,6 +148,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         volumeAmount,
                         cargoTypeConverter,
                         approvalStatusConverter,
+                        transportationOrderTypeConverter,
                         lastUnloadedOrdersTable)
         );
     }
@@ -185,6 +187,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        Select<? extends Record> volumeAmount,
                                        CargoTypeConverter cargoTypeConverter,
                                        ApprovalStatusConverter approvalStatusConverter,
+                                       TransportationOrderTypeConverter transportationOrderTypeConverter,
                                        Table<? extends Record> lastUnloadOrders) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = PlanBatchType.getByBusinessOperationCode(row.get(BUSINESS_OPERATIONS.CODE));
@@ -211,12 +214,13 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .routeTelegramNumber(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER))
                 .routeTelegramDate(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE))
                 .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
-                .lastUnloadedOrder(buildLastUnloadedOrder(row, lastUnloadOrders))
+                .lastUnloadedOrder(buildLastUnloadedOrder(row, lastUnloadOrders, transportationOrderTypeConverter))
                 .build();
     }
 
     private TransportationOrderDto buildLastUnloadedOrder(Record row,
-                                                          Table<? extends Record> lastUnloadOrders) {
+                                                    Table<? extends Record> lastUnloadOrders,
+                                                    TransportationOrderTypeConverter transportationOrderTypeConverter) {
         var lastTransportationOrderId = row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.ID));
 
         if (lastTransportationOrderId == null) {
@@ -224,11 +228,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         }
 
         return TransportationOrderDto.builder()
-                .id(row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.ID)))
+                .id(lastTransportationOrderId)
                 .changeNumber(row.get(lastUnloadOrders.field(MAX_SERIAL_NUMBER)))
-                .transportationOrderType(
-                        TransportationOrderType.valueOf(
-                                row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE))))
+                .transportationOrderType(row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE),
+                        transportationOrderTypeConverter))
                 .build();
     }
 

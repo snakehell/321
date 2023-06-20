@@ -59,14 +59,14 @@
                                 <p:column styleClass="group-row" colspan="8">
                                     <h:outputText value="#{applicationBundle['consignor']}:" styleClass="label"/> #{item.consignor}
                                     <h:outputText value="#{applicationBundle['transportationTariffPayer']}:" styleClass="label"/> #{item.tariffPayer}
-                                    <h:outputText value="#{applicationBundle['headLoss']}:" styleClass="label"/> #{item.headLossCalculated ? applicationBundle['onHead'] : applicationBundle['onTail']}
+                                    <h:outputText value="#{applicationBundle['lossesCalculation']}:" styleClass="label"/> #{item.headLossCalculated ? applicationBundle['onHead'] : applicationBundle['onTail']}
                                 </p:column>
                             </p:headerRow>
                             <p:column styleClass="action">
                                 <i:selectBooleanCheckbox value="#{item.selected}">
                                     <p:ajax event="change"
                                             process="@this"
-                                            update="planBatchesForm:planBatchesWrapper:planBatchesTable"
+                                            update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:planBatchReportCandidatesTable"
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </p:column>
