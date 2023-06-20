@@ -253,11 +253,13 @@
                                 <li jsf:id="creation"
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCreated(item)}">
                                     <p:commandLink value="#{applicationBundle['formOrder']}"
+                                                   partialSubmit="true"
                                                    action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
                                 </li>
                                 <li jsf:id="correction"
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCorrected(item)}">
                                     <p:commandLink value="#{applicationBundle['correctOrder']}"
+                                                   partialSubmit="true"
                                                    action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
                                 </li>
                             </i:dropdown>

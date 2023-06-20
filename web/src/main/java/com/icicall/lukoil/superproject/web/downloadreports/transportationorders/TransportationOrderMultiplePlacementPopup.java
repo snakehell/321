@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
@@ -162,8 +163,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 : "selectTransportationOrdersToCorrectOrders";
     }
 
-    private PlanBatchSearchCriteria toSearchCriteria() {
-        return PlanBatchSearchCriteria.builder()
+    private OrderPlacementSearchCriteria toSearchCriteria() {
+        return OrderPlacementSearchCriteria.builder()
                 .username(currentUsername)
                 .cargoType(cargoType)
                 .shippingPeriod(shippingPeriod)

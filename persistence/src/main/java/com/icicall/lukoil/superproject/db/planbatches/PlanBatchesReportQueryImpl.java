@@ -13,7 +13,7 @@ import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
-import com.icicall.lukoil.superproject.db.tables.TransportationOrders;
+import com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -24,7 +24,6 @@ import org.jooq.Condition;
 import org.jooq.DatePart;
 import org.jooq.Field;
 import org.jooq.Record;
-import org.jooq.Record4;
 import org.jooq.Select;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
@@ -34,7 +33,6 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
@@ -49,11 +47,14 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.TRANSPORTATION_ORDER_TYPE;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
@@ -66,12 +67,10 @@ import static org.jooq.impl.DSL.trunc;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
-    private static final Field<Integer> MAX_SERIAL_NUMBER = field("max_serial_number", Integer.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
     private static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
-    private static final TransportationOrders LAST_UNLOADED_ORDERS = TRANSPORTATION_ORDERS.as("last_unloaded_orders");
 
     Jooq jooq;
 
@@ -83,7 +82,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val approvalStatusConverter = new ApprovalStatusConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
 
-        var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
+        var lastUnloadedOrdersTable = LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable();
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -117,9 +116,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER,
                         TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE,
                         availableMtrClasses.field(CARGO_TYPE),
-                        lastUnloadedOrdersTable.field(LAST_UNLOADED_ORDERS.ID),
+                        lastUnloadedOrdersTable.field(ID),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
-                        lastUnloadedOrdersTable.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE))
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -137,8 +136,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(ROUTE_NODES).on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(ROUTE_NODES.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
-                .leftJoin(lastUnloadedOrdersTable)
-                    .on(lastUnloadedOrdersTable.field(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
+                .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .outerApply(volumeAmount)
                 .where(buildCondition(searchCriteria, availableMtrClasses));
 
@@ -151,35 +149,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         transportationOrderTypeConverter,
                         lastUnloadedOrdersTable)
         );
-    }
-
-    private Table<Record4<UUID, Integer, Integer, String>> getLastUnloadedOrdersTable() {
-        val lastUnloadedOrders = select(
-                LAST_UNLOADED_ORDERS.ID,
-                LAST_UNLOADED_ORDERS.PLAN_BATCH_ID,
-                LAST_UNLOADED_ORDERS.SERIAL_NUMBER,
-                max(LAST_UNLOADED_ORDERS.SERIAL_NUMBER).over()
-                        .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
-                        .as(MAX_SERIAL_NUMBER),
-                LAST_UNLOADED_ORDERS.CHANGE_NUMBER,
-                max(LAST_UNLOADED_ORDERS.CHANGE_NUMBER).over()
-                        .partitionBy(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID)
-                        .as("max_change_number"),
-                LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE)
-                .from(LAST_UNLOADED_ORDERS);
-
-        return select(
-                lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.ID),
-                lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.PLAN_BATCH_ID),
-                lastUnloadedOrders.field(MAX_SERIAL_NUMBER),
-                lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE)
-        )
-                .from(lastUnloadedOrders)
-                .where(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.SERIAL_NUMBER)
-                        .eq(lastUnloadedOrders.field(MAX_SERIAL_NUMBER))
-                        .and(lastUnloadedOrders.field(LAST_UNLOADED_ORDERS.CHANGE_NUMBER)
-                                .eq(lastUnloadedOrders.field("max_change_number", Integer.class))))
-                .asTable("last_uploaded_orders");
     }
 
     private PlanBatchReportDto convert(Record row,
@@ -221,7 +190,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private TransportationOrderDto buildLastUnloadedOrder(Record row,
                                                     Table<? extends Record> lastUnloadOrders,
                                                     TransportationOrderTypeConverter transportationOrderTypeConverter) {
-        var lastTransportationOrderId = row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.ID));
+        var lastTransportationOrderId = row.get(lastUnloadOrders.field(ID));
 
         if (lastTransportationOrderId == null) {
             return null;
@@ -230,7 +199,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         return TransportationOrderDto.builder()
                 .id(lastTransportationOrderId)
                 .changeNumber(row.get(lastUnloadOrders.field(MAX_SERIAL_NUMBER)))
-                .transportationOrderType(row.get(lastUnloadOrders.field(LAST_UNLOADED_ORDERS.TRANSPORTATION_ORDER_TYPE),
+                .transportationOrderType(row.get(lastUnloadOrders.field(TRANSPORTATION_ORDER_TYPE),
                         transportationOrderTypeConverter))
                 .build();
     }
