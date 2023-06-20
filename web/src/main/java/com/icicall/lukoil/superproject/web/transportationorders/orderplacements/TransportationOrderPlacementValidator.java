@@ -63,17 +63,17 @@ public class TransportationOrderPlacementValidator implements Serializable {
     }
 
     private boolean commonValidation(PlanBatchOrderPlacementDto orderPlacementDto) {
-        List<PlanBatchType> validTypes = List.of(
-                PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION,
-                PlanBatchType.AGENT_OIL,
-                PlanBatchType.OIL_PRODUCTS
-        );
-
         var approvalStatus = orderPlacementDto.getApprovalStatus();
 
         if (ApprovalStatus.APPROVED != approvalStatus) {
             return false;
         }
+
+        List<PlanBatchType> validTypes = List.of(
+                PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION,
+                PlanBatchType.AGENT_OIL,
+                PlanBatchType.OIL_PRODUCTS
+        );
 
         return validTypes.contains(orderPlacementDto.getPlanBatchType());
     }
