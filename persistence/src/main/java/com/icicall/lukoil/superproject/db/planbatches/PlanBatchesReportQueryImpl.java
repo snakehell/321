@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -44,9 +45,15 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.TRANSPORTATION_ORDER_TYPE;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.buildLastUnloadedTransportationOrderFromRecord;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
@@ -73,6 +80,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val volumeAmount = buildVolumeAmount(KsssCodeConstants.Uom.TON);
         val cargoTypeConverter = new CargoTypeConverter();
         val approvalStatusConverter = new ApprovalStatusConverter();
+        val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
+
+        var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -105,7 +115,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE,
                         TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER,
                         TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE,
-                        availableMtrClasses.field(CARGO_TYPE))
+                        availableMtrClasses.field(CARGO_TYPE),
+                        lastUnloadedOrdersTable.field(ID),
+                        lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -123,18 +136,28 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(ROUTE_NODES).on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(ROUTE_NODES.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
+                .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .outerApply(volumeAmount)
                 .where(buildCondition(searchCriteria, availableMtrClasses));
 
         return query.fetch(
-                r -> convert(r, availableMtrClasses, volumeAmount, cargoTypeConverter, approvalStatusConverter));
+                r -> convert(r,
+                        availableMtrClasses,
+                        volumeAmount,
+                        cargoTypeConverter,
+                        approvalStatusConverter,
+                        transportationOrderTypeConverter,
+                        lastUnloadedOrdersTable)
+        );
     }
 
     private PlanBatchReportDto convert(Record row,
                                        Table<? extends Record> availableMtrClasses,
                                        Select<? extends Record> volumeAmount,
                                        CargoTypeConverter cargoTypeConverter,
-                                       ApprovalStatusConverter approvalStatusConverter) {
+                                       ApprovalStatusConverter approvalStatusConverter,
+                                       TransportationOrderTypeConverter transportationOrderTypeConverter,
+                                       Table<? extends Record> lastUnloadOrders) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = PlanBatchType.getByBusinessOperationCode(row.get(BUSINESS_OPERATIONS.CODE));
         BigDecimal shippedVolume = row.get(volumeAmount.field(VALUE));
@@ -160,6 +183,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .routeTelegramNumber(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER))
                 .routeTelegramDate(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE))
                 .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
+                .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
+                        transportationOrderTypeConverter))
                 .build();
     }
 

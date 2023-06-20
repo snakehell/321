@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
@@ -27,16 +28,21 @@ import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SupplyDirectionConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusFilterConverter;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
 import java.util.List;
@@ -48,6 +54,8 @@ import java.util.ResourceBundle;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
+    final TransportationOrderPlacementService placementService;
+    final TransportationOrderPlacementExcelExporter transportationOrderExporter;
     final PlanBatchCopyStrategy copyStrategy;
     final ResourceBundle messagesBundle;
 
@@ -56,6 +64,8 @@ public class PlanBatchesManager implements Serializable {
 
     @Getter
     List<PlanBatchReportDto> items;
+
+    TransportationOrderPrintedForm printedForm;
 
     @Getter
     @Setter
@@ -98,6 +108,21 @@ public class PlanBatchesManager implements Serializable {
     public void onCargoTypeChange() {
         filters.setMtrNode(null);
         filters.setOilType(null);
+    }
+
+    public void prepareToPlaceOrder(PlanBatchDto planBatch) {
+        printedForm = placementService.buildPrintedForm(List.of(planBatch), TransportationOrderType.SINGLE);
+
+        clickHiddenDownloadButton();
+    }
+
+    public void downloadTransportationOrderPlacement() throws IOException {
+        transportationOrderExporter.downloadReport(printedForm);
+    }
+
+    private void clickHiddenDownloadButton() {
+        String script = "document.getElementById('hiddenDownloadPlaceOrder').click()";
+        Ajax.oncomplete(script);
     }
 
     @Component

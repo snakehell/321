@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -15,8 +16,10 @@ import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -41,6 +44,33 @@ public class TransportationOrdersImpl implements TransportationOrders {
     @Override
     public TransportationOrder add(TransportationOrder transportationOrder) {
         return entityManager.merge(transportationOrder);
+    }
+
+    @Override
+    public int getNextSerialNumber(@NonNull UUID transportationContractId) {
+        var maxSerialNumberField = max(TRANSPORTATION_ORDERS.SERIAL_NUMBER).as("max_serial_number");
+
+        var query = jooq.create()
+                .select(maxSerialNumberField)
+                .from(TRANSPORTATION_ORDERS)
+                .where(TRANSPORTATION_ORDERS.TRANSPORTATION_CONTRACT_ID.eq(transportationContractId));
+
+        int defaultSerialNumber = 1;
+
+        return query.fetchOptional(r -> r.get(maxSerialNumberField))
+                .map(maxSerialNumber -> ++maxSerialNumber)
+                .orElse(defaultSerialNumber);
+    }
+
+    @Override
+    public Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
+        val query = jooq.create()
+                .selectFrom(TRANSPORTATION_ORDERS)
+                .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(planBatchId))
+                .orderBy(TRANSPORTATION_ORDERS.SERIAL_NUMBER.desc(), TRANSPORTATION_ORDERS.CHANGE_NUMBER.desc())
+                .limit(1);
+
+        return jooq.fetchOptional(query, TransportationOrder.class);
     }
 
     private Condition buildCondition(TransportationOrderSearchCriteria searchCriteria) {

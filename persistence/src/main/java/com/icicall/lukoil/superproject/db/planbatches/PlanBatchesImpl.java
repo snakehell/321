@@ -16,6 +16,7 @@ import org.jooq.Record;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
@@ -78,6 +79,10 @@ public class PlanBatchesImpl implements PlanBatches {
     private Condition buildCondition(@NonNull PlanBatchSearchCriteria searchCriteria,
                                      Table<? extends Record> availableMtrClasses) {
         Condition condition = noCondition();
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            condition = condition.and(PLAN_BATCHES.ID.in(searchCriteria.getIds()));
+        }
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate().strip());

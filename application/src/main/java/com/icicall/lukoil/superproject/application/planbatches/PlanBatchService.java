@@ -49,6 +49,11 @@ public class PlanBatchService {
     }
 
     @Transactional
+    public PlanBatch save(PlanBatch planBatch) {
+        return planBatches.add(planBatch);
+    }
+
+    @Transactional
     public void save(PlanBatchDto planBatchDto) {
         Approval currentApproval = planBatchDto.getId() == null
                 ? null
