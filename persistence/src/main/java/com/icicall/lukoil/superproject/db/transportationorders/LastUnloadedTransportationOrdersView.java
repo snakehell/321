@@ -1,9 +1,12 @@
 package com.icicall.lukoil.superproject.db.transportationorders;
 
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.val;
 import org.jooq.Field;
+import org.jooq.Record;
 import org.jooq.Record4;
 import org.jooq.Table;
 
@@ -21,7 +24,6 @@ public class LastUnloadedTransportationOrdersView {
     public static final Field<Integer> MAX_SERIAL_NUMBER = field("max_serial_number", Integer.class);
     public static final Field<Integer> MAX_CHANGE_NUMBER = field("max_change_number", Integer.class);
     public static final Field<String> TRANSPORTATION_ORDER_TYPE = field("transportation_order_type", String.class);
-
 
     public static Table<Record4<UUID, Integer, Integer, String>> getLastUnloadedOrdersTable() {
         val lastUnloadedOrders = select(
@@ -50,5 +52,23 @@ public class LastUnloadedTransportationOrdersView {
                         .and(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.CHANGE_NUMBER)
                                 .eq(lastUnloadedOrders.field(MAX_CHANGE_NUMBER))))
                 .asTable();
+    }
+
+    public static TransportationOrderDto buildLastUnloadedTransportationOrderFromRecord(
+            Record row,
+            Table<? extends Record> lastUnloadedOrders,
+            TransportationOrderTypeConverter transportationOrderTypeConverter) {
+        var lastTransportationOrderId = row.get(lastUnloadedOrders.field(ID));
+
+        if (lastTransportationOrderId == null) {
+            return null;
+        }
+
+        return TransportationOrderDto.builder()
+                .id(lastTransportationOrderId)
+                .changeNumber(row.get(lastUnloadedOrders.field(MAX_SERIAL_NUMBER)))
+                .transportationOrderType(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE),
+                        transportationOrderTypeConverter))
+                .build();
     }
 }

@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.db.downloadreports.transportationorderpl
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -12,7 +11,6 @@ import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
-import com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -36,6 +34,8 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.TRANSPORTATION_ORDER_TYPE;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.buildLastUnloadedTransportationOrderFromRecord;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
@@ -61,7 +61,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     @Override
     public List<PlanBatchOrderPlacementDto> perform(OrderPlacementSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
-        var lastUnloadedOrdersTable = LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable();
+        var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
         val cargoTypeConverter = new CargoTypeConverter();
         val approvalStatusConverter = new ApprovalStatusConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
@@ -134,7 +134,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .consignor(row.get(CONSIGNOR.NAME))
                 .tariffPayer(row.get(TARIFF_PAYER.NAME))
                 .headLossCalculated(row.get(PLAN_BATCHES.HEAD_LOSS_CALCULATED))
-                .lastUnloadedOrder(buildLastUnloadedOrder(row, lastUnloadOrders, transportationOrderTypeConverter))
+                .lastUnloadedOrder(
+                        buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders, transportationOrderTypeConverter))
                 .build();
     }
 
@@ -144,23 +145,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         }
 
         return row.get(MATERIAL_TECHNICAL_RESOURCES.NAME);
-    }
-
-    private TransportationOrderDto buildLastUnloadedOrder(Record row,
-                                                    Table<? extends Record> lastUnloadOrders,
-                                                    TransportationOrderTypeConverter transportationOrderTypeConverter) {
-        var lastTransportationOrderId = row.get(lastUnloadOrders.field(ID));
-
-        if (lastTransportationOrderId == null) {
-            return null;
-        }
-
-        return TransportationOrderDto.builder()
-                .id(row.get(lastUnloadOrders.field(ID)))
-                .changeNumber(row.get(lastUnloadOrders.field(MAX_SERIAL_NUMBER)))
-                .transportationOrderType(row.get(lastUnloadOrders.field(TRANSPORTATION_ORDER_TYPE),
-                        transportationOrderTypeConverter))
-                .build();
     }
 
     private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria) {
