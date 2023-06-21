@@ -222,7 +222,7 @@ public class TransportationOrderPrintedForm {
          * Текущий месяц прописью и год (Пример - Июль 2023).
          */
         @Builder.Default
-        String currentYearMonth = DEFAULT_VALUE;
+        String shippingPeriod = DEFAULT_VALUE;
 
         /**
          * Грузоотправитель.

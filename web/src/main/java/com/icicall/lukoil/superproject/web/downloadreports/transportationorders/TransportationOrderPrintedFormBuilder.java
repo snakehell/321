@@ -4,8 +4,8 @@ import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
-import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.AttorneyPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormHeaderInfo;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormItem;
@@ -56,7 +56,7 @@ public class TransportationOrderPrintedFormBuilder {
         var planBatch = holder.getPlanBatch();
 
         return TransportationOrderPrintedFormHeaderInfo.builder()
-                .currentYearMonth(buildCurrentYearMonth(transportationOrder.getShippingPeriod()))
+                .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
                 .consignor(transportationOrder.getConsignor().getName())
                 .cargoType(buildCargoType(planBatch.getCargoType()))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
@@ -64,7 +64,11 @@ public class TransportationOrderPrintedFormBuilder {
                 .build();
     }
 
-    private String buildCurrentYearMonth(YearMonth shippingPeriod) {
+    private String buildShippingPeriod(YearMonth shippingPeriod) {
+        if (shippingPeriod == null) {
+            return "";
+        }
+
         return shippingPeriod.format(DateTimeFormatter.ofPattern("LLLL yyyy", new Locale("ru")));
     }
 
@@ -150,6 +154,6 @@ public class TransportationOrderPrintedFormBuilder {
     private TransportationOrderPrintedFormHolder extractAny() {
         return this.holders.stream()
                 .findAny()
-                .orElseThrow(() -> new RuntimeException("Data for the report is not present"));
+                .orElseThrow(() -> new RuntimeException("No data for the order placement"));
     }
 }
