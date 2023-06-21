@@ -36,15 +36,32 @@
     &.total {
       text-align: right;
     }
+  }
+}
 
-    tr {
-      &.ui-datatable-empty-message {
-        display: none;
+.route-cost-calculation {
+  .inline-info {
+    div {
+      display: inline-block;
+    }
+
+    .numeric input {
+      text-align: right;
+    }
+
+    input {
+      &.datepicker {
+        text-align: center;
       }
     }
-  }
 
-  .hidden-thead-table {
-    border: 0;
+    .helper-text {
+      display: none;
+    }
+
+    .recalculate-button {
+      width: 150px;
+      text-align: center;
+    }
   }
 }

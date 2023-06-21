@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -49,10 +48,6 @@ public class RoutesManager implements Serializable {
     public void remove(RouteDto dto) {
         items.remove(dto);
         routeService.remove(dto.getId());
-    }
-
-    public boolean isEmptyCode(String code) {
-        return StringUtils.isBlank(code);
     }
 
     @Component
