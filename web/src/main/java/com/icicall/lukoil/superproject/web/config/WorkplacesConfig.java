@@ -55,6 +55,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Акты инвентаризации.
+     */
+    @Bean
+    public Workplace inventoriesWorkplace() {
+        return Workplace.builder()
+                .id("main.inventories")
+                .path("/main/inventories.xhtml")
+                .build();
+    }
+
+    /**
      * "Акты слива, отгрузки и перевалки".
      */
     @Bean
