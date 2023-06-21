@@ -10,6 +10,7 @@ import java.time.Year;
 public class TransportationOrderSearchCriteria {
     String code;
     String number;
+    Integer planBatchId;
     String routeTelegramNumber;
     Year routeTelegramPeriod;
 }

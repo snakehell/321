@@ -5,6 +5,7 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -24,6 +25,8 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchLicenseAr
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
@@ -42,7 +45,6 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -65,6 +67,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final AvailableCargoTypes availableCargoTypes;
     final TransshipmentActService transshipmentActService;
     final ResourceBundle messagesBundle;
+    final TransportationOrderService transportationOrderService;
 
     @Getter
     PlanBatchDto planBatch;
@@ -73,23 +76,30 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     List<CargoType> cargoTypesWithoutOilProduct;
 
     @Getter
-    List<BusinessOperationDto> businessOperations;
+    List<BusinessOperationDto> businessOperations = Collections.emptyList();
 
     @Getter
-    List<OilTypeDto> filteredOilTypes;
+    List<OilTypeDto> filteredOilTypes = Collections.emptyList();
 
     @Getter
     List<TradeDocumentType> tradeDocTypesForTransportationContract;
 
     @Getter
-    List<OrderServicePaymentDto> orderServicePayments;
+    List<OrderServicePaymentDto> orderServicePayments = Collections.emptyList();
 
     @Getter
-    List<PlanBatchTransshipmentActDto> transshipmentActs;
+    List<TransportationOrderDto> transportationOrders = Collections.emptyList();
+
+    @Getter
+    List<PlanBatchTransshipmentActDto> transshipmentActs = Collections.emptyList();
 
     @Getter
     @Setter
     BigDecimal volumeTon;
+
+    @Getter
+    @Setter
+    TransportationOrderDto selectedTransportationOrder;
 
     @PostConstruct
     private void init() {
@@ -98,16 +108,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .filter(t -> t != CargoType.OIL_PRODUCT)
                 .collect(Collectors.toList());
 
-        businessOperations = new ArrayList<>();
-        filteredOilTypes = new ArrayList<>();
         tradeDocTypesForTransportationContract = List.of(TradeDocumentType.SERVICES);
-        orderServicePayments = Collections.emptyList();
-        transshipmentActs = Collections.emptyList();
     }
 
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
+        selectedTransportationOrder = planBatch.getTransportationOrder();
+
+        fillTransportationOrders();
         fillBusinessOperations();
         fillVolumeTon();
         fillOilTypes();
@@ -127,6 +136,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             Toasts.showError(messagesBundle.getString("invalidShippingDateSinceAfterDateTill"));
             Faces.validationFailed();
         }
+    }
+
+    private void fillTransportationOrders() {
+        TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
+                .planBatchId(planBatch.getId())
+                .build();
+
+        transportationOrders = transportationOrderService.getAll(searchCriteria)
+                .stream()
+                .sorted(Comparator.comparing(TransportationOrderDto::getChangeNumber)
+                        .reversed())
+                .collect(Collectors.toList());
     }
 
     private void fillBusinessOperations() {
@@ -169,15 +190,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillServicePayments() {
-        if (planBatch.getTransportationOrder() == null
-                || CollectionUtils.isEmpty(planBatch.getTransportationOrder().getServices())) {
-
+        if (selectedTransportationOrder == null || CollectionUtils.isEmpty(selectedTransportationOrder.getServices())) {
             orderServicePayments = Collections.emptyList();
             return;
         }
 
-        orderServicePayments = planBatch.getTransportationOrder()
-                .getServices()
+        orderServicePayments = selectedTransportationOrder.getServices()
                 .stream()
                 .flatMap(this::buildServicePayments)
                 .collect(Collectors.toList());
@@ -278,6 +296,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             planBatch.setAmount(amount);
         }
+    }
+
+    public void onSelectedTransportationOrderChange() {
+        fillServicePayments();
     }
 
     public void onSalesContractChange() {

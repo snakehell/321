@@ -15,8 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 @Transactional(readOnly = true)
@@ -31,6 +34,13 @@ public class TransportationOrderService {
 
     public Collection<TransportationOrder> getRequestedEntities(@NonNull UUID integrationRequestId) {
         return requestedEntitiesFindQuery.perform(integrationRequestId);
+    }
+
+    public List<TransportationOrderDto> getAll(@NonNull TransportationOrderSearchCriteria searchCriteria) {
+        return transportationOrders.getAll(searchCriteria)
+                .stream()
+                .map(transportationOrderMapper::mapToDto)
+                .collect(toList());
     }
 
     public Optional<TransportationOrder> findByCode(String code) {
