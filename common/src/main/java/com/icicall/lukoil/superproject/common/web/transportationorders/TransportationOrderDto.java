@@ -36,7 +36,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     ContractDto transportationContract;
     String number;
     int serialNumber;
-    Integer changeNumber;
+    int changeNumber;
     Market market;
     YearMonth shippingPeriod;
     MaterialTechnicalResourceNodeDto material;
