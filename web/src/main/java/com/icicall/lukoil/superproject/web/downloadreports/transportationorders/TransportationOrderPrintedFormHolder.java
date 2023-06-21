@@ -4,18 +4,20 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 
-@Data
+@Getter
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransportationOrderPrintedFormHolder {
-    PlanBatchDto planBatch;
+    final PlanBatchDto planBatch;
+    @Setter
     TransportationOrderDto transportationOrder;
-    BigDecimal materialQuantityBefore;
+    final BigDecimal materialQuantityBefore;
 
     public static TransportationOrderPrintedFormHolder of(PlanBatchDto planBatch,
                                                           TransportationOrderDto lastTransportationOrder) {
