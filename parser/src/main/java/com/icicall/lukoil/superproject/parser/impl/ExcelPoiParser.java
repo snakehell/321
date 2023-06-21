@@ -137,7 +137,7 @@ public abstract class ExcelPoiParser extends AbstractParser {
         }
         if (cell.getCellType() == CellType.NUMERIC) {
             if (DateUtil.isCellDateFormatted(cell)) {
-                return cell.getDateCellValue().toString();
+                return cell.getLocalDateTimeCellValue().toString();
             }
             double numericValue = cell.getNumericCellValue();
             return NumberToTextConverter.toText(numericValue);

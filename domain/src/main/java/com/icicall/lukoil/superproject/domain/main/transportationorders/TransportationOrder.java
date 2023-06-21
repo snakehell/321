@@ -94,8 +94,8 @@ public class TransportationOrder {
     /**
      * Порядковый номер изменения заказа.
      */
-    @Column(name = "change_number")
-    Integer changeNumber;
+    @Column(name = "change_number", nullable = false)
+    int changeNumber = 0;
 
     /**
      * Рынок/Категория поставки.
@@ -280,6 +280,24 @@ public class TransportationOrder {
     Route route;
 
     /**
+     * Номер позиции в порту.
+     */
+    @Column(name = "port_position_number")
+    String portPositionNumber;
+
+    /**
+     * Дата начала отгрузки.
+     */
+    @Column(name = "shipping_date_since")
+    LocalDate shippingDateSince;
+
+    /**
+     * Дата окончания отгрузки.
+     */
+    @Column(name = "shipping_date_till")
+    LocalDate shippingDateTill;
+
+    /**
      * Признак удаления.
      */
     @Column(name = "deleted", nullable = false)
@@ -290,4 +308,8 @@ public class TransportationOrder {
      */
     @OneToMany(mappedBy = "transportationOrder")
     List<OrderService> services = new ArrayList<>();
+
+    @Column(name = "transportation_order_type")
+    @Enumerated(EnumType.STRING)
+    TransportationOrderType transportationOrderType;
 }

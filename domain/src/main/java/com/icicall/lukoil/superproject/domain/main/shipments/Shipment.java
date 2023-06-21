@@ -224,4 +224,11 @@ public class Shipment {
      */
     @Column(name = "order_number_lukoil")
     String orderNumberLukoil;
+
+    /**
+     * Станция пограничного перехода.
+     */
+    @ManyToOne
+    @JoinColumn(name = "border_crossing_station_id")
+    RouteNode borderCrossingStation;
 }

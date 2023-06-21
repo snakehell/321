@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -64,6 +65,10 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     String licence;
     String declaration;
     RouteDto route;
+    String portPositionNumber;
+    LocalDate shippingDateSince;
+    LocalDate shippingDateTill;
     boolean deleted;
     List<OrderServiceDto> services;
+    TransportationOrderType transportationOrderType;
 }

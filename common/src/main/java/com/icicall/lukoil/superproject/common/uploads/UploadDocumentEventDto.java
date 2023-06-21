@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.StringJoiner;
 import java.util.UUID;
 
@@ -20,6 +21,8 @@ import java.util.UUID;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UploadDocumentEventDto {
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+
     UUID id;
     String fileName;
     String contentType;
@@ -48,7 +51,7 @@ public class UploadDocumentEventDto {
             joiner.add(username);
         }
         if (timestamp != null) {
-            joiner.add(timestamp.toString());
+            joiner.add(timestamp.format(DATE_TIME_FORMATTER));
         }
 
         return joiner.toString();

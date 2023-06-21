@@ -1,6 +1,10 @@
 package com.icicall.lukoil.superproject.application.transportationorders;
 
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
@@ -21,6 +25,9 @@ import java.util.UUID;
 public class TransportationOrderService {
     RequestedEntitiesFindQuery<TransportationOrder> requestedEntitiesFindQuery;
     TransportationOrders transportationOrders;
+    TransportationOrderMapper transportationOrderMapper;
+    PlanBatchService planBatchService;
+    PlanBatchMapper planBatchMapper;
 
     public Collection<TransportationOrder> getRequestedEntities(@NonNull UUID integrationRequestId) {
         return requestedEntitiesFindQuery.perform(integrationRequestId);
@@ -40,8 +47,36 @@ public class TransportationOrderService {
         return transportationOrders.find(searchCriteria);
     }
 
+    public Optional<TransportationOrder> find(TransportationOrderSearchCriteria searchCriteria) {
+        return transportationOrders.find(searchCriteria);
+    }
+
+    @Transactional
+    public void save(TransportationOrderDto transportationOrder) {
+        PlanBatchDto planBatch = transportationOrder.getPlanBatch();
+
+        var transportationOrderEntity = transportationOrderMapper.mapToEntity(transportationOrder);
+        var planBatchEntity = planBatchMapper.mapToEntity(planBatch);
+
+        transportationOrderEntity.setPlanBatch(planBatchEntity);
+
+        var savedTransportationOrder = save(transportationOrderEntity);
+
+        planBatchEntity.setTransportationOrder(savedTransportationOrder);
+        planBatchService.save(planBatchEntity);
+    }
+
     @Transactional
     public TransportationOrder save(TransportationOrder transportationOrder) {
         return transportationOrders.add(transportationOrder);
+    }
+
+    public int getNextSerialNumber(UUID transportationContractId) {
+        return transportationOrders.getNextSerialNumber(transportationContractId);
+    }
+
+    public Optional<TransportationOrderDto> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
+        return transportationOrders.findLastLinkedTransportationOrder(planBatchId)
+                .map(transportationOrderMapper::mapToDto);
     }
 }

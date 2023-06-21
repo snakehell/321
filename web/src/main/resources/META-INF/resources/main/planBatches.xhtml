@@ -13,6 +13,8 @@
 
     <ui:define name="prContent">
         <ui:include src="/dialogs/createPlanBatchPopup.xhtml"/>
+        <ui:include src="/dialogs/transportationOrderMultiplePlacementPopup.xhtml"/>
+        <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
                            var="TransferStatus"/>
@@ -62,7 +64,8 @@
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{planBatchesManager.onCargoTypeChange()}"
-                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType"
+                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType
+                                                planBatchesForm:planBatchesWrapper:toolbarItems"
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
 
@@ -137,6 +140,30 @@
                                 <i class="fa fa-columns"/>
                             </button>
                         </i:toolbarItem>
+
+                        <!--  Не работает должным образом под тегом toolbarItem-->
+                        <i:dropdown id="dropdownMenu"
+                                    icon="fa fa-list-ol"
+                                    title="#{applicationBundle['unloadMultipleOrder']}"
+                                    rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}"
+                                    constrainWidth="false"
+                                    handleStyleClass="btn-flat waves-effect">
+                            <li>
+                                <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
+                                               listener="#{transportationOrderMultiplePlacementPopup.prepareToCreate(planBatchesManager.filters)}"
+                                               render=":transportationOrderMultiplePlacementPopup:content"
+                                               label="#{applicationBundle['transportationOrdersPlacement']}">
+                                </i:popupHandle>
+                            </li>
+
+                            <li>
+                                <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
+                                               listener="#{transportationOrderMultiplePlacementPopup.prepareToCorrect(planBatchesManager.filters)}"
+                                               render=":transportationOrderMultiplePlacementPopup:content"
+                                               label="#{applicationBundle['transportationOrdersCorrection']}">
+                                </i:popupHandle>
+                            </li>
+                        </i:dropdown>
                     </f:facet>
 
                     <p:columnToggler datasource="planBatchesTable"
@@ -224,15 +251,37 @@
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
+                                <li jsf:id="creation"
+                                    jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCreated(item)}">
+                                    <p:commandLink value="#{applicationBundle['formOrder']}"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
+                                </li>
+                                <li jsf:id="correction"
+                                    jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCorrected(item)}">
+                                    <p:commandLink value="#{applicationBundle['correctOrder']}"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
+                                </li>
                             </i:dropdown>
+                            <button id="hiddenDownloadPlaceOrder"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{planBatchesManager.downloadTransportationOrderPlacement()}"/>
                         </p:column>
 
                         <p:column id="transferStatus"
                                   headerText="#{portalBundle['status']}"
-                                  styleClass="extra-short"
+                                  styleClass="action"
                                   toggleable="false">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
-                                          rendered="#{not empty item.transferStatus}"/>
+                            <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
+                                           styleClass="btn-flat"
+                                           rendered="#{not empty item.transferStatus}"
+                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
+                                           render=":requestHistoryPopupForm:requestHistoryPopup:content">
+                                <i class="fa fa-exchange"/>
+                            </i:popupHandle>
                         </p:column>
 
                         <p:column id="planBatchType"

@@ -5,5 +5,5 @@ public class Constants {
 
     public static final String SUMMARY_ROW = "Total shipped";
 
-    public static final String PRICE_PATTERN = "#,##0.##";
+    public static final String PRICE_PATTERN = "#,##0.####";
 }
