@@ -4,8 +4,9 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -27,7 +28,6 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Component
@@ -52,7 +52,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     YearMonth shippingPeriod;
 
     @Getter
-    boolean creation;
+    TransportationOrderOperationType operationType;
 
     @Getter
     List<PlanBatchOrderPlacementDto> items;
@@ -60,7 +60,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     TransportationOrderPrintedForm printedForm;
 
     public boolean prepareToCreate(PlanBatchesManager.Filters filters) {
-        this.creation = true;
+        this.operationType = TransportationOrderOperationType.CREATION;
 
         prepareFilters(filters);
         prepareItems();
@@ -69,7 +69,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     public boolean prepareToCorrect(PlanBatchesManager.Filters filters) {
-        this.creation = false;
+        this.operationType = TransportationOrderOperationType.CORRECTION;
 
         prepareFilters(filters);
         prepareItems();
@@ -82,20 +82,13 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
             items = new ArrayList<>();
         }
 
-        var planBatches = orderPlacementQuery.perform(toSearchCriteria());
-
-        Predicate<PlanBatchOrderPlacementDto> filterPredicate = pb -> isCreation()
-                ? orderPlacementValidator.canBeCreated(pb)
-                : orderPlacementValidator.canBeCorrected(pb, TransportationOrderType.MULTIPLE);
-
-        var filteredItems = planBatches
+        var planBatches = orderPlacementQuery.perform(toSearchCriteria())
                 .stream()
-                .filter(filterPredicate)
                 .sorted(Comparator.comparing(PlanBatchOrderPlacementDto::getId, Comparator.naturalOrder()))
                 .collect(Collectors.toList());
 
         items.clear();
-        items.addAll(filteredItems);
+        items.addAll(planBatches);
     }
 
     public void update() {
@@ -158,7 +151,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     public String getTitleBundle() {
-        return creation
+        return operationType == TransportationOrderOperationType.CREATION
                 ? "selectTransportationOrdersToCreateOrders"
                 : "selectTransportationOrdersToCorrectOrders";
     }
@@ -168,6 +161,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 .username(currentUsername)
                 .cargoType(cargoType)
                 .shippingPeriod(shippingPeriod)
+                .operationType(operationType)
                 .build();
     }
 }

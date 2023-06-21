@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.transportationorders.orderplacements;
 
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
-import com.icicall.lukoil.superproject.common.web.enums.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.downloadreports.transportationorderpl
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -11,12 +12,12 @@ import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
-import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Table;
 import org.jooq.impl.DSL;
@@ -24,7 +25,12 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
+import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.CORRECTION;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.CREATION;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -40,9 +46,12 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.domain.main.Approval.Status.APPROVED;
+import static com.icicall.lukoil.superproject.domain.main.enums.Market.INTERNAL;
+import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
 
 /**
- * Запрос на выборку данных для размещения Транспортного заказа.
+ * Запрос на выборку данных для размещения множественного Транспортного заказа.
  */
 @Repository
 @Transactional(readOnly = true)
@@ -100,7 +109,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .leftJoin(TARIFF_PAYER).on(TARIFF_PAYER.ID.eq(PLAN_BATCHES.TRANSPORTATION_TARIFF_PAYER_ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
-                .where(buildCondition(searchCriteria));
+                .where(buildCondition(searchCriteria, lastUnloadedOrdersTable));
 
         return query.fetch(row -> convert(
                 row,
@@ -140,15 +149,34 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     }
 
     private String buildCargoName(Record row, CargoType cargoType) {
-        if (cargoType == CargoType.OIL) {
+        if (cargoType == OIL) {
             return row.get(OIL_TYPES.NAME);
         }
 
         return row.get(MATERIAL_TECHNICAL_RESOURCES.NAME);
     }
 
-    private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria) {
+    private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria,
+                                     Table<? extends Record> lastUnloadedOrders) {
         Condition condition = DSL.noCondition();
+
+        condition = condition.and(PLAN_BATCHES.APPROVAL_STATUS.eq(APPROVED.name()));
+
+        condition = condition.and(PLAN_BATCHES.MARKET.eq(INTERNAL.name()));
+
+        List<String> validCargoTypes = List.of(OIL.name(), OIL_PRODUCT.name());
+
+        condition = condition.and(PLAN_BATCHES.CARGO_TYPE.in(validCargoTypes));
+
+        Field<UUID> lastUnloadedOrderId = lastUnloadedOrders.field(ID);
+        TransportationOrderOperationType currentOperationType = searchCriteria.getOperationType();
+        if (CREATION == currentOperationType) {
+            condition = condition.and(lastUnloadedOrderId.isNull());
+        } else if (CORRECTION == currentOperationType) {
+            condition = condition.and(lastUnloadedOrderId.isNotNull())
+                    .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE)
+                            .eq(MULTIPLE.name()));
+        }
 
         if (searchCriteria.getCargoType() != null) {
             condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
@@ -157,8 +185,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         if (searchCriteria.getShippingPeriod() != null) {
             condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getShippingPeriod().atDay(1)));
         }
-
-        condition = condition.and(PLAN_BATCHES.MARKET.eq(Market.INTERNAL.name()));
 
         return condition;
     }
