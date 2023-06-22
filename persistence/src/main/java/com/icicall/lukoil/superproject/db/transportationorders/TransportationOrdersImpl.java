@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,6 +45,15 @@ public class TransportationOrdersImpl implements TransportationOrders {
     @Override
     public TransportationOrder add(TransportationOrder transportationOrder) {
         return entityManager.merge(transportationOrder);
+    }
+
+    @Override
+    public Collection<TransportationOrder> getAll(@NonNull TransportationOrderSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(TRANSPORTATION_ORDERS)
+                .where(buildCondition(searchCriteria));
+        return jooq.fetch(query, TransportationOrder.class);
     }
 
     @Override
@@ -94,6 +104,10 @@ public class TransportationOrdersImpl implements TransportationOrders {
                     .ge(searchCriteria.getRouteTelegramPeriod().atDay(1))
                     .and(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE.lt(
                             searchCriteria.getRouteTelegramPeriod().plusYears(1).atDay(1))));
+        }
+
+        if (searchCriteria.getPlanBatchId() != null) {
+            condition = condition.or(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
         }
 
         return condition;
