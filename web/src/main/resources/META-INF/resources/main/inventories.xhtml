@@ -11,6 +11,8 @@
                 template="/templates/layout.xhtml">
 
     <ui:define name="prContent">
+        <ui:include src="/includes/inventories/inventoryEditor.xhtml"/>
+
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
@@ -76,9 +78,25 @@
                         <p:column styleClass="action"
                                   toggleable="false">
                             <f:facet name="header">
-                                <!--TODO: add inventory act creating-->
+                                <i:editorHandle
+                                        editor="inventoryEditorForm:inventoryEditor"
+                                        object="#{inventoriesManager.create()}"
+                                        parentComponent="inventoriesContainer"
+                                        afterSave="#{inventoriesManager.update()}"
+                                        renderAfterSave="inventoriesForm"
+                                        icon="fa fa-plus-circle"
+                                        rendered="#{accessLevels.canWrite()}"
+                                        title="#{portalBundle['create']}"
+                                        styleClass="btn-flat"/>
                             </f:facet>
-                                <!--TODO: add inventory act editing-->
+                            <i:editorHandle editor="inventoryEditorForm:inventoryEditor"
+                                            object="#{inventoriesManager.get(item.id)}"
+                                            parentComponent="inventoriesContainer"
+                                            afterSave="#{inventoriesManager.update}"
+                                            renderAfterSave="inventoriesForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['transshipmentPoint']}"
