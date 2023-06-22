@@ -20,7 +20,6 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Table;
-import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -158,15 +157,11 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
 
     private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria,
                                      Table<? extends Record> lastUnloadedOrders) {
-        Condition condition = DSL.noCondition();
-
-        condition = condition.and(PLAN_BATCHES.APPROVAL_STATUS.eq(APPROVED.name()));
+        Condition condition = PLAN_BATCHES.APPROVAL_STATUS.eq(APPROVED.name());
 
         condition = condition.and(PLAN_BATCHES.MARKET.eq(INTERNAL.name()));
 
-        List<String> validCargoTypes = List.of(OIL.name(), OIL_PRODUCT.name());
-
-        condition = condition.and(PLAN_BATCHES.CARGO_TYPE.in(validCargoTypes));
+        condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(OIL_PRODUCT.name()));
 
         Field<UUID> lastUnloadedOrderId = lastUnloadedOrders.field(ID);
         TransportationOrderOperationType currentOperationType = searchCriteria.getOperationType();
@@ -176,10 +171,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
             condition = condition.and(lastUnloadedOrderId.isNotNull())
                     .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE)
                             .eq(MULTIPLE.name()));
-        }
-
-        if (searchCriteria.getCargoType() != null) {
-            condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
         }
 
         if (searchCriteria.getShippingPeriod() != null) {

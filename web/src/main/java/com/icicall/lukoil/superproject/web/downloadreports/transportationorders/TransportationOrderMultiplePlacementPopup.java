@@ -159,7 +159,6 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     private OrderPlacementSearchCriteria toSearchCriteria() {
         return OrderPlacementSearchCriteria.builder()
                 .username(currentUsername)
-                .cargoType(cargoType)
                 .shippingPeriod(shippingPeriod)
                 .operationType(operationType)
                 .build();
