@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.enums;
+package com.icicall.lukoil.superproject.common.web.transportationorders;
 
 public enum TransportationOrderType {
     /**
