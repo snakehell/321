@@ -17,6 +17,8 @@
                     <div class="multiple-placement-popup row">
                         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                                            var="CargoType"/>
+                        <o:importConstants type="com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType"
+                                           var="OperationType"/>
                         <i:selectOneMenu label="#{applicationBundle['cargoType']}"
                                          value="#{transportationOrderMultiplePlacementPopup.cargoType}"
                                          disabled="true"
@@ -114,7 +116,7 @@
 
                 <div class="card-action">
                     <p:commandLink id="unloadTransportationOrders"
-                                   value="#{transportationOrderMultiplePlacementPopup.creation ? applicationBundle['formOrder'] : applicationBundle['correctOrder']}"
+                                   value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formOrder'] : applicationBundle['correctOrder']}"
                                    action="#{transportationOrderMultiplePlacementPopup.unloadTransportationOrders()}"
                                    styleClass="btn waves-effect waves-light"/>
                     <button id="hiddenDownloadMultiplePlacementOrder"

@@ -309,7 +309,8 @@ public class TransportationOrder {
     @OneToMany(mappedBy = "transportationOrder")
     List<OrderService> services = new ArrayList<>();
 
-    @Column(name = "transportation_order_type")
+    @Column(name = "transportation_order_type", nullable = false)
     @Enumerated(EnumType.STRING)
+    @NotNull
     TransportationOrderType transportationOrderType;
 }
