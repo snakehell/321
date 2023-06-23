@@ -1,0 +1,163 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:fn="http://xmlns.jcp.org/jsp/jstl/functions"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
+                       var="ApprovalStatus"/>
+
+    <h:form id="inventoryEditorForm">
+        <i:editor id="inventoryEditor"
+                  title="#{applicationBundle['inventoryAct']}"
+                  controller="#{inventoryEditor}"
+                  editable="#{accessLevels.canWrite()}"
+                  styleClass="wide-container">
+
+            <c:set var="inventory"
+                   value="#{inventoryEditor.inventory}"/>
+
+            <div class="editor-block">
+                <div class="row">
+                    <i:inputText value="#{inventory.id}"
+                                 label="#{portalBundle['id']}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
+
+                    <super:routeNodeChooser label="#{applicationBundle['transshipmentPoint']}"
+                                            value="#{inventory.transshipmentPoint}"
+                                            required="true"
+                                            styleClass="col s12 m6"/>
+
+                    <i:inputText value="#{inventory.number}"
+                                 label="#{applicationBundle['number']}"
+                                 required="true"
+                                 styleClass="col s12 m6"/>
+
+                    <i:datepicker label="#{applicationBundle['actDate']}"
+                                  value="#{inventory.date}"
+                                  required="true"
+                                  styleClass="col s12 m6"/>
+
+                    <div jsf:id="inventoryPositions" class="editor-block">
+                        <div class="row">
+                            <div class="info-row">
+                                <div class="col">
+                                    <h:outputText value="#{applicationBundle['actPositions']}: "/>
+                                    <h:outputText id="numberOfActPositions"
+                                                  value="#{inventory.positions.size()}"/>
+                                </div>
+                            </div>
+
+                            <!--@elvariable id="position" type="com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto"-->
+                            <p:dataTable id="positionsTable"
+                                         value="#{inventory.positions}"
+                                         rendered="#{not inventoryPositionEditor.opened}"
+                                         var="position"
+                                         tableStyleClass="if-data-table highlight"
+                                         rowStyleClass="#{position.deleted ? 'deleted' : ''}"
+                                         emptyMessage="#{dataTableBundle['noData']}">
+                                <p:column styleClass="action">
+                                    <f:facet name="header">
+                                        <p:commandLink styleClass="btn-flat"
+                                                       title="#{portalBundle['create']}"
+                                                       action="#{inventoryPositionEditor.prepare(inventoryEditor.createPosition())}"
+                                                       process="inventoryEditorForm:inventoryEditor:content"
+                                                       update="inventoryEditorForm:inventoryEditor:content"
+                                                       partialSubmit="true"
+                                                       rendered="#{accessLevels.canWrite()}">
+                                            <i class="fa fa-plus-circle"/>
+                                            <f:actionListener binding="#{inventoryPositionEditor.open()}"/>
+                                        </p:commandLink>
+                                    </f:facet>
+
+                                    <p:commandLink styleClass="btn-flat"
+                                                   title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                                   action="#{inventoryPositionEditor.prepare(position)}"
+                                                   rendered="#{not position.deleted}"
+                                                   process="inventoryEditorForm:inventoryEditor:content"
+                                                   update="inventoryEditorForm:inventoryEditor:content"
+                                                   partialSubmit="true">
+                                        <i class="fa #{(accessLevels.canWrite() ? 'fa-pencil' : 'fa-info')}"/>
+                                        <f:actionListener binding="#{inventoryPositionEditor.open()}"/>
+                                    </p:commandLink>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['positionNumber']}"
+                                          styleClass="extra-short">
+                                    <h:outputText value="#{position.number}"/>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['product']}"
+                                          styleClass="short-text">
+                                    <h:outputText value="#{position.material.name}"/>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['refinery']}"
+                                          styleClass="short-text">
+                                    <h:outputText value="#{position.refinery.name}"/>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['salesContract']}"
+                                          styleClass="short-text">
+                                    <h:outputText
+                                            value="#{contractNamingHelper.getDocumentNumber(position.salesContract)}"/>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['quantity']}, #{applicationBundle['tonnShort']}"
+                                          styleClass="numeric">
+                                    <h:outputText value="#{inventoryEditor.getPositionQuantity(position)}">
+                                        <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                    </h:outputText>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['surplus']}/#{fn:toLowerCase(applicationBundle['shortage'])}"
+                                          styleClass="short-text">
+                                    <h:outputText value="#{position.shortage eq true
+                                                                    ? applicationBundle['shortage']
+                                                                    : applicationBundle['surplus']}"/>
+                                </p:column>
+
+                                <p:column headerText="#{applicationBundle['resourceOwner']}"
+                                          styleClass="short-text">
+                                    <h:outputText value="#{position.resourceOwner.name}"/>
+                                </p:column>
+
+                                <p:column styleClass="action" rendered="#{accessLevels.canWrite()}">
+                                    <p:commandLink action="#{inventoryEditor.removePosition(position)}"
+                                                   process="@this"
+                                                   update="positionsTable"
+                                                   styleClass="btn-flat">
+                                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                   message="#{portalBundle['deleteConfirmation']}"/>
+                                        <i class="fa fa-trash-o"/>
+                                    </p:commandLink>
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+                        <ui:include src="positions/inventoryPositionEditor.xhtml"/>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <i:selectOneMenu value="#{inventory.approvalStatus}"
+                                     label="#{applicationBundle['status']}"
+                                     required="true"
+                                     styleClass="col s12 m6">
+                        <f:selectItems value="#{ApprovalStatus.values()}"
+                                       var="approvalStatus"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
+                    </i:selectOneMenu>
+                </div>
+
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

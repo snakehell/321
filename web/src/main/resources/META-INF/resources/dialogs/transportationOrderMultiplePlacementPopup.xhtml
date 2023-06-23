@@ -1,0 +1,130 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:p="http://primefaces.org/ui">
+
+    <i:popup id="transportationOrderMultiplePlacementPopup"
+             title="#{applicationBundle[transportationOrderMultiplePlacementPopup.titleBundle]}"
+             styleClass="card">
+        <h:form id="transportationOrderMultiplePlacementPopupForm">
+            <div class="card-content">
+                <div jsf:id="searchPanel">
+                    <div class="multiple-placement-popup row">
+                        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                                           var="CargoType"/>
+                        <o:importConstants type="com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType"
+                                           var="OperationType"/>
+                        <i:selectOneMenu label="#{applicationBundle['cargoType']}"
+                                         value="#{transportationOrderMultiplePlacementPopup.cargoType}"
+                                         disabled="true"
+                                         styleClass="col s4">
+                            <f:selectItem/>
+                            <f:selectItems value="#{availableCargoTypes.values}"
+                                           var="cargoType"
+                                           itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                        </i:selectOneMenu>
+
+                        <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
+                                            value="#{transportationOrderMultiplePlacementPopup.shippingPeriod}"
+                                            styleClass="col s6"/>
+
+                        <div class="inline-search-button">
+                            <p:commandLink styleClass="btn-small btn-outlined-neutral"
+                                           value="#{portalBundle['refresh']}"
+                                           update="planBatchReportCandidatesTable"
+                                           partialSubmit="true"
+                                           action="#{transportationOrderMultiplePlacementPopup.update()}">
+                            </p:commandLink>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="editor-block">
+                    <div class="row">
+                        <h:outputText value="#{applicationBundle['planBatches']}"
+                                      styleClass="editor-block-title"/>
+                    </div>
+
+                    <div class="row">
+                        <i:stickyTableHeader for="planBatchReportCandidatesTable"/>
+                        <p:dataTable id="planBatchReportCandidatesTable"
+                                     value="#{transportationOrderMultiplePlacementPopup.items}"
+                                     var="item"
+                                     tableStyleClass="if-data-table highlight"
+                                     emptyMessage="#{dataTableBundle['noData']}">
+                            <p:headerRow groupBy="#{item.groupKey}">
+                                <p:column styleClass="group-row" colspan="8">
+                                    <h:outputText value="#{applicationBundle['consignor']}:" styleClass="label"/> #{item.consignor}
+                                    <h:outputText value="#{applicationBundle['transportationTariffPayer']}:" styleClass="label"/> #{item.tariffPayer}
+                                    <h:outputText value="#{applicationBundle['lossesCalculation']}:" styleClass="label"/> #{item.headLossCalculated ? applicationBundle['onHead'] : applicationBundle['onTail']}
+                                </p:column>
+                            </p:headerRow>
+                            <p:column styleClass="action">
+                                <i:selectBooleanCheckbox value="#{item.selected}">
+                                    <p:ajax event="change"
+                                            process="@this"
+                                            update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:planBatchReportCandidatesTable"
+                                            partialSubmit="true"/>
+                                </i:selectBooleanCheckbox>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['number']}"
+                                      styleClass="extra-short">
+                                <h:outputText value="#{item.id}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['material']}"
+                                      styleClass="long-text">
+                                <h:outputText value="#{item.cargoName}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['volumeTon']}"
+                                      styleClass="numeric">
+                                <h:outputText value="#{item.volume}">
+                                    <f:convertNumber minFractionDigits="0"
+                                                     maxFractionDigits="3"/>
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['producer']}"
+                                      styleClass="short-text">
+                                <h:outputText value="#{item.producer}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['departurePoint']}"
+                                      styleClass="short-text">
+                                <h:outputText value="#{item.departurePoint}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['destinationPoint']}"
+                                      styleClass="short-text">
+                                <h:outputText value="#{item.destinationPoint}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['consignee']}"
+                                      styleClass="short-text">
+                                <h:outputText value="#{item.consignee}"/>
+                            </p:column>
+                        </p:dataTable>
+                    </div>
+                </div>
+
+                <div class="card-action">
+                    <p:commandLink id="unloadTransportationOrders"
+                                   value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formOrder'] : applicationBundle['correctOrder']}"
+                                   action="#{transportationOrderMultiplePlacementPopup.unloadTransportationOrders()}"
+                                   styleClass="btn waves-effect waves-light"/>
+                    <button id="hiddenDownloadMultiplePlacementOrder"
+                            style="display: none"
+                            jsf:immediate="true"
+                            jsf:action="#{transportationOrderMultiplePlacementPopup.downloadTransportationOrderPlacement()}"/>
+                </div>
+            </div>
+        </h:form>
+    </i:popup>
+</ui:composition>

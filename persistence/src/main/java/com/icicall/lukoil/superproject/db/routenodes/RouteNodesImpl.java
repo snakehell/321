@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.db.routenodes;
 
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodes;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -19,6 +21,7 @@ import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.Optional;
 
+import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static org.jooq.impl.DSL.noCondition;
 
@@ -35,6 +38,22 @@ public class RouteNodesImpl implements RouteNodes {
         val query = jooq.create()
                 .selectFrom(ROUTE_NODES)
                 .where(ROUTE_NODES.CODE.eq(code));
+
+        return jooq.fetchOptional(query, RouteNode.class);
+    }
+
+    @Override
+    public Optional<RouteNode> findByCode(
+            String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging) {
+        val query = jooq.create()
+                .select(ROUTE_NODES.asterisk())
+                .from(ROUTE_NODES)
+                .join(EXTERNAL_ENCODING_DICTIONARIES)
+                .on(EXTERNAL_ENCODING_DICTIONARIES.DICTIONARY_CODE.eq(ROUTE_NODES.CODE))
+                .and(EXTERNAL_ENCODING_DICTIONARIES.DOCUMENT_TYPE
+                        .eq(ExternalEncodingDictionaryDocumentType.ROUTE_NODE.name()))
+                .where(EXTERNAL_ENCODING_DICTIONARIES.EXTERNAL_CODE.eq(code))
+                .and(EXTERNAL_ENCODING_DICTIONARIES.BELONGING.eq(externalEncodingDictionaryBelonging.name()));
 
         return jooq.fetchOptional(query, RouteNode.class);
     }

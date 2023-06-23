@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.domain.main.planbatches;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
@@ -12,8 +13,10 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import com.icicall.lukoil.superproject.domain.main.subsoiltracts.SubsoilTract;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -32,12 +35,16 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Плановые партии.
@@ -272,6 +279,19 @@ public class PlanBatch {
     Counterparty transportationTariffPayer;
 
     /**
+     * Танкерная партия.
+     */
+    @ManyToOne
+    @JoinColumn(name = "tankerload_id")
+    Tankerload tankerload;
+
+    @ManyToMany
+    @JoinTable(name = "plan_batches_subsoil_tracts",
+            joinColumns = @JoinColumn(name = "plan_batch_id"),
+            inverseJoinColumns = @JoinColumn(name = "subsoil_tract_id"))
+    List<SubsoilTract> subsoilTracts = new ArrayList<>();
+
+    /**
      * Ответственный исполнитель.
      */
     @Column(name = "executive")
@@ -283,7 +303,61 @@ public class PlanBatch {
     @Column(name = "deleted", nullable = false)
     boolean deleted;
 
+    /**
+     * Заказ на транспортировку (ТН).
+     */
     @OneToOne
     @JoinColumn(name = "transportation_order_id")
     private TransportationOrder transportationOrder;
+
+    /**
+     * Статус согласования партии.
+     */
+    @Embedded
+    Approval approval;
+
+    /**
+     * Декларация на товары.
+     */
+    @Column(name = "goods_declaration")
+    String goodsDeclaration;
+
+    /**
+     * Номер позиции в порту.
+     */
+    @Column(name = "port_position_number")
+    //TODO: replace with tankerload
+    String portPositionNumber;
+
+    /**
+     * Дата начала отгрузки.
+     */
+    @Column(name = "shipping_date_since")
+    //TODO: replace with tankerload
+    LocalDate shippingDateSince;
+
+    /**
+     * Дата окончания отгрузки.
+     */
+    @Column(name = "shipping_date_till")
+    //TODO: replace with tankerload
+    LocalDate shippingDateTill;
+
+    /**
+     * Примечание.
+     */
+    @Column(name = "note")
+    String note;
+
+    /**
+     * Доверенность.
+     */
+    @Column(name = "attorney")
+    String attorney;
+
+    /**
+     * Представитель по доверенности.
+     */
+    @Column(name = "attorney_representative")
+    String attorneyRepresentative;
 }

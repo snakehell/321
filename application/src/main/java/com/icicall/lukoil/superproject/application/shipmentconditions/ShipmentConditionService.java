@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static java.util.stream.Collectors.toList;
 
@@ -30,5 +31,15 @@ public class ShipmentConditionService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public ShipmentConditionDto getByCode(String code) {
+        return findByCode(code)
+                .map(mapper::mapToDto)
+                .orElseThrow();
+    }
+
+    public ShipmentConditionDto get(UUID id) {
+        return mapper.mapToDto(shipmentConditions.get(id));
     }
 }

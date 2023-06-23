@@ -1,0 +1,132 @@
+package com.icicall.lukoil.superproject.web.transportationorders.orderplacements;
+
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormBuilder;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormHolder;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.faces.view.ViewScoped;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Component
+@ViewScoped
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TransportationOrderPlacementService {
+    final TransportationOrderService transportationOrderService;
+    final ResourceBundle transportationOrderPlacementBundle;
+
+    @Transactional
+    public TransportationOrderPrintedForm buildPrintedForm(List<PlanBatchDto> planBatches,
+                                                           TransportationOrderType transportationOrderType) {
+        var holders = buildHoldersFromPlanBatches(planBatches, transportationOrderType);
+
+        var transportationOrderPrintedFormBuilder =
+                new TransportationOrderPrintedFormBuilder(holders, transportationOrderPlacementBundle);
+        var printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
+
+        saveBuiltTransportationOrders(holders);
+
+        return printedForm;
+    }
+
+    private List<TransportationOrderPrintedFormHolder> buildHoldersFromPlanBatches(List<PlanBatchDto> planBatches,
+                                                                      TransportationOrderType transportationOrderType) {
+        var holders = planBatches
+                .stream()
+                .map(this::buildHolder)
+                .collect(Collectors.toList());
+
+        holders.forEach(holder -> {
+            var builtTransportationOrder = buildTransportationOrder(holder.getPlanBatch());
+            builtTransportationOrder.setTransportationOrderType(transportationOrderType);
+            holder.setTransportationOrder(builtTransportationOrder);
+        });
+
+        return holders;
+    }
+
+    private TransportationOrderPrintedFormHolder buildHolder(PlanBatchDto planBatch) {
+        var lastLinkedTransportationOrder =
+                transportationOrderService.findLastLinkedTransportationOrder(planBatch.getId())
+                        .orElse(null);
+
+        return TransportationOrderPrintedFormHolder.of(planBatch, lastLinkedTransportationOrder);
+    }
+
+    private void saveBuiltTransportationOrders(List<TransportationOrderPrintedFormHolder> holders) {
+        holders.forEach(holder -> transportationOrderService.save(holder.getTransportationOrder()));
+    }
+
+    private TransportationOrderDto buildTransportationOrder(PlanBatchDto planBatch) {
+        TransportationOrderDto transportationOrder = planBatch.getTransportationOrder();
+
+        if (transportationOrder != null) {
+            transportationOrder.setId(UUID.randomUUID());
+            transportationOrder.setQuantity(planBatch.getAmount().getValue());
+            transportationOrder.setChangeNumber(transportationOrder.getChangeNumber() + 1);
+            transportationOrder.setPlanBatch(planBatch);
+
+            return transportationOrder;
+        }
+
+        int serialNumber =
+                transportationOrderService.getNextSerialNumber(planBatch.getTransportationContract().getId());
+        String generatedNumber = generateNumber(planBatch, serialNumber);
+
+        var newTransportationOrder = TransportationOrderDto.builder()
+                .id(UUID.randomUUID())
+                .consignor(planBatch.getConsignor())
+                .transportationContract(planBatch.getTransportationContract())
+                .material(planBatch.getMaterial())
+                .quantity(planBatch.getAmount().getValue())
+                .headLossCalculated(planBatch.isHeadLossCalculated())
+                .producer(planBatch.getProducer())
+                .departurePoint(planBatch.getDeparturePoint())
+                .destinationPoint(planBatch.getDestinationPoint())
+                .consignee(planBatch.getConsignee())
+                .tariffPayer(planBatch.getTransportationTariffPayer())
+                .market(planBatch.getMarket())
+                .exporter(planBatch.getExporter())
+                .ccd(planBatch.getGoodsDeclaration())
+                .portPositionNumber(planBatch.getPortPositionNumber())
+                .shippingDateSince(planBatch.getShippingDateSince())
+                .shippingDateTill(planBatch.getShippingDateTill())
+                .shippingPeriod(planBatch.getShippingPeriod())
+                .creationDate(LocalDate.now())
+                .number(generatedNumber)
+                .serialNumber(serialNumber)
+                .changeNumber(0)
+                .planBatch(planBatch)
+                .build();
+
+        planBatch.setTransportationOrder(newTransportationOrder);
+
+        return newTransportationOrder;
+    }
+
+    private String generateNumber(PlanBatchDto planBatch, int serialNumber) {
+        String cargoType = planBatch.getCargoType() == CargoType.OIL
+                ? transportationOrderPlacementBundle.getString("oilShort")
+                : transportationOrderPlacementBundle.getString("oilProductShort");
+        String registryNumber = planBatch.getTransportationContract().getRegistryNumber();
+
+        String removedLetterPrefix = registryNumber.replaceAll(String.format("^%s", cargoType), "");
+        String removedLeadingZeroes = removedLetterPrefix.replaceAll("^0+", "");
+
+        return String.format("%s%s-%05d", cargoType, removedLeadingZeroes, serialNumber);
+    }
+}

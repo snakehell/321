@@ -1,0 +1,116 @@
+package com.icicall.lukoil.superproject.db.inventories;
+
+import com.icicall.lukoil.superproject.application.inventories.InventoriesReportQuery;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Condition;
+import org.jooq.Field;
+import org.jooq.Record;
+import org.jooq.Select;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.util.List;
+
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static org.jooq.impl.DSL.count;
+import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class InventoriesReportQueryImpl implements InventoriesReportQuery {
+    private static final Field<Integer> POSITIONS_COUNT = field("positions_count", Integer.class);
+
+    Jooq jooq;
+
+    @Override
+    public List<InventoryReportDto> perform(@NonNull InventorySearchCriteria searchCriteria) {
+        val positionsInfo = buildPositionsInfo();
+
+        return jooq.create()
+                .select(INVENTORIES.ID,
+                        INVENTORIES.NUMBER,
+                        INVENTORIES.DATE,
+                        ROUTE_NODES.NAME,
+                        positionsInfo.field(POSITIONS_COUNT))
+                .from(INVENTORIES)
+                .join(ROUTE_NODES).on(INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(ROUTE_NODES.ID))
+                .outerApply(positionsInfo)
+                .where(buildCondition(searchCriteria))
+                .fetch(r -> InventoryReportDto.builder()
+                        .id(r.get(INVENTORIES.ID))
+                        .number(r.get(INVENTORIES.NUMBER))
+                        .date(r.get(INVENTORIES.DATE))
+                        .transshipmentPointName(r.get(ROUTE_NODES.NAME))
+                        .numberOfPositions(r.get(positionsInfo.field(POSITIONS_COUNT)))
+                        .build());
+    }
+
+    private Select<? extends Record> buildPositionsInfo() {
+        return select(count(INVENTORY_POSITIONS.ID).as(POSITIONS_COUNT))
+                .from(INVENTORY_POSITIONS)
+                .where(INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID))
+                    .and(INVENTORY_POSITIONS.DELETED.isFalse());
+    }
+
+    private Condition buildCondition(@NonNull InventorySearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getNumberTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNumberTemplate().strip());
+            condition = condition.and(INVENTORIES.NUMBER.likeIgnoreCase(pattern));
+        }
+
+        if (searchCriteria.getSinceDate() != null) {
+            condition = condition.and(INVENTORIES.DATE.ge(searchCriteria.getSinceDate()));
+        }
+
+        if (searchCriteria.getTillDate() != null) {
+            condition = condition.and(INVENTORIES.DATE.le(searchCriteria.getTillDate()));
+        }
+
+        if (searchCriteria.getTransshipmentPoint() != null) {
+            condition = condition.and(
+                    INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTransshipmentPoint().getId()));
+        }
+
+        if (searchCriteria.getMtrNode() != null || searchCriteria.getSalesContract() != null) {
+            condition = condition.and(buildPositionCondition(searchCriteria));
+        }
+
+        return condition;
+    }
+
+    private Condition buildPositionCondition(@NonNull InventorySearchCriteria searchCriteria) {
+        Condition condition = INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID);
+
+        if (searchCriteria.getMtrNode() != null) {
+            condition = condition.and(INVENTORY_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
+        }
+
+        if (searchCriteria.getSalesContract() != null) {
+            condition = condition.and(
+                    INVENTORY_POSITIONS.SALES_CONTRACT_ID.eq(searchCriteria.getSalesContract().getId()));
+        }
+
+        return exists(selectOne()
+                .from(INVENTORY_POSITIONS)
+                .where(condition));
+    }
+}

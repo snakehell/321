@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static java.util.stream.Collectors.toList;
 
@@ -37,5 +38,9 @@ public class OilTypeService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public OilTypeDto get(UUID id) {
+        return mapper.mapToDto(oilTypes.get(id));
     }
 }

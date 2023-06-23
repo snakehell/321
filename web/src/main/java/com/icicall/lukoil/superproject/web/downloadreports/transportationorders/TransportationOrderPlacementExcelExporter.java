@@ -1,0 +1,77 @@
+package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
+
+import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
+import org.springframework.stereotype.Component;
+
+import javax.faces.view.ViewScoped;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Component
+@ViewScoped
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class TransportationOrderPlacementExcelExporter {
+    private static final String SINGLE_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/transportationOrderSingleTemplate.xlsx";
+    private static final String MULTIPLE_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/transportationOrderMultipleTemplate.xlsx";
+
+    final PrintedFormHelper printedFormHelper;
+
+    public void downloadReport(TransportationOrderPrintedForm printedForm) throws IOException {
+        Map<String, Object> data = new HashMap<>();
+        data.put("report", printedForm);
+        data.put("dateFormatter", DateUtils.getDateFormatter());
+
+        ExcelProcessor excelProcessor = new ExcelProcessor(getTemplatePath(printedForm.isSingle()));
+
+        byte[] bytes = excelProcessor.process(data);
+
+        var fileName = printedFormHelper.generateFileName(
+                getFilename(printedForm.isCreation(), printedForm.isSingle()),
+                getParametersForFilename(printedForm)
+        );
+
+        Faces.sendFile(bytes, fileName, true);
+    }
+
+    private String getTemplatePath(boolean isSingle) {
+        return isSingle
+                ? SINGLE_TEMPLATE_PATH
+                : MULTIPLE_TEMPLATE_PATH;
+    }
+
+    private String getFilename(boolean isCreation, boolean isSingle) {
+        String fileName;
+
+        if (isCreation) {
+            fileName = isSingle
+                    ? "transportationOrder"
+                    : "transportationOrderMultiple";
+        } else {
+            fileName = isSingle
+                    ? "transportationOrderCorrection"
+                    : "transportationOrderCorrectionMultiple";
+        }
+
+        return fileName;
+    }
+
+    private List<String> getParametersForFilename(TransportationOrderPrintedForm printedForm) {
+        var formattedDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
+
+        return printedForm.isSingle()
+                ? List.of(printedForm.getItem().getSalesOrder(), formattedDate)
+                : List.of(formattedDate);
+    }
+}

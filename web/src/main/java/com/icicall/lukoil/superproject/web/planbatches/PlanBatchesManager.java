@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
@@ -13,20 +15,39 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
+import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.PlanBatchTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter;
+import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.SupplyDirectionConverter;
+import com.icicall.lukoil.superproject.web.converters.TransferStatusFilterConverter;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -36,6 +57,8 @@ import java.util.ResourceBundle;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
+    final TransportationOrderPlacementService placementService;
+    final TransportationOrderPlacementExcelExporter transportationOrderExporter;
     final PlanBatchCopyStrategy copyStrategy;
     final ResourceBundle messagesBundle;
 
@@ -44,6 +67,8 @@ public class PlanBatchesManager implements Serializable {
 
     @Getter
     List<PlanBatchReportDto> items;
+
+    TransportationOrderPrintedForm printedForm;
 
     @Getter
     @Setter
@@ -63,6 +88,7 @@ public class PlanBatchesManager implements Serializable {
         }
 
         items = planBatchService.getReports(filters.toSearchCriteria());
+        filters.save();
     }
 
     public void onAllSelected() {
@@ -87,12 +113,49 @@ public class PlanBatchesManager implements Serializable {
         filters.setOilType(null);
     }
 
+    public void prepareToPlaceOrder(PlanBatchDto planBatch) {
+        printedForm = placementService.buildPrintedForm(List.of(planBatch), TransportationOrderType.SINGLE);
+
+        clickHiddenDownloadButton();
+    }
+
+    public void downloadTransportationOrderPlacement() throws IOException {
+        transportationOrderExporter.downloadReport(printedForm);
+    }
+
+    private void clickHiddenDownloadButton() {
+        String script = "document.getElementById('hiddenDownloadPlaceOrder').click()";
+        Ajax.oncomplete(script);
+    }
+
+    public Collection<RequestHistory> getPlanBatchRequestHistory(Integer planBatchId) {
+        if (planBatchId != null) {
+            return planBatchService.getPlanBatchRequestHistory(planBatchId);
+        }
+        return Collections.emptyList();
+    }
+
     @Component
     @ViewScoped
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
+        WorkplaceSettingsHolder workplaceSettings;
+
+        WorkplaceFilter<String> templateFilter;
+        WorkplaceFilter<PlanBatchType> planBatchTypeFilter;
+        WorkplaceFilter<CargoType> cargoTypeFilter;
+        WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
+        WorkplaceFilter<OilTypeDto> oilTypeFilter;
+        WorkplaceFilter<CounterpartyDto> producerFilter;
+        WorkplaceFilter<SupplyDirectionDto> supplyDirectionFilter;
+        WorkplaceFilter<YearMonth> shippingPeriodFilter;
+        WorkplaceFilter<ContractDto> purchaseContractFilter;
+        WorkplaceFilter<ContractDto> salesContractFilter;
+        WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
+        WorkplaceFilter<TransferStatus> transferStatusFilter;
+
         String userName;
         String template;
         PlanBatchType planBatchType;
@@ -107,15 +170,110 @@ public class PlanBatchesManager implements Serializable {
         ShipmentConditionDto shipmentCondition;
         TransferStatus transferStatus;
 
-        public Filters(User currentUser, AvailableCargoTypes availableCargoTypes) {
+        public Filters(WorkplaceSettingsHolder workplaceSettings,
+                       User currentUser,
+                       AvailableCargoTypes availableCargoTypes,
+                       StringFilterConverter stringFilterConverter,
+                       PlanBatchTypeFilterConverter planBatchTypeFilterConverter,
+                       CargoTypeFilterConverter cargoTypeFilterConverter,
+                       MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
+                       OilTypeFilterConverter oilTypeFilterConverter,
+                       CounterpartyFilterConverter counterpartyFilterConverter,
+                       SupplyDirectionConverter supplyDirectionConverter,
+                       ContractFilterConverter contractFilterConverter,
+                       ShipmentConditionConverter shipmentConditionConverter,
+                       TransferStatusFilterConverter transferStatusFilterConverter) {
+
+            this.workplaceSettings = workplaceSettings;
             this.userName = currentUser.getUsername();
 
-            this.cargoType = availableCargoTypes.getValues()
+            createFilters(stringFilterConverter,
+                    planBatchTypeFilterConverter,
+                    cargoTypeFilterConverter,
+                    mtrNodeFilterConverter,
+                    oilTypeFilterConverter,
+                    counterpartyFilterConverter,
+                    supplyDirectionConverter,
+                    contractFilterConverter,
+                    shipmentConditionConverter,
+                    transferStatusFilterConverter);
+
+            setFiltersValues(availableCargoTypes);
+        }
+
+        private void createFilters(StringFilterConverter stringFilterConverter,
+                                   PlanBatchTypeFilterConverter planBatchTypeFilterConverter,
+                                   CargoTypeFilterConverter cargoTypeFilterConverter,
+                                   MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
+                                   OilTypeFilterConverter oilTypeFilterConverter,
+                                   CounterpartyFilterConverter counterpartyFilterConverter,
+                                   SupplyDirectionConverter supplyDirectionConverter,
+                                   ContractFilterConverter contractFilterConverter,
+                                   ShipmentConditionConverter shipmentConditionConverter,
+                                   TransferStatusFilterConverter transferStatusFilterConverter) {
+
+            templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
+            planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
+            cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
+            mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
+            oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
+            producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
+            supplyDirectionFilter = new WorkplaceFilter<>("supplyDirectionFilter", supplyDirectionConverter);
+            shippingPeriodFilter = WorkplaceFilter.ofYearMonth("shippingPeriodFilter");
+            purchaseContractFilter = new WorkplaceFilter<>("purchaseContractFilter", contractFilterConverter);
+            salesContractFilter = new WorkplaceFilter<>("salesContractFilter", contractFilterConverter);
+            shipmentConditionFilter =
+                    new WorkplaceFilter<>("shipmentConditionFilter", shipmentConditionConverter);
+            transferStatusFilter = new WorkplaceFilter<>("transferStatusFilter", transferStatusFilterConverter);
+        }
+
+        private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
+            template = workplaceSettings.getFilterValue(templateFilter)
+                    .orElse(null);
+            planBatchType = workplaceSettings.getFilterValue(planBatchTypeFilter)
+                    .orElse(null);
+
+            CargoType cargoTypeDefaultValue = availableCargoTypes.getValues()
                     .stream()
                     .findFirst()
                     .orElse(null);
+            cargoType = workplaceSettings.getFilterValue(cargoTypeFilter)
+                    .orElse(cargoTypeDefaultValue);
 
-            shippingPeriod = YearMonth.now();
+            mtrNode = workplaceSettings.getFilterValue(mtrNodeFilter)
+                    .orElse(null);
+            oilType = workplaceSettings.getFilterValue(oilTypeFilter)
+                    .orElse(null);
+            producer = workplaceSettings.getFilterValue(producerFilter)
+                    .orElse(null);
+            supplyDirection = workplaceSettings.getFilterValue(supplyDirectionFilter)
+                    .orElse(null);
+            shippingPeriod = workplaceSettings.getFilterValue(shippingPeriodFilter)
+                    .orElse(YearMonth.now());
+            purchaseContract = workplaceSettings.getFilterValue(purchaseContractFilter)
+                    .orElse(null);
+            salesContract = workplaceSettings.getFilterValue(salesContractFilter)
+                    .orElse(null);
+            shipmentCondition = workplaceSettings.getFilterValue(shipmentConditionFilter)
+                    .orElse(null);
+            transferStatus = workplaceSettings.getFilterValue(transferStatusFilter)
+                    .orElse(null);
+        }
+
+        void save() {
+            workplaceSettings.setFilterValue(templateFilter, template);
+            workplaceSettings.setFilterValue(planBatchTypeFilter, planBatchType);
+            workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
+            workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
+            workplaceSettings.setFilterValue(oilTypeFilter, oilType);
+            workplaceSettings.setFilterValue(producerFilter, producer);
+            workplaceSettings.setFilterValue(supplyDirectionFilter, supplyDirection);
+            workplaceSettings.setFilterValue(shippingPeriodFilter, shippingPeriod);
+            workplaceSettings.setFilterValue(purchaseContractFilter, purchaseContract);
+            workplaceSettings.setFilterValue(salesContractFilter, salesContract);
+            workplaceSettings.setFilterValue(shipmentConditionFilter, shipmentCondition);
+            workplaceSettings.setFilterValue(transferStatusFilter, transferStatus);
+            workplaceSettings.save();
         }
 
         public PlanBatchSearchCriteria toSearchCriteria() {

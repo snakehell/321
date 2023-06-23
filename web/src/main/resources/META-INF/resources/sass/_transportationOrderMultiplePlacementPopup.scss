@@ -1,0 +1,11 @@
+.multiple-placement-popup {
+  .inline-search-button {
+    position: relative;
+    top: 2rem;
+    float: right;
+
+    .ui-commandlink {
+      width: 150px;
+    }
+  }
+}

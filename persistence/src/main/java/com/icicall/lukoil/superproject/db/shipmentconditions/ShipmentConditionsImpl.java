@@ -10,8 +10,10 @@ import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 
@@ -21,6 +23,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentConditionsImpl implements ShipmentConditions {
     Jooq jooq;
+    EntityManager entityManager;
 
     @Override
     public Optional<ShipmentCondition> findByCode(String code) {
@@ -37,5 +40,10 @@ public class ShipmentConditionsImpl implements ShipmentConditions {
                 .select()
                 .from(SHIPMENT_CONDITIONS);
         return jooq.fetch(query, ShipmentCondition.class);
+    }
+
+    @Override
+    public ShipmentCondition get(UUID id) {
+        return entityManager.find(ShipmentCondition.class, id);
     }
 }

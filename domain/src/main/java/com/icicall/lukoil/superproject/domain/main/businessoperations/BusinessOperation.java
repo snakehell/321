@@ -30,7 +30,7 @@ public class BusinessOperation {
      */
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
-    UUID uuid = UUID.randomUUID();
+    UUID id = UUID.randomUUID();
 
     /**
      * Номер.

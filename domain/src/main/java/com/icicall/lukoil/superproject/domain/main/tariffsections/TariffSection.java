@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.tariffs.Tariff;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
@@ -24,6 +25,7 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,6 +38,7 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
+@NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TariffSection {
     /**
@@ -87,9 +90,22 @@ public class TariffSection {
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "tariffSection", orphanRemoval = true)
     List<Tariff> tariffs = new ArrayList<>();
 
+    public TariffSection(CargoType cargoType) {
+        this.cargoType = cargoType;
+    }
+
     /**
      * Признак активности.
      */
     @Column(name = "active")
     boolean active = true;
+
+    public void setTariffs(Collection<Tariff> tariffs) {
+        this.tariffs.clear();
+
+        if (tariffs != null) {
+            tariffs.forEach(t -> t.setTariffSection(this));
+            this.tariffs.addAll(tariffs);
+        }
+    }
 }

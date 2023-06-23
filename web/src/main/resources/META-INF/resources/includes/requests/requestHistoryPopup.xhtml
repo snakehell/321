@@ -1,0 +1,51 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+    <h:form id="requestHistoryPopupForm">
+        <i:popup id="requestHistoryPopup"
+                 title="#{applicationBundle['requestsHistory']}"
+                 styleClass="block-content-popup">
+            <i:stickyTableHeader for="requestsTable"/>
+            <!--@elvariable id="historyItem" type="com.icicall.lukoil.superproject.common.web.requests.RequestHistory"-->
+            <p:dataTable id="requestsTable"
+                         value="#{requestHistoryPopup.items}"
+                         var="requestItem"
+                         sortBy="#{historyItem.messageId}"
+                         tableStyleClass="if-data-table highlight"
+                         emptyMessage="#{dataTableBundle['noData']}">
+                <p:column headerText="#{applicationBundle['request']}"
+                          styleClass="text"
+                          groupRow="true">
+                    #{requestItem.messageId}
+                    <br/>
+                    #{not empty requestItem.username ? requestItem.username.concat(', ') : ''}
+                    #{not empty requestItem.systemReceiver ? requestItem.systemReceiver.concat(', ') : ''}
+                    #{if:formatDateTime(requestItem.timestamp, 'dd.MM.yyyy HH:mm')}
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['status']}"
+                          styleClass="short-text">
+                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, requestItem.status)}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['received']}"
+                          styleClass="date-time">
+                    <h:outputText value="#{if:formatDateTime(requestItem.responseTimestamp, 'dd.MM.yyyy HH:mm')}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['externalCode']}"
+                          styleClass="short-text">
+                    <h:outputText value="#{requestItem.externalCode}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['messages']}"
+                          styleClass="text preformatted">
+                    <h:outputText value="#{requestItem.messages}"/>
+                </p:column>
+            </p:dataTable>
+        </i:popup>
+    </h:form>
+</ui:composition>

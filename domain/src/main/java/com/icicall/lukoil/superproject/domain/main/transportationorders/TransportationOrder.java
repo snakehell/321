@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,7 +14,6 @@ import lombok.ToString;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
-import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
@@ -94,8 +94,8 @@ public class TransportationOrder {
     /**
      * Порядковый номер изменения заказа.
      */
-    @Column(name = "change_number")
-    Integer changeNumber;
+    @Column(name = "change_number", nullable = false)
+    int changeNumber = 0;
 
     /**
      * Рынок/Категория поставки.
@@ -273,6 +273,31 @@ public class TransportationOrder {
     String declaration;
 
     /**
+     * Маршрут (справочник ТН «Маршруты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "route_id")
+    Route route;
+
+    /**
+     * Номер позиции в порту.
+     */
+    @Column(name = "port_position_number")
+    String portPositionNumber;
+
+    /**
+     * Дата начала отгрузки.
+     */
+    @Column(name = "shipping_date_since")
+    LocalDate shippingDateSince;
+
+    /**
+     * Дата окончания отгрузки.
+     */
+    @Column(name = "shipping_date_till")
+    LocalDate shippingDateTill;
+
+    /**
      * Признак удаления.
      */
     @Column(name = "deleted", nullable = false)
@@ -281,6 +306,11 @@ public class TransportationOrder {
     /**
      * Раскладка по сервисным участкам, плановый объем.
      */
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "transportationOrder", orphanRemoval = true)
+    @OneToMany(mappedBy = "transportationOrder")
     List<OrderService> services = new ArrayList<>();
+
+    @Column(name = "transportation_order_type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    TransportationOrderType transportationOrderType;
 }

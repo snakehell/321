@@ -29,8 +29,10 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import javax.persistence.Version;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -140,6 +142,14 @@ public class TransshipmentAct {
     @Column(name = "customs_cargo_declaration")
     String customsCargoDeclaration;
 
+    /**
+     * Время последнего изменения задачи (время последнего сохранения в БД).
+     */
+    @Version
+    @Column(name = "last_change_timestamp", nullable = false)
+    @EqualsAndHashCode.Include
+    Instant lastChangeTimestamp;
+
     @ElementCollection
     @CollectionTable(name = "transshipment_act_amounts",
             joinColumns = @JoinColumn(name = "transshipment_act_id"))
@@ -157,4 +167,46 @@ public class TransshipmentAct {
      */
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "transshipmentAct", orphanRemoval = true)
     Set<VolumeWeightRecalculationParam> volumeWeightRecalculationParams = new HashSet<>();
+
+    /**
+     * Дополнительные документы к акту.
+     */
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "transshipmentAct", orphanRemoval = true)
+    Set<AdditionalDocument> additionalDocuments = new HashSet<>();
+
+    public void setAmounts(Set<Amount> amounts) {
+        this.amounts.clear();
+
+        if (amounts != null) {
+            this.amounts.addAll(amounts);
+        }
+    }
+
+    public void setPositions(Set<TransshipmentActPosition> positions) {
+        this.positions.clear();
+
+        if (positions != null) {
+            positions.forEach(p -> p.setTransshipmentAct(this));
+            this.positions.addAll(positions);
+        }
+    }
+
+    public void setVolumeWeightRecalculationParams(
+            Set<VolumeWeightRecalculationParam> volumeWeightRecalculationParams) {
+        this.volumeWeightRecalculationParams.clear();
+
+        if (volumeWeightRecalculationParams != null) {
+            volumeWeightRecalculationParams.forEach(p -> p.setTransshipmentAct(this));
+            this.volumeWeightRecalculationParams.addAll(volumeWeightRecalculationParams);
+        }
+    }
+
+    public void setAdditionalDocuments(Set<AdditionalDocument> additionalDocuments) {
+        this.additionalDocuments.clear();
+
+        if (additionalDocuments != null) {
+            additionalDocuments.forEach(p -> p.setTransshipmentAct(this));
+            this.additionalDocuments.addAll(additionalDocuments);
+        }
+    }
 }

@@ -1,0 +1,104 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+
+    <div jsf:id="tariffSectionTariffEditor"
+         jsf:rendered="#{tariffEditor.opened}"
+         class="card">
+
+        <div class="card-content">
+            <c:set var="tariff" value="#{tariffEditor.tariff}"/>
+
+            <div class="card-title">
+                <p:commandLink type="button"
+                               process="tariffSectionEditorForm:tariffSectionEditor:content"
+                               partialSubmit="true"
+                               update="tariffSectionEditorForm:tariffSectionEditor:content"
+                               action="#{tariffEditor.close()}"
+                               immediate="true"
+                               class="btn-flat backward-button">
+                    <i class="fa fa-arrow-left"/>
+                </p:commandLink>
+
+                <h:outputText value="#{applicationBundle['tariff']}"
+                              styleClass="title"/>
+            </div>
+
+
+            <div class="editor-block">
+                <div class="row">
+                    <i:inputText value="#{tariff.id}"
+                                 label="#{portalBundle['id']}"
+                                 disabled="true"
+                                 styleClass="col s12"/>
+
+                    <i:datepicker value="#{tariff.startDate}"
+                                  label="#{applicationBundle['actionStartDate']}"
+                                  disabled="#{!tariff.manually}"
+                                  styleClass="col s12 m4"/>
+
+                    <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
+                                                                      value="#{tariff.serviceType}"
+                                                                      label="#{applicationBundle['material']}"
+                                                                      required="true"
+                                                                      cargoType="#{tariff.tariffSection.cargoType}"
+                                                                      disabled="#{!tariff.manually}"
+                                                                      styleClass="col s12 m8"/>
+
+                    <i:inputText value="#{tariff.price}"
+                                 label="#{applicationBundle['price']}"
+                                 disabled="#{!tariff.manually}"
+                                 styleClass="col s12 m4">
+                        <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    </i:inputText>
+
+                    <i:selectOneMenu value="#{tariff.currency}"
+                                     label="#{applicationBundle['currency']}"
+                                     disabled="#{!tariff.manually}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     styleClass="col s12 m4">
+                        <f:selectItems value="#{tariffManager.currencies}"
+                                       var="cur"
+                                       itemLabel="#{cur.name}"/>
+                    </i:selectOneMenu>
+
+                    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Unit"
+                                       var="Unit"/>
+                    <i:selectOneMenu value="#{tariff.unit}"
+                                     label="#{applicationBundle['unit']}"
+                                     disabled="#{!tariff.manually}"
+                                     styleClass="col s12 m4">
+                        <f:selectItem/>
+                        <f:selectItems value="#{Unit.values()}"
+                                       var="unit"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, unit)}"/>
+                    </i:selectOneMenu>
+                </div>
+            </div>
+
+            <div class="card-action">
+                <p:remoteCommand name="closeTariffSectionTariffEditor"
+                                 actionListener="#{tariffEditor.close()}"
+                                 process="@this tariffSectionEditorForm:tariffSectionEditor:content"
+                                 update="tariffSectionEditorForm:tariffSectionEditor:content"
+                                 partialSubmit="true"/>
+                <p:commandLink value="#{portalBundle['ok']}"
+                               action="#{tariffEditor.save()}"
+                               partialSubmit="true"
+                               process="@this tariffSectionEditorForm:tariffSectionEditor:content"
+                               rendered="#{accessLevels.canWrite() and tariff.manually}"
+                               styleClass="btn waves-effect waves-light"
+                               update="tariffSectionEditorForm:tariffSectionEditor:content">
+                </p:commandLink>
+            </div>
+        </div>
+    </div>
+</ui:composition>

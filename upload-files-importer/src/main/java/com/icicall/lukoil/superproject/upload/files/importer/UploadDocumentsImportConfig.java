@@ -1,0 +1,99 @@
+package com.icicall.lukoil.superproject.upload.files.importer;
+
+import com.icicall.ideal.integrator.importer.api.Config;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramReceiptDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
+import com.icicall.lukoil.superproject.domain.main.routes.Route;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceSaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActMergeStrategy;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collection;
+import java.util.Optional;
+
+@Component
+@Transactional
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class UploadDocumentsImportConfig {
+    TransportationOrderSearchStrategy transportationOrderSearchStrategy;
+    TransportationOrderMergeStrategy transportationOrderMergeStrategy;
+    TransportationOrderService transportationOrderService;
+    RouteSearchStrategy routeSearchStrategy;
+    RouteMergeStrategy routeMergeStrategy;
+    RouteSaveStrategy routeSaveStrategy;
+    OrderServicesSearchStrategy orderServicesSearchStrategy;
+    OrderServiceMergeStrategy orderServiceMergeStrategy;
+    OrderServiceSaveStrategy orderServiceSaveStrategy;
+    ServicePaymentSearchStrategy servicePaymentSearchStrategy;
+    ServicePaymentMergeStrategy servicePaymentMergeStrategy;
+    ServicePaymentSaveStrategy servicePaymentSaveStrategy;
+    TransshipmentActMergeStrategy transshipmentActMergeStrategy;
+    TransshipmentActService transshipmentActService;
+
+
+    public Config<OrderDto, TransportationOrder> transportationOrderImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                transportationOrderSearchStrategy,
+                () -> null,
+                transportationOrderMergeStrategy,
+                (entity, status) -> Optional.of(transportationOrderService.save(entity)));
+    }
+
+    public Config<Collection<TariffSectionDto>, Route> routeSectionImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                routeSearchStrategy,
+                () -> null,
+                routeMergeStrategy,
+                routeSaveStrategy);
+    }
+
+    public Config<Collection<ServiceDto>, OrderServicesData> orderServiceImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                orderServicesSearchStrategy,
+                () -> null,
+                orderServiceMergeStrategy,
+                orderServiceSaveStrategy);
+    }
+
+    public Config<Collection<ServicePaymentDto>, ServicePaymentsData> servicePaymentImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                servicePaymentSearchStrategy,
+                () -> null,
+                servicePaymentMergeStrategy,
+                servicePaymentSaveStrategy);
+    }
+
+    public Config<RouteTelegramReceiptDto, TransshipmentAct> transshipmentActImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                (dto, status) -> null,
+                TransshipmentAct::new,
+                transshipmentActMergeStrategy,
+                (entity, status) -> Optional.of(transshipmentActService.save(entity)));
+    }
+}

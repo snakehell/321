@@ -5,9 +5,13 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DateUtils {
+    public static DateTimeFormatter getDateFormatter() {
+        return DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    }
 
     public static LocalDate getStartOfMonth(@NonNull LocalDate date) {
         return date.withDayOfMonth(1);

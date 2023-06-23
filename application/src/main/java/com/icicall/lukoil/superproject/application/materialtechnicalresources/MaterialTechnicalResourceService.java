@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.materialtechnicalresources;
 
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import lombok.AccessLevel;
@@ -26,6 +27,11 @@ public class MaterialTechnicalResourceService {
 
     public Optional<MaterialTechnicalResource> findByCode(String code) {
         return resources.findByCode(code);
+    }
+
+    public Optional<MaterialTechnicalResource> findByCode(
+            String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging) {
+        return resources.findByCode(code, externalEncodingDictionaryBelonging);
     }
 
     @Transactional

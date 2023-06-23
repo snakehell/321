@@ -24,6 +24,7 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectDistinct;
 
@@ -105,6 +106,13 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
         if (searchCriteria.getIds() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(searchCriteria.getIds()));
+        }
+
+        if (searchCriteria.getPlanBatchId() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
+                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID).from(TRANSSHIPMENT_ACT_POSITIONS)
+                            .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId())))
+            );
         }
 
         return condition;

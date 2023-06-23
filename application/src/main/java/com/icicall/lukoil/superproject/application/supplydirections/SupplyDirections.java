@@ -6,6 +6,7 @@ import lombok.NonNull;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface SupplyDirections {
 
@@ -14,4 +15,6 @@ public interface SupplyDirections {
     SupplyDirection add(SupplyDirection supplyDirection);
 
     Collection<SupplyDirection> getAll(@NonNull SupplyDirectionSearchCriteria searchCriteria);
+
+    SupplyDirection get(UUID id);
 }

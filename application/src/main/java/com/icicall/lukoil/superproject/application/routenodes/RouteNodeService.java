@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.routenodes;
 
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -24,6 +25,11 @@ public class RouteNodeService {
 
     public Optional<RouteNode> findByCode(String code) {
         return resources.findByCode(code);
+    }
+
+    public Optional<RouteNode> findByCode(
+            String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging) {
+        return resources.findByCode(code, externalEncodingDictionaryBelonging);
     }
 
     @Transactional

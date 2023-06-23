@@ -35,6 +35,7 @@ verify_and_store_artifacts:
     paths:
       - integration/target/*.jar
       - web/target/*.jar
+      - mail-uploader/target/*.jar
   only:
     - tags
 
@@ -51,6 +52,7 @@ containerize:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --context $CI_PROJECT_DIR/integration --destination $CI_REGISTRY_IMAGE/integration:$CI_COMMIT_TAG --cleanup
     - /kaniko/executor --context $CI_PROJECT_DIR/web --destination $CI_REGISTRY_IMAGE/web:$CI_COMMIT_TAG --cleanup
+    - /kaniko/executor --context $CI_PROJECT_DIR/mail-uploader --destination $CI_REGISTRY_IMAGE/mail-uploader:$CI_COMMIT_TAG --cleanup
     - /kaniko/executor --context $CI_PROJECT_DIR/keycloak --destination $CI_REGISTRY_IMAGE/keycloak:$CI_COMMIT_TAG --cleanup
     - /kaniko/executor --context $CI_PROJECT_DIR/keycloak/setup --destination $CI_REGISTRY_IMAGE/keycloak-setup:$CI_COMMIT_TAG --cleanup
     - /kaniko/executor --context $CI_PROJECT_DIR/nginx --destination $CI_REGISTRY_IMAGE/nginx:$CI_COMMIT_TAG --cleanup

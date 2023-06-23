@@ -111,6 +111,6 @@ public class OrderService {
     /**
      * Платежи по сервисным участкам.
      */
-    @OneToMany(cascade = CascadeType.ALL, mappedBy = "orderService", orphanRemoval = true)
+    @OneToMany(mappedBy = "orderService", cascade = CascadeType.REMOVE)
     List<ServicePayment> payments = new ArrayList<>();
 }

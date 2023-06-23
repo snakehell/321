@@ -1,11 +1,16 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:cc="http://xmlns.jcp.org/jsf/composite"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
-                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:if="http://icicall.com/idealfaces/functions"
-                xmlns:f="http://xmlns.jcp.org/jsf/core">
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
+
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.planbatches.PlanBatchChooser">
         <cc:attribute name="value" required="true"/>
         <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
@@ -17,6 +22,13 @@
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
+        <cc:attribute name="shippingPeriod" type="java.time.YearMonth"/>
+        <cc:attribute name="producer" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
+        <cc:attribute name="supplyDirection" type="com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto"/>
+        <cc:attribute name="materialTechnicalResource"
+                      type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"/>
+        <cc:attribute name="oilType" type="com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto"/>
     </cc:interface>
 
     <cc:implementation>
@@ -24,11 +36,14 @@
             <i:chooser id="chooser"
                        value="#{cc.attrs.value}"
                        label="#{cc.attrs.label}"
-                       searchAction="#{planBatchChooserManager.search(cc.getSearchCriteria())}"
+                       searchAction="#{planBatchChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                       clearSearchResultBeforePopupOpen="true"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{planBatch -> planBatch.number}"
-                       renderOnSearch="number"
+                       valueFormatter="#{planBatch -> of:format2('&#123;0&#125;, &#123;1&#125;',
+                                                                   of:formatNumber(planBatch.id, '#'),
+                                                                   planBatch.shippingPeriod)}"
+                       renderOnSearch="template"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
                        styleClass="#{cc.attrs.styleClass} chooser-with-details">
@@ -36,20 +51,80 @@
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.number}"/>
+                        <h:outputText value="#{item.id}, #{item.shippingPeriod}"/>
                     </div>
 
                     <div class="details">
-                        #{applicationBundle['cargoType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoType)}}
+                        <h:outputText value="#{applicationBundle['cargo']}: #{item.cargoType eq CargoType.OIL ? item.oilType.name : item.material.name};"/>
+                        <h:outputText value=" #{applicationBundle['volumeTon']}: #{of:formatNumber(item.amount.value, '#,##0.###')}"/>
+
+                        <h:outputText value="; #{applicationBundle['producer']}: #{item.producer.name}"
+                                      rendered="#{not empty item.producer}"/>
+
+                        <h:outputText value="; #{applicationBundle['supplyDirection']}: #{item.supplyDirection.name}"
+                                      rendered="#{not empty item.supplyDirection}"/>
+
+                        <h:outputText value="; #{applicationBundle['routeTelegramNumber']}: #{item.transportationOrder.routeTelegramNumber}"
+                                      rendered="#{not empty item.transportationOrder.routeTelegramNumber}"/>
+
+                        <h:outputText value="; #{applicationBundle['paymentAssignmentNumber']}: #{item.transportationOrder.paymentAssignmentNumber}"
+                                      rendered="#{not empty item.transportationOrder.paymentAssignmentNumber}"/>
                     </div>
                 </f:facet>
 
                 <div class="row">
-                    <div class="input-field col s6">
-                        <p:inputText id="number"
-                                     value="#{cc.number}"
-                                     placeholder="#{applicationBundle['batchNumber']}"/>
-                    </div>
+                    <i:inputText id="template"
+                                 value="#{cc.template}"
+                                 label="#{portalBundle['search']}"
+                                 styleClass="col s12 m4"/>
+
+                    <i:selectOneMenu value="#{cc.cargoType}"
+                                     label="#{applicationBundle['cargoType']}"
+                                     disabled="#{not empty cc.attrs.cargoType}"
+                                     styleClass="col s12 m4">
+                        <f:selectItem/>
+                        <f:selectItems value="#{availableCargoTypes.values}"
+                                       var="planBatchCargoType"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchCargoType)}"/>
+                    </i:selectOneMenu>
+
+                    <i:inputText value="#{cc.cargoNameTemplate}"
+                                 label="#{applicationBundle['cargo']}"
+                                 rendered="#{empty cc.attrs.oilType
+                                            or empty cc.attrs.materialTechnicalResource
+                                            or not empty cc.attrs.cargoType}"
+                                 disabled="#{not empty cc.attrs.oilType or not empty cc.attrs.materialTechnicalResource}"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.attrs.materialTechnicalResource.name}"
+                                 label="#{applicationBundle['material']}"
+                                 rendered="#{not empty cc.attrs.oilType
+                                             and not empty cc.attrs.materialTechnicalResource
+                                             and empty cc.attrs.cargoType}"
+                                 disabled="true"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.attrs.oilType.name}"
+                                 label="#{applicationBundle['oilType']}"
+                                 rendered="#{not empty cc.attrs.oilType
+                                             and not empty cc.attrs.materialTechnicalResource
+                                             and empty cc.attrs.cargoType}"
+                                 disabled="true"
+                                 styleClass="col s12 m4"/>
+
+                    <i:yearMonthChooser value="#{cc.shippingPeriod}"
+                                        label="#{portalBundle['month']}"
+                                        styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.producerNameTemplate}"
+                                 label="#{applicationBundle['producer']}"
+                                 disabled="#{not empty cc.attrs.producer}"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.supplyDirectionNameTemplate}"
+                                 label="#{applicationBundle['supplyDirection']}"
+                                 disabled="#{not empty cc.attrs.supplyDirection}"
+                                 styleClass="col s12 m4"/>
                 </div>
             </i:chooser>
         </div>

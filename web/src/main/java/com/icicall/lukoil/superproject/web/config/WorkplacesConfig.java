@@ -33,6 +33,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Танкерные номинации.
+     */
+    @Bean
+    public Workplace tankerloadsWorkplace() {
+        return Workplace.builder()
+                .id("main.tankerloads")
+                .path("/main/tankerloads.xhtml")
+                .build();
+    }
+
+    /**
      * Соответствие кодировок справочников.
      */
     @Bean
@@ -44,6 +55,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Акты инвентаризации.
+     */
+    @Bean
+    public Workplace inventoriesWorkplace() {
+        return Workplace.builder()
+                .id("main.inventories")
+                .path("/main/inventories.xhtml")
+                .build();
+    }
+
+    /**
      * "Акты слива, отгрузки и перевалки".
      */
     @Bean
@@ -51,6 +73,14 @@ public class WorkplacesConfig {
         return Workplace.builder()
                 .id("monitoring.transshipmentActsIntegration")
                 .path("/monitoring/transshipmentActsIntegration.xhtml")
+                .build();
+    }
+
+    @Bean
+    public Workplace documentsUploaderWorkplace() {
+        return Workplace.builder()
+                .id("main.filesLoading")
+                .path("/filesloading/filesLoading.xhtml")
                 .build();
     }
 
@@ -88,6 +118,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Маршруты".
+     */
+    @Bean
+    public Workplace routesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.routes")
+                .path("/dictionaries/routes.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Танкеры".
      */
     @Bean
@@ -106,6 +147,17 @@ public class WorkplacesConfig {
         return Workplace.builder()
                 .id("dictionaries.counterparties")
                 .path("/dictionaries/counterparties.xhtml")
+                .build();
+    }
+
+    /**
+     * Справочник "Тарифы".
+     */
+    @Bean
+    public Workplace tariffsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.tariffs")
+                .path("/dictionaries/tariffs.xhtml")
                 .build();
     }
 }

@@ -31,9 +31,18 @@
             </div>
 
             <div class="editor-block">
-                <div class="row">
-                    <super:planBatchChooser label="#{applicationBundle['planBatch']}"
+                <div class="row" jsf:id="transshipmentActPositionEditorBlock">
+                    <p:remoteCommand name="onPlanBatchChanged"
+                                     process="@this positionPlanBatchChooser"
+                                     update="transshipmentActPositionEditorBlock"
+                                     partialSubmit="true"/>
+
+                    <super:planBatchChooser id="positionPlanBatchChooser"
+                                            label="#{applicationBundle['planBatch']}"
                                             value="#{position.planBatch}"
+                                            cargoType="#{position.transshipmentAct.cargoType}"
+                                            shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
+                                            onChange="onPlanBatchChanged();"
                                             styleClass="col s12 m6"/>
 
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
@@ -58,12 +67,12 @@
                                            disabled="true"
                                            styleClass="col s12 m6"/>
 
-                    <super:counterpartyChooser label="#{applicationBundle['producer']}"
-                                               value="#{empty position.planBatch
-                                                        ? position.shipment.refinery
-                                                        : position.planBatch.producer}"
-                                               disabled="true"
-                                               styleClass="col s12 m6"/>
+                    <i:inputText label="#{applicationBundle['producer']}"
+                                 value="#{empty position.planBatch
+                                            ? position.shipment.refinery.name
+                                            : position.planBatch.producer.name}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
                     <super:supplyDirectionChooser label="#{applicationBundle['supplyDirection']}"
                                                   value="#{position.planBatch.supplyDirection}"

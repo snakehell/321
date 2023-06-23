@@ -1,0 +1,161 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <c:set var="selectedOrder"
+           value="#{planBatchEditor.selectedTransportationOrder}"/>
+
+    <div class="editor-block">
+        <div class="row valign-wrapper">
+            <i:inputText id="transportationOrderNumber"
+                         label="#{applicationBundle['orderNumber']}"
+                         value="#{selectedOrder.number}"
+                         disabled="true"
+                         styleClass="col s12 m6"/>
+
+            <i:selectOneMenu id="orderChangeVersionSelectOneMenu"
+                             value="#{planBatchEditor.selectedTransportationOrder}"
+                             label="#{applicationBundle['orderChangeVersion']}"
+                             converter="#{selectItemsIdentifiableConverter}"
+                             disabled="#{empty planBatchEditor.transportationOrders}"
+                             hideNoSelectionOption="true"
+                             styleClass="col s12 m3">
+                <f:selectItem itemLabel=""
+                              noSelectionOption="true"/>
+                <f:selectItems value="#{planBatchEditor.transportationOrders}"
+                               var="order"
+                               itemLabel="#{order.changeNumber}"/>
+                <p:ajax event="change"
+                        process="@this"
+                        listener="#{planBatchEditor.onSelectedTransportationOrderChange()}"
+                        update="orderChangeVersionSelectOneMenu
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderNumber
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:legacyVersionMessage
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:mainFieldsBySelectedTransportationOrder
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:transportationCostTable"
+                        partialSubmit="true"/>
+            </i:selectOneMenu>
+
+            <div jsf:id="legacyVersionMessage" class="col s12 m3">
+                <h:outputText value="#{messagesBundle['legacyVersion']}"
+                              rendered="#{selectedOrder ne planBatchEditor.planBatch.transportationOrder}"
+                              styleClass="section-header rejected"/>
+            </div>
+        </div>
+    </div>
+
+    <div jsf:id="mainFieldsBySelectedTransportationOrder" class="row">
+        <i:inputText label="#{applicationBundle['paymentAssignmentNumber']}"
+                     value="#{selectedOrder.paymentAssignmentNumber}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:datepicker label="#{applicationBundle['paymentAssignmentDate']}"
+                      value="#{selectedOrder.paymentAssignmentDate}"
+                      disabled="true"
+                      styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
+                     value="#{selectedOrder.routeTelegramNumber}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:datepicker label="#{applicationBundle['routeTelegramDate']}"
+                      value="#{selectedOrder.routeTelegramDate}"
+                      disabled="true"
+                      styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['route']}"
+                     value="#{selectedOrder.route.name}"
+                     disabled="true"
+                     styleClass="col s12"/>
+    </div>
+
+    <div class="editor-block">
+        <div class="row">
+            <h:outputText value="#{applicationBundle['transportationCost']}"
+                          styleClass="editor-block-title"/>
+        </div>
+
+        <!--@elvariable id="indexNumber" type="java.lang.Integer"-->
+        <p:dataTable id="transportationCostTable"
+                     value="#{planBatchEditor.orderServicePayments}"
+                     var="payment"
+                     rowIndexVar="indexNumber"
+                     tableStyleClass="if-data-table highlight"
+                     emptyMessage="#{dataTableBundle['noData']}">
+
+            <p:column headerText="#{applicationBundle['ordinalNumber']}"
+                      styleClass="extra-short code">
+                <h:outputText value="#{indexNumber + 1}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['creditor']}"
+                      styleClass="short-text">
+                <h:outputText value="#{payment.serviceProviderName}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['service']}"
+                      styleClass="short-text">
+                <h:outputText value="#{payment.serviceName}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['receptionToUmn']}"
+                      styleClass="numeric">
+                <h:outputText value="#{payment.quantityIn}">
+                    <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['deliveryToUmn']}"
+                      styleClass="numeric">
+                <h:outputText value="#{payment.quantityOut}">
+                    <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['tariffForUmn']}"
+                      styleClass="numeric">
+                <h:outputText value="#{payment.tariffRate}">
+                    <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['amountByTariffForUmn']}"
+                      styleClass="numeric">
+                <h:outputText value="#{payment.paymentSum}">
+                    <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['vatAmountForUmn']}"
+                      styleClass="numeric">
+                <h:outputText value="#{payment.taxSum}">
+                    <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['vatRate']}"
+                      styleClass="numeric">
+                <h:outputText value="#{payment.taxRate}">
+                    <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['currency']}"
+                      styleClass="code">
+                <h:outputText value="#{payment.currency}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['paymentSheetAssignmentNumber']}"
+                      styleClass="code">
+                <h:outputText value="#{payment.paymentAssignmentOrderNumber}"/>
+            </p:column>
+        </p:dataTable>
+    </div>
+</ui:composition>

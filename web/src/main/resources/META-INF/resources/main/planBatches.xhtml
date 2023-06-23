@@ -12,7 +12,9 @@
                 template="/templates/layout.xhtml">
 
     <ui:define name="prContent">
-        <ui:include src="/includes/planbatches/planBatchEditor.xhtml"/>
+        <ui:include src="/dialogs/createPlanBatchPopup.xhtml"/>
+        <ui:include src="/dialogs/transportationOrderMultiplePlacementPopup.xhtml"/>
+        <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
                            var="TransferStatus"/>
@@ -39,6 +41,10 @@
                                          value="#{filters.template}"
                                          styleClass="col s12 m6 xl12"/>
 
+                            <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
+                                                value="#{filters.shippingPeriod}"
+                                                styleClass="col s12 m6 xl12"/>
+
                             <i:selectOneMenu value="#{filters.planBatchType}"
                                              label="#{applicationBundle['planBatchType']}"
                                              styleClass="col s12 m6 xl12">
@@ -58,7 +64,8 @@
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{planBatchesManager.onCargoTypeChange()}"
-                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType"
+                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType
+                                                planBatchesForm:planBatchesWrapper:toolbarItems"
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
 
@@ -93,10 +100,6 @@
                                                           value="#{filters.supplyDirection}"
                                                           styleClass="col s12 m6 xl12"/>
 
-                            <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
-                                                value="#{filters.shippingPeriod}"
-                                                styleClass="col s12 m6 xl12"/>
-
                             <super:contractChooser label="#{applicationBundle['purchaseContract']}"
                                                    value="#{filters.purchaseContract}"
                                                    contractType="#{ContractType.MM}"
@@ -112,7 +115,7 @@
                                              converter="#{selectItemsIdentifiableConverter}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem itemLabel=""/>
-                                <f:selectItems value="#{shipmentConditions.values}"
+                                <f:selectItems value="#{shipmentConditions.visibleValues}"
                                                var="shipmentCondition"
                                                itemLabel="#{shipmentCondition.name}"/>
                             </i:selectOneMenu>
@@ -137,6 +140,30 @@
                                 <i class="fa fa-columns"/>
                             </button>
                         </i:toolbarItem>
+
+                        <!--  Не работает должным образом под тегом toolbarItem-->
+                        <i:dropdown id="dropdownMenu"
+                                    icon="fa fa-list-ol"
+                                    title="#{applicationBundle['unloadMultipleOrder']}"
+                                    rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}"
+                                    constrainWidth="false"
+                                    handleStyleClass="btn-flat waves-effect">
+                            <li>
+                                <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
+                                               listener="#{transportationOrderMultiplePlacementPopup.prepareToCreate(planBatchesManager.filters)}"
+                                               render=":transportationOrderMultiplePlacementPopup:content"
+                                               label="#{applicationBundle['transportationOrdersPlacement']}">
+                                </i:popupHandle>
+                            </li>
+
+                            <li>
+                                <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
+                                               listener="#{transportationOrderMultiplePlacementPopup.prepareToCorrect(planBatchesManager.filters)}"
+                                               render=":transportationOrderMultiplePlacementPopup:content"
+                                               label="#{applicationBundle['transportationOrdersCorrection']}">
+                                </i:popupHandle>
+                            </li>
+                        </i:dropdown>
                     </f:facet>
 
                     <p:columnToggler datasource="planBatchesTable"
@@ -190,7 +217,15 @@
 
                         <p:column styleClass="action"
                                   toggleable="false">
-                            <f:facet name="header"/>
+                            <f:facet name="header">
+                                <i:popupHandle popup=":createPlanBatchPopup"
+                                               rendered="#{accessLevels.canWrite()}"
+                                               styleClass="btn-flat"
+                                               listener="#{createPlanBatchPopup.prepare()}"
+                                               render="createPlanBatchPopup:content">
+                                    <i class="fa fa-plus-circle"/>
+                                </i:popupHandle>
+                            </f:facet>
                             <i:dropdown id="dropdownMenu"
                                         icon="fa fa-ellipsis-v"
                                         title="#{portalBundle['menu']}"
@@ -216,15 +251,37 @@
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
+                                <li jsf:id="creation"
+                                    jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCreated(item)}">
+                                    <p:commandLink value="#{applicationBundle['formOrder']}"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
+                                </li>
+                                <li jsf:id="correction"
+                                    jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCorrected(item)}">
+                                    <p:commandLink value="#{applicationBundle['correctOrder']}"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
+                                </li>
                             </i:dropdown>
+                            <button id="hiddenDownloadPlaceOrder"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{planBatchesManager.downloadTransportationOrderPlacement()}"/>
                         </p:column>
 
                         <p:column id="transferStatus"
                                   headerText="#{portalBundle['status']}"
-                                  styleClass="extra-short"
+                                  styleClass="action"
                                   toggleable="false">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
-                                          rendered="#{not empty item.transferStatus}"/>
+                            <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
+                                           styleClass="btn-flat"
+                                           rendered="#{not empty item.transferStatus}"
+                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
+                                           render=":requestHistoryPopupForm:requestHistoryPopup:content">
+                                <i class="fa fa-exchange"/>
+                            </i:popupHandle>
                         </p:column>
 
                         <p:column id="planBatchType"
@@ -236,7 +293,7 @@
 
                         <p:column id="planBatchNumber"
                                   headerText="#{applicationBundle['number']}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="extra-short #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.id}"/>
                         </p:column>
 
@@ -246,10 +303,10 @@
                             <h:outputText value="#{item.producerName}"/>
                         </p:column>
 
-                        <p:column id="supplyDirection"
-                                  headerText="#{applicationBundle['supplyDirection']}"
+                        <p:column id="destinationPoint"
+                                  headerText="#{applicationBundle['destinationPoint']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.supplyDirectionName}"/>
+                            <h:outputText value="#{item.destinationPointName}"/>
                         </p:column>
 
                         <p:column id="shippingMonth"
@@ -262,7 +319,7 @@
 
                         <p:column id="cargo"
                                   headerText="#{applicationBundle['cargo']}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.cargoName}"/>
                         </p:column>
 
@@ -318,10 +375,22 @@
                             <h:outputText value="#{item.paymentAssignmentNumber}"/>
                         </p:column>
 
+                        <p:column id="paymentAssignmentDate"
+                                  headerText="#{applicationBundle['paymentAssignmentDate']}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.paymentAssignmentDate}"/>
+                        </p:column>
+
                         <p:column id="routeTelegramNumber"
                                   headerText="#{applicationBundle['routeTelegramNumber']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.routeTelegramNumber}"/>
+                        </p:column>
+
+                        <p:column id="routeTelegramDate"
+                                  headerText="#{applicationBundle['routeTelegramDate']}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.routeTelegramDate}"/>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>

@@ -1,0 +1,92 @@
+package com.icicall.lukoil.superproject.application.transportationorders;
+
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static java.util.stream.Collectors.toList;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TransportationOrderService {
+    RequestedEntitiesFindQuery<TransportationOrder> requestedEntitiesFindQuery;
+    TransportationOrders transportationOrders;
+    TransportationOrderMapper transportationOrderMapper;
+    PlanBatchService planBatchService;
+    PlanBatchMapper planBatchMapper;
+
+    public Collection<TransportationOrder> getRequestedEntities(@NonNull UUID integrationRequestId) {
+        return requestedEntitiesFindQuery.perform(integrationRequestId);
+    }
+
+    public List<TransportationOrderDto> getAll(@NonNull TransportationOrderSearchCriteria searchCriteria) {
+        return transportationOrders.getAll(searchCriteria)
+                .stream()
+                .map(transportationOrderMapper::mapToDto)
+                .collect(toList());
+    }
+
+    public Optional<TransportationOrder> findByCode(String code) {
+        TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
+                .code(code)
+                .build();
+        return transportationOrders.find(searchCriteria);
+    }
+
+    public Optional<TransportationOrder> findByNumber(String number) {
+        TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
+                .number(number)
+                .build();
+        return transportationOrders.find(searchCriteria);
+    }
+
+    public Optional<TransportationOrder> find(TransportationOrderSearchCriteria searchCriteria) {
+        return transportationOrders.find(searchCriteria);
+    }
+
+    @Transactional
+    public void save(TransportationOrderDto transportationOrder) {
+        PlanBatchDto planBatch = transportationOrder.getPlanBatch();
+
+        var transportationOrderEntity = transportationOrderMapper.mapToEntity(transportationOrder);
+        var planBatchEntity = planBatchMapper.mapToEntity(planBatch);
+
+        transportationOrderEntity.setPlanBatch(planBatchEntity);
+
+        var savedTransportationOrder = save(transportationOrderEntity);
+
+        planBatchEntity.setTransportationOrder(savedTransportationOrder);
+        planBatchService.save(planBatchEntity);
+    }
+
+    @Transactional
+    public TransportationOrder save(TransportationOrder transportationOrder) {
+        return transportationOrders.add(transportationOrder);
+    }
+
+    public int getNextSerialNumber(UUID transportationContractId) {
+        return transportationOrders.getNextSerialNumber(transportationContractId);
+    }
+
+    public Optional<TransportationOrderDto> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
+        return transportationOrders.findLastLinkedTransportationOrder(planBatchId)
+                .map(transportationOrderMapper::mapToDto);
+    }
+}

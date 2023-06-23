@@ -29,4 +29,32 @@ public class ApplicationResourceBundleConfig {
         final String messagesName = "com.icicall.lukoil.superproject.web.Messages";
         return ResourceBundle.getBundle(messagesName, localeController.getLocale());
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle filesLoadingBundle(LocaleController localeController) {
+        return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.FilesLoading",
+                localeController.getLocale());
+    }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle tariffsBundle(LocaleController localeController) {
+        final String tariffsName = "com.icicall.lukoil.superproject.web.Tariffs";
+        return ResourceBundle.getBundle(tariffsName, localeController.getLocale());
+    }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle printedFormBundle() {
+        final String bundleName = "com.icicall.lukoil.superproject.web.PrintedForm";
+        return ResourceBundle.getBundle(bundleName);
+    }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle transportationOrderPlacementBundle() {
+        final String transportationOrderName = "com.icicall.lukoil.superproject.web.TransportationOrderPlacement";
+        return ResourceBundle.getBundle(transportationOrderName);
+    }
 }
