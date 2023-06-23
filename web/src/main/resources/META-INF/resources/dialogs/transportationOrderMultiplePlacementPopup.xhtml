@@ -116,8 +116,9 @@
 
                 <div class="card-action">
                     <p:commandLink id="unloadTransportationOrders"
-                                   value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formOrder'] : applicationBundle['correctOrder']}"
+                                   value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
                                    action="#{transportationOrderMultiplePlacementPopup.unloadTransportationOrders()}"
+                                   oncomplete="onTransportationOrderPlacement();"
                                    styleClass="btn waves-effect waves-light"/>
                     <button id="hiddenDownloadMultiplePlacementOrder"
                             style="display: none"

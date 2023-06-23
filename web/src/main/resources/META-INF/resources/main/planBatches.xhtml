@@ -36,6 +36,12 @@
                         <c:set var="filters"
                                value="#{planBatchesManager.filters}"/>
 
+                        <p:remoteCommand name="onTransportationOrderPlacement"
+                                         process="@this"
+                                         update="planBatchesForm"
+                                         actionListener="#{planBatchesManager.update}"
+                                         partialSubmit="true"/>
+
                         <div class="row" jsf:id="filtersBlock">
                             <i:inputText label="#{portalBundle['search']}"
                                          value="#{filters.template}"
@@ -152,7 +158,7 @@
                                 <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
                                                listener="#{transportationOrderMultiplePlacementPopup.prepareToCreate(planBatchesManager.filters)}"
                                                render=":transportationOrderMultiplePlacementPopup:content"
-                                               label="#{applicationBundle['transportationOrdersPlacement']}">
+                                               label="#{applicationBundle['formTransportationOrders']}">
                                 </i:popupHandle>
                             </li>
 
@@ -160,7 +166,7 @@
                                 <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
                                                listener="#{transportationOrderMultiplePlacementPopup.prepareToCorrect(planBatchesManager.filters)}"
                                                render=":transportationOrderMultiplePlacementPopup:content"
-                                               label="#{applicationBundle['transportationOrdersCorrection']}">
+                                               label="#{applicationBundle['correctTransportationOrders']}">
                                 </i:popupHandle>
                             </li>
                         </i:dropdown>
@@ -253,14 +259,16 @@
                                 </li>
                                 <li jsf:id="creation"
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCreated(item)}">
-                                    <p:commandLink value="#{applicationBundle['formOrder']}"
+                                    <p:commandLink value="#{applicationBundle['formTransportationOrder']}"
                                                    partialSubmit="true"
+                                                   oncomplete="onTransportationOrderPlacement();"
                                                    action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
                                 </li>
                                 <li jsf:id="correction"
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCorrected(item)}">
-                                    <p:commandLink value="#{applicationBundle['correctOrder']}"
+                                    <p:commandLink value="#{applicationBundle['correctTransportationOrder']}"
                                                    partialSubmit="true"
+                                                   oncomplete="onTransportationOrderPlacement();"
                                                    action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}"/>
                                 </li>
                             </i:dropdown>
