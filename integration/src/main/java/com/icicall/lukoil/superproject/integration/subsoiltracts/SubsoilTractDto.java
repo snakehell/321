@@ -8,6 +8,9 @@ import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Данные по лицензионному участку.
+ */
 @Value
 public class SubsoilTractDto {
     /**
