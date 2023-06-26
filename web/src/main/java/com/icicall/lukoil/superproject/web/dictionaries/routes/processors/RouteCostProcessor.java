@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.enums.Unit;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
+import com.icicall.lukoil.superproject.web.dictionaries.routes.routesections.RouteSectionsTableManager.CalculationProperty;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
@@ -23,7 +24,6 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.web.dictionaries.routes.RouteEditor.CalculationProperty;
 import static com.icicall.lukoil.superproject.web.utils.TariffHelper.getTariffsFilteredByDate;
 import static java.math.RoundingMode.HALF_UP;
 import static java.util.stream.Collectors.groupingBy;
