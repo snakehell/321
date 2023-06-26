@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -38,7 +39,11 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID> {
     String customsCargoDeclaration;
     Instant lastChangeTimestamp;
     @Builder.Default
-    List<AmountDto> amounts = new ArrayList<>();
+    ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
+    Instant approvalStatusTimestamp;
+    AmountDto amount;
+    @Builder.Default
+    List<AmountDto> additionalAmounts = new ArrayList<>();
     @Builder.Default
     List<TransshipmentActPositionDto> positions = new ArrayList<>();
     @Builder.Default

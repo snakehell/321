@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
+import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
@@ -10,6 +11,8 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.util.UUID;
+
 @Mapper(uses = {
         MaterialTechnicalResourceNodeMapper.class,
         ShipmentConditionMapper.class,
@@ -17,16 +20,22 @@ import org.mapstruct.Mapping;
         TankerMapper.class,
         AmountMapper.class
 })
-public abstract class TransshipmentActShortMapper {
+public abstract class TransshipmentActShortMapper
+        extends AbstractEntityMapper<TransshipmentAct, TransshipmentActDto, UUID> {
     @Mapping(target = "positions", ignore = true)
     @Mapping(target = "volumeWeightRecalculationParams", ignore = true)
-    @Mapping(target = "amounts", ignore = true)
+    @Mapping(target = "additionalAmounts", ignore = true)
     @Mapping(target = "lastChangeTimestamp", ignore = true)
     abstract TransshipmentActDto mapToShortVersionDto(TransshipmentAct entity);
 
     @Mapping(target = "positions", ignore = true)
     @Mapping(target = "volumeWeightRecalculationParams", ignore = true)
-    @Mapping(target = "amounts", ignore = true)
+    @Mapping(target = "additionalAmounts", ignore = true)
     @Mapping(target = "lastChangeTimestamp", ignore = true)
-    abstract TransshipmentAct mapToEntity(TransshipmentActDto dto);
+    public abstract TransshipmentAct mapToEntity(TransshipmentActDto dto);
+
+    @Override
+    protected TransshipmentAct newInstance() {
+        throw new UnsupportedOperationException();
+    }
 }

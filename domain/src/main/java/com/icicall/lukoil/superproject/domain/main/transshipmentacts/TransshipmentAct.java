@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -20,6 +21,7 @@ import javax.persistence.CascadeType;
 import javax.persistence.CollectionTable;
 import javax.persistence.Column;
 import javax.persistence.ElementCollection;
+import javax.persistence.Embedded;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
@@ -150,11 +152,20 @@ public class TransshipmentAct {
     @EqualsAndHashCode.Include
     Instant lastChangeTimestamp;
 
+    /**
+     * Объем по акту в единицах измерения.
+     */
+    @Embedded
+    Amount amount;
+
+    /**
+     * Объемы по акту в доп. единицах измерения.
+     */
     @ElementCollection
     @CollectionTable(name = "transshipment_act_amounts",
             joinColumns = @JoinColumn(name = "transshipment_act_id"))
     @Fetch(value = FetchMode.SUBSELECT)
-    Set<Amount> amounts = new HashSet<>();
+    Set<Amount> additionalAmounts = new HashSet<>();
 
     /**
      * Позиции акта.
@@ -174,13 +185,11 @@ public class TransshipmentAct {
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "transshipmentAct", orphanRemoval = true)
     Set<AdditionalDocument> additionalDocuments = new HashSet<>();
 
-    public void setAmounts(Set<Amount> amounts) {
-        this.amounts.clear();
-
-        if (amounts != null) {
-            this.amounts.addAll(amounts);
-        }
-    }
+    /**
+     * Статус согласования акта.
+     */
+    @Embedded
+    Approval approval;
 
     public void setPositions(Set<TransshipmentActPosition> positions) {
         this.positions.clear();

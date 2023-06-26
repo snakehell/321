@@ -37,7 +37,6 @@ import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.Set;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
@@ -114,12 +113,12 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         BigDecimal amount = ConversionUtils.convertToExistBigDecimal(dto.getValue())
                 .divide(ConversionUtils.THOUSAND, 3, RoundingMode.HALF_UP);
 
-        entity.setAmounts(Set.of(new Amount(amount, uom)));
+        entity.setAmount(new Amount(amount, uom));
 
         TransshipmentActPosition position = new TransshipmentActPosition();
         position.setTransshipmentAct(entity);
         position.setPlanBatch(planBatch);
-        position.setAmounts(Set.of(new Amount(amount, uom)));
+        position.setAmount(new Amount(amount, uom));
 
         entity.getPositions().add(position);
     }
