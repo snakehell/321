@@ -1,0 +1,103 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                       var="ContractType"/>
+
+    <div jsf:id="inventoryPositionEditor"
+         jsf:rendered="#{inventoryPositionEditor.opened}"
+         class="card">
+
+        <div class="card-content">
+            <c:set var="position" value="#{inventoryPositionEditor.position}"/>
+
+            <div class="card-title">
+                <p:commandLink type="button"
+                               process="inventoryPositions"
+                               partialSubmit="true"
+                               update="inventoryPositions"
+                               action="#{inventoryPositionEditor.close()}"
+                               immediate="true"
+                               class="btn-flat backward-button">
+                    <i class="fa fa-arrow-left"/>
+                </p:commandLink>
+
+                <h:outputText value="#{applicationBundle['actPosition']}"
+                              styleClass="title"/>
+            </div>
+
+            <div class="editor-block">
+                <div class="row">
+                    <i:inputText value="#{position.number}"
+                                 label="#{applicationBundle['positionNumber']}"
+                                 required="true"
+                                 styleClass="col s12 m6"/>
+
+                    <super:materialTechnicalResourceTreeSingleChooser label="#{applicationBundle['product']}"
+                                                                      value="#{position.material}"
+                                                                      cargoType="#{CargoType.OIL_PRODUCT}"
+                                                                      selectOnlyFinalProduct="true"
+                                                                      required="true"
+                                                                      styleClass="col s12 m6"/>
+
+                    <super:counterpartyChooser label="#{applicationBundle['refinery']}"
+                                               value="#{position.refinery}"
+                                               required="true"
+                                               styleClass="col s12 m6"/>
+
+                    <super:contractChooser label="#{applicationBundle['salesContract']}"
+                                           value="#{position.salesContract}"
+                                           contractType="#{ContractType.SD}"
+                                           required="true"
+                                           styleClass="col s12 m6"/>
+
+                    <i:inputText value="#{inventoryPositionEditor.quantityTon}"
+                                 label="#{applicationBundle['quantity']}, #{applicationBundle['tonnShort']}"
+                                 required="true"
+                                 styleClass="col s12 m6">
+                        <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    </i:inputText>
+
+                    <i:selectOneMenu value="#{position.shortage}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel="#{applicationBundle['shortage']}"
+                                      itemValue="true"/>
+                        <f:selectItem itemLabel="#{applicationBundle['surplus']}"
+                                      itemValue="false"/>
+                    </i:selectOneMenu>
+
+                    <super:counterpartyChooser label="#{applicationBundle['resourceOwner']}"
+                                               value="#{position.resourceOwner}"
+                                               required="true"
+                                               styleClass="col s12 m6"/>
+                </div>
+            </div>
+
+            <div class="card-action">
+                <p:remoteCommand name="closeInventoryPositionEditor"
+                                 actionListener="#{inventoryPositionEditor.close()}"
+                                 process="@this inventoryPositions"
+                                 update="inventoryPositions"
+                                 partialSubmit="true"/>
+                <p:commandLink value="#{portalBundle['ok']}"
+                               partialSubmit="true"
+                               process="@this inventoryPositions"
+                               action="#{inventoryPositionEditor.save()}"
+                               rendered="#{accessLevels.canWrite()}"
+                               styleClass="btn waves-effect waves-light"
+                               update="inventoryPositions">
+                </p:commandLink>
+            </div>
+        </div>
+    </div>
+</ui:composition>
