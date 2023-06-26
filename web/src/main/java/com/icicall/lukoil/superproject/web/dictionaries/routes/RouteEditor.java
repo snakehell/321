@@ -7,17 +7,17 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.enums.Unit;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto;
-import com.icicall.lukoil.superproject.common.web.routes.RouteSectionTableDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
 import com.icicall.lukoil.superproject.web.dictionaries.routes.processors.RouteCostProcessor;
-import com.icicall.lukoil.superproject.web.dictionaries.routes.processors.RouteSectionTableProcessor;
+import com.icicall.lukoil.superproject.web.dictionaries.routes.processors.RouteSectionOrderProcessor;
 import com.icicall.lukoil.superproject.web.utils.TariffHelper;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.primefaces.event.ReorderEvent;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
@@ -26,9 +26,13 @@ import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 @ViewScoped
 @Component
@@ -38,6 +42,7 @@ public class RouteEditor implements EditorController<RouteDto> {
 
     final RouteService routeService;
     final RouteCostProcessor routeCostProcessor;
+    final RouteSectionOrderProcessor routeSectionOrderProcessor;
     final ResourceBundle messagesBundle;
 
     @Getter
@@ -47,6 +52,9 @@ public class RouteEditor implements EditorController<RouteDto> {
     RouteDto route;
 
     @Getter
+    List<RouteSectionDto> routeSections;
+
+    @Getter
     @Setter
     TariffSectionDto chosenTariffSection;
 
@@ -54,12 +62,14 @@ public class RouteEditor implements EditorController<RouteDto> {
     @Setter
     String total;
 
-    RouteSectionTableProcessor routeSectionTableProcessor;
-
     @Override
     public void prepare(RouteDto route) {
         this.route = route;
-        this.routeSectionTableProcessor = new RouteSectionTableProcessor(route);
+
+        this.routeSections = route.getRouteSections()
+                .stream()
+                .sorted(Comparator.comparing(RouteSectionDto::getOrdinal, Comparator.naturalOrder()))
+                .collect(Collectors.toList());
 
         updateTotalValue();
     }
@@ -70,7 +80,29 @@ public class RouteEditor implements EditorController<RouteDto> {
 
     @Override
     public void save() {
+        route.getRouteSections().clear();
+
+        route.getRouteSections().addAll(routeSections);
+
         routeService.save(route);
+    }
+
+    public void reorderTariffSection(ReorderEvent event) {
+        RouteSectionDto movedRouteSection = routeSections.get(event.getToIndex());
+
+        try {
+            routeSectionOrderProcessor.validateMovedRouteSection(event, routeSections, movedRouteSection);
+        } catch (TariffSectionReorderException e) {
+            Toasts.showError(messagesBundle.getString(e.getLocalizedMessage()));
+
+            routeSections.remove(event.getToIndex());
+            routeSections.add(event.getFromIndex(), movedRouteSection);
+            return;
+        }
+
+        routeSections.forEach(p -> p.setOrdinal(routeSections.indexOf(p) + 1));
+
+        routeSections.sort(Comparator.comparing(RouteSectionDto::getOrdinal, Comparator.naturalOrder()));
     }
 
     public void addChosenTariffSection() {
@@ -78,29 +110,35 @@ public class RouteEditor implements EditorController<RouteDto> {
             return;
         }
 
-        if (routeSectionTableProcessor.isPresentTariffSection(chosenTariffSection)) {
-            Toasts.showError(messagesBundle.getString("selectedTariffSectionAlreadyPresentInRoute"));
-            return;
+        Optional<RouteSectionDto> isExistProvider = routeSections
+                .stream()
+                .filter(rs -> rs.getTariffSection().getServiceProvider()
+                        .equals(chosenTariffSection.getServiceProvider()))
+                .max(Comparator.comparing(RouteSectionDto::getOrdinal));
+
+        RouteSectionDto builtFromChosenTariffSection = RouteSectionDto.builder()
+                .id(UUID.randomUUID())
+                .tariffSection(chosenTariffSection)
+                .build();
+
+        if (isExistProvider.isPresent()) {
+            RouteSectionDto found = isExistProvider.get();
+            routeSections.add(found.getOrdinal(), builtFromChosenTariffSection);
+        } else {
+            routeSections.add(builtFromChosenTariffSection);
         }
 
-        routeSectionTableProcessor.addRouteSection(chosenTariffSection);
+        routeSections.forEach(p -> p.setOrdinal(routeSections.indexOf(p) + 1));
 
         updateTotalValue();
-
-        chosenTariffSection = null;
     }
 
-    public void remove(RouteSectionTableDto currentProvider,
-                       RouteSectionDto routeSection) {
-        routeSectionTableProcessor.removeRouteSection(currentProvider, routeSection);
-    }
+    public void remove(RouteSectionDto removable) {
+        routeSections.remove(removable);
 
-    public List<RouteSectionTableDto> getTable() {
-        if (routeSectionTableProcessor == null) {
-            return Collections.emptyList();
-        }
+        routeSections.forEach(p -> p.setOrdinal(routeSections.indexOf(p) + 1));
 
-        return routeSectionTableProcessor.getProvidersTable();
+        updateTotalValue();
     }
 
     public List<TariffDto> getTariffsFilteredByDate(TariffSectionDto tariffSection) {
@@ -120,7 +158,7 @@ public class RouteEditor implements EditorController<RouteDto> {
 
         validateRouteBeforeCalculation();
 
-        var summedByCurrency = routeCostProcessor.calculateCostForRoute(route, calculationProperty);
+        var summedByCurrency = routeCostProcessor.calculateCostForRoute(routeSections, calculationProperty);
 
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
@@ -131,7 +169,7 @@ public class RouteEditor implements EditorController<RouteDto> {
         }
 
         var summedByCurrency =
-                routeCostProcessor.calculateCostForServiceProvider(route, serviceProvider, calculationProperty);
+                routeCostProcessor.calculateCostForServiceProvider(routeSections, serviceProvider, calculationProperty);
 
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
@@ -159,7 +197,7 @@ public class RouteEditor implements EditorController<RouteDto> {
     }
 
     private void validateRouteBeforeCalculation() {
-        route.getRouteSections()
+        routeSections
                 .stream()
                 .map(RouteSectionDto::getTariffSection)
                 .filter(this::isPresentEmptyLength)
@@ -179,6 +217,13 @@ public class RouteEditor implements EditorController<RouteDto> {
     private void showErrorMessageAboutEmptyLength(String tariffSectionName) {
         var errorMessage = messagesBundle.getString("thereIsNoLengthToPerformCalculationForTariffSection");
         Toasts.showError(MessageFormat.format(errorMessage, tariffSectionName));
+    }
+
+    public List<TariffSectionDto> getExistingTariffSections() {
+        return routeSections
+                .stream()
+                .map(RouteSectionDto::getTariffSection)
+                .collect(Collectors.toList());
     }
 
     @Component

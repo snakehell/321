@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.web.dictionaries.routes.processors;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.currencies.CurrencyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Unit;
-import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
@@ -16,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -34,9 +34,9 @@ import static java.util.stream.Collectors.reducing;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RouteCostProcessor {
 
-    public Map<CurrencyDto, BigDecimal> calculateCostForRoute(RouteDto route,
+    public Map<CurrencyDto, BigDecimal> calculateCostForRoute(List<RouteSectionDto> routeSections,
                                                               CalculationProperty calculationProperty) {
-        Stream<Map<CurrencyDto, BigDecimal>> mapStream = route.getRouteSections()
+        Stream<Map<CurrencyDto, BigDecimal>> mapStream = routeSections
                 .stream()
                 .map(RouteSectionDto::getTariffSection)
                 .map(tariffSection -> calculateCostForTariffSection(tariffSection, calculationProperty));
@@ -44,10 +44,10 @@ public class RouteCostProcessor {
         return mergeMaps(mapStream);
     }
 
-    public Map<CurrencyDto, BigDecimal> calculateCostForServiceProvider(RouteDto route,
+    public Map<CurrencyDto, BigDecimal> calculateCostForServiceProvider(List<RouteSectionDto> routeSections,
                                                                         CounterpartyDto serviceProvider,
                                                                         CalculationProperty calculationProperty) {
-        Stream<Map<CurrencyDto, BigDecimal>> mapStream = route.getRouteSections()
+        Stream<Map<CurrencyDto, BigDecimal>> mapStream = routeSections
                 .stream()
                 .map(RouteSectionDto::getTariffSection)
                 .filter(ts -> ts.getServiceProvider().equals(serviceProvider))

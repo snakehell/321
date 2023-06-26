@@ -1,10 +1,15 @@
 package com.icicall.lukoil.superproject.web.components.tariffsections.linkchooser;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionSearchCriteria;
+import org.springframework.util.CollectionUtils;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @FacesComponent(TariffSectionLinkChooser.COMPONENT_TYPE)
 public class TariffSectionLinkChooser extends UINamingContainer {
@@ -12,7 +17,19 @@ public class TariffSectionLinkChooser extends UINamingContainer {
             "com.icicall.lukoil.superproject.web.components.tariffSections.linkchooser.TariffSectionLinkChooser";
 
     public TariffSectionSearchCriteria getSearchCriteria() {
-        return TariffSectionSearchCriteria.builder()
+        List<TariffSectionDto> existingTariffSections = getExistingTariffSections();
+
+        TariffSectionSearchCriteria.TariffSectionSearchCriteriaBuilder builder = TariffSectionSearchCriteria.builder();
+
+        if (!CollectionUtils.isEmpty(existingTariffSections)) {
+            List<UUID> existingIds = existingTariffSections
+                    .stream()
+                    .map(TariffSectionDto::getId)
+                    .collect(Collectors.toList());
+            builder.excludedTariffSections(existingIds);
+        }
+
+        return builder
                 .tariffSectionName(getTariffSectionNameTemplate())
                 .code(getCodeTemplate())
                 .serviceProviderName(getServiceProviderNameTemplate())
@@ -59,11 +76,19 @@ public class TariffSectionLinkChooser extends UINamingContainer {
         return (CargoType) getStateHelper().eval(TariffSectionLinkChooser.PropertyKeys.cargoType);
     }
 
+    @SuppressWarnings("unchecked")
+    private List<TariffSectionDto> getExistingTariffSections() {
+        return getStateHelper().eval(PropertyKeys.existingTariffSections) != null
+                ? (List<TariffSectionDto>) getStateHelper().eval(PropertyKeys.existingTariffSections)
+                : null;
+    }
+
     private enum PropertyKeys {
         tariffSectionNameTemplate,
         codeTemplate,
         serviceProviderNameTemplate,
         active,
-        cargoType
+        cargoType,
+        existingTariffSections
     }
 }

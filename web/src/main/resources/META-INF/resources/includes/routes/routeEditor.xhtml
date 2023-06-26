@@ -57,21 +57,6 @@
                                   styleClass="editor-block-title"/>
                 </div>
 
-                <div class="row">
-                    <super:tariffSectionLinkChooser id="tariffSectionLinkChooser"
-                                                    value="#{routeEditor.chosenTariffSection}"
-                                                    linkStyleClass="btn-flat btn-outlined-neutral"
-                                                    cargoType="#{route.cargoType}"
-                                                    onChange="onTariffSectionChosen()"
-                                                    label="#{applicationBundle['addTariffSection']}"/>
-                    <p:remoteCommand name="onTariffSectionChosen"
-                                     process="@this tariffSectionLinkChooser"
-                                     actionListener="#{routeEditor.addChosenTariffSection()}"
-                                     update="routeSectionsTable
-                                             routeEditorForm:routeEditor:calculation"
-                                     partialSubmit="true"/>
-                </div>
-
                 <div jsf:id="calculation"
                      class="route-cost-calculation">
                     <div class="inline-info">
@@ -111,18 +96,40 @@
                                            partialSubmit="true"
                                            process="@this"
                                            action="#{routeEditor.updateTotalValue()}"
-                                           update="calculation routeSectionsTable">
+                                           update="calculation providersTable">
                             </p:commandLink>
                         </div>
                     </div>
                 </div>
-                <!--@elvariable id="routeSectionTable" type="com.icicall.lukoil.superproject.common.web.routes.RouteSectionTableDto"-->
-                <p:dataTable id="routeSectionsTable"
-                             value="#{routeEditor.getTable()}"
-                             var="routeSectionTable"
+
+                <div class="row">
+                    <super:tariffSectionLinkChooser id="tariffSectionLinkChooser"
+                                                    value="#{routeEditor.chosenTariffSection}"
+                                                    linkStyleClass="btn-flat btn-outlined-neutral"
+                                                    cargoType="#{route.cargoType}"
+                                                    onChange="onTariffSectionChosen()"
+                                                    existingTariffSections="#{routeEditor.getExistingTariffSections()}"
+                                                    label="#{applicationBundle['addTariffSection']}"/>
+                    <p:remoteCommand name="onTariffSectionChosen"
+                                     process="@this tariffSectionLinkChooser"
+                                     actionListener="#{routeEditor.addChosenTariffSection()}"
+                                     update="providersTable
+                                             routeEditorForm:routeEditor:calculation"
+                                     partialSubmit="true"/>
+                </div>
+
+                <!--@elvariable id="providerTable" type="com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto"-->
+                <p:dataTable id="providersTable"
+                             value="#{routeEditor.routeSections}"
+                             var="providerTable"
+                             draggableRows="true"
+                             rowDragSelector=".drag-selector"
                              emptyMessage="#{dataTableBundle['noData']}"
                              tableStyleClass="if-data-table highlight route-sections-table"
                              lazy="true">
+                    <p:ajax event="rowReorder"
+                            listener="#{routeEditor.reorderTariffSection}"
+                            update="providersTable"/>
                     <p:columnGroup type="header">
                             <p:column styleClass="action"/>
 
@@ -137,29 +144,30 @@
                                       styleClass="short-text numeric"/>
                     </p:columnGroup>
 
-                    <p:headerRow groupBy="#{routeSectionTable.serviceProvider.name}">
+                    <p:headerRow groupBy="#{providerTable.tariffSection.serviceProvider.name}">
                         <p:column styleClass="group-row long-text" colspan="4">
-                            <h:outputText value="#{applicationBundle['executor']}: " styleClass="label"/> <h:outputText value="#{routeSectionTable.serviceProvider.name}"/>
+                            <h:outputText value="#{applicationBundle['executor']}: " styleClass="label"/> <h:outputText value="#{providerTable.tariffSection.serviceProvider.name}"/>
                         </p:column>
 
                         <p:column styleClass="group-row short-text numeric">
-                            <h:outputText escape="false" value="#{routeEditor.getCostForServiceProvider(routeSectionTable.serviceProvider)}"/>
+                            <h:outputText escape="false" value="#{routeEditor.getCostForServiceProvider(providerTable.tariffSection.serviceProvider)}"/>
                         </p:column>
                     </p:headerRow>
 
                     <p:column styleClass="nested-table-holder" colspan="6">
                         <!--@elvariable id="routeSection" type="com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto"-->
                         <p:dataTable id="routeSections"
-                                     value="#{routeSectionTable.routeSections}"
+                                     value="#{providerTable}"
                                      var="routeSection"
                                      emptyMessage=""
                                      tableStyleClass="if-data-table highlight hidden-thead-table route-sections-table"
                                      lazy="true">
                             <p:headerRow groupBy="#{routeSection}">
-                                <p:column styleClass="second-level-group-row action">
-                                    <p:commandLink action="#{routeEditor.remove(routeSectionTable, routeSection)}"
+                                <p:column styleClass="second-level-group-row action drag-selector">
+                                    <p:commandLink action="#{routeEditor.remove(routeSection)}"
                                                    process="@this"
-                                                   update="routeEditorForm:routeEditor:routeSectionsTable"
+                                                   update="routeEditorForm:routeEditor:calculation
+                                                           routeEditorForm:routeEditor:providersTable"
                                                    rendered="#{accessLevels.canWrite() and not empty routeEditor.route.code}"
                                                    styleClass="btn-flat">
                                         <p:confirm header="#{portalBundle['deleteRecord']}"
