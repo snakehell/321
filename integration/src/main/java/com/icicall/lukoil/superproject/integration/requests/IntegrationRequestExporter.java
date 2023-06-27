@@ -59,6 +59,10 @@ public class IntegrationRequestExporter {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,
                     configFactory.getRouteTelegramExportConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.ACTS) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest,
+                    configFactory.getTransshipmentActExportConfig(integrationRequest));
         } else {
             exportResult = ExportResult.builder(integrationRequest)
                     .addError("Export configuration for data flow not found!")

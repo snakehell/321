@@ -6,6 +6,7 @@ import com.icicall.ideal.integrator.importer.impl.DtoValidation;
 import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMessageService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.StTransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.domain.main.messages.Response;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
@@ -34,6 +35,7 @@ public class MessageImporter {
     @com.icicall.ideal.integrator.importer.impl.Transactional
     Importer importer;
     IntegrationRequestService integrationRequestService;
+    StTransshipmentActService stTransshipmentActService;
     TransshipmentActService transshipmentActService;
     PlanBatchService planBatchService;
 
@@ -72,8 +74,9 @@ public class MessageImporter {
     private void updateEntity(ProcessingStatusMessageDto dto) {
         switch (dto.getDataFlow()) {
             case ACTS:
-                transshipmentActService.updateExternalCode(UUID.fromString(dto.getDocumentId()),
+                stTransshipmentActService.updateExternalCode(UUID.fromString(dto.getDocumentId()),
                         dto.getDocumentNumber());
+                transshipmentActService.updateExternalCode(dto.getDocumentId(), dto.getDocumentNumber());
                 break;
             case PLAN_BATCHES:
                 planBatchService.updateExternalCode(Integer.parseInt(dto.getDocumentId()), dto.getDocumentNumber());

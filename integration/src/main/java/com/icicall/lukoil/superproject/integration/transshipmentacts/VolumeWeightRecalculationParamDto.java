@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class VolumeWeightRecalculationParam {
+public class VolumeWeightRecalculationParamDto {
     /**
      * Идентификатор параметра.
      */

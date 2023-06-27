@@ -134,4 +134,12 @@ public class TransshipmentActPosition {
      */
     @Column(name = "deleted", nullable = false)
     boolean deleted;
+
+    public String getExternalCode(EntityCodeType entityCodeType) {
+        return externalCodes.get(entityCodeType);
+    }
+
+    public void setExternalCode(EntityCodeType entityCodeType, String value) {
+        externalCodes.put(entityCodeType, value);
+    }
 }
