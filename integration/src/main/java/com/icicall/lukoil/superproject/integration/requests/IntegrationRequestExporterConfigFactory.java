@@ -1,11 +1,13 @@
 package com.icicall.lukoil.superproject.integration.requests;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
@@ -15,6 +17,8 @@ import com.icicall.lukoil.superproject.integration.common.TransferDto;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportConfig;
+import com.icicall.lukoil.superproject.integration.inventoryacts.ConvertInventoryToInventoryDtoStrategy;
+import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto;
 import com.icicall.lukoil.superproject.integration.paymentassignments.ConvertTransportationOrderToPaymentAssignmentDtoStrategy;
 import com.icicall.lukoil.superproject.integration.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
@@ -49,6 +53,7 @@ public class IntegrationRequestExporterConfigFactory {
     PlanBatchService planBatchService;
     TransportationOrderService transportationOrderService;
     TransshipmentActService transshipmentActService;
+    InventoryService inventoryService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
     ResourceBundle messagesBundle;
@@ -161,6 +166,31 @@ public class IntegrationRequestExporterConfigFactory {
                         return false;
                     }
                     return sender.send(RabbitConfig.TRANSSHIPMENT_ACTS_QUEUE, requestDto);
+                },
+                (entity, response, exportResult) -> {
+                    if (!response) {
+                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
+                    }
+                });
+    }
+
+    public ExportConfig<Inventory, IntegrationRequest, TransferDto<InventoryActDto>, Boolean>
+            getInventoryActExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> inventoryService.getRequestedEntity(object.getId())
+                        .orElseGet(() -> {
+                            exportResult.skipExport("Empty export entities");
+                            return null;
+                        }),
+                (entity, exportResult) -> {},
+                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertInventoryToInventoryDtoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject() == null) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.INVENTORY_ACTS_QUEUE, requestDto);
                 },
                 (entity, response, exportResult) -> {
                     if (!response) {

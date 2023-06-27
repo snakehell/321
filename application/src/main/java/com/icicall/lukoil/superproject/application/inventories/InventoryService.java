@@ -1,8 +1,10 @@
 package com.icicall.lukoil.superproject.application.inventories;
 
+import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -20,6 +23,7 @@ import java.util.UUID;
 public class InventoryService {
     Inventories inventories;
     InventoriesReportQuery inventoriesReportQuery;
+    RequestedEntitiesFindQuery<Inventory> requestedEntitiesFindQuery;
     InventoryMapper mapper;
 
     public List<InventoryReportDto> getReports(@NonNull InventorySearchCriteria searchCriteria) {
@@ -33,5 +37,11 @@ public class InventoryService {
     @Transactional
     public void save(InventoryDto inventoryDto) {
         inventories.add(mapper.mapToEntity(inventoryDto));
+    }
+
+    public Optional<Inventory> getRequestedEntity(@NonNull UUID integrationRequestId) {
+        return requestedEntitiesFindQuery.perform(integrationRequestId)
+                .stream()
+                .findFirst();
     }
 }
