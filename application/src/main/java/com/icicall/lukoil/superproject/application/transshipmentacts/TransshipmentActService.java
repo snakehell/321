@@ -1,9 +1,13 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageDispatchTransshipmentActData;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -15,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.constraints.NotNull;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +36,7 @@ public class TransshipmentActService {
     RequestedEntitiesFindQuery<TransshipmentActPosition> requestedEntitiesFindQuery;
     PreviousStageDispatchTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     TransshipmentActMapper mapper;
+    IntegrationRequestService integrationRequestService;
 
     public List<TransshipmentActDto> getActs(@NotNull TransshipmentActSearchCriteria searchCriteria) {
         return transshipmentActs.getActs(searchCriteria)
@@ -55,7 +61,29 @@ public class TransshipmentActService {
 
     @Transactional
     public void save(TransshipmentActDto transshipmentActDto) {
+        Approval currentApproval = transshipmentActDto.getId() == null
+                ? null
+                : transshipmentActs.get(transshipmentActDto.getId()).getApproval();
+
+        if (currentApproval == null
+                || currentApproval.getStatus() == null
+                || isStatusChanged(currentApproval.getStatus(), transshipmentActDto.getApprovalStatus())) {
+            Instant currentTimestamp = Instant.now();
+            transshipmentActDto.setApprovalStatusTimestamp(currentTimestamp);
+        }
+
         transshipmentActs.add(mapper.mapToEntity(transshipmentActDto));
+
+        if (transshipmentActDto.getApprovalStatus() == ApprovalStatus.APPROVED
+                && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
+            integrationRequestService.post(DataFlow.ACTS, transshipmentActDto);
+        }
+    }
+
+    //TODO: code duplication, refactor
+    private boolean isStatusChanged(Approval.Status currentStatus, ApprovalStatus changed) {
+        return (currentStatus == Approval.Status.DRAFT && changed != ApprovalStatus.DRAFT)
+                || (currentStatus == Approval.Status.APPROVED && changed != ApprovalStatus.APPROVED);
     }
 
     public Collection<TransshipmentActPosition> getRequestedEntities(@NonNull UUID integrationRequestId) {

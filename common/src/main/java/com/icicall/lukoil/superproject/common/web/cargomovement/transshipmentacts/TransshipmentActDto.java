@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentac
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -23,7 +24,7 @@ import java.util.UUID;
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransshipmentActDto implements Serializable, Identifiable<UUID> {
+public class TransshipmentActDto implements Serializable, Identifiable<UUID>, ExportEntity {
     @EqualsAndHashCode.Include
     UUID id;
     String number;
@@ -50,4 +51,16 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID> {
     List<VolumeWeightRecalculationParamDto> volumeWeightRecalculationParams = new ArrayList<>();
     @Builder.Default
     List<AdditionalDocumentDto> additionalDocuments = new ArrayList<>();
+
+    @Override
+    public String getEntityId() {
+        return id == null
+                ? null
+                : id.toString();
+    }
+
+    @Override
+    public Instant getEntityIntegrationVersion() {
+        return approvalStatusTimestamp;
+    }
 }
