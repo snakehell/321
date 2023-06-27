@@ -70,6 +70,9 @@ public class RouteSectionsTableManager {
                 .sorted(Comparator.comparing(RouteSectionDto::getOrdinal, Comparator.naturalOrder()))
                 .collect(Collectors.toList());
 
+        this.calculationProperty.tariffStartDate = LocalDate.now();
+        this.calculationProperty.volume = BigDecimal.ONE;
+
         updateTotalValue();
     }
 
@@ -225,10 +228,5 @@ public class RouteSectionsTableManager {
     public static class CalculationProperty implements Serializable {
         LocalDate tariffStartDate;
         BigDecimal volume;
-
-        public CalculationProperty() {
-            this.tariffStartDate = LocalDate.now();
-            this.volume = BigDecimal.ONE;
-        }
     }
 }

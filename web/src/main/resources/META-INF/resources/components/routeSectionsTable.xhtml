@@ -9,12 +9,11 @@
                 xmlns:jsf="http://xmlns.jcp.org/jsf">
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.routes.routesections.RouteSectionsTable">
         <cc:attribute name="route" type="com.icicall.lukoil.superproject.common.web.routes.RouteDto"/>
-        <cc:attribute name="initAction" method-signature="void initManager()" default="#{routeSectionsTableManager.init(cc.attrs.route)}"/>
         <cc:attribute name="isOnlyView" type="java.lang.Boolean" default="true"/>
     </cc:interface>
 
     <cc:implementation>
-        <f:event type="preRenderComponent" listener="#{cc.init(cc.attrs.route)}"/>
+        <f:event type="preRenderComponent" listener="#{routeSectionsTableManager.init(cc.attrs.route)}"/>
 
         <div id="#{cc.clientId}"
              jsf:rendered="#{cc.attrs.route ne null}">
@@ -106,7 +105,6 @@
                                   styleClass="extra-short"/>
 
                         <p:column headerText="#{applicationBundle['section']}"
-                                  colspan="2"
                                   styleClass="long-text"/>
 
                         <p:column headerText="#{applicationBundle['cost']}"
@@ -114,7 +112,7 @@
                     </p:columnGroup>
 
                     <p:headerRow groupBy="#{providerTable.tariffSection.serviceProvider.name}">
-                        <p:column styleClass="group-row long-text" colspan="4">
+                        <p:column styleClass="group-row long-text" colspan="3">
                             <h:outputText value="#{applicationBundle['executor']}: " styleClass="label"/> <h:outputText value="#{providerTable.tariffSection.serviceProvider.name}"/>
                         </p:column>
 
@@ -123,7 +121,7 @@
                         </p:column>
                     </p:headerRow>
 
-                    <p:column styleClass="nested-table-holder" colspan="6">
+                    <p:column styleClass="nested-table-holder" colspan="4">
                         <!--@elvariable id="routeSection" type="com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto"-->
                         <p:dataTable id="routeSectionsTable"
                                      value="#{providerTable}"
@@ -132,7 +130,7 @@
                                      tableStyleClass="if-data-table highlight hidden-thead-table route-sections-table"
                                      lazy="true">
                             <p:headerRow groupBy="#{routeSection}">
-                                <p:column styleClass="second-level-group-row action drag-selector">
+                                <p:column styleClass="second-level-group-row action">
                                     <p:commandLink action="#{routeSectionsTableManager.remove(routeSection)}"
                                                    process="@this"
                                                    update="#{cc.clientId}:calculation
@@ -145,10 +143,10 @@
                                         <i class="fa fa-trash-o"/>
                                     </p:commandLink>
                                 </p:column>
-                                <p:column styleClass="second-level-group-row extra-short">
+                                <p:column styleClass="second-level-group-row extra-short drag-selector">
                                     <h:outputText value="#{routeSection.ordinal}"/>
                                 </p:column>
-                                <p:column styleClass="second-level-group-row long-text" colspan="2">
+                                <p:column styleClass="second-level-group-row long-text">
                                     <h:outputText value="#{routeSection.tariffSection.name}"/>
                                 </p:column>
                                 <p:column styleClass="second-level-group-row short-text numeric">
@@ -160,14 +158,14 @@
 
                             <p:column styleClass="extra-short"/>
 
-                            <p:column styleClass="nested-table-holder" colspan="3">
+                            <p:column styleClass="nested-table-holder" colspan="2">
                                 <!--@elvariable id="tariff" type="com.icicall.lukoil.superproject.common.web.tariffs.TariffDto"-->
                                 <p:dataTable
                                         value="#{routeSectionsTableManager.getTariffsFilteredByDate(routeSection.tariffSection)}"
                                         var="tariff"
                                         emptyMessage="#{applicationBundle['noTariffs']}"
                                         tableStyleClass="if-data-table highlight hidden-thead-table">
-                                    <p:column styleClass="long-text" colspan="2">
+                                    <p:column styleClass="long-text">
                                         <h:outputText value="#{tariff.serviceType.name}"/>
                                     </p:column>
                                     <p:column styleClass="short-text numeric">
@@ -179,7 +177,7 @@
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="4">
+                        <p:column styleClass="total" colspan="3">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>
