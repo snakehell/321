@@ -16,7 +16,7 @@
         <f:event type="preRenderComponent" listener="#{routeSectionsTableManager.init(cc.attrs.route)}"/>
 
         <div id="#{cc.clientId}"
-             jsf:rendered="#{cc.attrs.route ne null}">
+             jsf:rendered="#{not empty cc.attrs.route}">
             <div class="editor-block">
                 <div class="row">
                     <h:outputText value="#{applicationBundle['tariffSections']}"

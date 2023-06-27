@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.dictionaries.routes.processors;
 
-import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto;
 import com.icicall.lukoil.superproject.web.dictionaries.routes.TariffSectionReorderException;
 import lombok.AccessLevel;
@@ -10,7 +9,6 @@ import org.primefaces.event.ReorderEvent;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -21,12 +19,10 @@ public class RouteSectionOrderProcessor {
     public void validateMovedRouteSection(ReorderEvent event,
                                           List<RouteSectionDto> routeSections,
                                           RouteSectionDto movedRouteSection) throws TariffSectionReorderException {
-        Map<CounterpartyDto, List<RouteSectionDto>> groupedByServiceProvider = routeSections
+        int providerSizeByMovedRouteSection = routeSections
                 .stream()
-                .collect(Collectors.groupingBy(rs -> rs.getTariffSection().getServiceProvider()));
-
-        int providerSizeByMovedRouteSection =
-                groupedByServiceProvider.get(movedRouteSection.getTariffSection().getServiceProvider()).size();
+                .collect(Collectors.groupingBy(rs -> rs.getTariffSection().getServiceProvider()))
+                .get(movedRouteSection.getTariffSection().getServiceProvider()).size();
 
         RouteSectionDto previous = null;
         if (event.getToIndex() - 1 >= 0) {
@@ -38,19 +34,19 @@ public class RouteSectionOrderProcessor {
         }
 
         if (providerSizeByMovedRouteSection == 1) {
-            validateSingleTariffSectionBetweenOtherProvider(previous, next);
+            checkMovedTariffSectionNotLocatesBetweenOtherProvider(previous, next);
         } else {
             if (isMovedInFirstPosition(previous, next)) {
-                validateNextTariffSectionEqualsMoved(next, movedRouteSection);
+                checkNextTariffSectionEqualsMoved(next, movedRouteSection);
             } else if (isMovedInLastPosition(previous, next)) {
-                validatePreviousTariffSectionEqualsMoved(previous, movedRouteSection);
+                checkPreviousTariffSectionEqualsMoved(previous, movedRouteSection);
             } else if (isMovedInMiddlePosition(previous, next)) {
-                validateTariffSectionsFromBothSidesEqualsMoved(previous, next, movedRouteSection);
+                checkMovedTariffSectionInOwnProviderGroup(previous, next, movedRouteSection);
             }
         }
     }
 
-    private void validateSingleTariffSectionBetweenOtherProvider(
+    private void checkMovedTariffSectionNotLocatesBetweenOtherProvider(
             RouteSectionDto previous,
             RouteSectionDto next) throws TariffSectionReorderException {
         if ((previous != null && next != null) && previous.getTariffSection().getServiceProvider()
@@ -64,7 +60,7 @@ public class RouteSectionOrderProcessor {
         return previous == null && next != null;
     }
 
-    private void validateNextTariffSectionEqualsMoved(
+    private void checkNextTariffSectionEqualsMoved(
             RouteSectionDto next,
             RouteSectionDto movedRouteSection) throws TariffSectionReorderException {
         if (!next.getTariffSection().getServiceProvider()
@@ -78,7 +74,7 @@ public class RouteSectionOrderProcessor {
         return previous != null && next == null;
     }
 
-    private void validatePreviousTariffSectionEqualsMoved(
+    private void checkPreviousTariffSectionEqualsMoved(
             RouteSectionDto previous,
             RouteSectionDto movedRouteSection) throws TariffSectionReorderException {
         if (!previous.getTariffSection().getServiceProvider()
@@ -92,7 +88,7 @@ public class RouteSectionOrderProcessor {
         return previous != null && next != null;
     }
 
-    private void validateTariffSectionsFromBothSidesEqualsMoved(
+    private void checkMovedTariffSectionInOwnProviderGroup(
             RouteSectionDto previous,
             RouteSectionDto next,
             RouteSectionDto movedRouteSection) throws TariffSectionReorderException {

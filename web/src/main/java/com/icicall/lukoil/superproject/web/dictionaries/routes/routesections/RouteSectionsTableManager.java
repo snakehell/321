@@ -73,7 +73,9 @@ public class RouteSectionsTableManager {
         this.calculationProperty.tariffStartDate = LocalDate.now();
         this.calculationProperty.volume = BigDecimal.ONE;
 
-        updateTotalValue();
+        if (this.total == null) {
+            updateTotalValue();
+        }
     }
 
     public void updateTotalValue() {
@@ -86,7 +88,7 @@ public class RouteSectionsTableManager {
         try {
             routeSectionOrderProcessor.validateMovedRouteSection(event, routeSections, movedRouteSection);
         } catch (TariffSectionReorderException e) {
-            Toasts.showError(messagesBundle.getString(e.getLocalizedMessage()));
+            Toasts.showError(messagesBundle.getString(e.getMessage()));
 
             routeSections.remove(event.getToIndex());
             routeSections.add(event.getFromIndex(), movedRouteSection);
