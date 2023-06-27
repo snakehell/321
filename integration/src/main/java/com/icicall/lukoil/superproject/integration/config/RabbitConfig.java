@@ -29,6 +29,7 @@ public class RabbitConfig {
     private static final String KSSS_PRODUCT_CLASSES_EXCHANGE = "ksss_product_classes_exchange";
     private static final String KSSS_PRODUCTS_EXCHANGE = "ksss_products_exchange";
     private static final String KSSS_SUPPLY_CONDITIONS_EXCHANGE = "ksss_supply_conditions_exchange";
+    private static final String SUBSOIL_LICENCES_EXCHANGE = "subsoil_licences_exchange";
 
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
     public static final String CONTRACT_PROCESSING_STATUSES_QUEUE =
@@ -38,6 +39,7 @@ public class RabbitConfig {
     public static final String CUSTOM_CARGO_DECLARATION_PROCESSING_STATUSES_QUEUE =
             "super.integration_custom_cargo_declaration_processing_statuses_queue";
     public static final String SHIPMENTS_QUEUE = "super.shipments_queue";
+    public static final String SUBSOIL_LICENCES_QUEUE = "super.subsoil_licences_queue";
     public static final String TRANSSHIPMENT_ACTS_QUEUE = "super.integration_transshipment_acts_queue";
     public static final String TANKERS_QUEUE = "super.integration_tankers_queue";
     public static final String PLAN_BATCHES_QUEUE = "super.integration_plan_batches_queue";
@@ -167,6 +169,22 @@ public class RabbitConfig {
     @Bean
     public Queue shipmentsQueue() {
         return new Queue(SHIPMENTS_QUEUE);
+    }
+
+    @Bean
+    public FanoutExchange subsoilLicencesExchange() {
+        return new FanoutExchange(SUBSOIL_LICENCES_EXCHANGE);
+    }
+
+    @Bean
+    public Queue subsoilLicencesQueue() {
+        return new Queue(SUBSOIL_LICENCES_QUEUE);
+    }
+
+    @Bean
+    public Binding subsoilTractsBinding(Queue subsoilLicencesQueue,
+                                        FanoutExchange subsoilLicencesExchange) {
+        return BindingBuilder.bind(subsoilLicencesQueue).to(subsoilLicencesExchange);
     }
 
     @Bean
