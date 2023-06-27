@@ -18,6 +18,10 @@ public enum RequestStatus {
      */
     SENT,
     /**
+     * Пришел ответ об обработке.
+     */
+    RESPONSE_RECEIVED,
+    /**
      * Пришел ответ о возникшей ошибке при обработке.
      */
     ERROR,

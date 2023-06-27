@@ -8,10 +8,12 @@
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
                 template="/templates/layout.xhtml">
 
     <ui:define name="prContent">
         <ui:include src="/includes/inventories/inventoryEditor.xhtml"/>
+        <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
@@ -97,6 +99,20 @@
                                             icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
                                             title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
                                             styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column id="transferStatus"
+                                  headerText="#{portalBundle['status']}"
+                                  styleClass="action"
+                                  toggleable="false">
+                            <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
+                                           styleClass="btn-flat"
+                                           rendered="#{not empty item.transferStatus}"
+                                           listener="#{requestHistoryPopup.prepare(inventoriesManager.getInventoryRequestHistory(item.id))}"
+                                           render=":requestHistoryPopupForm:requestHistoryPopup:content">
+                                <i class="fa fa-exchange"/>
+                            </i:popupHandle>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['transshipmentPoint']}"

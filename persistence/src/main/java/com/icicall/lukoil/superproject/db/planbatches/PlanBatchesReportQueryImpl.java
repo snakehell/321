@@ -38,9 +38,6 @@ import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversio
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
-import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUESTS;
-import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
-import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -56,6 +53,8 @@ import static com.icicall.lukoil.superproject.db.transportationorders.LastUnload
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.buildLastUnloadedTransportationOrderFromRecord;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
@@ -72,7 +71,6 @@ import static org.jooq.impl.DSL.when;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
-    private static final Field<String> STATUS = field("status", String.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
@@ -84,7 +82,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     public List<PlanBatchReportDto> perform(PlanBatchSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val volumeAmount = buildVolumeAmount();
-        val currentRequestStatus = buildCurrentRequestStatus();
+        val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class));
         val cargoTypeConverter = new CargoTypeConverter();
         val approvalStatusConverter = new ApprovalStatusConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
@@ -288,17 +286,5 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         }
 
         return row.get(MATERIAL_TECHNICAL_RESOURCES.NAME);
-    }
-
-    private Select<? extends Record> buildCurrentRequestStatus() {
-        return select(INTEGRATION_REQUEST_STATUSES.STATUS.as(STATUS))
-                .from(INTEGRATION_REQUESTS)
-                .join(INTEGRATION_REQUEST_ENTITIES)
-                    .on(INTEGRATION_REQUESTS.ID.eq(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID))
-                .join(INTEGRATION_REQUEST_STATUSES)
-                    .on(INTEGRATION_REQUESTS.ID.eq(INTEGRATION_REQUEST_STATUSES.INTEGRATION_REQUEST_ID))
-                .where(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID.eq(PLAN_BATCHES.ID.cast(String.class)))
-                .orderBy(INTEGRATION_REQUEST_STATUSES.TIMESTAMP.desc())
-                .limit(1);
     }
 }

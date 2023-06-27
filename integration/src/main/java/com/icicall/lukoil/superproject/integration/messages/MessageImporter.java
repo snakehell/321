@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.integration.messages;
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
 import com.icicall.ideal.integrator.importer.impl.DtoValidation;
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMessageService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
@@ -37,6 +38,7 @@ public class MessageImporter {
     IntegrationRequestService integrationRequestService;
     StTransshipmentActService stTransshipmentActService;
     TransshipmentActService transshipmentActService;
+    InventoryService inventoryService;
     PlanBatchService planBatchService;
 
     @RabbitListener(queues = RabbitConfig.INCOMING_PROCESSING_STATUSES_QUEUE)
@@ -61,11 +63,8 @@ public class MessageImporter {
                     updateEntity(dto);
                 },
                 (entity, status) -> {
-                    IntegrationRequestStatus.Status requestStatus = entity.getStatus() > 0
-                            ? IntegrationRequestStatus.Status.ERROR
-                            : IntegrationRequestStatus.Status.SUCCESS;
                     integrationRequestService.addIntegrationStatus(entity.getMessageId(),
-                            requestStatus,
+                            IntegrationRequestStatus.Status.RESPONSE_RECEIVED,
                             entity.getSerializedMessages());
                     return Optional.of(service.save(entity));
                 });
@@ -80,6 +79,9 @@ public class MessageImporter {
                 break;
             case PLAN_BATCHES:
                 planBatchService.updateExternalCode(Integer.parseInt(dto.getDocumentId()), dto.getDocumentNumber());
+                break;
+            case INVENTORY_ACTS:
+                inventoryService.updateExternalCode(UUID.fromString(dto.getDocumentId()), dto.getDocumentNumber());
                 break;
             default:
         }
