@@ -14,6 +14,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
@@ -31,6 +32,16 @@ public class SubsoilTractMergeStrategy implements DtoMergeStrategy<SubsoilTractD
         entity.setName(dto.getTractName());
         entity.setCode(dto.getTractCode());
         var subsoilLicences = buildSubsoilLicences(entity.getSubsoilLicences(), dto.getLicences(), status);
+        setSubsoilLicences(entity, subsoilLicences);
+    }
+
+    private void setSubsoilLicences(SubsoilTract entity, Collection<SubsoilLicence> subsoilLicences) {
+        List<SubsoilLicence> notUpdatedLicences = entity.getSubsoilLicences()
+                .stream()
+                .filter(sl -> !subsoilLicences.contains(sl))
+                .collect(Collectors.toList());
+
+        subsoilLicences.addAll(notUpdatedLicences);
         entity.setSubsoilLicences(subsoilLicences);
     }
 
