@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
+import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -83,7 +84,8 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     @Builder.Default
     ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
     Instant approvalStatusTimestamp;
-    String goodsDeclaration;
+    CustomCargoDeclarationDto customCargoDeclaration;
+    LocalDate customCargoDeclarationRegistrationTerm;
     String portPositionNumber;
     LocalDate shippingDateSince;
     LocalDate shippingDateTill;

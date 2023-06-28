@@ -37,6 +37,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
     ContractDto salesContract;
     String shipmentConditionName;
     ContractDto transportationContract;
+    String customCargoDeclaration;
     String transportationOrderNumber;
     ContractDto salesOrder;
     String paymentAssignmentNumber;

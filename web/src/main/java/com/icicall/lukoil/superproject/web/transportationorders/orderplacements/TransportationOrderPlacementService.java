@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.transportationorders.orderplacements;
 
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -19,6 +20,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
@@ -101,7 +103,7 @@ public class TransportationOrderPlacementService {
                 .tariffPayer(planBatch.getTransportationTariffPayer())
                 .market(planBatch.getMarket())
                 .exporter(planBatch.getExporter())
-                .ccd(planBatch.getGoodsDeclaration())
+                .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
                 .portPositionNumber(planBatch.getPortPositionNumber())
                 .shippingDateSince(planBatch.getShippingDateSince())
                 .shippingDateTill(planBatch.getShippingDateTill())
@@ -116,6 +118,13 @@ public class TransportationOrderPlacementService {
         planBatch.setTransportationOrder(newTransportationOrder);
 
         return newTransportationOrder;
+    }
+
+    private <E, T> T extractField(E source, Function<E, T> fieldExtractor) {
+        if (source == null) {
+            return null;
+        }
+        return fieldExtractor.apply(source);
     }
 
     private String generateNumber(PlanBatchDto planBatch, int serialNumber) {

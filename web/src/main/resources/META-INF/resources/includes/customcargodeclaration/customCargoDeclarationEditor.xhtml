@@ -29,14 +29,14 @@
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.externalNumber}"
-                             label="#{applicationBundle['externalNumber']}"
+                             label="#{applicationBundle['goodsDeclaration']}"
                              styleClass="col s12 m4"/>
 
-                <i:inputText value="#{customCargoDeclaration.recipient}"
+                <i:inputText value="#{customCargoDeclaration.recipient.name}"
                              label="#{applicationBundle['recipient']}"
                              styleClass="col s12 m6"/>
 
-                <i:inputText value="#{customCargoDeclaration.customer}"
+                <i:inputText value="#{customCargoDeclaration.customer.name}"
                              label="#{applicationBundle['customer']}"
                              styleClass="col s12 m6"/>
 
