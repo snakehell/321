@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementStatus;
@@ -29,8 +28,12 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -39,9 +42,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -76,7 +77,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val transshipmentPoint = ROUTE_NODES.as("transshipment_point");
         val destinationPoint = ROUTE_NODES.as("destination_point");
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
-        val actAmount = buildActAmount(KsssCodeConstants.Uom.TON);
         val positionsInfo = buildPositionsInfo();
         val transshipmentInfo = buildTransshipmentInfo();
         val operationConverter = new OperationConverter();
@@ -94,7 +94,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         TRANSSHIPMENT_ACTS.OPERATION,
-                        actAmount.field(VALUE),
+                        TRANSSHIPMENT_ACTS.VALUE,
+                        UOMS.CODE,
                         coalesce(TANKERS.NAME, TRANSSHIPMENT_ACTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
                         transshipmentPoint.ID,
                         transshipmentPoint.CODE,
@@ -116,12 +117,15 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .join(transshipmentPoint).on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(transshipmentPoint.ID))
                 .leftJoin(destinationPoint).on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
                 .leftJoin(TANKERS).on(TRANSSHIPMENT_ACTS.TANKER_ID.eq(TANKERS.ID))
-                .outerApply(actAmount)
+                .leftJoin(UOMS).on(TRANSSHIPMENT_ACTS.UOM_ID.eq(UOMS.ID))
                 .outerApply(positionsInfo)
                 .outerApply(transshipmentInfo)
                 .where(buildCondition(searchCriteria, availableMtrClasses))
                 .fetch(r -> {
-                    BigDecimal volume = r.get(actAmount.field(VALUE));
+                    String uomCode = r.get(UOMS.CODE);
+                    BigDecimal volume = Optional.ofNullable(r.get(TRANSSHIPMENT_ACTS.VALUE))
+                            .map(v -> v.multiply(getConversionRate(uomCode, TON)))
+                            .orElse(BigDecimal.ZERO);
                     BigDecimal transshipmentVolume = r.get(transshipmentInfo.field(VALUE));
                     Operation operation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
 
@@ -144,14 +148,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .manufacturerName(r.get(PRODUCERS))
                             .build();
                 });
-    }
-
-    private Select<? extends Record> buildActAmount(String uomCode) {
-        return select(TRANSSHIPMENT_ACT_AMOUNTS.VALUE.as(VALUE))
-                .from(TRANSSHIPMENT_ACT_AMOUNTS)
-                .join(UOMS).on(TRANSSHIPMENT_ACT_AMOUNTS.UOM_ID.eq(UOMS.ID))
-                .where(TRANSSHIPMENT_ACT_AMOUNTS.TRANSSHIPMENT_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                    .and(UOMS.CODE.eq(uomCode));
     }
 
     private Select<? extends Record> buildPositionsInfo() {
@@ -177,16 +173,17 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private Select<? extends Record> buildTransshipmentInfo() {
         val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
         val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
-        val nextActPositionAmounts = TRANSSHIPMENT_ACT_POSITION_AMOUNTS.as("next_act_position_amounts");
-        return select(sum(nextActPositionAmounts.VALUE).as(VALUE))
+        val convertedPositionAmount =
+                when(UOMS.CODE.eq(KG), nextActPositions.VALUE.multiply(getConversionRate(KG, TON)))
+                        .otherwise(nextActPositions.VALUE);
+
+        return select(sum(convertedPositionAmount).as(VALUE))
                 .from(nextActPositions)
-                .join(nextActPositionAmounts)
-                    .on(nextActPositions.ID.eq(nextActPositionAmounts.POSITION_ID))
-                .join(UOMS).on(nextActPositionAmounts.UOM_ID.eq(UOMS.ID))
                 .join(nextActs).on(nextActPositions.ACT_ID.eq(nextActs.ID))
+                .join(UOMS).on(nextActPositions.UOM_ID.eq(UOMS.ID))
                 .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .and(UOMS.CODE.eq(KsssCodeConstants.Uom.TON))
-                .and(nextActs.OPERATION.notEqual(TRANSSHIPMENT_ACTS.OPERATION));
+                    .and(nextActs.OPERATION.notEqual(TRANSSHIPMENT_ACTS.OPERATION))
+                    .and(nextActPositions.DELETED.isFalse());
     }
 
     private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,

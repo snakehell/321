@@ -1,6 +1,6 @@
-package com.icicall.lukoil.superproject.db.planbatches;
+package com.icicall.lukoil.superproject.db.requests;
 
-import com.icicall.lukoil.superproject.application.planbatches.PlanBatchRequestHistoryQuery;
+import com.icicall.lukoil.superproject.application.planbatches.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
@@ -15,7 +15,10 @@ import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,7 +34,7 @@ import static org.jooq.impl.DSL.select;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PlanBatchRequestHistoryQueryImpl implements PlanBatchRequestHistoryQuery {
+public class IntegrationRequestHistoryQueryImpl implements IntegrationRequestHistoryQuery {
     private static final Field<UUID> REQUEST_ID = field("request_id", UUID.class);
     private static final Field<LocalDateTime> STATUS_TIMESTAMP = field("status_timestamp", LocalDateTime.class);
     private static final Field<String> EXTERNAL_CODE = field("external_code", String.class);
@@ -41,8 +44,9 @@ public class PlanBatchRequestHistoryQueryImpl implements PlanBatchRequestHistory
     Jooq jooq;
 
     @Override
-    public List<RequestHistory> perform(Integer planBatchId) {
-        val statusJoin = buildStatusJoin(planBatchId).asTable("statuses");
+    public List<RequestHistory> perform(@NotBlank String requestEntityId,
+                                        @NotNull Collection<String> responseEntityIds) {
+        val statusJoin = buildStatusJoin(responseEntityIds).asTable("statuses");
         val query = jooq.create()
                 .select(INTEGRATION_REQUESTS.ID,
                         INTEGRATION_REQUESTS.TYPE,
@@ -58,7 +62,7 @@ public class PlanBatchRequestHistoryQueryImpl implements PlanBatchRequestHistory
                 .join(INTEGRATION_REQUEST_ENTITIES)
                     .on(INTEGRATION_REQUESTS.ID.eq(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID))
                 .leftJoin(statusJoin).on(INTEGRATION_REQUESTS.ID.eq(statusJoin.field(REQUEST_ID)))
-                .where(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID.eq(planBatchId.toString()));
+                .where(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID.eq(requestEntityId));
 
         val requestTypeConverter = new RequestTypeConverter();
         val requestStatusConverter = new RequestStatusConverter();
@@ -77,7 +81,7 @@ public class PlanBatchRequestHistoryQueryImpl implements PlanBatchRequestHistory
                 .build());
     }
 
-    private Select<? extends Record> buildStatusJoin(Integer planBatchId) {
+    private Select<? extends Record> buildStatusJoin(@NotNull Collection<String> responseEntityIds) {
         return select(coalesce(INTEGRATION_REQUEST_STATUSES.INTEGRATION_REQUEST_ID, RESPONSES.MESSAGE_ID)
                             .as(REQUEST_ID),
                     coalesce(INTEGRATION_REQUEST_STATUSES.TIMESTAMP, RESPONSES.MESSAGE_TIMESTAMP)
@@ -87,6 +91,6 @@ public class PlanBatchRequestHistoryQueryImpl implements PlanBatchRequestHistory
                     INTEGRATION_REQUEST_STATUSES.MESSAGE.as(MESSAGE))
                 .from(INTEGRATION_REQUEST_STATUSES)
                 .fullJoin(RESPONSES).on(INTEGRATION_REQUEST_STATUSES.INTEGRATION_REQUEST_ID.eq(RESPONSES.MESSAGE_ID))
-                .and(RESPONSES.ENTITY_ID.eq(planBatchId.toString()));
+                .and(RESPONSES.ENTITY_ID.in(responseEntityIds));
     }
 }

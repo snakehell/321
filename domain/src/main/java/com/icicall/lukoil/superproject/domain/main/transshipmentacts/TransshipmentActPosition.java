@@ -19,6 +19,7 @@ import org.hibernate.envers.RelationTargetAuditMode;
 import javax.persistence.CollectionTable;
 import javax.persistence.Column;
 import javax.persistence.ElementCollection;
+import javax.persistence.Embedded;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Id;
@@ -107,24 +108,38 @@ public class TransshipmentActPosition {
     Boolean routeChangeIndicator;
 
     /**
-     * Объемы по позиции.
+     * Объем по позиции акта в единицах измерения.
+     */
+    @Embedded
+    Amount amount;
+
+    /**
+     * Объемы по позиции акта в доп. единицах измерения.
      */
     @ElementCollection
     @CollectionTable(name = "transshipment_act_position_amounts",
             joinColumns = @JoinColumn(name = "position_id"))
     @Fetch(value = FetchMode.SUBSELECT)
-    Set<Amount> amounts = new HashSet<>();
+    Set<Amount> additionalAmounts = new HashSet<>();
 
     @ElementCollection
     @CollectionTable(name = "transshipment_act_position_codes", joinColumns = @JoinColumn(name = "position_id"))
     @MapKeyColumn(name = "type")
     @MapKeyEnumerated(EnumType.STRING)
     @Column(name = "value", nullable = false)
-    private Map<EntityCodeType, String> externalCodes = new HashMap<>();
+    Map<EntityCodeType, String> externalCodes = new HashMap<>();
 
     /**
      * Признак удаления.
      */
     @Column(name = "deleted", nullable = false)
     boolean deleted;
+
+    public String getExternalCode(EntityCodeType entityCodeType) {
+        return externalCodes.get(entityCodeType);
+    }
+
+    public void setExternalCode(EntityCodeType entityCodeType, String value) {
+        externalCodes.put(entityCodeType, value);
+    }
 }

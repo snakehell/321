@@ -3,7 +3,9 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.AccessLevel;
@@ -19,12 +21,14 @@ import org.springframework.util.StringUtils;
 import javax.persistence.EntityManager;
 import javax.validation.constraints.NotEmpty;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectDistinct;
 
@@ -81,6 +85,12 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
+    @Transactional
+    public TransshipmentActPosition add(TransshipmentActPosition transshipmentActPosition) {
+        return entityManager.merge(transshipmentActPosition);
+    }
+
+    @Override
     public Collection<TransshipmentAct> getActs(@NonNull TransshipmentActSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
@@ -116,5 +126,22 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         }
 
         return condition;
+    }
+
+    @Override
+    public Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<String> codes,
+                                                                @NonNull EntityCodeType entityCodeType) {
+        if (codes.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACT_POSITION_CODES)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID)
+                            .and(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE.eq(entityCodeType.name())))
+                .where(TRANSSHIPMENT_ACT_POSITION_CODES.VALUE.in(codes));
+        return jooq.fetch(query, TransshipmentActPosition.class);
     }
 }

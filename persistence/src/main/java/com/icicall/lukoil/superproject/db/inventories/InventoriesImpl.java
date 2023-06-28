@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.inventories;
 
 import com.icicall.lukoil.superproject.application.inventories.Inventories;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,8 +26,19 @@ public class InventoriesImpl implements Inventories {
     }
 
     @Override
+    public InventoryPosition getPosition(@NonNull UUID id) {
+        return entityManager.find(InventoryPosition.class, id);
+    }
+
+    @Override
     @Transactional
     public Inventory add(Inventory inventory) {
         return entityManager.merge(inventory);
+    }
+
+    @Override
+    @Transactional
+    public InventoryPosition add(InventoryPosition inventoryPosition) {
+        return entityManager.merge(inventoryPosition);
     }
 }

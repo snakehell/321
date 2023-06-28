@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
@@ -20,6 +21,8 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -35,12 +38,14 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
@@ -57,6 +62,7 @@ public class CargoMovementManager implements Serializable {
     final MaterialTechnicalResourceNodeService materialTechnicalResourceNodeService;
     final TransshipmentActCopyStrategy copyStrategy;
     final ResourceBundle messagesBundle;
+    final Uoms uoms;
 
     @Getter
     final Filters filters;
@@ -101,6 +107,7 @@ public class CargoMovementManager implements Serializable {
         ShipmentConditionDto shipmentCondition = null;
         RouteNodeDto transshipmentPoint = null;
         RouteNodeDto destinationPoint = null;
+        UomDto uom = uoms.getByCode(TON);
 
         if (currentOperation == Operation.DISPATCH) {
             shipmentCondition = reportDto.getShipmentCondition();
@@ -112,8 +119,14 @@ public class CargoMovementManager implements Serializable {
         }
 
         List<TransshipmentActPositionDto> positions = cargoMovementService.buildPositions(selected);
-        List<AmountDto> amounts = positions.stream()
-                .flatMap(p -> p.getAmounts().stream())
+        BigDecimal positionsTotalAmount = positions.stream()
+                .map(TransshipmentActPositionDto::getAmount)
+                .filter(Objects::nonNull)
+                .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        List<AmountDto> additionalAmounts = positions.stream()
+                .flatMap(p -> p.getAdditionalAmounts().stream())
                 .collect(groupingBy(AmountDto::getUom, reducing(BigDecimal.ZERO, AmountDto::getValue, BigDecimal::add)))
                 .entrySet()
                 .stream()
@@ -129,7 +142,11 @@ public class CargoMovementManager implements Serializable {
                 .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(transshipmentPoint)
                 .destinationPoint(destinationPoint)
-                .amounts(amounts)
+                .amount(AmountDto.builder()
+                        .value(positionsTotalAmount)
+                        .uom(uom)
+                        .build())
+                .additionalAmounts(additionalAmounts)
                 .positions(positions)
                 .build();
 

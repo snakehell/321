@@ -1,8 +1,17 @@
 package com.icicall.lukoil.superproject.application.inventories;
 
+import com.icicall.lukoil.superproject.application.planbatches.IntegrationRequestHistoryQuery;
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.domain.main.Approval;
+import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -10,8 +19,13 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.constraints.NotNull;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -20,7 +34,10 @@ import java.util.UUID;
 public class InventoryService {
     Inventories inventories;
     InventoriesReportQuery inventoriesReportQuery;
+    RequestedEntitiesFindQuery<Inventory> requestedEntitiesFindQuery;
     InventoryMapper mapper;
+    IntegrationRequestService integrationRequestService;
+    IntegrationRequestHistoryQuery integrationRequestHistoryQuery;
 
     public List<InventoryReportDto> getReports(@NonNull InventorySearchCriteria searchCriteria) {
         return inventoriesReportQuery.perform(searchCriteria);
@@ -32,6 +49,52 @@ public class InventoryService {
 
     @Transactional
     public void save(InventoryDto inventoryDto) {
+        Approval currentApproval = inventoryDto.getId() == null
+                ? null
+                : inventories.get(inventoryDto.getId()).getApproval();
+
+        if (currentApproval == null
+                || currentApproval.getStatus() == null
+                || isStatusChanged(currentApproval.getStatus(), inventoryDto.getApprovalStatus())) {
+            Instant currentTimestamp = Instant.now();
+            inventoryDto.setApprovalStatusTimestamp(currentTimestamp);
+        }
+
         inventories.add(mapper.mapToEntity(inventoryDto));
+
+        if (inventoryDto.getApprovalStatus() == ApprovalStatus.APPROVED
+                && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
+            integrationRequestService.post(DataFlow.INVENTORY_ACTS, inventoryDto);
+        }
+    }
+
+    //TODO: code duplication, refactor
+    private boolean isStatusChanged(Approval.Status currentStatus, ApprovalStatus changed) {
+        return (currentStatus == Approval.Status.DRAFT && changed != ApprovalStatus.DRAFT)
+                || (currentStatus == Approval.Status.APPROVED && changed != ApprovalStatus.APPROVED);
+    }
+
+    public Optional<Inventory> getRequestedEntity(@NonNull UUID integrationRequestId) {
+        return requestedEntitiesFindQuery.perform(integrationRequestId)
+                .stream()
+                .findFirst();
+    }
+
+    public Collection<RequestHistory> getInventoryRequestHistory(@NotNull UUID id) {
+        Collection<String> positionIds = inventories.get(id)
+                .getPositions()
+                .stream()
+                .map(InventoryPosition::getId)
+                .map(UUID::toString)
+                .collect(Collectors.toList());
+        return integrationRequestHistoryQuery.perform(id.toString(), positionIds);
+    }
+
+    @Transactional
+    public void updateExternalCode(UUID positionId, String externalCode) {
+        //TODO: check message order
+        InventoryPosition position = inventories.getPosition(positionId);
+        position.setExternalCode(externalCode);
+        inventories.add(position);
     }
 }

@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.NonNull;
@@ -23,5 +25,10 @@ public interface TransshipmentActs {
 
     TransshipmentAct add(TransshipmentAct transshipmentAct);
 
+    TransshipmentActPosition add(TransshipmentActPosition transshipmentActPosition);
+
     Collection<TransshipmentAct> getActs(@NonNull TransshipmentActSearchCriteria searchCriteria);
+
+    Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<String> externalCodes,
+                                                         @NonNull EntityCodeType entityCodeType);
 }

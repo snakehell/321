@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.inventories.InventoriesReport
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -23,6 +24,8 @@ import java.util.List;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -42,19 +45,24 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
     @Override
     public List<InventoryReportDto> perform(@NonNull InventorySearchCriteria searchCriteria) {
         val positionsInfo = buildPositionsInfo();
+        val currentRequestStatus = buildCurrentRequestStatus(INVENTORIES.ID.cast(String.class));
+        val requestStatusConverter = new RequestStatusConverter();
 
         return jooq.create()
                 .select(INVENTORIES.ID,
                         INVENTORIES.NUMBER,
                         INVENTORIES.DATE,
                         ROUTE_NODES.NAME,
-                        positionsInfo.field(POSITIONS_COUNT))
+                        positionsInfo.field(POSITIONS_COUNT),
+                        currentRequestStatus.field(STATUS))
                 .from(INVENTORIES)
                 .join(ROUTE_NODES).on(INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(ROUTE_NODES.ID))
                 .outerApply(positionsInfo)
+                .outerApply(currentRequestStatus)
                 .where(buildCondition(searchCriteria))
                 .fetch(r -> InventoryReportDto.builder()
                         .id(r.get(INVENTORIES.ID))
+                        .transferStatus(r.get(currentRequestStatus.field(STATUS), requestStatusConverter))
                         .number(r.get(INVENTORIES.NUMBER))
                         .date(r.get(INVENTORIES.DATE))
                         .transshipmentPointName(r.get(ROUTE_NODES.NAME))
