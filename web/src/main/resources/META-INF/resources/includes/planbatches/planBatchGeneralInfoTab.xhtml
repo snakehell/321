@@ -386,8 +386,24 @@
                                    rendered="#{planBatch.planBatchType ne PlanBatchType.OIL_PRODUCTS}"
                                    styleClass="col s12 m6"/>
 
-            <i:inputText label="#{applicationBundle['goodsDeclaration']}"
-                         value="#{planBatch.customCargoDeclaration.externalNumber}"
+            <i:datepicker label="#{applicationBundle['customCargoDeclarationRegistrationTerm']}"
+                          value="#{planBatch.customCargoDeclarationRegistrationTerm}"
+                          styleClass="col s12 m6"/>
+
+            <super:customCargoDeclarationChooser id="customCargoDeclarationChooser"
+                                                 label="#{applicationBundle['goodsDeclaration']}"
+                                                 value="#{planBatch.customCargoDeclaration}"
+                                                 onChange="onCustomCargoDeclarationChange()"
+                                                 styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onCustomCargoDeclarationChange"
+                             process="@this customCargoDeclarationChooser"
+                             update="customCargoDeclarationRecipient customCargoDeclarationChooser"
+                             partialSubmit="true"/>
+
+            <i:inputText id="customCargoDeclarationRecipient"
+                         label="#{applicationBundle['customCargoDeclarationRecipient']}"
+                         value="#{planBatch.customCargoDeclaration.recipient.name}"
                          disabled="true"
                          styleClass="col s12 m6"/>
 

@@ -1,0 +1,71 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.customcargodeclarations.CustomCargoDeclarationChooser">
+        <cc:attribute name="value" required="true"/>
+        <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
+        <cc:attribute name="label" type="java.lang.String" required="false"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="required" type="java.lang.Boolean"/>
+        <cc:attribute name="disabled" type="java.lang.Boolean"/>
+        <cc:attribute name="onChange"
+                      type="java.lang.String"
+                      shortDescription="JS code executed when chooser value changed"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <i:chooser id="chooser"
+                       value="#{cc.attrs.value}"
+                       label="#{cc.attrs.label}"
+                       clearSearchResultBeforePopupOpen="true"
+                       searchAction="#{customCargoDeclarationChooserManager.search(cc.getSearchCriteria())}"
+                       popupTitle="#{cc.attrs.popupTitle}"
+                       required="#{cc.attrs.required}"
+                       renderOnSearch="searchPanel"
+                       disabled="#{cc.attrs.disabled}"
+                       onChange="#{cc.attrs.onChange}"
+                       focusFieldId="numberTemplate"
+                       styleClass="#{cc.attrs.styleClass} chooser-with-details"
+                       valueFormatter="#{ccd -> ccd.externalNumber}">
+
+                <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto"-->
+                <f:facet name="itemLayout">
+                    <div class="name">
+                        <h:outputText value="#{item.externalNumber}"/>
+                    </div>
+
+                    <div class="details">
+                        <h:outputText value="#{applicationBundle['customCargoDeclarationRecipient']}: #{item.recipient.name};"/>
+                        <h:outputText value=" #{applicationBundle['contract']}: #{contractNamingHelper.getDocumentNumber(item.contract)};"/>
+                        <h:outputText value=" #{applicationBundle['supplyCondition']}: #{item.supplyCondition};"/>
+                        <h:outputText value=" #{applicationBundle['supplyDirection']}: #{item.supplyDirection}"/>
+                    </div>
+                </f:facet>
+
+                <div class="row">
+                    <i:inputText id="numberTemplate"
+                                 value="#{cc.numberTemplate}"
+                                 label="#{applicationBundle['goodsDeclaration']}"
+                                 styleClass="col s12 m6"/>
+
+                    <i:inputText value="#{cc.recipientTemplate}"
+                                 label="#{applicationBundle['customCargoDeclarationRecipient']}"
+                                 styleClass="col s12 m6"/>
+
+                    <i:inputText value="#{cc.supplyDirectionTemplate}"
+                                 label="#{applicationBundle['supplyDirection']}"
+                                 styleClass="col s12 m6"/>
+
+                    <i:inputText value="#{cc.supplyConditionTemplate}"
+                                 label="#{applicationBundle['supplyCondition']}"
+                                 styleClass="col s12 m6"/>
+                </div>
+            </i:chooser>
+        </div>
+    </cc:implementation>
+</ui:composition>

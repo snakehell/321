@@ -52,7 +52,7 @@
 
                         <p:column headerText="#{applicationBundle['contractNumber']}"
                                   styleClass="text">
-                            <h:outputText value="#{item.contractNumber}"/>
+                            <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.contract)}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['countryCode']}"

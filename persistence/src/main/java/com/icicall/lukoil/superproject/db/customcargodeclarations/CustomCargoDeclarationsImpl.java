@@ -21,7 +21,10 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -56,6 +59,9 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
         var query = jooq.create()
                 .select()
                 .from(CUSTOM_CARGO_DECLARATIONS)
+                .join(COUNTERPARTIES).on(CUSTOM_CARGO_DECLARATIONS.RECIPIENT_ID.eq(COUNTERPARTIES.ID))
+                .join(SUPPLY_DIRECTIONS).on(CUSTOM_CARGO_DECLARATIONS.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
+                .join(SUPPLY_CONDITIONS).on(CUSTOM_CARGO_DECLARATIONS.SUPPLY_CONDITION_ID.eq(SUPPLY_CONDITIONS.ID))
                 .where(buildCondition(searchCriteria));
 
         return jooq.fetch(query, CustomCargoDeclaration.class);
@@ -70,8 +76,28 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
         }
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
-            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate());
-            condition = condition.and(CUSTOM_CARGO_DECLARATIONS.NUMBER.likeIgnoreCase(template));
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate());
+            condition = condition.and(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER.likeIgnoreCase(pattern));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getRecipientTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getRecipientTemplate());
+            condition = condition.and(COUNTERPARTIES.NAME.likeIgnoreCase(pattern)
+                    .or(COUNTERPARTIES.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(COUNTERPARTIES.SHORT_NAME.likeIgnoreCase(pattern))
+                    .or(COUNTERPARTIES.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getSupplyDirectionTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getSupplyDirectionTemplate());
+            condition = condition.and(SUPPLY_DIRECTIONS.NAME.likeIgnoreCase(pattern)
+                    .or(SUPPLY_DIRECTIONS.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getSupplyConditionTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getSupplyConditionTemplate());
+            condition = condition.and(SUPPLY_CONDITIONS.NAME.likeIgnoreCase(pattern)
+                    .or(SUPPLY_CONDITIONS.CODE.likeIgnoreCase(pattern)));
         }
 
         return condition;

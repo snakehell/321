@@ -24,7 +24,7 @@
                              label="#{applicationBundle['customCargoDeclarationNumber']}"
                              styleClass="col s12 m4"/>
 
-                <i:inputText value="#{customCargoDeclaration.contractNumber}"
+                <i:inputText value="#{contractNamingHelper.getDocumentNumber(customCargoDeclaration.contract)}"
                              label="#{applicationBundle['contractNumber']}"
                              styleClass="col s12 m4"/>
 

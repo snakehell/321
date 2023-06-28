@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.customcargodeclarations;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +18,7 @@ public class CustomCargoDeclarationDto implements Serializable, Identifiable<UUI
     @EqualsAndHashCode.Include
     UUID id;
     String number;
-    String contractNumber;
+    ContractDto contract;
     String countryCode;
     CounterpartyDto recipient;
     CounterpartyDto customer;
