@@ -14,7 +14,7 @@ import java.util.Collection;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class TransshipmentActPosition {
+public class TransshipmentActPositionDto {
     /**
      * Уникальный идентификатор позиции документа.
      */
@@ -122,5 +122,5 @@ public class TransshipmentActPosition {
     /**
      * Дополнительные ЕИ.
      */
-    Collection<AdditionalUom> additionalUoms;
+    Collection<AdditionalUomDto> additionalUoms;
 }

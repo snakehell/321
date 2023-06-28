@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts;
 
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.StTransshipmentActService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActDto;
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransshipmentActsManager implements Serializable {
 
-    final TransshipmentActService transshipmentActService;
+    final StTransshipmentActService stTransshipmentActService;
     @Getter
     final Filters filters;
 
@@ -37,7 +37,7 @@ public class TransshipmentActsManager implements Serializable {
 
     @PostConstruct
     public void update() {
-        items = transshipmentActService.getAll(filters.toSearchCriteria());
+        items = stTransshipmentActService.getAll(filters.toSearchCriteria());
     }
 
     public void exportActs() {
@@ -54,7 +54,7 @@ public class TransshipmentActsManager implements Serializable {
                 .distinct()
                 .collect(Collectors.toList());
 
-        transshipmentActService.exportActs(actIds, positionIds);
+        stTransshipmentActService.exportActs(actIds, positionIds);
 
         items.forEach(p -> {
             p.setChosen(false);

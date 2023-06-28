@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -74,7 +75,10 @@ public class CargoMovementService {
                 .map(shipment -> TransshipmentActPositionDto.builder()
                         .id(UUID.randomUUID())
                         .shipment(shipment)
-                        .amounts(List.of(AmountDto.builder().uom(uom).value(shipment.getWeight()).build()))
+                        .amount(AmountDto.builder()
+                                .uom(uom)
+                                .value(shipment.getWeight())
+                                .build())
                         .build())
                 .collect(Collectors.toList());
     }
@@ -94,14 +98,19 @@ public class CargoMovementService {
                                 .planBatch(position.getPlanBatch())
                                 .salesOrder(position.getSalesOrder())
                                 .salesOrderPosition(position.getSalesOrderPosition())
-                                .amounts(copy(position.getAmounts()))
+                                .amount(copy(position.getAmount()))
+                                .additionalAmounts(position.getAdditionalAmounts()
+                                        .stream()
+                                        .map(this::copy)
+                                        .collect(Collectors.toCollection(ArrayList::new)))
                                 .build()))
                 .collect(Collectors.toList());
     }
 
-    private List<AmountDto> copy(List<AmountDto> amounts) {
-        return amounts.stream()
-                .map(i -> AmountDto.builder().value(i.getValue()).uom(i.getUom()).build())
-                .collect(Collectors.toList());
+    private AmountDto copy(AmountDto source) {
+        return AmountDto.builder()
+                .value(source.getValue())
+                .uom(source.getUom())
+                .build();
     }
 }

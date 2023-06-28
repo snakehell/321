@@ -43,6 +43,12 @@ public class InventoryPosition {
     @EqualsAndHashCode.Include
     UUID id = UUID.randomUUID();
 
+    /**
+     * Внешний код.
+     */
+    @Column(name = "external_code")
+    String externalCode;
+
     @ManyToOne
     @JoinColumn(name = "inventory_id", nullable = false)
     @NotNull

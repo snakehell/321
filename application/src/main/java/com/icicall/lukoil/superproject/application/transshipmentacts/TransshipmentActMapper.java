@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 import java.util.UUID;
@@ -30,6 +31,16 @@ import java.util.UUID;
 })
 public abstract class TransshipmentActMapper extends AbstractEntityMapper<TransshipmentAct, TransshipmentActDto, UUID>
         implements DtoMapper<TransshipmentAct, TransshipmentActDto> {
+
+    @Override
+    @Mapping(target = "approvalStatus", source = "approval.status")
+    @Mapping(target = "approvalStatusTimestamp", source = "approval.timestamp")
+    public abstract TransshipmentActDto mapToDto(TransshipmentAct entity);
+
+    @Override
+    @Mapping(target = "approval.status", source = "approvalStatus")
+    @Mapping(target = "approval.timestamp", source = "approvalStatusTimestamp")
+    public abstract TransshipmentAct mapToEntity(TransshipmentActDto dto);
 
     @AfterMapping
     protected TransshipmentActDto bind(@MappingTarget TransshipmentActDtoBuilder transshipmentActBuilder) {

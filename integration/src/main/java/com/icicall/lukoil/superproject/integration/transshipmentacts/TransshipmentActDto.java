@@ -16,7 +16,7 @@ import java.util.Collection;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class TransshipmentAct {
+public class TransshipmentActDto {
     /**
      * Уникальный идентификатор документа.
      */
@@ -57,12 +57,12 @@ public class TransshipmentAct {
     /**
      * Позиции акта.
      */
-    Collection<TransshipmentActPosition> positions;
+    Collection<TransshipmentActPositionDto> positions;
 
     /**
      * Дополнительные ЕИ.
      */
-    Collection<VolumeWeightRecalculationParam> volumeWeightRecalculationParams;
+    Collection<VolumeWeightRecalculationParamDto> volumeWeightRecalculationParams;
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)

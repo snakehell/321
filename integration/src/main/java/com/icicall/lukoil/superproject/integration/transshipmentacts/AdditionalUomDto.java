@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class AdditionalUom {
+public class AdditionalUomDto {
     /**
      * Идентификатор дополнительной единицы измерения (код единицы измерения справочника КССС «Единицы измерения»).
      */

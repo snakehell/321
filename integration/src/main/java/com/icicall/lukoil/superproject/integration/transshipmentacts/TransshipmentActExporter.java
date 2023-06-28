@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMessageService;
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.StTransshipmentActService;
 import com.icicall.lukoil.superproject.domain.main.messages.MessageBody;
 import com.icicall.lukoil.superproject.domain.main.messages.MessageEntity;
 import com.icicall.lukoil.superproject.domain.main.messages.OutboundMessage;
@@ -42,7 +42,7 @@ public class TransshipmentActExporter {
     @Value("${integration.system.receiver.lukoil}")
     String systemReceiver;
 
-    final TransshipmentActService transshipmentActService;
+    final StTransshipmentActService stTransshipmentActService;
     final Exporter exporter;
     final TransshipmentActIntegrationMapper actIntegrationMapper;
     final ResourceBundle messagesBundle;
@@ -56,10 +56,10 @@ public class TransshipmentActExporter {
 
         ExportConfig<Collection<StTransshipmentAct>,
                      Collection<UUID>,
-                     TransferDto<Collection<TransshipmentAct>>,
+                     TransferDto<Collection<TransshipmentActDto>>,
                      Boolean>
                 config = new ExportConfig<>(
-                        (object, exportResult) -> transshipmentActService.getActs(object),
+                        (object, exportResult) -> stTransshipmentActService.getActs(object),
                         (entity, exportResult) -> {},
                         (entity, exportResult) -> convertActsToTransferDto(entity, outboundMessage),
                         getExportStrategy(outboundMessage),
@@ -83,8 +83,8 @@ public class TransshipmentActExporter {
         OutboundMessage outboundMessage = buildMessage();
 
         ExportConfig<Collection<StTransshipmentActPosition>, Collection<UUID>,
-                TransferDto<Collection<TransshipmentAct>>, Boolean> config = new ExportConfig<>(
-                        (object, exportResult) -> transshipmentActService.getActPositions(object),
+                TransferDto<Collection<TransshipmentActDto>>, Boolean> config = new ExportConfig<>(
+                        (object, exportResult) -> stTransshipmentActService.getActPositions(object),
                         (entity, exportResult) -> {},
                         (entity, exportResult) -> convertActPositionsToTransferDto(entity, outboundMessage),
                         getExportStrategy(outboundMessage),
@@ -103,9 +103,9 @@ public class TransshipmentActExporter {
         }
     }
 
-    private TransferDto<Collection<TransshipmentAct>> convertActsToTransferDto(Collection<StTransshipmentAct> acts,
-                                                                               OutboundMessage outboundMessage) {
-        Collection<TransshipmentAct> exportObject = acts.stream()
+    private TransferDto<Collection<TransshipmentActDto>> convertActsToTransferDto(Collection<StTransshipmentAct> acts,
+                                                                                  OutboundMessage outboundMessage) {
+        Collection<TransshipmentActDto> exportObject = acts.stream()
                 .flatMap(a -> a.getPositions().stream())
                 .collect(Collectors.groupingBy(ActGroup::new))
                 .entrySet()
@@ -116,9 +116,9 @@ public class TransshipmentActExporter {
         return buildTransferDto(exportObject, outboundMessage);
     }
 
-    private TransferDto<Collection<TransshipmentAct>> convertActPositionsToTransferDto(
+    private TransferDto<Collection<TransshipmentActDto>> convertActPositionsToTransferDto(
             Collection<StTransshipmentActPosition> actPositions, OutboundMessage outboundMessage) {
-        Collection<TransshipmentAct> exportObject = actPositions.stream()
+        Collection<TransshipmentActDto> exportObject = actPositions.stream()
                 .collect(Collectors.groupingBy(ActGroup::new))
                 .entrySet()
                 .stream()
@@ -128,9 +128,9 @@ public class TransshipmentActExporter {
         return buildTransferDto(exportObject, outboundMessage);
     }
 
-    private TransferDto<Collection<TransshipmentAct>> buildTransferDto(Collection<TransshipmentAct> exportObject,
-                                                                       OutboundMessage outboundMessage) {
-        return TransferDto.<Collection<TransshipmentAct>>builder()
+    private TransferDto<Collection<TransshipmentActDto>> buildTransferDto(Collection<TransshipmentActDto> exportObject,
+                                                                          OutboundMessage outboundMessage) {
+        return TransferDto.<Collection<TransshipmentActDto>>builder()
                 .systemReceivers(getSystemReceivers())
                 .systemSender(outboundMessage.getSystemSender())
                 .messageGuid(outboundMessage.getMessageGuid())
@@ -139,7 +139,7 @@ public class TransshipmentActExporter {
                 .build();
     }
 
-    private ExportStrategy<TransferDto<Collection<TransshipmentAct>>, Boolean>
+    private ExportStrategy<TransferDto<Collection<TransshipmentActDto>>, Boolean>
             getExportStrategy(OutboundMessage outboundMessage) {
         return (requestDto, exportResult) -> {
             boolean result = sender.send(RabbitConfig.TRANSSHIPMENT_ACTS_QUEUE, requestDto);

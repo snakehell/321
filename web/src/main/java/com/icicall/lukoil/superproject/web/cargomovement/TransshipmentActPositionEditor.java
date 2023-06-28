@@ -73,11 +73,11 @@ public class TransshipmentActPositionEditor {
     }
 
     private void saveVolumes() {
-        position.getAmounts().clear();
+        position.getAdditionalAmounts().clear();
 
         if (volumeTon != null) {
             UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
-            position.getAmounts().add(AmountDto.builder()
+            position.setAmount(AmountDto.builder()
                     .value(volumeTon)
                     .uom(uom)
                     .build());
@@ -85,38 +85,45 @@ public class TransshipmentActPositionEditor {
 
         if (volumeTonGross != null) {
             UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON_GROSS);
-            position.getAmounts().add(AmountDto.builder()
-                    .value(volumeTonGross)
-                    .uom(uom)
-                    .build());
+            position.getAdditionalAmounts()
+                    .add(AmountDto.builder()
+                            .value(volumeTonGross)
+                            .uom(uom)
+                            .build());
         }
 
         if (volumeTonAstm != null) {
             UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON_ASTM);
-            position.getAmounts().add(AmountDto.builder()
-                    .value(volumeTonAstm)
-                    .uom(uom)
-                    .build());
+            position.getAdditionalAmounts()
+                    .add(AmountDto.builder()
+                            .value(volumeTonAstm)
+                            .uom(uom)
+                            .build());
         }
 
         if (volumeBarrels != null) {
             UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.BARREL);
-            position.getAmounts().add(AmountDto.builder()
-                    .value(volumeBarrels)
-                    .uom(uom)
-                    .build());
+            position.getAdditionalAmounts()
+                    .add(AmountDto.builder()
+                            .value(volumeBarrels)
+                            .uom(uom)
+                            .build());
         }
     }
 
     private void fillVolumes() {
-        volumeTon = findAmount(KsssCodeConstants.Uom.TON, BigDecimal.ZERO);
+        if (position.getAmount() != null) {
+            volumeTon = position.getAmount().getValue();
+        } else {
+            volumeTon = BigDecimal.ZERO;
+        }
         volumeTonGross = findAmount(KsssCodeConstants.Uom.TON_GROSS, null);
         volumeTonAstm = findAmount(KsssCodeConstants.Uom.TON_ASTM, null);
         volumeBarrels = findAmount(KsssCodeConstants.Uom.BARREL, null);
     }
 
     private BigDecimal findAmount(String uomCode, BigDecimal defaultValue) {
-        return position.getAmounts()
+        return position.getAdditionalAmounts()
                 .stream()
                 .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
                 .findFirst()
