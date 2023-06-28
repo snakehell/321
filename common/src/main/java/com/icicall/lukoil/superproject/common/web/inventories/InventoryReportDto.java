@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.inventories;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,6 +20,7 @@ import java.util.UUID;
 public class InventoryReportDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
+    RequestStatus transferStatus;
     String number;
     LocalDate date;
     String transshipmentPointName;

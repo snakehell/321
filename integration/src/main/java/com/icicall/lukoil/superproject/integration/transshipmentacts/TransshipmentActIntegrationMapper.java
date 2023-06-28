@@ -26,24 +26,24 @@ public abstract class TransshipmentActIntegrationMapper {
             source = "entity.shipmentCondition",
             qualifiedByName = "extractShipmentConditionCode")
     @Mapping(target = "positions", source = "groupedPositions")
-    abstract TransshipmentAct mapToDto(
+    abstract TransshipmentActDto mapToDto(
             StTransshipmentAct entity,
             Collection<StTransshipmentActPosition> groupedPositions);
 
     @Mapping(target = "value", source = "value", numberFormat = "#.######")
     @Mapping(target = "uomCode", source = "uom", qualifiedByName = "extractUomCode")
-    abstract VolumeWeightRecalculationParam mapToDto(
+    abstract VolumeWeightRecalculationParamDto mapToDto(
             StVolumeWeightRecalculationParam entity);
 
     @Mapping(target = "ticket", source = "externalCode")
     @Mapping(target = "materialCode", source = "material", qualifiedByName = "extractMaterialCode")
     @Mapping(target = "deleted", source = "deleted", qualifiedByName = "resolveDeletedSign")
     @Mapping(target = "uomCode", source = "uom", qualifiedByName = "extractUomCode")
-    abstract TransshipmentActPosition mapToDto(
+    abstract TransshipmentActPositionDto mapToDto(
             StTransshipmentActPosition entity);
 
     @Mapping(target = "uomCode", source = "uom", qualifiedByName = "extractUomCode")
-    abstract AdditionalUom mapToDto(
+    abstract AdditionalUomDto mapToDto(
             StAdditionalUom entity);
 
     @Named("extractRouteNodeCode")

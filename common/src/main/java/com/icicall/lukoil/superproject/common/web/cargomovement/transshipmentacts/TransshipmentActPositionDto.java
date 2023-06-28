@@ -31,7 +31,8 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     ContractPositionDto salesOrderPosition;
     PlanBatchDto planBatch;
     Boolean routeChangeIndicator;
+    AmountDto amount;
     @Builder.Default
-    List<AmountDto> amounts = new ArrayList<>();
+    List<AmountDto> additionalAmounts = new ArrayList<>();
     boolean deleted;
 }

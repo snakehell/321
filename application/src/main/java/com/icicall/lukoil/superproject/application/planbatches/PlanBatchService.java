@@ -17,7 +17,6 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -32,7 +31,7 @@ public class PlanBatchService {
     PlanBatches planBatches;
     PlanBatchMapper mapper;
     PlanBatchesReportQuery planBatchesReportQuery;
-    PlanBatchRequestHistoryQuery planBatchRequestHistoryQuery;
+    IntegrationRequestHistoryQuery integrationRequestHistoryQuery;
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
 
@@ -95,7 +94,7 @@ public class PlanBatchService {
         planBatches.add(planBatch);
     }
 
-    public Collection<RequestHistory> getPlanBatchRequestHistory(@NotNull Integer id) {
-        return planBatchRequestHistoryQuery.perform(id);
+    public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
+        return integrationRequestHistoryQuery.perform(String.valueOf(id));
     }
 }

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import javax.faces.view.ViewScoped;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 @ViewScoped
@@ -23,5 +24,12 @@ public class Uoms {
 
     public List<UomDto> getValues() {
         return Collections.unmodifiableList(values);
+    }
+
+    public UomDto getByCode(String code) {
+        return values.stream()
+                .filter(u -> Objects.equals(u.getCode(), code))
+                .findFirst()
+                .orElseThrow();
     }
 }

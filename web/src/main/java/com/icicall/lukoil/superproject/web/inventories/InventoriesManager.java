@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -20,6 +21,8 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -49,6 +52,13 @@ public class InventoriesManager implements Serializable {
 
     public InventoryDto get(@NonNull UUID id) {
         return inventoryService.get(id);
+    }
+
+    public Collection<RequestHistory> getInventoryRequestHistory(UUID inventoryId) {
+        if (inventoryId != null) {
+            return inventoryService.getInventoryRequestHistory(inventoryId);
+        }
+        return Collections.emptyList();
     }
 
     @Component

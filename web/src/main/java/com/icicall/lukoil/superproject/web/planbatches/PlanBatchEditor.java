@@ -7,17 +7,18 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourcenode
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.contracts.IncotermsItemDto;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -29,6 +30,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
+import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -54,6 +56,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+
 @ViewScoped
 @Component
 @RequiredArgsConstructor
@@ -61,7 +65,7 @@ import java.util.stream.Stream;
 public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final PlanBatchService planBatchService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
-    final UomService uomService;
+    final Uoms uoms;
     final BusinessOperationService businessOperationService;
     final OilTypes oilTypes;
     final AvailableCargoTypes availableCargoTypes;
@@ -251,12 +255,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         transshipmentActs = transshipmentActService.getActs(searchCriteria)
                 .stream()
                 .map(act -> {
-                    BigDecimal volume = act.getAmounts()
+                    BigDecimal volume = act.getPositions()
                             .stream()
-                            .filter(amount -> Objects.equals(KsssCodeConstants.Uom.TON, amount.getUom().getCode()))
-                            .findFirst()
-                            .map(AmountDto::getValue)
-                            .orElse(null);
+                            .filter(p -> p.getPlanBatch() != null)
+                            .filter(p -> Objects.equals(p.getPlanBatch().getId(), planBatch.getId()))
+                            .map(TransshipmentActPositionDto::getAmount)
+                            .filter(Objects::nonNull)
+                            .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
+                            .reduce(BigDecimal.ZERO, BigDecimal::add);
 
                     return PlanBatchTransshipmentActDto.builder()
                             .operation(act.getOperation())
@@ -288,7 +294,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     private void saveVolumeTon() {
         if (volumeTon != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
+            UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON);
             AmountDto amount = AmountDto.builder()
                     .value(volumeTon)
                     .uom(uom)

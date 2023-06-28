@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom;
+import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -115,11 +116,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void saveVolumes() {
-        transshipmentAct.getAmounts().clear();
+        transshipmentAct.getAdditionalAmounts().clear();
 
         if (volumeTon != null) {
             UomDto uom = uomService.getByCode(Uom.TON);
-            transshipmentAct.getAmounts().add(AmountDto.builder()
+            transshipmentAct.setAmount(AmountDto.builder()
                     .value(volumeTon)
                     .uom(uom)
                     .build());
@@ -127,26 +128,29 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
         if (volumeTonGross != null) {
             UomDto uom = uomService.getByCode(Uom.TON_GROSS);
-            transshipmentAct.getAmounts().add(AmountDto.builder()
-                    .value(volumeTonGross)
-                    .uom(uom)
-                    .build());
+            transshipmentAct.getAdditionalAmounts()
+                    .add(AmountDto.builder()
+                            .value(volumeTonGross)
+                            .uom(uom)
+                            .build());
         }
 
         if (volumeTonAstm != null) {
             UomDto uom = uomService.getByCode(Uom.TON_ASTM);
-            transshipmentAct.getAmounts().add(AmountDto.builder()
-                    .value(volumeTonAstm)
-                    .uom(uom)
-                    .build());
+            transshipmentAct.getAdditionalAmounts()
+                    .add(AmountDto.builder()
+                            .value(volumeTonAstm)
+                            .uom(uom)
+                            .build());
         }
 
         if (volumeBarrels != null) {
             UomDto uom = uomService.getByCode(Uom.BARREL);
-            transshipmentAct.getAmounts().add(AmountDto.builder()
-                    .value(volumeBarrels)
-                    .uom(uom)
-                    .build());
+            transshipmentAct.getAdditionalAmounts()
+                    .add(AmountDto.builder()
+                            .value(volumeBarrels)
+                            .uom(uom)
+                            .build());
         }
     }
 
@@ -269,10 +273,15 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void fillVolumes() {
-        volumeTon = findAmount(transshipmentAct.getAmounts(), Uom.TON, BigDecimal.ZERO);
-        volumeTonGross = findAmount(transshipmentAct.getAmounts(), Uom.TON_GROSS, null);
-        volumeTonAstm = findAmount(transshipmentAct.getAmounts(), Uom.TON_ASTM, null);
-        volumeBarrels = findAmount(transshipmentAct.getAmounts(), Uom.BARREL, null);
+        if (transshipmentAct.getAmount() != null) {
+            volumeTon = transshipmentAct.getAmount().getValue();
+        } else {
+            volumeTon = BigDecimal.ZERO;
+        }
+
+        volumeTonGross = findAmount(transshipmentAct.getAdditionalAmounts(), Uom.TON_GROSS, null);
+        volumeTonAstm = findAmount(transshipmentAct.getAdditionalAmounts(), Uom.TON_ASTM, null);
+        volumeBarrels = findAmount(transshipmentAct.getAdditionalAmounts(), Uom.BARREL, null);
     }
 
     private BigDecimal findAmount(Collection<AmountDto> amounts, String uomCode, BigDecimal defaultValue) {
@@ -284,7 +293,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public BigDecimal getPositionVolume(TransshipmentActPositionDto position) {
-        return findAmount(position.getAmounts(), Uom.TON, null);
+        if (position.getAmount() == null) {
+            return BigDecimal.ZERO;
+        }
+        return position.getAmount()
+                .getValue()
+                .multiply(UomUtils.getConversionRate(position.getAmount().getUom().getCode(), Uom.TON));
     }
 
     private void fillVolumeWeightRecalculationParams() {

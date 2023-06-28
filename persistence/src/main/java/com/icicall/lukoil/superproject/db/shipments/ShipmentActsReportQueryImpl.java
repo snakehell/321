@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.db.shipments;
 
 import com.icicall.lukoil.superproject.application.shipments.ShipmentActsReportQuery;
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementStatus;
@@ -30,6 +29,9 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.util.List;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -37,7 +39,6 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -45,6 +46,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
+import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -112,16 +114,17 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
     }
 
     private Select<? extends Record> buildReceiptInfo() {
-        return select(sum(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE).as(RECEIPT_VALUE))
+        val convertedPositionAmount =
+                when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
+                        .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+
+        return select(sum(convertedPositionAmount).as(RECEIPT_VALUE))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(TRANSSHIPMENT_ACT_POSITION_AMOUNTS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.POSITION_ID))
-                .join(UOMS).on(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.UOM_ID.eq(UOMS.ID))
+                .join(UOMS).on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
                 .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
-                .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
-                .and(UOMS.CODE.eq(KsssCodeConstants.Uom.TON))
-                .and(TRANSSHIPMENT_ACTS.OPERATION.eq(Operation.RECEIPT.name()));
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
+                    .and(TRANSSHIPMENT_ACTS.OPERATION.eq(Operation.RECEIPT.name()));
     }
 
     private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,

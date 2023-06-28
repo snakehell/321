@@ -1,0 +1,50 @@
+package com.icicall.lukoil.superproject.integration.inventoryacts;
+
+import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
+import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
+import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
+
+import java.util.Collection;
+import java.util.stream.Collectors;
+
+public class ConvertInventoryToInventoryDtoStrategy implements
+        ConvertEntityToRequestDtoStrategy<Inventory, InventoryActDto> {
+    @Override
+    public InventoryActDto convert(Inventory inventory, ExportResult.Builder exportResult) {
+        InventoryActDto dto = new InventoryActDto();
+
+        dto.setId(inventory.getId().toString());
+        dto.setNumber(inventory.getNumber());
+        dto.setDate(inventory.getDate());
+        dto.setOriginPointCode(inventory.getTransshipmentPoint().getCode());
+        dto.setPositions(buildPositions(inventory.getPositions()));
+
+        return dto;
+    }
+
+    private Collection<InventoryActPositionDto> buildPositions(Collection<InventoryPosition> positions) {
+        return positions.stream()
+                .map(p -> {
+                    InventoryActPositionDto dto = new InventoryActPositionDto();
+
+                    dto.setId(p.getId().toString());
+                    dto.setMaterialCode(p.getMaterial().getCode());
+                    dto.setQuantityNet(p.getAmount().getValue());
+                    dto.setUomCode(p.getAmount().getUom().getCode());
+                    //TODO: replace with refinery KSSS code!
+                    dto.setRefineryCode(p.getRefinery().getCode());
+                    dto.setContractCode(p.getSalesContract().getCode());
+                    dto.setResourceOwnerCode(p.getResourceOwner().getCode());
+                    dto.setLoss(resolveSign(p.isShortage()));
+                    dto.setDeleted(resolveSign(p.isDeleted()));
+
+                    return dto;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private Boolean resolveSign(boolean deleted) {
+        return deleted ? true : null;
+    }
+}

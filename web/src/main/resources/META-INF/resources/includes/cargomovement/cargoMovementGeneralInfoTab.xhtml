@@ -12,6 +12,8 @@
                        var="CargoType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.Operation"
                        var="DocumentType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
+                       var="ApprovalStatus"/>
 
     <c:set var="transshipmentAct"
            value="#{cargoMovementEditor.transshipmentAct}"/>
@@ -91,6 +93,17 @@
             <super:wrapper id="transshipmentActByGasCondensate" rendered="#{transshipmentAct.cargoType == CargoType.GAS_CONDENSATE}">
                 <ui:include src="fields/transshipmentActByGasCondensate.xhtml"/>
             </super:wrapper>
+        </div>
+
+        <div class="row">
+            <i:selectOneMenu value="#{transshipmentAct.approvalStatus}"
+                             label="#{applicationBundle['status']}"
+                             required="true"
+                             styleClass="col s12 m6">
+                <f:selectItems value="#{ApprovalStatus.values()}"
+                               var="approvalStatus"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
+            </i:selectOneMenu>
         </div>
     </div>
 </ui:composition>
