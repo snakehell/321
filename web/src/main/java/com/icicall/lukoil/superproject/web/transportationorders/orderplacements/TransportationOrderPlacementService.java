@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.transportationorders.Transpor
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
@@ -104,9 +105,9 @@ public class TransportationOrderPlacementService {
                 .market(planBatch.getMarket())
                 .exporter(planBatch.getExporter())
                 .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
-                .portPositionNumber(planBatch.getPortPositionNumber())
-                .shippingDateSince(planBatch.getShippingDateSince())
-                .shippingDateTill(planBatch.getShippingDateTill())
+                .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
+                .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
+                .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
                 .shippingPeriod(planBatch.getShippingPeriod())
                 .creationDate(LocalDate.now())
                 .number(generatedNumber)
