@@ -118,7 +118,9 @@
                     <p:commandLink id="unloadTransportationOrders"
                                    value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
                                    action="#{transportationOrderMultiplePlacementPopup.unloadTransportationOrders()}"
-                                   oncomplete="onTransportationOrderPlacement();"
+                                   oncomplete="if (${not facesContext.validationFailed}) {
+                                                        onTransportationOrderPlacement();
+                                                   }"
                                    styleClass="btn waves-effect waves-light"/>
                     <button id="hiddenDownloadMultiplePlacementOrder"
                             style="display: none"
