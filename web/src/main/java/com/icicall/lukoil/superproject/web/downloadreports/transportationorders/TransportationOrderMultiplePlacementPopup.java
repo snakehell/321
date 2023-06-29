@@ -21,6 +21,7 @@ import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
+import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
@@ -123,8 +124,12 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     private void clickHiddenDownloadButton() {
-        String script = "document.getElementById('hiddenDownloadMultiplePlacementOrder').click()";
-        Ajax.oncomplete(script);
+        if (!FacesContext.getCurrentInstance().isValidationFailed()) {
+            String clickDownloadButtonScript = "document.getElementById('hiddenDownloadMultiplePlacementOrder').click()";
+            Ajax.oncomplete(clickDownloadButtonScript);
+
+            Ajax.oncomplete("onTransportationOrderPlacement()");
+        }
     }
 
     public void downloadTransportationOrderPlacement() throws IOException {

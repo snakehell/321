@@ -34,11 +34,12 @@
                                             styleClass="col s6"/>
 
                         <div class="inline-search-button">
-                            <p:commandLink styleClass="btn-small btn-outlined-neutral"
-                                           value="#{portalBundle['refresh']}"
+                            <p:commandLink styleClass="btn-flat"
+                                           title="#{portalBundle['refresh']}"
                                            update="planBatchReportCandidatesTable"
                                            partialSubmit="true"
                                            action="#{transportationOrderMultiplePlacementPopup.update()}">
+                                <i class="fa fa-refresh"/>
                             </p:commandLink>
                         </div>
                     </div>
@@ -118,9 +119,6 @@
                     <p:commandLink id="unloadTransportationOrders"
                                    value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
                                    action="#{transportationOrderMultiplePlacementPopup.unloadTransportationOrders()}"
-                                   oncomplete="if (${not facesContext.validationFailed}) {
-                                                        onTransportationOrderPlacement();
-                                                   }"
                                    styleClass="btn waves-effect waves-light"/>
                     <button id="hiddenDownloadMultiplePlacementOrder"
                             style="display: none"
