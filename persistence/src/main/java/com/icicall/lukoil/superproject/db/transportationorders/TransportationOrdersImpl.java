@@ -107,7 +107,7 @@ public class TransportationOrdersImpl implements TransportationOrders {
         }
 
         if (searchCriteria.getPlanBatchId() != null) {
-            condition = condition.or(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
+            condition = condition.and(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
         }
 
         return condition;

@@ -91,7 +91,7 @@ public class CounterpartiesImpl implements Counterparties {
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {
-            condition = condition.or(COUNTERPARTIES.CODE.eq(searchCriteria.getCode()));
+            condition = condition.and(COUNTERPARTIES.CODE.eq(searchCriteria.getCode()));
         }
 
         return condition;
