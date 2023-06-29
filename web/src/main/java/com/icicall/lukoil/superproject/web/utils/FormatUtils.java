@@ -18,13 +18,18 @@ public class FormatUtils {
     }
 
     public static String formatDecimalValue(String pattern, BigDecimal value) {
+        char defaultDecimalSeparator = '.';
+        return formatDecimalValue(pattern, defaultDecimalSeparator, value);
+    }
+
+    public static String formatDecimalValue(String pattern, char decimalSeparator, BigDecimal value) {
         if (value == null) {
             return "";
         }
 
         DecimalFormatSymbols dfs = new DecimalFormatSymbols();
         dfs.setGroupingSeparator(' ');
-        dfs.setDecimalSeparator('.');
+        dfs.setDecimalSeparator(decimalSeparator);
 
         DecimalFormat decimalFormat = new DecimalFormat(pattern, dfs);
 

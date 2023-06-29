@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.downloadreports.transportationorders
 
 import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -21,8 +22,10 @@ import java.util.Map;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransportationOrderPlacementExcelExporter {
-    private static final String SINGLE_TEMPLATE_PATH =
-            "/META-INF/resources/exceltemplates/transportationOrderSingleTemplate.xlsx";
+    private static final String SINGLE_OIL_PRODUCT_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/transportationOrderOilProductTemplate.xlsx";
+    private static final String SINGLE_OIL_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/transportationOrderOilTemplate.xlsx";
     private static final String MULTIPLE_TEMPLATE_PATH =
             "/META-INF/resources/exceltemplates/transportationOrderMultipleTemplate.xlsx";
 
@@ -33,7 +36,7 @@ public class TransportationOrderPlacementExcelExporter {
         data.put("report", printedForm);
         data.put("dateFormatter", DateUtils.getDateFormatter());
 
-        ExcelProcessor excelProcessor = new ExcelProcessor(getTemplatePath(printedForm.isSingle()));
+        ExcelProcessor excelProcessor = new ExcelProcessor(getTemplatePath(printedForm));
 
         byte[] bytes = excelProcessor.process(data);
 
@@ -45,10 +48,16 @@ public class TransportationOrderPlacementExcelExporter {
         Faces.sendFile(bytes, fileName, true);
     }
 
-    private String getTemplatePath(boolean isSingle) {
-        return isSingle
-                ? SINGLE_TEMPLATE_PATH
+    private String getTemplatePath(TransportationOrderPrintedForm printedForm) {
+        return printedForm.isSingle()
+                ? getSingleTemplatePath(printedForm)
                 : MULTIPLE_TEMPLATE_PATH;
+    }
+
+    private String getSingleTemplatePath(TransportationOrderPrintedForm printedForm) {
+        return printedForm.getCargoType() == CargoType.OIL
+                ? SINGLE_OIL_TEMPLATE_PATH
+                : SINGLE_OIL_PRODUCT_TEMPLATE_PATH;
     }
 
     private String getFilename(boolean isCreation, boolean isSingle) {
