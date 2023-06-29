@@ -125,7 +125,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
     private void clickHiddenDownloadButton() {
         if (!FacesContext.getCurrentInstance().isValidationFailed()) {
-            String clickDownloadButtonScript = "document.getElementById('hiddenDownloadMultiplePlacementOrder').click()";
+            String clickDownloadButtonScript =
+                    "document.getElementById('hiddenDownloadMultiplePlacementOrder').click()";
             Ajax.oncomplete(clickDownloadButtonScript);
 
             Ajax.oncomplete("onTransportationOrderPlacement()");
