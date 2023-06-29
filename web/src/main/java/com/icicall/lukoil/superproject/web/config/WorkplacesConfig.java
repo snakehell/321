@@ -151,6 +151,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник КССС "Направления поставок".
+     */
+    @Bean
+    public Workplace supplyDirectionsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.supplyDirections")
+                .path("/dictionaries/supplyDirections.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Тарифы".
      */
     @Bean
