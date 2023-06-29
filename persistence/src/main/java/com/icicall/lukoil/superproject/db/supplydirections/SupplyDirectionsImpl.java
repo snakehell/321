@@ -71,7 +71,7 @@ public class SupplyDirectionsImpl implements SupplyDirections {
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {
-            condition = condition.or(SUPPLY_DIRECTIONS.CODE.eq(searchCriteria.getCode()));
+            condition = condition.and(SUPPLY_DIRECTIONS.CODE.eq(searchCriteria.getCode()));
         }
 
         return condition;

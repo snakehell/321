@@ -46,7 +46,7 @@ public class CountriesImpl implements Countries {
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {
-            condition = condition.or(COUNTRIES.CODE.eq(searchCriteria.getCode()));
+            condition = condition.and(COUNTRIES.CODE.eq(searchCriteria.getCode()));
         }
 
         return condition;
