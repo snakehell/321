@@ -56,7 +56,7 @@ public class UomsImpl implements Uoms {
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {
-            condition = condition.or(UOMS.CODE.eq(searchCriteria.getCode()));
+            condition = condition.and(UOMS.CODE.eq(searchCriteria.getCode()));
         }
 
         return condition;

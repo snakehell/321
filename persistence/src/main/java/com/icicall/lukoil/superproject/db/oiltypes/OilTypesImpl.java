@@ -69,7 +69,7 @@ public class OilTypesImpl implements OilTypes {
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {
-            condition = condition.or(OIL_TYPES.CODE.eq(searchCriteria.getCode()));
+            condition = condition.and(OIL_TYPES.CODE.eq(searchCriteria.getCode()));
         }
 
         return condition;

@@ -63,7 +63,7 @@ public class SupplyConditionsImpl implements SupplyConditions {
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {
-            condition = condition.or(SUPPLY_CONDITIONS.CODE.eq(searchCriteria.getCode()));
+            condition = condition.and(SUPPLY_CONDITIONS.CODE.eq(searchCriteria.getCode()));
         }
 
         return condition;
