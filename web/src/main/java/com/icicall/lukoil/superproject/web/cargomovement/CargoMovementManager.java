@@ -134,7 +134,6 @@ public class CargoMovementManager implements Serializable {
                 .collect(Collectors.toList());
 
         TransshipmentActDto transshipmentAct = TransshipmentActDto.builder()
-                .id(UUID.randomUUID())
                 .date(LocalDate.now())
                 .operation(currentOperation.getNextOperation())
                 .cargoType(reportDto.getCargoType())
