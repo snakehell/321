@@ -62,6 +62,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .consignor(transportationOrder.getConsignor().getName())
                 .cargoType(buildCargoType(planBatch.getCargoType()))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
+                .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .build();
     }
 

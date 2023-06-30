@@ -114,6 +114,9 @@ public class TransportationOrderPrintedForm {
         @Builder.Default
         BigDecimal materialQuantity = DEFAULT_BIG_DECIMAL_VALUE;
 
+        /**
+         * Количество нефтепродукта, т (форматированное).
+         */
         @Builder.Default
         String materialQuantityFormatted = DEFAULT_VALUE;
 
@@ -244,6 +247,12 @@ public class TransportationOrderPrintedForm {
          */
         @Builder.Default
         String tariffPayer = DEFAULT_VALUE;
+
+        /**
+         * Расчет потерь.
+         * true - расчет с начала маршрута, false - расчет с конца маршрута.
+         */
+        boolean headLossCalculated;
 
     }
 
