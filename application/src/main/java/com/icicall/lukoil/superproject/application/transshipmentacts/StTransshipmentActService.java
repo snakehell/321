@@ -50,10 +50,11 @@ public class StTransshipmentActService {
     }
 
     public void updateExternalCode(UUID positionId, String externalCode) {
-        transshipmentActs.getPositions(List.of(positionId))
-                .forEach(p -> {
-                    p.setExternalCode(externalCode);
-                    transshipmentActs.add(p);
-                });
+        StTransshipmentActPosition position = transshipmentActs.getPosition(positionId);
+
+        if (position != null) {
+            position.setExternalCode(externalCode);
+            transshipmentActs.add(position);
+        }
     }
 }

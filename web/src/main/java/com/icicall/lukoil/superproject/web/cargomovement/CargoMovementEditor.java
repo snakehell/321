@@ -341,6 +341,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public TransshipmentActPositionDto createPosition() {
         return TransshipmentActPositionDto.builder()
+                .id(UUID.randomUUID())
                 .transshipmentAct(transshipmentAct)
                 .build();
     }
