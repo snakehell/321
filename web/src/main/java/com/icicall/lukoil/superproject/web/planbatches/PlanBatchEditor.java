@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
@@ -12,6 +13,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.contracts.IncotermsItemDto;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
@@ -22,8 +24,8 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchLicenseAreaDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -38,6 +40,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -107,6 +110,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     ApprovalStatus currentStatus;
 
+    @Getter
+    @Setter
+    SubsoilTractDto chosenSubsoilTract;
+
     @PostConstruct
     private void init() {
         cargoTypesWithoutOilProduct = availableCargoTypes.getValues()
@@ -136,10 +143,30 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         saveVolumeTon();
         saveMaterialTechnicalResource();
         updateTransportationOrder();
+        updateSubsoilTractVolumes();
         planBatchService.save(planBatch);
     }
 
     public void validate() {
+        if (!isSubsoilTractVolumesSpecifiedCorrectly()) {
+            Toasts.showError(messagesBundle.getString("needFillSubsoilTractsVolumes"));
+            Faces.validationFailed();
+            return;
+        }
+
+        if (!isSubsoilTractVolumesSumValid()) {
+            Toasts.showError(messagesBundle.getString("invalidSubsoilTractsSumVolume"));
+            Faces.validationFailed();
+        }
+    }
+
+    public void addChosenSubsoilTract() {
+        SubsoilTractVolumeDto subsoilTractVolume = SubsoilTractVolumeDto.builder()
+                .id(UUID.randomUUID())
+                .subsoilTract(chosenSubsoilTract)
+                .build();
+
+        planBatch.getSubsoilTractVolumes().add(subsoilTractVolume);
     }
 
     private void fillTransportationOrders() {
@@ -299,6 +326,41 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
+    private boolean isSubsoilTractVolumesSpecifiedCorrectly() {
+        if (CollectionUtils.isEmpty(planBatch.getSubsoilTractVolumes())) {
+            return true;
+        }
+
+        long volumesCount = planBatch.getSubsoilTractVolumes()
+                .stream()
+                .map(SubsoilTractVolumeDto::getValue)
+                .filter(Objects::nonNull)
+                .count();
+
+        return volumesCount == 0 || volumesCount == planBatch.getSubsoilTractVolumes().size();
+    }
+
+    private boolean isSubsoilTractVolumesSumValid() {
+        if (CollectionUtils.isEmpty(planBatch.getSubsoilTractVolumes())) {
+            return true;
+        }
+
+        List<BigDecimal> volumes = planBatch.getSubsoilTractVolumes()
+                .stream()
+                .map(SubsoilTractVolumeDto::getValue)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        if (volumes.isEmpty()) {
+            return true;
+        }
+
+        BigDecimal subsoilTractVolumeSum = volumes.stream()
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return volumeTon.compareTo(subsoilTractVolumeSum) == 0;
+    }
+
     private void saveMaterialTechnicalResource() {
         if (planBatch.getMaterial() != null || planBatch.getCargoType() != CargoType.OIL) {
             return;
@@ -321,6 +383,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             planBatch.setAmount(amount);
         }
+    }
+
+    private void updateSubsoilTractVolumes() {
+        UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON);
+
+        planBatch.getSubsoilTractVolumes()
+                .stream()
+                .filter(v -> v.getValue() != null)
+                .forEach(v -> v.setUom(uom));
     }
 
     public void onSelectedTransportationOrderChange() {
@@ -433,16 +504,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
-    //TODO: dummy (without saving to the database)
-    public void addLicenseArea() {
-        PlanBatchLicenseAreaDto licenseArea = PlanBatchLicenseAreaDto.builder()
-                .id(UUID.randomUUID())
-                .build();
-        planBatch.getLicenseAreas().add(licenseArea);
-    }
-
-    public void removeLicenseArea(PlanBatchLicenseAreaDto licenseArea) {
-        planBatch.getLicenseAreas().remove(licenseArea);
+    public void removeSubsoilTractVolume(SubsoilTractVolumeDto subsoilTractVolume) {
+        planBatch.getSubsoilTractVolumes().remove(subsoilTractVolume);
     }
 
     @Component

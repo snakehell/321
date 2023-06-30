@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -96,7 +97,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     TankerloadDto tankerload;
 
     @Builder.Default
-    List<PlanBatchLicenseAreaDto> licenseAreas = new ArrayList<>();
+    List<SubsoilTractVolumeDto> subsoilTractVolumes = new ArrayList<>();
 
     boolean deleted;
 
