@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchLicenseAreaDto;
@@ -103,6 +104,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Setter
     TransportationOrderDto selectedTransportationOrder;
 
+    @Getter
+    ApprovalStatus currentStatus;
+
     @PostConstruct
     private void init() {
         cargoTypesWithoutOilProduct = availableCargoTypes.getValues()
@@ -116,9 +120,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
-        selectedTransportationOrder = planBatch.getTransportationOrder();
+        currentStatus = planBatch.getApprovalStatus();
 
         fillTransportationOrders();
+        fillSelectedTransportationOrder();
         fillBusinessOperations();
         fillVolumeTon();
         fillOilTypes();
@@ -130,6 +135,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void save() {
         saveVolumeTon();
         saveMaterialTechnicalResource();
+        updateTransportationOrder();
         planBatchService.save(planBatch);
     }
 
@@ -137,6 +143,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillTransportationOrders() {
+        if (planBatch.getId() == null) {
+            transportationOrders = Collections.emptyList();
+            return;
+        }
+
         TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
                 .planBatchId(planBatch.getId())
                 .build();
@@ -146,6 +157,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .sorted(Comparator.comparing(TransportationOrderDto::getChangeNumber)
                         .reversed())
                 .collect(Collectors.toList());
+    }
+
+    private void fillSelectedTransportationOrder() {
+        if (planBatch.getTransportationOrder() != null) {
+            selectedTransportationOrder = planBatch.getTransportationOrder();
+            return;
+        }
+
+        selectedTransportationOrder = CollectionUtils.isEmpty(transportationOrders)
+                ? null
+                : transportationOrders.get(0);
     }
 
     private void fillBusinessOperations() {
@@ -268,6 +290,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .collect(Collectors.toList());
     }
 
+    private void updateTransportationOrder() {
+        if (currentStatus == ApprovalStatus.DRAFT
+                && planBatch.getApprovalStatus() == ApprovalStatus.APPROVED
+                && planBatch.getTransportationOrder() != null) {
+
+            planBatch.setTransportationOrder(null);
+        }
+    }
+
     private void saveMaterialTechnicalResource() {
         if (planBatch.getMaterial() != null || planBatch.getCargoType() != CargoType.OIL) {
             return;
@@ -349,6 +380,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getCargoType() == CargoType.GAS_CONDENSATE) {
             setMaterialFromContractPosition(planBatch.getPurchaseContractPosition());
         }
+    }
+
+    public boolean isEditable() {
+        return currentStatus != ApprovalStatus.APPROVED
+                && CollectionUtils.isEmpty(transportationOrders);
     }
 
     private void fillOilTypesFromContract(ContractDto contract) {

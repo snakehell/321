@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.NoArgsConstructor;
@@ -52,6 +53,11 @@ public class TransportationOrderPrintedForm {
     boolean single;
 
     /**
+     * Тип груза (не используется в печатной форме, нужно для определения типа шаблона).
+     */
+    CargoType cargoType;
+
+    /**
      * Данные доверенности.
      */
     @Builder.Default
@@ -65,12 +71,6 @@ public class TransportationOrderPrintedForm {
          */
         @Builder.Default
         String consignor = DEFAULT_VALUE;
-
-        /**
-         * Тип груза.
-         */
-        @Builder.Default
-        String cargoType = DEFAULT_VALUE;
 
         /**
          * Плательщик тарифа.
@@ -113,6 +113,12 @@ public class TransportationOrderPrintedForm {
          */
         @Builder.Default
         BigDecimal materialQuantity = DEFAULT_BIG_DECIMAL_VALUE;
+
+        /**
+         * Количество нефтепродукта, т (форматированное).
+         */
+        @Builder.Default
+        String materialQuantityFormatted = DEFAULT_VALUE;
 
         /**
          * Количество нефтепродукта, т (до изменения).

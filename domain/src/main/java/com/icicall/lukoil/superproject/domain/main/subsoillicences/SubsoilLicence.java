@@ -87,9 +87,10 @@ public class SubsoilLicence {
     /**
      * Код вида лицензии.
      */
-    @Column(name = "type_code", nullable = false)
+    @Column(name = "type", nullable = false)
+    @Enumerated(EnumType.STRING)
     @NotNull
-    Integer typeCode;
+    SubsoilLicenceType type;
 
     /**
      * Лицензионный участок.

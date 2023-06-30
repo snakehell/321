@@ -84,7 +84,7 @@ public class RouteNodesImpl implements RouteNodes {
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {
-            condition = condition.or(ROUTE_NODES.CODE.eq(searchCriteria.getCode()));
+            condition = condition.and(ROUTE_NODES.CODE.eq(searchCriteria.getCode()));
         }
 
         return condition;
