@@ -14,7 +14,6 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
-import com.icicall.lukoil.superproject.domain.main.subsoiltracts.SubsoilTract;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
@@ -27,6 +26,7 @@ import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.AttributeOverride;
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
@@ -36,15 +36,15 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -286,11 +286,11 @@ public class PlanBatch {
     @JoinColumn(name = "tankerload_id")
     Tankerload tankerload;
 
-    @ManyToMany
-    @JoinTable(name = "plan_batches_subsoil_tracts",
-            joinColumns = @JoinColumn(name = "plan_batch_id"),
-            inverseJoinColumns = @JoinColumn(name = "subsoil_tract_id"))
-    List<SubsoilTract> subsoilTracts = new ArrayList<>();
+    /**
+     * Массив участков недропользования с объемами.
+     */
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "planBatch", orphanRemoval = true)
+    List<SubsoilTractVolume> subsoilTractVolumes = new ArrayList<>();
 
     /**
      * Ответственный исполнитель.
@@ -368,4 +368,13 @@ public class PlanBatch {
      */
     @Column(name = "attorney_representative")
     String attorneyRepresentative;
+
+    public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
+        this.subsoilTractVolumes.clear();
+
+        if (subsoilTractVolumes != null) {
+            subsoilTractVolumes.forEach(p -> p.setPlanBatch(this));
+            this.subsoilTractVolumes.addAll(subsoilTractVolumes);
+        }
+    }
 }

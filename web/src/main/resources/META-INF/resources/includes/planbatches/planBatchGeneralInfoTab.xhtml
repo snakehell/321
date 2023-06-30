@@ -210,28 +210,35 @@
             </div>
 
             <div class="row">
-                <p:dataTable id="licenseAreaTable"
-                             value="#{planBatch.licenseAreas}"
-                             var="licenseArea"
+                <p:dataTable id="subsoilTractVolumesTable"
+                             value="#{planBatch.subsoilTractVolumes}"
+                             var="subsoilTractVolume"
                              tableStyleClass="if-data-table highlight"
                              emptyMessage="#{dataTableBundle['noData']}">
 
                     <p:column styleClass="action"
                               rendered="#{accessLevels.canWrite() and editable}">
                         <f:facet name="header">
-                            <p:commandLink action="#{planBatchEditor.addLicenseArea()}"
-                                           process="licenseAreaTable"
-                                           update="licenseAreaTable"
-                                           styleClass="btn-flat"
-                                           title="#{portalBundle['create']}">
-                                <i class="fa fa-plus-circle"/>
-                            </p:commandLink>
+                            <super:subsoilTractLinkChooser id="subsoilTractLinkChooser"
+                                                           value="#{planBatchEditor.chosenSubsoilTract}"
+                                                           required="true"
+                                                           linkStyleClass="btn-flat"
+                                                           icon="fa fa-plus-circle"
+                                                           onChange="onSubsoilTractChosen()"
+                                                           title="#{portalBundle['add']}"/>
+
+                            <p:remoteCommand name="onSubsoilTractChosen"
+                                             process="@this subsoilTractLinkChooser"
+                                             actionListener="#{planBatchEditor.addChosenSubsoilTract()}"
+                                             update="subsoilTractVolumesTable"
+                                             partialSubmit="true"/>
                         </f:facet>
 
                         <p:commandLink
-                                action="#{planBatchEditor.removeLicenseArea(licenseArea)}"
-                                process="@this licenseAreaTable"
-                                update="licenseAreaTable"
+                                action="#{planBatchEditor.removeSubsoilTractVolume(subsoilTractVolume)}"
+                                process="@this subsoilTractVolumesTable"
+                                update="subsoilTractVolumesTable"
+                                partialSubmit="true"
                                 styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
                                        message="#{portalBundle['deleteConfirmation']}"/>
@@ -240,11 +247,12 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['licenseArea']}">
-                        <i:inputText value="#{licenseArea.licenseArea}"/>
+                        <h:outputText
+                                value="#{subsoilTractNamingHelper.getTractName(subsoilTractVolume.subsoilTract)}"/>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['volumeByArea']}">
-                        <i:inputText value="#{licenseArea.volume}">
+                    <p:column headerText="#{applicationBundle['volumeByArea']}, #{applicationBundle['tonnShort']}">
+                        <i:inputText value="#{subsoilTractVolume.value}">
                             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                         </i:inputText>
                     </p:column>
