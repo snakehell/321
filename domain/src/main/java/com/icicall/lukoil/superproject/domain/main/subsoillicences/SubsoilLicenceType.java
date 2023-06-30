@@ -79,10 +79,9 @@ public enum SubsoilLicenceType {
 
     String code;
 
-    public static Optional<Integer> find(String code) {
+    public static Optional<SubsoilLicenceType> find(String code) {
         return VALUES.stream()
                 .filter(v -> v.getCode().equalsIgnoreCase(code))
-                .map(licenceType -> Integer.valueOf(licenceType.getCode()))
                 .findAny();
     }
 }

@@ -24,12 +24,16 @@
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
 
+    <c:set var="editable"
+           value="#{planBatchEditor.isEditable()}"/>
+
     <div class="editor-block">
         <div class="row">
             <i:selectOneMenu value="#{planBatch.businessOperation}"
                              label="#{applicationBundle['businessOperation']}"
                              converter="#{selectItemsIdentifiableConverter}"
                              required="true"
+                             disabled="#{not editable}"
                              styleClass="col s12">
                 <f:selectItems value="#{planBatchEditor.businessOperations}"
                                var="businessOperation"
@@ -50,11 +54,13 @@
 
             <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
                                 value="#{planBatch.shippingPeriod}"
+                                disabled="#{not editable}"
                                 styleClass="col s12 m3"/>
 
             <i:selectOneMenu id="marketSelectOneMenu"
                              value="#{planBatch.market}"
                              label="#{applicationBundle['market']}"
+                             disabled="#{not editable}"
                              required="true"
                              styleClass="col s12 m3">
                 <f:selectItem/>
@@ -79,6 +85,7 @@
                                        value="#{planBatch.purchaseContract}"
                                        contractType="#{ContractType.MM}"
                                        required="true"
+                                       disabled="#{not editable}"
                                        onChange="onPurchaseContractChange()"
                                        styleClass="col s12 m6"/>
 
@@ -92,7 +99,7 @@
                                  value="#{planBatch.purchaseContractPosition}"
                                  label="#{applicationBundle['purchaseContractPosition']}"
                                  converter="#{selectItemsIdentifiableConverter}"
-                                 disabled="#{empty planBatch.purchaseContract}"
+                                 disabled="#{empty planBatch.purchaseContract or not editable}"
                                  styleClass="col s12 m6">
                     <f:selectItem itemLabel=""/>
                     <f:selectItems value="#{planBatch.purchaseContract.positions}"
@@ -116,6 +123,7 @@
                                        label="#{applicationBundle['salesContract']}"
                                        contractType="#{ContractType.SD}"
                                        required="true"
+                                       disabled="#{not editable}"
                                        onChange="onSalesContractChange()"
                                        styleClass="col s12 m6"/>
 
@@ -129,7 +137,7 @@
                                  value="#{planBatch.salesContractPosition}"
                                  label="#{applicationBundle['salesContractPosition']}"
                                  converter="#{selectItemsIdentifiableConverter}"
-                                 disabled="#{empty planBatch.salesContract}"
+                                 disabled="#{empty planBatch.salesContract or not editable}"
                                  styleClass="col s12 m6">
                     <f:selectItem itemLabel=""/>
                     <f:selectItems value="#{planBatch.salesContract.positions}"
@@ -149,7 +157,7 @@
             <i:selectOneMenu id="cargoTypeSelectOneMenu"
                              value="#{planBatch.cargoType}"
                              label="#{applicationBundle['cargoType']}"
-                             disabled="#{planBatch.planBatchType ne PlanBatchType.PURCHASING_BATCH}"
+                             disabled="#{planBatch.planBatchType ne PlanBatchType.PURCHASING_BATCH or not editable}"
                              required="true"
                              styleClass="col s12 m6">
                 <f:selectItem/>
@@ -173,7 +181,7 @@
                                                               label="#{applicationBundle['cargo']}"
                                                               cargoType="#{planBatch.cargoType}"
                                                               rendered="#{planBatch.cargoType ne CargoType.OIL}"
-                                                              disabled="#{empty planBatch.cargoType}"
+                                                              disabled="#{empty planBatch.cargoType or not editable}"
                                                               required="true"
                                                               styleClass="col s12 m6"/>
 
@@ -182,7 +190,7 @@
                              label="#{applicationBundle['cargo']}"
                              converter="#{selectItemsIdentifiableConverter}"
                              rendered="#{planBatch.cargoType eq CargoType.OIL}"
-                             disabled="#{empty planBatch.cargoType}"
+                             disabled="#{empty planBatch.cargoType or not editable}"
                              required="true"
                              styleClass="col s12 m6">
                 <f:selectItem itemLabel=""/>
@@ -209,7 +217,7 @@
                              emptyMessage="#{dataTableBundle['noData']}">
 
                     <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite()}">
+                              rendered="#{accessLevels.canWrite() and editable}">
                         <f:facet name="header">
                             <p:commandLink action="#{planBatchEditor.addLicenseArea()}"
                                            process="licenseAreaTable"
@@ -249,6 +257,7 @@
                              label="#{applicationBundle['shipmentCondition']}"
                              converter="#{selectItemsIdentifiableConverter}"
                              required="true"
+                             disabled="#{not editable}"
                              hideNoSelectionOption="true"
                              styleClass="col s12 m6">
                 <f:selectItem itemLabel=""
@@ -262,6 +271,7 @@
             <i:inputText value="#{planBatchEditor.volumeTon}"
                          label="#{applicationBundle['volumeTon']}"
                          required="true"
+                         disabled="#{planBatchEditor.currentStatus == ApprovalStatus.APPROVED}"
                          styleClass="col s12 m3">
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>
@@ -269,6 +279,7 @@
             <i:switcher value="#{planBatch.headLossCalculated}"
                         labelOff="#{applicationBundle['onTail']}"
                         labelOn="#{applicationBundle['onHead']}"
+                        disabled="#{not editable}"
                         styleClass="col s12 m3"/>
         </div>
 
@@ -276,6 +287,7 @@
             <super:counterpartyChooser value="#{planBatch.producer}"
                                        label="#{applicationBundle['producer']}"
                                        required="true"
+                                       disabled="#{not editable}"
                                        styleClass="col s12 m6"/>
 
             <super:routeNodeChooser value="#{planBatch.departurePoint}"
@@ -283,18 +295,21 @@
                                     rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
                                                 or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                 or planBatch.planBatchType eq PlanBatchType.AGENT_OIL}"
+                                    disabled="#{not editable}"
                                     required="true"
                                     styleClass="col s12 m6"/>
 
             <super:routeNodeChooser value="#{planBatch.destinationPoint}"
                                     label="#{applicationBundle['destinationPoint']}"
                                     required="true"
+                                    disabled="#{not editable}"
                                     styleClass="col s12 m6"/>
 
             <super:counterpartyChooser value="#{planBatch.customer}"
                                        label="#{applicationBundle['buyer']}"
                                        rendered="#{planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                    or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                       disabled="#{not editable}"
                                        styleClass="col s12 m6"/>
 
             <super:supplyConditionChooser id="incoterms1Chooser"
@@ -303,6 +318,7 @@
                                           rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
                                                       or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                       or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                          disabled="#{not editable}"
                                           styleClass="col s12 m6"/>
 
             <super:supplyDirectionChooser value="#{planBatch.supplyDirection}"
@@ -310,6 +326,7 @@
                                           rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
                                                       or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                       or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                          disabled="#{not editable}"
                                           styleClass="col s12 m6"/>
 
             <super:countryChooser value="#{planBatch.destinationCountry}"
@@ -317,6 +334,7 @@
                                   rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
                                               or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                               or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                  disabled="#{not editable}"
                                   styleClass="col s12 m6"/>
 
             <super:counterpartyChooser value="#{planBatch.exporter}"
@@ -324,6 +342,7 @@
                                        rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
                                                    or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
                                        required="true"
+                                       disabled="#{not editable}"
                                        styleClass="col s12 m6"/>
 
             <super:counterpartyChooser value="#{planBatch.consignee}"
@@ -332,6 +351,7 @@
                                                    or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                    or planBatch.planBatchType eq PlanBatchType.AGENT_OIL}"
                                        required="true"
+                                       disabled="#{not editable}"
                                        styleClass="col s12 m6"/>
 
             <super:contractChooser value="#{planBatch.transportationContract}"
@@ -341,6 +361,7 @@
                                                or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                or planBatch.planBatchType eq PlanBatchType.AGENT_OIL}"
                                    required="true"
+                                   disabled="#{not editable}"
                                    styleClass="col s12 m6"/>
 
             <super:counterpartyChooser value="#{planBatch.transportationTariffPayer}"
@@ -349,10 +370,12 @@
                                                    or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                    or planBatch.planBatchType eq PlanBatchType.AGENT_OIL}"
                                        required="true"
+                                       disabled="#{not editable}"
                                        styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['executive']}"
                          value="#{planBatch.executive}"
+                         disabled="#{not editable}"
                          styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['materialSupplyPlan']}"
@@ -360,65 +383,78 @@
                          rendered="#{planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                      or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
                                      or planBatch.planBatchType eq PlanBatchType.AGENT_OIL}"
+                         disabled="#{not editable}"
                          styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['oilProductSupplyPlan']}"
                          value="#{planBatch.oilProductSupplyPlan}"
                          rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         disabled="#{not editable}"
                          styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['exportChart']}"
                          value="#{planBatch.exportChart}"
                          rendered="#{planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
+                         disabled="#{not editable}"
                          styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['route']}"
                          value="#{planBatch.route}"
+                         disabled="#{not editable}"
                          styleClass="col s12 m6"/>
 
             <super:counterpartyChooser value="#{planBatch.consignor}"
                                        label="#{applicationBundle['consignor']}"
+                                       disabled="#{not editable}"
                                        styleClass="col s12 m6"/>
 
             <super:contractChooser value="#{planBatch.salesOrder}"
                                    label="#{applicationBundle['salesOrder']}"
                                    contractType="#{ContractType.SO}"
                                    rendered="#{planBatch.planBatchType ne PlanBatchType.OIL_PRODUCTS}"
+                                   disabled="#{not editable}"
                                    styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['goodsDeclaration']}"
                          value="#{planBatch.goodsDeclaration}"
                          rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         disabled="#{not editable}"
                          styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['portPositionNumber']}"
                          value="#{planBatch.portPositionNumber}"
                          rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         disabled="#{not editable}"
                          styleClass="col s12 m2"/>
 
             <i:datepicker label="#{applicationBundle['shipmentDate']} #{applicationBundle['sinceLowerCase']}"
                           value="#{planBatch.shippingDateSince}"
                           rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                          disabled="#{not editable}"
                           styleClass="col s12 m2"/>
 
             <i:datepicker label="#{applicationBundle['tillLowerCase']}"
                           value="#{planBatch.shippingDateTill}"
                           rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                          disabled="#{not editable}"
                           styleClass="col s12 m2"/>
 
             <i:inputText label="#{applicationBundle['note']}"
                          value="#{planBatch.note}"
                          rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         disabled="#{not editable}"
                          styleClass="col s12"/>
 
             <i:inputText label="#{applicationBundle['attorney']}"
                          value="#{planBatch.attorney}"
                          rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         disabled="#{not editable}"
                          styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
                          value="#{planBatch.attorneyRepresentative}"
                          rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         disabled="#{not editable}"
                          styleClass="col s12 m6"/>
         </div>
 
