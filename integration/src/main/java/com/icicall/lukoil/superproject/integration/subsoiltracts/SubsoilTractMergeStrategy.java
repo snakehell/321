@@ -71,7 +71,7 @@ public class SubsoilTractMergeStrategy implements DtoMergeStrategy<SubsoilTractD
                             dto.getLicenceTypeCode(),
                             SubsoilLicenceType::find,
                             true,
-                            licence::setTypeCode,
+                            licence::setType,
                             status,
                             messagesBundle);
                     licence.setTractLicenceName(dto.getTractLicenceName());
