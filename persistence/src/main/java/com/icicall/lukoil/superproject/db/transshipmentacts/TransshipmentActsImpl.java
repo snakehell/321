@@ -107,11 +107,11 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         }
 
         if (searchCriteria.getOperation() != null) {
-            condition = condition.or(TRANSSHIPMENT_ACTS.OPERATION.eq(searchCriteria.getOperation().name()));
+            condition = condition.and(TRANSSHIPMENT_ACTS.OPERATION.eq(searchCriteria.getOperation().name()));
         }
 
         if (searchCriteria.getCargoType() != null) {
-            condition = condition.or(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+            condition = condition.and(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
         }
 
         if (searchCriteria.getIds() != null) {
