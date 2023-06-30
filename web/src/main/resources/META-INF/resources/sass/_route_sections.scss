@@ -1,7 +1,7 @@
 .route-sections-table {
   thead th, tbody td, tfoot td, tfoot th {
     &.short-text {
-      width: 200px;
+      width: 160px;
       word-wrap: break-word;
     }
 
@@ -12,9 +12,9 @@
     }
 
     &.long-text {
-      width: 650px;
-      min-width: 650px;
-      max-width: 650px;
+      width: 700px;
+      min-width: 700px;
+      max-width: 700px;
       word-wrap: break-word;
     }
 
