@@ -79,7 +79,7 @@ public class RouteSectionsTableManager {
     }
 
     public void updateTotalValue() {
-        this.total = getCostForRoute();
+        this.total = getFormattedCostForRoute();
     }
 
     public void reorderTariffSection(ReorderEvent event) {
@@ -90,14 +90,18 @@ public class RouteSectionsTableManager {
         } catch (TariffSectionReorderException e) {
             Toasts.showError(messagesBundle.getString(e.getMessage()));
 
-            routeSections.remove(event.getToIndex());
-            routeSections.add(event.getFromIndex(), movedRouteSection);
+            bringMovedRouteSectionBack(event, movedRouteSection);
             return;
         }
 
         routeSections.forEach(p -> p.setOrdinal(routeSections.indexOf(p) + 1));
 
         routeSections.sort(Comparator.comparing(RouteSectionDto::getOrdinal, Comparator.naturalOrder()));
+    }
+
+    private void bringMovedRouteSectionBack(ReorderEvent event, RouteSectionDto movedRouteSection) {
+        routeSections.remove(event.getToIndex());
+        routeSections.add(event.getFromIndex(), movedRouteSection);
     }
 
     public void addChosenTariffSection() {
@@ -136,17 +140,7 @@ public class RouteSectionsTableManager {
         updateTotalValue();
     }
 
-    public List<TariffDto> getTariffsFilteredByDate(TariffSectionDto tariffSection) {
-        if (tariffSection == null) {
-            return Collections.emptyList();
-        }
-
-        return TariffHelper.getTariffsFilteredByDate(
-                tariffSection.getTariffs(), calculationProperty.getTariffStartDate());
-
-    }
-
-    public String getCostForRoute() {
+    private String getFormattedCostForRoute() {
         if (route == null) {
             return "";
         }
@@ -158,7 +152,7 @@ public class RouteSectionsTableManager {
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
 
-    public String getCostForServiceProvider(CounterpartyDto serviceProvider) {
+    public String getFormattedCostForServiceProvider(CounterpartyDto serviceProvider) {
         if (serviceProvider == null) {
             return "";
         }
@@ -169,7 +163,7 @@ public class RouteSectionsTableManager {
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
 
-    public String getCostForTariffSection(TariffSectionDto tariffSection) {
+    public String getFormattedCostForTariffSection(TariffSectionDto tariffSection) {
         if (tariffSection == null) {
             return "";
         }
@@ -179,7 +173,7 @@ public class RouteSectionsTableManager {
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
 
-    public String getCostForTariff(TariffDto tariff) {
+    public String getFormattedCostForTariff(TariffDto tariff) {
         var cost = routeCostProcessor.calculateCostForTariff(tariff, calculationProperty.getVolume());
 
         if (cost.equals(BigDecimal.ZERO)) {
@@ -207,6 +201,16 @@ public class RouteSectionsTableManager {
         return getTariffsFilteredByDate(tariffSection)
                 .stream()
                 .anyMatch(validateTariff);
+    }
+
+    public List<TariffDto> getTariffsFilteredByDate(TariffSectionDto tariffSection) {
+        if (tariffSection == null) {
+            return Collections.emptyList();
+        }
+
+        return TariffHelper.getTariffsFilteredByDate(
+                tariffSection.getTariffs(), calculationProperty.getTariffStartDate());
+
     }
 
     private void showErrorMessageAboutEmptyLength(String tariffSectionName) {

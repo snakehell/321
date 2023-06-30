@@ -48,12 +48,11 @@
                                     update="@this"/>
                         </i:inputText>
                         &#160;
-                        <h:outputText value="#{applicationBundle['tonsShortLowerCase']}:"/>
+                        <h:outputText value="#{applicationBundle['tonnShort']}:"/>
                         &#160;
                         <div>
                             <h:outputText escape="false" value="#{routeSectionsTableManager.total}"/>
                         </div>
-                        &#160;&#160;
 
                         <div class="right">
                             <p:commandLink styleClass="recalculate-button btn-flat btn-outlined-neutral"
@@ -117,7 +116,7 @@
                         </p:column>
 
                         <p:column styleClass="group-row short-text numeric">
-                            <h:outputText escape="false" value="#{routeSectionsTableManager.getCostForServiceProvider(providerTable.tariffSection.serviceProvider)}"/>
+                            <h:outputText escape="false" value="#{routeSectionsTableManager.getFormattedCostForServiceProvider(providerTable.tariffSection.serviceProvider)}"/>
                         </p:column>
                     </p:headerRow>
 
@@ -150,7 +149,7 @@
                                     <h:outputText value="#{routeSection.tariffSection.name}"/>
                                 </p:column>
                                 <p:column styleClass="second-level-group-row short-text numeric">
-                                    <h:outputText escape="false" value="#{routeSectionsTableManager.getCostForTariffSection(routeSection.tariffSection)}"/>
+                                    <h:outputText escape="false" value="#{routeSectionsTableManager.getFormattedCostForTariffSection(routeSection.tariffSection)}"/>
                                 </p:column>
                             </p:headerRow>
 
@@ -169,7 +168,7 @@
                                         <h:outputText value="#{tariff.serviceType.name}"/>
                                     </p:column>
                                     <p:column styleClass="short-text numeric">
-                                        <h:outputText value="#{routeSectionsTableManager.getCostForTariff(tariff)}"/>
+                                        <h:outputText value="#{routeSectionsTableManager.getFormattedCostForTariff(tariff)}"/>
                                     </p:column>
                                 </p:dataTable>
                             </p:column>
