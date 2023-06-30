@@ -11,4 +11,7 @@ import java.util.UUID;
 public class CustomCargoDeclarationSearchCriteria {
     List<UUID> ids;
     String template;
+    String recipientTemplate;
+    String supplyDirectionTemplate;
+    String supplyConditionTemplate;
 }

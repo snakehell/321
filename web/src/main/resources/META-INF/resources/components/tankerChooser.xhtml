@@ -25,7 +25,7 @@
                        searchAction="#{tankerChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{tanker -> tanker.name}"
+                       valueFormatter="#{tanker -> tanker.displayName}"
                        renderOnSearch="searchPanel"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"

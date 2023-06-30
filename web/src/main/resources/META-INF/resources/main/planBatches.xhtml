@@ -373,6 +373,12 @@
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.transportationContract)}"/>
                         </p:column>
 
+                        <p:column id="goodsDeclaration"
+                                  headerText="#{applicationBundle['goodsDeclaration']}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.customCargoDeclaration}"/>
+                        </p:column>
+
                         <p:column id="order"
                                   headerText="#{applicationBundle['order']}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">

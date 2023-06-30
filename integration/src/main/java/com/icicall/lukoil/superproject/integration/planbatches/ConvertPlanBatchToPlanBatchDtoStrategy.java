@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.integration.planbatches;
 
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
-import com.icicall.lukoil.superproject.domain.main.subsoiltracts.SubsoilTract;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import lombok.AccessLevel;
@@ -84,10 +83,10 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                         dto.setOilTypeCode(t.getOilType().getCode());
                     }
 
-                    if (!CollectionUtils.isEmpty(t.getSubsoilTracts())) {
-                        dto.setTractCodes(t.getSubsoilTracts()
+                    if (!CollectionUtils.isEmpty(t.getSubsoilTractVolumes())) {
+                        dto.setTractCodes(t.getSubsoilTractVolumes()
                                 .stream()
-                                .map(SubsoilTract::getCode)
+                                .map(s -> s.getSubsoilTract().getCode())
                                 .collect(Collectors.toList()));
                     }
 

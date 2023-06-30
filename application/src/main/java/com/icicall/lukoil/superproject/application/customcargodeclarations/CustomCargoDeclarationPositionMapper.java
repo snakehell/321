@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.customcargodeclarations;
 
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.EntityMapper;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationPositionDto;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclarationPosition;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
@@ -14,10 +15,17 @@ import static com.icicall.lukoil.superproject.application.customcargodeclaration
 
 @Mapper
 public abstract class CustomCargoDeclarationPositionMapper implements
+        EntityMapper<CustomCargoDeclarationPosition, CustomCargoDeclarationPositionDto>,
         DtoMapper<CustomCargoDeclarationPosition, CustomCargoDeclarationPositionDto> {
 
+    @Override
     @Mapping(source = "uom", target = "uom", qualifiedByName = EXTRACT_UOM)
     public abstract CustomCargoDeclarationPositionDto mapToDto(CustomCargoDeclarationPosition position);
+
+    @Override
+    @Mapping(target = "uom", ignore = true)
+    @Mapping(target = "customCargoDeclaration", ignore = true)
+    public abstract CustomCargoDeclarationPosition mapToEntity(CustomCargoDeclarationPositionDto dto);
 
     @Named(EXTRACT_UOM)
     String extractUom(Uom uom) {

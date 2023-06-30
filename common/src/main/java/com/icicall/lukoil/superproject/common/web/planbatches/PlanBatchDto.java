@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
+import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -15,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -83,7 +85,8 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     @Builder.Default
     ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
     Instant approvalStatusTimestamp;
-    String goodsDeclaration;
+    CustomCargoDeclarationDto customCargoDeclaration;
+    LocalDate customCargoDeclarationRegistrationTerm;
     String portPositionNumber;
     LocalDate shippingDateSince;
     LocalDate shippingDateTill;
@@ -94,7 +97,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     TankerloadDto tankerload;
 
     @Builder.Default
-    List<PlanBatchLicenseAreaDto> licenseAreas = new ArrayList<>();
+    List<SubsoilTractVolumeDto> subsoilTractVolumes = new ArrayList<>();
 
     boolean deleted;
 
