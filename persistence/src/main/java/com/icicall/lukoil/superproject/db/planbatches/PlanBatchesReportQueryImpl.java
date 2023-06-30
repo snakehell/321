@@ -38,6 +38,7 @@ import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversio
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -125,7 +126,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE))
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
+                        CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER)
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -144,6 +146,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
+                .leftJoin(CUSTOM_CARGO_DECLARATIONS).on(PLAN_BATCHES.CCD_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
                 .outerApply(volumeAmount)
                 .outerApply(currentRequestStatus)
                 .where(buildCondition(searchCriteria, availableMtrClasses));
@@ -198,6 +201,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
                 .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
                         transportationOrderTypeConverter))
+                .customCargoDeclaration(row.get(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                 .build();
     }
 

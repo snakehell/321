@@ -2,7 +2,11 @@ package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
+import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
+import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import org.mapstruct.AfterMapping;
@@ -12,7 +16,13 @@ import org.mapstruct.MappingTarget;
 
 import java.util.UUID;
 
-@Mapper(uses = PlanBatchMapper.class)
+@Mapper(uses = {
+        PlanBatchMapper.class,
+        RouteNodeMapper.class,
+        CounterpartyMapper.class,
+        TankerMapper.class,
+        AmountMapper.class
+})
 public abstract class TankerloadMapper extends AbstractEntityMapper<Tankerload, TankerloadDto, UUID>
         implements DtoMapper<Tankerload, TankerloadDto> {
 

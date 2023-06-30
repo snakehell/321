@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
@@ -39,7 +38,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
-import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -142,10 +140,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void validate() {
-        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS && !isShippingDateValid()) {
-            Toasts.showError(messagesBundle.getString("invalidShippingDateSinceAfterDateTill"));
-            Faces.validationFailed();
-        }
     }
 
     private void fillTransportationOrders() {
@@ -303,12 +297,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             planBatch.setTransportationOrder(null);
         }
-    }
-
-    private boolean isShippingDateValid() {
-        return planBatch.getShippingDateSince() == null
-                || planBatch.getShippingDateTill() == null
-                || !planBatch.getShippingDateSince().isAfter(planBatch.getShippingDateTill());
     }
 
     private void saveMaterialTechnicalResource() {

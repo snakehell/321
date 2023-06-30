@@ -52,7 +52,7 @@
 
                         <p:column headerText="#{applicationBundle['contractNumber']}"
                                   styleClass="text">
-                            <h:outputText value="#{item.contractNumber}"/>
+                            <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.contract)}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['countryCode']}"
@@ -62,12 +62,12 @@
 
                         <p:column headerText="#{applicationBundle['recipient']}"
                                   styleClass="text">
-                            <h:outputText value="#{item.recipient}"/>
+                            <h:outputText value="#{item.recipient.name}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['customer']}"
                                   styleClass="text">
-                            <h:outputText value="#{item.customer}"/>
+                            <h:outputText value="#{item.customer.name}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['supplyCondition']}"
@@ -80,7 +80,7 @@
                             <h:outputText value="#{item.supplyDirection}"/>
                         </p:column>
 
-                        <p:column headerText="#{applicationBundle['externalNumber']}"
+                        <p:column headerText="#{applicationBundle['goodsDeclaration']}"
                                   styleClass="text">
                             <h:outputText value="#{item.externalNumber}"/>
                         </p:column>

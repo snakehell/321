@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
+import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
@@ -317,10 +318,17 @@ public class PlanBatch {
     Approval approval;
 
     /**
-     * Декларация на товары.
+     * Грузовая таможенная декларация (ГТД).
      */
-    @Column(name = "goods_declaration")
-    String goodsDeclaration;
+    @ManyToOne
+    @JoinColumn(name = "ccd_id")
+    CustomCargoDeclaration customCargoDeclaration;
+
+    /**
+     * Срок оформления ГТД.
+     */
+    @Column(name = "ccd_registration_term")
+    LocalDate customCargoDeclarationRegistrationTerm;
 
     /**
      * Номер позиции в порту.

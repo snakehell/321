@@ -415,28 +415,45 @@
                                    disabled="#{not editable}"
                                    styleClass="col s12 m6"/>
 
-            <i:inputText label="#{applicationBundle['goodsDeclaration']}"
-                         value="#{planBatch.goodsDeclaration}"
-                         rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
-                         disabled="#{not editable}"
+            <i:datepicker label="#{applicationBundle['customCargoDeclarationRegistrationTerm']}"
+                          value="#{planBatch.customCargoDeclarationRegistrationTerm}"
+                          disabled="#{not editable}"
+                          styleClass="col s12 m6"/>
+
+            <super:customCargoDeclarationChooser id="customCargoDeclarationChooser"
+                                                 label="#{applicationBundle['goodsDeclaration']}"
+                                                 value="#{planBatch.customCargoDeclaration}"
+                                                 onChange="onCustomCargoDeclarationChange()"
+                                                 disabled="#{not editable}"
+                                                 styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onCustomCargoDeclarationChange"
+                             process="@this customCargoDeclarationChooser"
+                             update="customCargoDeclarationRecipient customCargoDeclarationChooser"
+                             partialSubmit="true"/>
+
+            <i:inputText id="customCargoDeclarationRecipient"
+                         label="#{applicationBundle['customCargoDeclarationRecipient']}"
+                         value="#{planBatch.customCargoDeclaration.recipient.name}"
+                         disabled="true"
                          styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['portPositionNumber']}"
-                         value="#{planBatch.portPositionNumber}"
+                         value="#{planBatch.tankerload.loadingOrderPosition}"
                          rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
-                         disabled="#{not editable}"
+                         disabled="true"
                          styleClass="col s12 m2"/>
 
             <i:datepicker label="#{applicationBundle['shipmentDate']} #{applicationBundle['sinceLowerCase']}"
-                          value="#{planBatch.shippingDateSince}"
+                          value="#{planBatch.tankerload.shippingDateSince}"
                           rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
-                          disabled="#{not editable}"
+                          disabled="true"
                           styleClass="col s12 m2"/>
 
             <i:datepicker label="#{applicationBundle['tillLowerCase']}"
-                          value="#{planBatch.shippingDateTill}"
+                          value="#{planBatch.tankerload.shippingDateTill}"
                           rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
-                          disabled="#{not editable}"
+                          disabled="true"
                           styleClass="col s12 m2"/>
 
             <i:inputText label="#{applicationBundle['note']}"
