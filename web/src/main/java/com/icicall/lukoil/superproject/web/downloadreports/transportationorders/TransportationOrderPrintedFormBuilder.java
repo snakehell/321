@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 
@@ -46,6 +47,7 @@ public class TransportationOrderPrintedFormBuilder {
 
         builder.creation(isCreation(transportationOrder));
         builder.single(isSingle(transportationOrder));
+        builder.cargoType(holder.getPlanBatch().getCargoType());
         builder.attorney(buildAttorney());
 
         return builder.build();
@@ -103,6 +105,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .contractNumber(transportationOrder.getTransportationContract().getRegistryNumber())
                 .material(transportationOrder.getMaterial().getName())
                 .materialQuantity(transportationOrder.getQuantity())
+                .materialQuantityFormatted(formatDecimalValue("#,###.###", ',', transportationOrder.getQuantity()))
                 .materialQuantityBefore(materialQuantityBefore)
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())

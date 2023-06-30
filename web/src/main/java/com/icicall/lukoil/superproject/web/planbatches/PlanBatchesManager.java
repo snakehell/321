@@ -42,6 +42,7 @@ import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
@@ -124,8 +125,12 @@ public class PlanBatchesManager implements Serializable {
     }
 
     private void clickHiddenDownloadButton() {
-        String script = "document.getElementById('hiddenDownloadPlaceOrder').click()";
-        Ajax.oncomplete(script);
+        if (!FacesContext.getCurrentInstance().isValidationFailed()) {
+            String clickDownloadButtonScript = "document.getElementById('hiddenDownloadPlaceOrder').click()";
+            Ajax.oncomplete(clickDownloadButtonScript);
+
+            Ajax.oncomplete("onTransportationOrderPlacement()");
+        }
     }
 
     public Collection<RequestHistory> getPlanBatchRequestHistory(Integer planBatchId) {
