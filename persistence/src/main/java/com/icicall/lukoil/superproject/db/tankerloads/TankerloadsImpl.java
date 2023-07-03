@@ -11,8 +11,10 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Repository
 @Transactional(readOnly = true)
@@ -34,11 +36,14 @@ public class TankerloadsImpl implements Tankerloads {
         tankerload.setPlanBatches(null);
         Tankerload savedTankerload = entityManager.merge(tankerload);
 
-        planBatches.forEach(p -> {
-            p.setTankerload(savedTankerload);
-            entityManager.merge(p);
-        });
+        List<PlanBatch> savedPlanBatches = planBatches.stream()
+                .peek(p -> p.setTankerload(savedTankerload))
+                .map(entityManager::merge)
+                .collect(Collectors.toCollection(ArrayList::new));
 
-        return entityManager.merge(tankerload);
+        savedTankerload.setPlanBatches(savedPlanBatches);
+
+        return savedTankerload;
+
     }
 }
