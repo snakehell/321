@@ -55,7 +55,6 @@ public class TankerloadsManager implements Serializable {
 
     public TankerloadDto create() {
         return TankerloadDto.builder()
-                .id(UUID.randomUUID())
                 .build();
     }
 
