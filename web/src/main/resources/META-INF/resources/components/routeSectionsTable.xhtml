@@ -24,6 +24,7 @@
                 </div>
 
                 <div jsf:id="calculation"
+                     jsf:rendered="#{accessLevels.canWrite()}"
                      class="route-cost-calculation">
                     <div class="inline-info">
                         <h:outputText value="#{applicationBundle['costEstimationOf']}"/>
@@ -57,7 +58,6 @@
                         <div class="right">
                             <p:commandLink styleClass="recalculate-button btn-flat btn-outlined-neutral"
                                            value="#{applicationBundle['recalculate']}"
-                                           rendered="#{accessLevels.canWrite() and not empty routeSectionsTableManager.route.code}"
                                            partialSubmit="true"
                                            process="@this"
                                            action="#{routeSectionsTableManager.updateTotalValue()}"
@@ -134,7 +134,7 @@
                                                    process="@this"
                                                    update="#{cc.clientId}:calculation
                                                            #{cc.clientId}:providersTable"
-                                                   rendered="#{accessLevels.canWrite() and not empty routeSectionsTableManager.route.code}"
+                                                   rendered="#{accessLevels.canWrite() and empty routeSectionsTableManager.route.code}"
                                                    disabled="#{cc.attrs.isOnlyView}"
                                                    styleClass="btn-flat">
                                         <p:confirm header="#{portalBundle['deleteRecord']}"

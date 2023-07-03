@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.dictionaries.routes;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
@@ -11,8 +12,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
+import java.util.ResourceBundle;
 
 @ViewScoped
 @Component
@@ -22,6 +25,7 @@ public class RouteEditor implements EditorController<RouteDto> {
 
     final RouteService routeService;
     final RouteSectionsTableManager routeSectionsTableManager;
+    final ResourceBundle messagesBundle;
 
     @Getter
     RouteDto route;
@@ -37,6 +41,11 @@ public class RouteEditor implements EditorController<RouteDto> {
 
     @Override
     public void save() {
+        if (StringUtils.hasText(route.getCode())) {
+            Toasts.showError(messagesBundle.getString("routeEditingIsAvailableIfTNCodeNotPresent"));
+            return;
+        }
+
         route.getRouteSections().clear();
 
         route.getRouteSections().addAll(routeSectionsTableManager.getRouteSections());

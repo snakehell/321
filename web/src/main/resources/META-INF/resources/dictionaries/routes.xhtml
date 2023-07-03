@@ -63,13 +63,25 @@
                                  emptyMessage="#{dataTableBundle['noData']}">
 
                         <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i:editorHandle editor="routeEditorForm:routeEditor"
+                                                object="#{routesManager.create()}"
+                                                parentComponent="routesContainer"
+                                                afterSave="#{routesManager.update()}"
+                                                renderAfterSave="routesForm"
+                                                icon="fa fa-plus-circle"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                title="#{portalBundle['create']}"
+                                                styleClass="btn-flat"/>
+                            </f:facet>
+
                             <i:editorHandle editor="routeEditorForm:routeEditor"
                                             object="#{routesManager.get(item.id)}"
                                             parentComponent="routesContainer"
                                             afterSave="#{routesManager.update}"
                                             renderAfterSave="routesForm"
-                                            icon="fa #{accessLevels.canWrite() and not empty item.code ? 'fa-pencil' : 'fa-info-circle'}"
-                                            title="#{portalBundle[accessLevels.canWrite() and not empty item.code ? 'edit' : 'view']}"
+                                            icon="fa #{accessLevels.canWrite() and empty item.code ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() and empty item.code ? 'edit' : 'view']}"
                                             styleClass="btn-flat"/>
                         </p:column>
 

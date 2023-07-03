@@ -12,7 +12,7 @@
     <h:form id="routeEditorForm">
         <i:editor id="routeEditor"
                   controller="#{routeEditor}"
-                  editable="#{accessLevels.canWrite() and not empty routeEditor.route.code}"
+                  editable="#{accessLevels.canWrite()}"
                   title="#{applicationBundle['route']}"
                   styleClass="wide-container">
 
@@ -53,7 +53,7 @@
 
             <div jsf:id="tariffSections">
                 <super:routeSectionsTable id="tariffSectionsRouteTable"
-                                          isOnlyView="false"
+                                          isOnlyView="#{not empty routeEditor.route.code}"
                                           route="#{routeEditor.route}"/>
             </div>
         </i:editor>

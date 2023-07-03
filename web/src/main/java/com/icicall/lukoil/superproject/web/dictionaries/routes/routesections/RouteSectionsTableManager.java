@@ -73,12 +73,11 @@ public class RouteSectionsTableManager {
         this.calculationProperty.tariffStartDate = LocalDate.now();
         this.calculationProperty.volume = BigDecimal.ONE;
 
-        if (this.total == null) {
-            updateTotalValue();
-        }
+        this.total = getFormattedCostForRoute();
     }
 
     public void updateTotalValue() {
+        validateRouteBeforeCalculation();
         this.total = getFormattedCostForRoute();
     }
 
@@ -144,8 +143,6 @@ public class RouteSectionsTableManager {
         if (route == null) {
             return "";
         }
-
-        validateRouteBeforeCalculation();
 
         var summedByCurrency = routeCostProcessor.calculateCostForRoute(routeSections, calculationProperty);
 
