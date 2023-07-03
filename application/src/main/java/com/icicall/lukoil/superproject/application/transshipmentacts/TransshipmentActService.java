@@ -61,9 +61,10 @@ public class TransshipmentActService {
 
     @Transactional
     public void save(TransshipmentActDto transshipmentActDto) {
-        Approval currentApproval = transshipmentActDto.getId() == null
-                ? null
-                : transshipmentActs.get(transshipmentActDto.getId()).getApproval();
+        Approval currentApproval = Optional.ofNullable(transshipmentActDto.getId())
+                .map(transshipmentActs::get)
+                .map(TransshipmentAct::getApproval)
+                .orElse(null);
 
         if (currentApproval == null
                 || currentApproval.getStatus() == null
