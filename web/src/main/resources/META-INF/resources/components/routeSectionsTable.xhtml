@@ -142,7 +142,7 @@
                                         <i class="fa fa-trash-o"/>
                                     </p:commandLink>
                                 </p:column>
-                                <p:column styleClass="second-level-group-row extra-short drag-selector">
+                                <p:column styleClass="second-level-group-row extra-short #{cc.attrs.isOnlyView ? '' : 'draggable-tariff-section'} drag-selector">
                                     <h:outputText value="#{routeSection.ordinal}"/>
                                 </p:column>
                                 <p:column styleClass="second-level-group-row long-text">
