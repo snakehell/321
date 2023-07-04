@@ -15,14 +15,18 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_ROLES;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static org.jooq.impl.DSL.noCondition;
 
@@ -75,6 +79,8 @@ public class CounterpartiesImpl implements Counterparties {
         val query = jooq.create()
                 .select()
                 .from(COUNTERPARTIES)
+                .leftJoin(COUNTERPARTY_ROLES)
+                .on(COUNTERPARTY_ROLES.COUNTERPARTY_ID.eq(COUNTERPARTIES.ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, Counterparty.class);
     }
@@ -92,6 +98,15 @@ public class CounterpartiesImpl implements Counterparties {
 
         if (StringUtils.hasText(searchCriteria.getCode())) {
             condition = condition.and(COUNTERPARTIES.CODE.eq(searchCriteria.getCode()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getRoles())) {
+            List<String> roles = searchCriteria.getRoles()
+                    .stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(COUNTERPARTY_ROLES.ROLE.in(roles));
         }
 
         return condition;
