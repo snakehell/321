@@ -7,14 +7,16 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.util.Optionals;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
+import java.util.function.Predicate;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 
@@ -47,21 +49,17 @@ public class SubsoilTractNamingHelper {
             return null;
         }
 
-        List<SubsoilLicenceDto> activeLicences = subsoilTract.getSubsoilLicences()
-                .stream()
-                .filter(l -> l.getStatus() == LicenceStatus.ACTIVE)
-                .collect(Collectors.toList());
-
-        if (activeLicences.isEmpty()) {
-            return getByMaxAdditionEndDate(subsoilTract.getSubsoilLicences());
-        }
-
-        return getByMaxAdditionEndDate(activeLicences);
+        return Optionals.firstNonEmpty(
+                () -> getByMaxAdditionEndDate(subsoilTract.getSubsoilLicences(),
+                        subsoilLicence -> subsoilLicence.getStatus() == LicenceStatus.ACTIVE),
+                () -> getByMaxAdditionEndDate(subsoilTract.getSubsoilLicences(), subsoilLicence -> true))
+                .orElse(null);
     }
 
-    private SubsoilLicenceDto getByMaxAdditionEndDate(@NonNull List<SubsoilLicenceDto> subsoilLicences) {
+    private Optional<SubsoilLicenceDto> getByMaxAdditionEndDate(@NonNull List<SubsoilLicenceDto> subsoilLicences,
+                                                               Predicate<SubsoilLicenceDto> statusFilter) {
         return subsoilLicences.stream()
-                .max(Comparator.comparing(SubsoilLicenceDto::getAdditionEndDate))
-                .orElse(null);
+                .filter(statusFilter)
+                .max(Comparator.comparing(SubsoilLicenceDto::getAdditionEndDate));
     }
 }
