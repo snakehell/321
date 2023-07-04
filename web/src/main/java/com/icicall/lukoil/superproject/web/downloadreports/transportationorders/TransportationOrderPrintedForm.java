@@ -63,6 +63,9 @@ public class TransportationOrderPrintedForm {
     @Builder.Default
     AttorneyPrintedForm attorney = DEFAULT_ATTORNEY;
 
+    @Builder.Default
+    String executive = DEFAULT_VALUE;
+
     @Value
     @Builder
     public static class TransportationOrderPrintedFormItem {
