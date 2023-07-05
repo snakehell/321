@@ -232,21 +232,25 @@
                                     <i class="fa fa-plus-circle"/>
                                 </i:popupHandle>
                             </f:facet>
+
+                            <i:editorHandle
+                                    editor="planBatchEditorForm:planBatchEditor"
+                                    object="#{planBatchesManager.get(item.id)}"
+                                    parentComponent="planBatchesContainer"
+                                    afterSave="#{planBatchesManager.update()}"
+                                    renderAfterSave="planBatchesForm"
+                                    icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                    title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                    styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  toggleable="false">
                             <i:dropdown id="dropdownMenu"
                                         icon="fa fa-ellipsis-v"
                                         title="#{portalBundle['menu']}"
                                         constrainWidth="false"
                                         handleStyleClass="btn-flat">
-                                <li>
-                                    <i:editorHandle
-                                            editor="planBatchEditorForm:planBatchEditor"
-                                            object="#{planBatchesManager.get(item.id)}"
-                                            parentComponent="planBatchesContainer"
-                                            afterSave="#{planBatchesManager.update()}"
-                                            renderAfterSave="planBatchesForm"
-                                            label="#{portalBundle['edit']}"
-                                            icon="fa fa-pencil"/>
-                                </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()}">
                                     <i:editorHandle
                                             editor="planBatchEditorForm:planBatchEditor"

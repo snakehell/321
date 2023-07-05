@@ -246,20 +246,24 @@
                                 </i:popupHandle>
                             </f:facet>
 
+                            <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                            object="#{cargoMovementManager.get(item.id)}"
+                                            parentComponent="cargoMovementContainer"
+                                            afterSave="#{cargoMovementManager.update()}"
+                                            renderAfterSave="cargoMovementForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  toggleable="false"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
                             <i:dropdown id="dropdownMenu"
                                         icon="fa fa-ellipsis-v"
                                         title="#{portalBundle['menu']}"
                                         constrainWidth="false"
                                         handleStyleClass="btn-flat">
-                                <li>
-                                    <i:editorHandle
-                                            editor="cargoMovementEditorForm:cargoMovementEditor"
-                                            object="#{cargoMovementManager.get(item.id)}"
-                                            parentComponent="cargoMovementContainer"
-                                            afterSave="#{cargoMovementManager.update()}"
-                                            renderAfterSave="cargoMovementForm"
-                                            label="#{portalBundle['edit']}"/>
-                                </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()}">
                                     <i:editorHandle
                                             editor="cargoMovementEditorForm:cargoMovementEditor"
