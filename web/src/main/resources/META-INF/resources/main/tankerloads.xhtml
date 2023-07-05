@@ -107,22 +107,25 @@
                                         title="#{portalBundle['create']}"
                                         styleClass="btn-flat"/>
                             </f:facet>
+                            <i:editorHandle
+                                    editor="tankerloadEditorForm:tankerloadEditor"
+                                    object="#{tankerloadsManager.get(reportItem.id)}"
+                                    inspectBeforeShow="#{tankerloadsManager.validateBeforeTankerloadEditing()}"
+                                    parentComponent="tankerloadsContainer"
+                                    afterSave="#{tankerloadsManager.update()}"
+                                    renderAfterSave="tankerloadsForm"
+                                    icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                    title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                    styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  toggleable="false">
                             <i:dropdown id="dropdownMenu"
                                         icon="fa fa-ellipsis-v"
                                         title="#{portalBundle['menu']}"
                                         constrainWidth="false"
                                         handleStyleClass="btn-flat">
-                                <li>
-                                    <i:editorHandle
-                                            editor="tankerloadEditorForm:tankerloadEditor"
-                                            object="#{tankerloadsManager.get(reportItem.id)}"
-                                            inspectBeforeShow="#{tankerloadsManager.validateBeforeTankerloadEditing()}"
-                                            parentComponent="tankerloadsContainer"
-                                            afterSave="#{tankerloadsManager.update()}"
-                                            renderAfterSave="tankerloadsForm"
-                                            label="#{portalBundle['edit']}"
-                                            icon="fa fa-pencil"/>
-                                </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()}">
                                     <i:editorHandle
                                             editor="tankerloadEditorForm:tankerloadEditor"
