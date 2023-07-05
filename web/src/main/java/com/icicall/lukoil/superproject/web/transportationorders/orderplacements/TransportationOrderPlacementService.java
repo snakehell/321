@@ -54,7 +54,7 @@ public class TransportationOrderPlacementService {
                 .collect(Collectors.toList());
 
         holders.forEach(holder -> {
-            var builtTransportationOrder = buildTransportationOrder(holder.getPlanBatch());
+            var builtTransportationOrder = buildTransportationOrder(holder);
             builtTransportationOrder.setTransportationOrderType(transportationOrderType);
             holder.setTransportationOrder(builtTransportationOrder);
         });
@@ -74,8 +74,9 @@ public class TransportationOrderPlacementService {
         holders.forEach(holder -> transportationOrderService.save(holder.getTransportationOrder()));
     }
 
-    private TransportationOrderDto buildTransportationOrder(PlanBatchDto planBatch) {
-        TransportationOrderDto transportationOrder = planBatch.getTransportationOrder();
+    private TransportationOrderDto buildTransportationOrder(TransportationOrderPrintedFormHolder holder) {
+        PlanBatchDto planBatch = holder.getPlanBatch();
+        TransportationOrderDto transportationOrder = holder.getLastLinkedTransportationOrder();
 
         if (transportationOrder != null) {
             transportationOrder.setId(UUID.randomUUID());

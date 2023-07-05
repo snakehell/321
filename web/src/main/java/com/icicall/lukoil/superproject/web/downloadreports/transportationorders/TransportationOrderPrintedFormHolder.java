@@ -15,9 +15,12 @@ import java.math.BigDecimal;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransportationOrderPrintedFormHolder {
     final PlanBatchDto planBatch;
+    final BigDecimal materialQuantityBefore;
+
     @Setter
     TransportationOrderDto transportationOrder;
-    final BigDecimal materialQuantityBefore;
+    @Setter
+    TransportationOrderDto lastLinkedTransportationOrder;
 
     public static TransportationOrderPrintedFormHolder of(PlanBatchDto planBatch,
                                                           TransportationOrderDto lastTransportationOrder) {
@@ -30,6 +33,7 @@ public class TransportationOrderPrintedFormHolder {
         return TransportationOrderPrintedFormHolder.builder()
                 .planBatch(planBatch)
                 .materialQuantityBefore(materialQuantityBefore)
+                .lastLinkedTransportationOrder(lastTransportationOrder)
                 .build();
     }
 }
