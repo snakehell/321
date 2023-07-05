@@ -26,7 +26,8 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TransshipmentActDto implements Serializable, Identifiable<UUID>, ExportEntity {
     @EqualsAndHashCode.Include
-    UUID id;
+    @Builder.Default
+    UUID id = UUID.randomUUID();
     String number;
     LocalDate date;
     Operation operation;

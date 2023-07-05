@@ -73,11 +73,11 @@ public class TransshipmentActService {
             transshipmentActDto.setApprovalStatusTimestamp(currentTimestamp);
         }
 
-        transshipmentActs.add(mapper.mapToEntity(transshipmentActDto));
+        TransshipmentActDto saved = mapper.mapToDto(transshipmentActs.add(mapper.mapToEntity(transshipmentActDto)));
 
         if (transshipmentActDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.ACTS, transshipmentActDto);
+            integrationRequestService.post(DataFlow.ACTS, saved);
         }
     }
 
