@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
 import lombok.NonNull;
 
 import java.util.Collection;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface TariffSections {
@@ -14,4 +15,6 @@ public interface TariffSections {
     TariffSection get(@NonNull UUID id);
 
     TariffSection add(TariffSection tariffSection);
+
+    Optional<TariffSection> findByCode(String code);
 }

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.routes;
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
+import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
@@ -32,6 +33,7 @@ import static java.text.MessageFormat.format;
 public class RouteMergeStrategy implements DtoMergeStrategy<Collection<TariffSectionDto>, Route> {
     ResourceBundle filesImporterMessagesBundle;
     CounterpartyService counterpartyService;
+    TariffSectionService tariffSectionService;
 
     @Override
     public void merge(Collection<TariffSectionDto> dto, Route entity, Builder<Route> status) {
@@ -39,7 +41,7 @@ public class RouteMergeStrategy implements DtoMergeStrategy<Collection<TariffSec
 
         dto.forEach(d -> {
             RouteSection routeSection = findRouteSection(entity, d.getTariffSectionId())
-                    .orElseGet(() -> new RouteSection(new TariffSection(entity.getCargoType())));
+                    .orElseGet(() -> new RouteSection(buildTariffSection(d.getTariffSectionId(), entity)));
             map(routeSection, d, status);
             routeSections.add(routeSection);
         });
@@ -55,6 +57,14 @@ public class RouteMergeStrategy implements DtoMergeStrategy<Collection<TariffSec
                 .stream()
                 .filter(rs -> Objects.equals(rs.getTariffSection().getCode(), code))
                 .findFirst();
+    }
+
+    private TariffSection buildTariffSection(String tariffSectionId, Route route) {
+        return Optional.of(tariffSectionId)
+                .map(ConversionUtils::convertToExistInteger)
+                .map(String::valueOf)
+                .flatMap(tariffSectionService::findByCode)
+                .orElseGet(() -> new TariffSection(route.getCargoType()));
     }
 
     private void map(RouteSection routeSection, TariffSectionDto dto, Builder<Route> status) {
