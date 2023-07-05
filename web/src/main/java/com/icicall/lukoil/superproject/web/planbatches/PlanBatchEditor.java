@@ -345,20 +345,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return true;
         }
 
-        List<BigDecimal> volumes = planBatch.getSubsoilTractVolumes()
+        BigDecimal subtractVolume = planBatch.getSubsoilTractVolumes()
                 .stream()
                 .map(SubsoilTractVolumeDto::getValue)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+                .reduce(volumeTon, BigDecimal::subtract);
 
-        if (volumes.isEmpty()) {
-            return true;
-        }
-
-        BigDecimal subsoilTractVolumeSum = volumes.stream()
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        return volumeTon.compareTo(subsoilTractVolumeSum) == 0;
+        return subtractVolume.compareTo(BigDecimal.ZERO) == 0 || subtractVolume.compareTo(volumeTon) == 0;
     }
 
     private void saveMaterialTechnicalResource() {

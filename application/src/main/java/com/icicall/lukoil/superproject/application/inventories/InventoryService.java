@@ -60,11 +60,11 @@ public class InventoryService {
             inventoryDto.setApprovalStatusTimestamp(currentTimestamp);
         }
 
-        inventories.add(mapper.mapToEntity(inventoryDto));
+        InventoryDto saved = mapper.mapToDto(inventories.add(mapper.mapToEntity(inventoryDto)));
 
         if (inventoryDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.INVENTORY_ACTS, inventoryDto);
+            integrationRequestService.post(DataFlow.INVENTORY_ACTS, saved);
         }
     }
 
