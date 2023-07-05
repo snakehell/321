@@ -69,11 +69,11 @@ public class PlanBatchService {
             planBatchDto.setApprovalStatusTimestamp(currentTimestamp);
         }
 
-        planBatches.add(mapper.mapToEntity(planBatchDto));
+        PlanBatchDto saved = mapper.mapToDto(planBatches.add(mapper.mapToEntity(planBatchDto)));
 
         if (planBatchDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.PLAN_BATCHES, planBatchDto);
+            integrationRequestService.post(DataFlow.PLAN_BATCHES, saved);
         }
     }
 
