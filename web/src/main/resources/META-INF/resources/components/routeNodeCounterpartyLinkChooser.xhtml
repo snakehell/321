@@ -1,0 +1,65 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.counterparties.routenodes.CounterpartyRouteNodeLinkerLinkChooser">
+        <cc:attribute name="value" required="true"/>
+        <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
+        <cc:attribute name="label" type="java.lang.String" required="false"/>
+        <cc:attribute name="title" type="java.lang.String" required="false"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="required" type="java.lang.Boolean"/>
+        <cc:attribute name="disabled" type="java.lang.Boolean"/>
+        <cc:attribute name="onChange"
+                      type="java.lang.String"
+                      shortDescription="JS code executed when chooser value changed"/>
+        <cc:attribute name="icon" type="java.lang.String"/>
+        <cc:attribute name="update" type="java.lang.String"/>
+        <cc:attribute name="linkStyleClass" type="java.lang.String"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="counterpartyId" type="java.util.UUID" required="true"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <super:linkChooser id="chooser"
+                               value="#{cc.attrs.value}"
+                               label="#{cc.attrs.label}"
+                               searchAction="#{counterpartyRouteNodeLinkerLinkChooserManager.search(cc.getSearchCriteria(cc.attrs.counterpartyId))}"
+                               clearSearchResultBeforePopupOpen="true"
+                               popupTitle="#{cc.attrs.popupTitle}"
+                               renderOnSearch="searchPanel"
+                               disabled="#{cc.attrs.disabled}"
+                               onChange="#{cc.attrs.onChange}"
+                               icon="#{cc.attrs.icon}"
+                               update="#{cc.attrs.update}"
+                               linkStyleClass="#{cc.attrs.linkStyleClass}"
+                               styleClass="#{cc.attrs.styleClass}">
+
+                <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto"-->
+                <f:facet name="itemLayout">
+                    <div class="name">
+                        <h:outputText value="#{item.name}"/>
+                    </div>
+                </f:facet>
+
+                <div class="row">
+                    <div class="input-field col s6">
+                        <p:inputText id="nameOrRouteCode"
+                                     value="#{cc.nameOrKnoteTemplate}"
+                                     placeholder="#{applicationBundle['nameOrRouteCode']}"/>
+                    </div>
+                    <div class="input-field col s6">
+                        <p:inputText id="ksssCode"
+                                     value="#{cc.code}"
+                                     placeholder="#{applicationBundle['ksssCode']}"/>
+                    </div>
+                </div>
+            </super:linkChooser>
+        </div>
+    </cc:implementation>
+</ui:composition>
