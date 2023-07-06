@@ -146,7 +146,7 @@ public class Contract {
     String additionalAgreementNumber;
 
     /**
-     * Тип таблицы пересчета  в баррели (Группа клиентов 4).
+     * Тип таблицы пересчета в баррели (Группа клиентов 4).
      */
     @Column(name = "quantity_conversion_table")
     String quantityConversionTable;
