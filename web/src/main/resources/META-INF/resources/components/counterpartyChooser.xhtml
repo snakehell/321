@@ -30,7 +30,7 @@
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
                        valueFormatter="#{counterparty -> counterparty.name}"
-                       renderOnSearch="nameTemplate code"
+                       renderOnSearch="nameTemplate code counterpartyRoles"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
                        styleClass="#{cc.attrs.styleClass} chooser-with-details">
@@ -60,9 +60,11 @@
 
                     <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
                                        var="Role"/>
+
                     <i:selectManyMenu id="counterpartyRoles"
-                                      value="#{cc.roles}"
+                                      value="#{cc.roleList}"
                                       styleClass="col s3"
+                                      disabled="#{cc.attrs.roles != null}"
                                       label="#{applicationBundle['roles']}">
                         <f:selectItems value="#{Role.values()}"
                                        var="role"

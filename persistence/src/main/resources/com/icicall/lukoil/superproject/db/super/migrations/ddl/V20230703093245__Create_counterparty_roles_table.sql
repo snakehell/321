@@ -1,5 +1,4 @@
-create table if not exists counterparty_roles
-(
+create table if not exists counterparty_roles (
     counterparty_id uuid    not null,
     role            varchar not null,
 
@@ -13,5 +12,6 @@ create table if not exists counterparty_roles_aud (
     counterparty_id uuid    not null,
     role            varchar not null,
 
+    constraint counterparty_roles_aud_pk primary key (counterparty_id, role, rev),
     constraint counterparty_roles_aud_rev_fk foreign key (rev) references custom_revinfo (id)
 );

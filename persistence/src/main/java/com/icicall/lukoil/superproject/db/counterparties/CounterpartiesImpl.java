@@ -28,7 +28,9 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_ROLES;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -79,8 +81,6 @@ public class CounterpartiesImpl implements Counterparties {
         val query = jooq.create()
                 .select()
                 .from(COUNTERPARTIES)
-                .leftJoin(COUNTERPARTY_ROLES)
-                .on(COUNTERPARTY_ROLES.COUNTERPARTY_ID.eq(COUNTERPARTIES.ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, Counterparty.class);
     }
@@ -106,7 +106,10 @@ public class CounterpartiesImpl implements Counterparties {
                     .map(Enum::name)
                     .collect(Collectors.toList());
 
-            condition = condition.and(COUNTERPARTY_ROLES.ROLE.in(roles));
+            condition = condition.and(exists(selectOne()
+                    .from(COUNTERPARTY_ROLES)
+                    .where(COUNTERPARTY_ROLES.COUNTERPARTY_ID.eq(COUNTERPARTIES.ID))
+                    .and(COUNTERPARTY_ROLES.ROLE.in(roles))));
         }
 
         return condition;

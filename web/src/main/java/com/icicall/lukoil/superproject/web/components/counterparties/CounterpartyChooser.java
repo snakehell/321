@@ -16,7 +16,7 @@ public class CounterpartyChooser extends UINamingContainer {
         return CounterpartySearchCriteria.builder()
                 .nameTemplate(getNameTemplate())
                 .code(getCode())
-                .roles(getRoles())
+                .roles(getRoleList())
                 .build();
     }
 
@@ -36,20 +36,22 @@ public class CounterpartyChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.code, code);
     }
 
-    public void setRoles(List<Role> roles) {
-        getStateHelper().put(PropertyKeys.roles, roles);
+    public void setRoleList(List<Role> roles) {
+        getStateHelper().put(PropertyKeys.roleList, roles);
     }
 
     @SuppressWarnings("unchecked")
-    public List<Role> getRoles() {
-        return getStateHelper().eval(PropertyKeys.roles) != null
-                ? (List<Role>) getStateHelper().eval(PropertyKeys.roles)
-                : null;
+    public List<Role> getRoleList() {
+        if (getAttributes().get("roles") != null) {
+            return (List<Role>) getAttributes().get("roles");
+        }
+
+        return (List<Role>) getStateHelper().eval(PropertyKeys.roleList);
     }
 
     private enum PropertyKeys {
         nameTemplate,
         code,
-        roles
+        roleList
     }
 }
