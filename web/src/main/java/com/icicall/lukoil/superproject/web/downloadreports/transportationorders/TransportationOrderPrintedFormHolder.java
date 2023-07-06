@@ -16,11 +16,10 @@ import java.math.BigDecimal;
 public class TransportationOrderPrintedFormHolder {
     final PlanBatchDto planBatch;
     final BigDecimal materialQuantityBefore;
+    final TransportationOrderDto lastLinkedTransportationOrder;
 
     @Setter
     TransportationOrderDto transportationOrder;
-    @Setter
-    TransportationOrderDto lastLinkedTransportationOrder;
 
     public static TransportationOrderPrintedFormHolder of(PlanBatchDto planBatch,
                                                           TransportationOrderDto lastTransportationOrder) {
