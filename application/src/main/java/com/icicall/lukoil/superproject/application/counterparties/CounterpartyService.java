@@ -56,7 +56,6 @@ public class CounterpartyService {
     public List<CounterpartyDto> getAll(@NonNull CounterpartySearchCriteria searchCriteria) {
         return counterparties.getAll(searchCriteria)
                 .stream()
-                .distinct()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
     }
