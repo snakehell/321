@@ -44,6 +44,11 @@ public class CounterpartyService {
         return counterparties.add(counterparty);
     }
 
+    @Transactional
+    public Counterparty save(CounterpartyDto dto) {
+        return counterparties.add(mapper.mapToEntity(dto));
+    }
+
     public CounterpartyDto get(UUID id) {
         return mapper.mapToDto(counterparties.get(id));
     }

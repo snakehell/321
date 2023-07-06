@@ -9,7 +9,8 @@ import org.mapstruct.Mapper;
 import java.util.UUID;
 
 @Mapper
-public abstract class CounterpartyMapper extends AbstractEntityMapper<Counterparty, CounterpartyDto, UUID>
+public abstract class CounterpartyMapper
+        extends AbstractEntityMapper<Counterparty, CounterpartyDto, UUID>
         implements DtoMapper<Counterparty, CounterpartyDto> {
     @Override
     protected Counterparty newInstance() {
