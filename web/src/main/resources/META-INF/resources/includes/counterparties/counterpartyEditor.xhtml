@@ -1,59 +1,91 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:h="http://xmlns.jcp.org/jsf/html">
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions">
     <h:form id="counterpartyEditorForm">
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                           var="Role"/>
+
         <i:editor id="editor"
                   controller="#{counterpartyEditor}"
+                  editable="#{accessLevels.canWrite()}"
                   title="#{applicationBundle['counterparty']}"
                   styleClass="container">
+
+            <c:set var="counterparty"
+                   value="#{counterpartyEditor.counterparty}"/>
+
             <div class="row">
-                <i:inputText value="#{counterpartyEditor.counterparty.id}"
+                <i:inputText value="#{counterparty.id}"
                              label="#{portalBundle['id']}"
+                             disabled="true"
                              styleClass="col s12"/>
 
-                <i:inputText value="#{counterpartyEditor.counterparty.code}"
+                <i:inputText value="#{counterparty.code}"
                              label="#{portalBundle['code']}"
+                             disabled="true"
                              styleClass="col s12 m6"/>
 
-                <i:inputText value="#{counterpartyEditor.counterparty.okpo}"
+                <i:inputText value="#{counterparty.okpo}"
                              label="#{applicationBundle['okpo']}"
+                             disabled="true"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{counterpartyEditor.counterparty.inn}"
+                <i:inputText value="#{counterparty.inn}"
                              label="#{applicationBundle['inn']}"
+                             disabled="true"
                              styleClass="col s12 m3"/>
 
-                <i:inputText value="#{counterpartyEditor.counterparty.name}"
+                <i:inputText value="#{counterparty.name}"
                              label="#{applicationBundle['name']}"
+                             disabled="true"
                              styleClass="col s12 m6"/>
 
-                <i:inputText value="#{counterpartyEditor.counterparty.englishName}"
+                <i:inputText value="#{counterparty.englishName}"
                              label="#{portalBundle['englishName']}"
+                             disabled="true"
                              styleClass="col s12 m6"/>
 
-                <i:inputText value="#{counterpartyEditor.counterparty.fullName}"
+                <i:inputText value="#{counterparty.fullName}"
                              label="#{applicationBundle['fullName']}"
+                             disabled="true"
                              styleClass="col s12"/>
 
-                <i:inputTextarea value="#{counterpartyEditor.counterparty.address}"
+                <i:inputTextarea value="#{counterparty.address}"
                                  label="#{portalBundle['address']}"
+                                 disabled="true"
                                  styleClass="col s12"/>
 
-                <i:inputTextarea value="#{counterpartyEditor.counterparty.postAddress}"
+                <i:inputTextarea value="#{counterparty.postAddress}"
                                  label="#{applicationBundle['postAddress']}"
+                                 disabled="true"
                                  styleClass="col s12"/>
 
-                <i:inputText value="#{counterpartyEditor.counterparty.phone}"
+                <i:inputText value="#{counterparty.phone}"
                              label="#{portalBundle['phone']}"
+                             disabled="true"
                              styleClass="col s12 m6"/>
 
-                <i:inputText value="#{counterpartyEditor.counterparty.railwayCode}"
+                <i:inputText value="#{counterparty.railwayCode}"
                              label="#{applicationBundle['railwayCode']}"
+                             disabled="true"
                              styleClass="col s12 m6"/>
 
-                <i:selectBooleanCheckbox value="#{counterpartyEditor.counterparty.active}"
+                <i:selectManyMenu label="#{applicationBundle['roles']}"
+                                  value="#{counterparty.roles}"
+                                  styleClass="col s12 m6">
+                    <f:selectItems value="#{Role.values()}"
+                                   var="role"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
+                </i:selectManyMenu>
+
+                <i:selectBooleanCheckbox value="#{counterparty.active}"
                                          label="#{applicationBundle['active']}"
+                                         disabled="true"
                                          styleClass="col s12 m6"/>
             </div>
         </i:editor>

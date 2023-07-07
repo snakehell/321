@@ -4,6 +4,8 @@
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:f="http://xmlns.jcp.org/jsf/core">
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.counterparties.CounterpartyChooser">
         <cc:attribute name="value" required="true"/>
@@ -16,6 +18,7 @@
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="roles" type="java.util.List"/>
     </cc:interface>
 
     <cc:implementation>
@@ -27,7 +30,7 @@
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
                        valueFormatter="#{counterparty -> counterparty.name}"
-                       renderOnSearch="nameTemplate code"
+                       renderOnSearch="nameTemplate code counterpartyRoles"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
                        styleClass="#{cc.attrs.styleClass} chooser-with-details">
@@ -49,11 +52,24 @@
                                      value="#{cc.nameTemplate}"
                                      placeholder="#{portalBundle['name']}"/>
                     </div>
-                    <div class="input-field col s6">
+                    <div class="input-field col s3">
                         <p:inputText id="code"
                                      value="#{cc.code}"
                                      placeholder="#{applicationBundle['ksssCode']}"/>
                     </div>
+
+                    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                                       var="Role"/>
+
+                    <i:selectManyMenu id="counterpartyRoles"
+                                      value="#{cc.roleList}"
+                                      styleClass="col s3"
+                                      disabled="#{cc.attrs.roles != null}"
+                                      label="#{applicationBundle['roles']}">
+                        <f:selectItems value="#{Role.values()}"
+                                       var="role"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
+                    </i:selectManyMenu>
                 </div>
             </i:chooser>
         </div>

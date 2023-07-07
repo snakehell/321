@@ -1,9 +1,11 @@
 package com.icicall.lukoil.superproject.web.components.counterparties;
 
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import java.util.List;
 
 @FacesComponent(CounterpartyChooser.COMPONENT_TYPE)
 public class CounterpartyChooser extends UINamingContainer {
@@ -14,6 +16,7 @@ public class CounterpartyChooser extends UINamingContainer {
         return CounterpartySearchCriteria.builder()
                 .nameTemplate(getNameTemplate())
                 .code(getCode())
+                .roles(getRoleList())
                 .build();
     }
 
@@ -33,8 +36,22 @@ public class CounterpartyChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.code, code);
     }
 
+    public void setRoleList(List<Role> roles) {
+        getStateHelper().put(PropertyKeys.roleList, roles);
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Role> getRoleList() {
+        if (getAttributes().get("roles") != null) {
+            return (List<Role>) getAttributes().get("roles");
+        }
+
+        return (List<Role>) getStateHelper().eval(PropertyKeys.roleList);
+    }
+
     private enum PropertyKeys {
         nameTemplate,
-        code
+        code,
+        roleList
     }
 }
