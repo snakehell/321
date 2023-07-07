@@ -1,20 +1,19 @@
 package com.icicall.lukoil.superproject.web.components.counterparties.routenodes;
 
-import com.icicall.lukoil.superproject.common.web.counterparties.routenodes.CounterpartyRouteNodeLinkerSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import java.util.UUID;
 
-@FacesComponent(CounterpartyRouteNodeLinkerLinkChooser.COMPONENT_TYPE)
-public class CounterpartyRouteNodeLinkerLinkChooser extends UINamingContainer {
+@FacesComponent(RouteNodeLinkerLinkChooser.COMPONENT_TYPE)
+public class RouteNodeLinkerLinkChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
-            "com.icicall.lukoil.superproject.web.components.counterparties"
-                    + ".routenodes.CounterpartyRouteNodeLinkerLinkChooser";
+            "com.icicall.lukoil.superproject.web.components.counterparties.routenodes.RouteNodeLinkerLinkChooser";
 
-    public CounterpartyRouteNodeLinkerSearchCriteria getSearchCriteria(UUID counterpartyId) {
-        return CounterpartyRouteNodeLinkerSearchCriteria.builder()
-                .counterpartyId(counterpartyId)
+    public RouteNodeSearchCriteria getSearchCriteria(UUID excludableCounterpartyId) {
+        return RouteNodeSearchCriteria.builder()
+                .excludableCounterpartyId(excludableCounterpartyId)
                 .nameOrKnoteTemplate(getNameOrKnoteTemplate())
                 .code(getCode())
                 .build();
@@ -37,7 +36,6 @@ public class CounterpartyRouteNodeLinkerLinkChooser extends UINamingContainer {
     }
 
     private enum PropertyKeys {
-        existingRouteNodes,
         nameOrKnoteTemplate,
         code
     }

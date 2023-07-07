@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,6 +36,8 @@ public class CounterpartyDto implements Serializable, Identifiable<UUID> {
     String inn;
     String railwayCode;
     boolean active;
-    List<Role> roles;
-    List<RouteNodeDto> linkedRouteNodes;
+    @Builder.Default
+    List<Role> roles = new ArrayList<>();
+    @Builder.Default
+    List<RouteNodeDto> linkedRouteNodes = new ArrayList<>();
 }
