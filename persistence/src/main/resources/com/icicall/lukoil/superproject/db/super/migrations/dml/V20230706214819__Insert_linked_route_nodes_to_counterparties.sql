@@ -1,175 +1,79 @@
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '8792'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '1007'
+                                                           and rn.code in ('8792',
+                                                                          '9051',
+                                                                          '9214',
+                                                                          '9225',
+                                                                          '8886',
+                                                                          '9041',
+                                                                          '8940',
+                                                                          '8885',
+                                                                          '8939',
+                                                                          '12815',
+                                                                          '8884',
+                                                                          '12837',
+                                                                          '18778');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '9051'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '1023'
+                                                           and rn.code in ('8864',
+                                                                          '9236',
+                                                                          '8744',
+                                                                          '9308');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '9214'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '4925'
+                                                           and rn.code in ('8872',
+                                                                          '16393',
+                                                                          '18983',
+                                                                          '9101');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '9225'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '1689'
+                                                           and rn.code in ('9056',
+                                                                          '9216',
+                                                                          '8772',
+                                                                          '8884',
+                                                                          '12837',
+                                                                          '16662',
+                                                                          '16663');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '8886'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '964'
+                                                           and rn.code in ('9049');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '9041'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '7875'
+                                                           and rn.code in ('9236',
+                                                                          '9308',
+                                                                          '9250');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '8940'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '4909'
+                                                           and rn.code in ('8744');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '8885'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '2201'
+                                                           and rn.code in ('8885');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '8939'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '373'
+                                                           and rn.code in ('8772');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '12815'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '198349'
+                                                           and rn.code in ('9255',
+                                                                          '9086');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '8884'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '1078'
+                                                           and rn.code in ('9091',
+                                                                           '19373',
+                                                                          '19086',
+                                                                          '18928');
 
 insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '12837'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1007'),
-        (select id from route_nodes where code = '18778'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1023'),
-        (select id from route_nodes where code = '8864'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1023'),
-        (select id from route_nodes where code = '9236'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1023'),
-        (select id from route_nodes where code = '8744'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1023'),
-        (select id from route_nodes where code = '9308'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '4925'),
-        (select id from route_nodes where code = '8872'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '4925'),
-        (select id from route_nodes where code = '16393'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '4925'),
-        (select id from route_nodes where code = '18983'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '4925'),
-        (select id from route_nodes where code = '9101'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1689'),
-        (select id from route_nodes where code = '9056'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1689'),
-        (select id from route_nodes where code = '9216'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1689'),
-        (select id from route_nodes where code = '8772'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1689'),
-        (select id from route_nodes where code = '8884'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1689'),
-        (select id from route_nodes where code = '12837'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1689'),
-        (select id from route_nodes where code = '16662'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1689'),
-        (select id from route_nodes where code = '16663'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '964'),
-        (select id from route_nodes where code = '9049'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '7875'),
-        (select id from route_nodes where code = '9236'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '7875'),
-        (select id from route_nodes where code = '9308'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '7875'),
-        (select id from route_nodes where code = '9250'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '4909'),
-        (select id from route_nodes where code = '8744'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '2201'),
-        (select id from route_nodes where code = '8885'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '373'),
-        (select id from route_nodes where code = '8772'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '198349'),
-        (select id from route_nodes where code = '9255'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '198349'),
-        (select id from route_nodes where code = '9086'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1078'),
-        (select id from route_nodes where code = '9073'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1078'),
-        (select id from route_nodes where code = '19373'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1078'),
-        (select id from route_nodes where code = '19086'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '1078'),
-        (select id from route_nodes where code = '18928'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '160982'),
-        (select id from route_nodes where code = '16365'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '160982'),
-        (select id from route_nodes where code = '9035'));
-
-insert into counterparties_route_nodes(counterparty_id, route_node_id)
-values ((select id from counterparties where code = '160982'),
-        (select id from route_nodes where code = '19431'));
+select c.id, rn.id from counterparties c, route_nodes rn where c.code = '160982'
+                                                           and rn.code in ('16365',
+                                                                           '9035',
+                                                                           '19431');
