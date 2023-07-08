@@ -21,7 +21,7 @@
         <cc:attribute name="update" type="java.lang.String"/>
         <cc:attribute name="linkStyleClass" type="java.lang.String"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
-        <cc:attribute name="excludableCounterpartyId" type="java.util.UUID"/>
+        <cc:attribute name="excludableCounterpartyRouteNodes" type="java.util.UUID"/>
     </cc:interface>
 
     <cc:implementation>
@@ -29,7 +29,7 @@
             <super:linkChooser id="chooser"
                                value="#{cc.attrs.value}"
                                label="#{cc.attrs.label}"
-                               searchAction="#{routeNodeChooserManager.search(cc.getSearchCriteria(cc.attrs.excludableCounterpartyId))}"
+                               searchAction="#{routeNodeChooserManager.search(cc.getSearchCriteria(cc.attrs.excludableCounterpartyRouteNodes))}"
                                clearSearchResultBeforePopupOpen="true"
                                popupTitle="#{cc.attrs.popupTitle}"
                                renderOnSearch="searchPanel"

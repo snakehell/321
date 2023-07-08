@@ -9,9 +9,9 @@ import java.util.UUID;
 @Builder
 public class RouteNodeSearchCriteria {
     /**
-     * Используется для исключения Транспортного узла при выборке, который связан с контрагентом.
+     * Используется для исключения Транспортных узлов при выборке, которые связаны с указанным контрагентом.
      */
-    UUID excludableCounterpartyId;
+    UUID excludableCounterpartyRouteNodes;
     String nameOrKnoteTemplate;
     String code;
 }

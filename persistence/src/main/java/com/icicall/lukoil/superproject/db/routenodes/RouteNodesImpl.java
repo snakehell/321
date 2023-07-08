@@ -90,12 +90,12 @@ public class RouteNodesImpl implements RouteNodes {
             condition = condition.and(ROUTE_NODES.CODE.eq(searchCriteria.getCode()));
         }
 
-        if (searchCriteria.getExcludableCounterpartyId() != null) {
+        if (searchCriteria.getExcludableCounterpartyRouteNodes() != null) {
             condition = condition.and(DSL.notExists(
                     selectOne()
                             .from(COUNTERPARTIES_ROUTE_NODES)
                             .where(COUNTERPARTIES_ROUTE_NODES.COUNTERPARTY_ID
-                                    .eq(searchCriteria.getExcludableCounterpartyId()))
+                                    .eq(searchCriteria.getExcludableCounterpartyRouteNodes()))
                             .and(COUNTERPARTIES_ROUTE_NODES.ROUTE_NODE_ID.eq(ROUTE_NODES.ID))));
         }
 

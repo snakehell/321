@@ -11,9 +11,9 @@ public class RouteNodeLinkerLinkChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.counterparties.routenodes.RouteNodeLinkerLinkChooser";
 
-    public RouteNodeSearchCriteria getSearchCriteria(UUID excludableCounterpartyId) {
+    public RouteNodeSearchCriteria getSearchCriteria(UUID excludableCounterpartyRouteNodes) {
         return RouteNodeSearchCriteria.builder()
-                .excludableCounterpartyId(excludableCounterpartyId)
+                .excludableCounterpartyRouteNodes(excludableCounterpartyRouteNodes)
                 .nameOrKnoteTemplate(getNameOrKnoteTemplate())
                 .code(getCode())
                 .build();
