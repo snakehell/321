@@ -401,7 +401,7 @@
             <i:inputText label="#{applicationBundle['exportChart']}"
                          value="#{planBatch.exportChart}"
                          rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
-                         disabled="#{not editable}"
+                         disabled="true"
                          styleClass="col s12 m6"/>
 
             <super:counterpartyChooser value="#{planBatch.consignor}"
@@ -471,7 +471,7 @@
 
             <i:inputText label="#{applicationBundle['executive']}"
                          value="#{planBatch.executive}"
-                         disabled="#{not editable}"
+                         disabled="true"
                          styleClass="col s12 m6"/>
         </div>
 
