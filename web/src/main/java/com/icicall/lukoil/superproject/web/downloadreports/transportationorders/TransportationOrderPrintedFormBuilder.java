@@ -49,6 +49,7 @@ public class TransportationOrderPrintedFormBuilder {
         builder.single(isSingle(transportationOrder));
         builder.cargoType(holder.getPlanBatch().getCargoType());
         builder.attorney(buildAttorney());
+        builder.executive(transportationOrder.getExecutive());
 
         return builder.build();
     }
