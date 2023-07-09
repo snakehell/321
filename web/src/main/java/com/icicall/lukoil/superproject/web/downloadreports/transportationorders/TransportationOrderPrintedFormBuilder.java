@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
@@ -99,6 +100,10 @@ public class TransportationOrderPrintedFormBuilder {
                 ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateTill())
                 : "";
 
+        val destinationCountry = transportationOrder.getDestinationCountry() != null
+                ? transportationOrder.getDestinationCountry().getName()
+                : "";
+
         return TransportationOrderPrintedFormItem.builder()
                 .consignor(transportationOrder.getConsignor().getName())
                 .salesOrder(transportationOrder.getNumber())
@@ -111,6 +116,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())
                 .destinationPoint(transportationOrder.getDestinationPoint().getName())
+                .destinationCountry(destinationCountry)
                 .consignee(transportationOrder.getConsignee().getName())
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())

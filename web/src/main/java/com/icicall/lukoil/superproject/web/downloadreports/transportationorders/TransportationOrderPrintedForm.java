@@ -148,6 +148,12 @@ public class TransportationOrderPrintedForm {
         String destinationPoint = DEFAULT_VALUE;
 
         /**
+         * Страна назначения.
+         */
+        @Builder.Default
+        String destinationCountry = DEFAULT_VALUE;
+
+        /**
          * Грузополучатель.
          */
         @Builder.Default

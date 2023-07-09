@@ -116,6 +116,7 @@ public class TransportationOrderPlacementService {
                 .producer(planBatch.getProducer())
                 .departurePoint(planBatch.getDeparturePoint())
                 .destinationPoint(planBatch.getDestinationPoint())
+                .destinationCountry(planBatch.getDestinationCountry())
                 .consignee(planBatch.getConsignee())
                 .tariffPayer(planBatch.getTransportationTariffPayer())
                 .market(planBatch.getMarket())

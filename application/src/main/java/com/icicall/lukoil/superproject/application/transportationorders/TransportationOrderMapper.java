@@ -2,7 +2,12 @@ package com.icicall.lukoil.superproject.application.transportationorders;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
+import com.icicall.lukoil.superproject.application.countries.CountryMapper;
+import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.orderservices.OrderServiceMapper;
+import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.routes.RouteMapper;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -13,7 +18,12 @@ import java.util.UUID;
 
 @Mapper(uses = {
         OrderServiceMapper.class,
-        RouteMapper.class
+        RouteMapper.class,
+        ContractMapper.class,
+        MaterialTechnicalResourceNodeMapper.class,
+        RouteNodeMapper.class,
+        CountryMapper.class,
+        CounterpartyMapper.class,
 })
 public abstract class TransportationOrderMapper
         extends AbstractEntityMapper<TransportationOrder, TransportationOrderDto, UUID>
