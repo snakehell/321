@@ -151,6 +151,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник КССС "Транспортные узлы".
+     */
+    @Bean
+    public Workplace routeNodesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.routeNodes")
+                .path("/dictionaries/routeNodes.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник КССС "Условия поставок".
      */
     @Bean
