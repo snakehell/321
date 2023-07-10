@@ -45,8 +45,9 @@ public class ConvertTransportationOrderToRouteTelegramDtoStrategy implements
                     }
 
                     dto.setDeleted(EntityUtils.resolveDeletedSign(t.isDeleted()));
+                    dto.setInnerNominationNumber(t.getRouteTelegramExternalCode());
 
-                    //TODO: check fields - innerNominationNumber, quantityOver and route
+                    //TODO: check fields - quantityOver
 
                     return dto;
                 })

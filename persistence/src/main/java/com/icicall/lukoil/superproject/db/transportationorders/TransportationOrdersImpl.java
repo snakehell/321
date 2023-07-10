@@ -43,6 +43,11 @@ public class TransportationOrdersImpl implements TransportationOrders {
     }
 
     @Override
+    public TransportationOrder get(UUID id) {
+        return entityManager.find(TransportationOrder.class, id);
+    }
+
+    @Override
     public TransportationOrder add(TransportationOrder transportationOrder) {
         return entityManager.merge(transportationOrder);
     }
