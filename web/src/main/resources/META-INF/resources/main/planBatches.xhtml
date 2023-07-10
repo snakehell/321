@@ -193,13 +193,20 @@
                                  paginator="true"
                                  pageLinks="5"
                                  rows="100"
+                                 draggableColumns="true"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage="#{dataTableBundle['noData']}">
+                        <p:ajax event="colReorder"
+                                listener="#{columnOrderController.onColumnReorder}"
+                                update="@form"/>
 
-                        <p:column styleClass="action"
+                        <p:column id="select"
+                                  draggable="false"
+                                  displayPriority="#{columnOrderController.getColumnNumber('select')}"
+                                  styleClass="action"
                                   toggleable="false">
                             <f:facet name="header">
                                 <i:selectBooleanCheckbox id="allSelectedCheckbox"
@@ -221,7 +228,10 @@
                             </i:selectBooleanCheckbox>
                         </p:column>
 
-                        <p:column styleClass="action"
+                        <p:column id="action"
+                                  styleClass="action"
+                                  displayPriority="#{columnOrderController.getColumnNumber('action')}"
+                                  draggable="false"
                                   toggleable="false">
                             <f:facet name="header">
                                 <i:popupHandle popup=":createPlanBatchPopup"
@@ -244,7 +254,10 @@
                                     styleClass="btn-flat"/>
                         </p:column>
 
-                        <p:column styleClass="action"
+                        <p:column id="menu"
+                                  styleClass="action"
+                                  draggable="false"
+                                  displayPriority="#{columnOrderController.getColumnNumber('menu')}"
                                   toggleable="false">
                             <i:dropdown id="dropdownMenu"
                                         icon="fa fa-ellipsis-v"
@@ -286,6 +299,7 @@
 
                         <p:column id="transferStatus"
                                   headerText="#{portalBundle['status']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
                                   styleClass="action"
                                   toggleable="false">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
@@ -300,6 +314,7 @@
 
                         <p:column id="planBatchType"
                                   headerText="#{applicationBundle['planBatchType']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('planBatchType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.planBatchType)}"
                                           rendered="#{not empty item.planBatchType}"/>
@@ -307,24 +322,28 @@
 
                         <p:column id="planBatchNumber"
                                   headerText="#{applicationBundle['number']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('planBatchNumber')}"
                                   styleClass="extra-short #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.id}"/>
                         </p:column>
 
                         <p:column id="producer"
                                   headerText="#{applicationBundle['producer']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('producer')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.producerName}"/>
                         </p:column>
 
                         <p:column id="destinationPoint"
                                   headerText="#{applicationBundle['destinationPoint']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('destinationPoint')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.destinationPointName}"/>
                         </p:column>
 
                         <p:column id="shippingMonth"
                                   headerText="#{applicationBundle['shippingMonth']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('shippingMonth')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.shippingPeriod}">
                                 <f:converter converterId="LocalizedYearMonthConverter"/>
@@ -333,12 +352,14 @@
 
                         <p:column id="cargo"
                                   headerText="#{applicationBundle['cargo']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('cargo')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.cargoName}"/>
                         </p:column>
 
                         <p:column id="volume"
                                   headerText="#{applicationBundle['volumeTon']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('volume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.volume}">
                                 <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
@@ -347,6 +368,7 @@
 
                         <p:column id="shippedVolume"
                                   headerText="#{applicationBundle['shippedVolume']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('shippedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.shippedVolume}">
                                 <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
@@ -355,60 +377,70 @@
 
                         <p:column id="purchaseContract"
                                   headerText="#{applicationBundle['purchaseContract']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('purchaseContract')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.purchaseContract)}"/>
                         </p:column>
 
                         <p:column id="salesContract"
                                   headerText="#{applicationBundle['salesContract']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('salesContract')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.salesContract)}"/>
                         </p:column>
 
                         <p:column id="shipmentCondition"
                                   headerText="#{applicationBundle['shipmentCondition']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('shipmentCondition')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.shipmentConditionName}"/>
                         </p:column>
 
                         <p:column id="carrierContract"
                                   headerText="#{applicationBundle['transportationContract']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('carrierContract')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.transportationContract)}"/>
                         </p:column>
 
                         <p:column id="goodsDeclaration"
                                   headerText="#{applicationBundle['goodsDeclaration']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('goodsDeclaration')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.customCargoDeclaration}"/>
                         </p:column>
 
                         <p:column id="order"
                                   headerText="#{applicationBundle['order']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('order')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.transportationOrderNumber}"/>
                         </p:column>
 
                         <p:column id="paymentAssignment"
                                   headerText="#{applicationBundle['paymentAssignment']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('paymentAssignment')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.paymentAssignmentNumber}"/>
                         </p:column>
 
                         <p:column id="paymentAssignmentDate"
                                   headerText="#{applicationBundle['paymentAssignmentDate']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.paymentAssignmentDate}"/>
                         </p:column>
 
                         <p:column id="routeTelegramNumber"
                                   headerText="#{applicationBundle['routeTelegramNumber']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('routeTelegramNumber')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.routeTelegramNumber}"/>
                         </p:column>
 
                         <p:column id="routeTelegramDate"
                                   headerText="#{applicationBundle['routeTelegramDate']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('routeTelegramDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.routeTelegramDate}"/>
                         </p:column>

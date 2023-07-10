@@ -88,12 +88,20 @@
                                  paginator="true"
                                  pageLinks="5"
                                  rows="20"
+                                 draggableColumns="true"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage="#{dataTableBundle['noData']}">
-                        <p:column styleClass="action"
+                        <p:ajax event="colReorder"
+                                listener="#{columnOrderController.onColumnReorder}"
+                                update="@form"/>
+
+                        <p:column id="action"
+                                  draggable="false"
+                                  displayPriority="#{columnOrderController.getColumnNumber('action')}"
+                                  styleClass="action"
                                   toggleable="false">
                             <f:facet name="header">
                                 <i:editorHandle
@@ -119,7 +127,10 @@
                                     styleClass="btn-flat"/>
                         </p:column>
 
-                        <p:column styleClass="action"
+                        <p:column id="menu"
+                                  draggable="false"
+                                  displayPriority="#{columnOrderController.getColumnNumber('menu')}"
+                                  styleClass="action"
                                   toggleable="false">
                             <i:dropdown id="dropdownMenu"
                                         icon="fa fa-ellipsis-v"
@@ -142,12 +153,14 @@
 
                         <p:column id="port"
                                   headerText="#{applicationBundle['port']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('port')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.departurePointName}"/>
                         </p:column>
 
                         <p:column id="loadingStatusField"
                                   headerText="#{portalBundle['status']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('loadingStatusField')}"
                                   styleClass="short-text"
                                   toggleable="false">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.loadingStatus)}"
@@ -156,12 +169,14 @@
 
                         <p:column id="tanker"
                                   headerText="#{applicationBundle['tanker']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('tanker')}"
                                   styleClass="text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.tanker.displayName}"/>
                         </p:column>
 
                         <p:column id="portLoadingOrderPosition"
                                   headerText="#{applicationBundle['portLoadingOrderPosition']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('portLoadingOrderPosition')}"
                                   styleClass="text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.loadingOrderPosition},"
                                           rendered="#{not empty reportItem.loadingOrderPosition}"/>
@@ -170,12 +185,14 @@
 
                         <p:column id="cargoType"
                                   headerText="#{applicationBundle['cargoType']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('cargoType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.cargoType)}"/>
                         </p:column>
 
                         <p:column id="plannedVolume"
                                   headerText="#{applicationBundle['plannedVolume']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('plannedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.plannedVolume}">
                                 <f:converter binding="#{bigDecimalCommaConverter}"/>
@@ -184,6 +201,7 @@
 
                         <p:column id="shippedVolume"
                                   headerText="#{applicationBundle['shippedVolume']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('shippedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.shippedVolume}">
                                 <f:converter binding="#{bigDecimalCommaConverter}"/>
@@ -192,6 +210,7 @@
 
                         <p:column id="actualLoadingDate"
                                   headerText="#{applicationBundle['actualLoadingDate']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('actualLoadingDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{if:formatDateTime(reportItem.actualLoadingDate, 'dd.MM.yyyy')}"/>
                         </p:column>
