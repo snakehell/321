@@ -1,0 +1,39 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <h:form id="supplyConditionEditorForm">
+        <i:editor id="editor"
+                  controller="#{supplyConditionEditor}"
+                  title="#{applicationBundle['supplyCondition']}"
+                  styleClass="container">
+
+            <c:set var="supplyCondition"
+                   value="#{supplyConditionEditor.supplyCondition}"/>
+
+            <div class="row">
+                <i:inputText value="#{supplyCondition.id}"
+                             label="#{portalBundle['id']}"
+                             styleClass="col s12"/>
+
+                <i:inputText value="#{supplyCondition.code}"
+                             label="#{portalBundle['code']}"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{supplyCondition.name}"
+                             label="#{applicationBundle['name']}"
+                             styleClass="col s12 m6"/>
+
+                <i:inputText value="#{supplyCondition.description}"
+                             label="#{applicationBundle['description']}"
+                             styleClass="col s12"/>
+
+                <i:selectBooleanCheckbox value="#{supplyCondition.active}"
+                                         label="#{applicationBundle['active']}"
+                                         styleClass="col s12 m6"/>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>
