@@ -18,6 +18,7 @@ import org.springframework.util.StringUtils;
 import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
 import static org.jooq.impl.DSL.noCondition;
@@ -45,6 +46,11 @@ public class SupplyConditionsImpl implements SupplyConditions {
     }
 
     @Override
+    public SupplyCondition get(UUID id) {
+        return entityManager.find(SupplyCondition.class, id);
+    }
+
+    @Override
     public Collection<SupplyCondition> getAll(@NonNull SupplyConditionSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
@@ -59,7 +65,8 @@ public class SupplyConditionsImpl implements SupplyConditions {
         if (StringUtils.hasText(searchCriteria.getNameTemplate())) {
             val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());
 
-            condition = condition.and(SUPPLY_CONDITIONS.NAME.likeIgnoreCase(template));
+            condition = condition.and(SUPPLY_CONDITIONS.NAME.likeIgnoreCase(template)
+                    .or(SUPPLY_CONDITIONS.DESCRIPTION.likeIgnoreCase(template)));
         }
 
         if (StringUtils.hasText(searchCriteria.getCode())) {

@@ -151,6 +151,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник КССС "Условия поставок".
+     */
+    @Bean
+    public Workplace supplyConditionsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.supplyConditions")
+                .path("/dictionaries/supplyConditions.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник КССС "Направления поставок".
      */
     @Bean
