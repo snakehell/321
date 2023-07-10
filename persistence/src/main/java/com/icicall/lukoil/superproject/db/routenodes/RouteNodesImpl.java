@@ -21,6 +21,7 @@ import org.springframework.util.StringUtils;
 import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -65,6 +66,11 @@ public class RouteNodesImpl implements RouteNodes {
     @Transactional
     public RouteNode add(RouteNode routeNode) {
         return entityManager.merge(routeNode);
+    }
+
+    @Override
+    public RouteNode get(UUID id) {
+        return entityManager.find(RouteNode.class, id);
     }
 
     @Override

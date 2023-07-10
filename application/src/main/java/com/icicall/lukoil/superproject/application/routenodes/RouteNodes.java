@@ -7,6 +7,7 @@ import lombok.NonNull;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface RouteNodes {
 
@@ -18,4 +19,6 @@ public interface RouteNodes {
     RouteNode add(RouteNode routeNode);
 
     Collection<RouteNode> getAll(@NonNull RouteNodeSearchCriteria searchCriteria);
+
+    RouteNode get(UUID id);
 }
