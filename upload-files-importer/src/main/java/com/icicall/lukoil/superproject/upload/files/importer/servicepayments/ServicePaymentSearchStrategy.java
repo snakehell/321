@@ -14,8 +14,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
@@ -30,24 +32,30 @@ public class ServicePaymentSearchStrategy implements
     @Override
     public ServicePaymentsData findCorrespondingEntity(Collection<ServicePaymentDto> dto,
                                                        Status.Builder<ServicePaymentsData> status) {
-        Collection<OrderService> orderServices = dto.stream()
+        Optional<TransportationOrder> transportationOrder = dto.stream()
                 .findFirst()
                 .map(ServicePaymentDto::getOrderId)
                 .map(ConversionUtils::convertToExistInteger)
                 .map(String::valueOf)
-                .flatMap(transportationOrderService::findByCode)
-                .map(TransportationOrder::getServices)
+                .flatMap(transportationOrderService::findByCode);
+
+        Collection<OrderService> orderServices = transportationOrder.map(TransportationOrder::getServices)
                 .filter(c -> !c.isEmpty())
                 .orElse(Collections.emptyList());
 
         if (orderServices.isEmpty()) {
-            String orderId = dto.stream()
-                    .findFirst()
-                    .map(ServicePaymentDto::getOrderId)
-                    .orElse(null);
+            if (transportationOrder.isEmpty()) {
+                String orderId = dto.stream()
+                        .findFirst()
+                        .map(ServicePaymentDto::getOrderId)
+                        .orElse(null);
 
-            status.addValidationError(ServicePaymentDto.Fields.orderId,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId));
+                status.addValidationError(ServicePaymentDto.Fields.orderId,
+                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId));
+                return null;
+            }
+            status.addValidationError(Status.Message.Scope.GLOBAL,
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT)));
             return null;
         }
 

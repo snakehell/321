@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -145,4 +146,12 @@ public class ServicePayment {
      */
     @Column(name = "payment_assignment_order_number")
     Integer paymentAssignmentOrderNumber;
+
+    /**
+     * Внешний код S/4HANA.
+     */
+    @Column(name = "external_code")
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    String externalCode;
 }

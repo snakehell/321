@@ -33,9 +33,6 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                                         PaymentAssignmentPositionDto position = buildPosition(p);
                                         paymentAssignment.getPositions().add(position);
                                     }));
-
-                    //TODO: check fields - compounded sign and route
-
                     return paymentAssignments.values().stream();
                 })
                 .collect(Collectors.toList());
@@ -52,8 +49,7 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         paymentAssignment.setQuantityIn(getQuantityIn(transportationOrder));
         paymentAssignment.setQuantityOut(getQuantityOut(transportationOrder));
         paymentAssignment.setUomCode(KsssCodeConstants.Uom.TON);
-        //TODO: replace with external code
-        paymentAssignment.setRouteCode(transportationOrder.getRoute().getId().toString());
+        paymentAssignment.setRouteCode(transportationOrder.getRoute().getCode());
         paymentAssignment.setShippingPeriod(transportationOrder.getShippingPeriod().atEndOfMonth());
         paymentAssignment.setPurchaseContractRegistryNumber(
                 transportationOrder.getTransportationContract().getRegistryNumber());
