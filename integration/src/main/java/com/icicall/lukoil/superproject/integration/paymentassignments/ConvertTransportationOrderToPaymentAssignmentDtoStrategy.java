@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.transportationorders.ServiceP
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
+import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -86,7 +87,9 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
             dto.setVatRate(servicePayment.getTaxRate().intValue());
         }
 
-        dto.setDeleted(resolveDeletedSign(servicePayment.getOrderService().getTransportationOrder().isDeleted()));
+        dto.setDeleted(EntityUtils.resolveDeletedSign(servicePayment.getOrderService()
+                .getTransportationOrder()
+                .isDeleted()));
         dto.setTariffSections(buildTariffSections(servicePayment.getOrderService()));
 
         //TODO: check field - parentPositionId, paymentCode, bankAccount, correspondentAccount, bic
@@ -121,9 +124,5 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                         .thenComparing(OrderService::getServiceSerialNumber))
                 .map(OrderService::getQuantityOut)
                 .orElse(null);
-    }
-
-    private Boolean resolveDeletedSign(boolean deleted) {
-        return deleted ? true : null;
     }
 }

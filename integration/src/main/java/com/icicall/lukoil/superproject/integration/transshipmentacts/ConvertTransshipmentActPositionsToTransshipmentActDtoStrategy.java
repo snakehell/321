@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.VolumeWeightRecalculationParam;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
+import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -162,7 +163,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     dto.setMaterialCode(positionGroup.getMaterialCode());
                     dto.setPlanBatchNumber(positionGroup.getPlanBatch());
 
-                    dto.setDeleted(resolveDeletedSign(allDeleted));
+                    dto.setDeleted(EntityUtils.resolveDeletedSign(allDeleted));
 
                     dto.setVehicleCode(positionGroup.getVehicleCode());
                     dto.setVehicleNumber(positionGroup.getVehicleNumber());
@@ -259,10 +260,6 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
             actDto.setVolumeWeightRecalculationParams(result);
         }
-    }
-
-    private Boolean resolveDeletedSign(boolean deleted) {
-        return deleted ? true : null;
     }
 
     @Value

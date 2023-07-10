@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
+import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 
 import java.util.Collection;
 import java.util.stream.Collectors;
@@ -36,15 +37,11 @@ public class ConvertInventoryToInventoryDtoStrategy implements
                     dto.setRefineryCode(p.getRefinery().getCode());
                     dto.setContractCode(p.getSalesContract().getCode());
                     dto.setResourceOwnerCode(p.getResourceOwner().getCode());
-                    dto.setLoss(resolveSign(p.isShortage()));
-                    dto.setDeleted(resolveSign(p.isDeleted()));
+                    dto.setLoss(EntityUtils.resolveDeletedSign(p.isShortage()));
+                    dto.setDeleted(EntityUtils.resolveDeletedSign(p.isDeleted()));
 
                     return dto;
                 })
                 .collect(Collectors.toList());
-    }
-
-    private Boolean resolveSign(boolean deleted) {
-        return deleted ? true : null;
     }
 }
