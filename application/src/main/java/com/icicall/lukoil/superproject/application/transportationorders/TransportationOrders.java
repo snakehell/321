@@ -12,6 +12,8 @@ public interface TransportationOrders {
 
     Optional<TransportationOrder> find(TransportationOrderSearchCriteria searchCriteria);
 
+    TransportationOrder get(UUID id);
+
     TransportationOrder add(TransportationOrder transportationOrder);
 
     Collection<TransportationOrder> getAll(@NonNull TransportationOrderSearchCriteria searchCriteria);

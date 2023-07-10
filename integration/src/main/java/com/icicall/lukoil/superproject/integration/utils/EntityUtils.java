@@ -60,4 +60,10 @@ public class EntityUtils {
                     format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), value));
         }
     }
+
+    public Boolean resolveDeletedSign(Boolean deleted) {
+        return Boolean.TRUE.equals(deleted)
+                ? true
+                : null;
+    }
 }

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.integration.planbatches;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
+import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -77,7 +78,7 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                         dto.setShipmentConditionCode(t.getShipmentCondition().getCode());
                     }
 
-                    dto.setDeleted(resolveDeletedSign(t.isDeleted()));
+                    dto.setDeleted(EntityUtils.resolveDeletedSign(t.isDeleted()));
 
                     if (t.getOilType() != null) {
                         dto.setOilTypeCode(t.getOilType().getCode());
@@ -110,10 +111,6 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                     return dto;
                 })
                 .collect(Collectors.toList());
-    }
-
-    private Boolean resolveDeletedSign(boolean deleted) {
-        return deleted ? true : null;
     }
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)

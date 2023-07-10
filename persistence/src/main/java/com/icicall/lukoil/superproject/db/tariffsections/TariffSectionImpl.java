@@ -17,6 +17,7 @@ import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -82,5 +83,14 @@ public class TariffSectionImpl implements TariffSections {
     @Transactional
     public TariffSection add(TariffSection tariffSection) {
         return em.merge(tariffSection);
+    }
+
+    @Override
+    public Optional<TariffSection> findByCode(String code) {
+        val query = jooq.create()
+                .selectFrom(TARIFF_SECTIONS)
+                .where(TARIFF_SECTIONS.CODE.eq(code));
+
+        return jooq.fetchOptional(query, TariffSection.class);
     }
 }

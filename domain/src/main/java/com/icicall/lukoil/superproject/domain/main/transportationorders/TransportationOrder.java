@@ -321,4 +321,12 @@ public class TransportationOrder {
     @Enumerated(EnumType.STRING)
     @NotNull
     TransportationOrderType transportationOrderType;
+
+    /**
+     * Внешний код S/4HANA.
+     */
+    @Column(name = "route_telegram_external_code")
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    String routeTelegramExternalCode;
 }

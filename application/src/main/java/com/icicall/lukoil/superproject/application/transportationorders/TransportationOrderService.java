@@ -89,4 +89,12 @@ public class TransportationOrderService {
         return transportationOrders.findLastLinkedTransportationOrder(planBatchId)
                 .map(transportationOrderMapper::mapToDto);
     }
+
+    @Transactional
+    public void updateExternalCode(UUID id, String externalCode) {
+        //TODO: check message order
+        TransportationOrder transportationOrder = transportationOrders.get(id);
+        transportationOrder.setExternalCode(externalCode);
+        transportationOrders.add(transportationOrder);
+    }
 }
