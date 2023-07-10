@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.counterparties;
 
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -17,6 +18,8 @@ import javax.persistence.Enumerated;
 import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import java.util.ArrayList;
@@ -132,4 +135,10 @@ public class Counterparty {
     @Column(name = "role")
     @Enumerated(EnumType.STRING)
     List<Role> roles = new ArrayList<>();
+
+    @ManyToMany
+    @JoinTable(name = "counterparties_route_nodes",
+            joinColumns = @JoinColumn(name = "counterparty_id"),
+            inverseJoinColumns = @JoinColumn(name = "route_node_id"))
+    List<RouteNode> linkedRouteNodes;
 }
