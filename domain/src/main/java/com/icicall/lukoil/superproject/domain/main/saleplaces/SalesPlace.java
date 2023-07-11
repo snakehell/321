@@ -20,7 +20,7 @@ import javax.validation.constraints.NotBlank;
 import java.util.UUID;
 
 /**
- * Район сбыта.
+ * Район сбыта (Справочник КССС "Районы сбыта").
  */
 @Entity
 @Table(name = "sales_places")
@@ -39,7 +39,7 @@ public class SalesPlace {
     UUID id = UUID.randomUUID();
 
     /**
-     * Код.
+     * Код КССС.
      */
     @Column(name = "code", unique = true)
     @NotBlank

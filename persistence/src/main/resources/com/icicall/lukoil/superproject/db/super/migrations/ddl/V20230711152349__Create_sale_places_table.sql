@@ -23,7 +23,7 @@ create table if not exists sales_places_aud (
     english_name  varchar,
     external_code varchar,
     country_id    uuid,
-    active        boolean default true,
+    active        boolean,
 
     constraint sales_places_aud_pk primary key (id, rev),
     constraint sales_places_aud_rev_fk foreign key (rev) references custom_revinfo (id)
