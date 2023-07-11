@@ -45,6 +45,10 @@
                     <div class="name">
                         <h:outputText value="#{item.name}"/>
                     </div>
+
+                    <div class="details">
+                        #{applicationBundle['ksssCode']}: #{item.code}, #{applicationBundle['routeCode']}: #{item.knote}
+                    </div>
                 </f:facet>
 
                 <div class="row">

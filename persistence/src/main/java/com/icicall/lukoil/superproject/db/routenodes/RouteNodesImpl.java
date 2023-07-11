@@ -13,7 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
-import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -27,6 +26,7 @@ import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIO
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.tables.CounterpartiesRouteNodes.COUNTERPARTIES_ROUTE_NODES;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
 
 @Repository
@@ -97,7 +97,7 @@ public class RouteNodesImpl implements RouteNodes {
         }
 
         if (searchCriteria.getExcludableCounterpartyRouteNodes() != null) {
-            condition = condition.and(DSL.notExists(
+            condition = condition.and(notExists(
                     selectOne()
                             .from(COUNTERPARTIES_ROUTE_NODES)
                             .where(COUNTERPARTIES_ROUTE_NODES.COUNTERPARTY_ID
