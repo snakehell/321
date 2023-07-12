@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.domain.main.saleplaces;
+package com.icicall.lukoil.superproject.domain.main.salesplace;
 
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
 import lombok.AccessLevel;
