@@ -22,7 +22,7 @@
             <c:set var="counterparty"
                    value="#{counterpartyEditor.counterparty}"/>
 
-            <div class="row">
+            <div class="row editor-block">
                 <i:inputText value="#{counterparty.id}"
                              label="#{portalBundle['id']}"
                              disabled="true"
@@ -31,7 +31,12 @@
                 <i:inputText value="#{counterparty.code}"
                              label="#{portalBundle['code']}"
                              disabled="true"
-                             styleClass="col s12 m6"/>
+                             styleClass="col s12 m3"/>
+
+                <i:selectBooleanCheckbox value="#{counterparty.active}"
+                                         label="#{applicationBundle['active']}"
+                                         disabled="true"
+                                         styleClass="col s12 m3"/>
 
                 <i:inputText value="#{counterparty.okpo}"
                              label="#{applicationBundle['okpo']}"
@@ -56,11 +61,7 @@
                 <i:inputText value="#{counterparty.fullName}"
                              label="#{applicationBundle['fullName']}"
                              disabled="true"
-                             styleClass="col s12 m6"/>
-
-                <i:inputText value="#{counterparty.shortName}"
-                             label="#{applicationBundle['shortname']}"
-                             styleClass="col s12 m6"/>
+                             styleClass="col s12"/>
 
                 <i:inputTextarea value="#{counterparty.address}"
                                  label="#{portalBundle['address']}"
@@ -81,75 +82,78 @@
                              label="#{applicationBundle['railwayCode']}"
                              disabled="true"
                              styleClass="col s12 m6"/>
-
-                <i:selectManyMenu label="#{applicationBundle['roles']}"
-                                  value="#{counterparty.roles}"
-                                  styleClass="col s12 m6">
-                    <f:selectItems value="#{Role.values()}"
-                                   var="role"
-                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
-                </i:selectManyMenu>
-
-                <i:selectBooleanCheckbox value="#{counterparty.active}"
-                                         label="#{applicationBundle['active']}"
-                                         disabled="true"
-                                         styleClass="col s12 m6"/>
             </div>
 
-            <div jsf:id="routeNodesTable" class="editor-block">
+            <div class="editor-block">
                 <div class="row">
-                    <h:outputText value="#{applicationBundle['routeNodes']}"
-                                  styleClass="editor-block-title"/>
+                    <i:selectManyMenu label="#{applicationBundle['roles']}"
+                                      value="#{counterparty.roles}"
+                                      styleClass="col s12 m6">
+                        <f:selectItems value="#{Role.values()}"
+                                       var="role"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
+                    </i:selectManyMenu>
+
+                    <i:inputText value="#{counterparty.shortName}"
+                                 label="#{applicationBundle['shortname']}"
+                                 styleClass="col s12 m6"/>
                 </div>
 
-                <div class="row">
-                    <p:dataTable id="linkedRouteNodesTable"
-                                 value="#{counterparty.linkedRouteNodes}"
-                                 var="routeNode"
-                                 emptyMessage="#{dataTableBundle['noData']}"
-                                 tableStyleClass="if-data-table highlight">
-                        <p:column styleClass="action">
-                            <f:facet name="header">
-                                <super:routeNodeCounterpartyLinkChooser id="routeNodeLinkChooser"
-                                                                        value="#{counterpartyEditor.chosenRouteNode}"
-                                                                        excludableCounterpartyRouteNodes="#{counterparty.id}"
-                                                                        linkStyleClass="btn-flat"
-                                                                        icon="fa fa-plus-circle"
-                                                                        onChange="onRouteNodeChosen()"
-                                                                        title="#{portalBundle['add']}"/>
+                <div jsf:id="routeNodesTable" class="row">
+                    <div class="row">
+                        <h:outputText value="#{applicationBundle['routeNodes']}"
+                                      styleClass="editor-block-title"/>
+                    </div>
 
-                                <p:remoteCommand name="onRouteNodeChosen"
-                                                 process="@this routeNodeLinkChooser"
-                                                 update="linkedRouteNodesTable"
-                                                 actionListener="#{counterpartyEditor.addChosenRouteNode()}"
-                                                 partialSubmit="true"/>
-                            </f:facet>
+                    <div class="row">
+                        <p:dataTable id="linkedRouteNodesTable"
+                                     value="#{counterparty.linkedRouteNodes}"
+                                     var="routeNode"
+                                     emptyMessage="#{dataTableBundle['noData']}"
+                                     tableStyleClass="if-data-table highlight">
+                            <p:column styleClass="action">
+                                <f:facet name="header">
+                                    <super:routeNodeCounterpartyLinkChooser id="routeNodeLinkChooser"
+                                                                            value="#{counterpartyEditor.chosenRouteNode}"
+                                                                            excludableCounterpartyRouteNodes="#{counterparty.id}"
+                                                                            linkStyleClass="btn-flat"
+                                                                            icon="fa fa-plus-circle"
+                                                                            onChange="onRouteNodeChosen()"
+                                                                            title="#{portalBundle['add']}"/>
 
-                            <p:commandLink action="#{counterpartyEditor.removeLinkedRouteNode(routeNode)}"
-                                           process="@this"
-                                           update="linkedRouteNodesTable"
-                                           styleClass="btn-flat">
-                                <p:confirm header="#{portalBundle['deleteRecord']}"
-                                           message="#{portalBundle['deleteConfirmation']}"/>
-                                <i class="fa fa-trash-o"/>
-                            </p:commandLink>
-                        </p:column>
+                                    <p:remoteCommand name="onRouteNodeChosen"
+                                                     process="@this routeNodeLinkChooser"
+                                                     update="linkedRouteNodesTable"
+                                                     actionListener="#{counterpartyEditor.addChosenRouteNode()}"
+                                                     partialSubmit="true"/>
+                                </f:facet>
 
-                        <p:column headerText="#{applicationBundle['name']}"
-                                  styleClass="text">
-                            <h:outputText value="#{routeNode.name}"/>
-                        </p:column>
+                                <p:commandLink action="#{counterpartyEditor.removeLinkedRouteNode(routeNode)}"
+                                               process="@this"
+                                               update="linkedRouteNodesTable"
+                                               styleClass="btn-flat">
+                                    <p:confirm header="#{portalBundle['deleteRecord']}"
+                                               message="#{portalBundle['deleteConfirmation']}"/>
+                                    <i class="fa fa-trash-o"/>
+                                </p:commandLink>
+                            </p:column>
 
-                        <p:column headerText="#{applicationBundle['ksssCode']}"
-                                  styleClass="code extra-short">
-                            <h:outputText value="#{routeNode.code}"/>
-                        </p:column>
+                            <p:column headerText="#{applicationBundle['name']}"
+                                      styleClass="text">
+                                <h:outputText value="#{routeNode.name}"/>
+                            </p:column>
 
-                        <p:column headerText="#{applicationBundle['routeCode']}"
-                                  styleClass="code extra-short">
-                            <h:outputText value="#{routeNode.knote}"/>
-                        </p:column>
-                    </p:dataTable>
+                            <p:column headerText="#{applicationBundle['ksssCode']}"
+                                      styleClass="code extra-short">
+                                <h:outputText value="#{routeNode.code}"/>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['routeCode']}"
+                                      styleClass="code extra-short">
+                                <h:outputText value="#{routeNode.knote}"/>
+                            </p:column>
+                        </p:dataTable>
+                    </div>
                 </div>
             </div>
         </i:editor>
