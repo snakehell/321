@@ -10,14 +10,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
-import java.util.ResourceBundle;
-
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SalesPlaceMergeStrategy implements DtoMergeStrategy<SalesPlaceDto, SalesPlace> {
-
-    ResourceBundle messagesBundle;
     CountryService countryService;
 
     @Override
