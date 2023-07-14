@@ -13,6 +13,7 @@ import javax.validation.constraints.NotBlank;
 public class SalesPlaceDto {
     @NotBlank(message = "Код КССС района сбыта не указан")
     String code;
+    @NotBlank(message = "Наименование района сбыта не указано")
     String name;
     String fullName;
     String englishName;
