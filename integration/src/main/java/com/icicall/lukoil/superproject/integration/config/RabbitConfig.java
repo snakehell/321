@@ -29,6 +29,7 @@ public class RabbitConfig {
     private static final String KSSS_PRODUCT_CLASSES_EXCHANGE = "ksss_product_classes_exchange";
     private static final String KSSS_PRODUCTS_EXCHANGE = "ksss_products_exchange";
     private static final String KSSS_SUPPLY_CONDITIONS_EXCHANGE = "ksss_supply_conditions_exchange";
+    private static final String KSSS_SALES_PLACES_EXCHANGE = "ksss_sales_places_exchange";
     private static final String SUBSOIL_LICENCES_EXCHANGE = "subsoil_licences_exchange";
 
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
@@ -54,6 +55,7 @@ public class RabbitConfig {
     public static final String KSSS_PRODUCT_CLASSES_QUEUE = "super.ksss_product_classes_queue";
     public static final String KSSS_PRODUCTS_QUEUE = "super.ksss_products_queue";
     public static final String KSSS_SUPPLY_CONDITIONS_QUEUE = "super.ksss_supply_conditions_queue";
+    public static final String KSSS_SALES_PLACES_QUEUE = "super.ksss_sales_places_queue";
 
     @Bean
     public FanoutExchange ksssCounterpartiesExchange() {
@@ -145,6 +147,22 @@ public class RabbitConfig {
     public Binding ksssSupplyConditionsBinding(Queue ksssSupplyConditionsQueue,
                                                FanoutExchange ksssSupplyConditionsExchange) {
         return BindingBuilder.bind(ksssSupplyConditionsQueue).to(ksssSupplyConditionsExchange);
+    }
+
+    @Bean
+    public FanoutExchange ksssSalesPlacesExchange() {
+        return new FanoutExchange(KSSS_SALES_PLACES_EXCHANGE);
+    }
+
+    @Bean
+    public Queue ksssSalesPlacesQueue() {
+        return new Queue(KSSS_SALES_PLACES_QUEUE);
+    }
+
+    @Bean
+    public Binding ksssSalesPlacesBinding(Queue ksssSalesPlacesQueue,
+                                          FanoutExchange ksssSalesPlacesExchange) {
+        return BindingBuilder.bind(ksssSalesPlacesQueue).to(ksssSalesPlacesExchange);
     }
 
     @Bean
