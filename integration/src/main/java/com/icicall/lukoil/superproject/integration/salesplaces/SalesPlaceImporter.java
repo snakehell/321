@@ -1,8 +1,8 @@
-package com.icicall.lukoil.superproject.integration.salesplace;
+package com.icicall.lukoil.superproject.integration.salesplaces;
 
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
-import com.icicall.lukoil.superproject.domain.main.salesplace.SalesPlace;
+import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

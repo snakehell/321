@@ -1,9 +1,9 @@
-package com.icicall.lukoil.superproject.integration.salesplace;
+package com.icicall.lukoil.superproject.integration.salesplaces;
 
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.impl.DtoValidation;
-import com.icicall.lukoil.superproject.application.salesplace.SalePlaceService;
-import com.icicall.lukoil.superproject.domain.main.salesplace.SalesPlace;
+import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
+import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -21,7 +21,7 @@ public class SalesPlaceImportConfig {
     Validator validator;
     SalesPlaceMergeStrategy mergeStrategy;
     SalesPlaceSearchStrategy searchStrategy;
-    SalePlaceService service;
+    SalesPlaceService service;
 
     @Bean
     public Config<SalesPlaceDto, SalesPlace> salesPlaceImportConfiguration() {

@@ -1,6 +1,6 @@
-package com.icicall.lukoil.superproject.application.salesplace;
+package com.icicall.lukoil.superproject.application.salesplaces;
 
-import com.icicall.lukoil.superproject.domain.main.salesplace.SalesPlace;
+import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 
 import java.util.Optional;
 

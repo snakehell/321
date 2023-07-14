@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.salesplace;
+package com.icicall.lukoil.superproject.integration.salesplaces;
 
 import lombok.Value;
 import lombok.experimental.FieldNameConstants;

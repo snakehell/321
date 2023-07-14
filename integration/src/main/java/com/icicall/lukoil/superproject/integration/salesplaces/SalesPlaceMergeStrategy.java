@@ -1,10 +1,10 @@
-package com.icicall.lukoil.superproject.integration.salesplace;
+package com.icicall.lukoil.superproject.integration.salesplaces;
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.countries.CountryService;
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
-import com.icicall.lukoil.superproject.domain.main.salesplace.SalesPlace;
+import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
