@@ -16,42 +16,34 @@
             <div class="row">
                 <i:inputText value="#{salesPlace.id}"
                              label="#{portalBundle['id']}"
-                             disabled="true"
                              styleClass="col s12"/>
 
                 <i:inputText value="#{salesPlace.code}"
                              label="#{applicationBundle['ksssCode']}"
-                             disabled="true"
                              styleClass="col s12 m6"/>
 
-                <i:inputText value="#{salesPlace.name}"
-                             label="#{applicationBundle['name']}"
-                             disabled="true"
+                <i:inputText value="#{salesPlace.externalCode}"
+                             label="#{applicationBundle['externalCode']}"
                              styleClass="col s12 m6"/>
 
                 <i:inputText value="#{salesPlace.fullName}"
                              label="#{applicationBundle['fullName']}"
-                             disabled="true"
                              styleClass="col s12"/>
+
+                <i:inputText value="#{salesPlace.name}"
+                             label="#{applicationBundle['name']}"
+                             styleClass="col s12 m6"/>
 
                 <i:inputText value="#{salesPlace.englishName}"
                              label="#{portalBundle['englishName']}"
-                             disabled="true"
                              styleClass="col s12 m6"/>
 
                 <super:countryChooser value="#{salesPlace.country}"
                                       label="#{applicationBundle['country']}"
-                                      disabled="true"
                                       styleClass="col s12 m6"/>
-
-                <i:inputText value="#{salesPlace.externalCode}"
-                             label="#{applicationBundle['externalCode']}"
-                             disabled="true"
-                             styleClass="col s12 m6"/>
 
                 <i:selectBooleanCheckbox value="#{salesPlace.active}"
                                          label="#{applicationBundle['active']}"
-                                         disabled="true"
                                          styleClass="col s12 m6"/>
             </div>
         </i:editor>

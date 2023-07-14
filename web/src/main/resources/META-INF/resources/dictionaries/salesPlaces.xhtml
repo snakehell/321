@@ -35,11 +35,11 @@
                                 <i:selectOneMenu styleClass="col s12 m6 xl12"
                                                  label="#{applicationBundle['status']}"
                                                  value="#{salesPlacesManager.filters.active}">
+                                    <f:selectItem itemLabel="#{applicationBundle['all']}"/>
                                     <f:selectItem itemLabel="#{applicationBundle['activeStatuses']}"
                                                   itemValue="true"/>
                                     <f:selectItem itemLabel="#{applicationBundle['inactiveStatuses']}"
                                                   itemValue="false"/>
-                                    <f:selectItem itemLabel="#{applicationBundle['all']}"/>
                                 </i:selectOneMenu>
                             </div>
                         </f:facet>
@@ -61,7 +61,7 @@
                                     <i:editorHandle editor="salesPlacesEditorForm:editor"
                                                     object="#{salesPlacesManager.get(item.id)}"
                                                     parentComponent="salesPlacesContainer"
-                                                    afterSave="#{salesPlaces.update}"
+                                                    afterSave="#{salesPlacesManager.update}"
                                                     renderAfterSave="salesPlacesForm"
                                                     icon="fa fa-info-circle"
                                                     title="#{portalBundle['view']}"
@@ -88,7 +88,7 @@
                                     <h:outputText value="#{item.externalCode}"/>
                                 </p:column>
 
-                                <p:column headerText="#{applicationBundle['activeSalesPlace']}"
+                                <p:column headerText="#{applicationBundle['activeShort']}"
                                         styleClass="image">
                                     <i class="fa fa-check icon" jsf:rendered="#{item.active}"/>
                                 </p:column>

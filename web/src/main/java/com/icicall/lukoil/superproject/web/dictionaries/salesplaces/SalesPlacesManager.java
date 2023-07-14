@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
-
 @Component
 @ViewScoped
 @RequiredArgsConstructor
