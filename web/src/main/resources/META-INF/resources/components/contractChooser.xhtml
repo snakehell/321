@@ -48,7 +48,7 @@
 
                     <div class="details">
                         <h:outputText value="#{portalBundle['code']}: #{item.code};"/>
-                        <h:outputText value=" #{applicationBundle['customer']}: #{item.customer.name};"/>
+                        <h:outputText value=" #{applicationBundle['counterparty']}: #{item.customer.name};"/>
                         <h:outputText value=" #{portalBundle['type']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.contractType)};"/>
                         <h:outputText value=" #{applicationBundle['tradeDocumentType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.tradeDocumentType)}"/>
 
@@ -70,7 +70,7 @@
                                  styleClass="col s12 m3"/>
 
                     <i:inputText value="#{cc.customerNameTemplate}"
-                                 label="#{applicationBundle['customer']}"
+                                 label="#{applicationBundle['counterparty']}"
                                  disabled="#{not empty cc.attrs.customer}"
                                  styleClass="col s12 m4"/>
 
