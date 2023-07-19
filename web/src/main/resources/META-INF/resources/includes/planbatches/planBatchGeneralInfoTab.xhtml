@@ -295,13 +295,17 @@
         </div>
 
         <div class="row">
-            <super:counterpartyChooser value="#{planBatch.producer}"
+            <super:counterpartyChooser id="producerChooser"
+                                       value="#{planBatch.producer}"
                                        label="#{applicationBundle['producer']}"
                                        required="true"
+                                       onChange="onCounterpartyDeclarationChange()"
                                        disabled="#{not editable}"
                                        styleClass="col s12 m6"/>
 
-            <super:routeNodeChooser value="#{planBatch.departurePoint}"
+            <super:routeNodeChooser id="departurePointChooser"
+                                    value="#{planBatch.departurePoint}"
+                                    addableCounterpartyFilter="#{planBatch.producer.id}"
                                     label="#{applicationBundle['departurePoint']}"
                                     rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
                                                 or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
@@ -309,6 +313,11 @@
                                     disabled="#{not editable}"
                                     required="true"
                                     styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onCounterpartyDeclarationChange"
+                             process="@this producerChooser"
+                             update="departurePointChooser"
+                             partialSubmit="true"/>
 
             <super:routeNodeChooser value="#{planBatch.destinationPoint}"
                                     label="#{applicationBundle['destinationPoint']}"
