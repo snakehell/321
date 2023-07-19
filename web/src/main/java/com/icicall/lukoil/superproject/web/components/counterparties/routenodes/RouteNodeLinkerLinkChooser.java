@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.counterparties.routenodes;
 
+import com.icicall.lukoil.superproject.common.web.routenodes.CounterpartyLinkSearchCondition;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
 
 import javax.faces.component.FacesComponent;
@@ -11,9 +12,9 @@ public class RouteNodeLinkerLinkChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.counterparties.routenodes.RouteNodeLinkerLinkChooser";
 
-    public RouteNodeSearchCriteria getSearchCriteria(UUID excludableCounterpartyRouteNodes) {
+    public RouteNodeSearchCriteria getSearchCriteria() {
         return RouteNodeSearchCriteria.builder()
-                .excludableCounterpartyRouteNodes(excludableCounterpartyRouteNodes)
+                .counterpartyLinkSearchCondition(getCounterpartyLinkCondition())
                 .nameOrKnoteTemplate(getNameOrKnoteTemplate())
                 .code(getCode())
                 .build();
@@ -33,6 +34,16 @@ public class RouteNodeLinkerLinkChooser extends UINamingContainer {
 
     public void setCode(String code) {
         getStateHelper().put(PropertyKeys.code, code);
+    }
+
+    private CounterpartyLinkSearchCondition getCounterpartyLinkCondition() {
+        UUID excludableCounterpartyFilter = (UUID) getAttributes().get("excludableCounterpartyFilter");
+
+        if (excludableCounterpartyFilter == null) {
+            return null;
+        }
+
+        return CounterpartyLinkSearchCondition.buildExcludableCondition(excludableCounterpartyFilter);
     }
 
     private enum PropertyKeys {

@@ -1,9 +1,11 @@
 package com.icicall.lukoil.superproject.web.components.routenodes;
 
+import com.icicall.lukoil.superproject.common.web.routenodes.CounterpartyLinkSearchCondition;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import java.util.UUID;
 
 @FacesComponent(RouteNodeChooser.COMPONENT_TYPE)
 public class RouteNodeChooser extends UINamingContainer {
@@ -11,6 +13,7 @@ public class RouteNodeChooser extends UINamingContainer {
 
     public RouteNodeSearchCriteria getSearchCriteria() {
         return RouteNodeSearchCriteria.builder()
+                .counterpartyLinkSearchCondition(getCounterpartyLinkCondition())
                 .nameOrKnoteTemplate(getNameOrKnoteTemplate())
                 .code(getCode())
                 .build();
@@ -30,6 +33,16 @@ public class RouteNodeChooser extends UINamingContainer {
 
     public void setCode(String code) {
         getStateHelper().put(PropertyKeys.code, code);
+    }
+
+    private CounterpartyLinkSearchCondition getCounterpartyLinkCondition() {
+        UUID addableCounterpartyFilter = (UUID) getAttributes().get("addableCounterpartyFilter");
+
+        if (addableCounterpartyFilter == null) {
+            return null;
+        }
+
+        return CounterpartyLinkSearchCondition.buildIncludableCondition(addableCounterpartyFilter);
     }
 
     private enum PropertyKeys {

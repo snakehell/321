@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Record1;
+import org.jooq.SelectConditionStep;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -25,6 +27,7 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.tables.CounterpartiesRouteNodes.COUNTERPARTIES_ROUTE_NODES;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
@@ -96,15 +99,22 @@ public class RouteNodesImpl implements RouteNodes {
             condition = condition.and(ROUTE_NODES.CODE.eq(searchCriteria.getCode()));
         }
 
-        if (searchCriteria.getExcludableCounterpartyRouteNodes() != null) {
-            condition = condition.and(notExists(
-                    selectOne()
-                            .from(COUNTERPARTIES_ROUTE_NODES)
-                            .where(COUNTERPARTIES_ROUTE_NODES.COUNTERPARTY_ID
-                                    .eq(searchCriteria.getExcludableCounterpartyRouteNodes()))
-                            .and(COUNTERPARTIES_ROUTE_NODES.ROUTE_NODE_ID.eq(ROUTE_NODES.ID))));
+        if (searchCriteria.getCounterpartyLinkSearchCondition() != null) {
+            if (searchCriteria.getCounterpartyLinkSearchCondition().isAddable()) {
+                condition = condition.and(exists(buildCounterpartyCondition(searchCriteria
+                        .getCounterpartyLinkSearchCondition().getCounterpartyId())));
+            } else {
+                condition = condition.and(notExists(buildCounterpartyCondition(searchCriteria
+                        .getCounterpartyLinkSearchCondition().getCounterpartyId())));
+            }
         }
-
         return condition;
+    }
+
+    private SelectConditionStep<Record1<Integer>> buildCounterpartyCondition(@NonNull UUID id) {
+        return selectOne()
+                .from(COUNTERPARTIES_ROUTE_NODES)
+                .where(COUNTERPARTIES_ROUTE_NODES.COUNTERPARTY_ID.eq(id))
+                .and(COUNTERPARTIES_ROUTE_NODES.ROUTE_NODE_ID.eq(ROUTE_NODES.ID));
     }
 }
