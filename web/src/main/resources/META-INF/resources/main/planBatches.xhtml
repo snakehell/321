@@ -289,6 +289,22 @@
                                         <i class="fa fa-file-excel-o"/>
                                     </p:commandLink>
                                 </li>
+                                <li jsf:rendered="#{accessLevels.canWrite() and not empty item.lastUnloadedOrder and not empty item.paymentAssignmentNumber}">
+                                    <p:commandLink value="#{applicationBundle['paymentAssignment']} - #{applicationBundle['sendToLukoil']}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.exportPaymentAssignment(item.lastUnloadedOrder.id)}">
+                                        <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite() and not empty item.lastUnloadedOrder and not empty item.routeTelegramNumber}">
+                                    <p:commandLink value="#{applicationBundle['routeTelegram']} - #{applicationBundle['sendToLukoil']}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.exportRouteTelegram(item.lastUnloadedOrder.id)}">
+                                        <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
+                                </li>
                             </i:dropdown>
                             <button id="hiddenDownloadPlaceOrder"
                                     style="display: none"

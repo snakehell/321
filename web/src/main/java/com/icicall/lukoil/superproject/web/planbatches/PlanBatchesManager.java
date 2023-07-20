@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
@@ -53,6 +54,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.UUID;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 
@@ -69,6 +71,7 @@ public class PlanBatchesManager implements Serializable {
     final ResourceBundle integrationRequestStatusEnumsBundle;
     final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
+    final TransportationOrderService transportationOrderService;
 
     @Getter
     final Filters filters;
@@ -178,6 +181,14 @@ public class PlanBatchesManager implements Serializable {
             default:
                 return "";
         }
+    }
+
+    public void exportPaymentAssignment(UUID transportationOrderId) {
+        transportationOrderService.exportPaymentAssignment(transportationOrderId);
+    }
+
+    public void exportRouteTelegram(UUID transportationOrderId) {
+        transportationOrderService.exportRouteTelegram(transportationOrderId);
     }
 
     @Component

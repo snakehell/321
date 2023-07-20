@@ -324,7 +324,7 @@ public class TransportationOrder {
     TransportationOrderType transportationOrderType;
 
     /**
-     * Внешний код S/4HANA.
+     * Внешний код S/4HANA для МП.
      */
     @Column(name = "route_telegram_external_code")
     @EqualsAndHashCode.Include
