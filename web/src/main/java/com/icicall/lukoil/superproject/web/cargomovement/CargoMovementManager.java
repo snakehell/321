@@ -98,6 +98,7 @@ public class CargoMovementManager implements Serializable {
                 .thenComparing(dto -> dto.getShipmentCondition().getName(), nullsLast(naturalOrder()))
                 .thenComparing(CargoMovementReportDto::getVehicleNumber, nullsLast(naturalOrder()))
                 .thenComparing(CargoMovementReportDto::getNumber, nullsLast(naturalOrder())));
+
         filters.save();
     }
 
@@ -277,6 +278,8 @@ public class CargoMovementManager implements Serializable {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
+        WorkplaceSettingsHolder workplaceSettings;
+
         WorkplaceFilter<User> currentUserFilter;
         WorkplaceFilter<ReportDataType> reportDataTypeFilter;
         WorkplaceFilter<Operation> operationFilter;
@@ -295,7 +298,6 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<RouteNodeDto> departurePointFilter;
         WorkplaceFilter<RouteNodeDto> destinationPointFilter;
 
-        WorkplaceSettingsHolder workplaceSettings;
         final User currentUser;
 
         ReportDataType reportDataType = ReportDataType.SHIPMENT;

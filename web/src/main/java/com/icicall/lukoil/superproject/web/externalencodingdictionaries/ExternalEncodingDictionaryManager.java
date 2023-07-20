@@ -41,6 +41,7 @@ public class ExternalEncodingDictionaryManager {
     @PostConstruct
     public void update() {
         items = externalEncodingDictionaryService.getAll(filters.toSearchCriteria());
+
         filters.save();
     }
 

@@ -56,6 +56,7 @@ public class TankerloadsManager implements Serializable {
 
     public void update() {
         items = tankerloadService.getReport(filters.toSearchCriteria());
+
         filters.save();
     }
 

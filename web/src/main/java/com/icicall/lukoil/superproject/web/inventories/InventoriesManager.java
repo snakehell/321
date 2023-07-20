@@ -49,6 +49,7 @@ public class InventoriesManager implements Serializable {
     @PostConstruct
     public void update() {
         items = inventoryService.getReports(filters.toSearchCriteria());
+
         filters.save();
     }
 
