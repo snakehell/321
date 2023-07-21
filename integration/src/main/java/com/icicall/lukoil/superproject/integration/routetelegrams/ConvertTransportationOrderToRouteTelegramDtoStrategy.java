@@ -21,7 +21,7 @@ public class ConvertTransportationOrderToRouteTelegramDtoStrategy implements
                 .map(t -> {
                     RouteTelegramDto dto = new RouteTelegramDto();
 
-                    dto.setNumber(t.getId().toString());
+                    dto.setId(t.getId().toString());
                     dto.setNumber(t.getRouteTelegramNumber());
                     dto.setDate(t.getRouteTelegramDate());
                     dto.setPaymentAssignmentNumber(t.getPaymentAssignmentNumber());
