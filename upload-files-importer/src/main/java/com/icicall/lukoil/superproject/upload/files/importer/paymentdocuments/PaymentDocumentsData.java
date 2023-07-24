@@ -1,0 +1,50 @@
+package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
+
+import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
+import lombok.Value;
+
+import javax.validation.constraints.NotNull;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Objects;
+
+@Value
+public class PaymentDocumentsData {
+    TransportationOrder transportationOrder;
+    Collection<PaymentDocument> paymentDocuments;
+    Collection<PaymentDocument> updated;
+
+    public PaymentDocumentsData(TransportationOrder transportationOrder) {
+        this(transportationOrder, transportationOrder.getPaymentDocuments());
+    }
+
+    public PaymentDocumentsData(TransportationOrder transportationOrder, Collection<PaymentDocument> paymentDocuments) {
+        this.transportationOrder = transportationOrder;
+        this.paymentDocuments = paymentDocuments;
+        this.updated = new ArrayList<>();
+    }
+
+    PaymentDocument find(PaymentAssignmentDocumentDto dto) {
+        PaymentDocument found = paymentDocuments.stream()
+                .filter(pd -> Objects.equals(
+                            pd.getPaymentAssignmentOrderNumber(), convert(dto.getPaymentAssignmentOrderNumber())))
+                .findFirst()
+                .orElseGet(() -> create(dto));
+        updated.add(found);
+        return found;
+    }
+
+    private PaymentDocument create(PaymentAssignmentDocumentDto dto) {
+        PaymentDocument paymentDocument = new PaymentDocument();
+        paymentDocument.setTransportationOrder(transportationOrder);
+        paymentDocument.setPaymentAssignmentOrderNumber(convert(dto.getPaymentAssignmentOrderNumber()));
+        return paymentDocument;
+    }
+
+    private int convert(@NotNull String code) {
+        return ConversionUtils.convertToExistInteger(code);
+    }
+}

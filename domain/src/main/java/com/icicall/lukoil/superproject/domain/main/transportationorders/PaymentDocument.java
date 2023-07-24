@@ -108,6 +108,12 @@ public class PaymentDocument {
     String bic;
 
     /**
+     * Поле с текстом документа.
+     */
+    @Column(name = "document_field")
+    String documentField;
+
+    /**
      * Текст документа.
      */
     @Column(name = "document_header_id", columnDefinition = "uuid")

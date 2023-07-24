@@ -60,11 +60,18 @@ public class PaymentAssignmentDocumentDto implements UploadDocumentContentDto {
     String documentTypeId;
 
     /**
-     * Текст документа.
+     * Тип документа.
+     * Поле TYPEDOC.
+     */
+    @TemplateField(Fields.documentType)
+    String documentType;
+
+    /**
+     * Поле с текстом документа.
      * Поле DOCUMENT.
      */
-    @TemplateField(Fields.text)
-    String text;
+    @TemplateField(Fields.documentField)
+    String documentField;
 
     /**
      * Дата создания.

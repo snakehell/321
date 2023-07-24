@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
@@ -31,6 +32,7 @@ import com.icicall.lukoil.superproject.parser.Parser;
 import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -280,6 +282,18 @@ public class UploadDocumentImporter {
                     importConfigFactory.servicePaymentImportConfiguration();
 
             Status<ServicePaymentsData> status = importer.importData((Collection<ServicePaymentDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
+        } else if (dataType == DataType.TN_PAYMENT_DOCUMENT) {
+            Config<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> config =
+                    importConfigFactory.paymentDocumentImportConfiguration();
+
+            Status<PaymentDocumentsData> status =
+                    importer.importData((Collection<PaymentAssignmentDocumentDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
             if (status.hasErrors()) {
                 importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
