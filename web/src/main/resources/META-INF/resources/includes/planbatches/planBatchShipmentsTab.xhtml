@@ -11,7 +11,7 @@
                      tableStyleClass="if-data-table highlight"
                      emptyMessage="#{dataTableBundle['noData']}">
 
-            <p:column headerText="#{applicationBundle['documentType']}"
+            <p:column headerText="#{applicationBundle['operation']}"
                       styleClass="short-text">
                 <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, transshipmentAct.operation)}"/>
             </p:column>
