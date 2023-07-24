@@ -126,7 +126,7 @@
                             </div>
 
                             <i:selectOneMenu value="#{filters.operation}"
-                                             label="#{applicationBundle['documentType']}"
+                                             label="#{applicationBundle['operation']}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem/>
                                 <f:selectItems value="#{DocumentType.values()}"
@@ -306,7 +306,7 @@
                         </p:column>
 
                         <p:column id="documentType"
-                                  headerText="#{applicationBundle['documentType']}"
+                                  headerText="#{applicationBundle['operation']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.operation)}"/>
