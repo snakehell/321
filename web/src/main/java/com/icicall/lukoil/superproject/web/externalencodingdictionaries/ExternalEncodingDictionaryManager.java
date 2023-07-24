@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.externalencodingdictionaries;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
-import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
@@ -72,20 +71,17 @@ public class ExternalEncodingDictionaryManager {
         WorkplaceFilter<ExternalEncodingDictionaryDocumentType> documentTypeFilter;
         WorkplaceFilter<String> dictionaryCodeFilter;
 
-        String userName;
         ExternalEncodingDictionaryBelonging belonging;
         String externalCode;
         ExternalEncodingDictionaryDocumentType documentType;
         String dictionaryCode;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       User currentUser,
                        StringFilterConverter stringFilterConverter,
                        ExternalEncodingDictionaryBelongingConverter eedBelongingFilterConverter,
                        ExternalEncodingDictionaryDocumentTypeConverter eedDocumentTypeFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
-            this.userName = currentUser.getUsername();
 
             createFilters(stringFilterConverter,
                           eedBelongingFilterConverter,

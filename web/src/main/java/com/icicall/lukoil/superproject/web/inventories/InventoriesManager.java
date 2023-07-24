@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.inventories;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
-import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -85,7 +84,6 @@ public class InventoriesManager implements Serializable {
         WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         WorkplaceFilter<ContractDto> salesContractFilter;
 
-        String userName;
         LocalDate sinceDate;
         LocalDate tillDate;
         String numberTemplate;
@@ -94,16 +92,12 @@ public class InventoriesManager implements Serializable {
         ContractDto salesContract;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       User currentUser,
                        StringFilterConverter stringFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        ContractFilterConverter contractFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
-            this.userName = currentUser.getUsername();
-            this.sinceDate = DateUtils.getStartOfCurrentMonth();
-            this.tillDate = DateUtils.getEndOfCurrentMonth();
 
             createFilters(stringFilterConverter,
                     routeNodeFilterConverter,

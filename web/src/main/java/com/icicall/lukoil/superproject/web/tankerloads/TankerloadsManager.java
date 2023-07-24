@@ -111,7 +111,6 @@ public class TankerloadsManager implements Serializable {
 
             this.workplaceSettings = workplaceSettings;
             this.userName = currentUser.getUsername();
-            month = YearMonth.now();
 
             createFilters(cargoTypeFilterConverter,
                     routeNodeFilterConverter,

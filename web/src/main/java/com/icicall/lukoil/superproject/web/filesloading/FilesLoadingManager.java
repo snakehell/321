@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.filesloading;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
-import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
@@ -24,7 +23,6 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
@@ -115,21 +113,18 @@ public class FilesLoadingManager {
         WorkplaceFilter<LocalDate> processedToFilter;
         WorkplaceFilter<DataType> dataTypeFilter;
 
-        String userName;
         String template;
-        LocalDate uploadFrom = YearMonth.now().atDay(1);
-        LocalDate uploadTo = LocalDate.now();
-        LocalDate processedFrom = YearMonth.now().atDay(1);
-        LocalDate processedTo = LocalDate.now();
+        LocalDate uploadFrom;
+        LocalDate uploadTo;
+        LocalDate processedFrom;
+        LocalDate processedTo;
         DataType dataType;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
-                       User currentUser,
                        StringFilterConverter stringFilterConverter,
                        DataTypeFilterConverter dataTypeFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
-            this.userName = currentUser.getUsername();
 
             createFilters(stringFilterConverter,
                           dataTypeFilterConverter);

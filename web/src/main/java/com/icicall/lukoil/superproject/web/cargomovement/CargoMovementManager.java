@@ -280,7 +280,6 @@ public class CargoMovementManager implements Serializable {
     public static class Filters implements Serializable {
         WorkplaceSettingsHolder workplaceSettings;
 
-        WorkplaceFilter<User> currentUserFilter;
         WorkplaceFilter<ReportDataType> reportDataTypeFilter;
         WorkplaceFilter<Operation> operationFilter;
         WorkplaceFilter<CargoType> cargoTypeFilter;
@@ -310,8 +309,8 @@ public class CargoMovementManager implements Serializable {
         TankerDto tanker;
         String routeTelegram;
         String vehicleNumber;
-        LocalDate sinceDate = DateUtils.getStartOfCurrentMonth();
-        LocalDate tillDate = DateUtils.getEndOfCurrentMonth();
+        LocalDate sinceDate;
+        LocalDate tillDate;
         String documentNumber;
         RouteNodeDto operationPoint;
         RouteNodeDto departurePoint;
