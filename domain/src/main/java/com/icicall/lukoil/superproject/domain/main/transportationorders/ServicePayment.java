@@ -148,6 +148,13 @@ public class ServicePayment {
     Integer paymentAssignmentOrderNumber;
 
     /**
+     * Связанная позиция платежа по сервисным участкам.
+     */
+    @ManyToOne
+    @JoinColumn(name = "related_service_payment_id")
+    ServicePayment relatedServicePayment;
+
+    /**
      * Внешний код S/4HANA.
      */
     @Column(name = "external_code")

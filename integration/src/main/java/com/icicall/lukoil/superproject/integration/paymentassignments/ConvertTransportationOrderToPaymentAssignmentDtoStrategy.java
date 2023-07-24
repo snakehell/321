@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.integration.paymentassignments;
 
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.ServicePayment;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
@@ -15,6 +16,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
@@ -30,8 +32,10 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                                     .forEach(p -> {
                                         PaymentAssignmentDto paymentAssignment = paymentAssignments.computeIfAbsent(
                                                 p.getCurrency().getCode(), c -> buildPaymentAssignment(t));
-                                        PaymentAssignmentPositionDto position = buildPosition(p);
-                                        paymentAssignment.getPositions().add(position);
+                                        PaymentAssignmentPositionDto position =
+                                                buildPosition(p, t.getPaymentDocuments());
+                                        paymentAssignment.getPositions()
+                                                .add(position);
                                     }));
                     return paymentAssignments.values().stream();
                 })
@@ -60,15 +64,11 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         return paymentAssignment;
     }
 
-    private PaymentAssignmentPositionDto buildPosition(ServicePayment servicePayment) {
+    private PaymentAssignmentPositionDto buildPosition(ServicePayment servicePayment,
+                                                       Collection<PaymentDocument> paymentDocuments) {
         PaymentAssignmentPositionDto dto = new PaymentAssignmentPositionDto();
 
         dto.setId(servicePayment.getId().toString());
-
-        if (servicePayment.getPaymentAssignmentOrderNumber() != null) {
-            dto.setDocumentPostfix(servicePayment.getPaymentAssignmentOrderNumber().toString());
-        }
-
         dto.setServiceProviderCode(servicePayment.getOrderService().getServiceProvider().getCode());
         dto.setServiceCode(servicePayment.getService().getCode());
         dto.setUomCode(KsssCodeConstants.Uom.TON);
@@ -88,7 +88,18 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                 .isDeleted()));
         dto.setTariffSections(buildTariffSections(servicePayment.getOrderService()));
 
-        //TODO: check field - parentPositionId, paymentCode, bankAccount, correspondentAccount, bic
+        findPaymentDocument(paymentDocuments, servicePayment.getPaymentAssignmentOrderNumber())
+                .ifPresent(pd -> {
+                    dto.setPaymentCode(pd.getPaymentCode());
+                    dto.setDocumentPostfix(pd.getDocumentPostfix());
+                    dto.setBankAccount(pd.getBankAccount());
+                    dto.setCorrespondentAccount(pd.getCorrespondentAccount());
+                    dto.setBic(pd.getBic());
+                });
+
+        if (servicePayment.getRelatedServicePayment() != null) {
+            dto.setParentPositionId(servicePayment.getRelatedServicePayment().getId().toString());
+        }
 
         return dto;
     }
@@ -120,5 +131,12 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                         .thenComparing(OrderService::getServiceSerialNumber))
                 .map(OrderService::getQuantityOut)
                 .orElse(null);
+    }
+
+    private Optional<PaymentDocument> findPaymentDocument(Collection<PaymentDocument> paymentDocuments,
+                                                          Integer paymentAssignmentOrderNumber) {
+        return paymentDocuments.stream()
+                .filter(pd -> Objects.equals(pd.getPaymentAssignmentOrderNumber(), paymentAssignmentOrderNumber))
+                .findFirst();
     }
 }
