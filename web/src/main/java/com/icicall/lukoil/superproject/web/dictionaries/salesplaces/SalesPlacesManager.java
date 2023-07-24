@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -57,16 +58,13 @@ public class SalesPlacesManager implements Serializable {
     @ViewScoped
     @Getter
     @Setter
+    @NoArgsConstructor
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
         String template;
         String code;
         CountryDto country;
-        Boolean active;
-
-        public Filters() {
-            this.active = true;
-        }
+        Boolean active = true;
 
         public SalesPlaceSearchCriteria toSearchCriteria() {
             return SalesPlaceSearchCriteria.builder()

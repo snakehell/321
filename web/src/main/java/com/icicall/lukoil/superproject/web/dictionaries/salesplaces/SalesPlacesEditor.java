@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.dictionaries.salesplaces;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -16,8 +15,6 @@ import javax.faces.view.ViewScoped;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class SalesPlacesEditor implements EditorController<SalesPlaceDto> {
-    final SalesPlaceService salesPlaceService;
-
     @Getter
     SalesPlaceDto salesPlace;
 
@@ -28,6 +25,6 @@ public class SalesPlacesEditor implements EditorController<SalesPlaceDto> {
 
     @Override
     public void save() {
-        salesPlaceService.save(salesPlace);
+        throw new UnsupportedOperationException();
     }
 }
