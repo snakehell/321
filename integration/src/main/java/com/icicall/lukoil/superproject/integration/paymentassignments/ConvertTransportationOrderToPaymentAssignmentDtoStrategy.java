@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -75,7 +76,7 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         dto.setCurrencyCode(servicePayment.getCurrency().getCode());
         dto.setQuantityIn(servicePayment.getQuantityIn());
         dto.setQuantityOut(servicePayment.getQuantityOut());
-        dto.setTariff(servicePayment.getTariffRate());
+        dto.setTariff(calcTariff(servicePayment));
         dto.setPaymentSum(servicePayment.getPaymentSum());
         dto.setVat(servicePayment.getTaxSum());
 
@@ -131,6 +132,14 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                         .thenComparing(OrderService::getServiceSerialNumber))
                 .map(OrderService::getQuantityOut)
                 .orElse(null);
+    }
+
+    private BigDecimal calcTariff(ServicePayment servicePayment) {
+        if (servicePayment.getPaymentSum() == null) {
+            return null;
+        }
+        return servicePayment.getPaymentSum()
+                .divide(servicePayment.getQuantityIn(), 2, RoundingMode.HALF_UP);
     }
 
     private Optional<PaymentDocument> findPaymentDocument(Collection<PaymentDocument> paymentDocuments,
