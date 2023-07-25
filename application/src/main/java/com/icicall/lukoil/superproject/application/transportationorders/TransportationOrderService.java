@@ -90,6 +90,15 @@ public class TransportationOrderService {
                 .map(transportationOrderMapper::mapToDto);
     }
 
+    public TransportationOrderDto getByChangeNumber(@NonNull Integer planBatchId,
+                                                    @NonNull Integer changeNumber) {
+        if (changeNumber < 0) {
+            return null;
+        }
+
+        return transportationOrderMapper.mapToDto(transportationOrders.getByChangeNumber(planBatchId, changeNumber));
+    }
+
     @Transactional
     public void updateExternalCode(UUID id, String externalCode) {
         //TODO: check message order

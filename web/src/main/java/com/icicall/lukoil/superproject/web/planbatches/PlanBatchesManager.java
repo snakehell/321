@@ -3,8 +3,10 @@ package com.icicall.lukoil.superproject.web.planbatches;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -19,6 +21,7 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
+import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
@@ -31,7 +34,8 @@ import com.icicall.lukoil.superproject.web.converters.SupplyDirectionConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementService;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormBuilder;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolderProcessor;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -58,10 +62,13 @@ import java.util.ResourceBundle;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
-    final TransportationOrderPlacementService placementService;
-    final TransportationOrderPlacementExcelExporter transportationOrderExporter;
     final PlanBatchCopyStrategy copyStrategy;
+    final TransportationOrderPlacementService orderPlacementService;
+    final TransportationOrderPlacementExcelExporter orderPlacementExporter;
+    final TransportationOrderPlacementHolderProcessor holderProcessor;
+    final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
+    final UserService userService;
 
     @Getter
     final Filters filters;
@@ -115,13 +122,31 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void prepareToPlaceOrder(PlanBatchDto planBatch) {
-        printedForm = placementService.buildPrintedForm(List.of(planBatch), TransportationOrderType.SINGLE);
+        User currentUser = userService.build(filters.getUserId(), true);
+
+        LocalUserPresentation localUserPresentation = new LocalUserPresentation(
+                currentUser.getFirstName(),
+                currentUser.getLastName(),
+                currentUser.getMiddleName(),
+                currentUser.getEnclosedInformation().getPhone());
+
+        var placedOrder =
+                orderPlacementService.save(
+                        List.of(planBatch),
+                        TransportationOrderType.SINGLE,
+                        localUserPresentation,
+                        transportationOrderPlacementBundle);
+
+        var holders = holderProcessor.buildHolders(placedOrder);
+        var transportationOrderPrintedFormBuilder =
+                new TransportationOrderPrintedFormBuilder(holders, transportationOrderPlacementBundle);
+        printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
 
         clickHiddenDownloadButton();
     }
 
     public void downloadTransportationOrderPlacement() throws IOException {
-        transportationOrderExporter.downloadReport(printedForm);
+        orderPlacementExporter.downloadReport(printedForm);
     }
 
     private void clickHiddenDownloadButton() {
@@ -161,6 +186,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
         WorkplaceFilter<TransferStatus> transferStatusFilter;
 
+        String userId;
         String userName;
         String template;
         PlanBatchType planBatchType;
@@ -190,6 +216,7 @@ public class PlanBatchesManager implements Serializable {
                        TransferStatusFilterConverter transferStatusFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
+            this.userId = currentUser.getId();
             this.userName = currentUser.getUsername();
 
             createFilters(stringFilterConverter,

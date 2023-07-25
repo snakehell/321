@@ -1,17 +1,21 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
+import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementService;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolderProcessor;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -29,6 +33,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 @Component
@@ -41,7 +46,11 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final TransportationOrderPlacementQuery orderPlacementQuery;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
     final TransportationOrderPlacementValidator orderPlacementValidator;
+    final TransportationOrderPlacementHolderProcessor holderProcessor;
+    final ResourceBundle transportationOrderPlacementBundle;
+    final UserService userService;
 
+    String currentUserId;
     String currentUsername;
 
     @Getter
@@ -116,7 +125,24 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
         var dtos = planBatchService.getAll(searchCriteria);
 
-        printedForm = orderPlacementService.buildPrintedForm(dtos, TransportationOrderType.MULTIPLE);
+        User currentUser = userService.build(currentUserId, true);
+
+        LocalUserPresentation localUserPresentation = new LocalUserPresentation(
+                currentUser.getFirstName(),
+                currentUser.getLastName(),
+                currentUser.getMiddleName(),
+                currentUser.getEnclosedInformation().getPhone());
+
+        var placedOrders = orderPlacementService.save(
+                dtos,
+                TransportationOrderType.MULTIPLE,
+                localUserPresentation,
+                transportationOrderPlacementBundle);
+
+        var holders = holderProcessor.buildHolders(placedOrders);
+        var transportationOrderPrintedFormBuilder =
+                new TransportationOrderPrintedFormBuilder(holders, transportationOrderPlacementBundle);
+        printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
 
         clickHiddenDownloadButton();
 
@@ -138,6 +164,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     private void prepareFilters(PlanBatchesManager.Filters filters) {
+        this.currentUserId = filters.getUserId();
         this.currentUsername = filters.getUserName();
         this.cargoType = filters.getCargoType();
         this.shippingPeriod = filters.getShippingPeriod();
