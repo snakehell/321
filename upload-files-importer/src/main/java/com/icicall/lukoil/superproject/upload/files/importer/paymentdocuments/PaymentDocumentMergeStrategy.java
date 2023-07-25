@@ -9,9 +9,14 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Component
 @RequiredArgsConstructor
@@ -33,23 +38,51 @@ public class PaymentDocumentMergeStrategy
     private void map(PaymentDocument paymentDocument,
                      PaymentAssignmentDocumentDto dto,
                      Builder<PaymentDocumentsData> status) {
-        paymentDocument.setDocumentType(dto.getDocumentType());
+        if (StringUtils.hasText(dto.getText())) {
+            //TODO: refactor
+            extractText("(РАСЧ.*СЧ[ЕЁ]Т:|ACCOUNT №)([\\d|\\s]+)", 2, dto.getText(), paymentDocument::setBankAccount);
+            extractText("(КОРР.*СЧ[ЕЁ]Т:)([\\d|\\s]+)", 2, dto.getText(), paymentDocument::setCorrespondentAccount);
+            extractText("БИК:([\\d|\\s].*)", 1, dto.getText(), paymentDocument::setBic);
+            extractText("З А Д А Н И Е(.*)Н А(.*)П Л А Т Е Ж(.*)/([\\w].*) ОТ",
+                    4,
+                    dto.getText(),
+                    paymentDocument::setDocumentPostfix);
+        } else {
+            paymentDocument.setDocumentType(dto.getDocumentType());
 
-        ConversionUtils.convertToInteger(dto.getDocumentTypeId())
-                .ifPresent(paymentDocument::setDocumentTypeId);
+            ConversionUtils.convertToInteger(dto.getDocumentTypeId())
+                    .ifPresent(paymentDocument::setDocumentTypeId);
 
-        ConversionUtils.convertToLocalDate(dto.getCreateDate(), dateFormatter)
-                .ifPresent(paymentDocument::setCreateDate);
+            ConversionUtils.convertToLocalDate(dto.getCreateDate(), dateFormatter)
+                    .ifPresent(paymentDocument::setCreateDate);
 
-        ConversionUtils.convertToLocalDate(dto.getChangeDate(), dateFormatter)
-                .ifPresent(paymentDocument::setModifiedDate);
+            ConversionUtils.convertToLocalDate(dto.getChangeDate(), dateFormatter)
+                    .ifPresent(paymentDocument::setModifiedDate);
 
-        paymentDocument.setPaymentCode(dto.getPaymentAssignmentCode());
-        paymentDocument.setPaymentAssignmentNumber(dto.getPaymentAssignmentNumber());
+            paymentDocument.setPaymentCode(dto.getPaymentAssignmentCode());
+            paymentDocument.setPaymentAssignmentNumber(dto.getPaymentAssignmentNumber());
 
-        ConversionUtils.convertToInteger(dto.getPaymentAssignmentOrderNumber())
-                .ifPresent(paymentDocument::setPaymentAssignmentOrderNumber);
+            ConversionUtils.convertToInteger(dto.getPaymentAssignmentOrderNumber())
+                    .ifPresent(paymentDocument::setPaymentAssignmentOrderNumber);
 
-        paymentDocument.setDocumentField(dto.getDocumentField());
+            paymentDocument.setDocumentField(dto.getDocumentField());
+        }
+    }
+
+    private void extractText(String pattern, int group, String text, Consumer<String> setter) {
+        Optional.ofNullable(pattern)
+                .map(p -> findInText(pattern, group, text))
+                .map(String::trim)
+                .map(StringUtils::trimAllWhitespace)
+                .ifPresent(setter);
+    }
+
+    private String findInText(String pattern, int group, String text) {
+        Pattern p = Pattern.compile(pattern);
+        Matcher m = p.matcher(text);
+        if (m.find()) {
+            return m.group(group);
+        }
+        return null;
     }
 }
