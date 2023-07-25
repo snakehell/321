@@ -1,0 +1,87 @@
+package com.icicall.lukoil.superproject.web.transportationorders.orderplacements;
+
+import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
+import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormBuilder;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormHolder;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TransportationOrderPlacementProcessor {
+    TransportationOrderService transportationOrderService;
+    UserService userService;
+
+    public TransportationOrderPlacementHolder prepareToDownloadTransportationOrders(
+            List<TransportationOrderDto> placedOrders,
+            TransportationOrderPlacementConfig placementConfig) {
+        var holders = buildHolders(placedOrders);
+
+        var transportationOrderPrintedFormBuilder = new TransportationOrderPrintedFormBuilder(
+                holders, placementConfig.getTransportationOrderPlacementBundle());
+
+        var printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
+
+        return TransportationOrderPlacementHolder.builder()
+                .transportationOrders(placedOrders)
+                .printedForm(printedForm)
+                .build();
+    }
+
+    private List<TransportationOrderPrintedFormHolder> buildHolders(List<TransportationOrderDto> placedOrders) {
+        return placedOrders
+                .stream()
+                .map(this::buildHolder)
+                .collect(Collectors.toList());
+    }
+
+    private TransportationOrderPrintedFormHolder buildHolder(TransportationOrderDto placedOrder) {
+        var previousTransportationOrder =
+                transportationOrderService.getByChangeNumber(
+                        placedOrder.getPlanBatch().getId(),
+                        placedOrder.getChangeNumber() - 1);
+
+        return TransportationOrderPrintedFormHolder.of(placedOrder, previousTransportationOrder);
+    }
+
+    public TransportationOrderPlacementConfig getPlacementConfig(
+            String userId,
+            TransportationOrderType type,
+            ResourceBundle transportationOrderPlacementBundle) {
+        User currentUser = userService.build(userId, true);
+
+        return new TransportationOrderPlacementConfig() {
+            @Override
+            public LocalUserPresentation getUserPresentation() {
+                return new LocalUserPresentation(
+                        currentUser.getFirstName(),
+                        currentUser.getLastName(),
+                        currentUser.getMiddleName(),
+                        currentUser.getEnclosedInformation().getPhone());
+            }
+
+            @Override
+            public TransportationOrderType getOrderType() {
+                return type;
+            }
+
+            @Override
+            public ResourceBundle getTransportationOrderPlacementBundle() {
+                return transportationOrderPlacementBundle;
+            }
+        };
+    }
+}

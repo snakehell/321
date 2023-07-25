@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -33,39 +32,26 @@ import static java.util.stream.Collectors.joining;
 public class TransportationOrderPlacementService {
     final TransportationOrderService transportationOrderService;
 
-    public List<TransportationOrderDto> save(List<PlanBatchDto> planBatches,
-                                             TransportationOrderType transportationOrderType,
-                                             LocalUserPresentation userPresentation,
-                                             ResourceBundle transportationOrderPlacementBundle) {
-        var transportationOrders = build(
-                planBatches,
-                transportationOrderType,
-                userPresentation,
-                transportationOrderPlacementBundle);
+    public List<TransportationOrderDto> placeOrders(List<PlanBatchDto> planBatches,
+                                                    TransportationOrderPlacementConfig placementConfig) {
+        var transportationOrders = buildTransportationOrders(planBatches, placementConfig);
 
         transportationOrders.forEach(transportationOrderService::save);
 
         return transportationOrders;
     }
 
-    private List<TransportationOrderDto> build(
-            List<PlanBatchDto> planBatches,
-            TransportationOrderType transportationOrderType,
-            LocalUserPresentation userPresentation,
-            ResourceBundle transportationOrderPlacementBundle) {
-        return planBatches.stream().map(pb -> {
-            pb.setExecutive(extractExecutiveInfo(userPresentation, pb.getClass()));
-            var builtTransportationOrder = buildTransportationOrder(pb, transportationOrderPlacementBundle);
-            builtTransportationOrder.setTransportationOrderType(transportationOrderType);
-            builtTransportationOrder.setExecutive(
-                    extractExecutiveInfo(userPresentation, builtTransportationOrder.getClass()));
-            return builtTransportationOrder;
-        })
+    private List<TransportationOrderDto> buildTransportationOrders(List<PlanBatchDto> planBatches,
+                                                                   TransportationOrderPlacementConfig placementConfig) {
+        return planBatches
+                .stream()
+                .peek(pb -> pb.setExecutive(extractExecutiveInfo(placementConfig.getUserPresentation(), pb.getClass())))
+                .map(pb -> buildTransportationOrder(pb, placementConfig))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
     private TransportationOrderDto buildTransportationOrder(PlanBatchDto planBatch,
-                                                            ResourceBundle transportationOrderPlacementBundle) {
+                                                            TransportationOrderPlacementConfig placementConfig) {
         TransportationOrderDto linkedTransportationOrder =
                 transportationOrderService.findLastLinkedTransportationOrder(planBatch.getId())
                         .orElse(null);
@@ -85,12 +71,14 @@ public class TransportationOrderPlacementService {
                 .tariffPayer(planBatch.getTransportationTariffPayer())
                 .market(planBatch.getMarket())
                 .exporter(planBatch.getExporter())
+                .executive(extractExecutiveInfo(placementConfig.getUserPresentation(), TransportationOrderDto.class))
                 .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
                 .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
                 .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
                 .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
                 .shippingPeriod(planBatch.getShippingPeriod())
                 .creationDate(LocalDate.now())
+                .transportationOrderType(placementConfig.getOrderType())
                 .planBatch(planBatch);
 
         if (linkedTransportationOrder != null) {
@@ -100,7 +88,8 @@ public class TransportationOrderPlacementService {
         } else {
             int serialNumber =
                     transportationOrderService.getNextSerialNumber(planBatch.getTransportationContract().getId());
-            String generatedNumber = generateNumber(planBatch, serialNumber, transportationOrderPlacementBundle);
+            String generatedNumber =
+                    generateNumber(planBatch, serialNumber, placementConfig.getTransportationOrderPlacementBundle());
 
             builder.changeNumber(0)
                     .serialNumber(serialNumber)

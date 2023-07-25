@@ -278,7 +278,7 @@
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCreated(item)}">
                                     <p:commandLink value="#{applicationBundle['formTransportationOrder']}"
                                                    partialSubmit="true"
-                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}">
+                                                   action="#{planBatchesManager.placeOrder(planBatchesManager.get(item.id))}">
                                         <i class="fa fa-file-excel-o"/>
                                     </p:commandLink>
                                 </li>
@@ -286,7 +286,7 @@
                                     jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCorrected(item)}">
                                     <p:commandLink value="#{applicationBundle['correctTransportationOrder']}"
                                                    partialSubmit="true"
-                                                   action="#{planBatchesManager.prepareToPlaceOrder(planBatchesManager.get(item.id))}">
+                                                   action="#{planBatchesManager.placeOrder(planBatchesManager.get(item.id))}">
                                         <i class="fa fa-file-excel-o"/>
                                     </p:commandLink>
                                 </li>

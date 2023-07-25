@@ -1,8 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
-import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
@@ -12,10 +10,10 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
-import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolderProcessor;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -46,9 +44,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final TransportationOrderPlacementQuery orderPlacementQuery;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
     final TransportationOrderPlacementValidator orderPlacementValidator;
-    final TransportationOrderPlacementHolderProcessor holderProcessor;
+    final TransportationOrderPlacementProcessor placementProcessor;
     final ResourceBundle transportationOrderPlacementBundle;
-    final UserService userService;
 
     String currentUserId;
     String currentUsername;
@@ -67,7 +64,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     @Getter
     List<PlanBatchOrderPlacementDto> items;
 
-    TransportationOrderPrintedForm printedForm;
+    TransportationOrderPlacementHolder orderPlacementHolder;
 
     public boolean prepareToCreate(PlanBatchesManager.Filters filters) {
         this.operationType = TransportationOrderOperationType.CREATION;
@@ -105,48 +102,38 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         prepareItems();
     }
 
-    public void unloadTransportationOrders() {
+    public void placeOrders() {
         var errorMessage = orderPlacementValidator.validateEqualityFields(getSelectedPlanBatches());
         if (!StringUtils.isBlank(errorMessage)) {
             Toasts.showError(errorMessage);
             return;
         }
 
+        var planBatches = planBatchService.getAll(buildSearchCriteria());
+
+        var placementConfig = placementProcessor.getPlacementConfig(
+                currentUserId, TransportationOrderType.MULTIPLE, transportationOrderPlacementBundle);
+
+        var placedOrders = orderPlacementService.placeOrders(planBatches, placementConfig);
+
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrders, placementConfig);
+
+        clickHiddenDownloadButton();
+
+        closePopup();
+    }
+
+    private PlanBatchSearchCriteria buildSearchCriteria() {
         var ids = getSelectedPlanBatches()
                 .stream()
                 .map(PlanBatchOrderPlacementDto::getId)
                 .collect(Collectors.toList());
 
-        var searchCriteria = PlanBatchSearchCriteria
+        return PlanBatchSearchCriteria
                 .builder()
                 .ids(ids)
                 .username(currentUsername)
                 .build();
-
-        var dtos = planBatchService.getAll(searchCriteria);
-
-        User currentUser = userService.build(currentUserId, true);
-
-        LocalUserPresentation localUserPresentation = new LocalUserPresentation(
-                currentUser.getFirstName(),
-                currentUser.getLastName(),
-                currentUser.getMiddleName(),
-                currentUser.getEnclosedInformation().getPhone());
-
-        var placedOrders = orderPlacementService.save(
-                dtos,
-                TransportationOrderType.MULTIPLE,
-                localUserPresentation,
-                transportationOrderPlacementBundle);
-
-        var holders = holderProcessor.buildHolders(placedOrders);
-        var transportationOrderPrintedFormBuilder =
-                new TransportationOrderPrintedFormBuilder(holders, transportationOrderPlacementBundle);
-        printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
-
-        clickHiddenDownloadButton();
-
-        closePopup();
     }
 
     private void clickHiddenDownloadButton() {
@@ -160,7 +147,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     public void downloadTransportationOrderPlacement() throws IOException {
-        orderPlacementExporter.downloadReport(printedForm);
+        orderPlacementExporter.downloadReport(orderPlacementHolder);
     }
 
     private void prepareFilters(PlanBatchesManager.Filters filters) {

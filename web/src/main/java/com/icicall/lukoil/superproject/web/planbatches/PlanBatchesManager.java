@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.web.planbatches;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
@@ -21,7 +20,6 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
-import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
@@ -33,9 +31,8 @@ import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SupplyDirectionConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormBuilder;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolderProcessor;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -65,10 +62,9 @@ public class PlanBatchesManager implements Serializable {
     final PlanBatchCopyStrategy copyStrategy;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
-    final TransportationOrderPlacementHolderProcessor holderProcessor;
+    final TransportationOrderPlacementProcessor placementProcessor;
     final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
-    final UserService userService;
 
     @Getter
     final Filters filters;
@@ -76,7 +72,7 @@ public class PlanBatchesManager implements Serializable {
     @Getter
     List<PlanBatchReportDto> items;
 
-    TransportationOrderPrintedForm printedForm;
+    TransportationOrderPlacementHolder orderPlacementHolder;
 
     @Getter
     @Setter
@@ -121,32 +117,19 @@ public class PlanBatchesManager implements Serializable {
         filters.setOilType(null);
     }
 
-    public void prepareToPlaceOrder(PlanBatchDto planBatch) {
-        User currentUser = userService.build(filters.getUserId(), true);
+    public void placeOrder(PlanBatchDto planBatch) {
+        var placementConfig = placementProcessor.getPlacementConfig(
+                filters.getUserId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
 
-        LocalUserPresentation localUserPresentation = new LocalUserPresentation(
-                currentUser.getFirstName(),
-                currentUser.getLastName(),
-                currentUser.getMiddleName(),
-                currentUser.getEnclosedInformation().getPhone());
+        var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
 
-        var placedOrder =
-                orderPlacementService.save(
-                        List.of(planBatch),
-                        TransportationOrderType.SINGLE,
-                        localUserPresentation,
-                        transportationOrderPlacementBundle);
-
-        var holders = holderProcessor.buildHolders(placedOrder);
-        var transportationOrderPrintedFormBuilder =
-                new TransportationOrderPrintedFormBuilder(holders, transportationOrderPlacementBundle);
-        printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder, placementConfig);
 
         clickHiddenDownloadButton();
     }
 
     public void downloadTransportationOrderPlacement() throws IOException {
-        orderPlacementExporter.downloadReport(printedForm);
+        orderPlacementExporter.downloadReport(orderPlacementHolder);
     }
 
     private void clickHiddenDownloadButton() {
