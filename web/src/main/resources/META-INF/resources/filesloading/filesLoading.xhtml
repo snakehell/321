@@ -26,6 +26,13 @@
 
                     <f:facet name="info">
                         <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{filesLoadingManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+
+                        <div class="row info-row">
                             <h:outputText value="#{portalBundle['search']}: #{filesLoadingManager.filters.template}"
                                           rendered="#{not empty filesLoadingManager.filters.template}"
                                           styleClass="col s12 m4 xl4"/>
@@ -49,13 +56,6 @@
                             <h:outputText value="#{applicationBundle['dataType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, filesLoadingManager.filters.dataType)}"
                                           rendered="#{not empty filesLoadingManager.filters.dataType}"
                                           styleClass="col s12 m4 xl4"/>
-                        </div>
-
-                        <div class="row info-row">
-                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
-                                          styleClass="label"/>
-                            <h:outputText value="#{cargoMovementManager.items.size()}"
-                                          styleClass="value"/>
                         </div>
                     </f:facet>
 

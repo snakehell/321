@@ -31,6 +31,23 @@
                                         styleClass="card">
 
                     <f:facet name="info">
+
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{cargoMovementManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
+                                          styleClass="label"
+                                          rendered="#{cargoMovementManager.getSelectedItems().size() > 0}"/>
+                            <h:outputText value="#{cargoMovementManager.getSelectedItems().size()}"
+                                          styleClass="value"
+                                          rendered="#{cargoMovementManager.getSelectedItems().size() > 0}"/>
+                        </div>
+
                         <div class="row info-row">
                             <h:outputText value="#{applicationBundle['reportDataType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.reportDataType)}"
                                           rendered="#{not empty cargoMovementManager.filters.reportDataType}"
@@ -95,13 +112,6 @@
                             <h:outputText value="#{applicationBundle['destinationPoint']}: #{cargoMovementManager.filters.destinationPoint.name}"
                                           rendered="#{not empty cargoMovementManager.filters.destinationPoint}"
                                           styleClass="col s12 m4 xl4"/>
-                        </div>
-
-                        <div class="row info-row">
-                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
-                                          styleClass="label"/>
-                            <h:outputText value="#{cargoMovementManager.items.size()}"
-                                          styleClass="value"/>
                         </div>
                     </f:facet>
 
@@ -302,7 +312,8 @@
                                     <p:ajax event="change"
                                             listener="#{cargoMovementManager.onAllSelected}"
                                             process="@this"
-                                            update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                            update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable
+                                            cargoMovementForm:cargoMovementWrapper:info"
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </f:facet>
@@ -311,7 +322,8 @@
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{cargoMovementManager.onItemSelected}"
-                                        update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                        update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable
+                                        cargoMovementForm:cargoMovementWrapper:info"
                                         partialSubmit="true"/>
                             </i:selectBooleanCheckbox>
                         </p:column>
