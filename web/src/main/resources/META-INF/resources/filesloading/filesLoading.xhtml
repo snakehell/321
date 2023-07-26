@@ -23,6 +23,42 @@
                 <i:dataComponentWrapper id="filesLoadingWrapper"
                                         searchAction="#{filesLoadingManager.update}"
                                         styleClass="card">
+
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['search']}: #{filesLoadingManager.filters.template}"
+                                          rendered="#{not empty filesLoadingManager.filters.template}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['uploaded']} #{portalBundle['from']}: #{if:formatDateTime(filesLoadingManager.filters.uploadFrom, 'dd.MM.yyyy')}"
+                                          rendered="#{not empty filesLoadingManager.filters.uploadFrom}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['uploaded']} #{portalBundle['to']}: #{if:formatDateTime(filesLoadingManager.filters.uploadTo, 'dd.MM.yyyy')}"
+                                          rendered="#{not empty filesLoadingManager.filters.uploadTo}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['processed']} #{portalBundle['from']}: #{if:formatDateTime(filesLoadingManager.filters.processedFrom, 'dd.MM.yyyy')}"
+                                          rendered="#{not empty filesLoadingManager.filters.processedFrom}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['processed']} #{portalBundle['to']}: #{if:formatDateTime(filesLoadingManager.filters.processedTo, 'dd.MM.yyyy')}"
+                                          rendered="#{not empty filesLoadingManager.filters.processedTo}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['dataType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, filesLoadingManager.filters.dataType)}"
+                                          rendered="#{not empty filesLoadingManager.filters.dataType}"
+                                          styleClass="col s12 m4 xl4"/>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{cargoMovementManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
                     <f:facet name="filters">
                         <div class="row">
                             <i:inputText value="#{filesLoadingManager.filters.template}"
