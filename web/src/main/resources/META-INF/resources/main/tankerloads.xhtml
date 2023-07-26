@@ -23,6 +23,33 @@
                                         searchAction="#{tankerloadsManager.update}"
                                         styleClass="card">
 
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{tankerloadsManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['month']}: #{if:formatDateTime(tankerloadsManager.filters.month, 'MM.yyyy')}"
+                                          rendered="#{not empty tankerloadsManager.filters.month}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['cargoType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, tankerloadsManager.filters.cargoType)}"
+                                          rendered="#{not empty tankerloadsManager.filters.cargoType}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['port']}: #{tankerloadsManager.filters.port.name}"
+                                          rendered="#{not empty tankerloadsManager.filters.port}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{portalBundle['status']}: #{if:getEnumDescriptionFromBundle(enumsBundle, tankerloadsManager.filters.loadingStatus)}"
+                                          rendered="#{not empty tankerloadsManager.filters.loadingStatus}"
+                                          styleClass="col s12 m4 xl4"/>
+                        </div>
+                    </f:facet>
+
                     <f:facet name="filters">
                         <c:set var="filters"
                                value="#{tankerloadsManager.filters}"/>
