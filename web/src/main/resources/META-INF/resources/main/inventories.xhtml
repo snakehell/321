@@ -27,6 +27,41 @@
                                         searchAction="#{inventoriesManager.update}"
                                         styleClass="card">
 
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <h:outputText value="#{applicationBundle['since']}: #{if:formatDateTime(inventoriesManager.filters.sinceDate, 'dd.MM.yyyy')}"
+                                          rendered="#{not empty inventoriesManager.filters.sinceDate}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['till']}: #{if:formatDateTime(inventoriesManager.filters.tillDate, 'dd.MM.yyyy')}"
+                                          rendered="#{not empty inventoriesManager.filters.tillDate}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['transshipmentPoint']}: #{inventoriesManager.filters.transshipmentPoint.name}"
+                                          rendered="#{not empty inventoriesManager.filters.transshipmentPoint}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['material']}: #{inventoriesManager.filters.mtrNode.name}"
+                                          rendered="#{not empty inventoriesManager.filters.mtrNode}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['contract']}: #{contractNamingHelper.getDocumentNumber(inventoriesManager.filters.salesContract)}"
+                                          rendered="#{not empty inventoriesManager.filters.salesContract}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['actNumber']}: #{inventoriesManager.filters.numberTemplate}"
+                                          rendered="#{not empty inventoriesManager.filters.numberTemplate}"
+                                          styleClass="col s12 m4 xl4"/>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{cargoMovementManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
                     <f:facet name="filters">
                         <c:set var="filters"
                                value="#{inventoriesManager.filters}"/>
