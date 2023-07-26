@@ -16,6 +16,34 @@
                                         settingsHolder="#{workplaceSettingsHolder}"
                                         searchAction="#{externalEncodingDictionaryManager.update}"
                                         styleClass="card">
+
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{externalEncodingDictionaryManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{applicationBundle['dictionaryBelonging']}: #{if:getEnumDescriptionFromBundle(enumsBundle, externalEncodingDictionaryManager.filters.belonging)}"
+                                          rendered="#{not empty externalEncodingDictionaryManager.filters.belonging}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['externalCodeOrDescription']}: #{externalEncodingDictionaryManager.filters.externalCode}"
+                                          rendered="#{not empty externalEncodingDictionaryManager.filters.externalCode}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['documentType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, externalEncodingDictionaryManager.filters.documentType)}"
+                                          rendered="#{not empty externalEncodingDictionaryManager.filters.documentType}"
+                                          styleClass="col s12 m4 xl4"/>
+
+                            <h:outputText value="#{applicationBundle['dictionaryCode']}: #{externalEncodingDictionaryManager.filters.dictionaryCode}"
+                                          rendered="#{not empty externalEncodingDictionaryManager.filters.dictionaryCode}"
+                                          styleClass="col s12 m4 xl4"/>
+                        </div>
+                    </f:facet>
+
                     <f:facet name="filters">
                         <div class="row">
                             <o:importConstants type="com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging"
