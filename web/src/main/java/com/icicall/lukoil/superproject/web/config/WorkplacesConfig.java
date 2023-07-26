@@ -193,4 +193,15 @@ public class WorkplacesConfig {
                 .path("/dictionaries/tariffs.xhtml")
                 .build();
     }
+
+    /**
+     * Справочник "Районы сбыта".
+     */
+    @Bean
+    public Workplace salesPlacesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.salesPlaces")
+                .path("/dictionaries/salesPlaces.xhtml")
+                .build();
+    }
 }
