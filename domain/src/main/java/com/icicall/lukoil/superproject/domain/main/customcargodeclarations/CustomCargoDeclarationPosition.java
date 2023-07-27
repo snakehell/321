@@ -71,4 +71,16 @@ public class CustomCargoDeclarationPosition {
      */
     @Column(name = "description")
     String description;
+
+    /**
+     * Вес брутто.
+     */
+    @Column(name = "gross_weight")
+    BigDecimal grossWeight;
+
+    /**
+     * Вес нетто.
+     */
+    @Column(name = "net_weight")
+    BigDecimal netWeight;
 }
