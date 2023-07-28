@@ -35,10 +35,7 @@ public class TransportationOrderPlacementProcessor {
 
         var printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
 
-        return TransportationOrderPlacementHolder.builder()
-                .transportationOrders(placedOrders)
-                .printedForm(printedForm)
-                .build();
+        return new TransportationOrderPlacementHolder(placedOrders, printedForm);
     }
 
     private List<TransportationOrderPrintedFormHolder> buildHolders(List<TransportationOrderDto> placedOrders) {

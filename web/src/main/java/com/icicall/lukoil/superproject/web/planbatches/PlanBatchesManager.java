@@ -169,8 +169,8 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
         WorkplaceFilter<TransferStatus> transferStatusFilter;
 
-        String userId;
-        String userName;
+        final String userId;
+        final String userName;
         String template;
         PlanBatchType planBatchType;
         CargoType cargoType;
