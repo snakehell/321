@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -30,8 +31,8 @@ import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SupplyDirectionConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementService;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -58,9 +59,11 @@ import java.util.ResourceBundle;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
-    final TransportationOrderPlacementService placementService;
-    final TransportationOrderPlacementExcelExporter transportationOrderExporter;
     final PlanBatchCopyStrategy copyStrategy;
+    final TransportationOrderPlacementService orderPlacementService;
+    final TransportationOrderPlacementExcelExporter orderPlacementExporter;
+    final TransportationOrderPlacementProcessor placementProcessor;
+    final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
 
     @Getter
@@ -69,7 +72,7 @@ public class PlanBatchesManager implements Serializable {
     @Getter
     List<PlanBatchReportDto> items;
 
-    TransportationOrderPrintedForm printedForm;
+    TransportationOrderPlacementHolder orderPlacementHolder;
 
     @Getter
     @Setter
@@ -114,14 +117,19 @@ public class PlanBatchesManager implements Serializable {
         filters.setOilType(null);
     }
 
-    public void prepareToPlaceOrder(PlanBatchDto planBatch) {
-        printedForm = placementService.buildPrintedForm(List.of(planBatch), TransportationOrderType.SINGLE);
+    public void placeOrder(PlanBatchDto planBatch) {
+        var placementConfig = placementProcessor.getPlacementConfig(
+                filters.getUserId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
+
+        var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
+
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder, placementConfig);
 
         clickHiddenDownloadButton();
     }
 
     public void downloadTransportationOrderPlacement() throws IOException {
-        transportationOrderExporter.downloadReport(printedForm);
+        orderPlacementExporter.downloadReport(orderPlacementHolder);
     }
 
     private void clickHiddenDownloadButton() {
@@ -161,7 +169,8 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
         WorkplaceFilter<TransferStatus> transferStatusFilter;
 
-        String userName;
+        final String userId;
+        final String userName;
         String template;
         PlanBatchType planBatchType;
         CargoType cargoType;
@@ -190,6 +199,7 @@ public class PlanBatchesManager implements Serializable {
                        TransferStatusFilterConverter transferStatusFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
+            this.userId = currentUser.getId();
             this.userName = currentUser.getUsername();
 
             createFilters(stringFilterConverter,
