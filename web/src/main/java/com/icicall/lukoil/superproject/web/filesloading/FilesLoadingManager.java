@@ -1,14 +1,18 @@
 package com.icicall.lukoil.superproject.web.filesloading;
 
+import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
+import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.web.converters.DataTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -19,7 +23,6 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
@@ -56,6 +59,8 @@ public class FilesLoadingManager {
                 .thenComparing(UploadDocumentEventDto::getProcessedTimestamp, nullsFirst(naturalOrder()))
                 .thenComparing(UploadDocumentEventDto::getProcessedUsername, nullsFirst(naturalOrder()))
                 .thenComparing(UploadDocumentEventDto::getFileName, nullsFirst(naturalOrder())));
+
+        filters.save();
     }
 
     public void downloadDocument(UploadDocumentEventDto dto) throws IOException {
@@ -95,17 +100,73 @@ public class FilesLoadingManager {
 
     @Component
     @ViewScoped
-    @NoArgsConstructor
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
+        WorkplaceSettingsHolder workplaceSettings;
+
+        WorkplaceFilter<String> templateFilter;
+        WorkplaceFilter<LocalDate> uploadFromFilter;
+        WorkplaceFilter<LocalDate> uploadToFilter;
+        WorkplaceFilter<LocalDate> processedFromFilter;
+        WorkplaceFilter<LocalDate> processedToFilter;
+        WorkplaceFilter<DataType> dataTypeFilter;
+
         String template;
-        LocalDate uploadFrom = YearMonth.now().atDay(1);
-        LocalDate uploadTo = LocalDate.now();
-        LocalDate processedFrom = YearMonth.now().atDay(1);
-        LocalDate processedTo = LocalDate.now();
+        LocalDate uploadFrom;
+        LocalDate uploadTo;
+        LocalDate processedFrom;
+        LocalDate processedTo;
         DataType dataType;
+
+        public Filters(WorkplaceSettingsHolder workplaceSettings,
+                       StringFilterConverter stringFilterConverter,
+                       DataTypeFilterConverter dataTypeFilterConverter) {
+
+            this.workplaceSettings = workplaceSettings;
+
+            createFilters(stringFilterConverter,
+                          dataTypeFilterConverter);
+
+            setFiltersValues();
+        }
+
+        private void createFilters(StringFilterConverter stringFilterConverter,
+                              DataTypeFilterConverter dataTypeFilterConverter) {
+
+            templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
+            uploadFromFilter = WorkplaceFilter.ofLocalDate("uploadFromFilter");
+            uploadToFilter = WorkplaceFilter.ofLocalDate("uploadToFilter");
+            processedFromFilter = WorkplaceFilter.ofLocalDate("processedFromFilter");
+            processedToFilter = WorkplaceFilter.ofLocalDate("processedToFilter");
+            dataTypeFilter = new WorkplaceFilter<>("dataTypeFilter", dataTypeFilterConverter);
+        }
+
+        private void setFiltersValues() {
+            template = workplaceSettings.getFilterValue(templateFilter)
+                    .orElse(null);
+            uploadFrom = workplaceSettings.getFilterValue(uploadFromFilter)
+                    .orElse(DateUtils.getStartOfCurrentMonth());
+            uploadTo = workplaceSettings.getFilterValue(uploadToFilter)
+                    .orElse(LocalDate.now());
+            processedFrom = workplaceSettings.getFilterValue(processedFromFilter)
+                    .orElse(DateUtils.getStartOfCurrentMonth());
+            processedTo = workplaceSettings.getFilterValue(processedToFilter)
+                    .orElse(LocalDate.now());
+            dataType = workplaceSettings.getFilterValue(dataTypeFilter)
+                    .orElse(null);
+        }
+
+        void save() {
+            workplaceSettings.setFilterValue(templateFilter, template);
+            workplaceSettings.setFilterValue(uploadFromFilter, uploadFrom);
+            workplaceSettings.setFilterValue(uploadToFilter, uploadTo);
+            workplaceSettings.setFilterValue(processedFromFilter, processedFrom);
+            workplaceSettings.setFilterValue(processedToFilter, processedTo);
+            workplaceSettings.setFilterValue(dataTypeFilter, dataType);
+            workplaceSettings.save();
+        }
 
         public SearchCriteria toSearchCriteria() {
             return SearchCriteria.builder()
