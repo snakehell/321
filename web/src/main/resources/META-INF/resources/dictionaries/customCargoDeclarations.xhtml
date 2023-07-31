@@ -84,6 +84,16 @@
                                   styleClass="text">
                             <h:outputText value="#{item.externalNumber}"/>
                         </p:column>
+
+                        <p:column headerText="#{applicationBundle['customCargoDeclarationTypeCode']}"
+                                  styleClass="code">
+                            <h:outputText value="#{item.type.code}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['temporaryCustomDeclaration']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.temporaryCustomDeclaration.number}"/>
+                        </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>
             </h:form>

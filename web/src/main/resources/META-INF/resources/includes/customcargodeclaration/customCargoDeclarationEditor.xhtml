@@ -51,6 +51,14 @@
                 <i:inputText value="#{customCargoDeclaration.countryCode}"
                              label="#{applicationBundle['countryCode']}"
                              styleClass="col s12 m4"/>
+
+                <i:inputText value="#{customCargoDeclaration.type.code}"
+                             label="#{applicationBundle['customCargoDeclarationTypeCode']}"
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{customCargoDeclaration.type.name}"
+                             label="#{applicationBundle['customCargoDeclarationTypeName']}"
+                             styleClass="col s12 m8"/>
             </div>
             <div class="editor-block">
                 <!--@elvariable id="position" type="com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationPositionDto"-->
