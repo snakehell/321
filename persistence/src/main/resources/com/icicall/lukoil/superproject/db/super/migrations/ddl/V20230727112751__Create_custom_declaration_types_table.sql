@@ -3,7 +3,7 @@ create table if not exists custom_declaration_types (
     code varchar not null,
     name varchar not null,
 
-    constraint custom_declaration_types_pq primary key (id),
+    constraint custom_declaration_types_pk primary key (id),
     constraint custom_declaration_types_uq unique (code)
 );
 

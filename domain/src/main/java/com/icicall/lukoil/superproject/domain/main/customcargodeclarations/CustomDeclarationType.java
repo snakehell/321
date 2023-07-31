@@ -15,7 +15,7 @@ import javax.validation.constraints.NotBlank;
 import java.util.UUID;
 
 /**
- * Тип таможенной декларации.
+ * Типы таможенных деклараций (Справочник ИСУ Лукойл "Типы ГТД").
  */
 @Entity
 @Table(name = "custom_declaration_types")
