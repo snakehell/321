@@ -48,7 +48,7 @@ public class TransportationOrderPrintedFormBuilder {
 
         builder.creation(isCreation(transportationOrder));
         builder.single(isSingle(transportationOrder));
-        builder.cargoType(holder.getPlanBatch().getCargoType());
+        builder.cargoType(transportationOrder.getPlanBatch().getCargoType());
         builder.attorney(buildAttorney());
         builder.executive(transportationOrder.getExecutive());
 
@@ -57,12 +57,11 @@ public class TransportationOrderPrintedFormBuilder {
 
     private TransportationOrderPrintedFormHeaderInfo buildHeaderInfo(TransportationOrderPrintedFormHolder holder) {
         var transportationOrder = holder.getTransportationOrder();
-        var planBatch = holder.getPlanBatch();
 
         return TransportationOrderPrintedFormHeaderInfo.builder()
                 .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
                 .consignor(transportationOrder.getConsignor().getName())
-                .cargoType(buildCargoType(planBatch.getCargoType()))
+                .cargoType(buildCargoType(transportationOrder.getPlanBatch().getCargoType()))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .build();
