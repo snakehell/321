@@ -1,9 +1,12 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
+import com.icicall.lukoil.superproject.web.transportationorders.TransportationOrderDocumentSaver;
+import com.icicall.lukoil.superproject.web.transportationorders.TransportationOrderDocumentSaverHolder;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +33,9 @@ public class TransportationOrderPlacementExcelExporter {
     private static final String MULTIPLE_TEMPLATE_PATH =
             "/META-INF/resources/exceltemplates/transportationOrderMultipleTemplate.xlsx";
 
+    final User currentUser;
     final PrintedFormHelper printedFormHelper;
+    final TransportationOrderDocumentSaver documentSaver;
 
     public void downloadReport(TransportationOrderPlacementHolder placementHolder) throws IOException {
         TransportationOrderPrintedForm printedForm = placementHolder.getPrintedForm();
@@ -41,14 +46,22 @@ public class TransportationOrderPlacementExcelExporter {
 
         ExcelProcessor excelProcessor = new ExcelProcessor(getTemplatePath(printedForm));
 
-        byte[] bytes = excelProcessor.process(data);
+        byte[] excelContent = excelProcessor.process(data);
 
         var fileName = printedFormHelper.generateFileName(
                 getFilename(printedForm.isCreation(), printedForm.isSingle()),
                 getParametersForFilename(printedForm)
         );
 
-        Faces.sendFile(bytes, fileName, true);
+        TransportationOrderDocumentSaverHolder documentSaverHolder = new TransportationOrderDocumentSaverHolder(
+                fileName,
+                currentUser.getUsername(),
+                placementHolder.getTransportationOrders(),
+                excelContent);
+
+        documentSaver.importPlacedTransportationOrders(documentSaverHolder);
+
+        Faces.sendFile(excelContent, fileName, true);
     }
 
     private String getTemplatePath(TransportationOrderPrintedForm printedForm) {
