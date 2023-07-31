@@ -112,24 +112,21 @@ public class CustomCargoDeclaration {
      * Тип таможенной декларации.
      */
     @ManyToOne
-    @JoinColumn(name = "type_id", nullable = false)
+    @JoinColumn(name = "type_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    @NotNull
     CustomDeclarationType type;
 
     /**
      * Производитель.
      */
     @ManyToOne
-    @JoinColumn(name = "producer_id", nullable = false)
-    @NotNull
+    @JoinColumn(name = "producer_id")
     Counterparty producer;
 
     /**
      * Дата рег. ГТД.
      */
-    @Column(name = "registration_date", nullable = false)
-    @NotNull
+    @Column(name = "registration_date")
     LocalDate registrationDate;
 
     /**
