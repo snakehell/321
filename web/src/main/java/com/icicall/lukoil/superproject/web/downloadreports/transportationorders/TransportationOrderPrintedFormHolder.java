@@ -1,11 +1,9 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
@@ -14,14 +12,10 @@ import java.math.BigDecimal;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransportationOrderPrintedFormHolder {
-    final PlanBatchDto planBatch;
+    final TransportationOrderDto transportationOrder;
     final BigDecimal materialQuantityBefore;
-    final TransportationOrderDto lastLinkedTransportationOrder;
 
-    @Setter
-    TransportationOrderDto transportationOrder;
-
-    public static TransportationOrderPrintedFormHolder of(PlanBatchDto planBatch,
+    public static TransportationOrderPrintedFormHolder of(TransportationOrderDto placedOrder,
                                                           TransportationOrderDto lastTransportationOrder) {
         boolean isCorrection = lastTransportationOrder != null;
 
@@ -30,9 +24,8 @@ public class TransportationOrderPrintedFormHolder {
                 : BigDecimal.ZERO;
 
         return TransportationOrderPrintedFormHolder.builder()
-                .planBatch(planBatch)
+                .transportationOrder(placedOrder)
                 .materialQuantityBefore(materialQuantityBefore)
-                .lastLinkedTransportationOrder(lastTransportationOrder)
                 .build();
     }
 }

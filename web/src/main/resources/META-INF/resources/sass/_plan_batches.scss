@@ -1,0 +1,56 @@
+.plan-batch-editor {
+  table.service-cost {
+    table-layout: fixed;
+
+    thead th, tbody td, tfoot td, tfoot th {
+      &.medium {
+        width: 230px;
+        min-width: 230px;
+        max-width: 230px;
+      }
+
+      &.code {
+        width: 80px;
+        min-width: 80px;
+        max-width: 80px;
+        text-align: center;
+        word-wrap: break-word;
+      }
+
+      &.numeric {
+        width: 100px;
+        min-width: 100px;
+        max-width: 100px;
+      }
+
+      &.short-text {
+        min-width: 150px;
+        max-width: 150px;
+        width: 150px;
+        word-wrap: break-word;
+      }
+    }
+
+    tr, td.nested-table-holder {
+      padding: 0;
+      height: 100%;
+    }
+
+    tr > td.nested-table-holder > div {
+      height: 100%;
+
+      .ui-datatable-tablewrapper {
+        height: 100%;
+      }
+    }
+
+    &.hidden-thead-table > thead {
+      display: none;
+    }
+  }
+
+  .ui-datatable tfoot tr td.total {
+    font-size: 0.9rem;
+    text-align: right;
+  }
+}

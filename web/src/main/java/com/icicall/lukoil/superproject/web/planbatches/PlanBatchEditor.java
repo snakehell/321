@@ -34,9 +34,11 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
+import com.icicall.lukoil.superproject.web.utils.BigDecimalUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -55,6 +57,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -92,6 +95,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     @Getter
     List<OrderServicePaymentDto> orderServicePayments = Collections.emptyList();
+
+    @Getter
+    List<ServicePaymentTotalSumDto> servicePaymentTotalSums = Collections.emptyList();
 
     @Getter
     List<TransportationOrderDto> transportationOrders = Collections.emptyList();
@@ -239,6 +245,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private void fillServicePayments() {
         if (selectedTransportationOrder == null || CollectionUtils.isEmpty(selectedTransportationOrder.getServices())) {
             orderServicePayments = Collections.emptyList();
+            servicePaymentTotalSums = Collections.emptyList();
             return;
         }
 
@@ -250,6 +257,40 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         orderServicePayments.sort(Comparator.comparing(OrderServicePaymentDto::getProviderSerialNumber)
                 .thenComparing(OrderServicePaymentDto::getServiceSerialNumber)
                 .thenComparing(OrderServicePaymentDto::getServiceName));
+
+        if (orderServicePayments.isEmpty()) {
+            servicePaymentTotalSums = Collections.emptyList();
+            return;
+        }
+
+        servicePaymentTotalSums = orderServicePayments.stream()
+                .collect(Collectors.groupingBy(OrderServicePaymentDto::getCurrency))
+                .entrySet()
+                .stream()
+                .map(p -> buildServicePaymentTotalSum(p.getValue(), p.getKey()))
+                .collect(Collectors.toList());
+    }
+
+    private ServicePaymentTotalSumDto buildServicePaymentTotalSum(@NonNull List<OrderServicePaymentDto> payments,
+                                                                  String currency) {
+        if (payments.isEmpty()) {
+            return null;
+        }
+
+        return ServicePaymentTotalSumDto.builder()
+                .paymentSumTotal(getTotal(payments, OrderServicePaymentDto::getPaymentSum))
+                .taxSumTotal(getTotal(payments, OrderServicePaymentDto::getTaxSum))
+                .totalSumTotal(getTotal(payments, OrderServicePaymentDto::getTotalSum))
+                .currency(currency)
+                .build();
+    }
+
+    private <T> BigDecimal getTotal(@NonNull List<OrderServicePaymentDto> payments,
+                                    Function<OrderServicePaymentDto, BigDecimal> getter) {
+        return payments.stream()
+                .map(getter)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private Stream<OrderServicePaymentDto> buildServicePayments(OrderServiceDto orderService) {
@@ -271,10 +312,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         .serviceName(buildComplexServiceName(s, orderService))
                         .quantityIn(s.getQuantityIn())
                         .quantityOut(s.getQuantityOut())
-                        .tariffRate(s.getTariffRate())
+                        .serviceCostForOneTon(BigDecimalUtils.divide(s.getTotalSum(), s.getQuantityIn(), 4))
                         .paymentSum(s.getPaymentSum())
                         .taxSum(s.getTaxSum())
                         .taxRate(s.getTaxRate())
+                        .totalSum(s.getTotalSum())
                         .currency(s.getCurrency().getName())
                         .providerSerialNumber(orderService.getProviderSerialNumber())
                         .serviceSerialNumber(orderService.getServiceSerialNumber())
@@ -501,8 +543,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.getSubsoilTractVolumes().remove(subsoilTractVolume);
     }
 
-    @Component
-    @ViewScoped
+    @Getter
+    @Builder
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class ServicePaymentTotalSumDto implements Serializable {
+        BigDecimal paymentSumTotal;
+        BigDecimal taxSumTotal;
+        BigDecimal totalSumTotal;
+        String currency;
+    }
+
     @Getter
     @Builder
     @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -512,17 +562,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         String serviceName;
         BigDecimal quantityIn;
         BigDecimal quantityOut;
+        BigDecimal serviceCostForOneTon;
         BigDecimal tariffRate;
         BigDecimal paymentSum;
         BigDecimal taxSum;
         BigDecimal taxRate;
+        BigDecimal totalSum;
         String currency;
         int providerSerialNumber;
         int serviceSerialNumber;
     }
 
-    @Component
-    @ViewScoped
     @Getter
     @Builder
     @FieldDefaults(level = AccessLevel.PRIVATE)

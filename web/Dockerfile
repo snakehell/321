@@ -27,8 +27,6 @@ COPY --chown=spring:spring ${JAR_FILE} app/app.jar
 RUN mkdir app/log && chown spring:spring app/log
 
 # Add lukoil certificates
-USER spring:spring
-
 WORKDIR /certificates_setup
 
 COPY --chown=spring:spring cert.zip .
@@ -38,7 +36,6 @@ RUN unzip cert.zip -d certificates && \
 COPY --chown=spring:spring add-lukoil-certificates-to-cacerts.sh .
 RUN chmod +x add-lukoil-certificates-to-cacerts.sh
 
-USER root
 RUN ./add-lukoil-certificates-to-cacerts.sh
 
 USER spring:spring

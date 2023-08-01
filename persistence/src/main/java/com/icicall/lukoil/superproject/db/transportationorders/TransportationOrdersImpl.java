@@ -88,6 +88,16 @@ public class TransportationOrdersImpl implements TransportationOrders {
         return jooq.fetchOptional(query, TransportationOrder.class);
     }
 
+    @Override
+    public TransportationOrder getByChangeNumber(@NonNull Integer planBatchId, @NonNull Integer changeNumber) {
+        val query = jooq.create()
+                .selectFrom(TRANSPORTATION_ORDERS)
+                .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(planBatchId)
+                        .and(TRANSPORTATION_ORDERS.CHANGE_NUMBER.eq(changeNumber)));
+
+        return jooq.fetchSingle(query, TransportationOrder.class);
+    }
+
     private Condition buildCondition(TransportationOrderSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 

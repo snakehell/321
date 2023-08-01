@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.idealfaces.components.InspectionResult;
+import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -22,6 +24,16 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.OperationFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.ReportDataTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.ShipmentConditionFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -87,6 +99,8 @@ public class CargoMovementManager implements Serializable {
                 .thenComparing(dto -> dto.getShipmentCondition().getName(), nullsLast(naturalOrder()))
                 .thenComparing(CargoMovementReportDto::getVehicleNumber, nullsLast(naturalOrder()))
                 .thenComparing(CargoMovementReportDto::getNumber, nullsLast(naturalOrder())));
+
+        filters.save();
     }
 
     public void onAllSelected() {
@@ -267,11 +281,29 @@ public class CargoMovementManager implements Serializable {
 
     @Component
     @ViewScoped
-    @RequiredArgsConstructor
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
+        WorkplaceSettingsHolder workplaceSettings;
+
+        WorkplaceFilter<ReportDataType> reportDataTypeFilter;
+        WorkplaceFilter<Operation> operationFilter;
+        WorkplaceFilter<CargoType> cargoTypeFilter;
+        WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
+        WorkplaceFilter<OilTypeDto> oilTypeFilter;
+        WorkplaceFilter<CounterpartyDto> manufacturerFilter;
+        WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
+        WorkplaceFilter<TankerDto> tankerFilter;
+        WorkplaceFilter<String> routeTelegramFilter;
+        WorkplaceFilter<String> vehicleNumberFilter;
+        WorkplaceFilter<LocalDate> sinceDateFilter;
+        WorkplaceFilter<LocalDate> tillDateFilter;
+        WorkplaceFilter<String> documentNumberFilter;
+        WorkplaceFilter<RouteNodeDto> operationPointFilter;
+        WorkplaceFilter<RouteNodeDto> departurePointFilter;
+        WorkplaceFilter<RouteNodeDto> destinationPointFilter;
+
         final User currentUser;
 
         ReportDataType reportDataType = ReportDataType.SHIPMENT;
@@ -284,12 +316,127 @@ public class CargoMovementManager implements Serializable {
         TankerDto tanker;
         String routeTelegram;
         String vehicleNumber;
-        LocalDate sinceDate = DateUtils.getStartOfCurrentMonth();
-        LocalDate tillDate = DateUtils.getEndOfCurrentMonth();
+        LocalDate sinceDate;
+        LocalDate tillDate;
         String documentNumber;
         RouteNodeDto operationPoint;
         RouteNodeDto departurePoint;
         RouteNodeDto destinationPoint;
+
+        public Filters(WorkplaceSettingsHolder workplaceSettings,
+                       User currentUser,
+                       ReportDataTypeFilterConverter reportDataTypeFilterConverter,
+                       OperationFilterConverter operationFilterConverter,
+                       CargoTypeFilterConverter cargoTypeFilterConverter,
+                       MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
+                       OilTypeFilterConverter oilTypeFilterConverter,
+                       CounterpartyFilterConverter manufacturerFilterConverter,
+                       ShipmentConditionFilterConverter shipmentConditionFilterConverter,
+                       TankerFilterConverter tankerFilterConverter,
+                       StringFilterConverter stringFilterConverter,
+                       RouteNodeFilterConverter routeNodeFilterConverter) {
+
+            this.workplaceSettings = workplaceSettings;
+            this.currentUser = currentUser;
+
+            createFilters(reportDataTypeFilterConverter,
+                    operationFilterConverter,
+                    cargoTypeFilterConverter,
+                    mtrNodeFilterConverter,
+                    oilTypeFilterConverter,
+                    manufacturerFilterConverter,
+                    shipmentConditionFilterConverter,
+                    tankerFilterConverter,
+                    stringFilterConverter,
+                    routeNodeFilterConverter);
+
+            setFiltersValues();
+        }
+
+        private void createFilters(ReportDataTypeFilterConverter reportDataTypeFilterConverter,
+                                   OperationFilterConverter operationFilterConverter,
+                                   CargoTypeFilterConverter cargoTypeFilterConverter,
+                                   MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
+                                   OilTypeFilterConverter oilTypeFilterConverter,
+                                   CounterpartyFilterConverter manufacturerFilterConverter,
+                                   ShipmentConditionFilterConverter shipmentConditionFilterConverter,
+                                   TankerFilterConverter tankerFilterConverter,
+                                   StringFilterConverter stringFilterConverter,
+                                   RouteNodeFilterConverter routeNodeFilterConverter) {
+
+            reportDataTypeFilter = new WorkplaceFilter<>("reportDataTypeFilter", reportDataTypeFilterConverter);
+            operationFilter = new WorkplaceFilter<>("operationFilter", operationFilterConverter);
+            cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
+            mtrNodeFilter  = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
+            oilTypeFilter  = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
+            manufacturerFilter  = new WorkplaceFilter<>("manufacturerFilter", manufacturerFilterConverter);
+            shipmentConditionFilter  = new WorkplaceFilter<>("shipmentConditionFilter",
+                    shipmentConditionFilterConverter);
+            tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
+            routeTelegramFilter = new WorkplaceFilter<>("routeTelegramFilter", stringFilterConverter);
+            vehicleNumberFilter = new WorkplaceFilter<>("vehicleNumberFilter", stringFilterConverter);
+            sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
+            tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
+            documentNumberFilter = new WorkplaceFilter<>("documentNumberFilter", stringFilterConverter);
+            operationPointFilter = new WorkplaceFilter<>("operationPointFilter", routeNodeFilterConverter);
+            departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
+            destinationPointFilter = new WorkplaceFilter<>("destinationPointFilter", routeNodeFilterConverter);
+        }
+
+        private void setFiltersValues() {
+            reportDataType = workplaceSettings.getFilterValue(reportDataTypeFilter)
+                    .orElse(ReportDataType.SHIPMENT);
+            operation = workplaceSettings.getFilterValue(operationFilter)
+                    .orElse(null);
+            cargoType = workplaceSettings.getFilterValue(cargoTypeFilter)
+                    .orElse(null);
+            mtrNode = workplaceSettings.getFilterValue(mtrNodeFilter)
+                    .orElse(null);
+            oilType = workplaceSettings.getFilterValue(oilTypeFilter)
+                    .orElse(null);
+            manufacturer = workplaceSettings.getFilterValue(manufacturerFilter)
+                    .orElse(null);
+            shipmentCondition = workplaceSettings.getFilterValue(shipmentConditionFilter)
+                    .orElse(null);
+            tanker = workplaceSettings.getFilterValue(tankerFilter)
+                    .orElse(null);
+            routeTelegram = workplaceSettings.getFilterValue(routeTelegramFilter)
+                    .orElse(null);
+            vehicleNumber = workplaceSettings.getFilterValue(vehicleNumberFilter)
+                    .orElse(null);
+            sinceDate = workplaceSettings.getFilterValue(sinceDateFilter)
+                    .orElse(DateUtils.getStartOfCurrentMonth());
+            tillDate = workplaceSettings.getFilterValue(tillDateFilter)
+                    .orElse(DateUtils.getEndOfCurrentMonth());
+            documentNumber = workplaceSettings.getFilterValue(documentNumberFilter)
+                    .orElse(null);
+            operationPoint = workplaceSettings.getFilterValue(operationPointFilter)
+                    .orElse(null);
+            departurePoint = workplaceSettings.getFilterValue(departurePointFilter)
+                    .orElse(null);
+            destinationPoint = workplaceSettings.getFilterValue(destinationPointFilter)
+                    .orElse(null);
+        }
+
+        void save() {
+            workplaceSettings.setFilterValue(reportDataTypeFilter, reportDataType);
+            workplaceSettings.setFilterValue(operationFilter, operation);
+            workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
+            workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
+            workplaceSettings.setFilterValue(oilTypeFilter, oilType);
+            workplaceSettings.setFilterValue(manufacturerFilter, manufacturer);
+            workplaceSettings.setFilterValue(shipmentConditionFilter, shipmentCondition);
+            workplaceSettings.setFilterValue(tankerFilter, tanker);
+            workplaceSettings.setFilterValue(routeTelegramFilter, routeTelegram);
+            workplaceSettings.setFilterValue(vehicleNumberFilter, vehicleNumber);
+            workplaceSettings.setFilterValue(sinceDateFilter, sinceDate);
+            workplaceSettings.setFilterValue(tillDateFilter, tillDate);
+            workplaceSettings.setFilterValue(documentNumberFilter, documentNumber);
+            workplaceSettings.setFilterValue(operationPointFilter, operationPoint);
+            workplaceSettings.setFilterValue(departurePointFilter, departurePoint);
+            workplaceSettings.setFilterValue(destinationPointFilter, destinationPoint);
+            workplaceSettings.save();
+        }
 
         public CargoMovementSearchCriteria toSearchCriteria() {
             return CargoMovementSearchCriteria.builder()

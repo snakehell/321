@@ -4,6 +4,7 @@ import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -31,7 +32,9 @@ public class TransportationOrderPlacementExcelExporter {
 
     final PrintedFormHelper printedFormHelper;
 
-    public void downloadReport(TransportationOrderPrintedForm printedForm) throws IOException {
+    public void downloadReport(TransportationOrderPlacementHolder placementHolder) throws IOException {
+        TransportationOrderPrintedForm printedForm = placementHolder.getPrintedForm();
+
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
         data.put("dateFormatter", DateUtils.getDateFormatter());
