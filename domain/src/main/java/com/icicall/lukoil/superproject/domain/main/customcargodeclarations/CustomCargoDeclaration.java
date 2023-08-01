@@ -113,7 +113,6 @@ public class CustomCargoDeclaration {
      */
     @ManyToOne
     @JoinColumn(name = "type_id")
-    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     CustomDeclarationType type;
 
     /**
