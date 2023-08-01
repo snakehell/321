@@ -28,7 +28,6 @@ public class CustomDeclarationTypeImpl implements CustomDeclarationTypes {
                 .selectFrom(CUSTOM_DECLARATION_TYPES)
                 .where(CUSTOM_DECLARATION_TYPES.CODE.eq(code));
 
-
         return jooq.fetchOptional(query, CustomDeclarationType.class);
     }
 }
