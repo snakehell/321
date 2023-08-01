@@ -109,8 +109,7 @@ public class TransportationOrderService {
 
     @Transactional
     public void updateTransportationOrdersHeaderId(List<TransportationOrderDto> placedOrders, UUID headerId) {
-        placedOrders
-                .stream()
+        placedOrders.stream()
                 .peek(order -> order.setUploadDocumentHeaderId(headerId))
                 .forEach(this::save);
     }
