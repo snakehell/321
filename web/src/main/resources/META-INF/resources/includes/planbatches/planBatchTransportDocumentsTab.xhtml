@@ -1,11 +1,19 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
+                       var="PlanBatchType"/>
+
+    <c:set var="planBatch"
+           value="#{planBatchEditor.planBatch}"/>
 
     <c:set var="selectedOrder"
            value="#{planBatchEditor.selectedTransportationOrder}"/>
@@ -36,7 +44,7 @@
                         update="orderChangeVersionSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderNumber
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:legacyVersionMessage
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:mainFieldsBySelectedTransportationOrder
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:fieldsFromTNBySelectedTransportationOrder
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:serviceCostTable"
                         partialSubmit="true"/>
             </i:selectOneMenu>
@@ -50,6 +58,19 @@
     </div>
 
     <div jsf:id="mainFieldsBySelectedTransportationOrder" class="row">
+        <super:wrapper id="transportDocumentByOil"
+                       rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                or planBatch.planBatchType == PlanBatchType.AGENT_OIL}">
+            <ui:include src="transportdocumentfields/transportDocumentByOil.xhtml"/>
+        </super:wrapper>
+
+        <super:wrapper id="transportDocumentByOilProduct"
+                       rendered="#{planBatch.planBatchType == PlanBatchType.OIL_PRODUCTS}">
+            <ui:include src="transportdocumentfields/transportDocumentByOilProduct.xhtml"/>
+        </super:wrapper>
+    </div>
+
+    <div jsf:id="fieldsFromTNBySelectedTransportationOrder" class="row">
         <i:inputText label="#{applicationBundle['paymentAssignmentNumber']}"
                      value="#{selectedOrder.paymentAssignmentNumber}"
                      disabled="true"
