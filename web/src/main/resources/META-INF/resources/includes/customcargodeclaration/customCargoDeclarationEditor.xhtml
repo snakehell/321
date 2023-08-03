@@ -22,7 +22,11 @@
 
                 <i:inputText value="#{customCargoDeclaration.type.code}"
                              label="#{applicationBundle['customCargoDeclarationTypeCode']}"
-                             styleClass="col s12 m4"/>
+                             styleClass="col s12 m2"/>
+
+                <i:inputText value="#{customCargoDeclaration.registrationDate}"
+                             label="#{applicationBundle['customCargoDeclarationRegistrationDate']}"
+                             styleClass="col s12 m2"/>
 
                 <i:inputText value="#{customCargoDeclaration.type.name}"
                              label="#{applicationBundle['customCargoDeclarationTypeName']}"
@@ -40,13 +44,17 @@
                              label="#{applicationBundle['goodsDeclaration']}"
                              styleClass="col s12 m4"/>
 
+                <i:inputText value="#{customCargoDeclaration.producer.name}"
+                             label="#{applicationBundle['producer']}"
+                             styleClass="col s12 m4"/>
+
                 <i:inputText value="#{customCargoDeclaration.recipient.name}"
                              label="#{applicationBundle['recipient']}"
-                             styleClass="col s12 m6"/>
+                             styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.customer.name}"
                              label="#{applicationBundle['customer']}"
-                             styleClass="col s12 m6"/>
+                             styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.supplyCondition}"
                              label="#{applicationBundle['supplyCondition']}"
@@ -94,6 +102,16 @@
                     <p:column headerText="#{applicationBundle['description']}"
                               styleClass="short-text">
                         <h:outputText value="#{position.description}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['grossWeight']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{position.grossWeight}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['netWeight']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{position.netWeight}"/>
                     </p:column>
                 </p:dataTable>
             </div>
