@@ -66,7 +66,7 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                         dto.setDeparturePointCode(t.getDeparturePoint().getCode());
                     }
 
-                    if (t.getDeparturePoint() != null) {
+                    if (t.getDestinationPoint() != null) {
                         dto.setDestinationPointCode(t.getDestinationPoint().getCode());
                     }
 
