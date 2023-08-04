@@ -129,14 +129,6 @@ public class CustomCargoDeclaration {
     LocalDate registrationDate;
 
     /**
-     * Ссылка на ПВД.
-     */
-    @ManyToOne
-    @JoinColumn(name = "temporary_custom_declaration_id")
-    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    CustomCargoDeclaration temporaryCustomDeclaration;
-
-    /**
      * Массив позиций таможенных деклараций.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "customCargoDeclaration", orphanRemoval = true)

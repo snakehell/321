@@ -83,4 +83,12 @@ public class CustomCargoDeclarationPosition {
      */
     @Column(name = "net_weight")
     BigDecimal netWeight;
+
+    /**
+     * Ссылка на ПВД.
+     */
+    @ManyToOne
+    @JoinColumn(name = "temporary_custom_declaration_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    CustomCargoDeclaration temporaryCustomDeclaration;
 }

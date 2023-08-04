@@ -114,11 +114,6 @@ public class CustomCargoDeclarationDto implements Identifiable {
     LocalDate registrationDate;
 
     /**
-     * Ссылка на ПВД.
-     */
-    String temporaryCustomDeclaration;
-
-    /**
      * Массив позиций таможенных деклараций.
      */
     @Valid

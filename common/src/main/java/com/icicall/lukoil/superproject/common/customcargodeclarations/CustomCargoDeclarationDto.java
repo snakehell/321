@@ -30,7 +30,6 @@ public class CustomCargoDeclarationDto implements Serializable, Identifiable<UUI
     CustomDeclarationTypeDto type;
     CounterpartyDto producer;
     LocalDate registrationDate;
-    CustomCargoDeclarationDto temporaryCustomDeclaration;
 
     List<CustomCargoDeclarationPositionDto> positions;
 }
