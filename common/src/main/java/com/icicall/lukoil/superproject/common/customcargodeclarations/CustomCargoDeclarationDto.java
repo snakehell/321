@@ -2,12 +2,14 @@ package com.icicall.lukoil.superproject.common.customcargodeclarations;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.customcargodeclarations.types.CustomDeclarationTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,5 +27,10 @@ public class CustomCargoDeclarationDto implements Serializable, Identifiable<UUI
     String supplyCondition;
     String supplyDirection;
     String externalNumber;
+    CustomDeclarationTypeDto type;
+    CounterpartyDto producer;
+    LocalDate registrationDate;
+    CustomCargoDeclarationDto temporaryCustomDeclaration;
+
     List<CustomCargoDeclarationPositionDto> positions;
 }
