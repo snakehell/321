@@ -488,9 +488,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
-    public boolean isEditable() {
-        return currentStatus != ApprovalStatus.APPROVED
-                && CollectionUtils.isEmpty(transportationOrders);
+    public boolean isTransportOrderDataReceived() {
+        if (CollectionUtils.isEmpty(transportationOrders)) {
+            return false;
+        }
+
+        return transportationOrders.stream()
+                .anyMatch(o -> o.getPaymentAssignmentNumber() != null
+                        || o.getPaymentAssignmentDate() != null
+                        || o.getRouteTelegramNumber() != null
+                        || o.getRouteTelegramDate() != null);
     }
 
     private void fillOilTypesFromContract(ContractDto contract) {
