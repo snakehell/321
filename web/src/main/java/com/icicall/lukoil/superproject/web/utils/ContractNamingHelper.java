@@ -22,9 +22,10 @@ public class ContractNamingHelper {
             return "";
         }
 
-        String registryNumber = contractDto.getRegistryNumber();
-        String additionalAgreementNumber = contractDto.getAdditionalAgreementNumber();
+        return getDocumentNumber(contractDto.getRegistryNumber(), contractDto.getAdditionalAgreementNumber());
+    }
 
+    public String getDocumentNumber(String registryNumber, String additionalAgreementNumber) {
         if (StringUtils.isBlank(additionalAgreementNumber)) {
             return registryNumber;
         }
