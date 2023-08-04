@@ -4,6 +4,8 @@ import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
+import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
+import com.icicall.lukoil.superproject.application.customcargodeclarations.types.CustomDeclarationTypeService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
@@ -31,6 +33,8 @@ public class CustomCargoDeclarationMergeStrategy
     CounterpartyService counterpartyService;
     SupplyConditionService supplyConditionService;
     SupplyDirectionService supplyDirectionService;
+    CustomCargoDeclarationService customCargoDeclarationService;
+    CustomDeclarationTypeService customDeclarationTypeService;
 
     ResourceBundle messageBundle;
 
@@ -81,6 +85,33 @@ public class CustomCargoDeclarationMergeStrategy
                 messageBundle);
 
         entity.setExternalNumber(dto.getExternalCustomCargoDeclarationNumber());
+
+        EntityUtils.setFieldValue(CustomCargoDeclarationDto.Fields.type,
+                dto.getType(),
+                customDeclarationTypeService::findByCode,
+                true,
+                entity::setType,
+                status,
+                messageBundle);
+
+        EntityUtils.setFieldValue(CustomCargoDeclarationDto.Fields.producer,
+                dto.getProducer(),
+                counterpartyService::findByCode,
+                true,
+                entity::setProducer,
+                status,
+                messageBundle);
+
+        entity.setRegistrationDate(dto.getRegistrationDate());
+
+        EntityUtils.setFieldValue(CustomCargoDeclarationDto.Fields.temporaryCustomDeclaration,
+                dto.getTemporaryCustomDeclaration(),
+                customCargoDeclarationService::findByNumber,
+                false,
+                entity::setTemporaryCustomDeclaration,
+                status,
+                messageBundle);
+
         var positions = buildPositions(entity.getPositions(), dto.getPositions(), status);
         entity.setPositions(positions);
     }
@@ -109,6 +140,9 @@ public class CustomCargoDeclarationMergeStrategy
 
                     position.setStatisticalItemNumber(dto.getStatisticalItemNumber());
                     position.setDescription(dto.getDescription());
+                    position.setGrossWeight(dto.getGrossWeight());
+                    position.setNetWeight(dto.getNetWeight());
+
                     return position;
 
                 })

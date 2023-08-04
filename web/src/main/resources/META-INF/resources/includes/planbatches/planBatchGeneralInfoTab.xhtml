@@ -299,9 +299,7 @@
                                     value="#{planBatch.departurePoint}"
                                     addableCounterpartyFilter="#{planBatch.producer.id}"
                                     label="#{applicationBundle['departurePoint']}"
-                                    rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
-                                                or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                or planBatchType eq PlanBatchType.AGENT_OIL}"
+                                    rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
                                     required="true"
                                     styleClass="col s12 m6"/>
 
@@ -312,6 +310,7 @@
 
             <super:routeNodeChooser value="#{planBatch.destinationPoint}"
                                     label="#{applicationBundle['destinationPoint']}"
+                                    rendered="#{planBatchType ne PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                                     required="true"
                                     styleClass="col s12 m6"/>
 
