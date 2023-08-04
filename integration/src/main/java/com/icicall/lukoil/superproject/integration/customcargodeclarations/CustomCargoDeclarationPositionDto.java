@@ -54,4 +54,9 @@ public class CustomCargoDeclarationPositionDto {
      */
     @NotNull(message = "Вес нетто не указан")
     BigDecimal netWeight;
+
+    /**
+     * Ссылка на ПВД.
+     */
+    String temporaryCustomDeclaration;
 }

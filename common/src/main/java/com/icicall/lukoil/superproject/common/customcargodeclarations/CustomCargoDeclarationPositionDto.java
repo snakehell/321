@@ -22,4 +22,5 @@ public class CustomCargoDeclarationPositionDto implements Serializable, Identifi
     String description;
     BigDecimal grossWeight;
     BigDecimal netWeight;
+    String temporaryCustomDeclaration;
 }

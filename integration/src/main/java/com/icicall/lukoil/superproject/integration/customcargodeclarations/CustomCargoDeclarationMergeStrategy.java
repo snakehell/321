@@ -104,14 +104,6 @@ public class CustomCargoDeclarationMergeStrategy
 
         entity.setRegistrationDate(dto.getRegistrationDate());
 
-        EntityUtils.setFieldValue(CustomCargoDeclarationDto.Fields.temporaryCustomDeclaration,
-                dto.getTemporaryCustomDeclaration(),
-                customCargoDeclarationService::findByNumber,
-                false,
-                entity::setTemporaryCustomDeclaration,
-                status,
-                messageBundle);
-
         var positions = buildPositions(entity.getPositions(), dto.getPositions(), status);
         entity.setPositions(positions);
     }
@@ -142,6 +134,15 @@ public class CustomCargoDeclarationMergeStrategy
                     position.setDescription(dto.getDescription());
                     position.setGrossWeight(dto.getGrossWeight());
                     position.setNetWeight(dto.getNetWeight());
+
+                    EntityUtils.setFieldValue(scope.getChild(
+                            CustomCargoDeclarationPositionDto.Fields.temporaryCustomDeclaration),
+                            dto.getTemporaryCustomDeclaration(),
+                            customCargoDeclarationService::findByNumber,
+                            false,
+                            position::setTemporaryCustomDeclaration,
+                            status,
+                            messageBundle);
 
                     return position;
 
