@@ -113,6 +113,11 @@
                               styleClass="numeric">
                         <h:outputText value="#{position.netWeight}"/>
                     </p:column>
+
+                    <p:column headerText="#{applicationBundle['temporaryCustomDeclaration']}"
+                              styleClass="text">
+                        <h:outputText value="#{position.temporaryCustomDeclaration}"/>
+                    </p:column>
                 </p:dataTable>
             </div>
         </i:editor>
