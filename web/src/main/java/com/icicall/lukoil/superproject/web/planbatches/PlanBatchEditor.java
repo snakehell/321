@@ -2,10 +2,12 @@ package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -22,16 +24,22 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
+import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.BigDecimalUtils;
@@ -42,12 +50,15 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
+import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
+import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -62,6 +73,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus.APPROVED;
+import static com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus.DRAFT;
+import static java.lang.String.format;
 
 @ViewScoped
 @Component
@@ -77,6 +91,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final TransshipmentActService transshipmentActService;
     final ResourceBundle messagesBundle;
     final TransportationOrderService transportationOrderService;
+    final TransportationOrderPlacementProcessor placementProcessor;
+    final TransportationOrderPlacementService orderPlacementService;
+    final TransportationOrderPlacementExcelExporter orderPlacementExporter;
+    final PlanBatchOrderModifyDeterminer modifyDeterminer;
+    final ResourceBundle transportationOrderPlacementBundle;
+    final User currentUser;
 
     @Getter
     PlanBatchDto planBatch;
@@ -119,6 +139,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     @Setter
     SubsoilTractDto chosenSubsoilTract;
+
+    TransportationOrderPlacementHolder orderPlacementHolder;
 
     @PostConstruct
     private void init() {
@@ -193,13 +215,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillSelectedTransportationOrder() {
-        if (planBatch.getTransportationOrder() != null) {
-            selectedTransportationOrder = planBatch.getTransportationOrder();
-            return;
-        }
-
         selectedTransportationOrder = CollectionUtils.isEmpty(transportationOrders)
-                ? null
+                ? orderPlacementService.buildPreviewTransportationOrder(planBatch)
                 : transportationOrders.get(0);
     }
 
@@ -360,10 +377,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void updateTransportationOrder() {
-        if (currentStatus == ApprovalStatus.DRAFT
-                && planBatch.getApprovalStatus() == ApprovalStatus.APPROVED
-                && planBatch.getTransportationOrder() != null) {
+        boolean changedStatus = currentStatus == DRAFT && planBatch.getApprovalStatus() == APPROVED;
 
+        if (planBatch.getTransportationOrder() != null
+                && (changedStatus || modifyDeterminer.isModified(planBatch, transportationOrders.get(0)))) {
             planBatch.setTransportationOrder(null);
         }
     }
@@ -548,6 +565,62 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void removeSubsoilTractVolume(SubsoilTractVolumeDto subsoilTractVolume) {
         planBatch.getSubsoilTractVolumes().remove(subsoilTractVolume);
+    }
+
+    public void placeOrder(PlanBatchDto planBatch) {
+        var placementConfig = placementProcessor.getPlacementConfig(
+                currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
+
+        var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
+
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder, placementConfig);
+
+        clickHiddenDownloadButton();
+    }
+
+    public void downloadTransportationOrderPlacement() throws IOException {
+        orderPlacementExporter.downloadReport(orderPlacementHolder);
+    }
+
+    private void clickHiddenDownloadButton() {
+        if (!FacesContext.getCurrentInstance().isValidationFailed()) {
+            String clickDownloadButtonScript = "document.getElementById('hiddenDownloadPlaceOrder').click()";
+            Ajax.oncomplete(clickDownloadButtonScript);
+
+            Ajax.oncomplete("onTransportationOrderPlacement()");
+        }
+    }
+
+    public String getFormattedPositionNumberWithShipmentDates() {
+        TankerloadDto tl = planBatch.getTankerload();
+
+        if (tl == null) {
+            return null;
+        }
+
+        return format("%s, %s - %s", tl.getLoadingOrderPosition(), tl.getShippingDateSince(), tl.getShippingDateTill());
+    }
+
+    public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {
+        if (planBatch == null) {
+            return false;
+        }
+
+        boolean isNewTransportationOrder = transportationOrders.size() == 0;
+        boolean isEditedPlanBatch = transportationOrders.size() > 0
+                && modifyDeterminer.isModified(planBatch, transportationOrders.get(0));
+
+        return isNewTransportationOrder || isEditedPlanBatch;
+    }
+
+    public boolean isRenderedTankerloadInfo() {
+        TankerloadDto tankerload = planBatch.getTankerload();
+
+        if (tankerload == null || selectedTransportationOrder.getMarket() != Market.EXPORT) {
+            return false;
+        }
+
+        return tankerload.getDestinationPoint().getName().startsWith("п.");
     }
 
     @Getter

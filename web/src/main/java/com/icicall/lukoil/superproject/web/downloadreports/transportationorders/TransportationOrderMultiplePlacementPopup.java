@@ -14,7 +14,6 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementValidator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -43,9 +42,9 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementQuery orderPlacementQuery;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
-    final TransportationOrderPlacementValidator orderPlacementValidator;
     final TransportationOrderPlacementProcessor placementProcessor;
     final ResourceBundle transportationOrderPlacementBundle;
+    final ResourceBundle messagesBundle;
 
     String currentUserId;
     String currentUsername;
@@ -103,7 +102,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     public void placeOrders() {
-        var errorMessage = orderPlacementValidator.validateEqualityFields(getSelectedPlanBatches());
+        var errorMessage = validateEqualityFields(getSelectedPlanBatches());
         if (!StringUtils.isBlank(errorMessage)) {
             Toasts.showError(errorMessage);
             return;
@@ -121,6 +120,21 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         clickHiddenDownloadButton();
 
         closePopup();
+    }
+
+    public String validateEqualityFields(List<PlanBatchOrderPlacementDto> planBatches) {
+        if (isPresentInconsistentField(planBatches)) {
+            return messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups");
+        }
+
+        return null;
+    }
+
+    private boolean isPresentInconsistentField(List<PlanBatchOrderPlacementDto> planBatches) {
+        return planBatches.stream()
+                .map(PlanBatchOrderPlacementDto::getGroupKey)
+                .distinct()
+                .count() > 1;
     }
 
     private PlanBatchSearchCriteria buildSearchCriteria() {

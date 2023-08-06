@@ -5,7 +5,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
-import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
@@ -30,9 +31,6 @@ import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SupplyDirectionConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusFilterConverter;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -43,15 +41,16 @@ import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
-import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
-import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.StringJoiner;
+
+import static java.lang.String.format;
 
 @Component
 @ViewScoped
@@ -59,20 +58,17 @@ import java.util.ResourceBundle;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
+    final TransportationOrderService transportationOrderService;
+    final PlanBatchOrderModifyDeterminer modifyDeterminer;
     final PlanBatchCopyStrategy copyStrategy;
-    final TransportationOrderPlacementService orderPlacementService;
-    final TransportationOrderPlacementExcelExporter orderPlacementExporter;
-    final TransportationOrderPlacementProcessor placementProcessor;
-    final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
+    final ResourceBundle applicationBundle;
 
     @Getter
     final Filters filters;
 
     @Getter
     List<PlanBatchReportDto> items;
-
-    TransportationOrderPlacementHolder orderPlacementHolder;
 
     @Getter
     @Setter
@@ -104,8 +100,24 @@ public class PlanBatchesManager implements Serializable {
                 .allMatch(PlanBatchReportDto::isSelected);
     }
 
-    public PlanBatchDto get(Integer id) {
+    public PlanBatchDto getAndOpenTransportDocumentsTab(Integer id) {
+        clickHiddenRedirectOnTransportDocumentsTabButton();
         return planBatchService.get(id);
+    }
+
+    public void clickHiddenRedirectOnTransportDocumentsTabButton() {
+        String clickRedirectButton = "document.getElementsByClassName('transportDocumentsTabLink')[0].click()";
+        Ajax.oncomplete(clickRedirectButton);
+    }
+
+    public PlanBatchDto get(Integer id) {
+        clickHiddenRedirectOnGeneralInfoTabButton();
+        return planBatchService.get(id);
+    }
+
+    public void clickHiddenRedirectOnGeneralInfoTabButton() {
+        String clickRedirectButton = "document.getElementsByClassName('generalInfoTabLink')[0].click()";
+        Ajax.oncomplete(clickRedirectButton);
     }
 
     public PlanBatchDto copy(Integer id) {
@@ -117,35 +129,69 @@ public class PlanBatchesManager implements Serializable {
         filters.setOilType(null);
     }
 
-    public void placeOrder(PlanBatchDto planBatch) {
-        var placementConfig = placementProcessor.getPlacementConfig(
-                filters.getUserId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
-
-        var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
-
-        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder, placementConfig);
-
-        clickHiddenDownloadButton();
-    }
-
-    public void downloadTransportationOrderPlacement() throws IOException {
-        orderPlacementExporter.downloadReport(orderPlacementHolder);
-    }
-
-    private void clickHiddenDownloadButton() {
-        if (!FacesContext.getCurrentInstance().isValidationFailed()) {
-            String clickDownloadButtonScript = "document.getElementById('hiddenDownloadPlaceOrder').click()";
-            Ajax.oncomplete(clickDownloadButtonScript);
-
-            Ajax.oncomplete("onTransportationOrderPlacement()");
-        }
-    }
-
     public Collection<RequestHistory> getPlanBatchRequestHistory(Integer planBatchId) {
         if (planBatchId != null) {
             return planBatchService.getPlanBatchRequestHistory(planBatchId);
         }
         return Collections.emptyList();
+    }
+
+    public String getLabelForTransportationOrderHyperlink(PlanBatchReportDto planBatch) {
+        if (canBeOrderCreated(planBatch) || canBeOrderCorrected(planBatch)) {
+            TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
+
+            if (lastUnloadedOrder == null) {
+                return applicationBundle.getString("formTransportationOrder");
+            } else if (lastUnloadedOrder.getChangeNumber() == 0) {
+                return lastUnloadedOrder.getNumber();
+            } else {
+                StringJoiner hyperlinkLabelJoiner = new StringJoiner(System.lineSeparator());
+                hyperlinkLabelJoiner.add(format("%s (изм. %s)",
+                        lastUnloadedOrder.getNumber(), lastUnloadedOrder.getChangeNumber()));
+
+                if (lastUnloadedOrder.getChangeNumber() == 2) {
+                    hyperlinkLabelJoiner.add(System.lineSeparator());
+
+                    hyperlinkLabelJoiner.add(applicationBundle.getString("correctTransportationOrder"));
+                }
+
+                return hyperlinkLabelJoiner.toString();
+            }
+        }
+
+        return null;
+    }
+
+    public boolean canBeOrderCreated(PlanBatchReportDto planBatchReport) {
+        var lastPlacedOrder = planBatchReport.getLastUnloadedOrder();
+
+        if (lastPlacedOrder != null) {
+            return false;
+        }
+
+        return commonValidation(planBatchReport);
+    }
+
+    public boolean canBeOrderCorrected(PlanBatchReportDto planBatchReport) {
+        var lastPlacedOrder = planBatchReport.getLastUnloadedOrder();
+
+        if (lastPlacedOrder == null) {
+            return false;
+        }
+
+        var commonValidation = commonValidation(planBatchReport);
+
+        return commonValidation && TransportationOrderType.SINGLE.equals(lastPlacedOrder.getTransportationOrderType());
+    }
+
+    private boolean commonValidation(PlanBatchReportDto planBatchReport) {
+        List<PlanBatchType> validTypes = List.of(
+                PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION,
+                PlanBatchType.AGENT_OIL,
+                PlanBatchType.OIL_PRODUCTS
+        );
+
+        return validTypes.contains(planBatchReport.getPlanBatchType());
     }
 
     @Component

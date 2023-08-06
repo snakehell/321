@@ -7,6 +7,8 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
                        var="PlanBatchType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Market"
+                       var="Market"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
@@ -22,6 +24,17 @@
 
         <i:inputText label="#{applicationBundle['oilProducer']}"
                      value="#{selectedOrder.producer.name}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['oilQuantityTon']}"
+                     value="#{selectedOrder.quantity}"
+                     rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText value="#{applicationBundle[selectedOrder.headLossCalculated ? 'lossesCalculationFromHeadWhileTransportationOil' : 'lossesCalculationFromTailWhileTransportationOil']}"
+                     rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
@@ -48,21 +61,23 @@
         <i:inputText label="#{applicationBundle['exporter']}"
                      value="#{selectedOrder.exporter.name}"
                      disabled="true"
-                     rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
+                     rendered="#{selectedOrder.market == Market.EXPORT}"
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['numberPositionAndShipmentDate']}"
                      value="#{planBatchEditor.formattedPositionNumberWithShipmentDates}"
+                     rendered="#{planBatchEditor.isRenderedTankerloadInfo()}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['declarationOfGoods']}"
                      value="#{selectedOrder.ccd}"
+                     rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['supplyCategory']}"
-                     value="#{planBatch.market ne null ? if:getEnumDescriptionFromBundle(enumsBundle, planBatch.market) : ''}"
+                     value="#{if:getEnumDescriptionFromBundle(enumsBundle, selectedOrder.market)}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 

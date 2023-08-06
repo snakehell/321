@@ -7,6 +7,7 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:h="http://xmlns.jcp.org/jsf/html">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
@@ -15,10 +16,13 @@
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
 
+    <c:set value="order"
+           var="#{planBatchEditor.planBatch.transportationOrder}"/>
+
     <c:set var="selectedOrder"
            value="#{planBatchEditor.selectedTransportationOrder}"/>
 
-    <div class="editor-block">
+    <div jsf:id="selectedVersionTransportationOrder" class="editor-block">
         <div class="row valign-wrapper">
             <i:inputText id="transportationOrderNumber"
                          label="#{applicationBundle['orderNumber']}"
@@ -44,6 +48,7 @@
                         update="orderChangeVersionSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderNumber
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:legacyVersionMessage
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:mainFieldsBySelectedTransportationOrder
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:fieldsFromTNBySelectedTransportationOrder
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:serviceCostTable"
                         partialSubmit="true"/>
@@ -51,13 +56,17 @@
 
             <div jsf:id="legacyVersionMessage" class="col s12 m3">
                 <h:outputText value="#{messagesBundle['legacyVersion']}"
-                              rendered="#{selectedOrder ne planBatchEditor.planBatch.transportationOrder}"
+                              rendered="#{selectedOrder.number ne null and selectedOrder ne planBatchEditor.planBatch.transportationOrder}"
                               styleClass="section-header rejected"/>
             </div>
         </div>
     </div>
 
     <div jsf:id="mainFieldsBySelectedTransportationOrder" class="row">
+        <div class="row">
+            <h:outputText value="Настоящим #{selectedOrder.consignor.name} просит оформить транспортировку #{if:getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.cargoType)} в соответствии с месячной заявкой"/>
+        </div>
+
         <super:wrapper id="transportDocumentByOil"
                        rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                 or planBatch.planBatchType == PlanBatchType.AGENT_OIL}">
@@ -72,22 +81,22 @@
 
     <div jsf:id="fieldsFromTNBySelectedTransportationOrder" class="row">
         <i:inputText label="#{applicationBundle['paymentAssignmentNumber']}"
-                     value="#{selectedOrder.paymentAssignmentNumber}"
+                     value="#{order.paymentAssignmentNumber}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
         <i:datepicker label="#{applicationBundle['paymentAssignmentDate']}"
-                      value="#{selectedOrder.paymentAssignmentDate}"
+                      value="#{order.paymentAssignmentDate}"
                       disabled="true"
                       styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
-                     value="#{selectedOrder.routeTelegramNumber}"
+                     value="#{order.routeTelegramNumber}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
         <i:datepicker label="#{applicationBundle['routeTelegramDate']}"
-                      value="#{selectedOrder.routeTelegramDate}"
+                      value="#{order.routeTelegramDate}"
                       disabled="true"
                       styleClass="col s12 m6"/>
 
@@ -95,6 +104,25 @@
                      value="#{selectedOrder.route.name}"
                      disabled="true"
                      styleClass="col s12"/>
+    </div>
+
+    <div class="row">
+        <p:remoteCommand name="updateTransportDocumentsTab"
+                         actionListener="#{planBatchEditor.prepare(planBatch)}"
+                         process="@this transportationOrderButton"
+                         update="planBatchEditorForm:planBatchEditor:planBatchTabs:planBatchTransportDocumentsTab"
+                         partialSubmit="true"/>
+        <p:commandLink id="transportationOrderButton"
+                       styleClass="btn-small btn-outlined-neutral right"
+                       value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
+                       action="#{planBatchEditor.placeOrder(planBatch)}"
+                       rendered="#{planBatchEditor.canBeRenderedSecondaryButtonForTransportationOrderAction()}"
+                       partialSubmit="true"
+                       oncomplete="updateTransportDocumentsTab();"/>
+        <button id="hiddenDownloadPlaceOrder"
+                style="display: none"
+                jsf:immediate="true"
+                jsf:action="#{planBatchEditor.downloadTransportationOrderPlacement()}"/>
     </div>
 
     <div class="editor-block">
