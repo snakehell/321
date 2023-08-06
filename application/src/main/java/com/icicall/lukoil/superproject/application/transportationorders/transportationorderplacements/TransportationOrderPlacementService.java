@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
@@ -101,6 +102,35 @@ public class TransportationOrderPlacementService {
         planBatch.setTransportationOrder(newTransportationOrder);
 
         return newTransportationOrder;
+    }
+
+    public TransportationOrderDto buildPreviewTransportationOrder(PlanBatchDto planBatch) {
+        var orderId = Optional.ofNullable(planBatch.getTransportationOrder())
+                .map(TransportationOrderDto::getId)
+                .orElse(null);
+
+        return TransportationOrderDto.builder()
+                .id(orderId)
+                .consignor(planBatch.getConsignor())
+                .transportationContract(planBatch.getTransportationContract())
+                .material(planBatch.getMaterial())
+                .quantity(planBatch.getAmount().getValue())
+                .headLossCalculated(planBatch.isHeadLossCalculated())
+                .producer(planBatch.getProducer())
+                .departurePoint(planBatch.getDeparturePoint())
+                .destinationPoint(planBatch.getDestinationPoint())
+                .destinationCountry(planBatch.getDestinationCountry())
+                .consignee(planBatch.getConsignee())
+                .tariffPayer(planBatch.getTransportationTariffPayer())
+                .market(planBatch.getMarket())
+                .exporter(planBatch.getExporter())
+                .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
+                .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
+                .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
+                .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
+                .shippingPeriod(planBatch.getShippingPeriod())
+                .planBatch(planBatch)
+                .build();
     }
 
     private <E, T> T extractField(E source, Function<E, T> fieldExtractor) {
