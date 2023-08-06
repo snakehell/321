@@ -48,6 +48,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.TRANSPORTATION_ORDER_TYPE;
@@ -125,7 +126,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE,
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
+                        lastUnloadedOrdersTable.field(MAX_CHANGE_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER)
                 .from(PLAN_BATCHES)
@@ -193,11 +196,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .salesOrder(buildContract(row, SALES_ORDERS))
                 .shipmentConditionName(row.get(SHIPMENT_CONDITIONS.NAME))
                 .transportationContract(buildContract(row, TRANSPORTATION_CONTRACTS))
-                .transportationOrderNumber(row.get(TRANSPORTATION_ORDERS.NUMBER))
-                .paymentAssignmentNumber(row.get(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER))
-                .paymentAssignmentDate(row.get(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE))
-                .routeTelegramNumber(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER))
-                .routeTelegramDate(row.get(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE))
                 .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
                 .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
                         transportationOrderTypeConverter))

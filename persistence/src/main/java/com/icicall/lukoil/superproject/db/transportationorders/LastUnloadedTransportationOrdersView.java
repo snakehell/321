@@ -7,10 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.val;
 import org.jooq.Field;
 import org.jooq.Record;
-import org.jooq.Record4;
 import org.jooq.Table;
-
-import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.tables.TransportationOrders.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
@@ -25,10 +22,15 @@ public class LastUnloadedTransportationOrdersView {
     public static final Field<Integer> MAX_CHANGE_NUMBER = field("max_change_number", Integer.class);
     public static final Field<String> TRANSPORTATION_ORDER_TYPE = field("transportation_order_type", String.class);
 
-    public static Table<Record4<UUID, Integer, Integer, String>> getLastUnloadedOrdersTable() {
+    public static Table<? extends Record> getLastUnloadedOrdersTable() {
         val lastUnloadedOrders = select(
                 TRANSPORTATION_ORDERS.ID.as(ID),
                 TRANSPORTATION_ORDERS.PLAN_BATCH_ID.as(PLAN_BATCH_ID),
+                TRANSPORTATION_ORDERS.NUMBER,
+                TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER,
+                TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE,
+                TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER,
+                TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE,
                 TRANSPORTATION_ORDERS.SERIAL_NUMBER,
                 max(TRANSPORTATION_ORDERS.SERIAL_NUMBER).over()
                         .partitionBy(TRANSPORTATION_ORDERS.PLAN_BATCH_ID)
@@ -44,6 +46,12 @@ public class LastUnloadedTransportationOrdersView {
                 lastUnloadedOrders.field(ID),
                 lastUnloadedOrders.field(PLAN_BATCH_ID),
                 lastUnloadedOrders.field(MAX_SERIAL_NUMBER),
+                lastUnloadedOrders.field(MAX_CHANGE_NUMBER),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.NUMBER),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE)
         )
                 .from(lastUnloadedOrders)
@@ -66,7 +74,14 @@ public class LastUnloadedTransportationOrdersView {
 
         return TransportationOrderDto.builder()
                 .id(lastTransportationOrderId)
-                .changeNumber(row.get(lastUnloadedOrders.field(MAX_SERIAL_NUMBER)))
+                .number(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.NUMBER)))
+                .serialNumber(row.get(lastUnloadedOrders.field(MAX_SERIAL_NUMBER)))
+                .changeNumber(row.get(lastUnloadedOrders.field(MAX_CHANGE_NUMBER)))
+                .paymentAssignmentNumber(row.get(
+                        lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER)))
+                .paymentAssignmentDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE)))
+                .routeTelegramNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)))
+                .routeTelegramDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE)))
                 .transportationOrderType(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE),
                         transportationOrderTypeConverter))
                 .build();
