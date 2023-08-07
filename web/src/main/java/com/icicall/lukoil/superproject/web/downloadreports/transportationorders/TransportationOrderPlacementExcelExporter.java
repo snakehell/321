@@ -1,6 +1,11 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
@@ -17,6 +22,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Component
 @ViewScoped
@@ -30,7 +36,9 @@ public class TransportationOrderPlacementExcelExporter {
     private static final String MULTIPLE_TEMPLATE_PATH =
             "/META-INF/resources/exceltemplates/transportationOrderMultipleTemplate.xlsx";
 
+    final User currentUser;
     final PrintedFormHelper printedFormHelper;
+    final TransportationOrderService transportationOrderService;
 
     public void downloadReport(TransportationOrderPlacementHolder placementHolder) throws IOException {
         TransportationOrderPrintedForm printedForm = placementHolder.getPrintedForm();
@@ -41,14 +49,12 @@ public class TransportationOrderPlacementExcelExporter {
 
         ExcelProcessor excelProcessor = new ExcelProcessor(getTemplatePath(printedForm));
 
-        byte[] bytes = excelProcessor.process(data);
+        byte[] excelContent = excelProcessor.process(data);
 
-        var fileName = printedFormHelper.generateFileName(
-                getFilename(printedForm.isCreation(), printedForm.isSingle()),
-                getParametersForFilename(printedForm)
-        );
+        transportationOrderService.importPlacedTransportationOrders(
+                placementHolder.getTransportationOrders(), buildUploadDocument(printedForm, excelContent));
 
-        Faces.sendFile(bytes, fileName, true);
+        Faces.sendFile(excelContent, getFilename(printedForm), true);
     }
 
     private String getTemplatePath(TransportationOrderPrintedForm printedForm) {
@@ -63,8 +69,11 @@ public class TransportationOrderPlacementExcelExporter {
                 : SINGLE_OIL_PRODUCT_TEMPLATE_PATH;
     }
 
-    private String getFilename(boolean isCreation, boolean isSingle) {
+    private String getFilename(TransportationOrderPrintedForm printedForm) {
         String fileName;
+
+        boolean isCreation = printedForm.isCreation();
+        boolean isSingle = printedForm.isSingle();
 
         if (isCreation) {
             fileName = isSingle
@@ -76,7 +85,7 @@ public class TransportationOrderPlacementExcelExporter {
                     : "transportationOrderCorrectionMultiple";
         }
 
-        return fileName;
+        return printedFormHelper.generateFileName(fileName, getParametersForFilename(printedForm));
     }
 
     private List<String> getParametersForFilename(TransportationOrderPrintedForm printedForm) {
@@ -85,5 +94,20 @@ public class TransportationOrderPlacementExcelExporter {
         return printedForm.isSingle()
                 ? List.of(printedForm.getItem().getSalesOrder(), formattedDate)
                 : List.of(formattedDate);
+    }
+
+    private UploadDocumentDto buildUploadDocument(TransportationOrderPrintedForm printedForm, byte[] excelContent) {
+        UploadDocumentHeaderDto uploadDocumentHeaderDto = UploadDocumentHeaderDto.builder()
+                .id(UUID.randomUUID())
+                .fileName(getFilename(printedForm))
+                .contentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                .state(UploadDocumentState.CREATED)
+                .username(currentUser.getUsername())
+                .build();
+
+        return UploadDocumentDto.builder()
+                .header(uploadDocumentHeaderDto)
+                .content(excelContent)
+                .build();
     }
 }
