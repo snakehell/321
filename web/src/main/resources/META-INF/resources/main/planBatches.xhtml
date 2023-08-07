@@ -192,6 +192,7 @@
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight"
+                                 rowStyleClass="#{item.lastUnloadedOrder.transportationOrderType eq 'SINGLE' and planBatchesManager.isModified(item) ? 'modified' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
@@ -394,6 +395,7 @@
                                             parentComponent="planBatchesContainer"
                                             renderAfterSave="planBatchesForm"
                                             afterSave="#{planBatchesManager.update()}"
+                                            styleClass="#{item.lastUnloadedOrder.transportationOrderType eq 'MULTIPLE' ? 'disable-hyperlink' : ''}"
                                             label="#{planBatchesManager.getLabelForTransportationOrderHyperlink(item)}"/>
                         </p:column>
 

@@ -22,7 +22,7 @@
     <c:set var="selectedOrder"
            value="#{planBatchEditor.selectedTransportationOrder}"/>
 
-    <div jsf:id="selectedVersionTransportationOrder" class="editor-block">
+    <div class="editor-block">
         <div class="row valign-wrapper">
             <i:inputText id="transportationOrderNumber"
                          label="#{applicationBundle['orderNumber']}"
@@ -46,23 +46,25 @@
                         process="@this"
                         listener="#{planBatchEditor.onSelectedTransportationOrderChange()}"
                         update="orderChangeVersionSelectOneMenu
+                                planBatchEditorForm:planBatchEditor:content
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderNumber
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:legacyVersionMessage
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:mainFieldsBySelectedTransportationOrder
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:fieldsFromTNBySelectedTransportationOrder
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:formOrderButton
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:fieldsFromTransneftBySelectedTransportationOrder
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:serviceCostTable"
                         partialSubmit="true"/>
             </i:selectOneMenu>
 
             <div jsf:id="legacyVersionMessage" class="col s12 m3">
-                <h:outputText value="#{messagesBundle['legacyVersion']}"
-                              rendered="#{selectedOrder.number ne null and selectedOrder ne planBatchEditor.planBatch.transportationOrder}"
-                              styleClass="section-header rejected"/>
+                <h:outputText value="#{planBatchEditor.preview and selectedOrder.id eq null ? applicationBundle['previewOrder'] : messagesBundle['legacyVersion']}"
+                              rendered="#{planBatchEditor.preview or selectedOrder.id ne null and selectedOrder ne planBatch.transportationOrder}"
+                              styleClass="section-header #{planBatchEditor.preview and selectedOrder.id eq null ? 'previewed' : 'rejected'}"/>
             </div>
         </div>
     </div>
 
-    <div jsf:id="mainFieldsBySelectedTransportationOrder" class="row">
+    <div jsf:id="mainFieldsBySelectedTransportationOrder" jsf:rendered="#{selectedOrder ne null}" class="row">
         <div class="row">
             <h:outputText value="Настоящим #{selectedOrder.consignor.name} просит оформить транспортировку #{if:getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.cargoType)} в соответствии с месячной заявкой"/>
         </div>
@@ -79,41 +81,16 @@
         </super:wrapper>
     </div>
 
-    <div jsf:id="fieldsFromTNBySelectedTransportationOrder" class="row">
-        <i:inputText label="#{applicationBundle['paymentAssignmentNumber']}"
-                     value="#{order.paymentAssignmentNumber}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
-        <i:datepicker label="#{applicationBundle['paymentAssignmentDate']}"
-                      value="#{order.paymentAssignmentDate}"
-                      disabled="true"
-                      styleClass="col s12 m6"/>
-
-        <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
-                     value="#{order.routeTelegramNumber}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
-        <i:datepicker label="#{applicationBundle['routeTelegramDate']}"
-                      value="#{order.routeTelegramDate}"
-                      disabled="true"
-                      styleClass="col s12 m6"/>
-
-        <i:inputText label="#{applicationBundle['route']}"
-                     value="#{selectedOrder.route.name}"
-                     disabled="true"
-                     styleClass="col s12"/>
-    </div>
-
-    <div class="row">
+    <div jsf:id="formOrderButton"
+         class="row">
         <p:remoteCommand name="updateTransportDocumentsTab"
                          actionListener="#{planBatchEditor.prepare(planBatch)}"
                          process="@this transportationOrderButton"
-                         update="planBatchEditorForm:planBatchEditor:planBatchTabs:planBatchTransportDocumentsTab"
+                         update="planBatchEditorForm:planBatchEditor:content
+                                 planBatchEditorForm:planBatchEditor:planBatchTabs:planBatchTransportDocumentsTab"
                          partialSubmit="true"/>
         <p:commandLink id="transportationOrderButton"
-                       styleClass="btn-small btn-outlined-neutral right"
+                       styleClass="btn-small btn-outlined"
                        value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
                        action="#{planBatchEditor.placeOrder(planBatch)}"
                        rendered="#{planBatchEditor.canBeRenderedSecondaryButtonForTransportationOrderAction()}"
@@ -123,6 +100,33 @@
                 style="display: none"
                 jsf:immediate="true"
                 jsf:action="#{planBatchEditor.downloadTransportationOrderPlacement()}"/>
+    </div>
+
+    <div jsf:id="fieldsFromTransneftBySelectedTransportationOrder" class="row">
+        <i:inputText label="#{applicationBundle['paymentAssignmentNumber']}"
+                     value="#{selectedOrder.paymentAssignmentNumber}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:datepicker label="#{applicationBundle['paymentAssignmentDate']}"
+                      value="#{selectedOrder.paymentAssignmentDate}"
+                      disabled="true"
+                      styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
+                     value="#{selectedOrder.routeTelegramNumber}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:datepicker label="#{applicationBundle['routeTelegramDate']}"
+                      value="#{selectedOrder.routeTelegramDate}"
+                      disabled="true"
+                      styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['route']}"
+                     value="#{selectedOrder.route.name}"
+                     disabled="true"
+                     styleClass="col s12"/>
     </div>
 
     <div class="editor-block">

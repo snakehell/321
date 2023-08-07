@@ -5,7 +5,6 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -44,11 +43,13 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 
 import static java.lang.String.format;
 
@@ -58,9 +59,8 @@ import static java.lang.String.format;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
-    final TransportationOrderService transportationOrderService;
-    final PlanBatchOrderModifyDeterminer modifyDeterminer;
     final PlanBatchCopyStrategy copyStrategy;
+    final PlanBatchOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
 
@@ -74,10 +74,14 @@ public class PlanBatchesManager implements Serializable {
     @Setter
     boolean allSelected;
 
+    @Getter
+    List<PlanBatchReportDto> modifiedPlanBatches = Collections.emptyList();
+
     @PostConstruct
     private void init() {
         if (filters.isFilledCorrectly()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
+            fillModifiedPlanBatches();
         }
     }
 
@@ -88,6 +92,7 @@ public class PlanBatchesManager implements Serializable {
         }
 
         items = planBatchService.getReports(filters.toSearchCriteria());
+        fillModifiedPlanBatches();
         filters.save();
     }
 
@@ -98,6 +103,12 @@ public class PlanBatchesManager implements Serializable {
     public void onItemSelected() {
         allSelected = items.stream()
                 .allMatch(PlanBatchReportDto::isSelected);
+    }
+
+    public void fillModifiedPlanBatches() {
+        modifiedPlanBatches = items.stream()
+                .filter(modifyDeterminer::isModified)
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     public PlanBatchDto getAndOpenTransportDocumentsTab(Integer id) {
@@ -137,32 +148,36 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public String getLabelForTransportationOrderHyperlink(PlanBatchReportDto planBatch) {
+        TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
+
+        if (lastUnloadedOrder != null
+                && lastUnloadedOrder.getTransportationOrderType() == TransportationOrderType.MULTIPLE) {
+            return lastUnloadedOrder.getNumber();
+        }
+
         if (canBeOrderCreated(planBatch) || canBeOrderCorrected(planBatch)) {
-            TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
+            StringJoiner hyperlinkLabelJoiner = new StringJoiner(System.lineSeparator());
 
             if (lastUnloadedOrder == null) {
-                return applicationBundle.getString("formTransportationOrder");
+                return applicationBundle.getString("createOrder");
             } else if (lastUnloadedOrder.getChangeNumber() == 0) {
-                return lastUnloadedOrder.getNumber();
+                hyperlinkLabelJoiner.add(lastUnloadedOrder.getNumber());
             } else {
-                StringJoiner hyperlinkLabelJoiner = new StringJoiner(System.lineSeparator());
                 hyperlinkLabelJoiner.add(format("%s (изм. %s)",
                         lastUnloadedOrder.getNumber(), lastUnloadedOrder.getChangeNumber()));
-
-                if (lastUnloadedOrder.getChangeNumber() == 2) {
-                    hyperlinkLabelJoiner.add(System.lineSeparator());
-
-                    hyperlinkLabelJoiner.add(applicationBundle.getString("correctTransportationOrder"));
-                }
-
-                return hyperlinkLabelJoiner.toString();
             }
+
+            if (modifiedPlanBatches.contains(planBatch)) {
+                hyperlinkLabelJoiner.add(applicationBundle.getString("correctOrder"));
+            }
+
+            return hyperlinkLabelJoiner.toString();
         }
 
         return null;
     }
 
-    public boolean canBeOrderCreated(PlanBatchReportDto planBatchReport) {
+    private boolean canBeOrderCreated(PlanBatchReportDto planBatchReport) {
         var lastPlacedOrder = planBatchReport.getLastUnloadedOrder();
 
         if (lastPlacedOrder != null) {
@@ -172,7 +187,7 @@ public class PlanBatchesManager implements Serializable {
         return commonValidation(planBatchReport);
     }
 
-    public boolean canBeOrderCorrected(PlanBatchReportDto planBatchReport) {
+    private boolean canBeOrderCorrected(PlanBatchReportDto planBatchReport) {
         var lastPlacedOrder = planBatchReport.getLastUnloadedOrder();
 
         if (lastPlacedOrder == null) {
@@ -192,6 +207,10 @@ public class PlanBatchesManager implements Serializable {
         );
 
         return validTypes.contains(planBatchReport.getPlanBatchType());
+    }
+
+    public boolean isModified(PlanBatchReportDto planBatch) {
+        return modifiedPlanBatches.contains(planBatch);
     }
 
     @Component

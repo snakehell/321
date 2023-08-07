@@ -21,6 +21,11 @@ table {
     &.preformatted {
       white-space: pre;
     }
+
+    .disable-hyperlink {
+      pointer-events: none;
+      color: $primary-text-color;
+    }
   }
 
   td, th {
@@ -107,6 +112,12 @@ table {
       background-color: #ffeb3b !important;
     }
   }
+
+  .modified {
+    td {
+      background-color: #faf1bd !important;
+    }
+  }
 }
 
 .table-with-sticky-elements.highlight tbody tr:hover td {
@@ -127,6 +138,10 @@ table {
 
 .rejected {
   color: firebrick;
+}
+
+.previewed {
+  color: #48A0DC;
 }
 
 .confirmed {

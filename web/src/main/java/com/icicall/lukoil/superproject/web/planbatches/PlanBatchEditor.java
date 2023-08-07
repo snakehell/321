@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
@@ -52,6 +53,7 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -83,6 +85,7 @@ import static java.lang.String.format;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final PlanBatchService planBatchService;
+    final UploadDocuments uploadDocuments;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final Uoms uoms;
     final BusinessOperationService businessOperationService;
@@ -140,6 +143,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Setter
     SubsoilTractDto chosenSubsoilTract;
 
+    @Getter
+    boolean isPreview = false;
+
+    @Getter
+    @Setter
+    Integer activeTabIndex;
+
     TransportationOrderPlacementHolder orderPlacementHolder;
 
     @PostConstruct
@@ -156,6 +166,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
         currentStatus = planBatch.getApprovalStatus();
+        isPreview = false;
 
         fillTransportationOrders();
         fillSelectedTransportationOrder();
@@ -215,9 +226,21 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillSelectedTransportationOrder() {
-        selectedTransportationOrder = CollectionUtils.isEmpty(transportationOrders)
-                ? orderPlacementService.buildPreviewTransportationOrder(planBatch)
-                : transportationOrders.get(0);
+        if (!CollectionUtils.isEmpty(transportationOrders))  {
+            TransportationOrderDto lastOrder = transportationOrders.get(0);
+            if (modifyDeterminer.isModified(planBatch, lastOrder)) {
+                var preview = orderPlacementService.buildPreviewTransportationOrder(planBatch, lastOrder);
+                transportationOrders.add(0, preview);
+                selectedTransportationOrder = preview;
+                isPreview = true;
+                return;
+            }
+
+            selectedTransportationOrder = lastOrder;
+            return;
+        }
+
+        selectedTransportationOrder = orderPlacementService.buildPreviewTransportationOrder(planBatch, null);
     }
 
     private void fillBusinessOperations() {
@@ -380,9 +403,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         boolean changedStatus = currentStatus == DRAFT && planBatch.getApprovalStatus() == APPROVED;
 
         if (planBatch.getTransportationOrder() != null
-                && (changedStatus || modifyDeterminer.isModified(planBatch, transportationOrders.get(0)))) {
+                && (changedStatus || modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview()))) {
             planBatch.setTransportationOrder(null);
         }
+    }
+
+    private TransportationOrderDto getLastOrderExceptPreview() {
+        return transportationOrders
+                .stream()
+                .filter(to -> to.getId() != null)
+                .limit(1)
+                .findAny()
+                .orElse(null);
     }
 
     private boolean isSubsoilTractVolumesSpecifiedCorrectly() {
@@ -582,6 +614,28 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         orderPlacementExporter.downloadReport(orderPlacementHolder);
     }
 
+    public void checkPossibilityToDownloadHistoryVersion() {
+        try {
+            uploadDocuments.getDocumentByHeader(selectedTransportationOrder.getUploadDocumentHeaderId());
+        } catch (EmptyResultDataAccessException e) {
+            Toasts.showError(messagesBundle.getString("unableToFindDocument"));
+            return;
+        }
+
+        clickHiddenDownloadOrderHistoryVersion();
+    }
+
+    public void downloadTransportationOrderHistoryVersion() throws IOException {
+        var uploadDocument =
+                uploadDocuments.getDocumentByHeader(selectedTransportationOrder.getUploadDocumentHeaderId());
+        orderPlacementExporter.downloadHistoryReport(uploadDocument);
+    }
+
+    private void clickHiddenDownloadOrderHistoryVersion() {
+        String clickDownloadButtonScript = "document.getElementById('hiddenDownloadOrderHistoryVersion').click()";
+        Ajax.oncomplete(clickDownloadButtonScript);
+    }
+
     private void clickHiddenDownloadButton() {
         if (!FacesContext.getCurrentInstance().isValidationFailed()) {
             String clickDownloadButtonScript = "document.getElementById('hiddenDownloadPlaceOrder').click()";
@@ -602,13 +656,20 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {
-        if (planBatch == null) {
+        if (planBatch == null || planBatch.getId() == null) {
             return false;
         }
 
         boolean isNewTransportationOrder = transportationOrders.size() == 0;
-        boolean isEditedPlanBatch = transportationOrders.size() > 0
-                && modifyDeterminer.isModified(planBatch, transportationOrders.get(0));
+
+        TransportationOrderDto lastOrderExceptPreview = null;
+        if (transportationOrders.size() > 0) {
+            lastOrderExceptPreview = getLastOrderExceptPreview();
+        }
+
+        boolean isEditedPlanBatch = lastOrderExceptPreview != null
+                && modifyDeterminer.isModified(planBatch, lastOrderExceptPreview)
+                && selectedTransportationOrder.getChangeNumber() > lastOrderExceptPreview.getChangeNumber();
 
         return isNewTransportationOrder || isEditedPlanBatch;
     }
@@ -620,7 +681,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return false;
         }
 
-        return tankerload.getDestinationPoint().getName().startsWith("п.");
+        return planBatch.getDestinationPoint().getKnote().startsWith("V");
     }
 
     @Getter

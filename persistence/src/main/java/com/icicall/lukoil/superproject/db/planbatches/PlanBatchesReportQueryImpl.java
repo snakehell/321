@@ -119,14 +119,13 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TRANSPORTATION_CONTRACTS.ID,
                         TRANSPORTATION_CONTRACTS.REGISTRY_NUMBER,
                         TRANSPORTATION_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
-                        TRANSPORTATION_ORDERS.NUMBER,
-                        TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER,
-                        TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE,
-                        TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER,
-                        TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE,
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
                         lastUnloadedOrdersTable.field(MAX_CHANGE_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
@@ -147,12 +146,11 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .leftJoin(ROUTE_NODES).on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(ROUTE_NODES.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
-                .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .leftJoin(CUSTOM_CARGO_DECLARATIONS).on(PLAN_BATCHES.CCD_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
                 .outerApply(volumeAmount)
                 .outerApply(currentRequestStatus)
-                .where(buildCondition(searchCriteria, availableMtrClasses));
+                .where(buildCondition(searchCriteria, availableMtrClasses, lastUnloadedOrdersTable));
 
         return query.fetch(
                 r -> convert(r,
@@ -204,11 +202,12 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     }
 
     private Condition buildCondition(PlanBatchSearchCriteria searchCriteria,
-                                     Table<? extends Record> availableMtrClasses) {
+                                     Table<? extends Record> availableMtrClasses,
+                                     Table<? extends Record> lastUnloadOrders) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
-            condition = condition.and(buildSearchTemplateCondition(searchCriteria.getTemplate()));
+            condition = condition.and(buildSearchTemplateCondition(searchCriteria.getTemplate(), lastUnloadOrders));
         }
 
         if (searchCriteria.getPlanBatchType() != null) {
@@ -248,7 +247,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         return condition;
     }
 
-    private Condition buildSearchTemplateCondition(@NonNull String template) {
+    private Condition buildSearchTemplateCondition(@NonNull String template,
+                                                   Table<? extends Record> lastUnloadOrders) {
         val searchTemplate = QueryUtils.getPatternToLikeCondition(template.strip());
 
         return (PLAN_BATCHES.ID.cast(String.class).like(searchTemplate))
@@ -256,9 +256,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .or(PURCHASE_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(SALES_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(TRANSPORTATION_ORDERS.NUMBER.likeIgnoreCase(searchTemplate))
-                .or(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(searchTemplate));
+                .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.NUMBER).likeIgnoreCase(searchTemplate))
+                .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER)
+                        .likeIgnoreCase(searchTemplate))
+                .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER).likeIgnoreCase(searchTemplate));
     }
 
     //TODO: refactor by plan batch types

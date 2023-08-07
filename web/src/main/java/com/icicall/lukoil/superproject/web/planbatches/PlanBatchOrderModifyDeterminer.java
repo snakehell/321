@@ -1,11 +1,13 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
@@ -18,23 +20,26 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.function.Function;
 
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchOrderModifyDeterminer {
     TransportationOrderService transportationOrderService;
+    PlanBatchService planBatchService;
 
-    public boolean isModified(PlanBatchDto planBatch) {
-        var lastOrder = transportationOrderService.findLastLinkedTransportationOrder(planBatch.getId())
-                .map(this::buildDeterminerDto)
-                .orElse(null);
+    public boolean isModified(PlanBatchReportDto planBatchReportDto) {
+        TransportationOrderDto lastUnloadedOrder = planBatchReportDto.getLastUnloadedOrder();
 
-        if (lastOrder == null) {
+        if (lastUnloadedOrder == null) {
             return false;
         }
 
-        return !buildDeterminerDto(planBatch).equals(lastOrder);
+        var planBatch = planBatchService.get(planBatchReportDto.getId());
+        var lastOrder = transportationOrderService.get(lastUnloadedOrder.getId());
+
+        return isModified(planBatch, lastOrder);
     }
 
     public boolean isModified(PlanBatchDto planBatch, TransportationOrderDto lastOrder) {
@@ -46,32 +51,6 @@ public class PlanBatchOrderModifyDeterminer {
     }
 
     private OrderFieldsModifyDeterminer buildDeterminerDto(PlanBatchDto planBatch) {
-        CustomCargoDeclarationDto ccd = planBatch.getCustomCargoDeclaration();
-        String ccdExternalNumber = ccd != null
-                ? ccd.getExternalNumber()
-                : null;
-
-        TankerloadDto tankerload = planBatch.getTankerload();
-        String portPosition = tankerload != null
-                ? tankerload.getLoadingOrderPosition()
-                : null;
-        LocalDate shippingDateSince = tankerload != null
-                ? tankerload.getShippingDateSince()
-                : null;
-        LocalDate shippingDateTill = tankerload != null
-                ? tankerload.getShippingDateTill()
-                : null;
-
-        CountryDto destinationCountry = planBatch.getDestinationCountry();
-        String destinationCountryName = destinationCountry != null
-                ? destinationCountry.getName()
-                : null;
-
-        CounterpartyDto consignor = planBatch.getConsignor();
-        String consignorName = consignor != null
-                ? consignor.getName()
-                : null;
-
         return new OrderFieldsModifyDeterminer(
                 planBatch.getMarket(),
                 planBatch.getAmount().getValue(),
@@ -80,30 +59,20 @@ public class PlanBatchOrderModifyDeterminer {
                 planBatch.getMaterial().getName(),
                 planBatch.getDeparturePoint().getName(),
                 planBatch.getDestinationPoint().getName(),
-                destinationCountryName,
+                extractField(planBatch.getDestinationCountry(), CountryDto::getName),
                 planBatch.getProducer().getName(),
                 planBatch.getConsignee().getName(),
-                consignorName,
+                extractField(planBatch.getConsignor(), CounterpartyDto::getName),
                 planBatch.getTransportationTariffPayer().getName(),
                 planBatch.isHeadLossCalculated(),
-                ccdExternalNumber,
-                portPosition,
-                shippingDateSince,
-                shippingDateTill
+                extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber),
+                extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition),
+                extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince),
+                extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill)
         );
     }
 
     private OrderFieldsModifyDeterminer buildDeterminerDto(TransportationOrderDto lastOrder) {
-        CountryDto destinationCountry = lastOrder.getDestinationCountry();
-        String destinationCountryName = destinationCountry != null
-                ? destinationCountry.getName()
-                : null;
-
-        CounterpartyDto consignor = lastOrder.getConsignor();
-        String consignorName = consignor != null
-                ? consignor.getName()
-                : null;
-
         return new OrderFieldsModifyDeterminer(
                 lastOrder.getMarket(),
                 lastOrder.getQuantity(),
@@ -112,10 +81,10 @@ public class PlanBatchOrderModifyDeterminer {
                 lastOrder.getMaterial().getName(),
                 lastOrder.getDeparturePoint().getName(),
                 lastOrder.getDestinationPoint().getName(),
-                destinationCountryName,
+                extractField(lastOrder.getDestinationCountry(), CountryDto::getName),
                 lastOrder.getProducer().getName(),
                 lastOrder.getConsignee().getName(),
-                consignorName,
+                extractField(lastOrder.getConsignor(), CounterpartyDto::getName),
                 lastOrder.getTariffPayer().getName(),
                 lastOrder.isHeadLossCalculated(),
                 lastOrder.getCcd(),
@@ -123,6 +92,13 @@ public class PlanBatchOrderModifyDeterminer {
                 lastOrder.getShippingDateSince(),
                 lastOrder.getShippingDateTill()
         );
+    }
+
+    private <E, T> T extractField(E source, Function<E, T> fieldExtractor) {
+        if (source == null) {
+            return null;
+        }
+        return fieldExtractor.apply(source);
     }
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)

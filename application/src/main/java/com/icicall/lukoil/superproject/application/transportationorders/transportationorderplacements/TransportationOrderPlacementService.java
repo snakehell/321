@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.transportationorders.transpo
 
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -17,7 +18,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
@@ -80,6 +80,7 @@ public class TransportationOrderPlacementService {
                 .shippingPeriod(planBatch.getShippingPeriod())
                 .creationDate(LocalDate.now())
                 .transportationOrderType(placementConfig.getOrderType())
+                .notes(planBatch.getNote())
                 .planBatch(planBatch);
 
         if (linkedTransportationOrder != null) {
@@ -104,17 +105,26 @@ public class TransportationOrderPlacementService {
         return newTransportationOrder;
     }
 
-    public TransportationOrderDto buildPreviewTransportationOrder(PlanBatchDto planBatch) {
-        var orderId = Optional.ofNullable(planBatch.getTransportationOrder())
-                .map(TransportationOrderDto::getId)
-                .orElse(null);
+    public TransportationOrderDto buildPreviewTransportationOrder(PlanBatchDto planBatch,
+                                                                  TransportationOrderDto lastOrder) {
+        if (planBatch.getId() == null) {
+            return null;
+        }
 
-        return TransportationOrderDto.builder()
-                .id(orderId)
+        return lastOrder == null
+                ? buildPreviewTransportationOrder(planBatch, null, null)
+                : buildPreviewTransportationOrder(planBatch, lastOrder.getNumber(), lastOrder.getChangeNumber() + 1);
+    }
+
+    private TransportationOrderDto buildPreviewTransportationOrder(PlanBatchDto planBatch,
+                                                                   String number,
+                                                                   Integer changeNumber) {
+        var builder = TransportationOrderDto.builder()
+                .number(number)
                 .consignor(planBatch.getConsignor())
                 .transportationContract(planBatch.getTransportationContract())
                 .material(planBatch.getMaterial())
-                .quantity(planBatch.getAmount().getValue())
+                .quantity(extractField(planBatch.getAmount(), AmountDto::getValue))
                 .headLossCalculated(planBatch.isHeadLossCalculated())
                 .producer(planBatch.getProducer())
                 .departurePoint(planBatch.getDeparturePoint())
@@ -129,8 +139,14 @@ public class TransportationOrderPlacementService {
                 .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
                 .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
                 .shippingPeriod(planBatch.getShippingPeriod())
-                .planBatch(planBatch)
-                .build();
+                .notes(planBatch.getNote())
+                .planBatch(planBatch);
+
+        if (changeNumber != null) {
+            builder.changeNumber(changeNumber);
+        }
+
+        return builder.build();
     }
 
     private <E, T> T extractField(E source, Function<E, T> fieldExtractor) {
