@@ -3,6 +3,8 @@ package com.icicall.lukoil.superproject.application.transportationorders;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
@@ -11,6 +13,7 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +34,7 @@ public class TransportationOrderService {
     TransportationOrderMapper transportationOrderMapper;
     PlanBatchService planBatchService;
     PlanBatchMapper planBatchMapper;
+    ApplicationEventPublisher publisher;
 
     public Collection<TransportationOrder> getRequestedEntities(@NonNull UUID integrationRequestId) {
         return requestedEntitiesFindQuery.perform(integrationRequestId);
@@ -105,5 +109,19 @@ public class TransportationOrderService {
         TransportationOrder transportationOrder = transportationOrders.get(id);
         transportationOrder.setExternalCode(externalCode);
         transportationOrders.add(transportationOrder);
+    }
+
+    @Transactional
+    public void importPlacedTransportationOrders(List<TransportationOrderDto> placedOrders,
+                                                 UploadDocumentDto uploadDocument) {
+        publisher.publishEvent(new SaveUploadedFileEvent(uploadDocument));
+
+        updateTransportationOrdersHeaderId(placedOrders, uploadDocument.getHeader().getId());
+    }
+
+    private void updateTransportationOrdersHeaderId(List<TransportationOrderDto> placedOrders, UUID headerId) {
+        placedOrders.stream()
+                .peek(order -> order.setUploadDocumentHeaderId(headerId))
+                .forEach(this::save);
     }
 }
