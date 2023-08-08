@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.domain.main.transportationorders;
 
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.countries.Country;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -145,6 +146,13 @@ public class TransportationOrder {
     @ManyToOne
     @JoinColumn(name = "destination_point_id")
     RouteNode destinationPoint;
+
+    /**
+     * Страна назначения (код справочника КССС «Страны»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "destination_country_id")
+    Country destinationCountry;
 
     /**
      * Производитель (код справочника КССС «Контрагенты»).
@@ -313,4 +321,12 @@ public class TransportationOrder {
     @Enumerated(EnumType.STRING)
     @NotNull
     TransportationOrderType transportationOrderType;
+
+    /**
+     * Внешний код S/4HANA.
+     */
+    @Column(name = "route_telegram_external_code")
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    String routeTelegramExternalCode;
 }

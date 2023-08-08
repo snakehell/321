@@ -116,9 +116,11 @@ public class ServicePaymentMergeStrategy
         servicePayment.setQuantityOut(convertToVolume(dto.getOutput(), ConversionUtils.THOUSAND));
         servicePayment.setPaymentSum(convertToVolume(dto.getPaymentSum()));
         servicePayment.setTaxSum(convertToVolume(dto.getTax()));
+        servicePayment.setTaxRate(ConversionUtils.convertToBigDecimal(dto.getTaxRate())
+                .map(p -> p.movePointRight(2))
+                .orElse(null));
         servicePayment.setTotalSum(convertToVolume(dto.getTotalSum()));
         servicePayment.setTariffRate(convertToVolume(dto.getTariffRate()));
-        servicePayment.setTaxSum(convertToVolume(dto.getTax()));
 
         Optional<Currency> foundCurrency = Optional.ofNullable(dto.getTariffCurrency())
                 .map(String::trim)

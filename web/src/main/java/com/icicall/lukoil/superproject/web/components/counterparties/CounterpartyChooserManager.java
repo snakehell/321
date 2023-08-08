@@ -8,6 +8,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
@@ -24,7 +25,9 @@ public class CounterpartyChooserManager {
     ResourceBundle messagesBundle;
 
     public List<CounterpartyDto> search(CounterpartySearchCriteria searchCriteria) {
-        if (!StringUtils.hasText(searchCriteria.getNameTemplate()) && !StringUtils.hasText(searchCriteria.getCode())) {
+        if (!StringUtils.hasText(searchCriteria.getNameTemplate())
+                && !StringUtils.hasText(searchCriteria.getCode())
+                && CollectionUtils.isEmpty(searchCriteria.getRoles())) {
             Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return new ArrayList<>();
         }

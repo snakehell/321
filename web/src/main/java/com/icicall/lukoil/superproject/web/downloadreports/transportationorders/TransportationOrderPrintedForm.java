@@ -63,6 +63,9 @@ public class TransportationOrderPrintedForm {
     @Builder.Default
     AttorneyPrintedForm attorney = DEFAULT_ATTORNEY;
 
+    @Builder.Default
+    String executive = DEFAULT_VALUE;
+
     @Value
     @Builder
     public static class TransportationOrderPrintedFormItem {
@@ -143,6 +146,12 @@ public class TransportationOrderPrintedForm {
          */
         @Builder.Default
         String destinationPoint = DEFAULT_VALUE;
+
+        /**
+         * Страна назначения.
+         */
+        @Builder.Default
+        String destinationCountry = DEFAULT_VALUE;
 
         /**
          * Грузополучатель.

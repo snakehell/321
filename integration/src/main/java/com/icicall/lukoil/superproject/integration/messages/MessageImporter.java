@@ -7,6 +7,8 @@ import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMessageService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.transportationorders.servicepayments.ServicePaymentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.StTransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.domain.main.messages.Response;
@@ -40,6 +42,8 @@ public class MessageImporter {
     TransshipmentActService transshipmentActService;
     InventoryService inventoryService;
     PlanBatchService planBatchService;
+    TransportationOrderService transportationOrderService;
+    ServicePaymentService servicePaymentService;
 
     @RabbitListener(queues = RabbitConfig.INCOMING_PROCESSING_STATUSES_QUEUE)
     public void doImport(ProcessingStatusMessageDto dto) {
@@ -79,6 +83,13 @@ public class MessageImporter {
                 break;
             case PLAN_BATCHES:
                 planBatchService.updateExternalCode(Integer.parseInt(dto.getDocumentId()), dto.getDocumentNumber());
+                break;
+            case ROUTE_TELEGRAMS:
+                transportationOrderService.updateExternalCode(UUID.fromString(dto.getDocumentId()),
+                        dto.getDocumentNumber());
+                break;
+            case PAYMENT_ASSIGNMENTS:
+                servicePaymentService.updateExternalCode(UUID.fromString(dto.getDocumentId()), dto.getDocumentNumber());
                 break;
             case INVENTORY_ACTS:
                 inventoryService.updateExternalCode(UUID.fromString(dto.getDocumentId()), dto.getDocumentNumber());

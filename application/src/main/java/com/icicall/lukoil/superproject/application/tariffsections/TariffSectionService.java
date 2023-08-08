@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static java.util.stream.Collectors.toList;
@@ -44,5 +45,9 @@ public class TariffSectionService {
     @Transactional
     public TariffSection save(TariffSection tariffSection) {
         return tariffSections.add(tariffSection);
+    }
+
+    public Optional<TariffSection> findByCode(String code) {
+        return tariffSections.findByCode(code);
     }
 }

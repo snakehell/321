@@ -5,8 +5,9 @@ USER root
 RUN groupadd spring
 RUN useradd -g spring spring
 
-RUN apt-get update
-RUN apt-get -y install iputils-ping
+RUN apt-get update && \
+    apt-get -y install iputils-ping && \
+    apt-get -y install unzip
 
 WORKDIR /
 
@@ -25,7 +26,21 @@ COPY --chown=spring:spring ${JAR_FILE} app/app.jar
 
 RUN mkdir app/log && chown spring:spring app/log
 
+# Add lukoil certificates
+WORKDIR /certificates_setup
+
+COPY --chown=spring:spring cert.zip .
+RUN unzip cert.zip -d certificates && \
+    rm cert.zip
+
+COPY --chown=spring:spring add-lukoil-certificates-to-cacerts.sh .
+RUN chmod +x add-lukoil-certificates-to-cacerts.sh
+
+RUN ./add-lukoil-certificates-to-cacerts.sh
+
 USER spring:spring
+
+WORKDIR /
 
 ARG BUILD_PROFILE
 RUN app/extract-and-remove-jar-if-dev-environment.sh

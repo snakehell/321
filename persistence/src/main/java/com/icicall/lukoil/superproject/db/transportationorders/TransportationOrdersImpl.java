@@ -43,6 +43,11 @@ public class TransportationOrdersImpl implements TransportationOrders {
     }
 
     @Override
+    public TransportationOrder get(UUID id) {
+        return entityManager.find(TransportationOrder.class, id);
+    }
+
+    @Override
     public TransportationOrder add(TransportationOrder transportationOrder) {
         return entityManager.merge(transportationOrder);
     }
@@ -81,6 +86,16 @@ public class TransportationOrdersImpl implements TransportationOrders {
                 .limit(1);
 
         return jooq.fetchOptional(query, TransportationOrder.class);
+    }
+
+    @Override
+    public TransportationOrder getByChangeNumber(@NonNull Integer planBatchId, @NonNull Integer changeNumber) {
+        val query = jooq.create()
+                .selectFrom(TRANSPORTATION_ORDERS)
+                .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(planBatchId)
+                        .and(TRANSPORTATION_ORDERS.CHANGE_NUMBER.eq(changeNumber)));
+
+        return jooq.fetchSingle(query, TransportationOrder.class);
     }
 
     private Condition buildCondition(TransportationOrderSearchCriteria searchCriteria) {

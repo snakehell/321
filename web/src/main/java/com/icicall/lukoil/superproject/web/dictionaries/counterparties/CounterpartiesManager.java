@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
@@ -40,7 +42,8 @@ public class CounterpartiesManager implements Serializable {
         CounterpartySearchCriteria searchCriteria = filters.toSearchCriteria();
 
         if (!StringUtils.hasText(searchCriteria.getNameTemplate())
-                && !StringUtils.hasText(searchCriteria.getCode())) {
+                && !StringUtils.hasText(searchCriteria.getCode())
+                && CollectionUtils.isEmpty(searchCriteria.getRoles())) {
             Toasts.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
             return;
         }
@@ -61,11 +64,13 @@ public class CounterpartiesManager implements Serializable {
     public static class Filters implements Serializable {
         String template;
         String code;
+        List<Role> roles;
 
         public CounterpartySearchCriteria toSearchCriteria() {
             return CounterpartySearchCriteria.builder()
                     .nameTemplate(template)
                     .code(code)
+                    .roles(roles)
                     .build();
         }
     }

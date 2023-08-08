@@ -6,6 +6,7 @@ import lombok.NonNull;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface SupplyConditions {
 
@@ -14,4 +15,6 @@ public interface SupplyConditions {
     SupplyCondition add(SupplyCondition supplyCondition);
 
     Collection<SupplyCondition> getAll(@NonNull SupplyConditionSearchCriteria searchCriteria);
+
+    SupplyCondition get(UUID id);
 }

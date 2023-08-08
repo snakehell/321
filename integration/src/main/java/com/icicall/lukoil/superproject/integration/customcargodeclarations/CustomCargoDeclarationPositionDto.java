@@ -42,4 +42,21 @@ public class CustomCargoDeclarationPositionDto {
      */
     @NotBlank(message = "Описание не указано")
     String description;
+
+    /**
+     * Вес брутто.
+     */
+    @NotNull(message = "Вес брутто не указан")
+    BigDecimal grossWeight;
+
+    /**
+     * Вес нетто.
+     */
+    @NotNull(message = "Вес нетто не указан")
+    BigDecimal netWeight;
+
+    /**
+     * Ссылка на ПВД.
+     */
+    String temporaryCustomDeclaration;
 }

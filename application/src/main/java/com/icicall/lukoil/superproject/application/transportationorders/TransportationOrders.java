@@ -12,6 +12,8 @@ public interface TransportationOrders {
 
     Optional<TransportationOrder> find(TransportationOrderSearchCriteria searchCriteria);
 
+    TransportationOrder get(UUID id);
+
     TransportationOrder add(TransportationOrder transportationOrder);
 
     Collection<TransportationOrder> getAll(@NonNull TransportationOrderSearchCriteria searchCriteria);
@@ -19,4 +21,6 @@ public interface TransportationOrders {
     int getNextSerialNumber(@NonNull UUID transportationContractId);
 
     Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
+
+    TransportationOrder getByChangeNumber(@NonNull Integer planBatchId, @NonNull Integer changeNumber);
 }

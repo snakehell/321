@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.util.Collection;
+import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
 import static org.jooq.impl.DSL.noCondition;
@@ -34,6 +35,15 @@ public class CountriesImpl implements Countries {
                 .from(COUNTRIES)
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, Country.class);
+    }
+
+    @Override
+    public Optional<Country> findByCode(String code) {
+        var query = jooq.create()
+                .selectFrom(COUNTRIES)
+                .where(COUNTRIES.CODE.eq(code));
+
+        return jooq.fetchOptional(query, Country.class);
     }
 
     private Condition buildCondition(CountrySearchCriteria searchCriteria) {

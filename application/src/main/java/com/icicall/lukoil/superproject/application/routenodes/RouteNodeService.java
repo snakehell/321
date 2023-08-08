@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -20,27 +21,31 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RouteNodeService {
-    RouteNodes resources;
+    RouteNodes routeNodes;
     RouteNodeMapper mapper;
 
     public Optional<RouteNode> findByCode(String code) {
-        return resources.findByCode(code);
+        return routeNodes.findByCode(code);
     }
 
     public Optional<RouteNode> findByCode(
             String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging) {
-        return resources.findByCode(code, externalEncodingDictionaryBelonging);
+        return routeNodes.findByCode(code, externalEncodingDictionaryBelonging);
     }
 
     @Transactional
     public RouteNode save(RouteNode routeNode) {
-        return resources.add(routeNode);
+        return routeNodes.add(routeNode);
     }
 
     public List<RouteNodeDto> getAll(@NonNull RouteNodeSearchCriteria searchCriteria) {
-        return resources.getAll(searchCriteria)
+        return routeNodes.getAll(searchCriteria)
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    public RouteNodeDto get(UUID id) {
+        return mapper.mapToDto(routeNodes.get(id));
     }
 }

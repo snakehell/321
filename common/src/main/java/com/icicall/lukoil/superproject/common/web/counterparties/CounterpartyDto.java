@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.counterparties;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -10,6 +11,8 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -33,4 +36,8 @@ public class CounterpartyDto implements Serializable, Identifiable<UUID> {
     String inn;
     String railwayCode;
     boolean active;
+    @Builder.Default
+    List<Role> roles = new ArrayList<>();
+    @Builder.Default
+    List<RouteNodeDto> linkedRouteNodes = new ArrayList<>();
 }

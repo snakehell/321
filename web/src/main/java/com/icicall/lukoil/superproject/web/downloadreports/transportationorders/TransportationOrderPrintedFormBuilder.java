@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
@@ -47,20 +48,20 @@ public class TransportationOrderPrintedFormBuilder {
 
         builder.creation(isCreation(transportationOrder));
         builder.single(isSingle(transportationOrder));
-        builder.cargoType(holder.getPlanBatch().getCargoType());
+        builder.cargoType(transportationOrder.getPlanBatch().getCargoType());
         builder.attorney(buildAttorney());
+        builder.executive(transportationOrder.getExecutive());
 
         return builder.build();
     }
 
     private TransportationOrderPrintedFormHeaderInfo buildHeaderInfo(TransportationOrderPrintedFormHolder holder) {
         var transportationOrder = holder.getTransportationOrder();
-        var planBatch = holder.getPlanBatch();
 
         return TransportationOrderPrintedFormHeaderInfo.builder()
                 .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
                 .consignor(transportationOrder.getConsignor().getName())
-                .cargoType(buildCargoType(planBatch.getCargoType()))
+                .cargoType(buildCargoType(transportationOrder.getPlanBatch().getCargoType()))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .build();
@@ -98,6 +99,10 @@ public class TransportationOrderPrintedFormBuilder {
                 ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateTill())
                 : "";
 
+        val destinationCountry = transportationOrder.getDestinationCountry() != null
+                ? transportationOrder.getDestinationCountry().getName()
+                : "";
+
         return TransportationOrderPrintedFormItem.builder()
                 .consignor(transportationOrder.getConsignor().getName())
                 .salesOrder(transportationOrder.getNumber())
@@ -110,6 +115,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())
                 .destinationPoint(transportationOrder.getDestinationPoint().getName())
+                .destinationCountry(destinationCountry)
                 .consignee(transportationOrder.getConsignee().getName())
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())

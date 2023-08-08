@@ -151,6 +151,39 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник КССС "Транспортные узлы".
+     */
+    @Bean
+    public Workplace routeNodesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.routeNodes")
+                .path("/dictionaries/routeNodes.xhtml")
+                .build();
+    }
+
+    /**
+     * Справочник КССС "Условия поставок".
+     */
+    @Bean
+    public Workplace supplyConditionsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.supplyConditions")
+                .path("/dictionaries/supplyConditions.xhtml")
+                .build();
+    }
+
+    /**
+     * Справочник КССС "Направления поставок".
+     */
+    @Bean
+    public Workplace supplyDirectionsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.supplyDirections")
+                .path("/dictionaries/supplyDirections.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Тарифы".
      */
     @Bean
@@ -158,6 +191,17 @@ public class WorkplacesConfig {
         return Workplace.builder()
                 .id("dictionaries.tariffs")
                 .path("/dictionaries/tariffs.xhtml")
+                .build();
+    }
+
+    /**
+     * Справочник "Районы сбыта".
+     */
+    @Bean
+    public Workplace salesPlacesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.salesPlaces")
+                .path("/dictionaries/salesPlaces.xhtml")
                 .build();
     }
 }

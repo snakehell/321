@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.transportationorders.ServiceP
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
+import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -32,9 +33,6 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                                         PaymentAssignmentPositionDto position = buildPosition(p);
                                         paymentAssignment.getPositions().add(position);
                                     }));
-
-                    //TODO: check fields - compounded sign and route
-
                     return paymentAssignments.values().stream();
                 })
                 .collect(Collectors.toList());
@@ -51,8 +49,7 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         paymentAssignment.setQuantityIn(getQuantityIn(transportationOrder));
         paymentAssignment.setQuantityOut(getQuantityOut(transportationOrder));
         paymentAssignment.setUomCode(KsssCodeConstants.Uom.TON);
-        //TODO: replace with external code
-        paymentAssignment.setRouteCode(transportationOrder.getRoute().getId().toString());
+        paymentAssignment.setRouteCode(transportationOrder.getRoute().getCode());
         paymentAssignment.setShippingPeriod(transportationOrder.getShippingPeriod().atEndOfMonth());
         paymentAssignment.setPurchaseContractRegistryNumber(
                 transportationOrder.getTransportationContract().getRegistryNumber());
@@ -86,7 +83,9 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
             dto.setVatRate(servicePayment.getTaxRate().intValue());
         }
 
-        dto.setDeleted(resolveDeletedSign(servicePayment.getOrderService().getTransportationOrder().isDeleted()));
+        dto.setDeleted(EntityUtils.resolveDeletedSign(servicePayment.getOrderService()
+                .getTransportationOrder()
+                .isDeleted()));
         dto.setTariffSections(buildTariffSections(servicePayment.getOrderService()));
 
         //TODO: check field - parentPositionId, paymentCode, bankAccount, correspondentAccount, bic
@@ -121,9 +120,5 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                         .thenComparing(OrderService::getServiceSerialNumber))
                 .map(OrderService::getQuantityOut)
                 .orElse(null);
-    }
-
-    private Boolean resolveDeletedSign(boolean deleted) {
-        return deleted ? true : null;
     }
 }

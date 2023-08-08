@@ -1,3 +1,5 @@
+@import "variables";
+
 // NOTE: suppress false-positive error message here, because IDEA don't know about Sass files from classpath
 //noinspection CssUnknownTarget
 @import "META-INF/resources/portal/sass/portal";
@@ -9,3 +11,4 @@
 @import "route_sections";
 @import "files_loading";
 @import "transportationOrderMultiplePlacementPopup";
+@import "plan_batches";

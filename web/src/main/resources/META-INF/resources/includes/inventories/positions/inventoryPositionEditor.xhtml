@@ -13,6 +13,8 @@
                        var="CargoType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                        var="ContractType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                       var="Role"/>
 
     <div jsf:id="inventoryPositionEditor"
          jsf:rendered="#{inventoryPositionEditor.opened}"
@@ -52,6 +54,7 @@
 
                     <super:counterpartyChooser label="#{applicationBundle['refinery']}"
                                                value="#{position.refinery}"
+                                               roles="#{[Role.NPZ]}"
                                                required="true"
                                                styleClass="col s12 m6"/>
 

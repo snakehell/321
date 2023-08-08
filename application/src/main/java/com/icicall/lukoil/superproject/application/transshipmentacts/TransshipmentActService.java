@@ -61,9 +61,10 @@ public class TransshipmentActService {
 
     @Transactional
     public void save(TransshipmentActDto transshipmentActDto) {
-        Approval currentApproval = transshipmentActDto.getId() == null
-                ? null
-                : transshipmentActs.get(transshipmentActDto.getId()).getApproval();
+        Approval currentApproval = Optional.ofNullable(transshipmentActDto.getId())
+                .map(transshipmentActs::get)
+                .map(TransshipmentAct::getApproval)
+                .orElse(null);
 
         if (currentApproval == null
                 || currentApproval.getStatus() == null
@@ -72,11 +73,11 @@ public class TransshipmentActService {
             transshipmentActDto.setApprovalStatusTimestamp(currentTimestamp);
         }
 
-        transshipmentActs.add(mapper.mapToEntity(transshipmentActDto));
+        TransshipmentActDto saved = mapper.mapToDto(transshipmentActs.add(mapper.mapToEntity(transshipmentActDto)));
 
         if (transshipmentActDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.ACTS, transshipmentActDto);
+            integrationRequestService.post(DataFlow.ACTS, saved);
         }
     }
 

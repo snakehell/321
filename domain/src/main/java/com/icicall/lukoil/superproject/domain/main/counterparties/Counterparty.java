@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.counterparties;
 
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -8,11 +9,21 @@ import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
 
+import javax.persistence.CollectionTable;
 import javax.persistence.Column;
+import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -117,4 +128,17 @@ public class Counterparty {
     @Column(name = "active", nullable = false)
     @ToString.Include
     boolean active;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "counterparty_roles",
+            joinColumns = @JoinColumn(name = "counterparty_id"))
+    @Column(name = "role")
+    @Enumerated(EnumType.STRING)
+    List<Role> roles = new ArrayList<>();
+
+    @ManyToMany
+    @JoinTable(name = "counterparties_route_nodes",
+            joinColumns = @JoinColumn(name = "counterparty_id"),
+            inverseJoinColumns = @JoinColumn(name = "route_node_id"))
+    List<RouteNode> linkedRouteNodes;
 }
