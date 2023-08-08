@@ -102,8 +102,8 @@
                                                        value="#{filters.producer}"
                                                        styleClass="col s12 m6 xl12"/>
 
-                            <super:supplyDirectionChooser label="#{applicationBundle['supplyDirection']}"
-                                                          value="#{filters.supplyDirection}"
+                            <super:salesPlaceChooser label="#{applicationBundle['supplyDirection']}"
+                                                          value="#{filters.salesPlace}"
                                                           styleClass="col s12 m6 xl12"/>
 
                             <super:contractChooser label="#{applicationBundle['purchaseContract']}"
@@ -334,11 +334,11 @@
                             <h:outputText value="#{item.producerName}"/>
                         </p:column>
 
-                        <p:column id="destinationPoint"
-                                  headerText="#{applicationBundle['destinationPoint']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('destinationPoint')}"
+                        <p:column id="supplyDirection"
+                                  headerText="#{applicationBundle['supplyDirection']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('supplyDirection')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.destinationPointName}"/>
+                            <h:outputText value="#{item.salesPlaceName}"/>
                         </p:column>
 
                         <p:column id="shippingMonth"
@@ -362,7 +362,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('volume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.volume}">
-                                <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
                             </h:outputText>
                         </p:column>
 
@@ -371,7 +371,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('shippedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.shippedVolume}">
-                                <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
                             </h:outputText>
                         </p:column>
 

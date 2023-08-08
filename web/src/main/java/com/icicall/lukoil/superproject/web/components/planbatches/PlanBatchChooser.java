@@ -5,7 +5,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -17,7 +17,7 @@ public class PlanBatchChooser extends UINamingContainer {
 
     public PlanBatchSearchCriteria getSearchCriteria(String userName) {
         CounterpartyDto producer = getProducer();
-        SupplyDirectionDto supplyDirection = getSupplyDirection();
+        SalesPlaceDto salesPlace = getSalesPlace();
         String cargoNameTemplate = getCargoNameTemplate();
 
         return PlanBatchSearchCriteria.builder()
@@ -36,9 +36,9 @@ public class PlanBatchChooser extends UINamingContainer {
                 .producerNameTemplate(producer == null
                         ? getProducerNameTemplateValue()
                         : null)
-                .supplyDirection(supplyDirection)
-                .supplyDirectionNameTemplate(supplyDirection == null
-                        ? getSupplyDirectionNameTemplateValue()
+                .salesPlace(salesPlace)
+                .salesPlaceNameTemplate(salesPlace == null
+                        ? getSalesPlaceNameTemplateValue()
                         : null)
                 .build();
     }
@@ -96,25 +96,25 @@ public class PlanBatchChooser extends UINamingContainer {
         return (String) getStateHelper().get(PropertyKeys.producerNameTemplate);
     }
 
-    public String getSupplyDirectionNameTemplate() {
-        SupplyDirectionDto supplyDirection = getSupplyDirection();
-        if (supplyDirection != null) {
-            return supplyDirection.getName();
+    public String getSalesPlaceNameTemplate() {
+        SalesPlaceDto salesPlace = getSalesPlace();
+        if (salesPlace != null) {
+            return salesPlace.getName();
         }
 
-        return getSupplyDirectionNameTemplateValue();
+        return getSalesPlaceNameTemplateValue();
     }
 
-    public void setSupplyDirectionNameTemplate(String supplyDirectionNameTemplate) {
-        getStateHelper().put(PropertyKeys.supplyDirectionNameTemplate, supplyDirectionNameTemplate);
+    public void setSalesPlaceNameTemplate(String salesPlaceNameTemplate) {
+        getStateHelper().put(PropertyKeys.salesPlaceNameTemplate, salesPlaceNameTemplate);
     }
 
-    private SupplyDirectionDto getSupplyDirection() {
-        return (SupplyDirectionDto) getStateHelper().eval(PropertyKeys.supplyDirection);
+    private SalesPlaceDto getSalesPlace() {
+        return (SalesPlaceDto) getStateHelper().eval(PropertyKeys.salesPlace);
     }
 
-    private String getSupplyDirectionNameTemplateValue() {
-        return (String) getStateHelper().get(PropertyKeys.supplyDirectionNameTemplate);
+    private String getSalesPlaceNameTemplateValue() {
+        return (String) getStateHelper().get(PropertyKeys.salesPlaceNameTemplate);
     }
 
     public String getCargoNameTemplate() {
@@ -170,7 +170,7 @@ public class PlanBatchChooser extends UINamingContainer {
         shippingPeriod,
         producer,
         producerNameTemplate,
-        supplyDirection,
-        supplyDirectionNameTemplate
+        salesPlace,
+        salesPlaceNameTemplate
     }
 }

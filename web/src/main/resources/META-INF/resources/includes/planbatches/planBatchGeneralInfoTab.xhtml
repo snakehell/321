@@ -314,6 +314,11 @@
                                     required="true"
                                     styleClass="col s12 m6"/>
 
+            <super:salesPlaceChooser value="#{planBatch.salesPlace}"
+                                    label="#{applicationBundle['supplyDirection']}"
+                                    required="true"
+                                    styleClass="col s12 m6"/>
+
             <super:counterpartyChooser value="#{planBatch.customer}"
                                        label="#{applicationBundle['buyer']}"
                                        rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
