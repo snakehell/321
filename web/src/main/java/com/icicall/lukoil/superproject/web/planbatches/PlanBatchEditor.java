@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.util.Toasts;
-import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
@@ -16,7 +15,6 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
-import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
@@ -25,6 +23,7 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
@@ -32,6 +31,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
+import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.BigDecimalUtils;
@@ -71,21 +71,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final PlanBatchService planBatchService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final Uoms uoms;
-    final BusinessOperationService businessOperationService;
     final OilTypes oilTypes;
     final AvailableCargoTypes availableCargoTypes;
     final TransshipmentActService transshipmentActService;
     final ResourceBundle messagesBundle;
     final TransportationOrderService transportationOrderService;
+    final ShipmentConditions shipmentConditions;
 
     @Getter
     PlanBatchDto planBatch;
 
     @Getter
-    List<CargoType> cargoTypesWithoutOilProduct;
-
-    @Getter
-    List<BusinessOperationDto> businessOperations = Collections.emptyList();
+    List<CargoType> cargoTypes = Collections.emptyList();
 
     @Getter
     List<OilTypeDto> filteredOilTypes = Collections.emptyList();
@@ -122,11 +119,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     @PostConstruct
     private void init() {
-        cargoTypesWithoutOilProduct = availableCargoTypes.getValues()
-                .stream()
-                .filter(t -> t != CargoType.OIL_PRODUCT)
-                .collect(Collectors.toList());
-
         tradeDocTypesForTransportationContract = List.of(TradeDocumentType.SERVICES);
     }
 
@@ -135,9 +127,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         this.planBatch = planBatch;
         currentStatus = planBatch.getApprovalStatus();
 
+        fillCargoTypes();
+        fillBusinessOperationDependentFields();
         fillTransportationOrders();
         fillSelectedTransportationOrder();
-        fillBusinessOperations();
         fillVolumeTon();
         fillOilTypes();
         fillServicePayments();
@@ -203,16 +196,32 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 : transportationOrders.get(0);
     }
 
-    private void fillBusinessOperations() {
-        if (planBatch.getPlanBatchType() == null) {
+    private void fillCargoTypes() {
+        if (planBatch.getBusinessOperation() == null) {
+            cargoTypes = Collections.emptyList();
             return;
         }
 
-        businessOperations = planBatch.getPlanBatchType()
-                .getCodes()
-                .stream()
-                .map(businessOperationService::getByCode)
-                .collect(Collectors.toList());
+        cargoTypes = availableCargoTypes.getValuesByBusinessOperation(planBatch.getBusinessOperation());
+    }
+
+    private void fillBusinessOperationDependentFields() {
+        if (planBatch.getId() != null || planBatch.getBusinessOperation() == null) {
+            return;
+        }
+
+        if (!CollectionUtils.isEmpty(cargoTypes) && cargoTypes.size() == 1) {
+            planBatch.setCargoType(cargoTypes.get(0));
+        }
+
+        planBatch.setMarket(planBatch.getBusinessOperation().getMarket());
+
+        ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
+        if (shipmentConditions.getVisibleValues().contains(shipmentCondition)) {
+            planBatch.setShipmentCondition(shipmentCondition);
+        } else {
+            planBatch.setShipmentCondition(null);
+        }
     }
 
     private void fillOilTypes() {
