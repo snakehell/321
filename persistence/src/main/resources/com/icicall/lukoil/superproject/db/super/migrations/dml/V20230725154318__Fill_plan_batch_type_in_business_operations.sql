@@ -1,0 +1,15 @@
+update business_operations set plan_batch_type = case
+    when code = '201010' then 'PURCHASING_BATCH'
+    when code = '201020' then 'PURCHASING_BATCH'
+    when code = '201030' then 'PURCHASING_BATCH'
+    when code = '301010' then 'AGENT_OIL'
+    when code = '302010' then 'AGENT_OIL'
+    when code = '302020' then 'AGENT_OIL'
+    when code = '302030' then 'AGENT_OIL'
+    when code = '102040' then 'COMMISSION_OIL_WITHOUT_TRANSPORTATION'
+    when code = '102050' then 'COMMISSION_OIL_WITHOUT_TRANSPORTATION'
+    when code = '102010' then 'COMMISSION_OIL_WITH_TRANSPORTATION'
+    when code = '102020' then 'COMMISSION_OIL_WITH_TRANSPORTATION'
+    when code = '102030' then 'COMMISSION_OIL_WITH_TRANSPORTATION'
+    when code = '501010' then 'OIL_PRODUCTS'
+end;

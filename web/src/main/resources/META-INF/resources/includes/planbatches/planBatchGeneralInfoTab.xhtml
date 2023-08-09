@@ -29,19 +29,6 @@
 
     <div class="editor-block">
         <div class="row">
-            <i:selectOneMenu value="#{planBatch.businessOperation}"
-                             label="#{applicationBundle['businessOperation']}"
-                             converter="#{selectItemsIdentifiableConverter}"
-                             required="true"
-                             disabled="#{not empty planBatch.id}"
-                             styleClass="col s12">
-                <f:selectItems value="#{planBatchEditor.businessOperations}"
-                               var="businessOperation"
-                               itemLabel="#{businessOperation.name}"/>
-            </i:selectOneMenu>
-        </div>
-
-        <div class="row">
             <i:inputText label="#{applicationBundle['number']}"
                          value="#{planBatch.id}"
                          disabled="true"
@@ -56,8 +43,7 @@
                                 value="#{planBatch.shippingPeriod}"
                                 styleClass="col s12 m3"/>
 
-            <i:selectOneMenu id="marketSelectOneMenu"
-                             value="#{planBatch.market}"
+            <i:selectOneMenu value="#{planBatch.market}"
                              label="#{applicationBundle['market']}"
                              disabled="#{planBatchEditor.transportOrderDataReceived}"
                              required="true"
@@ -65,12 +51,8 @@
                 <f:selectItem/>
                 <f:selectItems value="#{Market.values()}"
                                var="market"
+                               itemDisabled="#{market ne planBatch.businessOperation.market and not empty planBatch.businessOperation.market}"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
-
-                <p:ajax event="change"
-                        process="@this"
-                        update="planBatchEditorForm:planBatchEditor:planBatchTabs:cargoTypeSelectOneMenu"
-                        partialSubmit="true"/>
             </i:selectOneMenu>
         </div>
 
@@ -159,14 +141,11 @@
                              required="true"
                              styleClass="col s12 m6">
                 <f:selectItem/>
-                <f:selectItems value="#{planBatchType eq PlanBatchType.PURCHASING_BATCH
-                                        ? planBatchEditor.cargoTypesWithoutOilProduct
-                                        : availableCargoTypes.values}"
+                <f:selectItems value="#{planBatchEditor.cargoTypes}"
                                var="cargoType"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                 <p:ajax event="change"
                         process="@this
-                                 planBatchEditorForm:planBatchEditor:planBatchTabs:marketSelectOneMenu
                                  planBatchEditorForm:planBatchEditor:planBatchTabs:purchaseContractFields"
                         listener="#{planBatchEditor.onCargoTypeChange()}"
                         update="planBatchEditorForm:planBatchEditor:content"
@@ -265,8 +244,7 @@
                              required="true"
                              hideNoSelectionOption="true"
                              styleClass="col s12 m6">
-                <f:selectItem itemLabel=""
-                              noSelectionOption="true"/>
+                <f:selectItem itemLabel=""/>
                 <f:selectItems value="#{shipmentConditions.getVisibleValuesWithAddition(planBatch.shipmentCondition)}"
                                var="shipmentCondition"
                                itemDisabled="#{not shipmentCondition.visible}"
