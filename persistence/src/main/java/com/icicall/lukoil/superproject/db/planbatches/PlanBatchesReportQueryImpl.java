@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
@@ -85,6 +86,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val volumeAmount = buildVolumeAmount();
         val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class));
         val cargoTypeConverter = new CargoTypeConverter();
+        val planBatchTypeConverter = new PlanBatchTypeConverter();
         val approvalStatusConverter = new ApprovalStatusConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
         val requestStatusConverter = new RequestStatusConverter();
@@ -96,6 +98,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .select(PLAN_BATCHES.ID,
                         currentRequestStatus.field(STATUS),
                         BUSINESS_OPERATIONS.CODE,
+                        BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
                         COUNTERPARTIES.NAME,
                         SUPPLY_DIRECTIONS.NAME,
                         ROUTE_NODES.NAME,
@@ -157,6 +160,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         volumeAmount,
                         currentRequestStatus,
                         cargoTypeConverter,
+                        planBatchTypeConverter,
                         approvalStatusConverter,
                         requestStatusConverter,
                         transportationOrderTypeConverter,
@@ -169,12 +173,13 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        Select<? extends Record> volumeAmount,
                                        Select<? extends Record> currentRequestStatus,
                                        CargoTypeConverter cargoTypeConverter,
+                                       PlanBatchTypeConverter planBatchTypeConverter,
                                        ApprovalStatusConverter approvalStatusConverter,
                                        RequestStatusConverter requestStatusConverter,
                                        TransportationOrderTypeConverter transportationOrderTypeConverter,
                                        Table<? extends Record> lastUnloadOrders) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
-        PlanBatchType planBatchType = PlanBatchType.getByBusinessOperationCode(row.get(BUSINESS_OPERATIONS.CODE));
+        PlanBatchType planBatchType = row.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter);
         BigDecimal shippedVolume = row.get(volumeAmount.field(VALUE));
 
         return PlanBatchReportDto.builder()
@@ -214,7 +219,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         }
 
         if (searchCriteria.getPlanBatchType() != null) {
-            condition = condition.and(BUSINESS_OPERATIONS.CODE.in(searchCriteria.getPlanBatchType().getCodes()));
+            condition = condition.and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.eq(searchCriteria.getPlanBatchType().name()));
         }
         if (searchCriteria.getCargoType() != null) {
             condition = condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
