@@ -20,12 +20,12 @@
                              label="#{portalBundle['id']}"
                              styleClass="col s12"/>
 
-                <i:inputText value="#{customCargoDeclaration.type.code}"
-                             label="#{applicationBundle['customCargoDeclarationTypeCode']}"
-                             styleClass="col s12 m2"/>
-
                 <i:inputText value="#{customCargoDeclaration.registrationDate}"
                              label="#{applicationBundle['customCargoDeclarationRegistrationDate']}"
+                             styleClass="col s12 m2"/>
+
+                <i:inputText value="#{customCargoDeclaration.type.code}"
+                             label="#{applicationBundle['customCargoDeclarationTypeCode']}"
                              styleClass="col s12 m2"/>
 
                 <i:inputText value="#{customCargoDeclaration.type.name}"
@@ -106,12 +106,16 @@
 
                     <p:column headerText="#{applicationBundle['grossWeight']}"
                               styleClass="numeric">
-                        <h:outputText value="#{position.grossWeight}"/>
+                        <h:outputText value="#{position.grossWeight}">
+                            <f:converter binding="#{bigDecimalCommaConverter}"/>
+                        </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['netWeight']}"
                               styleClass="numeric">
-                        <h:outputText value="#{position.netWeight}"/>
+                        <h:outputText value="#{position.netWeight}">
+                            <f:converter binding="#{bigDecimalCommaConverter}"/>
+                        </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['temporaryCustomDeclaration']}"
