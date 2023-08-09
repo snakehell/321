@@ -43,7 +43,6 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.YearMonth;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -108,7 +107,7 @@ public class PlanBatchesManager implements Serializable {
     public void fillModifiedPlanBatches() {
         modifiedPlanBatches = items.stream()
                 .filter(modifyDeterminer::isModified)
-                .collect(Collectors.toCollection(ArrayList::new));
+                .collect(Collectors.toUnmodifiableList());
     }
 
     public PlanBatchDto getAndOpenTransportDocumentsTab(Integer id) {
