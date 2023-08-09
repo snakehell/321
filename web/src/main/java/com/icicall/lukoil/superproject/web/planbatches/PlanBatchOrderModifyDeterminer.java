@@ -2,12 +2,16 @@ package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
@@ -18,6 +22,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.function.Function;
@@ -30,20 +35,18 @@ public class PlanBatchOrderModifyDeterminer {
     PlanBatchService planBatchService;
 
     public boolean isModified(PlanBatchReportDto planBatchReportDto) {
-        TransportationOrderDto lastUnloadedOrder = planBatchReportDto.getLastUnloadedOrder();
-
-        if (lastUnloadedOrder == null) {
+        if (planBatchReportDto == null || planBatchReportDto.getLastUnloadedOrder() == null) {
             return false;
         }
 
         var planBatch = planBatchService.get(planBatchReportDto.getId());
-        var lastOrder = transportationOrderService.get(lastUnloadedOrder.getId());
+        var lastOrder = transportationOrderService.get(planBatchReportDto.getLastUnloadedOrder().getId());
 
         return isModified(planBatch, lastOrder);
     }
 
     public boolean isModified(PlanBatchDto planBatch, TransportationOrderDto lastOrder) {
-        if (lastOrder == null) {
+        if (planBatch == null || lastOrder == null) {
             return false;
         }
 
@@ -53,17 +56,17 @@ public class PlanBatchOrderModifyDeterminer {
     private OrderFieldsModifyDeterminer buildDeterminerDto(PlanBatchDto planBatch) {
         return new OrderFieldsModifyDeterminer(
                 planBatch.getMarket(),
-                planBatch.getAmount().getValue(),
+                extractField(planBatch.getAmount(), AmountDto::getValue).setScale(3, RoundingMode.HALF_UP),
                 planBatch.getShippingPeriod(),
-                planBatch.getTransportationContract().getRegistryNumber(),
-                planBatch.getMaterial().getName(),
-                planBatch.getDeparturePoint().getName(),
-                planBatch.getDestinationPoint().getName(),
+                extractField(planBatch.getTransportationContract(), ContractDto::getRegistryNumber),
+                extractField(planBatch.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
+                extractField(planBatch.getDeparturePoint(), RouteNodeDto::getName),
+                extractField(planBatch.getDestinationPoint(), RouteNodeDto::getName),
                 extractField(planBatch.getDestinationCountry(), CountryDto::getName),
-                planBatch.getProducer().getName(),
-                planBatch.getConsignee().getName(),
+                extractField(planBatch.getProducer(), CounterpartyDto::getName),
+                extractField(planBatch.getConsignee(), CounterpartyDto::getName),
                 extractField(planBatch.getConsignor(), CounterpartyDto::getName),
-                planBatch.getTransportationTariffPayer().getName(),
+                extractField(planBatch.getTransportationTariffPayer(), CounterpartyDto::getName),
                 planBatch.isHeadLossCalculated(),
                 extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber),
                 extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition),
@@ -75,17 +78,17 @@ public class PlanBatchOrderModifyDeterminer {
     private OrderFieldsModifyDeterminer buildDeterminerDto(TransportationOrderDto lastOrder) {
         return new OrderFieldsModifyDeterminer(
                 lastOrder.getMarket(),
-                lastOrder.getQuantity(),
+                lastOrder.getQuantity().setScale(3, RoundingMode.HALF_UP),
                 lastOrder.getShippingPeriod(),
-                lastOrder.getTransportationContract().getRegistryNumber(),
-                lastOrder.getMaterial().getName(),
-                lastOrder.getDeparturePoint().getName(),
-                lastOrder.getDestinationPoint().getName(),
+                extractField(lastOrder.getTransportationContract(), ContractDto::getRegistryNumber),
+                extractField(lastOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
+                extractField(lastOrder.getDeparturePoint(), RouteNodeDto::getName),
+                extractField(lastOrder.getDestinationPoint(), RouteNodeDto::getName),
                 extractField(lastOrder.getDestinationCountry(), CountryDto::getName),
-                lastOrder.getProducer().getName(),
-                lastOrder.getConsignee().getName(),
+                extractField(lastOrder.getProducer(), CounterpartyDto::getName),
+                extractField(lastOrder.getConsignee(), CounterpartyDto::getName),
                 extractField(lastOrder.getConsignor(), CounterpartyDto::getName),
-                lastOrder.getTariffPayer().getName(),
+                extractField(lastOrder.getTariffPayer(), CounterpartyDto::getName),
                 lastOrder.isHeadLossCalculated(),
                 lastOrder.getCcd(),
                 lastOrder.getPortPositionNumber(),

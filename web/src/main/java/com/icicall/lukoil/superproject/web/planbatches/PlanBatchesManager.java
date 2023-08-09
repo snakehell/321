@@ -184,7 +184,7 @@ public class PlanBatchesManager implements Serializable {
             return false;
         }
 
-        return commonValidation(planBatchReport);
+        return isCorrespondsType(planBatchReport);
     }
 
     private boolean canBeOrderCorrected(PlanBatchReportDto planBatchReport) {
@@ -194,12 +194,12 @@ public class PlanBatchesManager implements Serializable {
             return false;
         }
 
-        var commonValidation = commonValidation(planBatchReport);
+        var correspondsType = isCorrespondsType(planBatchReport);
 
-        return commonValidation && TransportationOrderType.SINGLE.equals(lastPlacedOrder.getTransportationOrderType());
+        return correspondsType && TransportationOrderType.SINGLE.equals(lastPlacedOrder.getTransportationOrderType());
     }
 
-    private boolean commonValidation(PlanBatchReportDto planBatchReport) {
+    private boolean isCorrespondsType(PlanBatchReportDto planBatchReport) {
         List<PlanBatchType> validTypes = List.of(
                 PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION,
                 PlanBatchType.AGENT_OIL,

@@ -57,9 +57,9 @@
             </i:selectOneMenu>
 
             <div jsf:id="legacyVersionMessage" class="col s12 m3">
-                <h:outputText value="#{planBatchEditor.preview and selectedOrder.id eq null ? applicationBundle['previewOrder'] : messagesBundle['legacyVersion']}"
-                              rendered="#{planBatchEditor.preview or selectedOrder.id ne null and selectedOrder ne planBatch.transportationOrder}"
-                              styleClass="section-header #{planBatchEditor.preview and selectedOrder.id eq null ? 'previewed' : 'rejected'}"/>
+                <h:outputText value="#{planBatchEditor.previewMode and selectedOrder.id eq null ? applicationBundle['previewOrder'] : messagesBundle['legacyVersion']}"
+                              rendered="#{planBatchEditor.previewMode or planBatchEditor.isModified(planBatch)}"
+                              styleClass="section-header #{planBatchEditor.previewMode and selectedOrder.id eq null ? 'previewed' : 'rejected'}"/>
             </div>
         </div>
     </div>
