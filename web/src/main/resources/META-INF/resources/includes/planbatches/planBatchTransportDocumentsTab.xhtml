@@ -69,10 +69,14 @@
             <h:outputText value="Настоящим #{selectedOrder.consignor.name} просит оформить транспортировку #{if:getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.cargoType)} в соответствии с месячной заявкой"/>
         </div>
 
-        <super:wrapper id="transportDocumentByOil"
-                       rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                or planBatch.planBatchType == PlanBatchType.AGENT_OIL}">
-            <ui:include src="transportdocumentfields/transportDocumentByOil.xhtml"/>
+        <super:wrapper id="transportDocumentByAgentOil"
+                       rendered="#{planBatch.planBatchType == PlanBatchType.AGENT_OIL}">
+            <ui:include src="transportdocumentfields/transportDocumentByAgentOil.xhtml"/>
+        </super:wrapper>
+
+        <super:wrapper id="transportDocumentByComissionOil"
+                       rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}">
+            <ui:include src="transportdocumentfields/transportDocumentByComissionOil.xhtml"/>
         </super:wrapper>
 
         <super:wrapper id="transportDocumentByOilProduct"

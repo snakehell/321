@@ -27,18 +27,7 @@
                      disabled="true"
                      styleClass="col s12 m6"/>
 
-        <i:inputText label="#{applicationBundle['oilQuantityTon']}"
-                     value="#{selectedOrder.quantity}"
-                     rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
-        <i:inputText value="#{applicationBundle[selectedOrder.headLossCalculated ? 'lossesCalculationFromHeadWhileTransportationOil' : 'lossesCalculationFromTailWhileTransportationOil']}"
-                     rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
-        <i:inputText label="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION ? applicationBundle['departurePoint'] : applicationBundle['departurePointBySystem']}"
+        <i:inputText label="#{applicationBundle['departurePointBySystem']}"
                      value="#{selectedOrder.departurePoint.name}"
                      disabled="true"
                      styleClass="col s12 m6"/>
@@ -53,29 +42,6 @@
                      disabled="true"
                      styleClass="col s12 m6"/>
 
-        <i:inputText label="#{applicationBundle['chartOwner']}"
-                     disabled="true"
-                     rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
-                     styleClass="col s12 m6"/>
-
-        <i:inputText label="#{applicationBundle['exporter']}"
-                     value="#{selectedOrder.exporter.name}"
-                     disabled="true"
-                     rendered="#{selectedOrder.market == Market.EXPORT}"
-                     styleClass="col s12 m6"/>
-
-        <i:inputText label="#{applicationBundle['numberPositionAndShipmentDate']}"
-                     value="#{planBatchEditor.formattedPositionNumberWithShipmentDates}"
-                     rendered="#{planBatchEditor.renderedTankerloadInfo}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
-        <i:inputText label="#{applicationBundle['declarationOfGoods']}"
-                     value="#{selectedOrder.ccd}"
-                     rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
         <i:inputText label="#{applicationBundle['supplyCategory']}"
                      value="#{if:getEnumDescriptionFromBundle(enumsBundle, selectedOrder.market)}"
                      disabled="true"
@@ -86,18 +52,23 @@
                      disabled="true"
                      styleClass="col s12 m6"/>
 
-        <i:inputText label="#{applicationBundle['otherConditions']}"
-                     value="#{selectedOrder.conditions}"
+        <i:inputText label="#{applicationBundle['exporter']}"
+                     value="#{selectedOrder.exporter.name}"
                      disabled="true"
-                     rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                     and selectedOrder.conditions ne null}"
-                     styleClass="col s12 m12"/>
+                     rendered="#{selectedOrder.market == Market.EXPORT}"
+                     styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm3' : 'm6'}"/>
+
+        <i:inputText label="#{applicationBundle['numberPositionAndShipmentDate']}"
+                     value="#{planBatchEditor.formattedPositionNumberWithShipmentDates}"
+                     rendered="#{planBatchEditor.renderedTankerloadInfo}"
+                     disabled="true"
+                     styleClass="col s12 m3"/>
 
         <i:inputText label="#{applicationBundle['notes']}"
                      value="#{selectedOrder.notes}"
                      disabled="true"
                      rendered="#{selectedOrder.notes ne null}"
-                     styleClass="col s12 m12"/>
+                     styleClass="col s12 #{selectedOrder.market == Market.EXPORT ? 'm12' : 'm6'}"/>
 
         <i:inputText label="#{applicationBundle['attorney']}"
                      value="#{planBatch.attorney}"

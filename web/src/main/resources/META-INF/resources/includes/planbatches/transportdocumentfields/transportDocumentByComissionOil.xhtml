@@ -1,0 +1,106 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
+                       var="PlanBatchType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Market"
+                       var="Market"/>
+
+    <c:set var="planBatch"
+           value="#{planBatchEditor.planBatch}"/>
+
+    <c:set var="selectedOrder"
+           value="#{planBatchEditor.selectedTransportationOrder}"/>
+
+    <div class="row">
+        <i:inputText label="#{applicationBundle['contractNumberShort']}"
+                     value="#{selectedOrder.transportationContract.registryNumber}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['oilProducer']}"
+                     value="#{selectedOrder.producer.name}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['oilQuantityTon']}"
+                     value="#{selectedOrder.quantity}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText value="#{applicationBundle[selectedOrder.headLossCalculated ? 'lossesCalculationFromHeadWhileTransportationOil' : 'lossesCalculationFromTailWhileTransportationOil']}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['departurePoint']}"
+                     value="#{selectedOrder.departurePoint.name}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['destinationPointOfTransportationOil']}"
+                     value="#{selectedOrder.destinationPoint.name}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['tariffPayer']}"
+                     value="#{selectedOrder.tariffPayer.name}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['chartOwner']}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['exporter']}"
+                     value="#{selectedOrder.exporter.name}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['numberPositionAndShipmentDate']}"
+                     value="#{planBatchEditor.formattedPositionNumberWithShipmentDates}"
+                     rendered="#{planBatchEditor.renderedTankerloadInfo}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['declarationOfGoods']}"
+                     value="#{selectedOrder.ccd}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['supplyCategory']}"
+                     value="#{if:getEnumDescriptionFromBundle(enumsBundle, selectedOrder.market)}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['consignee']}"
+                     value="#{selectedOrder.consignee.name}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['otherConditions']}"
+                     value="#{selectedOrder.conditions}"
+                     disabled="true"
+                     rendered="#{selectedOrder.conditions ne null}"
+                     styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm6' : 'm12'}"/>
+
+        <i:inputText label="#{applicationBundle['notes']}"
+                     value="#{selectedOrder.notes}"
+                     disabled="true"
+                     rendered="#{selectedOrder.notes ne null}"
+                     styleClass="col s12 m12"/>
+
+        <i:inputText label="#{applicationBundle['attorney']}"
+                     value="#{planBatch.attorney}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
+                     value="#{planBatch.attorneyRepresentative}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+    </div>
+</ui:composition>
