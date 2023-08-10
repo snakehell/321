@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.contracts;
 
+import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
@@ -23,6 +24,7 @@ import static java.util.stream.Collectors.toList;
 public class ContractService {
     Contracts contracts;
     ContractMapper mapper;
+    ContractDataQuery contractDataQuery;
 
     public Optional<Contract> findByCode(String code) {
         return contracts.findByCode(code);
@@ -38,6 +40,10 @@ public class ContractService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public List<ContractDataDto> getContractData(@NonNull ContractSearchCriteria contractSearchCriteria) {
+        return contractDataQuery.perform(contractSearchCriteria);
     }
 
     public ContractDto get(UUID id) {

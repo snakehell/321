@@ -1,0 +1,111 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.contracts.ContractDataChooser">
+        <cc:attribute name="value" required="true"/>
+        <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
+        <cc:attribute name="label" type="java.lang.String" required="false"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="customer" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
+        <cc:attribute name="contractType" type="com.icicall.lukoil.superproject.common.contracts.ContractType"/>
+        <cc:attribute name="tradeDocumentTypes" type="java.util.List"/>
+        <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
+        <cc:attribute name="required" type="java.lang.Boolean"/>
+        <cc:attribute name="disabled" type="java.lang.Boolean"/>
+        <cc:attribute name="onChange"
+                      type="java.lang.String"
+                      shortDescription="JS code executed when chooser value changed"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <i:chooser id="chooser"
+                       value="#{cc.attrs.value}"
+                       label="#{cc.attrs.label}"
+                       clearSearchResultBeforePopupOpen="true"
+                       searchAction="#{contractDataChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                       popupTitle="#{cc.attrs.popupTitle}"
+                       eagerLoading="#{not empty cc.attrs.customer}"
+                       required="#{cc.attrs.required}"
+                       renderOnSearch="searchPanel"
+                       disabled="#{cc.attrs.disabled}"
+                       onChange="#{cc.attrs.onChange}"
+                       focusFieldId="numberTemplate"
+                       styleClass="#{cc.attrs.styleClass} chooser-with-details"
+                       valueFormatter="#{contractData -> contractNamingHelper.getDocumentNumber(contractData.registryNumber,
+                                                                                                contractData.additionalAgreementNumber)}">
+
+                <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.contracts.ContractDataDto"-->
+                <f:facet name="itemLayout">
+                    <div class="name">
+                        <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.registryNumber,
+                                                                                      item.additionalAgreementNumber)}"/>
+                        <h:outputText value=" / #{item.customerName}"/>
+                        <h:outputText value=" / #{item.materialName}"
+                                      rendered="#{not empty item.materialName}"/>
+                        <h:outputText value=" / #{item.supplyConditionName}"
+                                      rendered="#{not empty item.supplyConditionName}"/>
+                        <h:outputText value=", #{item.supplyDirectionName}"
+                                      rendered="#{not empty item.supplyDirectionName}"/>
+                    </div>
+
+                    <div class="details">
+                        <h:outputText value="#{applicationBundle['validity']}:"
+                                      rendered="#{not empty item.startDate or not empty item.endDate}"/>
+                        <h:outputText
+                                value=" #{applicationBundle['sinceLowerCase']} #{if:formatDateTime(item.startDate, 'dd.MM.yyyy')}"
+                                rendered="#{not empty item.startDate}"/>
+                        <h:outputText
+                                value=" #{applicationBundle['tillLowerCase']} #{if:formatDateTime(item.endDate, 'dd.MM.yyyy')}"
+                                rendered="#{not empty item.endDate}"/>
+                    </div>
+                </f:facet>
+
+                <div class="row">
+                    <i:inputText id="numberTemplate"
+                                 value="#{cc.numberTemplate}"
+                                 label="#{applicationBundle['number']}"
+                                 styleClass="col s12 m3"/>
+
+                    <i:inputText value="#{cc.customerNameTemplate}"
+                                 label="#{applicationBundle['counterparty']}"
+                                 disabled="#{not empty cc.attrs.customer}"
+                                 styleClass="col s12 m4"/>
+
+                    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                                       var="ContractType"/>
+
+                    <i:selectOneMenu value="#{cc.type}"
+                                     label="#{portalBundle['type']}"
+                                     disabled="#{not empty cc.attrs.contractType}"
+                                     styleClass="col s12 m2">
+                        <f:selectItem/>
+                        <f:selectItems value="#{ContractType.values()}"
+                                       var="contractType"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, contractType)}"/>
+                    </i:selectOneMenu>
+
+                    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
+                                       var="TradeDocumentType"/>
+
+                    <i:selectManyMenu id="tradeDocumentTypes"
+                                      value="#{cc.documentTypes}"
+                                      label="#{applicationBundle['tradeDocumentType']}"
+                                      disabled="#{cc.attrs.tradeDocumentTypes != null}"
+                                      styleClass="col s12 m3">
+                        <f:selectItems value="#{TradeDocumentType.values()}"
+                                       var="tradeDocumentType"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, tradeDocumentType)}"/>
+                    </i:selectManyMenu>
+                </div>
+            </i:chooser>
+        </div>
+    </cc:implementation>
+</ui:composition>
