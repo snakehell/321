@@ -53,6 +53,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -63,6 +65,7 @@ public class PlanBatchesManager implements Serializable {
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
     final TransportationOrderPlacementProcessor placementProcessor;
+    final ResourceBundle integrationRequestStatusEnumsBundle;
     final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
 
@@ -146,6 +149,34 @@ public class PlanBatchesManager implements Serializable {
             return planBatchService.getPlanBatchRequestHistory(planBatchId);
         }
         return Collections.emptyList();
+    }
+
+    public String getLabelForRequestStatus(PlanBatchReportDto planBatch) {
+        switch (planBatch.getTransferStatus()) {
+            case SENT:
+            case RESPONSE_RECEIVED:
+            case ERROR:
+            case FAILED_TRANSFER: {
+                return getEnumDescriptionFromBundle(integrationRequestStatusEnumsBundle, planBatch.getTransferStatus());
+            }
+            default:
+                return null;
+        }
+    }
+
+    public String getStyleForTransferStatus(PlanBatchReportDto planBatch) {
+        switch (planBatch.getTransferStatus()) {
+            case SENT:
+                return "yellow-text";
+            case RESPONSE_RECEIVED:
+                return "green-text";
+            case ERROR:
+            case FAILED_TRANSFER: {
+                return "red-text";
+            }
+            default:
+                return "";
+        }
     }
 
     @Component
