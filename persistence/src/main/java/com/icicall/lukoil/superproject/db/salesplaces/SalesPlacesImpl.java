@@ -20,7 +20,8 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.db.tables.SalesPlaces.SALES_PLACES;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
+import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -57,6 +58,7 @@ public class SalesPlacesImpl implements SalesPlaces {
         val query = jooq.create()
                 .select()
                 .from(SALES_PLACES)
+                .leftJoin(COUNTRIES).on(COUNTRIES.ID.eq(SALES_PLACES.COUNTRY_ID))
                 .where(buildCondition(searchCriteria))
                 .orderBy(SALES_PLACES.NAME);
         return jooq.fetch(query, SalesPlace.class);
@@ -78,13 +80,18 @@ public class SalesPlacesImpl implements SalesPlaces {
         }
 
         if (searchCriteria.getCountry() != null) {
-            condition = condition.and(SALES_PLACES.COUNTRY_ID
-                    .eq(searchCriteria.getCountry().getId()));
+            condition = condition.and(SALES_PLACES.COUNTRY_ID.eq(searchCriteria.getCountry().getId()));
         }
 
         if (searchCriteria.getActive() != null) {
-            condition = condition.and(SALES_PLACES.ACTIVE
-                    .eq(searchCriteria.getActive()));
+            condition = condition.and(SALES_PLACES.ACTIVE.eq(searchCriteria.getActive()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getCountryNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getCountryNameTemplate());
+
+            condition = condition.and(COUNTRIES.NAME.likeIgnoreCase(pattern)
+                    .or(COUNTRIES.ENGLISH_NAME.likeIgnoreCase(pattern)));
         }
 
         return condition;

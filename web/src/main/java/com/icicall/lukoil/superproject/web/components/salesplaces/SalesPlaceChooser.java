@@ -1,0 +1,50 @@
+package com.icicall.lukoil.superproject.web.components.salesplaces;
+
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
+
+import javax.faces.component.FacesComponent;
+import javax.faces.component.UINamingContainer;
+
+@FacesComponent(SalesPlaceChooser.COMPONENT_TYPE)
+public class SalesPlaceChooser extends UINamingContainer {
+    static final String COMPONENT_TYPE =
+            "com.icicall.lukoil.superproject.web.components.salesplaces.SalesPlaceChooser";
+
+    public SalesPlaceSearchCriteria getSearchCriteria() {
+        return SalesPlaceSearchCriteria.builder()
+                .nameTemplate(getNameTemplate())
+                .code(getCode())
+                .countryNameTemplate(getCountryNameTemplate())
+                .build();
+    }
+
+    public String getNameTemplate() {
+        return (String) getStateHelper().get(PropertyKeys.nameTemplate);
+    }
+
+    public void setNameTemplate(String nameOrKsssCodeTemplate) {
+        getStateHelper().put(PropertyKeys.nameTemplate, nameOrKsssCodeTemplate);
+    }
+
+    public String getCode() {
+        return (String) getStateHelper().get(PropertyKeys.code);
+    }
+
+    public void setCode(String code) {
+        getStateHelper().put(PropertyKeys.code, code);
+    }
+
+    public String getCountryNameTemplate() {
+        return (String) getStateHelper().get(PropertyKeys.countryNameTemplate);
+    }
+
+    public void setCountryNameTemplate(String countryNameTemplate) {
+        getStateHelper().put(PropertyKeys.countryNameTemplate, countryNameTemplate);
+    }
+
+    private enum PropertyKeys {
+        nameTemplate,
+        code,
+        countryNameTemplate
+    }
+}

@@ -17,8 +17,8 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
@@ -26,9 +26,9 @@ import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverte
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.PlanBatchTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.SalesPlaceConverter;
 import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.SupplyDirectionConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
@@ -162,7 +162,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         WorkplaceFilter<OilTypeDto> oilTypeFilter;
         WorkplaceFilter<CounterpartyDto> producerFilter;
-        WorkplaceFilter<SupplyDirectionDto> supplyDirectionFilter;
+        WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
         WorkplaceFilter<YearMonth> shippingPeriodFilter;
         WorkplaceFilter<ContractDto> purchaseContractFilter;
         WorkplaceFilter<ContractDto> salesContractFilter;
@@ -177,7 +177,7 @@ public class PlanBatchesManager implements Serializable {
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
         CounterpartyDto producer;
-        SupplyDirectionDto supplyDirection;
+        SalesPlaceDto salesPlace;
         YearMonth shippingPeriod;
         ContractDto purchaseContract;
         ContractDto salesContract;
@@ -193,7 +193,7 @@ public class PlanBatchesManager implements Serializable {
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartyFilterConverter counterpartyFilterConverter,
-                       SupplyDirectionConverter supplyDirectionConverter,
+                       SalesPlaceConverter salesPlaceConverter,
                        ContractFilterConverter contractFilterConverter,
                        ShipmentConditionConverter shipmentConditionConverter,
                        TransferStatusFilterConverter transferStatusFilterConverter) {
@@ -208,7 +208,7 @@ public class PlanBatchesManager implements Serializable {
                     mtrNodeFilterConverter,
                     oilTypeFilterConverter,
                     counterpartyFilterConverter,
-                    supplyDirectionConverter,
+                    salesPlaceConverter,
                     contractFilterConverter,
                     shipmentConditionConverter,
                     transferStatusFilterConverter);
@@ -222,7 +222,7 @@ public class PlanBatchesManager implements Serializable {
                                    MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                                    OilTypeFilterConverter oilTypeFilterConverter,
                                    CounterpartyFilterConverter counterpartyFilterConverter,
-                                   SupplyDirectionConverter supplyDirectionConverter,
+                                   SalesPlaceConverter salesPlaceConverter,
                                    ContractFilterConverter contractFilterConverter,
                                    ShipmentConditionConverter shipmentConditionConverter,
                                    TransferStatusFilterConverter transferStatusFilterConverter) {
@@ -233,7 +233,7 @@ public class PlanBatchesManager implements Serializable {
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
-            supplyDirectionFilter = new WorkplaceFilter<>("supplyDirectionFilter", supplyDirectionConverter);
+            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceConverter);
             shippingPeriodFilter = WorkplaceFilter.ofYearMonth("shippingPeriodFilter");
             purchaseContractFilter = new WorkplaceFilter<>("purchaseContractFilter", contractFilterConverter);
             salesContractFilter = new WorkplaceFilter<>("salesContractFilter", contractFilterConverter);
@@ -261,7 +261,7 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             producer = workplaceSettings.getFilterValue(producerFilter)
                     .orElse(null);
-            supplyDirection = workplaceSettings.getFilterValue(supplyDirectionFilter)
+            salesPlace = workplaceSettings.getFilterValue(salesPlaceFilter)
                     .orElse(null);
             shippingPeriod = workplaceSettings.getFilterValue(shippingPeriodFilter)
                     .orElse(YearMonth.now());
@@ -282,7 +282,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
             workplaceSettings.setFilterValue(producerFilter, producer);
-            workplaceSettings.setFilterValue(supplyDirectionFilter, supplyDirection);
+            workplaceSettings.setFilterValue(salesPlaceFilter, salesPlace);
             workplaceSettings.setFilterValue(shippingPeriodFilter, shippingPeriod);
             workplaceSettings.setFilterValue(purchaseContractFilter, purchaseContract);
             workplaceSettings.setFilterValue(salesContractFilter, salesContract);
@@ -300,7 +300,7 @@ public class PlanBatchesManager implements Serializable {
                     .mtrNode(mtrNode)
                     .oilType(oilType)
                     .producer(producer)
-                    .supplyDirection(supplyDirection)
+                    .salesPlace(salesPlace)
                     .shippingPeriod(shippingPeriod)
                     .purchaseContract(purchaseContract)
                     .salesContract(salesContract)

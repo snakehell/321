@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
@@ -66,6 +67,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     SupplyDirectionDto supplyDirection;
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
+    SalesPlaceDto salesPlace;
     CounterpartyDto consignor;
     CounterpartyDto producer;
     CounterpartyDto consignee;
