@@ -29,7 +29,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -343,4 +345,10 @@ public class TransportationOrder {
      */
     @OneToMany(mappedBy = "transportationOrder")
     List<PaymentDocument> paymentDocuments = new ArrayList<>();
+
+    /**
+     * Список внешних кодов документов для заказа.
+     */
+    @OneToMany(mappedBy = "transportationOrder")
+    Set<TransportationOrderCode> codes = new HashSet<>();
 }

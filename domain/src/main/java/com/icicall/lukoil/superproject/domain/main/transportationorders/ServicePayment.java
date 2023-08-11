@@ -149,6 +149,7 @@ public class ServicePayment {
 
     /**
      * Связанная позиция платежа по сервисным участкам.
+     * Агентская услуга ссылается на позицию, из которой она сформирована.
      */
     @ManyToOne
     @JoinColumn(name = "related_service_payment_id")
@@ -161,4 +162,10 @@ public class ServicePayment {
     @EqualsAndHashCode.Include
     @ToString.Include
     String externalCode;
+
+    /**
+     * Признак удаления платежа.
+     */
+    @Column(name = "deleted", nullable = false)
+    boolean deleted = false;
 }
