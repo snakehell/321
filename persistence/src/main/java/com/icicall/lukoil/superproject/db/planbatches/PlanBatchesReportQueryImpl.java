@@ -34,10 +34,12 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -262,14 +264,17 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
         }
 
-        List<TransferStatus> transferStatuses = searchCriteria.getTransferStatuses();
-        if (!CollectionUtils.isEmpty(transferStatuses)) {
-            if (transferStatuses.contains(TransferStatus.ERROR)) {
-                var errorStatuses = TransferStatus.getErrorStatuses();
-                condition = condition.and(currentRequestStatus.in(errorStatuses));
-            } else {
-                condition = condition.and(currentRequestStatus.in(transferStatuses));
+        List<TransferStatus> transferStatusesCriteria = searchCriteria.getTransferStatuses();
+        if (!CollectionUtils.isEmpty(transferStatusesCriteria)) {
+            List<String> transferStatuses = transferStatusesCriteria.stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            if (transferStatusesCriteria.contains(TransferStatus.ERROR)) {
+                transferStatuses.add(FAILED_TRANSFER.name());
             }
+
+            condition = condition.and(currentRequestStatus.in(transferStatuses));
         }
 
         return condition;
