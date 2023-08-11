@@ -16,7 +16,7 @@
         <ui:include src="/dialogs/transportationOrderMultiplePlacementPopup.xhtml"/>
         <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
 
-        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus"
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransferStatus"
                            var="TransferStatus"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
                            var="PlanBatchType"/>
@@ -126,14 +126,13 @@
                                                itemLabel="#{shipmentCondition.name}"/>
                             </i:selectOneMenu>
 
-                            <i:selectOneMenu value="#{filters.transferStatus}"
-                                             label="#{portalBundle['status']}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem/>
+                            <i:selectManyMenu value="#{filters.transferStatuses}"
+                                              label="#{portalBundle['status']}"
+                                              styleClass="col s12 m6 xl12">
                                 <f:selectItems value="#{TransferStatus.values()}"
                                                var="status"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
-                            </i:selectOneMenu>
+                            </i:selectManyMenu>
                         </div>
                     </f:facet>
 
