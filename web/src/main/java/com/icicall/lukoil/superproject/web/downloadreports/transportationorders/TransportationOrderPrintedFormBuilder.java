@@ -103,7 +103,7 @@ public class TransportationOrderPrintedFormBuilder {
                 ? transportationOrder.getDestinationCountry().getName()
                 : "";
 
-        val salesPlaces = transportationOrder.getSalesPlace() != null
+        val salesPlace = transportationOrder.getSalesPlace() != null
                 ? transportationOrder.getSalesPlace().getName()
                 : "";
 
@@ -119,7 +119,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())
                 // На текущий момент выводим данные по Району сбыта в поле Пункт назначения
-                .destinationPoint(salesPlaces)
+                .destinationPoint(salesPlace)
                 .destinationCountry(destinationCountry)
                 .consignee(transportationOrder.getConsignee().getName())
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
