@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourcenode
 import com.icicall.lukoil.superproject.application.orderservices.OrderServiceMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.routes.RouteMapper;
+import com.icicall.lukoil.superproject.application.salesplaces.SalesPlacesMapper;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import org.mapstruct.Mapper;
@@ -24,6 +25,7 @@ import java.util.UUID;
         RouteNodeMapper.class,
         CountryMapper.class,
         CounterpartyMapper.class,
+        SalesPlacesMapper.class
 })
 public abstract class TransportationOrderMapper
         extends AbstractEntityMapper<TransportationOrder, TransportationOrderDto, UUID>
