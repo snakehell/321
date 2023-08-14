@@ -186,7 +186,7 @@ public class PlanBatchesManager implements Serializable {
             return false;
         }
 
-        return isCorrespondsType(planBatchReport);
+        return planBatchReport.isTransportable();
     }
 
     private boolean canBeOrderCorrected(PlanBatchReportDto planBatchReport) {
@@ -196,19 +196,8 @@ public class PlanBatchesManager implements Serializable {
             return false;
         }
 
-        var correspondsType = isCorrespondsType(planBatchReport);
-
-        return correspondsType && TransportationOrderType.SINGLE.equals(lastPlacedOrder.getTransportationOrderType());
-    }
-
-    private boolean isCorrespondsType(PlanBatchReportDto planBatchReport) {
-        List<PlanBatchType> validTypes = List.of(
-                PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION,
-                PlanBatchType.AGENT_OIL,
-                PlanBatchType.OIL_PRODUCTS
-        );
-
-        return validTypes.contains(planBatchReport.getPlanBatchType());
+        return planBatchReport.isTransportable()
+                && TransportationOrderType.SINGLE.equals(lastPlacedOrder.getTransportationOrderType());
     }
 
     public boolean isModified(PlanBatchReportDto planBatch) {

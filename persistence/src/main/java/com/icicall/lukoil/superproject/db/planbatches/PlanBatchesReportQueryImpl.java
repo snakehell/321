@@ -105,6 +105,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         currentRequestStatus.field(STATUS),
                         BUSINESS_OPERATIONS.CODE,
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
+                        BUSINESS_OPERATIONS.TRANSPORTABLE,
                         COUNTERPARTIES.NAME,
                         SUPPLY_DIRECTIONS.NAME,
                         ROUTE_NODES.NAME,
@@ -212,6 +213,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
                         transportationOrderTypeConverter))
                 .customCargoDeclaration(row.get(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
+                .transportable(row.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
                 .build();
     }
 

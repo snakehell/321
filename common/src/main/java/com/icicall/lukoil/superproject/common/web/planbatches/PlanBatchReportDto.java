@@ -42,5 +42,6 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
     ApprovalStatus approvalStatus;
     TransportationOrderDto lastUnloadedOrder;
 
+    boolean transportable;
     boolean selected;
 }
