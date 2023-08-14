@@ -298,17 +298,19 @@
                         </p:column>
 
                         <p:column id="transferStatus"
-                                  headerText="#{portalBundle['status']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
                                   styleClass="action"
                                   toggleable="false">
+                            <f:facet name="header">
+                                <i class="fa fa-exchange"/>
+                            </f:facet>
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
-                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
+                                           title="#{planBatchesManager.getLabelForRequestStatus(item)}"
                                            styleClass="btn-flat"
                                            rendered="#{not empty item.transferStatus}"
                                            listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
-                                <i class="fa fa-exchange"/>
+                                <i class="fa fa-circle #{planBatchesManager.getStyleForTransferStatus(item)}"/>
                             </i:popupHandle>
                         </p:column>
 
