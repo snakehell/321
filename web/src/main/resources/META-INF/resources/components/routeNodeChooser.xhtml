@@ -28,6 +28,7 @@
                        searchAction="#{routeNodeChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
+                       eagerLoading="#{not empty cc.attrs.addableCounterpartyFilter}"
                        valueFormatter="#{routeNode -> routeNode.name}"
                        renderOnSearch="nameOrRouteCode"
                        disabled="#{cc.attrs.disabled}"

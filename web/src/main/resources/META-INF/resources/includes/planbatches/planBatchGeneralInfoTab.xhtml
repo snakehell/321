@@ -45,7 +45,8 @@
                                 value="#{planBatch.shippingPeriod}"
                                 styleClass="col s12 m3"/>
 
-            <i:selectOneMenu value="#{planBatch.market}"
+            <i:selectOneMenu id="marketSelectOneMenu"
+                             value="#{planBatch.market}"
                              label="#{applicationBundle['market']}"
                              disabled="#{planBatchEditor.transportOrderDataReceived}"
                              required="true"
@@ -55,6 +56,12 @@
                                var="market"
                                itemDisabled="#{market ne planBatch.businessOperation.market and not empty planBatch.businessOperation.market}"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
+
+                <p:ajax event="change"
+                        process="@this"
+                        listener="#{planBatchEditor.onMarketChange()}"
+                        update="planBatchEditorForm:planBatchEditor:planBatchTabs:transportationTariffPayerChooser"
+                        partialSubmit="true"/>
             </i:selectOneMenu>
         </div>
 
@@ -273,7 +280,7 @@
                                        roles="#{planBatch.cargoType eq CargoType.OIL
                                                     or planBatch.cargoType eq CargoType.GAS_CONDENSATE ? [Role.NGDO] : [Role.NPZ]}"
                                        required="true"
-                                       onChange="onCounterpartyDeclarationChange()"
+                                       onChange="onProducerChange()"
                                        disabled="#{planBatchEditor.transportOrderDataReceived}"
                                        styleClass="col s12 m6"/>
 
@@ -285,9 +292,10 @@
                                     required="true"
                                     styleClass="col s12 m6"/>
 
-            <p:remoteCommand name="onCounterpartyDeclarationChange"
-                             process="@this producerChooser"
-                             update="departurePointChooser"
+            <p:remoteCommand name="onProducerChange"
+                             process="@this producerChooser marketSelectOneMenu"
+                             actionListener="#{planBatchEditor.onProducerChange()}"
+                             update="departurePointChooser transportationTariffPayerChooser"
                              partialSubmit="true"/>
 
             <super:routeNodeChooser value="#{planBatch.destinationPoint}"
@@ -354,7 +362,8 @@
                                    disabled="#{planBatchEditor.transportOrderDataReceived}"
                                    styleClass="col s12 m6"/>
 
-            <super:counterpartyChooser value="#{planBatch.transportationTariffPayer}"
+            <super:counterpartyChooser id="transportationTariffPayerChooser"
+                                       value="#{planBatch.transportationTariffPayer}"
                                        label="#{applicationBundle['transportationTariffPayer']}"
                                        rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION

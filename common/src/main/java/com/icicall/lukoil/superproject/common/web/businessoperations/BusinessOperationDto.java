@@ -23,4 +23,5 @@ public class BusinessOperationDto implements Serializable, Identifiable<UUID> {
     PlanBatchType planBatchType;
     List<CargoType> cargoTypes;
     ShipmentConditionDto shipmentCondition;
+    boolean transportable;
 }

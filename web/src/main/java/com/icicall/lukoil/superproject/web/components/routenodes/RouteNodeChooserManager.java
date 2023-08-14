@@ -26,10 +26,13 @@ public class RouteNodeChooserManager {
 
     public List<RouteNodeDto> search(RouteNodeSearchCriteria searchCriteria) {
         if (!StringUtils.hasText(searchCriteria.getNameOrKnoteTemplate())
-                && !StringUtils.hasText(searchCriteria.getCode())) {
+                && !StringUtils.hasText(searchCriteria.getCode())
+                && searchCriteria.getCounterpartyLinkSearchCondition() == null) {
+
             Toasts.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
             return new ArrayList<>();
         }
+
         return routeNodeService.getAll(searchCriteria);
     }
 }
