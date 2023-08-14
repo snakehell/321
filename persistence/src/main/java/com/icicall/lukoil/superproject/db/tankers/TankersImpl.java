@@ -56,7 +56,6 @@ public class TankersImpl implements Tankers {
             val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate());
 
             condition = condition.and(TANKERS.NAME.likeIgnoreCase(template))
-                    .or(TANKERS.NAME_RU.likeIgnoreCase(template))
                     .or(TANKERS.IMO.cast(String.class).like(template));
         }
         return condition;
