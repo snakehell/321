@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
-import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -25,12 +24,13 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.function.Function;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PlanBatchOrderModifyDeterminer {
+public class PlanBatchToFormOrderModifyDeterminer {
     TransportationOrderService transportationOrderService;
     PlanBatchService planBatchService;
 
@@ -58,7 +58,6 @@ public class PlanBatchOrderModifyDeterminer {
                 planBatch.getMarket(),
                 extractField(planBatch.getAmount(), AmountDto::getValue).setScale(3, RoundingMode.HALF_UP),
                 planBatch.getShippingPeriod(),
-                extractField(planBatch.getTransportationContract(), ContractDto::getRegistryNumber),
                 extractField(planBatch.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
                 extractField(planBatch.getDeparturePoint(), RouteNodeDto::getName),
                 extractField(planBatch.getDestinationPoint(), RouteNodeDto::getName),
@@ -80,7 +79,6 @@ public class PlanBatchOrderModifyDeterminer {
                 lastOrder.getMarket(),
                 lastOrder.getQuantity().setScale(3, RoundingMode.HALF_UP),
                 lastOrder.getShippingPeriod(),
-                extractField(lastOrder.getTransportationContract(), ContractDto::getRegistryNumber),
                 extractField(lastOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
                 extractField(lastOrder.getDeparturePoint(), RouteNodeDto::getName),
                 extractField(lastOrder.getDestinationPoint(), RouteNodeDto::getName),
@@ -97,20 +95,12 @@ public class PlanBatchOrderModifyDeterminer {
         );
     }
 
-    private <E, T> T extractField(E source, Function<E, T> fieldExtractor) {
-        if (source == null) {
-            return null;
-        }
-        return fieldExtractor.apply(source);
-    }
-
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     @EqualsAndHashCode
     private static class OrderFieldsModifyDeterminer {
         Market market;
         BigDecimal volume;
         YearMonth shippingPeriod;
-        String transportationContract;
         String cargoName;
         String departurePoint;
         String destinationPoint;

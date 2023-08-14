@@ -20,10 +20,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.stream.Collectors.joining;
 
 @Service
@@ -148,13 +148,6 @@ public class TransportationOrderPlacementService {
         }
 
         return builder.build();
-    }
-
-    private <E, T> T extractField(E source, Function<E, T> fieldExtractor) {
-        if (source == null) {
-            return null;
-        }
-        return fieldExtractor.apply(source);
     }
 
     private String generateNumber(PlanBatchDto planBatch,

@@ -42,6 +42,7 @@ import org.springframework.stereotype.Component;
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
+import java.text.MessageFormat;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -52,7 +53,6 @@ import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
-import static java.lang.String.format;
 
 @Component
 @ViewScoped
@@ -61,7 +61,7 @@ import static java.lang.String.format;
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
     final PlanBatchCopyStrategy copyStrategy;
-    final PlanBatchOrderModifyDeterminer modifyDeterminer;
+    final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle integrationRequestStatusEnumsBundle;
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
@@ -76,7 +76,6 @@ public class PlanBatchesManager implements Serializable {
     @Setter
     boolean allSelected;
 
-    @Getter
     List<PlanBatchReportDto> modifiedPlanBatches = Collections.emptyList();
 
     @PostConstruct
@@ -107,7 +106,7 @@ public class PlanBatchesManager implements Serializable {
                 .allMatch(PlanBatchReportDto::isSelected);
     }
 
-    public void fillModifiedPlanBatches() {
+    private void fillModifiedPlanBatches() {
         modifiedPlanBatches = items.stream()
                 .filter(modifyDeterminer::isModified)
                 .collect(Collectors.toUnmodifiableList());
@@ -118,7 +117,7 @@ public class PlanBatchesManager implements Serializable {
         return planBatchService.get(id);
     }
 
-    public void clickHiddenRedirectOnTransportDocumentsTabButton() {
+    private void clickHiddenRedirectOnTransportDocumentsTabButton() {
         String clickRedirectButton = "document.getElementsByClassName('transportDocumentsTabLink')[0].click()";
         Ajax.oncomplete(clickRedirectButton);
     }
@@ -128,7 +127,7 @@ public class PlanBatchesManager implements Serializable {
         return planBatchService.get(id);
     }
 
-    public void clickHiddenRedirectOnGeneralInfoTabButton() {
+    private void clickHiddenRedirectOnGeneralInfoTabButton() {
         String clickRedirectButton = "document.getElementsByClassName('generalInfoTabLink')[0].click()";
         Ajax.oncomplete(clickRedirectButton);
     }
@@ -165,8 +164,9 @@ public class PlanBatchesManager implements Serializable {
             } else if (lastUnloadedOrder.getChangeNumber() == 0) {
                 hyperlinkLabelJoiner.add(lastUnloadedOrder.getNumber());
             } else {
-                hyperlinkLabelJoiner.add(format("%s (изм. %s)",
-                        lastUnloadedOrder.getNumber(), lastUnloadedOrder.getChangeNumber()));
+                hyperlinkLabelJoiner.add(
+                        MessageFormat.format(applicationBundle.getString("correctedTransportationOrder"),
+                                lastUnloadedOrder.getNumber(), lastUnloadedOrder.getChangeNumber()));
             }
 
             if (modifiedPlanBatches.contains(planBatch)) {

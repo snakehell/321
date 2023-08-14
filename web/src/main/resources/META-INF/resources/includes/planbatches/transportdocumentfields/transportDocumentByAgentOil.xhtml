@@ -69,15 +69,5 @@
                      disabled="true"
                      rendered="#{selectedOrder.notes ne null}"
                      styleClass="col s12 #{selectedOrder.market == Market.EXPORT ? 'm12' : 'm6'}"/>
-
-        <i:inputText label="#{applicationBundle['attorney']}"
-                     value="#{planBatch.attorney}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
-        <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
-                     value="#{planBatch.attorneyRepresentative}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
     </div>
 </ui:composition>

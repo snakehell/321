@@ -122,7 +122,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         closePopup();
     }
 
-    public String validateEqualityFields(List<PlanBatchOrderPlacementDto> planBatches) {
+    private String validateEqualityFields(List<PlanBatchOrderPlacementDto> planBatches) {
         if (isPresentInconsistentField(planBatches)) {
             return messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups");
         }

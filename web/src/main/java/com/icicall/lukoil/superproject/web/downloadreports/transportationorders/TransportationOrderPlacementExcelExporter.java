@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.domain.docs.UploadDocument;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import lombok.AccessLevel;
@@ -56,11 +55,6 @@ public class TransportationOrderPlacementExcelExporter {
                 placementHolder.getTransportationOrders(), buildUploadDocument(printedForm, excelContent));
 
         Faces.sendFile(excelContent, getFilename(printedForm), true);
-    }
-
-    public void downloadHistoryReport(UploadDocument uploadDocument) throws IOException {
-        var header = uploadDocument.getHeader();
-        Faces.sendFile(uploadDocument.getContent(), header.getFileName(), true);
     }
 
     private String getTemplatePath(TransportationOrderPrintedForm printedForm) {

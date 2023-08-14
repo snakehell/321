@@ -36,6 +36,12 @@
                         <c:set var="filters"
                                value="#{planBatchesManager.filters}"/>
 
+                        <p:remoteCommand name="onTransportationOrderPlacement"
+                                         process="@this"
+                                         update="planBatchesForm"
+                                         actionListener="#{planBatchesManager.update}"
+                                         partialSubmit="true"/>
+
                         <div class="row" jsf:id="filtersBlock">
                             <i:inputText label="#{portalBundle['search']}"
                                          value="#{filters.template}"
@@ -190,7 +196,7 @@
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
-                                 tableStyleClass="if-data-table highlight"
+                                 tableStyleClass="if-data-table highlight plan-batches"
                                  rowStyleClass="#{item.lastUnloadedOrder.transportationOrderType eq 'SINGLE' and planBatchesManager.isModified(item) ? 'modified' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
@@ -396,7 +402,7 @@
                                             parentComponent="planBatchesContainer"
                                             renderAfterSave="planBatchesForm"
                                             afterSave="#{planBatchesManager.update()}"
-                                            styleClass="#{item.lastUnloadedOrder.transportationOrderType eq 'MULTIPLE' ? 'disable-hyperlink' : ''}"
+                                            styleClass="#{item.lastUnloadedOrder.transportationOrderType eq 'MULTIPLE' ? 'disabled-hyperlink' : ''}"
                                             label="#{planBatchesManager.getLabelForTransportationOrderHyperlink(item)}"/>
                         </p:column>
 

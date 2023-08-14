@@ -16,9 +16,6 @@
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
 
-    <c:set value="order"
-           var="#{planBatchEditor.planBatch.transportationOrder}"/>
-
     <c:set var="selectedOrder"
            value="#{planBatchEditor.selectedTransportationOrder}"/>
 
@@ -45,14 +42,7 @@
                 <p:ajax event="change"
                         process="@this"
                         listener="#{planBatchEditor.onSelectedTransportationOrderChange()}"
-                        update="orderChangeVersionSelectOneMenu
-                                planBatchEditorForm:planBatchEditor:content
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderNumber
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:legacyVersionMessage
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:mainFieldsBySelectedTransportationOrder
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:formOrderButton
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:fieldsFromTransneftBySelectedTransportationOrder
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:serviceCostTable"
+                        update="planBatchEditorForm:planBatchEditor:content"
                         partialSubmit="true"/>
             </i:selectOneMenu>
 
@@ -83,6 +73,16 @@
                        rendered="#{planBatch.planBatchType == PlanBatchType.OIL_PRODUCTS}">
             <ui:include src="transportdocumentfields/transportDocumentByOilProduct.xhtml"/>
         </super:wrapper>
+
+        <i:inputText label="#{applicationBundle['attorney']}"
+                     value="#{planBatch.attorney}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
+                     value="#{planBatch.attorneyRepresentative}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
     </div>
 
     <div jsf:id="formOrderButton"

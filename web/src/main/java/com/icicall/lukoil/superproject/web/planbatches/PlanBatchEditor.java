@@ -23,13 +23,11 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
-import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -53,7 +51,6 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -75,8 +72,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
-import static com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus.APPROVED;
-import static com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus.DRAFT;
 import static java.lang.String.format;
 
 @ViewScoped
@@ -97,7 +92,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final TransportationOrderPlacementProcessor placementProcessor;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
-    final PlanBatchOrderModifyDeterminer modifyDeterminer;
+    final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle transportationOrderPlacementBundle;
     final User currentUser;
 
@@ -410,10 +405,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void updateTransportationOrder() {
-        boolean statusChanged = currentStatus == DRAFT && planBatch.getApprovalStatus() == APPROVED;
-
         if (planBatch.getTransportationOrder() != null
-                && (statusChanged || modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview()))) {
+                && modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview())) {
             planBatch.setTransportationOrder(null);
         }
     }
@@ -624,26 +617,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         orderPlacementExporter.downloadReport(orderPlacementHolder);
     }
 
-    public void checkPossibilityToDownloadHistoryVersion() {
-        try {
-            uploadDocuments.getDocumentByHeader(selectedTransportationOrder.getUploadDocumentHeaderId());
-        } catch (EmptyResultDataAccessException e) {
-            Toasts.showError(messagesBundle.getString("unableToFindDocument"));
-            return;
-        }
-
-        clickHiddenDownloadOrderHistoryVersion();
-    }
-
     public void downloadTransportationOrderHistoryVersion() throws IOException {
         var uploadDocument =
                 uploadDocuments.getDocumentByHeader(selectedTransportationOrder.getUploadDocumentHeaderId());
-        orderPlacementExporter.downloadHistoryReport(uploadDocument);
-    }
-
-    private void clickHiddenDownloadOrderHistoryVersion() {
-        String clickDownloadButtonScript = "document.getElementById('hiddenDownloadOrderHistoryVersion').click()";
-        Ajax.oncomplete(clickDownloadButtonScript);
+        Faces.sendFile(uploadDocument.getContent(), uploadDocument.getHeader().getFileName(), true);
     }
 
     private void clickHiddenDownloadButton() {
@@ -655,14 +632,31 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
-    public String getFormattedPositionNumberWithShipmentDates() {
-        TankerloadDto tl = planBatch.getTankerload();
+    public void unloadHistoryTransportationOrder() {
+        UUID uploadDocumentHeaderId = selectedTransportationOrder.getUploadDocumentHeaderId();
+        if (uploadDocumentHeaderId == null || !uploadDocuments.isExists(uploadDocumentHeaderId)) {
+            Toasts.showError(messagesBundle.getString("unableToFindDocument"));
+            return;
+        }
 
-        if (tl == null) {
+        clickHiddenDownloadOrderHistoryVersion();
+    }
+
+    private void clickHiddenDownloadOrderHistoryVersion() {
+        String clickDownloadButtonScript = "document.getElementById('hiddenDownloadOrderHistoryVersion').click()";
+        Ajax.oncomplete(clickDownloadButtonScript);
+    }
+
+    public String getFormattedPositionNumberWithShipmentDates() {
+        var portPositionNumber = selectedTransportationOrder.getPortPositionNumber();
+        var shippingDateSince = selectedTransportationOrder.getShippingDateSince();
+        var shippingDateTill = selectedTransportationOrder.getShippingDateTill();
+
+        if (portPositionNumber == null || shippingDateSince == null || shippingDateTill == null) {
             return null;
         }
 
-        return format("%s, %s - %s", tl.getLoadingOrderPosition(), tl.getShippingDateSince(), tl.getShippingDateTill());
+        return format("%s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
     }
 
     public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {
@@ -685,17 +679,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean isRenderedTankerloadInfo() {
-        TankerloadDto tankerload = planBatch.getTankerload();
-
-        boolean invalidState = tankerload == null
-                || selectedTransportationOrder.getMarket() != Market.EXPORT
-                || planBatch.getDestinationPoint() == null;
-
-        if (invalidState) {
-            return false;
-        }
-
-        return planBatch.getDestinationPoint().getKnote().startsWith("V");
+        return planBatch.getShipmentCondition().isSea();
     }
 
     public boolean isModified(PlanBatchDto planBatch) {
