@@ -20,6 +20,8 @@
                        var="Market"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
                        var="ApprovalStatus"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                       var="Role"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
@@ -268,6 +270,8 @@
             <super:counterpartyChooser id="producerChooser"
                                        value="#{planBatch.producer}"
                                        label="#{applicationBundle['producer']}"
+                                       roles="#{planBatch.cargoType eq CargoType.OIL
+                                                    or planBatch.cargoType eq CargoType.GAS_CONDENSATE ? [Role.NGDO] : [Role.NPZ]}"
                                        required="true"
                                        onChange="onCounterpartyDeclarationChange()"
                                        disabled="#{planBatchEditor.transportOrderDataReceived}"
