@@ -25,7 +25,7 @@
         <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
         <cc:attribute name="shippingPeriod" type="java.time.YearMonth"/>
         <cc:attribute name="producer" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
-        <cc:attribute name="supplyDirection" type="com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto"/>
+        <cc:attribute name="salesPlace" type="com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto"/>
         <cc:attribute name="materialTechnicalResource"
                       type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"/>
         <cc:attribute name="oilType" type="com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto"/>
@@ -61,8 +61,8 @@
                         <h:outputText value="; #{applicationBundle['producer']}: #{item.producer.name}"
                                       rendered="#{not empty item.producer}"/>
 
-                        <h:outputText value="; #{applicationBundle['supplyDirection']}: #{item.supplyDirection.name}"
-                                      rendered="#{not empty item.supplyDirection}"/>
+                        <h:outputText value="; #{applicationBundle['supplyDirection']}: #{item.salesPlace.name}"
+                                      rendered="#{not empty item.salesPlace}"/>
 
                         <h:outputText value="; #{applicationBundle['routeTelegramNumber']}: #{item.transportationOrder.routeTelegramNumber}"
                                       rendered="#{not empty item.transportationOrder.routeTelegramNumber}"/>
@@ -121,9 +121,9 @@
                                  disabled="#{not empty cc.attrs.producer}"
                                  styleClass="col s12 m4"/>
 
-                    <i:inputText value="#{cc.supplyDirectionNameTemplate}"
+                    <i:inputText value="#{cc.salesPlaceNameTemplate}"
                                  label="#{applicationBundle['supplyDirection']}"
-                                 disabled="#{not empty cc.attrs.supplyDirection}"
+                                 disabled="#{not empty cc.attrs.salesPlace}"
                                  styleClass="col s12 m4"/>
                 </div>
             </i:chooser>

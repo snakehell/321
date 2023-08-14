@@ -8,6 +8,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -93,6 +94,24 @@ public class CustomCargoDeclarationDto implements Identifiable {
      */
     @NotBlank(message = "Внешний номер декларации не указан")
     String externalCustomCargoDeclarationNumber;
+
+    /**
+     * Тип таможенной декларации.
+     */
+    @NotBlank(message = "Тип таможенной декларации не указан")
+    String type;
+
+    /**
+     * Производитель.
+     */
+    @NotBlank(message = "Производитель не указан")
+    String producer;
+
+    /**
+     * Дата рег. ГТД.
+     */
+    @NotNull(message = "Дата рег. ГТД не указана")
+    LocalDate registrationDate;
 
     /**
      * Массив позиций таможенных деклараций.

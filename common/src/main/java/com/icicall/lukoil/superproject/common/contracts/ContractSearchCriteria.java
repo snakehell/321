@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.contracts;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.Builder;
 import lombok.Value;
 
@@ -9,9 +10,11 @@ import java.util.UUID;
 @Value
 @Builder
 public class ContractSearchCriteria {
+    String username;
     String numberTemplate;
     UUID customerId;
     String customerNameTemplate;
     ContractType contractType;
     List<TradeDocumentType> tradeDocumentTypes;
+    CargoType cargoType;
 }

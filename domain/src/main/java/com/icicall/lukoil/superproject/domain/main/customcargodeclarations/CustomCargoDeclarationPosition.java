@@ -71,4 +71,24 @@ public class CustomCargoDeclarationPosition {
      */
     @Column(name = "description")
     String description;
+
+    /**
+     * Вес брутто.
+     */
+    @Column(name = "gross_weight")
+    BigDecimal grossWeight;
+
+    /**
+     * Вес нетто.
+     */
+    @Column(name = "net_weight")
+    BigDecimal netWeight;
+
+    /**
+     * Ссылка на ПВД.
+     */
+    @ManyToOne
+    @JoinColumn(name = "temporary_custom_declaration_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    CustomCargoDeclaration temporaryCustomDeclaration;
 }

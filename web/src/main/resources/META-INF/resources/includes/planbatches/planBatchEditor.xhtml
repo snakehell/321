@@ -23,9 +23,16 @@
             <c:set var="planBatch"
                    value="#{planBatchEditor.planBatch}"/>
 
-            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatch.planBatchType)}"
-                          rendered="#{not empty planBatch.planBatchType}"
-                          styleClass="section-header"/>
+            <div class="row">
+                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatch.planBatchType)}"
+                              rendered="#{not empty planBatch.planBatchType}"
+                              styleClass="section-header"/>
+            </div>
+
+            <div class="row">
+                <h:outputText value="#{planBatch.businessOperation.name}"
+                              rendered="#{not empty planBatch.businessOperation}"/>
+            </div>
 
             <p:tabView id="planBatchTabs"
                        styleClass="tabs">

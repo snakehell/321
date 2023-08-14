@@ -21,6 +21,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -106,6 +107,26 @@ public class CustomCargoDeclaration {
      */
     @Column(name = "external_number")
     String externalNumber;
+
+    /**
+     * Тип таможенной декларации.
+     */
+    @ManyToOne
+    @JoinColumn(name = "type_id")
+    CustomDeclarationType type;
+
+    /**
+     * Производитель.
+     */
+    @ManyToOne
+    @JoinColumn(name = "producer_id")
+    Counterparty producer;
+
+    /**
+     * Дата рег. ГТД.
+     */
+    @Column(name = "registration_date")
+    LocalDate registrationDate;
 
     /**
      * Массив позиций таможенных деклараций.

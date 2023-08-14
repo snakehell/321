@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
@@ -368,6 +369,13 @@ public class PlanBatch {
      */
     @Column(name = "attorney_representative")
     String attorneyRepresentative;
+
+    /**
+     * Район сбыта (код справочника КССС "Районы сбыта").
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_place_id")
+    SalesPlace salesPlace;
 
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();

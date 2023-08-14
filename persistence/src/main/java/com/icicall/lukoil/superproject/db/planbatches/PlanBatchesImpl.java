@@ -27,6 +27,7 @@ import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
@@ -72,6 +73,7 @@ public class PlanBatchesImpl implements PlanBatches {
                 .leftJoin(COUNTERPARTIES).on(PLAN_BATCHES.PRODUCER_ID.eq(COUNTERPARTIES.ID))
                 .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
+                .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
                 .where(buildCondition(searchCriteria, availableMtrClasses));
         return jooq.fetch(query, PlanBatch.class);
     }
@@ -144,6 +146,18 @@ public class PlanBatchesImpl implements PlanBatches {
 
             condition = condition.and(SUPPLY_DIRECTIONS.NAME.likeIgnoreCase(pattern)
                     .or(SUPPLY_DIRECTIONS.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (searchCriteria.getSalesPlace() != null) {
+            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.eq(searchCriteria.getSalesPlace().getId()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getSalesPlaceNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getSalesPlaceNameTemplate());
+
+            condition = condition.and(SALES_PLACES.NAME.likeIgnoreCase(pattern)
+                    .or(SALES_PLACES.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(SALES_PLACES.ENGLISH_NAME.likeIgnoreCase(pattern)));
         }
 
         return condition;

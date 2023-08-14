@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.EntityMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
+import com.icicall.lukoil.superproject.application.customcargodeclarations.types.CustomDeclarationTypeMapper;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
@@ -19,6 +20,7 @@ import static com.icicall.lukoil.superproject.application.customcargodeclaration
 
 @Mapper(uses = {
         CustomCargoDeclarationPositionMapper.class,
+        CustomDeclarationTypeMapper.class,
         CounterpartyMapper.class,
         ContractMapper.class
 })

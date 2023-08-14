@@ -4,7 +4,9 @@ import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import lombok.Builder;
@@ -32,4 +34,7 @@ public class PlanBatchSearchCriteria {
     ContractDto purchaseContract;
     ContractDto salesContract;
     ShipmentConditionDto shipmentCondition;
+    SalesPlaceDto salesPlace;
+    String salesPlaceNameTemplate;
+    List<TransferStatus> transferStatuses;
 }

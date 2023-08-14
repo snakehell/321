@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.application.customcargodeclarations.Custo
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.oiltypes.OilTypeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
+import com.icicall.lukoil.superproject.application.salesplaces.SalesPlacesMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
 import com.icicall.lukoil.superproject.application.subsoiltractvolumes.SubsoilTractVolumeMapper;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionMapper;
@@ -37,14 +38,14 @@ import org.mapstruct.Mapping;
         TankerMapper.class,
         AmountMapper.class,
         CustomCargoDeclarationMapper.class,
-        SubsoilTractVolumeMapper.class
+        SubsoilTractVolumeMapper.class,
+        SalesPlacesMapper.class
 })
 public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, PlanBatchDto, Integer>
         implements DtoMapper<PlanBatch, PlanBatchDto> {
 
     @Override
-    @Mapping(target = "planBatchType", expression = "java(com.icicall.lukoil.superproject.common.web.planbatches"
-            + ".PlanBatchType.getByBusinessOperationCode(entity.getBusinessOperation().getCode()))")
+    @Mapping(target = "planBatchType", source = "businessOperation.planBatchType")
     @Mapping(target = "approvalStatus", source = "approval.status")
     @Mapping(target = "approvalStatusTimestamp", source = "approval.timestamp")
     public abstract PlanBatchDto mapToDto(PlanBatch entity);
