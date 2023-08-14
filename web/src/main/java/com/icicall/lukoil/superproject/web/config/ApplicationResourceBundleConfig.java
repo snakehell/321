@@ -57,4 +57,12 @@ public class ApplicationResourceBundleConfig {
         final String transportationOrderName = "com.icicall.lukoil.superproject.web.TransportationOrderPlacement";
         return ResourceBundle.getBundle(transportationOrderName);
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle integrationRequestStatusEnumsBundle(LocaleController localeController) {
+        final String integrationRequestStatusEnumsName =
+                "com.icicall.lukoil.superproject.web.IntegrationRequestStatusEnums";
+        return ResourceBundle.getBundle(integrationRequestStatusEnumsName, localeController.getLocale());
+    }
 }
