@@ -111,7 +111,19 @@ public class ServicePaymentMergeStrategy
         }
 
         ServicePayment servicePayment = entity.find(service.get(), orderService);
+        fillServicePayment(servicePayment, dto, status, true);
 
+        if (orderService.getServiceType().getAttendantService() != null) {
+            ServicePayment relatedServicePayment = entity.findRelatedServicePayment(orderService, servicePayment);
+            fillServicePayment(relatedServicePayment, dto, status, false);
+        }
+    }
+
+    //TODO: refactor!
+    private void fillServicePayment(ServicePayment servicePayment,
+                                    ServicePaymentDto dto,
+                                    Builder<ServicePaymentsData> status,
+                                    boolean fixErrors) {
         servicePayment.setQuantityIn(convertToVolume(dto.getInput(), ConversionUtils.THOUSAND));
         servicePayment.setQuantityOut(convertToVolume(dto.getOutput(), ConversionUtils.THOUSAND));
         servicePayment.setPaymentSum(convertToVolume(dto.getPaymentSum()));
@@ -128,8 +140,10 @@ public class ServicePaymentMergeStrategy
         if (foundCurrency.isPresent()) {
             servicePayment.setCurrency(foundCurrency.get());
         } else {
-            status.addValidationError(ServicePaymentDto.Fields.tariffCurrency,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getTariffCurrency()));
+            if (fixErrors) {
+                status.addValidationError(ServicePaymentDto.Fields.tariffCurrency,
+                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getTariffCurrency()));
+            }
         }
 
         servicePayment.setTariffRate(convertToVolume(dto.getTariffRate(), ConversionUtils.HUNDRED));
@@ -140,8 +154,10 @@ public class ServicePaymentMergeStrategy
         if (foundUnit.isPresent()) {
             servicePayment.setUnit(foundUnit.get());
         } else {
-            status.addValidationError(ServicePaymentDto.Fields.unitCode,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getUnitCode()));
+            if (fixErrors) {
+                status.addValidationError(ServicePaymentDto.Fields.unitCode,
+                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getUnitCode()));
+            }
         }
 
         Optional<BigDecimal> length = ConversionUtils.convertToBigDecimal(dto.getServiceLength());
@@ -171,6 +187,7 @@ public class ServicePaymentMergeStrategy
         } else {
             servicePayment.setPaymentAssignmentOrderNumber(null);
         }
+        servicePayment.setDeleted(false);
     }
 
     private BigDecimal convertToVolume(@NotBlank String text) {

@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
+import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;

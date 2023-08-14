@@ -119,9 +119,11 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
             dto.setVatRate(servicePayment.getTaxRate().intValue());
         }
 
-        dto.setDeleted(EntityUtils.resolveDeletedSign(servicePayment.getOrderService()
+        boolean deletedTransportationOrder = servicePayment.getOrderService()
                 .getTransportationOrder()
-                .isDeleted()));
+                .isDeleted();
+
+        dto.setDeleted(EntityUtils.resolveDeletedSign(servicePayment.isDeleted() || deletedTransportationOrder));
         dto.setTariffSections(buildTariffSections(servicePayment.getOrderService()));
 
         findPaymentDocument(paymentDocuments, servicePayment.getPaymentAssignmentOrderNumber())
