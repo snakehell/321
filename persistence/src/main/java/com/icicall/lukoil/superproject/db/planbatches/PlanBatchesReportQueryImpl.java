@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.planbatches;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesReportQuery;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -27,15 +28,18 @@ import org.jooq.Select;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -155,7 +159,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
                 .outerApply(volumeAmount)
                 .outerApply(currentRequestStatus)
-                .where(buildCondition(searchCriteria, availableMtrClasses));
+                .where(buildCondition(searchCriteria, availableMtrClasses, currentRequestStatus.field(STATUS)));
 
         return query.fetch(
                 r -> convert(r,
@@ -215,7 +219,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     }
 
     private Condition buildCondition(PlanBatchSearchCriteria searchCriteria,
-                                     Table<? extends Record> availableMtrClasses) {
+                                     Table<? extends Record> availableMtrClasses,
+                                     Field<String> currentRequestStatus) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
@@ -257,6 +262,19 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         if (searchCriteria.getShipmentCondition() != null) {
             condition = condition.and(
                     PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
+        }
+
+        List<TransferStatus> transferStatusesCriteria = searchCriteria.getTransferStatuses();
+        if (!CollectionUtils.isEmpty(transferStatusesCriteria)) {
+            List<String> transferStatuses = transferStatusesCriteria.stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            if (transferStatusesCriteria.contains(TransferStatus.ERROR)) {
+                transferStatuses.add(FAILED_TRANSFER.name());
+            }
+
+            condition = condition.and(currentRequestStatus.in(transferStatuses));
         }
 
         return condition;
