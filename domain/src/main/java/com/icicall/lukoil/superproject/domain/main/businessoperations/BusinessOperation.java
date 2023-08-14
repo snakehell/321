@@ -95,4 +95,10 @@ public class BusinessOperation {
     @ManyToOne
     @JoinColumn(name = "shipment_condition_id")
     ShipmentCondition shipmentCondition;
+
+    /**
+     * Признак транспортировки.
+     */
+    @Column(name = "transportable", nullable = false)
+    boolean transportable;
 }

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
@@ -19,7 +20,9 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -77,6 +80,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final ResourceBundle messagesBundle;
     final TransportationOrderService transportationOrderService;
     final ShipmentConditions shipmentConditions;
+    final CounterpartyService counterpartyService;
 
     @Getter
     PlanBatchDto planBatch;
@@ -116,6 +120,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     @Setter
     SubsoilTractDto chosenSubsoilTract;
+
+    CounterpartyDto lukoilCounterparty;
 
     @PostConstruct
     private void init() {
@@ -215,6 +221,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         planBatch.setMarket(planBatch.getBusinessOperation().getMarket());
+        fillTransportationTariffPayer();
 
         ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
         if (shipmentConditions.getVisibleValues().contains(shipmentCondition)) {
@@ -436,6 +443,44 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .stream()
                 .filter(v -> v.getValue() != null)
                 .forEach(v -> v.setUom(uom));
+    }
+
+    private CounterpartyDto getLukoilCounterparty() {
+        if (lukoilCounterparty == null) {
+            lukoilCounterparty =
+                    counterpartyService.getByCode(KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE);
+        }
+
+        return lukoilCounterparty;
+    }
+
+    private void fillTransportationTariffPayer() {
+        if (!planBatch.getBusinessOperation().isTransportable()) {
+            return;
+        }
+
+        if (planBatch.getMarket() == Market.EXPORT) {
+            planBatch.setTransportationTariffPayer(getLukoilCounterparty());
+            return;
+        }
+
+        if (planBatch.getMarket() == Market.INTERNAL) {
+            planBatch.setTransportationTariffPayer(planBatch.getProducer());
+        }
+    }
+
+    public void onMarketChange() {
+        fillTransportationTariffPayer();
+    }
+
+    public void onProducerChange() {
+        planBatch.setDeparturePoint(null);
+
+        if (planBatch.getMarket() == Market.INTERNAL
+                && planBatch.getBusinessOperation().isTransportable()) {
+
+            planBatch.setTransportationTariffPayer(planBatch.getProducer());
+        }
     }
 
     public void onSelectedTransportationOrderChange() {
