@@ -37,6 +37,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.web.converters.BigDecimalCommaConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
@@ -75,7 +76,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
-import static java.lang.String.format;
+import static java.text.MessageFormat.format;
 
 @ViewScoped
 @Component
@@ -93,6 +94,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final TransportationOrderService transportationOrderService;
     final ShipmentConditions shipmentConditions;
     final CounterpartyService counterpartyService;
+    final BigDecimalCommaConverter amountConverter;
     final TransportationOrderPlacementProcessor placementProcessor;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
@@ -188,7 +190,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         if (!isSubsoilTractVolumesSumValid()) {
-            Toasts.showError(messagesBundle.getString("invalidSubsoilTractsSumVolume"));
+            String volume = amountConverter.getAsString(volumeTon);
+            Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsSumVolume"), volume));
             Faces.validationFailed();
         }
     }
@@ -701,7 +704,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return null;
         }
 
-        return format("%s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
+        return String.format("%s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
     }
 
     public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {

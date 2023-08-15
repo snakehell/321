@@ -34,6 +34,10 @@ public class BigDecimalCommaConverter extends BigDecimalConverter {
 
     @Override
     public String getAsString(FacesContext context, UIComponent component, Object value) {
+        return getAsString(value);
+    }
+
+    public String getAsString(Object value) {
         String pattern = "#,##0.####";
 
         DecimalFormatSymbols dfs = new DecimalFormatSymbols();
