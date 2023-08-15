@@ -234,7 +234,7 @@ public class TransportationOrderPrintedForm {
     @Builder
     public static class TransportationOrderPrintedFormHeaderInfo {
         /**
-         * Текущий месяц прописью и год (Пример - Июль 2023).
+         * Период отгрузки прописью и год (Пример - Июль 2023).
          */
         @Builder.Default
         String shippingPeriod = DEFAULT_VALUE;
@@ -263,6 +263,8 @@ public class TransportationOrderPrintedForm {
          */
         boolean headLossCalculated;
 
+        @Builder.Default
+        String currentDate = DEFAULT_VALUE;
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -270,8 +272,8 @@ public class TransportationOrderPrintedForm {
         static final String DEFAULT_VALUE = "";
         static final Integer DEFAULT_INTEGER = 0;
         static final BigDecimal DEFAULT_BIG_DECIMAL_VALUE = BigDecimal.ZERO;
-        static final String DEFAULT_EMPOWERMENT_NUMBER = "Д - 4891";
-        static final LocalDate DEFAULT_ATTORNEY_DATE = LocalDate.of(2022, 12, 15);
+        static final String DEFAULT_EMPOWERMENT_NUMBER = "";
+        static final LocalDate DEFAULT_ATTORNEY_DATE = null;
         static final TransportationOrderPrintedFormHeaderInfo DEFAULT_HEADER_INFO =
                 TransportationOrderPrintedFormHeaderInfo.builder().build();
         static final TransportationOrderPrintedFormItem DEFAULT_ITEM =

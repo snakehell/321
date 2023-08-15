@@ -15,6 +15,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -64,6 +65,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .cargoType(buildCargoType(transportationOrder.getPlanBatch().getCargoType()))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
+                .currentDate(DateUtils.getDateFormatter().format(LocalDate.now()))
                 .build();
     }
 
