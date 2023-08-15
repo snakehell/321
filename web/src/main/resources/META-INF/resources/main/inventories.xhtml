@@ -29,36 +29,60 @@
 
                     <f:facet name="info">
                         <div class="row info-row">
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.sinceDate}">
+                                <h:outputText value="#{applicationBundle['since']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(inventoriesManager.filters.sinceDate, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.tillDate}">
+                                <h:outputText value="#{applicationBundle['till']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(inventoriesManager.filters.tillDate, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.transshipmentPoint}">
+                                <h:outputText value="#{applicationBundle['transshipmentPoint']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{inventoriesManager.filters.transshipmentPoint.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.mtrNode}">
+                                <h:outputText value="#{applicationBundle['material']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{inventoriesManager.filters.mtrNode.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.salesContract}">
+                                <h:outputText value="#{applicationBundle['contract']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{applicationBundle['contract']}: #{contractNamingHelper.getDocumentNumber(inventoriesManager.filters.salesContract)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.numberTemplate}">
+                                <h:outputText value="#{applicationBundle['actNumber']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{inventoriesManager.filters.numberTemplate}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+
+                        <div class="row info-row">
                             <h:outputText value="#{portalBundle['numberOfRecords']}: "
                                           styleClass="label"/>
                             <h:outputText value="#{inventoriesManager.items.size()}"
                                           styleClass="value"/>
-                        </div>
-
-                        <div class="row info-row">
-                            <h:outputText value="#{applicationBundle['since']}: #{if:formatDateTime(inventoriesManager.filters.sinceDate, 'dd.MM.yyyy')}"
-                                          rendered="#{not empty inventoriesManager.filters.sinceDate}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['till']}: #{if:formatDateTime(inventoriesManager.filters.tillDate, 'dd.MM.yyyy')}"
-                                          rendered="#{not empty inventoriesManager.filters.tillDate}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['transshipmentPoint']}: #{inventoriesManager.filters.transshipmentPoint.name}"
-                                          rendered="#{not empty inventoriesManager.filters.transshipmentPoint}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['material']}: #{inventoriesManager.filters.mtrNode.name}"
-                                          rendered="#{not empty inventoriesManager.filters.mtrNode}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['contract']}: #{contractNamingHelper.getDocumentNumber(inventoriesManager.filters.salesContract)}"
-                                          rendered="#{not empty inventoriesManager.filters.salesContract}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['actNumber']}: #{inventoriesManager.filters.numberTemplate}"
-                                          rendered="#{not empty inventoriesManager.filters.numberTemplate}"
-                                          styleClass="col s12 m4 xl4"/>
                         </div>
                     </f:facet>
 

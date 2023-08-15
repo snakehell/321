@@ -29,6 +29,135 @@
                                         styleClass="card">
 
                     <f:facet name="info">
+                        <div class="row info-row">
+                            <div class="col s12 m4"
+                                jsf:rendered="#{not empty cargoMovementManager.filters.reportDataType}">
+                                <h:outputText value="#{applicationBundle['reportDataType']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.reportDataType)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.cargoType}">
+                                <h:outputText value="#{applicationBundle['cargoType']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.cargoType)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.mtrNode}">
+                                <h:outputText value="#{applicationBundle['product']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.mtrNode.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.oilType}">
+                                <h:outputText value="#{applicationBundle['oilType']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.oilType.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.manufacturer}">
+                                <h:outputText value="#{applicationBundle['producer']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.manufacturer.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.shipmentCondition}">
+                                <h:outputText value="#{applicationBundle['shipmentCondition']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.shipmentCondition.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.routeTelegram}">
+                                <h:outputText value="#{applicationBundle['routeTelegram']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.routeTelegram}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.tanker}">
+                                <h:outputText value="#{applicationBundle['vehicleNumber']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.tanker.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.vehicleNumber}">
+                                <h:outputText value="#{applicationBundle['vehicleNumber']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.vehicleNumber}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.operation}">
+                                <h:outputText value="#{applicationBundle['operation']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.operation)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.sinceDate}">
+                                <h:outputText value="#{applicationBundle['since']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.sinceDate, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.tillDate}">
+                                <h:outputText value="#{applicationBundle['till']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.tillDate, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.documentNumber}">
+                                <h:outputText value="#{applicationBundle['documentNumber']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.documentNumber}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.operationPoint}">
+                                <h:outputText value="#{applicationBundle['operationPoint']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.operationPoint.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.departurePoint}">
+                                <h:outputText value="#{applicationBundle['departurePoint']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.departurePoint.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.destinationPoint}">
+                                <h:outputText value="#{applicationBundle['destinationPoint']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.destinationPoint.name}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
 
                         <div class="row info-row">
                             <h:outputText value="#{portalBundle['numberOfRecords']}: "
@@ -44,72 +173,6 @@
                             <h:outputText value="#{cargoMovementManager.getSelectedItems().size()}"
                                           styleClass="value"
                                           rendered="#{cargoMovementManager.getSelectedItems().size() > 0}"/>
-                        </div>
-
-                        <div class="row info-row">
-                            <h:outputText value="#{applicationBundle['reportDataType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.reportDataType)}"
-                                          rendered="#{not empty cargoMovementManager.filters.reportDataType}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['cargoType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.cargoType)}"
-                                          rendered="#{not empty cargoMovementManager.filters.cargoType}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['product']}: #{cargoMovementManager.filters.mtrNode.name}"
-                                          rendered="#{not empty cargoMovementManager.filters.mtrNode}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['oilType']}: #{cargoMovementManager.filters.oilType.name}"
-                                          rendered="#{not empty cargoMovementManager.filters.oilType}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['producer']}: #{cargoMovementManager.filters.manufacturer.name}"
-                                          rendered="#{not empty cargoMovementManager.filters.manufacturer}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['shipmentCondition']}: #{cargoMovementManager.filters.shipmentCondition.name}"
-                                          rendered="#{not empty cargoMovementManager.filters.shipmentCondition}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['routeTelegram']}: #{cargoMovementManager.filters.routeTelegram}"
-                                          rendered="#{not empty cargoMovementManager.filters.routeTelegram}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['vehicleNumber']}: #{cargoMovementManager.filters.tanker.name}"
-                                          rendered="#{not empty cargoMovementManager.filters.tanker}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['vehicleNumber']}: #{cargoMovementManager.filters.vehicleNumber}"
-                                          rendered="#{not empty cargoMovementManager.filters.vehicleNumber}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['operation']}: #{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.operation)}"
-                                          rendered="#{not empty cargoMovementManager.filters.operation}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['since']}: #{if:formatDateTime(cargoMovementManager.filters.sinceDate, 'dd.MM.yyyy')}"
-                                          rendered="#{not empty cargoMovementManager.filters.sinceDate}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['till']}: #{if:formatDateTime(cargoMovementManager.filters.tillDate, 'dd.MM.yyyy')}"
-                                          rendered="#{not empty cargoMovementManager.filters.tillDate}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['documentNumber']}: #{cargoMovementManager.filters.documentNumber}"
-                                          rendered="#{not empty cargoMovementManager.filters.documentNumber}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['operationPoint']}: #{cargoMovementManager.filters.operationPoint.name}"
-                                          rendered="#{not empty cargoMovementManager.filters.operationPoint}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['departurePoint']}: #{cargoMovementManager.filters.departurePoint.name}"
-                                          rendered="#{not empty cargoMovementManager.filters.departurePoint}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['destinationPoint']}: #{cargoMovementManager.filters.destinationPoint.name}"
-                                          rendered="#{not empty cargoMovementManager.filters.destinationPoint}"
-                                          styleClass="col s12 m4 xl4"/>
                         </div>
                     </f:facet>
 

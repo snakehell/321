@@ -6,7 +6,8 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
-                template="/templates/layout.xhtml">
+                template="/templates/layout.xhtml"
+                xmlns:jsf="http://xmlns.jcp.org/jsf">
     <ui:define name="prContent">
         <ui:include src="/includes/externalencodingdictionaries/externalEncodingDictionariesEditor.xhtml"/>
 
@@ -19,28 +20,44 @@
 
                     <f:facet name="info">
                         <div class="row info-row">
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty externalEncodingDictionaryManager.filters.belonging}">
+                                <h:outputText value="#{applicationBundle['dictionaryBelonging']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, externalEncodingDictionaryManager.filters.belonging)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty externalEncodingDictionaryManager.filters.externalCode}">
+                                <h:outputText value="#{applicationBundle['externalCodeOrDescription']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{externalEncodingDictionaryManager.filters.externalCode}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty externalEncodingDictionaryManager.filters.documentType}">
+                                <h:outputText value="#{applicationBundle['documentType']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, externalEncodingDictionaryManager.filters.documentType)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty externalEncodingDictionaryManager.filters.dictionaryCode}">
+                                <h:outputText value="#{applicationBundle['dictionaryCode']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{externalEncodingDictionaryManager.filters.dictionaryCode}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+
+                        <div class="row info-row">
                             <h:outputText value="#{portalBundle['numberOfRecords']}: "
                                           styleClass="label"/>
                             <h:outputText value="#{externalEncodingDictionaryManager.items.size()}"
                                           styleClass="value"/>
-                        </div>
-
-                        <div class="row info-row">
-                            <h:outputText value="#{applicationBundle['dictionaryBelonging']}: #{if:getEnumDescriptionFromBundle(enumsBundle, externalEncodingDictionaryManager.filters.belonging)}"
-                                          rendered="#{not empty externalEncodingDictionaryManager.filters.belonging}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['externalCodeOrDescription']}: #{externalEncodingDictionaryManager.filters.externalCode}"
-                                          rendered="#{not empty externalEncodingDictionaryManager.filters.externalCode}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['documentType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, externalEncodingDictionaryManager.filters.documentType)}"
-                                          rendered="#{not empty externalEncodingDictionaryManager.filters.documentType}"
-                                          styleClass="col s12 m4 xl4"/>
-
-                            <h:outputText value="#{applicationBundle['dictionaryCode']}: #{externalEncodingDictionaryManager.filters.dictionaryCode}"
-                                          rendered="#{not empty externalEncodingDictionaryManager.filters.dictionaryCode}"
-                                          styleClass="col s12 m4 xl4"/>
                         </div>
                     </f:facet>
 
