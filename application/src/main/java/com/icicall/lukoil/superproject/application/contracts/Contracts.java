@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.contracts;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import lombok.NonNull;
 
 import java.util.Collection;
@@ -15,6 +16,8 @@ public interface Contracts {
     Contract add(Contract contract);
 
     Contract get(UUID id);
+
+    ContractPosition getPosition(UUID id);
 
     Collection<Contract> getAll(@NonNull ContractSearchCriteria contractSearchCriteria);
 }
