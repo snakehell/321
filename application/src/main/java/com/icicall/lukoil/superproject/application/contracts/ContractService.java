@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.contracts;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import lombok.AccessLevel;
@@ -24,6 +25,7 @@ import static java.util.stream.Collectors.toList;
 public class ContractService {
     Contracts contracts;
     ContractMapper mapper;
+    ContractPositionMapper contractPositionMapper;
     ContractDataQuery contractDataQuery;
 
     public Optional<Contract> findByCode(String code) {
@@ -48,5 +50,9 @@ public class ContractService {
 
     public ContractDto get(UUID id) {
         return mapper.mapToDto(contracts.get(id));
+    }
+
+    public ContractPositionDto getPosition(UUID id) {
+        return contractPositionMapper.mapToDto(contracts.getPosition(id));
     }
 }
