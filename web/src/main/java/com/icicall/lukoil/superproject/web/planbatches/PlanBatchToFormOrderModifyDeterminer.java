@@ -70,7 +70,8 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber),
                 extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition),
                 extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince),
-                extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill)
+                extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill),
+                planBatch.getNote()
         );
     }
 
@@ -91,7 +92,8 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 lastOrder.getCcd(),
                 lastOrder.getPortPositionNumber(),
                 lastOrder.getShippingDateSince(),
-                lastOrder.getShippingDateTill()
+                lastOrder.getShippingDateTill(),
+                lastOrder.getNotes()
         );
     }
 
@@ -114,5 +116,6 @@ public class PlanBatchToFormOrderModifyDeterminer {
         String portPositionNumber;
         LocalDate shippingDateSince;
         LocalDate shippingDateTill;
+        String notes;
     }
 }

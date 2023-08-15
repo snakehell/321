@@ -66,20 +66,20 @@
                      disabled="true"
                      styleClass="col s12 m6"/>
 
-        <i:inputText label="#{applicationBundle['declarationOfGoods']}"
-                     value="#{selectedOrder.ccd}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
-        <i:inputText label="#{applicationBundle['supplyCategory']}"
-                     value="#{if:getEnumDescriptionFromBundle(enumsBundle, selectedOrder.market)}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
         <i:inputText label="#{applicationBundle['consignee']}"
                      value="#{selectedOrder.consignee.name}"
                      disabled="true"
                      styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['declarationOfGoods']}"
+                     value="#{selectedOrder.ccd}"
+                     disabled="true"
+                     styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm3' : 'm6'}"/>
+
+        <i:inputText label="#{applicationBundle['supplyCategory']}"
+                     value="#{if:getEnumDescriptionFromBundle(enumsBundle, selectedOrder.market)}"
+                     disabled="true"
+                     styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm3' : 'm6'}"/>
 
         <i:inputText label="#{applicationBundle['otherConditions']}"
                      value="#{selectedOrder.conditions}"
