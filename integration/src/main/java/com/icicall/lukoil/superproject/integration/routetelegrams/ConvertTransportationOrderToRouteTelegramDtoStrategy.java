@@ -36,7 +36,7 @@ public class ConvertTransportationOrderToRouteTelegramDtoStrategy implements
                         dto.setDeparturePointCode(t.getDeparturePoint().getCode());
                     }
 
-                    if (t.getDeparturePoint() != null) {
+                    if (t.getDestinationPoint() != null) {
                         dto.setDestinationPointCode(t.getDestinationPoint().getCode());
                     }
 

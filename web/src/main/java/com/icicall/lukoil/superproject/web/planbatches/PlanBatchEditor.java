@@ -33,6 +33,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePa
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.web.converters.BigDecimalCommaConverter;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
@@ -65,6 +66,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static java.text.MessageFormat.format;
 
 @ViewScoped
 @Component
@@ -81,6 +83,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final TransportationOrderService transportationOrderService;
     final ShipmentConditions shipmentConditions;
     final CounterpartyService counterpartyService;
+    final BigDecimalCommaConverter amountConverter;
 
     @Getter
     PlanBatchDto planBatch;
@@ -160,7 +163,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         if (!isSubsoilTractVolumesSumValid()) {
-            Toasts.showError(messagesBundle.getString("invalidSubsoilTractsSumVolume"));
+            String volume = amountConverter.getAsString(volumeTon);
+            Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsSumVolume"), volume));
             Faces.validationFailed();
         }
     }
