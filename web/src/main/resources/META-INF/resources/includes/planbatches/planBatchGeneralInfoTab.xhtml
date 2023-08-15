@@ -4,7 +4,6 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
-                xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
@@ -184,66 +183,6 @@
                                var="oilType"
                                itemLabel="#{oilType.name}"/>
             </i:selectOneMenu>
-        </div>
-
-        <div jsf:id="licenseAreas"
-             jsf:rendered="#{planBatch.cargoType ne CargoType.OIL_PRODUCT}"
-             class="row">
-
-            <div class="row">
-                <h:outputText value="#{applicationBundle['licenseAreas']}"
-                              styleClass="editor-block-title"/>
-            </div>
-
-            <div class="row">
-                <p:dataTable id="subsoilTractVolumesTable"
-                             value="#{planBatch.subsoilTractVolumes}"
-                             var="subsoilTractVolume"
-                             tableStyleClass="if-data-table highlight"
-                             emptyMessage="#{dataTableBundle['noData']}">
-
-                    <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite()}">
-                        <f:facet name="header">
-                            <super:subsoilTractLinkChooser id="subsoilTractLinkChooser"
-                                                           value="#{planBatchEditor.chosenSubsoilTract}"
-                                                           required="true"
-                                                           linkStyleClass="btn-flat"
-                                                           icon="fa fa-plus-circle"
-                                                           onChange="onSubsoilTractChosen()"
-                                                           title="#{portalBundle['add']}"/>
-
-                            <p:remoteCommand name="onSubsoilTractChosen"
-                                             process="@this subsoilTractLinkChooser"
-                                             actionListener="#{planBatchEditor.addChosenSubsoilTract()}"
-                                             update="subsoilTractVolumesTable"
-                                             partialSubmit="true"/>
-                        </f:facet>
-
-                        <p:commandLink
-                                action="#{planBatchEditor.removeSubsoilTractVolume(subsoilTractVolume)}"
-                                process="@this subsoilTractVolumesTable"
-                                update="subsoilTractVolumesTable"
-                                partialSubmit="true"
-                                styleClass="btn-flat">
-                            <p:confirm header="#{portalBundle['deleteRecord']}"
-                                       message="#{portalBundle['deleteConfirmation']}"/>
-                            <i class="fa fa-trash-o"/>
-                        </p:commandLink>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['licenseArea']}">
-                        <h:outputText
-                                value="#{subsoilTractNamingHelper.getTractName(subsoilTractVolume.subsoilTract)}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['volumeByArea']}, #{applicationBundle['tonnShort']}">
-                        <i:inputText value="#{subsoilTractVolume.value}">
-                            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                        </i:inputText>
-                    </p:column>
-                </p:dataTable>
-            </div>
         </div>
 
         <div class="row">
