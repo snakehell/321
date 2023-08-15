@@ -111,13 +111,15 @@
                         </p:column>
 
                         <p:column headerText="#{portalBundle['name']}"
-                                  styleClass="text">
+                                  styleClass="text"
+                                  sortBy="#{item.fileName}">
                             <h:commandLink value="#{item.fileName}"
                                            action="#{filesLoadingManager.downloadDocument(item)}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['dataType']}"
-                                  styleClass="text">
+                                  styleClass="text"
+                                  sortBy="#{item.dataType}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.dataType)}"
                                           rendered="#{not empty item.dataType}"/>
                         </p:column>
@@ -133,7 +135,8 @@
                         </p:column>
 
                         <p:column headerText="#{portalBundle['status']}"
-                                  styleClass="short-text">
+                                  styleClass="short-text"
+                                  sortBy="#{item.status}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.status)}"/>
                         </p:column>
 
