@@ -336,18 +336,21 @@
 
             <i:inputText label="#{applicationBundle['portPositionNumber']}"
                          value="#{planBatch.tankerload.loadingOrderPosition}"
+                         rendered="#{not empty planBatch.tankerload}"
                          disabled="true"
-                         styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS or planBatchType eq PlanBatchType.PURCHASING_BATCH ? 'm2' : 'm6'}"/>
+                         styleClass="col s12 m6"/>
 
             <i:datepicker label="#{applicationBundle['shipmentDate']} #{applicationBundle['sinceLowerCase']}"
                           value="#{planBatch.tankerload.shippingDateSince}"
+                          rendered="#{not empty planBatch.tankerload}"
                           disabled="true"
-                          styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS or planBatchType eq PlanBatchType.PURCHASING_BATCH ? 'm2' : 'm3'}"/>
+                          styleClass="col s12 m3"/>
 
             <i:datepicker label="#{applicationBundle['tillLowerCase']}"
                           value="#{planBatch.tankerload.shippingDateTill}"
+                          rendered="#{not empty planBatch.tankerload}"
                           disabled="true"
-                          styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS or planBatchType eq PlanBatchType.PURCHASING_BATCH ? 'm2' : 'm3'}"/>
+                          styleClass="col s12 m3"/>
 
             <i:inputText label="#{applicationBundle['note']}"
                          value="#{planBatch.note}"
