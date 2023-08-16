@@ -165,6 +165,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillServicePayments();
         fillTranshipmentActs();
         fillTransportationContract();
+        fillCounterparties();
     }
 
     @Override
@@ -485,6 +486,22 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && planBatch.getTransportationOrder() != null) {
 
             planBatch.setTransportationOrder(null);
+        }
+    }
+
+    private void fillCounterparties() {
+        if (planBatch.getId() != null) {
+            return;
+        }
+
+        if (planBatch.getBusinessOperation().isTransportable()) {
+            planBatch.setConsignor(getLukoilCounterparty());
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION) {
+
+            planBatch.setExporter(getLukoilCounterparty());
         }
     }
 
