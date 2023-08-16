@@ -27,6 +27,65 @@
                                         searchAction="#{inventoriesManager.update}"
                                         styleClass="card">
 
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.sinceDate}">
+                                <h:outputText value="#{applicationBundle['since']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(inventoriesManager.filters.sinceDate, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.tillDate}">
+                                <h:outputText value="#{applicationBundle['till']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(inventoriesManager.filters.tillDate, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.transshipmentPoint}">
+                                <h:outputText value="#{applicationBundle['transshipmentPoint']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{inventoriesManager.filters.transshipmentPoint.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.mtrNode}">
+                                <h:outputText value="#{applicationBundle['material']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{inventoriesManager.filters.mtrNode.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.salesContract}">
+                                <h:outputText value="#{applicationBundle['contract']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{contractNamingHelper.getDocumentNumber(inventoriesManager.filters.salesContract)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty inventoriesManager.filters.numberTemplate}">
+                                <h:outputText value="#{applicationBundle['actNumber']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{inventoriesManager.filters.numberTemplate}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{inventoriesManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
                     <f:facet name="filters">
                         <c:set var="filters"
                                value="#{inventoriesManager.filters}"/>

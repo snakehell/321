@@ -23,6 +23,51 @@
                                         searchAction="#{tankerloadsManager.update}"
                                         styleClass="card">
 
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.month}">
+                                <h:outputText value="#{portalBundle['month']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{tankerloadsManager.filters.month}"
+                                              styleClass="value">
+                                    <f:converter converterId="LocalizedYearMonthConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.cargoType}">
+                                <h:outputText value="#{applicationBundle['cargoType']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, tankerloadsManager.filters.cargoType)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.port}">
+                                <h:outputText value="#{applicationBundle['port']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{tankerloadsManager.filters.port.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.loadingStatus}">
+                                <h:outputText value="#{portalBundle['status']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, tankerloadsManager.filters.loadingStatus)}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{tankerloadsManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
                     <f:facet name="filters">
                         <c:set var="filters"
                                value="#{tankerloadsManager.filters}"/>
