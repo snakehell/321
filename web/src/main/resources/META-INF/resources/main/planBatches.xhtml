@@ -388,7 +388,7 @@
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{planBatchesManager.getLabelForRequestStatus(item)}"
                                            styleClass="btn-flat"
-                                           rendered="#{not empty item.transferStatus}"
+                                           rendered="#{planBatchesManager.isRenderedIntegrationStatus(item)}"
                                            listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{planBatchesManager.getStyleForTransferStatus(item)}"/>
