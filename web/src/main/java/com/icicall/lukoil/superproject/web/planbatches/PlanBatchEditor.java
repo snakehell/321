@@ -494,9 +494,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        if (planBatch.getBusinessOperation().isTransportable()) {
-            planBatch.setConsignor(getLukoilCounterparty());
-        }
+        planBatch.setConsignor(getLukoilCounterparty());
 
         if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS
                 || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION) {
