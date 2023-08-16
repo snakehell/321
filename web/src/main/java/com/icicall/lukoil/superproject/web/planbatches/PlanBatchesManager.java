@@ -58,8 +58,8 @@ import java.util.ResourceBundle;
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.ERROR;
 import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
-import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.RESPONSE_RECEIVED;
 import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SENT;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SUCCESS;
 
 @Component
 @ViewScoped
@@ -160,7 +160,6 @@ public class PlanBatchesManager implements Serializable {
     public String getLabelForRequestStatus(PlanBatchReportDto planBatch) {
         switch (planBatch.getTransferStatus()) {
             case SENT:
-            case RESPONSE_RECEIVED:
             case SUCCESS:
             case ERROR:
             case FAILED_TRANSFER: {
@@ -176,7 +175,6 @@ public class PlanBatchesManager implements Serializable {
             case SENT:
                 return "yellow-text";
             case SUCCESS:
-            case RESPONSE_RECEIVED:
                 return "green-text";
             case ERROR:
             case FAILED_TRANSFER: {
@@ -194,7 +192,7 @@ public class PlanBatchesManager implements Serializable {
             return false;
         }
 
-        List<RequestStatus> availableRequestStatuses = List.of(SENT, RESPONSE_RECEIVED, ERROR, FAILED_TRANSFER);
+        List<RequestStatus> availableRequestStatuses = List.of(SENT, SUCCESS, ERROR, FAILED_TRANSFER);
 
         return availableRequestStatuses.contains(actualIntegrationStatus);
     }
