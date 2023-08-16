@@ -14,6 +14,9 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
+import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
+import com.icicall.lukoil.superproject.common.contracts.ContractType;
+import com.icicall.lukoil.superproject.common.contracts.Division;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
@@ -161,6 +164,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillOilTypes();
         fillServicePayments();
         fillTranshipmentActs();
+        fillTransportationContract();
+        fillCounterparties();
     }
 
     @Override
@@ -433,12 +438,70 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .collect(Collectors.toList());
     }
 
+    private void fillTransportationContract() {
+        if (planBatch.getId() == null) {
+            updateTransportationContract();
+        }
+    }
+
+    private void updateTransportationContract() {
+        Division division;
+        switch (planBatch.getPlanBatchType()) {
+            case AGENT_OIL:
+            case COMMISSION_OIL_WITH_TRANSPORTATION:
+                division = Division.OIL;
+                break;
+
+            case OIL_PRODUCTS:
+                division = Division.OIL_PRODUCT;
+                break;
+            default:
+                return;
+        }
+
+        CounterpartyDto transneftCounterparty =
+                counterpartyService.getByCode(KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE);
+
+        if (transneftCounterparty == null) {
+            return;
+        }
+
+        ContractDto transportationContract = contractService.getAll(ContractSearchCriteria.builder()
+                        .contractType(ContractType.MM)
+                        .customerId(transneftCounterparty.getId())
+                        .division(division)
+                        .startDate(planBatch.getShippingPeriod().atDay(1))
+                        .endDate(planBatch.getShippingPeriod().atEndOfMonth())
+                        .build())
+                .stream()
+                .findFirst()
+                .orElse(null);
+
+        planBatch.setTransportationContract(transportationContract);
+    }
+
     private void updateTransportationOrder() {
         if (currentStatus == ApprovalStatus.DRAFT
                 && planBatch.getApprovalStatus() == ApprovalStatus.APPROVED
                 && planBatch.getTransportationOrder() != null) {
 
             planBatch.setTransportationOrder(null);
+        }
+    }
+
+    private void fillCounterparties() {
+        if (planBatch.getId() != null) {
+            return;
+        }
+
+        if (planBatch.getBusinessOperation().isTransportable()) {
+            planBatch.setConsignor(getLukoilCounterparty());
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION) {
+
+            planBatch.setExporter(getLukoilCounterparty());
         }
     }
 
@@ -682,6 +745,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setPurchaseContractPosition(null);
         planBatch.setProducer(null);
         planBatch.setDeparturePoint(null);
+    }
+
+    public void onShippingMonthChange() {
+        if (CollectionUtils.isEmpty(transportationOrders)) {
+            updateTransportationContract();
+        }
     }
 
     public boolean isTransportOrderDataReceived() {

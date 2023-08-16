@@ -510,9 +510,9 @@
                             <h:outputText value="#{item.transportationOrderNumber}"/>
                         </p:column>
 
-                        <p:column id="paymentAssignment"
-                                  headerText="#{applicationBundle['paymentAssignment']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('paymentAssignment')}"
+                        <p:column id="paymentAssignmentNumber"
+                                  headerText="#{applicationBundle['paymentAssignmentNumber']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentNumber')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.paymentAssignmentNumber}">
                             <h:outputText value="#{item.paymentAssignmentNumber}"/>

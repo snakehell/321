@@ -6,5 +6,5 @@ package com.icicall.lukoil.superproject.common.web.enums;
 public enum TransferStatus {
     SENT,
     ERROR,
-    RESPONSE_RECEIVED
+    SUCCESS
 }
