@@ -107,6 +107,16 @@ public class ContractsImpl implements Contracts {
             condition = condition.and(CONTRACTS.TRADE_DOCUMENT_TYPE.in(tradeDocumentTypeNames));
         }
 
+        if (searchCriteria.getDivision() != null) {
+            condition = condition.and(CONTRACTS.DIVISION.eq(searchCriteria.getDivision().name()));
+        }
+
+        if (searchCriteria.getStartDate() != null && searchCriteria.getEndDate() != null) {
+            condition = condition.and(
+                    CONTRACTS.START_DATE.le(searchCriteria.getEndDate())
+                            .and(CONTRACTS.END_DATE.ge(searchCriteria.getStartDate())));
+        }
+
         return condition;
     }
 }

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.components.contracts;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
+import com.icicall.lukoil.superproject.common.contracts.Division;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import org.springframework.util.CollectionUtils;
@@ -27,6 +28,7 @@ public class ContractChooser extends UINamingContainer {
                         : null)
                 .contractType(getType())
                 .tradeDocumentTypes(getDocumentTypes())
+                .division(getDivision())
                 .build();
     }
 
@@ -100,6 +102,10 @@ public class ContractChooser extends UINamingContainer {
                 : null;
     }
 
+    private Division getDivision() {
+        return (Division) getStateHelper().eval(PropertyKeys.division);
+    }
+
     private enum PropertyKeys {
         numberTemplate,
         customer,
@@ -107,6 +113,7 @@ public class ContractChooser extends UINamingContainer {
         contractType,
         type,
         tradeDocumentTypes,
-        documentTypes
+        documentTypes,
+        division
     }
 }
