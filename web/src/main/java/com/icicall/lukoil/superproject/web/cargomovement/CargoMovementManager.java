@@ -47,7 +47,6 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -233,10 +232,19 @@ public class CargoMovementManager implements Serializable {
                 .filter(CargoMovementReportDto::isSelected);
     }
 
-    public Collection<CargoMovementReportDto> getSelectedItems() {
-        return items.stream()
-                .filter(CargoMovementReportDto::isSelected)
-                .collect(Collectors.toList());
+    private boolean isSelected() {
+        return getSelected()
+                .anyMatch(CargoMovementReportDto::isSelected);
+    }
+
+    public long getSelectedItems() {
+        if (isSelected()) {
+            return items.stream()
+                    .filter(CargoMovementReportDto::isSelected)
+                    .count();
+        } else {
+            return 0L;
+        }
     }
 
     public TransshipmentActDto get(UUID id) {

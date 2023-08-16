@@ -160,19 +160,19 @@
                         </div>
 
                         <div class="row info-row">
-                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
-                                          styleClass="label"/>
-                            <h:outputText value="#{cargoMovementManager.items.size()}"
-                                          styleClass="value"/>
-                        </div>
+                            <div class="col s12 m4 xl4">
+                                <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.items.size()}"
+                                              styleClass="value"/>
+                            </div>
 
-                        <div class="row info-row">
-                            <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
-                                          styleClass="label"
-                                          rendered="#{cargoMovementManager.getSelectedItems().size() > 0}"/>
-                            <h:outputText value="#{cargoMovementManager.getSelectedItems().size()}"
-                                          styleClass="value"
-                                          rendered="#{cargoMovementManager.getSelectedItems().size() > 0}"/>
+                            <div class="col s12 m4 xl4">
+                                <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.selectedItems}"
+                                              styleClass="value"/>
+                            </div>
                         </div>
                     </f:facet>
 
