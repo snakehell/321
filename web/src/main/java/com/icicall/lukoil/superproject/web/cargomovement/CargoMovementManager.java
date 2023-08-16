@@ -232,19 +232,9 @@ public class CargoMovementManager implements Serializable {
                 .filter(CargoMovementReportDto::isSelected);
     }
 
-    private boolean isSelected() {
-        return getSelected()
-                .anyMatch(CargoMovementReportDto::isSelected);
-    }
-
     public long getSelectedItems() {
-        if (isSelected()) {
-            return items.stream()
-                    .filter(CargoMovementReportDto::isSelected)
-                    .count();
-        } else {
-            return 0L;
-        }
+        return getSelected()
+                .count();
     }
 
     public TransshipmentActDto get(UUID id) {
