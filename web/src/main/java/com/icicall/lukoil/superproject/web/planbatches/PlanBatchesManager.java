@@ -48,12 +48,15 @@ import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.stream.Stream;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.ERROR;
@@ -195,6 +198,26 @@ public class PlanBatchesManager implements Serializable {
         List<RequestStatus> availableRequestStatuses = List.of(SENT, SUCCESS, ERROR, FAILED_TRANSFER);
 
         return availableRequestStatuses.contains(actualIntegrationStatus);
+    }
+
+    public Long getSelectedItems() {
+        return items.stream()
+                .filter(PlanBatchReportDto::isSelected)
+                .count();
+    }
+
+    public BigDecimal getSummaryVolume() {
+        return getVolume(items.stream());
+    }
+
+    public BigDecimal getSummaryVolumeBySelectedItems() {
+        return getVolume(items.stream().filter(PlanBatchReportDto::isSelected));
+    }
+
+    private BigDecimal getVolume(Stream<PlanBatchReportDto> stream) {
+        return stream.map(PlanBatchReportDto::getVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Component
