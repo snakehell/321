@@ -4,7 +4,6 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
-                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:if="http://icicall.com/idealfaces/functions">
@@ -40,9 +39,18 @@
                           disabled="true"
                           styleClass="col s12 m3"/>
 
-            <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
+            <i:yearMonthChooser id="shippingMonthChooser"
+                                label="#{applicationBundle['shippingMonth']}"
                                 value="#{planBatch.shippingPeriod}"
+                                disabled="#{planBatchEditor.transportOrderDataReceived}"
+                                onChange="onShippingMonthChange()"
                                 styleClass="col s12 m3"/>
+
+            <p:remoteCommand name="onShippingMonthChange"
+                             process="@this shippingMonthChooser"
+                             actionListener="#{planBatchEditor.onShippingMonthChange()}"
+                             update="transportationContractChooser"
+                             partialSubmit="true"/>
 
             <i:selectOneMenu id="marketSelectOneMenu"
                              value="#{planBatch.market}"
@@ -270,12 +278,15 @@
                                        required="true"
                                        styleClass="col s12 m6"/>
 
-            <super:contractChooser value="#{planBatch.transportationContract}"
+            <super:contractChooser id="transportationContractChooser"
+                                   value="#{planBatch.transportationContract}"
                                    label="#{applicationBundle['transportationContract']}"
+                                   contractType="#{ContractType.MM}"
                                    tradeDocumentTypes="#{planBatchEditor.tradeDocTypesForTransportationContract}"
+                                   division="#{planBatch.cargoType.division}"
                                    rendered="#{planBatch.businessOperation.transportable}"
                                    required="true"
-                                   disabled="#{planBatchEditor.transportOrderDataReceived}"
+                                   disabled="#{not empty planBatchEditor.transportationOrders}"
                                    styleClass="col s12 m6"/>
 
             <super:counterpartyChooser id="transportationTariffPayerChooser"

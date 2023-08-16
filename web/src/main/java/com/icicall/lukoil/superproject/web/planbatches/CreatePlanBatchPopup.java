@@ -18,6 +18,7 @@ import org.springframework.stereotype.Component;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Collections;
 import java.util.List;
 
@@ -65,6 +66,7 @@ public class CreatePlanBatchPopup implements Serializable {
 
         return PlanBatchDto.builder()
                 .creationDate(LocalDate.now())
+                .shippingPeriod(YearMonth.now())
                 .planBatchType(planBatchType)
                 .businessOperation(businessOperation)
                 .consignor(consignor)
