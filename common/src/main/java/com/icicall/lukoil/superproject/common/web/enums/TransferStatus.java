@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 public enum TransferStatus {
     SENT,
     ERROR,
-    RESPONSE_RECEIVED;
+    SUCCESS;
 
     public static List<String> getErrorStatuses() {
         return Stream.of(RequestStatus.ERROR, RequestStatus.FAILED_TRANSFER)

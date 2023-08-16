@@ -68,10 +68,16 @@ public class MessageImporter {
                 },
                 (entity, status) -> {
                     integrationRequestService.addIntegrationStatus(entity.getMessageId(),
-                            IntegrationRequestStatus.Status.RESPONSE_RECEIVED,
+                            resolveIntegrationRequestStatus(entity.getStatus()),
                             entity.getSerializedMessages());
                     return Optional.of(service.save(entity));
                 });
+    }
+
+    private IntegrationRequestStatus.Status resolveIntegrationRequestStatus(int processingStatus) {
+        return processingStatus == 0
+                ? IntegrationRequestStatus.Status.SUCCESS
+                : IntegrationRequestStatus.Status.ERROR;
     }
 
     private void updateEntity(ProcessingStatusMessageDto dto) {

@@ -156,6 +156,7 @@ public class PlanBatchesManager implements Serializable {
         switch (planBatch.getTransferStatus()) {
             case SENT:
             case RESPONSE_RECEIVED:
+            case SUCCESS:
             case ERROR:
             case FAILED_TRANSFER: {
                 return getEnumDescriptionFromBundle(integrationRequestStatusEnumsBundle, planBatch.getTransferStatus());
@@ -169,6 +170,7 @@ public class PlanBatchesManager implements Serializable {
         switch (planBatch.getTransferStatus()) {
             case SENT:
                 return "yellow-text";
+            case SUCCESS:
             case RESPONSE_RECEIVED:
                 return "green-text";
             case ERROR:
