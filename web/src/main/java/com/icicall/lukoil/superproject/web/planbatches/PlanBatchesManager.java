@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
@@ -55,6 +56,10 @@ import java.util.List;
 import java.util.ResourceBundle;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.ERROR;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.RESPONSE_RECEIVED;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SENT;
 
 @Component
 @ViewScoped
@@ -178,6 +183,18 @@ public class PlanBatchesManager implements Serializable {
             default:
                 return "";
         }
+    }
+
+    public boolean isRenderedIntegrationStatus(PlanBatchReportDto planBatch) {
+        RequestStatus actualIntegrationStatus = planBatch.getTransferStatus();
+
+        if (actualIntegrationStatus == null) {
+            return false;
+        }
+
+        List<RequestStatus> availableRequestStatuses = List.of(SENT, RESPONSE_RECEIVED, ERROR, FAILED_TRANSFER);
+
+        return availableRequestStatuses.contains(actualIntegrationStatus);
     }
 
     @Component
