@@ -65,7 +65,7 @@
                                  jsf:rendered="#{not empty inventoriesManager.filters.salesContract}">
                                 <h:outputText value="#{applicationBundle['contract']}: "
                                               styleClass="label"/>
-                                <h:outputText value="#{applicationBundle['contract']}: #{contractNamingHelper.getDocumentNumber(inventoriesManager.filters.salesContract)}"
+                                <h:outputText value="#{contractNamingHelper.getDocumentNumber(inventoriesManager.filters.salesContract)}"
                                               styleClass="value"/>
                             </div>
 
