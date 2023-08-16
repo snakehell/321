@@ -291,7 +291,8 @@
                                   headerText="#{portalBundle['status']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
                                   styleClass="extra-short"
-                                  toggleable="false">
+                                  toggleable="false"
+                                  sortBy="#{item.cargoMovementStatus}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoMovementStatus)}"
                                           rendered="#{not empty item.cargoMovementStatus}"/>
                         </p:column>
@@ -299,14 +300,16 @@
                         <p:column id="shipmentCondition"
                                   headerText="#{applicationBundle['shipmentCondition']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shipmentCondition')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.shipmentCondition.name}">
                             <h:outputText value="#{item.shipmentCondition.name}"/>
                         </p:column>
 
                         <p:column id="documentType"
                                   headerText="#{applicationBundle['operation']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentType')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.operation}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.operation)}"/>
                         </p:column>
 
@@ -320,21 +323,24 @@
                         <p:column id="documentDate"
                                   headerText="#{applicationBundle['documentDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentDate')}"
-                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.date}">
                             <h:outputText value="#{item.date}"/>
                         </p:column>
 
                         <p:column id="product"
                                   headerText="#{applicationBundle['product']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('product')}"
-                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.mtrName}">
                             <h:outputText value="#{item.mtrName}"/>
                         </p:column>
 
                         <p:column id="volumeInTons"
                                   headerText="#{applicationBundle['volumeTon']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('volumeInTons')}"
-                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.volume}">
                             <h:outputText value="#{item.volume}"/>
                         </p:column>
 
@@ -348,28 +354,32 @@
                         <p:column id="operationPoint"
                                   headerText="#{applicationBundle['operationPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('operationPoint')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.operationPoint.name}">
                             <h:outputText value="#{item.operationPoint.name}"/>
                         </p:column>
 
                         <p:column id="shipmentPoint"
                                   headerText="#{applicationBundle['shipmentPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shipmentPoint')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.shipmentPointName}">
                             <h:outputText value="#{item.shipmentPointName}"/>
                         </p:column>
 
                         <p:column id="destinationPoint"
                                   headerText="#{applicationBundle['destinationPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('destinationPoint')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.destinationPoint.name}">
                             <h:outputText value="#{item.destinationPoint.name}"/>
                         </p:column>
 
                         <p:column id="manufacturer"
                                   headerText="#{applicationBundle['producer']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('manufacturer')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.manufacturerName}">
                             <h:outputText value="#{item.manufacturerName}"/>
                         </p:column>
                     </p:dataTable>

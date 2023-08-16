@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -53,6 +54,11 @@ public class ContractsImpl implements Contracts {
     @Override
     public Contract get(UUID id) {
         return entityManager.find(Contract.class, id);
+    }
+
+    @Override
+    public ContractPosition getPosition(UUID id) {
+        return entityManager.find(ContractPosition.class, id);
     }
 
     @Override
