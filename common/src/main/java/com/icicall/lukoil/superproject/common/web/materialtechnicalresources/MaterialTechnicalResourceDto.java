@@ -24,4 +24,5 @@ public class MaterialTechnicalResourceDto implements Serializable, Identifiable<
     String materialClassCode;
     String regulatoryDocument;
     boolean active;
+    boolean selectable;
 }

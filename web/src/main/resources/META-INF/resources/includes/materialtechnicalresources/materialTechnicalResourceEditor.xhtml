@@ -44,7 +44,11 @@
 
                 <i:selectBooleanCheckbox value="#{mtr.active}"
                                          label="#{applicationBundle['active']}"
-                                         styleClass="col s12 m8"/>
+                                         styleClass="col s12 m4"/>
+
+                <i:selectBooleanCheckbox value="#{mtr.selectable}"
+                                         label="#{applicationBundle['availableToSelect']}"
+                                         styleClass="col s12 m4"/>
             </div>
         </i:editor>
     </h:form>

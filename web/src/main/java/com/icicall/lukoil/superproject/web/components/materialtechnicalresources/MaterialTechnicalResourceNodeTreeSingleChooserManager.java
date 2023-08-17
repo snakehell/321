@@ -39,6 +39,7 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
                 .code(filters.getCode())
                 .filterEmptyNodes(true)
                 .cargoType(filters.getCargoType())
+                .selectable(true)
                 .build();
     }
 
