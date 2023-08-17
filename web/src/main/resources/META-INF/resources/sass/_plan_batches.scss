@@ -1,8 +1,12 @@
 table.plan-batches {
-  .modified {
-    td {
+  tbody tr td {
+    &.modified {
       background-color: #faf1bd !important;
     }
+  }
+
+  tbody tr:not(td.modified:hover) td.modified {
+    background-color: #faf1bd !important;
   }
 }
 

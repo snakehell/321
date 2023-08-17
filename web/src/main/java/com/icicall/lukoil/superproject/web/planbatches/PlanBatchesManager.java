@@ -40,6 +40,8 @@ import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
+import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
@@ -53,8 +55,6 @@ import java.util.ResourceBundle;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.PostConstruct;
-import javax.faces.view.ViewScoped;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.ERROR;
@@ -208,8 +208,15 @@ public class PlanBatchesManager implements Serializable {
                 && TransportationOrderType.SINGLE.equals(lastPlacedOrder.getTransportationOrderType());
     }
 
-    public boolean isModified(PlanBatchReportDto planBatch) {
-        return modifiedPlanBatches.contains(planBatch);
+    public boolean shouldBeHighlighted(PlanBatchReportDto planBatch) {
+        if (planBatch == null) {
+            return false;
+        }
+
+        TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
+
+        return lastUnloadedOrder == null || (modifiedPlanBatches.contains(planBatch)
+                && lastUnloadedOrder.getTransportationOrderType().equals(TransportationOrderType.SINGLE));
     }
 
     public String getLabelForRequestStatus(PlanBatchReportDto planBatch) {

@@ -308,7 +308,6 @@
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight plan-batches"
-                                 rowStyleClass="#{item.lastUnloadedOrder.transportationOrderType eq 'SINGLE' and planBatchesManager.isModified(item) ? 'modified' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
@@ -517,7 +516,7 @@
                         <p:column id="order"
                                   headerText="#{applicationBundle['order']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('order')}"
-                                  styleClass="short-text preformatted #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="short-text preformatted #{planBatchesManager.shouldBeHighlighted(item) ? 'modified' : ''} #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.lastUnloadedOrder.number}">
                             <i:editorHandle id="transportDocumentTabId"
                                             editor="planBatchEditorForm:planBatchEditor"
