@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.transportationorders.transpo
 
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -87,16 +88,23 @@ public class TransportationOrderPlacementService {
         if (linkedTransportationOrder != null) {
             builder.changeNumber(linkedTransportationOrder.getChangeNumber() + 1)
                     .serialNumber(linkedTransportationOrder.getSerialNumber())
-                    .number(linkedTransportationOrder.getNumber());
+                    .number(linkedTransportationOrder.getNumber())
+                    .outgoingMonthNumber(linkedTransportationOrder.getOutgoingMonthNumber())
+                    .outgoingNumberFull(linkedTransportationOrder.getOutgoingNumberFull());
         } else {
+            ResourceBundle transpOrderPlacementBundle = placementConfig.getTransportationOrderPlacementBundle();
             int serialNumber =
                     transportationOrderService.getNextSerialNumber(planBatch.getTransportationContract().getId());
-            String generatedNumber =
-                    generateNumber(planBatch, serialNumber, placementConfig.getTransportationOrderPlacementBundle());
+            String generatedNumber = generateNumber(planBatch, serialNumber, transpOrderPlacementBundle);
+            int outgoingNumber = transportationOrderService.getNextOutgoingNumberByCurrentMonth();
+            String outgoingNumberFull =
+                    generateOutgoingNumberFull(planBatch.getCargoType(), outgoingNumber, transpOrderPlacementBundle);
 
             builder.changeNumber(0)
                     .serialNumber(serialNumber)
-                    .number(generatedNumber);
+                    .number(generatedNumber)
+                    .outgoingMonthNumber(outgoingNumber)
+                    .outgoingNumberFull(outgoingNumberFull);
         }
 
         var newTransportationOrder = builder.build();
@@ -153,15 +161,30 @@ public class TransportationOrderPlacementService {
     private String generateNumber(PlanBatchDto planBatch,
                                   int serialNumber,
                                   ResourceBundle transportationOrderPlacementBundle) {
-        String cargoType = planBatch.getCargoType() == CargoType.OIL
-                ? transportationOrderPlacementBundle.getString("oilShort")
-                : transportationOrderPlacementBundle.getString("oilProductShort");
+        String cargoTypeFromBundle =
+                getCargoTypeShortFromBundle(planBatch.getCargoType(), transportationOrderPlacementBundle);
         String registryNumber = planBatch.getTransportationContract().getRegistryNumber();
 
-        String removedLetterPrefix = registryNumber.replaceAll(String.format("^%s", cargoType), "");
+        String removedLetterPrefix = registryNumber.replaceAll(String.format("^%s", cargoTypeFromBundle), "");
         String removedLeadingZeroes = removedLetterPrefix.replaceAll("^0+", "");
 
-        return String.format("%s%s-%05d", cargoType, removedLeadingZeroes, serialNumber);
+        return String.format("%s%s-%05d", cargoTypeFromBundle, removedLeadingZeroes, serialNumber);
+    }
+
+    private String generateOutgoingNumberFull(CargoType cargoType,
+                                              Integer outgoingNumberByCurrentMonth,
+                                              ResourceBundle transportationOrderPlacementBundle) {
+        return String.format("%s-%s-%s",
+                getCargoTypeShortFromBundle(cargoType, transportationOrderPlacementBundle),
+                DateUtils.getMonthFormatter().format(LocalDate.now()),
+                outgoingNumberByCurrentMonth);
+    }
+
+    private String getCargoTypeShortFromBundle(CargoType cargoType,
+                                               ResourceBundle transportationOrderPlacementBundle) {
+        return cargoType == CargoType.OIL
+                ? transportationOrderPlacementBundle.getString("oilShort")
+                : transportationOrderPlacementBundle.getString("oilProductShort");
     }
 
     private String extractExecutiveInfo(LocalUserPresentation currentUser, Class<?> currentInstanceClass) {

@@ -66,6 +66,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .currentDate(DateUtils.getDateFormatter().format(LocalDate.now()))
+                .outgoingNumberFull(transportationOrder.getOutgoingNumberFull())
                 .build();
     }
 

@@ -13,6 +13,10 @@ public final class DateUtils {
         return DateTimeFormatter.ofPattern("dd.MM.yyyy");
     }
 
+    public static DateTimeFormatter getMonthFormatter() {
+        return DateTimeFormatter.ofPattern("MM");
+    }
+
     public static LocalDate getStartOfMonth(@NonNull LocalDate date) {
         return date.withDayOfMonth(1);
     }

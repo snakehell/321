@@ -93,6 +93,10 @@ public class TransportationOrderService {
         return transportationOrders.getNextSerialNumber(transportationContractId);
     }
 
+    public int getNextOutgoingNumberByCurrentMonth() {
+        return transportationOrders.getLastOutgoingNumberByCurrentMonth();
+    }
+
     public Optional<TransportationOrderDto> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
         return transportationOrders.findLastLinkedTransportationOrder(planBatchId)
                 .map(transportationOrderMapper::mapToDto);

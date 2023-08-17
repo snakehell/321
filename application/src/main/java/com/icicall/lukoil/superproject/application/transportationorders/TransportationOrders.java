@@ -20,6 +20,8 @@ public interface TransportationOrders {
 
     int getNextSerialNumber(@NonNull UUID transportationContractId);
 
+    Integer getLastOutgoingNumberByCurrentMonth();
+
     Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
 
     TransportationOrder getByChangeNumber(@NonNull Integer planBatchId, @NonNull Integer changeNumber);

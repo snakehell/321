@@ -10,11 +10,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.DatePart;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,6 +25,7 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.trunc;
 
 @Repository
 @Transactional(readOnly = true)
@@ -75,6 +79,21 @@ public class TransportationOrdersImpl implements TransportationOrders {
         return query.fetchOptional(r -> r.get(maxSerialNumberField))
                 .map(maxSerialNumber -> ++maxSerialNumber)
                 .orElse(defaultSerialNumber);
+    }
+
+    @Override
+    public Integer getLastOutgoingNumberByCurrentMonth() {
+        val maxOutgoingNumberField = max(TRANSPORTATION_ORDERS.OUTGOING_MONTH_NUMBER);
+        LocalDate currentMonth = YearMonth.now().atDay(1);
+
+        var query = jooq.create()
+                .select(maxOutgoingNumberField)
+                .from(TRANSPORTATION_ORDERS)
+                .where(trunc(TRANSPORTATION_ORDERS.SHIPPING_PERIOD, DatePart.MONTH).eq(currentMonth));
+
+        return query.fetchOptional(r -> r.get(maxOutgoingNumberField))
+                .map(maxOutgoingNumber -> ++maxOutgoingNumber)
+                .orElse(1);
     }
 
     @Override

@@ -263,8 +263,17 @@ public class TransportationOrderPrintedForm {
          */
         boolean headLossCalculated;
 
+        /**
+         * Текущая дата формирования (или корректировки) заказа.
+         */
         @Builder.Default
         String currentDate = DEFAULT_VALUE;
+
+        /**
+         * Исходящий номер заказа.
+         */
+        @Builder.Default
+        String outgoingNumberFull = DEFAULT_VALUE;
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
