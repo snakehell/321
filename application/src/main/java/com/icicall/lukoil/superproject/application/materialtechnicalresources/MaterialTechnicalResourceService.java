@@ -38,4 +38,9 @@ public class MaterialTechnicalResourceService {
     public MaterialTechnicalResource save(MaterialTechnicalResource materialTechnicalResource) {
         return resources.add(materialTechnicalResource);
     }
+
+    @Transactional
+    public MaterialTechnicalResource save(MaterialTechnicalResourceDto dto) {
+        return resources.add(mapper.mapToEntity(dto));
+    }
 }

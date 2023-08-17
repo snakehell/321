@@ -6,7 +6,7 @@
     <h:form id="materialTechnicalResourceEditorForm">
         <i:editor id="editor"
                   controller="#{materialTechnicalResourceEditor}"
-                  editable="false"
+                  editable="#{accessLevels.canWrite()}"
                   title="#{applicationBundle['mtr']}"
                   styleClass="container">
 
@@ -16,34 +16,42 @@
             <div class="row">
                 <i:inputText value="#{mtr.id}"
                              label="#{portalBundle['id']}"
+                             disabled="true"
                              styleClass="col s12"/>
 
                 <i:inputText value="#{mtr.code}"
                              label="#{portalBundle['code']}"
+                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{mtr.name}"
                              label="#{applicationBundle['name']}"
+                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{mtr.englishName}"
                              label="#{applicationBundle['englishName']}"
+                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{mtr.materialClassCode}"
                              label="#{applicationBundle['mtrClassKsssCode']}"
+                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{mtr.fullName}"
                              label="#{applicationBundle['fullName']}"
+                             disabled="true"
                              styleClass="col s12 m8"/>
 
                 <i:inputText value="#{mtr.regulatoryDocument}"
                              label="#{applicationBundle['regulatoryDocument']}"
+                             disabled="true"
                              styleClass="col s12 m4"/>
 
                 <i:selectBooleanCheckbox value="#{mtr.active}"
                                          label="#{applicationBundle['active']}"
+                                         disabled="true"
                                          styleClass="col s12 m4"/>
 
                 <i:selectBooleanCheckbox value="#{mtr.selectable}"
