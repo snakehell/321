@@ -232,6 +232,24 @@ public class CargoMovementManager implements Serializable {
                 .filter(CargoMovementReportDto::isSelected);
     }
 
+    public long getSelectedItems() {
+        return getSelected().count();
+    }
+
+    public BigDecimal getSummaryVolume() {
+        return getVolume(items.stream());
+    }
+
+    public BigDecimal getSummaryVolumeBySelectedItems() {
+        return getVolume(items.stream().filter(CargoMovementReportDto::isSelected));
+    }
+
+    private BigDecimal getVolume(Stream<CargoMovementReportDto> stream) {
+        return stream.map(CargoMovementReportDto::getVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     public TransshipmentActDto get(UUID id) {
         return transshipmentActService.get(id);
     }

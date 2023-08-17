@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -39,20 +40,27 @@ import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-import javax.faces.view.ViewScoped;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import javax.annotation.PostConstruct;
+import javax.faces.view.ViewScoped;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.ERROR;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SENT;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SUCCESS;
 
 @Component
 @ViewScoped
@@ -207,7 +215,7 @@ public class PlanBatchesManager implements Serializable {
     public String getLabelForRequestStatus(PlanBatchReportDto planBatch) {
         switch (planBatch.getTransferStatus()) {
             case SENT:
-            case RESPONSE_RECEIVED:
+            case SUCCESS:
             case ERROR:
             case FAILED_TRANSFER: {
                 return getEnumDescriptionFromBundle(integrationRequestStatusEnumsBundle, planBatch.getTransferStatus());
@@ -221,7 +229,7 @@ public class PlanBatchesManager implements Serializable {
         switch (planBatch.getTransferStatus()) {
             case SENT:
                 return "yellow-text";
-            case RESPONSE_RECEIVED:
+            case SUCCESS:
                 return "green-text";
             case ERROR:
             case FAILED_TRANSFER: {
@@ -230,6 +238,38 @@ public class PlanBatchesManager implements Serializable {
             default:
                 return "";
         }
+    }
+
+    public boolean isRenderedIntegrationStatus(PlanBatchReportDto planBatch) {
+        RequestStatus actualIntegrationStatus = planBatch.getTransferStatus();
+
+        if (actualIntegrationStatus == null) {
+            return false;
+        }
+
+        List<RequestStatus> availableRequestStatuses = List.of(SENT, SUCCESS, ERROR, FAILED_TRANSFER);
+
+        return availableRequestStatuses.contains(actualIntegrationStatus);
+    }
+
+    public Long getSelectedItems() {
+        return items.stream()
+                .filter(PlanBatchReportDto::isSelected)
+                .count();
+    }
+
+    public BigDecimal getSummaryVolume() {
+        return getVolume(items.stream());
+    }
+
+    public BigDecimal getSummaryVolumeBySelectedItems() {
+        return getVolume(items.stream().filter(PlanBatchReportDto::isSelected));
+    }
+
+    private BigDecimal getVolume(Stream<PlanBatchReportDto> stream) {
+        return stream.map(PlanBatchReportDto::getVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Component

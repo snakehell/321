@@ -73,6 +73,13 @@
                        titleStyleClass="tab">
                     <ui:include src="planBatchShipmentsTab.xhtml"/>
                 </p:tab>
+
+                <p:tab id="planBatchSubsoilTractsTab"
+                       title="#{applicationBundle['licenseAreas']}"
+                       rendered="#{planBatch.planBatchType ne PlanBatchType.OIL_PRODUCTS}"
+                       titleStyleClass="tab">
+                    <ui:include src="planBatchSubsoilTractsTab.xhtml"/>
+                </p:tab>
             </p:tabView>
         </i:editor>
     </h:form>
