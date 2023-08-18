@@ -49,28 +49,28 @@
                     <i:inputText id="tariffSection"
                                  value="#{cc.tariffSectionNameTemplate}"
                                  label="#{portalBundle['name']}"
-                                 styleClass="col s6"/>
+                                 styleClass="col s12 m6"/>
 
                     <i:inputText id="code"
                                  value="#{cc.codeTemplate}"
                                  label="#{portalBundle['code']}"
-                                 styleClass="col s3"/>
+                                 styleClass="col s12 m3"/>
 
                     <i:inputText id="cargoType"
                                  value="#{if:getEnumDescriptionFromBundle(enumsBundle, cc.attrs.cargoType)}"
                                  label="#{applicationBundle['cargoType']}"
                                  disabled="true"
-                                 styleClass="col s3"/>
+                                 styleClass="col s12 m3"/>
 
                     <i:inputText id="serviceProvider"
                                  value="#{cc.serviceProviderNameTemplate}"
                                  label="#{applicationBundle['serviceProvider']}"
-                                 styleClass="col s6"/>
+                                 styleClass="col s12 m6"/>
 
                     <i:selectBooleanCheckbox id="active"
                                              value="#{cc.active}"
                                              label="#{applicationBundle['active']}"
-                                             styleClass="col s6"/>
+                                             styleClass="col s12 m6"/>
                 </div>
             </i:chooser>
         </div>
