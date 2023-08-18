@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -51,7 +52,8 @@ public class TransportationOrderPrintedFormBuilder {
         builder.single(isSingle(transportationOrder));
         builder.cargoType(transportationOrder.getPlanBatch().getCargoType());
         builder.attorney(buildAttorney());
-        builder.executive(transportationOrder.getExecutive());
+
+        buildExecutive(builder, transportationOrder.getExecutive());
 
         return builder.build();
     }
@@ -155,6 +157,19 @@ public class TransportationOrderPrintedFormBuilder {
 
     private boolean isSingle(TransportationOrderDto transportationOrder) {
         return transportationOrder.getTransportationOrderType().equals(TransportationOrderType.SINGLE);
+    }
+
+    private void buildExecutive(TransportationOrderPrintedForm.TransportationOrderPrintedFormBuilder builder,
+                                String executiveInfo) {
+        String[] s = executiveInfo.split(" ");
+
+        String executive = Arrays.stream(s, 0, s.length - 1)
+                .collect(Collectors.joining(" "));
+
+        String executiveContacts = s[s.length - 1];
+
+        builder.executive(executive)
+               .executiveContacts(executiveContacts);
     }
 
     //TODO на текущий момент хардкодим доверенность из шаблона
