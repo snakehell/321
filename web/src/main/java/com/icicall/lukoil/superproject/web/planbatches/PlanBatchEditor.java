@@ -561,7 +561,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
 
             SupplyConditionDto supplyCondition = salesContractData.getSupplyConditionId() != null
                     ? supplyConditionService.get(salesContractData.getSupplyConditionId())
@@ -625,7 +626,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setSalesContract(salesContract);
 
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
 
             CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomerId());
             planBatch.setCustomer(customer);
@@ -653,7 +655,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void onCustomerChange() {
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
 
             salesContractData = null;
             planBatch.setSalesContract(null);
