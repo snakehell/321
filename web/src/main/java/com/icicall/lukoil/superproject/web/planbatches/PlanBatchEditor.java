@@ -72,6 +72,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.text.MessageFormat.format;
@@ -459,16 +461,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 return;
         }
 
-        CounterpartyDto transneftCounterparty =
-                counterpartyService.getByCode(KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE);
-
-        if (transneftCounterparty == null) {
-            return;
-        }
-
         ContractDto transportationContract = contractService.getAll(ContractSearchCriteria.builder()
                         .contractType(ContractType.MM)
-                        .customerId(transneftCounterparty.getId())
+                        .customerCode(TRANSNEFT_COUNTERPARTY_CODE)
                         .division(division)
                         .startDate(planBatch.getShippingPeriod().atDay(1))
                         .endDate(planBatch.getShippingPeriod().atEndOfMonth())
@@ -588,7 +583,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private CounterpartyDto getLukoilCounterparty() {
         if (lukoilCounterparty == null) {
             lukoilCounterparty =
-                    counterpartyService.getByCode(KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE);
+                    counterpartyService.getByCode(LUKOIL_COUNTERPARTY_CODE);
         }
 
         return lukoilCounterparty;
