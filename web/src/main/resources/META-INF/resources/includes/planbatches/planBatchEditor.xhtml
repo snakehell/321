@@ -29,10 +29,11 @@
                 <li jsf:rendered="#{planBatchEditor.activeTabIndex eq 1 and planBatchEditor.selectedTransportationOrder.id ne null}">
                     <p:commandLink value="#{applicationBundle['formTransportationOrder']}"
                                    action="#{planBatchEditor.unloadHistoryTransportationOrder()}"/>
-                    <button id="hiddenDownloadOrderHistoryVersion"
-                            style="display: none"
-                            jsf:immediate="true"
-                            jsf:action="#{planBatchEditor.downloadTransportationOrderHistoryVersion()}"/>
+                    <p:commandLink id="hiddenDownloadOrderHistoryVersion"
+                                   ajax="false"
+                                   immediate="true"
+                                   style="display: none"
+                                   action="#{planBatchEditor.downloadTransportationOrderHistoryVersion()}"/>
                 </li>
             </f:facet>
 

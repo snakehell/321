@@ -867,7 +867,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     private void clickHiddenDownloadButton() {
         if (!FacesContext.getCurrentInstance().isValidationFailed()) {
-            String clickDownloadButtonScript = "document.getElementById('hiddenDownloadPlaceOrder').click()";
+            String clickDownloadButtonScript = "document.getElementById("
+                    + "'planBatchEditorForm:planBatchEditor:planBatchTabs:hiddenDownloadPlaceOrder').click()";
             Ajax.oncomplete(clickDownloadButtonScript);
 
             Ajax.oncomplete("onTransportationOrderPlacement()");
@@ -885,7 +886,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void clickHiddenDownloadOrderHistoryVersion() {
-        String clickDownloadButtonScript = "document.getElementById('hiddenDownloadOrderHistoryVersion').click()";
+        String clickDownloadButtonScript = "document.getElementById("
+                + "'planBatchEditorForm:planBatchEditor:hiddenDownloadOrderHistoryVersion').click()";
         Ajax.oncomplete(clickDownloadButtonScript);
     }
 
