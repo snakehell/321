@@ -77,6 +77,8 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterpa
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.text.MessageFormat.format;
+import static java.util.stream.Collectors.groupingBy;
+import static org.springframework.util.ObjectUtils.getDisplayString;
 
 @ViewScoped
 @Component
@@ -345,7 +347,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         servicePaymentTotalSums = orderServicePayments.stream()
-                .collect(Collectors.groupingBy(OrderServicePaymentDto::getCurrency))
+                .collect(groupingBy(dto -> getDisplayString(dto.getCurrency())))
                 .entrySet()
                 .stream()
                 .map(p -> buildServicePaymentTotalSum(p.getValue(), p.getKey()))
@@ -825,7 +827,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         BigDecimal taxSum;
         BigDecimal taxRate;
         BigDecimal totalSum;
-        String currency;
+        @Builder.Default
+        String currency = "";
         int providerSerialNumber;
         int serviceSerialNumber;
     }
