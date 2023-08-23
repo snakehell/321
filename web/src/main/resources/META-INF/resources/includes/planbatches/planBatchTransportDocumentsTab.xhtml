@@ -100,10 +100,11 @@
                        rendered="#{planBatchEditor.canBeRenderedSecondaryButtonForTransportationOrderAction()}"
                        partialSubmit="true"
                        oncomplete="updateTransportDocumentsTab();"/>
-        <button id="hiddenDownloadPlaceOrder"
-                style="display: none"
-                jsf:immediate="true"
-                jsf:action="#{planBatchEditor.downloadTransportationOrderPlacement()}"/>
+        <p:commandLink id="hiddenDownloadPlaceOrder"
+                       ajax="false"
+                       immediate="true"
+                       style="display: none"
+                       action="#{planBatchEditor.downloadTransportationOrderPlacement()}"/>
     </div>
 
     <div jsf:id="fieldsFromTransneftBySelectedTransportationOrder" class="row">

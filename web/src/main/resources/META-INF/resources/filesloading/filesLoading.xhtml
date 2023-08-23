@@ -23,6 +23,66 @@
                 <i:dataComponentWrapper id="filesLoadingWrapper"
                                         searchAction="#{filesLoadingManager.update}"
                                         styleClass="card">
+
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty filesLoadingManager.filters.template}">
+                                <h:outputText value="#{portalBundle['search']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{filesLoadingManager.filters.template}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty filesLoadingManager.filters.uploadFrom}">
+                                <h:outputText value="#{applicationBundle['uploaded']} #{portalBundle['from']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(filesLoadingManager.filters.uploadFrom, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty filesLoadingManager.filters.uploadTo}">
+                                <h:outputText value="#{applicationBundle['uploaded']} #{portalBundle['to']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(filesLoadingManager.filters.uploadTo, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty filesLoadingManager.filters.processedFrom}">
+                                <h:outputText value="#{applicationBundle['processed']} #{portalBundle['from']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(filesLoadingManager.filters.processedFrom, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty filesLoadingManager.filters.processedTo}">
+                                <h:outputText value="#{applicationBundle['processed']} #{portalBundle['to']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(filesLoadingManager.filters.processedTo, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty filesLoadingManager.filters.dataType}">
+                                <h:outputText value="#{applicationBundle['dataType']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, filesLoadingManager.filters.dataType)}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{filesLoadingManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
                     <f:facet name="filters">
                         <div class="row">
                             <i:inputText value="#{filesLoadingManager.filters.template}"
@@ -111,13 +171,15 @@
                         </p:column>
 
                         <p:column headerText="#{portalBundle['name']}"
-                                  styleClass="text">
+                                  styleClass="text"
+                                  sortBy="#{item.fileName}">
                             <h:commandLink value="#{item.fileName}"
                                            action="#{filesLoadingManager.downloadDocument(item)}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['dataType']}"
-                                  styleClass="text">
+                                  styleClass="text"
+                                  sortBy="#{item.dataType}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.dataType)}"
                                           rendered="#{not empty item.dataType}"/>
                         </p:column>
@@ -133,7 +195,8 @@
                         </p:column>
 
                         <p:column headerText="#{portalBundle['status']}"
-                                  styleClass="short-text">
+                                  styleClass="short-text"
+                                  sortBy="#{item.status}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.status)}"/>
                         </p:column>
 

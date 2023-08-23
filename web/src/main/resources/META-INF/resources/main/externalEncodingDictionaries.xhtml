@@ -6,7 +6,8 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
-                template="/templates/layout.xhtml">
+                template="/templates/layout.xhtml"
+                xmlns:jsf="http://xmlns.jcp.org/jsf">
     <ui:define name="prContent">
         <ui:include src="/includes/externalencodingdictionaries/externalEncodingDictionariesEditor.xhtml"/>
 
@@ -16,6 +17,50 @@
                                         settingsHolder="#{workplaceSettingsHolder}"
                                         searchAction="#{externalEncodingDictionaryManager.update}"
                                         styleClass="card">
+
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty externalEncodingDictionaryManager.filters.belonging}">
+                                <h:outputText value="#{applicationBundle['dictionaryBelonging']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, externalEncodingDictionaryManager.filters.belonging)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty externalEncodingDictionaryManager.filters.externalCode}">
+                                <h:outputText value="#{applicationBundle['externalCodeOrDescription']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{externalEncodingDictionaryManager.filters.externalCode}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty externalEncodingDictionaryManager.filters.documentType}">
+                                <h:outputText value="#{applicationBundle['documentType']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, externalEncodingDictionaryManager.filters.documentType)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty externalEncodingDictionaryManager.filters.dictionaryCode}">
+                                <h:outputText value="#{applicationBundle['dictionaryCode']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{externalEncodingDictionaryManager.filters.dictionaryCode}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{externalEncodingDictionaryManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
                     <f:facet name="filters">
                         <div class="row">
                             <o:importConstants type="com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging"
@@ -91,17 +136,21 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['description']}"
-                                  styleClass="short-text">
+                                  styleClass="short-text"
+                                  sortBy="#{item.description}">
                             <h:outputText value="#{item.description}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['documentType']}"
-                                  styleClass="short-text">
+                                  styleClass="short-text"
+                                  sortBy="#{item.documentType}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.documentType)}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['dictionaryCode']}"
-                                  styleClass="code">
+                                  styleClass="code"
+                                  sortFunction="#{sortHelper.sortStringsAsNumbers}"
+                                  sortBy="#{item.dictionaryCode}">
                             <h:outputText value="#{item.dictionaryCode}"/>
                         </p:column>
 

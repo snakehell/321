@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
@@ -18,6 +19,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
@@ -30,14 +32,21 @@ import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
-
 
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ContractDataQueryImpl implements ContractDataQuery {
+    private static final Field<UUID> CONTRACT_ID = field("contractId", UUID.class);
+    private static final Field<UUID> CONTRACT_POSITION_ID = field("contractPositionId", UUID.class);
+    private static final Field<UUID> CUSTOMER_ID = field("customerId", UUID.class);
+    private static final Field<UUID> MATERIAL_ID = field("materialId", UUID.class);
+    private static final Field<UUID> SUPPLY_CONDITION_ID = field("supplyConditionId", UUID.class);
+    private static final Field<UUID> SUPPLY_DIRECTION_ID = field("supplyDirectionId", UUID.class);
+
     Jooq jooq;
 
     @Override
@@ -46,16 +55,17 @@ public class ContractDataQueryImpl implements ContractDataQuery {
         return jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(
-                        CONTRACTS.ID,
+                        CONTRACTS.ID.as(CONTRACT_ID),
                         CONTRACTS.REGISTRY_NUMBER,
                         CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
-                        CONTRACT_POSITIONS.ID,
+                        CONTRACT_POSITIONS.ID.as(CONTRACT_POSITION_ID),
+                        COUNTERPARTIES.ID.as(CUSTOMER_ID),
                         COUNTERPARTIES.NAME,
-                        MATERIAL_TECHNICAL_RESOURCES.ID,
+                        MATERIAL_TECHNICAL_RESOURCES.ID.as(MATERIAL_ID),
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
-                        SUPPLY_CONDITIONS.ID,
+                        SUPPLY_CONDITIONS.ID.as(SUPPLY_CONDITION_ID),
                         SUPPLY_CONDITIONS.NAME,
-                        SUPPLY_DIRECTIONS.ID,
+                        SUPPLY_DIRECTIONS.ID.as(SUPPLY_DIRECTION_ID),
                         SUPPLY_DIRECTIONS.NAME,
                         CONTRACTS.START_DATE,
                         CONTRACTS.END_DATE
@@ -75,17 +85,17 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                     .on(SUPPLY_DIRECTIONS.ID.eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_DIRECTION_ID))
                 .where(buildCondition(searchCriteria, availableMtrClasses))
                 .fetch(r -> ContractDataDto.builder()
-                        .contractId(r.get(CONTRACTS.ID))
+                        .contractId(r.get(CONTRACT_ID))
                         .registryNumber(r.get(CONTRACTS.REGISTRY_NUMBER))
                         .additionalAgreementNumber(r.get(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER))
-                        .contractPositionId(r.get(CONTRACT_POSITIONS.ID))
-                        .customerId(r.get(COUNTERPARTIES.ID))
+                        .contractPositionId(r.get(CONTRACT_POSITION_ID))
+                        .customerId(r.get(CUSTOMER_ID))
                         .customerName(r.get(COUNTERPARTIES.NAME))
-                        .mtrNodeId(r.get(MATERIAL_TECHNICAL_RESOURCES.ID))
+                        .mtrNodeId(r.get(MATERIAL_ID))
                         .materialName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
-                        .supplyConditionId(r.get(SUPPLY_CONDITIONS.ID))
+                        .supplyConditionId(r.get(SUPPLY_CONDITION_ID))
                         .supplyConditionName(r.get(SUPPLY_CONDITIONS.NAME))
-                        .supplyDirectionId(r.get(SUPPLY_DIRECTIONS.ID))
+                        .supplyDirectionId(r.get(SUPPLY_DIRECTION_ID))
                         .supplyDirectionName(r.get(SUPPLY_DIRECTIONS.NAME))
                         .startDate(r.get(CONTRACTS.START_DATE))
                         .endDate(r.get(CONTRACTS.END_DATE))
