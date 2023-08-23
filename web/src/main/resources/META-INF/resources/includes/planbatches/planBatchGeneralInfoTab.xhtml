@@ -134,7 +134,8 @@
                                        value="#{planBatch.customer}"
                                        label="#{applicationBundle['buyer']}"
                                        rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                                    or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
                                        onChange="onCustomerChange()"
                                        styleClass="col s12 m6"/>
 
@@ -153,9 +154,7 @@
                                                     ? planBatch.producer
                                                     : planBatch.customer}"
                                        required="true"
-                                       rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.AGENT_OIL}"
+                                       rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
                                        onChange="onSalesContractDataChange()"
                                        styleClass="col s12 m6"/>
 
@@ -220,7 +219,8 @@
                          label="#{applicationBundle['incoterms1']}"
                          value="#{planBatchEditor.salesContractData.supplyConditionName}"
                          rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                        or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
                          disabled="true"
                          styleClass="col s12 m6"/>
 
@@ -228,14 +228,14 @@
                          label="#{applicationBundle['incoterms2']}"
                          value="#{planBatchEditor.salesContractData.supplyDirectionName}"
                          rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                        or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
                          disabled="true"
                          styleClass="col s12 m6"/>
 
             <super:routeNodeChooser value="#{planBatch.destinationPoint}"
                                     label="#{applicationBundle['destinationPoint']}"
-                                    rendered="#{planBatchType ne PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                and planBatchType ne PlanBatchType.PURCHASING_BATCH}"
+                                    rendered="#{planBatch.businessOperation.transportable}"
                                     required="true"
                                     styleClass="col s12 m6"/>
 

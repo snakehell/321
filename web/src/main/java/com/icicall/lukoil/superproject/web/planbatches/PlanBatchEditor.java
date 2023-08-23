@@ -82,9 +82,13 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.text.MessageFormat.format;
+import static java.util.stream.Collectors.groupingBy;
+import static org.springframework.util.ObjectUtils.getDisplayString;
 
 @ViewScoped
 @Component
@@ -378,7 +382,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         servicePaymentTotalSums = orderServicePayments.stream()
-                .collect(Collectors.groupingBy(OrderServicePaymentDto::getCurrency))
+                .collect(groupingBy(dto -> getDisplayString(dto.getCurrency())))
                 .entrySet()
                 .stream()
                 .map(p -> buildServicePaymentTotalSum(p.getValue(), p.getKey()))
@@ -494,16 +498,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 return;
         }
 
-        CounterpartyDto transneftCounterparty =
-                counterpartyService.getByCode(KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE);
-
-        if (transneftCounterparty == null) {
-            return;
-        }
-
         ContractDto transportationContract = contractService.getAll(ContractSearchCriteria.builder()
                         .contractType(ContractType.MM)
-                        .customerId(transneftCounterparty.getId())
+                        .customerCode(TRANSNEFT_COUNTERPARTY_CODE)
                         .division(division)
                         .startDate(planBatch.getShippingPeriod().atDay(1))
                         .endDate(planBatch.getShippingPeriod().atEndOfMonth())
@@ -603,7 +600,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
 
             SupplyConditionDto supplyCondition = salesContractData.getSupplyConditionId() != null
                     ? supplyConditionService.get(salesContractData.getSupplyConditionId())
@@ -629,7 +627,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private CounterpartyDto getLukoilCounterparty() {
         if (lukoilCounterparty == null) {
             lukoilCounterparty =
-                    counterpartyService.getByCode(KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE);
+                    counterpartyService.getByCode(LUKOIL_COUNTERPARTY_CODE);
         }
 
         return lukoilCounterparty;
@@ -667,7 +665,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setSalesContract(salesContract);
 
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
 
             CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomerId());
             planBatch.setCustomer(customer);
@@ -695,7 +694,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void onCustomerChange() {
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
 
             salesContractData = null;
             planBatch.setSalesContract(null);
@@ -959,7 +959,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         BigDecimal taxSum;
         BigDecimal taxRate;
         BigDecimal totalSum;
-        String currency;
+        @Builder.Default
+        String currency = "";
         int providerSerialNumber;
         int serviceSerialNumber;
     }

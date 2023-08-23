@@ -19,7 +19,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class ContractDto implements Serializable, Identifiable<UUID> {
+public class ContractDto implements Serializable, Identifiable<UUID>, ContractContentDto {
     @EqualsAndHashCode.Include
     UUID id;
     String code;

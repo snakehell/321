@@ -22,7 +22,7 @@
                         <i:selectOneMenu label="#{applicationBundle['cargoType']}"
                                          value="#{transportationOrderMultiplePlacementPopup.cargoType}"
                                          disabled="true"
-                                         styleClass="col s4">
+                                         styleClass="col s12 m4">
                             <f:selectItem/>
                             <f:selectItems value="#{availableCargoTypes.values}"
                                            var="cargoType"
@@ -31,7 +31,7 @@
 
                         <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
                                             value="#{transportationOrderMultiplePlacementPopup.shippingPeriod}"
-                                            styleClass="col s6"/>
+                                            styleClass="col s12 m6"/>
 
                         <div class="inline-search-button">
                             <p:commandLink styleClass="btn-flat"

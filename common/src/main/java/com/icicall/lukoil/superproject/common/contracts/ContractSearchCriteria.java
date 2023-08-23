@@ -14,6 +14,7 @@ public class ContractSearchCriteria {
     String username;
     String numberTemplate;
     UUID customerId;
+    String customerCode;
     String customerNameTemplate;
     ContractType contractType;
     List<TradeDocumentType> tradeDocumentTypes;
