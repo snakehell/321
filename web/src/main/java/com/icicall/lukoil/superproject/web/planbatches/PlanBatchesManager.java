@@ -4,10 +4,12 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -21,6 +23,7 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
+import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
@@ -77,6 +80,7 @@ public class PlanBatchesManager implements Serializable {
     final ResourceBundle integrationRequestStatusEnumsBundle;
     final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
+    final BusinessOperationService businessOperationService;
 
     @Getter
     final Filters filters;
@@ -95,6 +99,10 @@ public class PlanBatchesManager implements Serializable {
         if (filters.isFilledCorrectly()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
         }
+    }
+
+    public List<BusinessOperationDto> getBusinessOperations() {
+        return businessOperationService.getAll();
     }
 
     public void update() {
@@ -240,6 +248,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<ContractDto> salesContractFilter;
         WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
         WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
+        WorkplaceFilter<Collection<BusinessOperationDto>> businessOperationFilter;
 
         final String userId;
         final String userName;
@@ -255,6 +264,7 @@ public class PlanBatchesManager implements Serializable {
         ContractDto salesContract;
         ShipmentConditionDto shipmentCondition;
         List<TransferStatus> transferStatuses;
+        List<BusinessOperationDto> businessOperations;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -268,7 +278,8 @@ public class PlanBatchesManager implements Serializable {
                        SalesPlaceConverter salesPlaceConverter,
                        ContractFilterConverter contractFilterConverter,
                        ShipmentConditionConverter shipmentConditionConverter,
-                       TransferStatusesFilterConverter transferStatusesFilterConverter) {
+                       TransferStatusesFilterConverter transferStatusesFilterConverter,
+                       BusinessOperationsFilterConverter businessOperationsFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.userId = currentUser.getId();
@@ -283,7 +294,8 @@ public class PlanBatchesManager implements Serializable {
                     salesPlaceConverter,
                     contractFilterConverter,
                     shipmentConditionConverter,
-                    transferStatusesFilterConverter);
+                    transferStatusesFilterConverter,
+                    businessOperationsFilterConverter);
 
             setFiltersValues(availableCargoTypes);
         }
@@ -297,7 +309,8 @@ public class PlanBatchesManager implements Serializable {
                                    SalesPlaceConverter salesPlaceConverter,
                                    ContractFilterConverter contractFilterConverter,
                                    ShipmentConditionConverter shipmentConditionConverter,
-                                   TransferStatusesFilterConverter transferStatusesFilterConverter) {
+                                   TransferStatusesFilterConverter transferStatusesFilterConverter,
+                                   BusinessOperationsFilterConverter businessOperationsFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
@@ -312,6 +325,8 @@ public class PlanBatchesManager implements Serializable {
             shipmentConditionFilter =
                     new WorkplaceFilter<>("shipmentConditionFilter", shipmentConditionConverter);
             transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
+            businessOperationFilter = new WorkplaceFilter<>("businessOperationFilter",
+                    businessOperationsFilterConverter);
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
@@ -345,6 +360,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
                     .orElse(new ArrayList<>()));
+            businessOperations = new ArrayList<>(workplaceSettings.getFilterValue(businessOperationFilter)
+                    .orElse(new ArrayList<>()));
         }
 
         void save() {
@@ -360,6 +377,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(salesContractFilter, salesContract);
             workplaceSettings.setFilterValue(shipmentConditionFilter, shipmentCondition);
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
+            workplaceSettings.setFilterValue(businessOperationFilter, businessOperations);
             workplaceSettings.save();
         }
 
@@ -378,6 +396,7 @@ public class PlanBatchesManager implements Serializable {
                     .salesContract(salesContract)
                     .shipmentCondition(shipmentCondition)
                     .transferStatuses(transferStatuses)
+                    .businessOperations(businessOperations)
                     .build();
         }
 

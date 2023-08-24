@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -47,6 +48,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
     LocalDate routeTelegramDate;
     ApprovalStatus approvalStatus;
     TransportationOrderDto lastUnloadedOrder;
+    BusinessOperationDto businessOperation;
 
     boolean selected;
 }
