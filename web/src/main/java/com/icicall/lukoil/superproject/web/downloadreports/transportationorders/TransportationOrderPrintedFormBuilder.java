@@ -18,10 +18,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
@@ -161,15 +162,16 @@ public class TransportationOrderPrintedFormBuilder {
 
     private void buildExecutive(TransportationOrderPrintedForm.TransportationOrderPrintedFormBuilder builder,
                                 String executiveInfo) {
-        String[] s = executiveInfo.split(" ");
+        final String phoneNumberRegexp = "((\\+7)|(\\d+)|(\\(?(495|499)\\)?))";
+        Matcher phoneMatcher = Pattern.compile(phoneNumberRegexp)
+                .matcher(executiveInfo);
 
-        String executive = Arrays.stream(s, 0, s.length - 1)
-                .collect(Collectors.joining(" "));
-
-        String executiveContacts = s[s.length - 1];
-
-        builder.executive(executive)
-               .executiveContacts(executiveContacts);
+        if (phoneMatcher.find()) {
+            builder.executive(executiveInfo.substring(0, phoneMatcher.start() - 1));
+            builder.executiveContacts(executiveInfo.substring(phoneMatcher.start()));
+        } else {
+            builder.executive(executiveInfo);
+        }
     }
 
     //TODO на текущий момент хардкодим доверенность из шаблона
