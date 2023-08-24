@@ -209,14 +209,13 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public boolean shouldBeHighlighted(PlanBatchReportDto planBatch) {
-        if (planBatch == null) {
+        if (planBatch == null || !(canBeOrderCreated(planBatch) || canBeOrderCorrected(planBatch))) {
             return false;
         }
 
         TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
 
-        return lastUnloadedOrder == null || (modifiedPlanBatches.contains(planBatch)
-                && lastUnloadedOrder.getTransportationOrderType().equals(TransportationOrderType.SINGLE));
+        return lastUnloadedOrder == null || modifiedPlanBatches.contains(planBatch);
     }
 
     public String getLabelForRequestStatus(PlanBatchReportDto planBatch) {
