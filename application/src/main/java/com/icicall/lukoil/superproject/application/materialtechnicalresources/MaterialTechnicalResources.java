@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import lombok.NonNull;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,4 +18,6 @@ public interface MaterialTechnicalResources {
             String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging);
 
     MaterialTechnicalResource add(MaterialTechnicalResource materialTechnicalResource);
+
+    List<MaterialTechnicalResource> getServices();
 }

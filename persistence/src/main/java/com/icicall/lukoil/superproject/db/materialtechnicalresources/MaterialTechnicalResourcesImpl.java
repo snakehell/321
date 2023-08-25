@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -62,5 +63,14 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
     @Transactional
     public MaterialTechnicalResource add(MaterialTechnicalResource materialTechnicalResource) {
         return entityManager.merge(materialTechnicalResource);
+    }
+
+    @Override
+    public List<MaterialTechnicalResource> getServices() {
+        var query = jooq.create()
+                .selectFrom(MATERIAL_TECHNICAL_RESOURCES)
+                .where(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.like("9%"));
+
+        return jooq.fetch(query, MaterialTechnicalResource.class);
     }
 }
