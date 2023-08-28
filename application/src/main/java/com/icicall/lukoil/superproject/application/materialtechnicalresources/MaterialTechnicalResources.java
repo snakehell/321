@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.materialtechnicalresources;
 
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import lombok.NonNull;
 
@@ -19,5 +20,5 @@ public interface MaterialTechnicalResources {
 
     MaterialTechnicalResource add(MaterialTechnicalResource materialTechnicalResource);
 
-    List<MaterialTechnicalResource> getServices();
+    List<MaterialTechnicalResource> getServices(MaterialTechnicalResourceSearchCriteria searchCriteria);
 }

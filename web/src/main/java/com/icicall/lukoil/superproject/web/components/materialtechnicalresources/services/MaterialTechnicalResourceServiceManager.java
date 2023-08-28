@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.components.materialtechnicalresource
 
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceSearchCriteria;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -17,7 +18,7 @@ import java.util.List;
 public class MaterialTechnicalResourceServiceManager {
     MaterialTechnicalResourceService service;
 
-    public List<MaterialTechnicalResourceDto> search() {
-        return service.getServices();
+    public List<MaterialTechnicalResourceDto> search(MaterialTechnicalResourceSearchCriteria searchCriteria) {
+        return service.getServices(searchCriteria);
     }
 }
