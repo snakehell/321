@@ -307,7 +307,7 @@
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
-                                 tableStyleClass="if-data-table highlight"
+                                 tableStyleClass="if-data-table highlight plan-batches"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
@@ -386,27 +386,7 @@
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
-                                <li jsf:id="creation"
-                                    jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCreated(item)}">
-                                    <p:commandLink value="#{applicationBundle['formTransportationOrder']}"
-                                                   partialSubmit="true"
-                                                   action="#{planBatchesManager.placeOrder(planBatchesManager.get(item.id))}">
-                                        <i class="fa fa-file-excel-o"/>
-                                    </p:commandLink>
-                                </li>
-                                <li jsf:id="correction"
-                                    jsf:rendered="#{accessLevels.canWrite() and transportationOrderPlacementValidator.canBeCorrected(item)}">
-                                    <p:commandLink value="#{applicationBundle['correctTransportationOrder']}"
-                                                   partialSubmit="true"
-                                                   action="#{planBatchesManager.placeOrder(planBatchesManager.get(item.id))}">
-                                        <i class="fa fa-file-excel-o"/>
-                                    </p:commandLink>
-                                </li>
                             </i:dropdown>
-                            <button id="hiddenDownloadPlaceOrder"
-                                    style="display: none"
-                                    jsf:immediate="true"
-                                    jsf:action="#{planBatchesManager.downloadTransportationOrderPlacement()}"/>
                         </p:column>
 
                         <p:column id="transferStatus"
@@ -536,41 +516,48 @@
                         <p:column id="order"
                                   headerText="#{applicationBundle['order']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('order')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.transportationOrderNumber}">
-                            <h:outputText value="#{item.transportationOrderNumber}"/>
+                                  styleClass="short-text preformatted #{planBatchesManager.shouldBeHighlighted(item) ? 'modified' : ''} #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.lastUnloadedOrder.number}">
+                            <i:editorHandle id="transportDocumentTabId"
+                                            editor="planBatchEditorForm:planBatchEditor"
+                                            object="#{planBatchesManager.getAndOpenTransportDocumentsTab(item.id)}"
+                                            parentComponent="planBatchesContainer"
+                                            renderAfterSave="planBatchesForm"
+                                            afterSave="#{planBatchesManager.update()}"
+                                            styleClass="#{item.lastUnloadedOrder.transportationOrderType eq 'MULTIPLE' ? 'disabled-hyperlink' : ''}"
+                                            label="#{planBatchesManager.getLabelForTransportationOrderHyperlink(item)}"/>
                         </p:column>
 
                         <p:column id="paymentAssignmentNumber"
                                   headerText="#{applicationBundle['paymentAssignmentNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentNumber')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.paymentAssignmentNumber}">
-                            <h:outputText value="#{item.paymentAssignmentNumber}"/>
+                                  sortBy="#{item.lastUnloadedOrder.paymentAssignmentNumber}">
+                            <h:outputText value="#{item.lastUnloadedOrder.paymentAssignmentNumber}"/>
                         </p:column>
 
                         <p:column id="paymentAssignmentDate"
                                   headerText="#{applicationBundle['paymentAssignmentDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.paymentAssignmentDate}">
-                            <h:outputText value="#{item.paymentAssignmentDate}"/>
+                                  sortBy="#{item.lastUnloadedOrder.paymentAssignmentDate}">
+                            <h:outputText value="#{item.lastUnloadedOrder.paymentAssignmentDate}"/>
                         </p:column>
 
                         <p:column id="routeTelegramNumber"
                                   headerText="#{applicationBundle['routeTelegramNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('routeTelegramNumber')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.routeTelegramNumber}">
-                            <h:outputText value="#{item.routeTelegramNumber}"/>
+                                  sortBy="#{item.lastUnloadedOrder.routeTelegramNumber}">
+                            <h:outputText value="#{item.lastUnloadedOrder.routeTelegramNumber}"/>
                         </p:column>
 
                         <p:column id="routeTelegramDate"
                                   headerText="#{applicationBundle['routeTelegramDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('routeTelegramDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.routeTelegramDate}">
-                            <h:outputText value="#{item.routeTelegramDate}"/>
+                                  sortBy="#{item.lastUnloadedOrder.routeTelegramDate}">
+                            <h:outputText value="#{item.lastUnloadedOrder.routeTelegramDate}"/>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>

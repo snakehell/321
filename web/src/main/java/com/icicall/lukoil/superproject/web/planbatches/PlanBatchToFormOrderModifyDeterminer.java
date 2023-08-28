@@ -1,0 +1,121 @@
+package com.icicall.lukoil.superproject.web.planbatches;
+
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.YearMonth;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class PlanBatchToFormOrderModifyDeterminer {
+    TransportationOrderService transportationOrderService;
+    PlanBatchService planBatchService;
+
+    public boolean isModified(PlanBatchReportDto planBatchReportDto) {
+        if (planBatchReportDto == null || planBatchReportDto.getLastUnloadedOrder() == null) {
+            return false;
+        }
+
+        var planBatch = planBatchService.get(planBatchReportDto.getId());
+        var lastOrder = transportationOrderService.get(planBatchReportDto.getLastUnloadedOrder().getId());
+
+        return isModified(planBatch, lastOrder);
+    }
+
+    public boolean isModified(PlanBatchDto planBatch, TransportationOrderDto lastOrder) {
+        if (planBatch == null || lastOrder == null) {
+            return false;
+        }
+
+        return !buildDeterminerDto(planBatch).equals(buildDeterminerDto(lastOrder));
+    }
+
+    private OrderFieldsModifyDeterminer buildDeterminerDto(PlanBatchDto planBatch) {
+        return new OrderFieldsModifyDeterminer(
+                planBatch.getMarket(),
+                extractField(planBatch.getAmount(), AmountDto::getValue).setScale(3, RoundingMode.HALF_UP),
+                planBatch.getShippingPeriod(),
+                extractField(planBatch.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
+                extractField(planBatch.getDeparturePoint(), RouteNodeDto::getName),
+                extractField(planBatch.getDestinationPoint(), RouteNodeDto::getName),
+                extractField(planBatch.getDestinationCountry(), CountryDto::getName),
+                extractField(planBatch.getProducer(), CounterpartyDto::getName),
+                extractField(planBatch.getConsignee(), CounterpartyDto::getName),
+                extractField(planBatch.getConsignor(), CounterpartyDto::getName),
+                extractField(planBatch.getTransportationTariffPayer(), CounterpartyDto::getName),
+                planBatch.isHeadLossCalculated(),
+                extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber),
+                extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition),
+                extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince),
+                extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill),
+                planBatch.getNote()
+        );
+    }
+
+    private OrderFieldsModifyDeterminer buildDeterminerDto(TransportationOrderDto lastOrder) {
+        return new OrderFieldsModifyDeterminer(
+                lastOrder.getMarket(),
+                lastOrder.getQuantity().setScale(3, RoundingMode.HALF_UP),
+                lastOrder.getShippingPeriod(),
+                extractField(lastOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
+                extractField(lastOrder.getDeparturePoint(), RouteNodeDto::getName),
+                extractField(lastOrder.getDestinationPoint(), RouteNodeDto::getName),
+                extractField(lastOrder.getDestinationCountry(), CountryDto::getName),
+                extractField(lastOrder.getProducer(), CounterpartyDto::getName),
+                extractField(lastOrder.getConsignee(), CounterpartyDto::getName),
+                extractField(lastOrder.getConsignor(), CounterpartyDto::getName),
+                extractField(lastOrder.getTariffPayer(), CounterpartyDto::getName),
+                lastOrder.isHeadLossCalculated(),
+                lastOrder.getCcd(),
+                lastOrder.getPortPositionNumber(),
+                lastOrder.getShippingDateSince(),
+                lastOrder.getShippingDateTill(),
+                lastOrder.getNotes()
+        );
+    }
+
+    @AllArgsConstructor(access = AccessLevel.PRIVATE)
+    @EqualsAndHashCode
+    private static class OrderFieldsModifyDeterminer {
+        Market market;
+        BigDecimal volume;
+        YearMonth shippingPeriod;
+        String cargoName;
+        String departurePoint;
+        String destinationPoint;
+        String destinationCountry;
+        String producer;
+        String consignee;
+        String consignor;
+        String tariffPayer;
+        boolean headLossCalculated;
+        String ccdExternalNumber;
+        String portPositionNumber;
+        LocalDate shippingDateSince;
+        LocalDate shippingDateTill;
+        String notes;
+    }
+}

@@ -21,6 +21,11 @@ table {
     &.preformatted {
       white-space: pre;
     }
+
+    .disabled-hyperlink {
+      pointer-events: none;
+      color: $primary-text-color;
+    }
   }
 
   td, th {
