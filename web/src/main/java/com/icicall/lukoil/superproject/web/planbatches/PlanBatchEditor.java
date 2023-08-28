@@ -374,6 +374,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         orderServicePayments.sort(Comparator.comparing(OrderServicePaymentDto::getProviderSerialNumber)
                 .thenComparing(OrderServicePaymentDto::getServiceSerialNumber)
+                .thenComparing(OrderServicePaymentDto::isRelatedServicePayment)
                 .thenComparing(OrderServicePaymentDto::getServiceName));
 
         if (orderServicePayments.isEmpty()) {
@@ -424,6 +425,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
         return orderService.getPayments()
                 .stream()
+                .filter(p -> !p.isDeleted())
                 .map(s -> OrderServicePaymentDto.builder()
                         .paymentAssignmentOrderNumber(s.getPaymentAssignmentOrderNumber())
                         .serviceProviderName(orderService.getServiceProvider().getName())
@@ -438,6 +440,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         .currency(s.getCurrency().getName())
                         .providerSerialNumber(orderService.getProviderSerialNumber())
                         .serviceSerialNumber(orderService.getServiceSerialNumber())
+                        .relatedServicePayment(s.getRelatedServicePaymentId() != null)
                         .build());
     }
 
@@ -963,6 +966,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         String currency = "";
         int providerSerialNumber;
         int serviceSerialNumber;
+        boolean relatedServicePayment;
     }
 
     @Getter

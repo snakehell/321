@@ -30,7 +30,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -340,7 +342,7 @@ public class TransportationOrder {
     TransportationOrderType transportationOrderType;
 
     /**
-     * Внешний код S/4HANA.
+     * Внешний код S/4HANA для МП.
      */
     @Column(name = "route_telegram_external_code")
     @EqualsAndHashCode.Include
@@ -353,4 +355,17 @@ public class TransportationOrder {
     @ManyToOne
     @JoinColumn(name = "sales_place_id")
     SalesPlace salesPlace;
+
+    /**
+     * Задания на платеж.
+     * Тексты и реквизиты документов.
+     */
+    @OneToMany(mappedBy = "transportationOrder")
+    List<PaymentDocument> paymentDocuments = new ArrayList<>();
+
+    /**
+     * Список внешних кодов документов для заказа.
+     */
+    @OneToMany(mappedBy = "transportationOrder")
+    Set<TransportationOrderCode> codes = new HashSet<>();
 }

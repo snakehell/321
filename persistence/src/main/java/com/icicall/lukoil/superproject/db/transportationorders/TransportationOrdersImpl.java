@@ -144,6 +144,11 @@ public class TransportationOrdersImpl implements TransportationOrders {
             condition = condition.and(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
         }
 
+        if (StringUtils.hasText(searchCriteria.getPaymentAssignmentNumber())) {
+            condition = condition.and(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER
+                    .equalIgnoreCase(searchCriteria.getPaymentAssignmentNumber()));
+        }
+
         return condition;
     }
 }
