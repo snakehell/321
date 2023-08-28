@@ -141,6 +141,26 @@
                                 </h:outputText>
                             </div>
                         </div>
+
+                        <div class="row info-row">
+                            <div class="col s12 m4">
+                                <h:outputText value="#{applicationBundle['shippedVolumeSummary']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.summaryShippedVolume}"
+                                              styleClass="value">
+                                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4">
+                                <h:outputText value="#{applicationBundle['shippedVolumeSummaryBySelectedItems']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.summaryShippedVolumeBySelectedItems}"
+                                              styleClass="value">
+                                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                </h:outputText>
+                            </div>
+                        </div>
                     </f:facet>
 
                     <f:facet name="filters">
