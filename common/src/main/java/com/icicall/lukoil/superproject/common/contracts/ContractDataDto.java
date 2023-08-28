@@ -9,7 +9,7 @@ import java.util.UUID;
 
 @Value
 @Builder
-public class ContractDataDto implements Serializable {
+public class ContractDataDto implements Serializable, ContractContentDto {
     UUID contractId;
     String registryNumber;
     String additionalAgreementNumber;

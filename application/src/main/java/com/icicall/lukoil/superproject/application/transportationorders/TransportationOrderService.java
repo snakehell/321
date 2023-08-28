@@ -53,6 +53,10 @@ public class TransportationOrderService {
                 .collect(toList());
     }
 
+    public TransportationOrderDto get(UUID id) {
+        return transportationOrderMapper.mapToDto(transportationOrders.get(id));
+    }
+
     public Optional<TransportationOrder> findByCode(String code) {
         TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
                 .code(code)

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement;
 
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.contracts.Division;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,19 +18,20 @@ public enum CargoType {
     /**
      * Нефть.
      */
-    OIL(KsssCodeConstants.CargoTypes.OIL),
+    OIL(KsssCodeConstants.CargoTypes.OIL, Division.OIL),
 
     /**
      * Нефтепродукт.
      */
-    OIL_PRODUCT(KsssCodeConstants.CargoTypes.OIL_PRODUCT),
+    OIL_PRODUCT(KsssCodeConstants.CargoTypes.OIL_PRODUCT, Division.OIL_PRODUCT),
 
     /**
      * Газовый конденсат.
      */
-    GAS_CONDENSATE(KsssCodeConstants.CargoTypes.GAS_CONDENSATE);
+    GAS_CONDENSATE(KsssCodeConstants.CargoTypes.GAS_CONDENSATE, Division.GAS);
 
     String code;
+    Division division;
 
     public static CargoType getByCode(String code) {
         if (KsssCodeConstants.CargoTypes.OIL.equals(code)) {

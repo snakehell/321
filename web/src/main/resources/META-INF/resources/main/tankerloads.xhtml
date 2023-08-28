@@ -23,6 +23,51 @@
                                         searchAction="#{tankerloadsManager.update}"
                                         styleClass="card">
 
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.month}">
+                                <h:outputText value="#{portalBundle['month']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{tankerloadsManager.filters.month}"
+                                              styleClass="value">
+                                    <f:converter converterId="LocalizedYearMonthConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.cargoType}">
+                                <h:outputText value="#{applicationBundle['cargoType']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, tankerloadsManager.filters.cargoType)}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.port}">
+                                <h:outputText value="#{applicationBundle['port']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{tankerloadsManager.filters.port.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.loadingStatus}">
+                                <h:outputText value="#{portalBundle['status']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, tankerloadsManager.filters.loadingStatus)}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{tankerloadsManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
                     <f:facet name="filters">
                         <c:set var="filters"
                                value="#{tankerloadsManager.filters}"/>
@@ -154,7 +199,8 @@
                         <p:column id="port"
                                   headerText="#{applicationBundle['port']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('port')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.departurePointName}">
                             <h:outputText value="#{reportItem.departurePointName}"/>
                         </p:column>
 
@@ -162,7 +208,8 @@
                                   headerText="#{portalBundle['status']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingStatusField')}"
                                   styleClass="short-text"
-                                  toggleable="false">
+                                  toggleable="false"
+                                  sortBy="#{reportItem.loadingStatus}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.loadingStatus)}"
                                           rendered="#{not empty reportItem.loadingStatus}"/>
                         </p:column>
@@ -170,7 +217,8 @@
                         <p:column id="tanker"
                                   headerText="#{applicationBundle['tanker']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('tanker')}"
-                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.tanker.displayName}">
                             <h:outputText value="#{reportItem.tanker.displayName}"/>
                         </p:column>
 
@@ -186,14 +234,16 @@
                         <p:column id="cargoType"
                                   headerText="#{applicationBundle['cargoType']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('cargoType')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.cargoType}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.cargoType)}"/>
                         </p:column>
 
                         <p:column id="plannedVolume"
                                   headerText="#{applicationBundle['plannedVolume']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('plannedVolume')}"
-                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.plannedVolume}">
                             <h:outputText value="#{reportItem.plannedVolume}">
                                 <f:converter binding="#{bigDecimalCommaConverter}"/>
                             </h:outputText>
@@ -202,7 +252,8 @@
                         <p:column id="shippedVolume"
                                   headerText="#{applicationBundle['shippedVolume']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shippedVolume')}"
-                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.shippedVolume}">
                             <h:outputText value="#{reportItem.shippedVolume}">
                                 <f:converter binding="#{bigDecimalCommaConverter}"/>
                             </h:outputText>
@@ -211,7 +262,8 @@
                         <p:column id="actualLoadingDate"
                                   headerText="#{applicationBundle['actualLoadingDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('actualLoadingDate')}"
-                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.actualLoadingDate}">
                             <h:outputText value="#{if:formatDateTime(reportItem.actualLoadingDate, 'dd.MM.yyyy')}"/>
                         </p:column>
                     </p:dataTable>

@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +57,11 @@ public class ContractsImpl implements Contracts {
     }
 
     @Override
+    public ContractPosition getPosition(UUID id) {
+        return entityManager.find(ContractPosition.class, id);
+    }
+
+    @Override
     public Collection<Contract> getAll(@NonNull ContractSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
@@ -80,6 +86,10 @@ public class ContractsImpl implements Contracts {
             condition = condition.and(COUNTERPARTIES.ID.eq(searchCriteria.getCustomerId()));
         }
 
+        if (StringUtils.hasText(searchCriteria.getCustomerCode())) {
+            condition = condition.and(COUNTERPARTIES.CODE.eq(searchCriteria.getCustomerCode()));
+        }
+
         if (StringUtils.hasText(searchCriteria.getCustomerNameTemplate())) {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomerNameTemplate());
             condition = condition.and(COUNTERPARTIES.NAME.likeIgnoreCase(pattern)
@@ -99,6 +109,16 @@ public class ContractsImpl implements Contracts {
                     .collect(Collectors.toList());
 
             condition = condition.and(CONTRACTS.TRADE_DOCUMENT_TYPE.in(tradeDocumentTypeNames));
+        }
+
+        if (searchCriteria.getDivision() != null) {
+            condition = condition.and(CONTRACTS.DIVISION.eq(searchCriteria.getDivision().name()));
+        }
+
+        if (searchCriteria.getStartDate() != null && searchCriteria.getEndDate() != null) {
+            condition = condition.and(
+                    CONTRACTS.START_DATE.le(searchCriteria.getEndDate())
+                            .and(CONTRACTS.END_DATE.ge(searchCriteria.getStartDate())));
         }
 
         return condition;

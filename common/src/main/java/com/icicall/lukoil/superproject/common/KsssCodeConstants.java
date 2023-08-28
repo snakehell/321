@@ -40,6 +40,7 @@ public class KsssCodeConstants {
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static final class Counterparties {
         public static final String LUKOIL_COUNTERPARTY_CODE = "1071";
+        public static final String TRANSNEFT_COUNTERPARTY_CODE = "2179";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

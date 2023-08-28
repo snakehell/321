@@ -1,4 +1,12 @@
 table.tariffs-table {
+  tbody {
+    tr {
+      &.manual-created:hover td {
+        background-color: #faf1bd !important;
+      }
+    }
+  }
+
   td, th {
     &.date {
       width: 200px;

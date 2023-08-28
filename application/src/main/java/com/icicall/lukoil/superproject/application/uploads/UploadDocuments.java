@@ -9,5 +9,7 @@ public interface UploadDocuments {
 
     void removeByHeaderId(UUID headerId);
 
+    boolean isExists(UUID headerId);
+
     UploadDocument getDocumentByHeader(UUID headerId);
 }
