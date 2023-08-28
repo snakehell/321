@@ -10,7 +10,6 @@ import java.time.LocalDate;
 @Value
 @Builder
 public class TariffReportSearchCriteria {
-    String username;
     CargoType cargoType;
     LocalDate sinceDate;
     LocalDate tillDate;

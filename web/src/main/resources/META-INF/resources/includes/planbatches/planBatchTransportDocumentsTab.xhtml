@@ -1,11 +1,20 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
+                       var="PlanBatchType"/>
+
+    <c:set var="planBatch"
+           value="#{planBatchEditor.planBatch}"/>
 
     <c:set var="selectedOrder"
            value="#{planBatchEditor.selectedTransportationOrder}"/>
@@ -33,23 +42,72 @@
                 <p:ajax event="change"
                         process="@this"
                         listener="#{planBatchEditor.onSelectedTransportationOrderChange()}"
-                        update="orderChangeVersionSelectOneMenu
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderNumber
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:legacyVersionMessage
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:mainFieldsBySelectedTransportationOrder
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:serviceCostTable"
+                        update="planBatchEditorForm:planBatchEditor:content"
                         partialSubmit="true"/>
             </i:selectOneMenu>
 
             <div jsf:id="legacyVersionMessage" class="col s12 m3">
-                <h:outputText value="#{messagesBundle['legacyVersion']}"
-                              rendered="#{selectedOrder ne planBatchEditor.planBatch.transportationOrder}"
-                              styleClass="section-header rejected"/>
+                <h:outputText value="#{planBatchEditor.previewMode and selectedOrder.id eq null ? applicationBundle['previewOrder'] : messagesBundle['legacyVersion']}"
+                              rendered="#{planBatchEditor.previewMode or planBatchEditor.isModified(planBatch)}"
+                              styleClass="section-header #{planBatchEditor.previewMode and selectedOrder.id eq null ? 'previewed' : 'rejected'}"/>
             </div>
         </div>
     </div>
 
-    <div jsf:id="mainFieldsBySelectedTransportationOrder" class="row">
+    <div jsf:id="mainFieldsBySelectedTransportationOrder" jsf:rendered="#{selectedOrder ne null}" class="row">
+        <div class="row">
+            <h:outputText value="Настоящим #{selectedOrder.consignor.name} просит оформить транспортировку #{if:getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.cargoType)} в соответствии с месячной заявкой"/>
+        </div>
+
+        <super:wrapper id="transportDocumentByAgentOil"
+                       rendered="#{planBatch.planBatchType == PlanBatchType.AGENT_OIL}">
+            <ui:include src="transportdocumentfields/transportDocumentByAgentOil.xhtml"/>
+        </super:wrapper>
+
+        <super:wrapper id="transportDocumentByCommissionOil"
+                       rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}">
+            <ui:include src="transportdocumentfields/transportDocumentByComissionOil.xhtml"/>
+        </super:wrapper>
+
+        <super:wrapper id="transportDocumentByOilProduct"
+                       rendered="#{planBatch.planBatchType == PlanBatchType.OIL_PRODUCTS}">
+            <ui:include src="transportdocumentfields/transportDocumentByOilProduct.xhtml"/>
+        </super:wrapper>
+
+        <i:inputText label="#{applicationBundle['attorney']}"
+                     value="#{planBatch.attorney}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
+                     value="#{planBatch.attorneyRepresentative}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+    </div>
+
+    <div jsf:id="formOrderButton"
+         class="row">
+        <p:remoteCommand name="updateTransportDocumentsTab"
+                         actionListener="#{planBatchEditor.prepare(planBatch)}"
+                         process="@this transportationOrderButton"
+                         update="planBatchEditorForm:planBatchEditor:content
+                                 planBatchEditorForm:planBatchEditor:planBatchTabs:planBatchTransportDocumentsTab"
+                         partialSubmit="true"/>
+        <p:commandLink id="transportationOrderButton"
+                       styleClass="btn-small btn-outlined"
+                       value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
+                       action="#{planBatchEditor.placeOrder(planBatch)}"
+                       rendered="#{planBatchEditor.canBeRenderedSecondaryButtonForTransportationOrderAction()}"
+                       partialSubmit="true"
+                       oncomplete="updateTransportDocumentsTab();"/>
+        <p:commandLink id="hiddenDownloadPlaceOrder"
+                       ajax="false"
+                       immediate="true"
+                       style="display: none"
+                       action="#{planBatchEditor.downloadTransportationOrderPlacement()}"/>
+    </div>
+
+    <div jsf:id="fieldsFromTransneftBySelectedTransportationOrder" class="row">
         <i:inputText label="#{applicationBundle['paymentAssignmentNumber']}"
                      value="#{selectedOrder.paymentAssignmentNumber}"
                      disabled="true"

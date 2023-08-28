@@ -34,6 +34,17 @@ public class UploadDocumentsImpl implements UploadDocuments {
     }
 
     @Override
+    public boolean isExists(UUID headerId) {
+        String query = "select count(udh) "
+                + "from UploadDocumentHeader udh "
+                + "where udh.id = :headerId";
+
+        return (Long) entityManager.createQuery(query)
+                .setParameter("headerId", headerId)
+                .getSingleResult() > 0;
+    }
+
+    @Override
     public UploadDocument getDocumentByHeader(UUID headerId) {
         var query = "select ud from UploadDocument ud where ud.header.id = :headerId";
 

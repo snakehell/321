@@ -112,7 +112,7 @@ public class Tankerload {
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "planned_net_loading_volume"))
     @AssociationOverride(name = "uom",
-            joinColumns = @JoinColumn(name = "planned_net_loading_volume_uom_id", nullable = false))
+            joinColumns = @JoinColumn(name = "planned_net_loading_volume_uom_id"))
     Amount plannedNetLoadingVolume;
 
     /**
