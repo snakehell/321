@@ -365,7 +365,7 @@ public class PlanBatch {
     String attorney;
 
     /**
-     * Представитель по доверенности.
+     * Представитель на основании доверенности.
      */
     @Column(name = "attorney_representative")
     String attorneyRepresentative;

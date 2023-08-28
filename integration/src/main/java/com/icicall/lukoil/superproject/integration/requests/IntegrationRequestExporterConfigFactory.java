@@ -19,7 +19,6 @@ import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToReque
 import com.icicall.lukoil.superproject.integration.exporter.ExportConfig;
 import com.icicall.lukoil.superproject.integration.inventoryacts.ConvertInventoryToInventoryDtoStrategy;
 import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto;
-import com.icicall.lukoil.superproject.integration.paymentassignments.ConvertTransportationOrderToPaymentAssignmentDtoStrategy;
 import com.icicall.lukoil.superproject.integration.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
@@ -56,6 +55,8 @@ public class IntegrationRequestExporterConfigFactory {
     InventoryService inventoryService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
+    ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>>
+            convertTransportationOrderToPaymentAssignmentDtoStrategy;
     ResourceBundle messagesBundle;
     ObjectMapper objectMapper;
     RpcSender sender;
@@ -111,7 +112,7 @@ public class IntegrationRequestExporterConfigFactory {
                 (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
                 (entity, exportResult) -> {},
                 getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
-                        new ConvertTransportationOrderToPaymentAssignmentDtoStrategy()),
+                        convertTransportationOrderToPaymentAssignmentDtoStrategy),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
                         exportResult.skipExport("Empty export entities");

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.transportationorders.transpo
 
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -19,10 +20,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.stream.Collectors.joining;
 
 @Service
@@ -80,6 +81,7 @@ public class TransportationOrderPlacementService {
                 .shippingPeriod(planBatch.getShippingPeriod())
                 .creationDate(LocalDate.now())
                 .transportationOrderType(placementConfig.getOrderType())
+                .notes(planBatch.getNote())
                 .planBatch(planBatch);
 
         if (linkedTransportationOrder != null) {
@@ -104,11 +106,48 @@ public class TransportationOrderPlacementService {
         return newTransportationOrder;
     }
 
-    private <E, T> T extractField(E source, Function<E, T> fieldExtractor) {
-        if (source == null) {
+    public TransportationOrderDto buildPreviewTransportationOrder(PlanBatchDto planBatch,
+                                                                  TransportationOrderDto lastOrder) {
+        if (planBatch.getId() == null) {
             return null;
         }
-        return fieldExtractor.apply(source);
+
+        return lastOrder == null
+                ? buildPreviewTransportationOrder(planBatch, null, null)
+                : buildPreviewTransportationOrder(planBatch, lastOrder.getNumber(), lastOrder.getChangeNumber() + 1);
+    }
+
+    private TransportationOrderDto buildPreviewTransportationOrder(PlanBatchDto planBatch,
+                                                                   String number,
+                                                                   Integer changeNumber) {
+        var builder = TransportationOrderDto.builder()
+                .number(number)
+                .consignor(planBatch.getConsignor())
+                .transportationContract(planBatch.getTransportationContract())
+                .material(planBatch.getMaterial())
+                .quantity(extractField(planBatch.getAmount(), AmountDto::getValue))
+                .headLossCalculated(planBatch.isHeadLossCalculated())
+                .producer(planBatch.getProducer())
+                .departurePoint(planBatch.getDeparturePoint())
+                .destinationPoint(planBatch.getDestinationPoint())
+                .destinationCountry(planBatch.getDestinationCountry())
+                .consignee(planBatch.getConsignee())
+                .tariffPayer(planBatch.getTransportationTariffPayer())
+                .market(planBatch.getMarket())
+                .exporter(planBatch.getExporter())
+                .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
+                .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
+                .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
+                .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
+                .shippingPeriod(planBatch.getShippingPeriod())
+                .notes(planBatch.getNote())
+                .planBatch(planBatch);
+
+        if (changeNumber != null) {
+            builder.changeNumber(changeNumber);
+        }
+
+        return builder.build();
     }
 
     private String generateNumber(PlanBatchDto planBatch,

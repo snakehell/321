@@ -1,47 +1,71 @@
 package com.icicall.lukoil.superproject.integration.paymentassignments;
 
+import com.icicall.lukoil.superproject.application.transportationorders.transportationordercodes.TransportationOrderCodeService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.domain.main.currencies.Currency;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.ServicePayment;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderCode;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Value;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
 
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Component
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>> {
+    TransportationOrderCodeService transportationOrderCodeService;
+
     @Override
     public Collection<PaymentAssignmentDto> convert(
             Collection<TransportationOrder> transportationOrders, ExportResult.Builder exportResult) {
-        return transportationOrders.stream()
-                .flatMap(t -> {
-                    Map<String, PaymentAssignmentDto> paymentAssignments = new HashMap<>();
-                    t.getServices()
-                            .forEach(s -> s.getPayments()
-                                    .forEach(p -> {
-                                        PaymentAssignmentDto paymentAssignment = paymentAssignments.computeIfAbsent(
-                                                p.getCurrency().getCode(), c -> buildPaymentAssignment(t));
-                                        PaymentAssignmentPositionDto position = buildPosition(p);
-                                        paymentAssignment.getPositions().add(position);
-                                    }));
-                    return paymentAssignments.values().stream();
+        Map<Group, Collection<ServicePayment>> paymentAssignments = new HashMap<>();
+        transportationOrders.forEach(t -> t.getServices()
+                .stream()
+                .flatMap(s -> s.getPayments().stream())
+                .forEach(p -> paymentAssignments.computeIfAbsent(new Group(t, p), k -> new ArrayList<>()).add(p)));
+
+        return paymentAssignments.entrySet()
+                .stream()
+                .map(e -> {
+                    TransportationOrder transportationOrder = e.getKey().getTransportationOrder();
+                    PaymentAssignmentDto paymentAssignmentDto =
+                            buildPaymentAssignment(transportationOrder, e.getKey().getCurrency());
+                    paymentAssignmentDto.setPositions(e.getValue()
+                            .stream()
+                            .map(p -> buildPosition(p, transportationOrder.getPaymentDocuments()))
+                            .collect(Collectors.toList()));
+
+                    return paymentAssignmentDto;
                 })
                 .collect(Collectors.toList());
     }
 
-    private PaymentAssignmentDto buildPaymentAssignment(TransportationOrder transportationOrder) {
+    private PaymentAssignmentDto buildPaymentAssignment(TransportationOrder transportationOrder, Currency currency) {
         PaymentAssignmentDto paymentAssignment = new PaymentAssignmentDto();
 
-        paymentAssignment.setId(transportationOrder.getId().toString());
+        paymentAssignment.setId(findPaymentAssignmentCode(transportationOrder, currency));
         paymentAssignment.setNumber(transportationOrder.getPaymentAssignmentNumber());
         paymentAssignment.setDate(transportationOrder.getPaymentAssignmentDate());
         paymentAssignment.setPlanBatchCode(transportationOrder.getPlanBatch().getId().toString());
@@ -55,27 +79,39 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                 transportationOrder.getTransportationContract().getRegistryNumber());
         paymentAssignment.setTransportationOrderExternalCode(transportationOrder.getNumber());
         paymentAssignment.setCompoundSign(transportationOrder.getCompounding());
-        paymentAssignment.setPositions(new ArrayList<>());
 
         return paymentAssignment;
     }
 
-    private PaymentAssignmentPositionDto buildPosition(ServicePayment servicePayment) {
+    private String findPaymentAssignmentCode(@NotNull TransportationOrder transportationOrder,
+                                             @NotNull Currency currency) {
+        return transportationOrder.getCodes()
+                .stream()
+                .filter(c -> Objects.equals(currency.getName(), c.getProperty()))
+                .findFirst()
+                .orElseGet(() -> {
+                    TransportationOrderCode code = new TransportationOrderCode();
+                    code.setTransportationOrder(transportationOrder);
+                    code.setCodeType(TransportationOrderCode.EntityCodeType.PAYMENT_ASSIGNMENT);
+                    code.setProperty(currency.getName());
+                    code.setValue(UUID.randomUUID().toString());
+                    return transportationOrderCodeService.save(code);
+                })
+                .getValue();
+    }
+
+    private PaymentAssignmentPositionDto buildPosition(ServicePayment servicePayment,
+                                                       Collection<PaymentDocument> paymentDocuments) {
         PaymentAssignmentPositionDto dto = new PaymentAssignmentPositionDto();
 
         dto.setId(servicePayment.getId().toString());
-
-        if (servicePayment.getPaymentAssignmentOrderNumber() != null) {
-            dto.setDocumentPostfix(servicePayment.getPaymentAssignmentOrderNumber().toString());
-        }
-
         dto.setServiceProviderCode(servicePayment.getOrderService().getServiceProvider().getCode());
         dto.setServiceCode(servicePayment.getService().getCode());
         dto.setUomCode(KsssCodeConstants.Uom.TON);
         dto.setCurrencyCode(servicePayment.getCurrency().getCode());
         dto.setQuantityIn(servicePayment.getQuantityIn());
         dto.setQuantityOut(servicePayment.getQuantityOut());
-        dto.setTariff(servicePayment.getTariffRate());
+        dto.setTariff(calcTariff(servicePayment));
         dto.setPaymentSum(servicePayment.getPaymentSum());
         dto.setVat(servicePayment.getTaxSum());
 
@@ -83,12 +119,25 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
             dto.setVatRate(servicePayment.getTaxRate().intValue());
         }
 
-        dto.setDeleted(EntityUtils.resolveDeletedSign(servicePayment.getOrderService()
+        boolean deletedTransportationOrder = servicePayment.getOrderService()
                 .getTransportationOrder()
-                .isDeleted()));
+                .isDeleted();
+
+        dto.setDeleted(EntityUtils.resolveDeletedSign(servicePayment.isDeleted() || deletedTransportationOrder));
         dto.setTariffSections(buildTariffSections(servicePayment.getOrderService()));
 
-        //TODO: check field - parentPositionId, paymentCode, bankAccount, correspondentAccount, bic
+        findPaymentDocument(paymentDocuments, servicePayment.getPaymentAssignmentOrderNumber())
+                .ifPresent(pd -> {
+                    dto.setPaymentCode(pd.getPaymentCode());
+                    dto.setDocumentPostfix(pd.getDocumentPostfix());
+                    dto.setBankAccount(pd.getBankAccount());
+                    dto.setCorrespondentAccount(pd.getCorrespondentAccount());
+                    dto.setBic(pd.getBic());
+                });
+
+        if (servicePayment.getRelatedServicePayment() != null) {
+            dto.setParentPositionId(servicePayment.getRelatedServicePayment().getId().toString());
+        }
 
         return dto;
     }
@@ -120,5 +169,31 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                         .thenComparing(OrderService::getServiceSerialNumber))
                 .map(OrderService::getQuantityOut)
                 .orElse(null);
+    }
+
+    private BigDecimal calcTariff(ServicePayment servicePayment) {
+        if (servicePayment.getPaymentSum() == null) {
+            return null;
+        }
+        return servicePayment.getPaymentSum()
+                .divide(servicePayment.getQuantityIn(), 2, RoundingMode.HALF_UP);
+    }
+
+    private Optional<PaymentDocument> findPaymentDocument(Collection<PaymentDocument> paymentDocuments,
+                                                          Integer paymentAssignmentOrderNumber) {
+        return paymentDocuments.stream()
+                .filter(pd -> Objects.equals(pd.getPaymentAssignmentOrderNumber(), paymentAssignmentOrderNumber))
+                .findFirst();
+    }
+
+    @Value
+    private static class Group {
+        TransportationOrder transportationOrder;
+        Currency currency;
+
+        Group(TransportationOrder transportationOrder, ServicePayment servicePayment) {
+            this.transportationOrder = transportationOrder;
+            this.currency = servicePayment.getCurrency();
+        }
     }
 }
