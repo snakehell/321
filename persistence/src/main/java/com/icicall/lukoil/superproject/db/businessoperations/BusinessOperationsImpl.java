@@ -43,8 +43,7 @@ public class BusinessOperationsImpl implements BusinessOperations {
     @Override
     public Collection<BusinessOperation> getAll() {
         val query = jooq.create()
-                .select()
-                .from(BUSINESS_OPERATIONS);
+                .selectFrom(BUSINESS_OPERATIONS);
         return jooq.fetch(query, BusinessOperation.class);
     }
 }

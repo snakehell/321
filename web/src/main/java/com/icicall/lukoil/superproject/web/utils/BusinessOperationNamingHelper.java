@@ -5,8 +5,11 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
+import java.util.Collection;
+import java.util.stream.Collectors;
 
 @Component
 @ViewScoped
@@ -14,10 +17,20 @@ import javax.faces.view.ViewScoped;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BusinessOperationNamingHelper {
 
-    public String getDocumentNumber(BusinessOperationDto businessOperation) {
+    public String convertToCodeName(BusinessOperationDto businessOperation) {
         if (businessOperation == null) {
             return "";
         }
         return businessOperation.getCode() + "/" + businessOperation.getName();
+    }
+
+    public String convertToCodesList(Collection<BusinessOperationDto> businessOperations) {
+        if (CollectionUtils.isEmpty(businessOperations)) {
+            return null;
+        }
+
+        return businessOperations.stream()
+                .map(BusinessOperationDto::getCode)
+                .collect(Collectors.joining(", "));
     }
 }

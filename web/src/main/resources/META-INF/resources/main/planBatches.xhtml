@@ -109,7 +109,7 @@
                                  jsf:rendered="#{not empty planBatchesManager.filters.businessOperations}">
                                 <h:outputText value="#{applicationBundle['businessOperation']}: "
                                               styleClass="label"/>
-                                <h:outputText value="#{businessOperationsFilterConverter.convertToCodesList(planBatchesManager.filters.businessOperations)}"
+                                <h:outputText value="#{businessOperationNamingHelper.convertToCodesList(planBatchesManager.filters.businessOperations)}"
                                               styleClass="value"/>
                             </div>
                         </div>
@@ -219,11 +219,10 @@
 
                             <i:selectManyMenu value="#{filters.businessOperations}"
                                               label="#{applicationBundle['businessOperation']}"
-                                              disabled="#{empty planBatchesManager.businessOperations}"
                                               styleClass="col s12 m6 xl12">
                                 <f:selectItems value="#{planBatchesManager.businessOperations}"
                                                var="businessOperation"
-                                               itemLabel="#{businessOperationNamingHelper.getDocumentNumber(businessOperation)}"/>
+                                               itemLabel="#{businessOperationNamingHelper.convertToCodeName(businessOperation)}"/>
                             </i:selectManyMenu>
 
                             <super:counterpartyChooser label="#{applicationBundle['producer']}"

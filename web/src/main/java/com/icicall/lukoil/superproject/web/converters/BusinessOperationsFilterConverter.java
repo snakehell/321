@@ -46,14 +46,4 @@ public class BusinessOperationsFilterConverter implements WorkplaceFilterConvert
                 .map(b -> service.get(UUID.fromString(b)))
                 .collect(Collectors.toList());
     }
-
-    public String convertToCodesList(Collection<BusinessOperationDto> businessOperations) {
-        if (CollectionUtils.isEmpty(businessOperations)) {
-            return null;
-        }
-
-        return businessOperations.stream()
-                .map(BusinessOperationDto::getCode)
-                .collect(Collectors.joining(DELIMITER + " "));
-    }
 }
