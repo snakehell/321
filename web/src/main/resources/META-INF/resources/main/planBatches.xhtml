@@ -386,6 +386,26 @@
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
+                                <li jsf:rendered="#{accessLevels.canWrite()
+                                                        and not empty item.lastUnloadedOrder
+                                                        and not empty item.lastUnloadedOrder.paymentAssignmentNumber}">
+                                    <p:commandLink value="#{applicationBundle['paymentAssignment']} - #{applicationBundle['sendToLukoil']}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.exportPaymentAssignment(item.lastUnloadedOrder.id)}">
+                                        <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite()
+                                                        and not empty item.lastUnloadedOrder
+                                                        and not empty item.lastUnloadedOrder.routeTelegramNumber}">
+                                    <p:commandLink value="#{applicationBundle['routeTelegram']} - #{applicationBundle['sendToLukoil']}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.exportRouteTelegram(item.lastUnloadedOrder.id)}">
+                                        <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
+                                </li>
                             </i:dropdown>
                         </p:column>
 

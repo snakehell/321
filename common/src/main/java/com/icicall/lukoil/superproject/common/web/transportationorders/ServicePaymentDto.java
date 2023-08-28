@@ -23,7 +23,6 @@ import java.util.UUID;
 public class ServicePaymentDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
-    OrderServiceDto orderService;
     MaterialTechnicalResourceNodeDto service;
     BigDecimal quantityIn;
     BigDecimal quantityOut;
@@ -39,4 +38,6 @@ public class ServicePaymentDto implements Serializable, Identifiable<UUID> {
     boolean headLossCalculated;
     Integer documentTypeId;
     Integer paymentAssignmentOrderNumber;
+    boolean deleted;
+    UUID relatedServicePaymentId;
 }

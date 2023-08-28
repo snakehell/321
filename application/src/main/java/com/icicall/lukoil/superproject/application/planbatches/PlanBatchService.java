@@ -90,8 +90,10 @@ public class PlanBatchService {
     public void updateExternalCode(Integer id, String externalCode) {
         //TODO: check message order
         PlanBatch planBatch = planBatches.get(id);
-        planBatch.setExternalCode(externalCode);
-        planBatches.add(planBatch);
+        if (planBatch != null) {
+            planBatch.setExternalCode(externalCode);
+            planBatches.add(planBatch);
+        }
     }
 
     public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
