@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.downloadreports.transportationorders
 
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -13,6 +14,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.apache.commons.lang3.ObjectUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -62,14 +64,17 @@ public class TransportationOrderPrintedFormBuilder {
     private TransportationOrderPrintedFormHeaderInfo buildHeaderInfo(TransportationOrderPrintedFormHolder holder) {
         var transportationOrder = holder.getTransportationOrder();
 
+        CargoType cargoType = transportationOrder.getPlanBatch().getCargoType();
+
         return TransportationOrderPrintedFormHeaderInfo.builder()
                 .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
                 .consignor(transportationOrder.getConsignor().getName())
-                .cargoType(buildCargoType(transportationOrder.getPlanBatch().getCargoType()))
+                .cargoType(buildCargoType(cargoType))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .currentDate(DateUtils.getDateFormatter().format(LocalDate.now()))
-                .outgoingNumberFull(transportationOrder.getOutgoingNumberFull())
+                .outgoingNumberFull(buildOutgoingNumberFull(cargoType,
+                        transportationOrder.getOutgoingNumber(), transportationOrder.getOutgoingNumberDate()))
                 .build();
     }
 
@@ -83,6 +88,21 @@ public class TransportationOrderPrintedFormBuilder {
 
     private String buildCargoType(CargoType cargoType) {
         return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, cargoType).toLowerCase();
+    }
+
+    private String buildOutgoingNumberFull(CargoType cargoType, Integer outgoingNumber, LocalDate outgoingNumberDate) {
+        if (ObjectUtils.allNull(outgoingNumber, outgoingNumberDate)) {
+            return "";
+        }
+
+        String cargoTypeShort = cargoType == CargoType.OIL
+                ? transportationOrderPlacementBundle.getString("oilShort")
+                : transportationOrderPlacementBundle.getString("oilProductShort");
+
+        return String.format("%s-%s-%s",
+                cargoTypeShort,
+                DateUtils.getDateFormatter(DatePattern.MM).format(outgoingNumberDate),
+                outgoingNumber);
     }
 
     private TransportationOrderPrintedFormItem buildItem(TransportationOrderPrintedFormHolder holder) {

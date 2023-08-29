@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
@@ -99,8 +100,8 @@ public class TransportationOrderService {
         return transportationOrders.getNextSerialNumber(transportationContractId);
     }
 
-    public int getNextOutgoingNumberByCurrentMonth() {
-        return transportationOrders.getLastOutgoingNumberByCurrentMonth();
+    public int getNextOutgoingNumber(CargoType cargoType) {
+        return transportationOrders.getNextOutgoingNumber(cargoType);
     }
 
     public Optional<TransportationOrderDto> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {

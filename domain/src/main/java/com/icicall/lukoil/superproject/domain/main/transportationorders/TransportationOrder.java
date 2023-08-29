@@ -102,20 +102,16 @@ public class TransportationOrder {
     int changeNumber = 0;
 
     /**
-     * Месячный номер заказа (с началом каждого месяца заказы создаются с номером 1).
+     * Исходящий номер заказа (с началом каждого года заказы создаются с номером 1).
      */
-    @Column(name = "outgoing_month_number")
-    Integer outgoingMonthNumber;
+    @Column(name = "outgoing_number")
+    Integer outgoingNumber;
 
     /**
-     * Исходящий номер Транспортного заказа.
-     * формат: Н-07-12,
-     * где Н или НП - тип груза,
-     * 07 - месяц формирования заказа,
-     * 12 - месячный номер заказа.
+     * Дата исходящего номера заказа.
      */
-    @Column(name = "outgoing_number_full")
-    String outgoingNumberFull;
+    @Column(name = "outgoing_number_date")
+    LocalDate outgoingNumberDate;
 
     /**
      * Рынок/Категория поставки.

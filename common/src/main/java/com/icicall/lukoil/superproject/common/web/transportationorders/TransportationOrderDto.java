@@ -40,8 +40,8 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     String number;
     int serialNumber;
     int changeNumber;
-    int outgoingMonthNumber;
-    String outgoingNumberFull;
+    Integer outgoingNumber;
+    LocalDate outgoingNumberDate;
     Market market;
     YearMonth shippingPeriod;
     MaterialTechnicalResourceNodeDto material;

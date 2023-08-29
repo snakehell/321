@@ -273,7 +273,11 @@ public class TransportationOrderPrintedForm {
         String currentDate = DEFAULT_VALUE;
 
         /**
-         * Исходящий номер заказа.
+         * Исходящий номер Транспортного заказа.
+         * формат: Н-07-12,
+         * где Н или НП - тип груза,
+         * 07 - месяц формирования заказа,
+         * 12 - номер заказа.
          */
         @Builder.Default
         String outgoingNumberFull = DEFAULT_VALUE;
