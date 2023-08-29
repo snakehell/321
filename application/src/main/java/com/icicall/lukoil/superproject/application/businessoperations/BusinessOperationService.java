@@ -39,5 +39,4 @@ public class BusinessOperationService {
                 .map(mapper::mapToDto)
                 .collect(toList());
     }
-
 }

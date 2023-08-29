@@ -17,14 +17,14 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BusinessOperationNamingHelper {
 
-    public String convertToCodeName(BusinessOperationDto businessOperation) {
+    public String getDocumentNumber(BusinessOperationDto businessOperation) {
         if (businessOperation == null) {
             return "";
         }
         return businessOperation.getCode() + "/" + businessOperation.getName();
     }
 
-    public String convertToCodesList(Collection<BusinessOperationDto> businessOperations) {
+    public String convertToCodesString(Collection<BusinessOperationDto> businessOperations) {
         if (CollectionUtils.isEmpty(businessOperations)) {
             return null;
         }
