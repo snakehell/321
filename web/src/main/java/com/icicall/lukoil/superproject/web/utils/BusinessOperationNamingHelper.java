@@ -24,7 +24,7 @@ public class BusinessOperationNamingHelper {
         return businessOperation.getCode() + "/" + businessOperation.getName();
     }
 
-    public String convertToCodesString(Collection<BusinessOperationDto> businessOperations) {
+    public String convertToCodes(Collection<BusinessOperationDto> businessOperations) {
         if (CollectionUtils.isEmpty(businessOperations)) {
             return null;
         }

@@ -109,7 +109,7 @@
                                  jsf:rendered="#{not empty planBatchesManager.filters.businessOperations}">
                                 <h:outputText value="#{applicationBundle['businessOperation']}: "
                                               styleClass="label"/>
-                                <h:outputText value="#{businessOperationNamingHelper.convertToCodesString(planBatchesManager.filters.businessOperations)}"
+                                <h:outputText value="#{businessOperationNamingHelper.convertToCodes(planBatchesManager.filters.businessOperations)}"
                                               styleClass="value"/>
                             </div>
                         </div>
