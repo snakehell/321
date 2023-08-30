@@ -98,8 +98,7 @@
                        styleClass="btn-small btn-outlined"
                        value="#{applicationBundle['uploadTransportationOrderDraft']}"
                        action="#{planBatchEditor.unloadTransportationOrderDraft()}"
-                       partialSubmit="true"
-                       oncomplete="updateTransportDocumentsTab();"/>
+                       partialSubmit="true"/>
         <p:commandLink id="transportationOrderButton"
                        styleClass="btn-small btn-outlined"
                        value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formOrderForSignature'] : applicationBundle['correctTransportationOrder']}"
