@@ -59,6 +59,7 @@ public class TransportationOrderPrintedFormBuilder {
         var transportationOrder = holder.getTransportationOrder();
 
         return TransportationOrderPrintedFormHeaderInfo.builder()
+                .planBatchNumber(transportationOrder.getPlanBatch().getId().toString())
                 .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
                 .consignor(transportationOrder.getConsignor().getName())
                 .cargoType(buildCargoType(transportationOrder.getPlanBatch().getCargoType()))

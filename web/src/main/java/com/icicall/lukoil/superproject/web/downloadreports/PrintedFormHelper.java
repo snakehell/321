@@ -18,13 +18,7 @@ public class PrintedFormHelper {
     final ResourceBundle printedFormBundle;
 
     public static DateTimeFormatter getDateTimeFormatter() {
-        return getDateTimeFormatter(false);
-    }
-
-    public static DateTimeFormatter getDateTimeFormatter(boolean isPresentSeconds) {
-        return isPresentSeconds
-                ? DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss")
-                : DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm");
+        return DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss");
     }
 
     public String generateFileName(String fileNameTemplateBundleName, List<String> params) {

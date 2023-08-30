@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
@@ -113,15 +114,23 @@ public class TransportationOrderPlacementService {
         }
 
         return lastOrder == null
-                ? buildPreviewTransportationOrder(planBatch, null, null)
-                : buildPreviewTransportationOrder(planBatch, lastOrder.getNumber(), lastOrder.getChangeNumber() + 1);
+                ? buildPreviewTransportationOrder(planBatch, DummyTransportationOrderPropertyHolder.getEmpty())
+                : buildPreviewTransportationOrder(planBatch, DummyTransportationOrderPropertyHolder.of(
+                        lastOrder.getNumber(), lastOrder.getChangeNumber() + 1));
     }
 
     private TransportationOrderDto buildPreviewTransportationOrder(PlanBatchDto planBatch,
-                                                                   String number,
-                                                                   Integer changeNumber) {
+                                                                   DummyTransportationOrderPropertyHolder properties) {
+        TransportationOrderPlacementConfig placementConfig = properties.getPlacementConfig();
+        LocalUserPresentation userPresentation =
+                extractField(placementConfig, TransportationOrderPlacementConfig::getUserPresentation);
+
+        String executiveInfo = userPresentation != null
+                ? extractExecutiveInfo(userPresentation, TransportationOrderDto.class)
+                : null;
+
         var builder = TransportationOrderDto.builder()
-                .number(number)
+                .number(properties.getNumber())
                 .consignor(planBatch.getConsignor())
                 .transportationContract(planBatch.getTransportationContract())
                 .material(planBatch.getMaterial())
@@ -130,24 +139,37 @@ public class TransportationOrderPlacementService {
                 .producer(planBatch.getProducer())
                 .departurePoint(planBatch.getDeparturePoint())
                 .destinationPoint(planBatch.getDestinationPoint())
+                .salesPlace(planBatch.getSalesPlace())
                 .destinationCountry(planBatch.getDestinationCountry())
                 .consignee(planBatch.getConsignee())
                 .tariffPayer(planBatch.getTransportationTariffPayer())
                 .market(planBatch.getMarket())
                 .exporter(planBatch.getExporter())
+                .executive(executiveInfo)
                 .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
                 .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
                 .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
                 .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
                 .shippingPeriod(planBatch.getShippingPeriod())
                 .notes(planBatch.getNote())
+                .transportationOrderType(extractField(
+                        placementConfig, TransportationOrderPlacementConfig::getOrderType))
                 .planBatch(planBatch);
 
+        Integer changeNumber = properties.getChangeNumber();
         if (changeNumber != null) {
             builder.changeNumber(changeNumber);
         }
 
         return builder.build();
+    }
+
+    public TransportationOrderDto buildDraftTransportationOrder(PlanBatchDto planBatch,
+                                                                TransportationOrderPlacementConfig placementConfig) {
+        String draftNumberName = placementConfig.getTransportationOrderPlacementBundle().getString("draft");
+
+        return buildPreviewTransportationOrder(planBatch, DummyTransportationOrderPropertyHolder.of(
+                draftNumberName, null, placementConfig));
     }
 
     private String generateNumber(PlanBatchDto planBatch,
@@ -182,5 +204,44 @@ public class TransportationOrderPlacementService {
         }
 
         return executiveInfo;
+    }
+
+    @Getter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    private static class DummyTransportationOrderPropertyHolder {
+        String number;
+        Integer changeNumber;
+        TransportationOrderPlacementConfig placementConfig;
+
+        private DummyTransportationOrderPropertyHolder() {
+
+        }
+
+        private DummyTransportationOrderPropertyHolder(String number,
+                                                       Integer changeNumber) {
+            this(number, changeNumber, null);
+        }
+
+        private DummyTransportationOrderPropertyHolder(String number,
+                                                       Integer changeNumber,
+                                                       TransportationOrderPlacementConfig placementConfig) {
+            this.number = number;
+            this.changeNumber = changeNumber;
+            this.placementConfig = placementConfig;
+        }
+
+        private static DummyTransportationOrderPropertyHolder getEmpty() {
+            return new DummyTransportationOrderPropertyHolder();
+        }
+
+        private static DummyTransportationOrderPropertyHolder of(String number, Integer changeNumber) {
+            return new DummyTransportationOrderPropertyHolder(number, changeNumber);
+        }
+
+        private static DummyTransportationOrderPropertyHolder of(String number,
+                                                                 Integer changeNumber,
+                                                                 TransportationOrderPlacementConfig placementConfig) {
+            return new DummyTransportationOrderPropertyHolder(number, changeNumber, placementConfig);
+        }
     }
 }

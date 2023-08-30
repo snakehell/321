@@ -93,9 +93,16 @@
                          update="planBatchEditorForm:planBatchEditor:content
                                  planBatchEditorForm:planBatchEditor:planBatchTabs:planBatchTransportDocumentsTab"
                          partialSubmit="true"/>
+        <p:commandLink id="transportationOrderDraftButton"
+                       style="margin-right: 100px"
+                       styleClass="btn-small btn-outlined"
+                       value="#{applicationBundle['uploadTransportationOrderDraft']}"
+                       action="#{planBatchEditor.unloadTransportationOrderDraft()}"
+                       partialSubmit="true"
+                       oncomplete="updateTransportDocumentsTab();"/>
         <p:commandLink id="transportationOrderButton"
                        styleClass="btn-small btn-outlined"
-                       value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
+                       value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formOrderForSignature'] : applicationBundle['correctTransportationOrder']}"
                        action="#{planBatchEditor.placeOrder(planBatch)}"
                        rendered="#{planBatchEditor.canBeRenderedSecondaryButtonForTransportationOrderAction()}"
                        partialSubmit="true"

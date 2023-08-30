@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
@@ -173,6 +174,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     Integer activeTabIndex;
 
     TransportationOrderPlacementHolder orderPlacementHolder;
+    TransportationOrderPlacementConfig placementConfig;
 
     @PostConstruct
     private void init() {
@@ -184,6 +186,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         this.planBatch = planBatch;
         currentStatus = planBatch.getApprovalStatus();
         previewMode = false;
+        this.placementConfig = placementProcessor.getPlacementConfig(
+                currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
 
         fillCargoTypes();
         fillBusinessOperationDependentFields();
@@ -848,9 +852,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void placeOrder(PlanBatchDto planBatch) {
-        var placementConfig = placementProcessor.getPlacementConfig(
-                currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
-
         var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
 
         orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder, placementConfig);
@@ -858,8 +859,19 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         clickHiddenDownloadButton();
     }
 
+    public void unloadTransportationOrderDraft() {
+        TransportationOrderDto transportationOrderDto =
+                orderPlacementService.buildDraftTransportationOrder(planBatch, placementConfig);
+
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(
+                List.of(transportationOrderDto), placementConfig, true);
+
+        clickHiddenDownloadButton();
+    }
+
     public void downloadTransportationOrderPlacement() throws IOException {
         orderPlacementExporter.downloadReport(orderPlacementHolder);
+        orderPlacementHolder = null;
     }
 
     public void downloadTransportationOrderHistoryVersion() throws IOException {
@@ -903,7 +915,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return null;
         }
 
-        return format("%s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
+        return String.format("%s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
     }
 
     public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {

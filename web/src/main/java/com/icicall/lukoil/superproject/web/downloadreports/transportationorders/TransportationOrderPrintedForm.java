@@ -234,6 +234,12 @@ public class TransportationOrderPrintedForm {
     @Builder
     public static class TransportationOrderPrintedFormHeaderInfo {
         /**
+         * Номер плановой партии.
+         */
+        @Builder.Default
+        String planBatchNumber = DEFAULT_VALUE;
+
+        /**
          * Текущий месяц прописью и год (Пример - Июль 2023).
          */
         @Builder.Default
