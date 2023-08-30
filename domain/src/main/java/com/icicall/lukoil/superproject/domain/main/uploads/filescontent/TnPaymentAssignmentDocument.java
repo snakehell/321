@@ -43,11 +43,18 @@ public class TnPaymentAssignmentDocument extends UploadDocumentContent {
     String documentTypeId;
 
     /**
-     * Текст документа.
+     * Тип документа.
+     * Поле TYPEDOC.
+     */
+    @Column(name = "TYPEDOC")
+    String documentType;
+
+    /**
+     * Поле с текстом документа.
      * Поле DOCUMENT.
      */
     @Column(name = "DOCUMENT")
-    String text;
+    String documentField;
 
     /**
      * Дата создания.

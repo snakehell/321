@@ -131,6 +131,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .shippingDateSince(shippingDateSince)
                 .shippingDateTill(shippingDateTill)
                 .export(transportationOrder.getMarket() == Market.EXPORT)
+                .notes(transportationOrder.getNotes())
                 .build();
     }
 

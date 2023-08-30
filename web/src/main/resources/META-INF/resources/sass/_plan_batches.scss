@@ -1,3 +1,15 @@
+table.plan-batches {
+  tbody tr td {
+    &.modified {
+      background-color: #faf1bd !important;
+    }
+  }
+
+  tbody tr:not(td.modified:hover) td.modified {
+    background-color: #faf1bd !important;
+  }
+}
+
 .plan-batch-editor {
   table.service-cost {
     table-layout: fixed;
@@ -52,5 +64,9 @@
   .ui-datatable tfoot tr td.total {
     font-size: 0.9rem;
     text-align: right;
+  }
+
+  .previewed {
+    color: #48A0DC;
   }
 }

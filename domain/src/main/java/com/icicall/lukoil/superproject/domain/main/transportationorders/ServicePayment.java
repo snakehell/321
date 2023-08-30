@@ -148,10 +148,24 @@ public class ServicePayment {
     Integer paymentAssignmentOrderNumber;
 
     /**
+     * Связанная позиция платежа по сервисным участкам.
+     * Агентская услуга ссылается на позицию, из которой она сформирована.
+     */
+    @ManyToOne
+    @JoinColumn(name = "related_service_payment_id")
+    ServicePayment relatedServicePayment;
+
+    /**
      * Внешний код S/4HANA.
      */
     @Column(name = "external_code")
     @EqualsAndHashCode.Include
     @ToString.Include
     String externalCode;
+
+    /**
+     * Признак удаления платежа.
+     */
+    @Column(name = "deleted", nullable = false)
+    boolean deleted = false;
 }

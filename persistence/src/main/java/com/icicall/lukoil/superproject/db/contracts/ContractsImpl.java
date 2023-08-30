@@ -86,6 +86,10 @@ public class ContractsImpl implements Contracts {
             condition = condition.and(COUNTERPARTIES.ID.eq(searchCriteria.getCustomerId()));
         }
 
+        if (StringUtils.hasText(searchCriteria.getCustomerCode())) {
+            condition = condition.and(COUNTERPARTIES.CODE.eq(searchCriteria.getCustomerCode()));
+        }
+
         if (StringUtils.hasText(searchCriteria.getCustomerNameTemplate())) {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomerNameTemplate());
             condition = condition.and(COUNTERPARTIES.NAME.likeIgnoreCase(pattern)

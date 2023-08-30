@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.domain.main.transportationorders.ServiceP
 import com.icicall.lukoil.superproject.domain.main.transportationorders.ServiceType;
 import lombok.Value;
 
+import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
@@ -43,6 +44,24 @@ public class ServicePaymentsData {
                     ServicePayment newServicePayment = new ServicePayment();
                     newServicePayment.setService(service);
                     newServicePayment.setOrderService(orderService);
+                    return newServicePayment;
+                });
+        updated.add(servicePayment);
+        return servicePayment;
+    }
+
+    public ServicePayment findRelatedServicePayment(OrderService orderService, @NotNull ServicePayment source) {
+        ServicePayment servicePayment = orderService.getPayments()
+                .stream()
+                .filter(p -> p.getRelatedServicePayment() != null)
+                .filter(p -> Objects.equals(p.getRelatedServicePayment().getId(), source.getId()))
+                .filter(p -> Objects.equals(p.getService(), orderService.getServiceType().getAttendantService()))
+                .findFirst()
+                .orElseGet(() -> {
+                    ServicePayment newServicePayment = new ServicePayment();
+                    newServicePayment.setService(orderService.getServiceType().getAttendantService());
+                    newServicePayment.setOrderService(orderService);
+                    newServicePayment.setRelatedServicePayment(source);
                     return newServicePayment;
                 });
         updated.add(servicePayment);

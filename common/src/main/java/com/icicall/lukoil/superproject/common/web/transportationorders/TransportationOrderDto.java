@@ -15,6 +15,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -31,6 +32,7 @@ import java.util.UUID;
 public class TransportationOrderDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
+    @ToString.Exclude
     PlanBatchDto planBatch;
     String externalCode;
     LocalDate creationDate;

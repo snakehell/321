@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.dictionaries.tariffs;
 
-import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.currencies.CurrencyService;
 import com.icicall.lukoil.superproject.application.tariffs.TariffsReportQuery;
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
@@ -86,11 +85,8 @@ public class TariffManager {
         OilTypeDto oilType;
         CounterpartyDto manufacturer;
         Boolean active;
-        String username;
 
-        public Filters(User currentUser, AvailableCargoTypes availableCargoTypes) {
-            this.username = currentUser.getUsername();
-
+        public Filters(AvailableCargoTypes availableCargoTypes) {
             this.cargoType = availableCargoTypes.getValues()
                     .stream()
                     .findFirst()
@@ -110,7 +106,6 @@ public class TariffManager {
                     .tariffSectionTemplate(tariffSection)
                     .serviceProvider(serviceProvider)
                     .active(active)
-                    .username(username)
                     .build();
         }
     }

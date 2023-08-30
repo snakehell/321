@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.uploads.TemplateField;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.FieldNameConstants;
 
@@ -15,6 +16,7 @@ import java.util.UUID;
  * Содержит стоимость поставки и тариф по каждой транспортной услуге для каждого исполнителя (ОАО МН) на маршруте.
  */
 @Data
+@NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldNameConstants
@@ -60,11 +62,18 @@ public class PaymentAssignmentDocumentDto implements UploadDocumentContentDto {
     String documentTypeId;
 
     /**
-     * Текст документа.
+     * Тип документа.
+     * Поле TYPEDOC.
+     */
+    @TemplateField(Fields.documentType)
+    String documentType;
+
+    /**
+     * Поле с текстом документа.
      * Поле DOCUMENT.
      */
-    @TemplateField(Fields.text)
-    String text;
+    @TemplateField(Fields.documentField)
+    String documentField;
 
     /**
      * Дата создания.
@@ -100,4 +109,11 @@ public class PaymentAssignmentDocumentDto implements UploadDocumentContentDto {
      */
     @TemplateField(Fields.paymentAssignmentOrderNumber)
     String paymentAssignmentOrderNumber;
+
+    @TemplateField(Fields.text)
+    String text;
+
+    public PaymentAssignmentDocumentDto(String orderId) {
+        this.orderId = orderId;
+    }
 }

@@ -4,6 +4,7 @@ import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
@@ -15,6 +16,10 @@ import com.icicall.lukoil.superproject.upload.files.importer.orderservices.Order
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceSaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentSaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.routes.RouteSearchStrategy;
@@ -53,6 +58,9 @@ public class UploadDocumentsImportConfig {
     ServicePaymentSearchStrategy servicePaymentSearchStrategy;
     ServicePaymentMergeStrategy servicePaymentMergeStrategy;
     ServicePaymentSaveStrategy servicePaymentSaveStrategy;
+    PaymentDocumentSearchStrategy paymentDocumentSearchStrategy;
+    PaymentDocumentMergeStrategy paymentDocumentMergeStrategy;
+    PaymentDocumentSaveStrategy paymentDocumentSaveStrategy;
     TransshipmentActMergeStrategy transshipmentActMergeStrategy;
     TransshipmentActService transshipmentActService;
 
@@ -87,6 +95,14 @@ public class UploadDocumentsImportConfig {
                 () -> null,
                 servicePaymentMergeStrategy,
                 servicePaymentSaveStrategy);
+    }
+
+    public Config<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> paymentDocumentImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                paymentDocumentSearchStrategy,
+                () -> null,
+                paymentDocumentMergeStrategy,
+                paymentDocumentSaveStrategy);
     }
 
     public Config<RouteTelegramReceiptDto, TransshipmentAct> transshipmentActImportConfiguration() {

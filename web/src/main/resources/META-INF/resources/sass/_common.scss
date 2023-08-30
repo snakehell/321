@@ -21,6 +21,11 @@ table {
     &.preformatted {
       white-space: pre;
     }
+
+    .disabled-hyperlink {
+      pointer-events: none;
+      color: $primary-text-color;
+    }
   }
 
   td, th {
@@ -104,7 +109,7 @@ table {
 
   .manual-created {
     td {
-      background-color: #ffeb3b !important;
+      background-color: #faf1bd !important;
     }
   }
 }

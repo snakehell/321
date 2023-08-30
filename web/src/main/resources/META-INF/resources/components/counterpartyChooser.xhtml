@@ -49,12 +49,12 @@
                 </f:facet>
 
                 <div class="row">
-                    <div class="input-field col s6">
+                    <div class="input-field col s12 m6">
                         <p:inputText id="nameTemplate"
                                      value="#{cc.nameTemplate}"
                                      placeholder="#{portalBundle['name']}"/>
                     </div>
-                    <div class="input-field col s3">
+                    <div class="input-field col s12 m3">
                         <p:inputText id="code"
                                      value="#{cc.code}"
                                      placeholder="#{applicationBundle['ksssCode']}"/>
@@ -65,7 +65,7 @@
 
                     <i:selectManyMenu id="counterpartyRoles"
                                       value="#{cc.roleList}"
-                                      styleClass="col s3"
+                                      styleClass="col s12 m3"
                                       disabled="#{cc.attrs.roles != null}"
                                       label="#{applicationBundle['roles']}">
                         <f:selectItems value="#{Role.values()}"
