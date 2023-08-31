@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.integration.inventoryacts;
 
+import com.icicall.lukoil.superproject.domain.main.counterparties.CounterpartyCode;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
@@ -33,8 +34,7 @@ public class ConvertInventoryToInventoryDtoStrategy implements
                     dto.setMaterialCode(p.getMaterial().getCode());
                     dto.setQuantityNet(p.getAmount().getValue());
                     dto.setUomCode(p.getAmount().getUom().getCode());
-                    //TODO: replace with refinery KSSS code!
-                    dto.setRefineryCode(p.getRefinery().getCode());
+                    dto.setRefineryCode(p.getRefinery().getCode(CounterpartyCode.EntityCodeType.KSSS_REFINERY));
                     dto.setContractCode(p.getSalesContract().getCode());
                     dto.setResourceOwnerCode(p.getResourceOwner().getCode());
                     dto.setLoss(EntityUtils.resolveDeletedSign(p.isShortage()));
