@@ -1,15 +1,22 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -18,6 +25,7 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -27,6 +35,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @ViewScoped
@@ -34,8 +43,14 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TankerloadEditor implements EditorController<TankerloadDto> {
+    private static final String DEFAULT_CONSIGNEE_VALUE = "TO THE ORDER OF ";
+    public static final String DEFAULT_SIGNING_CONDITIONS_VALUE =
+            "EACH ORIGINAL TO BE ORIGINALLY SIGNED BY MASTER OR AGENTS AND SHOWING VESSEL'S STAMP";
+    public static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHAR\"";
+
     final TankerloadService tankerloadService;
     final UomService uomService;
+    final User user;
 
     @Getter
     TankerloadDto tankerload;
@@ -153,6 +168,57 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     public void removeRelatedPlanBatch(TankerloadPlanBatchDto planBatchTankerload) {
         tankerloadPlanBatches.remove(planBatchTankerload);
+    }
+
+    public void createLoadingInstruction() {
+        LocalDate creationDate = LocalDate.now();
+
+        LoadingInstructionDto loadingInstructionDto = LoadingInstructionDto.builder()
+                .id(UUID.randomUUID())
+                .creationDate(creationDate)
+                .loadType(LoadType.UP_TO_FULL_CARGO)
+                .executor(user.getFullName())
+                .freightConditions(DEFAULT_FREIGHT_CONDITIONS_VALUE)
+                .signingConditions(DEFAULT_SIGNING_CONDITIONS_VALUE)
+                .consignee(getConsignee())
+                .build();
+        tankerload.setLoadingInstruction(loadingInstructionDto);
+
+        String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
+        Ajax.oncomplete(request);
+    }
+
+    public String getInstructionPosition() {
+        if (StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
+            return null;
+        }
+        return tankerload.getLoadingOrderPosition() + "|"
+                + DateUtils.getDateFormatter().format(tankerload.getShippingDateSince())
+                + "-" + DateUtils.getDateFormatter().format(tankerload.getShippingDateTill());
+    }
+
+    public void updateConsignee() {
+        if (tankerload.getLoadingInstruction() != null) {
+            tankerload.getLoadingInstruction().setConsignee(getConsignee());
+        }
+    }
+
+    public String getConsignee() {
+        if (tankerload.getCustomer() != null) {
+            if (tankerload.getCustomer().getEnglishName() != null) {
+                return DEFAULT_CONSIGNEE_VALUE + tankerload.getCustomer().getEnglishName();
+            }
+            return DEFAULT_CONSIGNEE_VALUE + tankerload.getCustomer().getName();
+        }
+        return null;
+    }
+
+    public List<CargoAcceptanceTypeDto> getCargoAcceptanceTypes() {
+        return tankerloadService.getAllCargoAcceptanceTypes();
+    }
+
+    public List<NotifyPartyDto> getNotifyParties() {
+        return tankerloadService.getAllNotifyParties();
     }
 
     @Getter

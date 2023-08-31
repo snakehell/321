@@ -1,5 +1,9 @@
 package com.icicall.lukoil.superproject.application.tankerloads;
 
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadActualLoadingDataDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -11,9 +15,11 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -23,7 +29,13 @@ public class TankerloadService {
     TankerloadsReportQuery reportQuery;
     TankerloadActualLoadingDataQuery actualLoadingDataQuery;
     Tankerloads tankerloads;
+    LoadingInstructions loadingInstructions;
+    CargoAcceptanceTypes cargoAcceptanceTypes;
+    NotifyParties notifyParties;
     TankerloadMapper mapper;
+    LoadingInstructionMapper loadingInstructionMapper;
+    CargoAcceptanceTypeMapper cargoAcceptanceTypeMapper;
+    NotifyPartyMapper notifyPartyMapper;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
@@ -37,8 +49,37 @@ public class TankerloadService {
         return actualLoadingDataQuery.getActualLoadingData(id);
     }
 
+    public List<CargoAcceptanceTypeDto> getAllCargoAcceptanceTypes() {
+        return cargoAcceptanceTypes.getAll()
+                .stream()
+                .map(cargoAcceptanceTypeMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<NotifyPartyDto> getAllNotifyParties() {
+        return notifyParties.getAll()
+                .stream()
+                .map(notifyPartyMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     public void save(TankerloadDto tankerload) {
+        LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstruction();
+        if (loadingInstruction != null) {
+            if (loadingInstruction.getNumber() == null) {
+                loadingInstruction.setNumber(
+                        generateInstructionNumber(loadingInstruction.getCreationDate()));
+            }
+            loadingInstructions.add(loadingInstructionMapper
+                    .mapToEntity(loadingInstruction));
+        }
         tankerloads.add(mapper.mapToEntity(tankerload));
+    }
+
+    private String generateInstructionNumber(LocalDate creationDate) {
+        Integer nextNumber = loadingInstructions.getNextOrdinalNumberFor(creationDate);
+        return DateUtils.getDateFormatterWithoutDots().format(creationDate)
+                + "/" + String.format("%02d", nextNumber);
     }
 }
