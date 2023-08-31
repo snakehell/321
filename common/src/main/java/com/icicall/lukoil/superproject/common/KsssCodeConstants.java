@@ -23,7 +23,7 @@ public class KsssCodeConstants {
     public static final class Uom {
         public static final String TON = "122";
         public static final String BARREL = "267";
-        public static final String TON_ASTM = "ТА_";
+        public static final String TON_ASTM = "2553";
         public static final String TON_GROSS = "388";
         public static final String KG_PER_CUBIC_METER = "35";
         public static final String CELSIUS = "212";
