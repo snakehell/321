@@ -22,6 +22,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
@@ -66,6 +67,9 @@ public class TankerloadsManager implements Serializable {
     }
 
     public TankerloadDto get(UUID id) {
+        String request = "document.getElementsByClassName('tankerLoadGeneralInfoTabLink')[0].click();";
+        Ajax.oncomplete(request);
+
         return tankerloadService.get(id);
     }
 

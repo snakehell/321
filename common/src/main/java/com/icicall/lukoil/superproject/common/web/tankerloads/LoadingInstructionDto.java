@@ -1,0 +1,34 @@
+package com.icicall.lukoil.superproject.common.web.tankerloads;
+
+import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.LoadType;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.FieldDefaults;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.util.UUID;
+
+@Data
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
+    @EqualsAndHashCode.Include
+    UUID id;
+    String number;
+    LocalDate creationDate;
+    CounterpartyDto counterparty;
+    String addressee;
+    LoadType loadType;
+    String executor;
+    String freightConditions;
+    CargoAcceptanceTypeDto cargoAcceptanceType;
+    String consignee;
+    NotifyPartyDto notifyParty;
+    String signingConditions;
+}
