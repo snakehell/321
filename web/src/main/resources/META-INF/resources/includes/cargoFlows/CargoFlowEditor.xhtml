@@ -1,0 +1,74 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <h:form id="cargoFlowEditorForm">
+        <i:editor id="editor"
+                  controller="#{cargoFlowEditor}"
+                  editable="#{accessLevels.canWrite()}"
+                  title="#{applicationBundle['cargoFlow']}"
+                  styleClass="container">
+
+            <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.CompoundType"
+                               var="CompoundType"/>
+            <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Market"
+                               var="Market"/>
+            <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                               var="Role"/>
+
+            <c:set var="cargoFlow"
+                   value="#{cargoFlowEditor.cargoFlow}"/>
+
+            <div class="row">
+                <i:inputText value="#{cargoFlow.id}"
+                             label="#{portalBundle['id']}"
+                             disabled="true"
+                             styleClass="col s12 m12"/>
+
+                <super:counterpartyChooser id="producerChooser"
+                                           value="#{cargoFlow.producer}"
+                                           label="#{applicationBundle['producer']}"
+                                           required="true"
+                                           styleClass="col s12 m6"/>
+
+                <super:routeNodeChooser id="departurePointChooser"
+                                        value="#{cargoFlow.departurePoint}"
+                                        label="#{applicationBundle['departurePoint']}"
+                                        required="true"
+                                        styleClass="col s12 m6"/>
+
+                <super:routeNodeChooser value="#{cargoFlow.destinationPoint}"
+                                        label="#{applicationBundle['destinationPoint']}"
+                                        styleClass="col s12 m6"/>
+
+                <super:salesPlaceChooser value="#{cargoFlow.salesPlace}"
+                                         label="#{applicationBundle['salesPlace']}"
+                                         styleClass="col s12 m6"/>
+
+                <i:selectOneMenu value="#{cargoFlow.compoundingCondition}"
+                                 label="#{applicationBundle['compoundCondition']}"
+                                 styleClass="col s12 m6">
+                    <f:selectItem/>
+                    <f:selectItems value="#{CompoundType.values()}"
+                                   var="compoundType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, compoundType)}"/>
+                </i:selectOneMenu>
+
+                <i:selectOneMenu value="#{cargoFlow.market}"
+                                 label="#{applicationBundle['market']}"
+                                 styleClass="col s12 m6">
+                    <f:selectItem/>
+                    <f:selectItems value="#{Market.values()}"
+                                   var="market"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
+                </i:selectOneMenu>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

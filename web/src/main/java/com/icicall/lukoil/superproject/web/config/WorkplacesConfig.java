@@ -85,6 +85,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Грузопотоки".
+     */
+    @Bean
+    public Workplace cargoFlowsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.cargoFlows")
+                .path("/dictionaries/cargoFlows.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Контракты".
      */
     @Bean

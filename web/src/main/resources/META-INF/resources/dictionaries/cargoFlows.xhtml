@@ -1,0 +1,114 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/layout.xhtml">
+
+    <ui:define name="prContent">
+        <ui:include src="/includes/cargoFlows/CargoFlowEditor.xhtml"/>
+
+        <div id="cargoFlowsContainer"
+             class="wide-container">
+            <h:form id="cargoFlowsForm">
+                <i:dataComponentWrapper searchAction="#{cargoFlowManager.update}"
+                                        styleClass="card">
+                    <f:facet name="filters">
+                        <div class="row">
+                            <super:counterpartyChooser id="producerChooser"
+                                                       label="#{applicationBundle['producer']}"
+                                                       value="#{cargoFlowManager.filters.producer}"
+                                                       styleClass="col s12 m6 xl12"/>
+
+                            <super:routeNodeChooser id="departurePointChooser"
+                                                    styleClass="col s12 m6 xl12"
+                                                    label="#{applicationBundle['departurePoint']}"
+                                                    value="#{cargoFlowManager.filters.departurePoint}"/>
+
+                            <super:routeNodeChooser id="destinationPointChooser"
+                                                    styleClass="col s12 m6 xl12"
+                                                    label="#{applicationBundle['destinationPoint']}"
+                                                    value="#{cargoFlowManager.filters.destinationPoint}"/>
+
+                            <super:salesPlaceChooser styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['salesPlace']}"
+                                                     value="#{cargoFlowManager.filters.salesPlace}"/>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="cargoFlowsTable"/>
+                    <p:dataTable id="cargoFlowsTable"
+                                 value="#{cargoFlowManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i:editorHandle editor="cargoFlowEditorForm:editor"
+                                                object="#{cargoFlowManager.create()}"
+                                                parentComponent="cargoFlowsContainer"
+                                                afterSave="#{cargoFlowManager.update}"
+                                                renderAfterSave="cargoFlowsForm"
+                                                icon="fa fa-plus-circle"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                title="#{portalBundle['create']}"
+                                                styleClass="btn-flat"/>
+                            </f:facet>
+
+                            <i:editorHandle editor="cargoFlowEditorForm:editor"
+                                            object="#{cargoFlowManager.get(item.id)}"
+                                            parentComponent="cargoFlowsContainer"
+                                            afterSave="#{cargoFlowManager.update}"
+                                            renderAfterSave="cargoFlowsForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['producer']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.producer.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['departurePoint']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.departurePoint.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['destinationPoint']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.destinationPoint.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['salesPlace']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.salesPlace.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['compoundCondition']}"
+                                  styleClass="text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.compoundingCondition)}"
+                                          rendered="#{not empty item.compoundingCondition}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['market']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.market)}"
+                                          rendered="#{not empty item.market}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
