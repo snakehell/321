@@ -23,6 +23,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -128,14 +129,15 @@ public class Tankerload {
     String berth;
 
     /**
-     * Номер погрузочной инструкции.
-     */
-    @Column(name = "loading_instruction")
-    String loadingInstruction;
-
-    /**
      * Раскладка по сервисным участкам, плановый объем.
      */
     @OneToMany(mappedBy = "tankerload")
     List<PlanBatch> planBatches = new ArrayList<>();
+
+    /**
+     * Погрузочная инструкция.
+     */
+    @OneToOne
+    @JoinColumn(name = "loading_instruction_id")
+    private LoadingInstruction loadingInstruction;
 }
