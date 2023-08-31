@@ -15,7 +15,6 @@ import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
@@ -23,7 +22,6 @@ import javax.persistence.ManyToMany;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -134,12 +132,12 @@ public class Counterparty {
     @ToString.Include
     boolean active;
 
-    @ElementCollection(fetch = FetchType.EAGER)
+    @ElementCollection
     @CollectionTable(name = "counterparty_roles",
             joinColumns = @JoinColumn(name = "counterparty_id"))
     @Column(name = "role")
     @Enumerated(EnumType.STRING)
-    List<Role> roles = new ArrayList<>();
+    Set<Role> roles = new HashSet<>();
 
     @ManyToMany
     @JoinTable(name = "counterparties_route_nodes",
