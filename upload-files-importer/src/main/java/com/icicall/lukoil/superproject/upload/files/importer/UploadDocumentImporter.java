@@ -4,6 +4,7 @@ import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.DefaultImporterImpl;
 import com.icicall.ideal.integrator.importer.api.Importer;
 import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContentMapper;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContents;
@@ -16,11 +17,13 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -30,7 +33,9 @@ import com.icicall.lukoil.superproject.parser.FileType;
 import com.icicall.lukoil.superproject.parser.Parser;
 import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
+import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +48,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -51,6 +57,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECEIPTS;
 import static org.springframework.util.StringUtils.getFilenameExtension;
 
@@ -67,6 +74,7 @@ public class UploadDocumentImporter {
     ApplicationEventPublisher publisher;
     ParsersFactory parsersFactory;
     UploadDocumentsImportConfig importConfigFactory;
+    TransportationOrderService transportationOrderService;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T extends UploadDocumentContentDto> Collection<UploadResult.Message> importData(
@@ -201,12 +209,18 @@ public class UploadDocumentImporter {
                                                        Collection<UploadConfigurationDto<T>> uploadConfigurations,
                                                        byte[] content,
                                                        UploadResult.Builder uploadResultBuilder) {
-        Optional<Parser> parser = Optional.ofNullable(getFilenameExtension(uploadDocumentEventDto.getFileName()))
+        Optional<Parser> found = Optional.ofNullable(getFilenameExtension(uploadDocumentEventDto.getFileName()))
                 .flatMap(FileType::get)
                 .flatMap(parsersFactory::findParser);
 
-        if (parser.isPresent()) {
-            Result<T> parsingResult = parser.get().parse(content, uploadConfigurations);
+        if (found.isPresent()) {
+            Parser parser = found.get();
+            //TODO: refactor!!!
+            if (parser.processedFileType() == FileType.FPT
+                    && uploadDocumentEventDto.getDataType() == TN_PAYMENT_DOCUMENT) {
+                uploadConfigurations = buildFptUploadConfigurations(uploadDocumentEventDto);
+            }
+            Result<T> parsingResult = parser.parse(content, uploadConfigurations);
 
             parsingResult.getMessages()
                     .forEach(m -> addParsingMessage(m, uploadResultBuilder));
@@ -286,6 +300,18 @@ public class UploadDocumentImporter {
             } else {
                 importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
             }
+        } else if (dataType == DataType.TN_PAYMENT_DOCUMENT) {
+            Config<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> config =
+                    importConfigFactory.paymentDocumentImportConfiguration();
+
+            Status<PaymentDocumentsData> status =
+                    importer.importData((Collection<PaymentAssignmentDocumentDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
         } else if (dataType == TN_ROUTE_TELEGRAM_RECEIPTS) {
             Config<RouteTelegramReceiptDto, TransshipmentAct> config =
                     importConfigFactory.transshipmentActImportConfiguration();
@@ -324,5 +350,41 @@ public class UploadDocumentImporter {
             return message.getMarker() + ": " + message.getMessage();
         }
         return message.getMessage();
+    }
+
+    private <T extends UploadDocumentContentDto> Collection<UploadConfigurationDto<T>> buildFptUploadConfigurations(
+            UploadDocumentEventDto uploadDocumentEventDto) {
+        Optional<TransportationOrder> found = Arrays.stream(uploadDocumentEventDto.getFileName()
+                        .split("_"))
+                .findFirst()
+                .map(n -> TransportationOrderSearchCriteria.builder().paymentAssignmentNumber(n).build())
+                .flatMap(transportationOrderService::find);
+
+        if (found.isPresent()) {
+            TransportationOrder transportationOrder = found.get();
+            Collection<UploadConfigurationValueDto> values = transportationOrder.getPaymentDocuments()
+                    .stream()
+                    .map(pd -> new UploadConfigurationValueDto(
+                            PaymentAssignmentDocumentDto.Fields.text,
+                            UploadConfigurationValueDto.Placement.ROWS,
+                            UploadConfigurationValueDto.SearchBinding.HEADER,
+                            pd.getDocumentField() == null
+                                    ? null
+                                    : Integer.valueOf(pd.getDocumentField()),
+                            null,
+                            null,
+                            Collections.emptyList()))
+                    .collect(Collectors.toList());
+
+            return List.of((UploadConfigurationDto<T>) new UploadConfigurationDto<>(
+                    uploadDocumentEventDto.getDataType(),
+                    uploadDocumentEventDto.getDataType().name() + " FPT version",
+                    PaymentAssignmentDocumentDto.class,
+                    "Cp866",
+                    () -> new PaymentAssignmentDocumentDto(transportationOrder.getExternalCode()),
+                    values));
+        } else {
+            return Collections.emptyList();
+        }
     }
 }

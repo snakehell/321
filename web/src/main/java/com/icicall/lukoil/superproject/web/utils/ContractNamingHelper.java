@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.web.utils;
 
-import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.contracts.ContractContentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -17,19 +17,20 @@ import java.util.ResourceBundle;
 public class ContractNamingHelper {
     ResourceBundle applicationBundle;
 
-    public String getDocumentNumber(ContractDto contractDto) {
-        if (contractDto == null) {
+    public String getDocumentNumber(ContractContentDto contract) {
+        if (contract == null) {
             return "";
         }
 
-        String registryNumber = contractDto.getRegistryNumber();
-        String additionalAgreementNumber = contractDto.getAdditionalAgreementNumber();
-
-        if (StringUtils.isBlank(additionalAgreementNumber)) {
-            return registryNumber;
+        if (StringUtils.isBlank(contract.getAdditionalAgreementNumber())) {
+            return contract.getRegistryNumber();
         }
 
         String agreementLabel = applicationBundle.getString("additionalAgreementShortLabel");
-        return String.format("%s (%s %s)", registryNumber, agreementLabel, additionalAgreementNumber);
+
+        return String.format("%s (%s %s)",
+                contract.getRegistryNumber(),
+                agreementLabel,
+                contract.getAdditionalAgreementNumber());
     }
 }

@@ -8,9 +8,9 @@ import javax.faces.context.FacesContext;
 import javax.faces.convert.BigDecimalConverter;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
 import java.util.Optional;
+
+import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 
 @Component
 @SessionScope
@@ -34,16 +34,6 @@ public class BigDecimalCommaConverter extends BigDecimalConverter {
 
     @Override
     public String getAsString(FacesContext context, UIComponent component, Object value) {
-        String pattern = "#,##0.####";
-
-        DecimalFormatSymbols dfs = new DecimalFormatSymbols();
-        dfs.setGroupingSeparator(' ');
-        dfs.setDecimalSeparator('.');
-
-        DecimalFormat decimalFormat = new DecimalFormat(pattern, dfs);
-
-        return value != null
-                ? decimalFormat.format(value)
-                : "";
+        return formatDecimalValue("#,##0.####", (BigDecimal) value);
     }
 }

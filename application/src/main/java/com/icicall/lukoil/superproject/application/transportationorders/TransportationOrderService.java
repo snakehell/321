@@ -2,9 +2,12 @@ package com.icicall.lukoil.superproject.application.transportationorders;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
@@ -17,6 +20,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.constraints.NotNull;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +40,7 @@ public class TransportationOrderService {
     PlanBatchService planBatchService;
     PlanBatchMapper planBatchMapper;
     ApplicationEventPublisher publisher;
+    IntegrationRequestService integrationRequestService;
 
     public Collection<TransportationOrder> getRequestedEntities(@NonNull UUID integrationRequestId) {
         return requestedEntitiesFindQuery.perform(integrationRequestId);
@@ -45,6 +51,10 @@ public class TransportationOrderService {
                 .stream()
                 .map(transportationOrderMapper::mapToDto)
                 .collect(toList());
+    }
+
+    public TransportationOrderDto get(UUID id) {
+        return transportationOrderMapper.mapToDto(transportationOrders.get(id));
     }
 
     public Optional<TransportationOrder> findByCode(String code) {
@@ -107,8 +117,10 @@ public class TransportationOrderService {
     public void updateExternalCode(UUID id, String externalCode) {
         //TODO: check message order
         TransportationOrder transportationOrder = transportationOrders.get(id);
-        transportationOrder.setExternalCode(externalCode);
-        transportationOrders.add(transportationOrder);
+        if (transportationOrder != null) {
+            transportationOrder.setRouteTelegramExternalCode(externalCode);
+            transportationOrders.add(transportationOrder);
+        }
     }
 
     @Transactional
@@ -123,5 +135,35 @@ public class TransportationOrderService {
         placedOrders.stream()
                 .peek(order -> order.setUploadDocumentHeaderId(headerId))
                 .forEach(this::save);
+    }
+
+    @Transactional
+    public void exportPaymentAssignment(@NotNull UUID transportationOrderId) {
+        integrationRequestService.post(DataFlow.PAYMENT_ASSIGNMENTS, new ExportEntity() {
+            @Override
+            public String getEntityId() {
+                return transportationOrderId.toString();
+            }
+
+            @Override
+            public Instant getEntityIntegrationVersion() {
+                return null;
+            }
+        });
+    }
+
+    @Transactional
+    public void exportRouteTelegram(@NotNull UUID transportationOrderId) {
+        integrationRequestService.post(DataFlow.ROUTE_TELEGRAMS, new ExportEntity() {
+            @Override
+            public String getEntityId() {
+                return transportationOrderId.toString();
+            }
+
+            @Override
+            public Instant getEntityIntegrationVersion() {
+                return null;
+            }
+        });
     }
 }

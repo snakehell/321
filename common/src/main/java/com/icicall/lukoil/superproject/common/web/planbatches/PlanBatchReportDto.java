@@ -13,7 +13,6 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.YearMonth;
 
 @Data
@@ -29,6 +28,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
     String producerName;
     String supplyDirectionName;
     String destinationPointName;
+    String salesPlaceName;
     YearMonth shippingPeriod;
     String cargoName;
     BigDecimal volume;
@@ -38,14 +38,10 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
     String shipmentConditionName;
     ContractDto transportationContract;
     String customCargoDeclaration;
-    String transportationOrderNumber;
     ContractDto salesOrder;
-    String paymentAssignmentNumber;
-    LocalDate paymentAssignmentDate;
-    String routeTelegramNumber;
-    LocalDate routeTelegramDate;
     ApprovalStatus approvalStatus;
     TransportationOrderDto lastUnloadedOrder;
 
+    boolean transportable;
     boolean selected;
 }

@@ -53,6 +53,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         TANKERLOADS.SHIPPING_DATE_TILL,
                         TANKERLOADS.LOADING_ORDER_POSITION,
                         TANKERS.NAME,
+                        TANKERS.NAME_RU,
                         TANKERS.IMO,
                         TANKERS.MMSI,
                         actualLoadingData.field(LOADING_DATE),
@@ -66,7 +67,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                 .where(buildCondition(searchCriteria, actualLoadingData))
                 .fetch(r -> {
                     TankerDto tanker = TankerDto.builder()
-                            .name(r.get(TANKERS.NAME))
+                            .name(r.get(TANKERS.NAME_RU))
+                            .englishName(r.get(TANKERS.NAME))
                             .imo(r.get(TANKERS.IMO))
                             .mmsi(r.get(TANKERS.MMSI))
                             .build();

@@ -4,8 +4,6 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
-                xmlns:h="http://xmlns.jcp.org/jsf/html"
-                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:if="http://icicall.com/idealfaces/functions">
@@ -20,6 +18,8 @@
                        var="Market"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
                        var="ApprovalStatus"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                       var="Role"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
@@ -28,19 +28,6 @@
            value="#{planBatch.planBatchType}"/>
 
     <div class="editor-block">
-        <div class="row">
-            <i:selectOneMenu value="#{planBatch.businessOperation}"
-                             label="#{applicationBundle['businessOperation']}"
-                             converter="#{selectItemsIdentifiableConverter}"
-                             required="true"
-                             disabled="#{not empty planBatch.id}"
-                             styleClass="col s12">
-                <f:selectItems value="#{planBatchEditor.businessOperations}"
-                               var="businessOperation"
-                               itemLabel="#{businessOperation.name}"/>
-            </i:selectOneMenu>
-        </div>
-
         <div class="row">
             <i:inputText label="#{applicationBundle['number']}"
                          value="#{planBatch.id}"
@@ -52,9 +39,18 @@
                           disabled="true"
                           styleClass="col s12 m3"/>
 
-            <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
+            <i:yearMonthChooser id="shippingMonthChooser"
+                                label="#{applicationBundle['shippingMonth']}"
                                 value="#{planBatch.shippingPeriod}"
+                                disabled="#{planBatchEditor.transportOrderDataReceived}"
+                                onChange="onShippingMonthChange()"
                                 styleClass="col s12 m3"/>
+
+            <p:remoteCommand name="onShippingMonthChange"
+                             process="@this shippingMonthChooser"
+                             actionListener="#{planBatchEditor.onShippingMonthChange()}"
+                             update="transportationContractChooser"
+                             partialSubmit="true"/>
 
             <i:selectOneMenu id="marketSelectOneMenu"
                              value="#{planBatch.market}"
@@ -65,113 +61,129 @@
                 <f:selectItem/>
                 <f:selectItems value="#{Market.values()}"
                                var="market"
+                               itemDisabled="#{market ne planBatch.businessOperation.market and not empty planBatch.businessOperation.market}"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
 
                 <p:ajax event="change"
                         process="@this"
-                        update="planBatchEditorForm:planBatchEditor:planBatchTabs:cargoTypeSelectOneMenu"
+                        listener="#{planBatchEditor.onMarketChange()}"
+                        update="planBatchEditorForm:planBatchEditor:content"
                         partialSubmit="true"/>
             </i:selectOneMenu>
-        </div>
 
-        <div jsf:id="purchaseContractFields"
-             jsf:rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                             or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                             or planBatchType eq PlanBatchType.PURCHASING_BATCH}">
-            <div class="row">
-                <super:contractChooser id="purchaseContract"
-                                       label="#{applicationBundle['purchaseContract']}"
-                                       value="#{planBatch.purchaseContract}"
-                                       contractType="#{ContractType.MM}"
-                                       required="true"
-                                       disabled="#{planBatchEditor.transportOrderDataReceived}"
-                                       onChange="onPurchaseContractChange()"
-                                       styleClass="col s12 m6"/>
-
-                <p:remoteCommand name="onPurchaseContractChange"
-                                 process="@this purchaseContract"
-                                 actionListener="#{planBatchEditor.onPurchaseContractChange()}"
-                                 update="purchaseContractPosition oilTypeSelectOneMenu cargoTypeSelectOneMenu"
-                                 partialSubmit="true"/>
-
-                <i:selectOneMenu id="purchaseContractPosition"
-                                 value="#{planBatch.purchaseContractPosition}"
-                                 label="#{applicationBundle['contractPosition']}"
-                                 converter="#{selectItemsIdentifiableConverter}"
-                                 disabled="#{empty planBatch.purchaseContract or planBatchEditor.transportOrderDataReceived}"
-                                 styleClass="col s12 m6">
-                    <f:selectItem itemLabel=""/>
-                    <f:selectItems value="#{planBatch.purchaseContract.positions}"
-                                   var="position"
-                                   itemLabel="#{position.positionNumber}; #{position.material.name}"/>
-                    <p:ajax event="change"
-                            process="@this purchaseContractPosition"
-                            listener="#{planBatchEditor.onPurchaseContractPositionChange()}"
-                            update="planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser"
-                            partialSubmit="true"/>
-                </i:selectOneMenu>
-            </div>
-        </div>
-
-        <div jsf:id="salesContractFields"
-             jsf:rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                             or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}">
-            <div class="row">
-                <super:contractChooser id="salesContract"
-                                       value="#{planBatch.salesContract}"
-                                       label="#{applicationBundle['salesContract']}"
-                                       contractType="#{ContractType.SD}"
-                                       required="true"
-                                       onChange="onSalesContractChange()"
-                                       styleClass="col s12 m6"/>
-
-                <p:remoteCommand name="onSalesContractChange"
-                                 process="@this salesContract"
-                                 actionListener="#{planBatchEditor.onSalesContractChange()}"
-                                 update="salesContractPosition oilTypeSelectOneMenu"
-                                 partialSubmit="true"/>
-
-                <i:selectOneMenu id="salesContractPosition"
-                                 value="#{planBatch.salesContractPosition}"
-                                 label="#{applicationBundle['salesContractPosition']}"
-                                 converter="#{selectItemsIdentifiableConverter}"
-                                 disabled="#{empty planBatch.salesContract}"
-                                 styleClass="col s12 m6">
-                    <f:selectItem itemLabel=""/>
-                    <f:selectItems value="#{planBatch.salesContract.positions}"
-                                   var="position"
-                                   itemLabel="#{position.positionNumber}; #{position.material.name}"/>
-                    <p:ajax event="change"
-                            process="@this salesContractPosition"
-                            listener="#{planBatchEditor.onSalesContractPositionChange()}"
-                            update="planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser
-                                    planBatchEditorForm:planBatchEditor:planBatchTabs:incoterms1Chooser"
-                            partialSubmit="true"/>
-                </i:selectOneMenu>
-            </div>
-        </div>
-
-        <div class="row">
             <i:selectOneMenu id="cargoTypeSelectOneMenu"
                              value="#{planBatch.cargoType}"
                              label="#{applicationBundle['cargoType']}"
-                             disabled="#{planBatchType ne PlanBatchType.PURCHASING_BATCH or planBatchEditor.transportOrderDataReceived}"
+                             rendered="#{planBatchEditor.cargoTypes.size() > 1}"
+                             disabled="#{planBatchEditor.transportOrderDataReceived}"
                              required="true"
                              styleClass="col s12 m6">
                 <f:selectItem/>
-                <f:selectItems value="#{planBatchType eq PlanBatchType.PURCHASING_BATCH
-                                        ? planBatchEditor.cargoTypesWithoutOilProduct
-                                        : availableCargoTypes.values}"
+                <f:selectItems value="#{planBatchEditor.cargoTypes}"
                                var="cargoType"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                 <p:ajax event="change"
-                        process="@this
-                                 planBatchEditorForm:planBatchEditor:planBatchTabs:marketSelectOneMenu
-                                 planBatchEditorForm:planBatchEditor:planBatchTabs:purchaseContractFields"
+                        process="@this"
                         listener="#{planBatchEditor.onCargoTypeChange()}"
                         update="planBatchEditorForm:planBatchEditor:content"
                         partialSubmit="true"/>
             </i:selectOneMenu>
+
+            <super:counterpartyChooser id="producerChooser"
+                                       value="#{planBatch.producer}"
+                                       label="#{applicationBundle['producer']}"
+                                       roles="#{planBatch.cargoType eq CargoType.OIL
+                                                    or planBatch.cargoType eq CargoType.GAS_CONDENSATE ? [Role.NGDO] : [Role.NPZ]}"
+                                       required="true"
+                                       onChange="onProducerChange()"
+                                       disabled="#{planBatchEditor.transportOrderDataReceived}"
+                                       styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onProducerChange"
+                             process="@this producerChooser"
+                             actionListener="#{planBatchEditor.onProducerChange()}"
+                             update="departurePointChooser
+                                     salesDataContract
+                                     purchaseDataContract
+                                     oilTypeSelectOneMenu
+                                     mtrChooser
+                                     transportationTariffPayerChooser"
+                             partialSubmit="true"/>
+
+            <super:contractDataChooser id="purchaseDataContract"
+                                       label="#{applicationBundle['purchaseContract']}"
+                                       value="#{planBatchEditor.purchaseContractData}"
+                                       contractType="#{ContractType.MM}"
+                                       cargoType="#{planBatch.cargoType}"
+                                       customer="#{planBatch.producer}"
+                                       required="true"
+                                       disabled="#{planBatchEditor.transportOrderDataReceived}"
+                                       rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                                    or planBatchType eq PlanBatchType.PURCHASING_BATCH}"
+                                       onChange="onPurchaseContractDataChange()"
+                                       styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onPurchaseContractDataChange"
+                             process="@this purchaseDataContract"
+                             actionListener="#{planBatchEditor.onPurchaseContractDataChange()}"
+                             update="oilTypeSelectOneMenu mtrChooser producerChooser"
+                             partialSubmit="true"/>
+
+            <super:counterpartyChooser id="customerChooser"
+                                       value="#{planBatch.customer}"
+                                       label="#{applicationBundle['buyer']}"
+                                       rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                                    or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                                       onChange="onCustomerChange()"
+                                       styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onCustomerChange"
+                             process="@this customerChooser"
+                             actionListener="#{planBatchEditor.onCustomerChange}"
+                             update="salesDataContract oilTypeSelectOneMenu mtrChooser incoterms1 incoterms2"
+                             partialSubmit="true"/>
+
+            <super:contractDataChooser id="salesDataContract"
+                                       value="#{planBatchEditor.salesContractData}"
+                                       label="#{applicationBundle['salesContract']}"
+                                       contractType="#{ContractType.SD}"
+                                       cargoType="#{planBatch.cargoType}"
+                                       customer="#{planBatchType eq PlanBatchType.AGENT_OIL
+                                                    ? planBatch.producer
+                                                    : planBatch.customer}"
+                                       required="true"
+                                       rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
+                                       onChange="onSalesContractDataChange()"
+                                       styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onSalesContractDataChange"
+                             process="@this salesDataContract"
+                             actionListener="#{planBatchEditor.onSalesContractDataChange()}"
+                             update="oilTypeSelectOneMenu mtrChooser incoterms1 incoterms2 customerChooser producerChooser"
+                             partialSubmit="true"/>
+
+            <i:selectOneMenu value="#{planBatch.shipmentCondition}"
+                             label="#{applicationBundle['shipmentCondition']}"
+                             converter="#{selectItemsIdentifiableConverter}"
+                             required="true"
+                             hideNoSelectionOption="true"
+                             styleClass="col s12 m6">
+                <f:selectItem itemLabel=""/>
+                <f:selectItems value="#{shipmentConditions.getVisibleValuesWithAddition(planBatch.shipmentCondition)}"
+                               var="shipmentCondition"
+                               itemDisabled="#{not shipmentCondition.visible}"
+                               itemLabel="#{shipmentCondition.name}"/>
+            </i:selectOneMenu>
+
+            <super:routeNodeChooser id="departurePointChooser"
+                                    value="#{planBatch.departurePoint}"
+                                    addableCounterpartyFilter="#{planBatch.producer.id}"
+                                    label="#{applicationBundle['departurePoint']}"
+                                    rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
+                                    required="true"
+                                    styleClass="col s12 m6"/>
 
             <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                               value="#{planBatch.material}"
@@ -196,220 +208,145 @@
                                var="oilType"
                                itemLabel="#{oilType.name}"/>
             </i:selectOneMenu>
-        </div>
 
-        <div jsf:id="licenseAreas"
-             jsf:rendered="#{planBatch.cargoType ne CargoType.OIL_PRODUCT}"
-             class="row">
+            <super:salesPlaceChooser value="#{planBatch.salesPlace}"
+                                     label="#{applicationBundle['supplyDirection']}"
+                                     rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
+                                     required="true"
+                                     styleClass="col s12 m6"/>
 
-            <div class="row">
-                <h:outputText value="#{applicationBundle['licenseAreas']}"
-                              styleClass="editor-block-title"/>
-            </div>
+            <i:inputText id="incoterms1"
+                         label="#{applicationBundle['incoterms1']}"
+                         value="#{planBatchEditor.salesContractData.supplyConditionName}"
+                         rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                        or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         disabled="true"
+                         styleClass="col s12 m6"/>
 
-            <div class="row">
-                <p:dataTable id="subsoilTractVolumesTable"
-                             value="#{planBatch.subsoilTractVolumes}"
-                             var="subsoilTractVolume"
-                             tableStyleClass="if-data-table highlight"
-                             emptyMessage="#{dataTableBundle['noData']}">
+            <i:inputText id="incoterms2"
+                         label="#{applicationBundle['incoterms2']}"
+                         value="#{planBatchEditor.salesContractData.supplyDirectionName}"
+                         rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                        or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         disabled="true"
+                         styleClass="col s12 m6"/>
 
-                    <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite()}">
-                        <f:facet name="header">
-                            <super:subsoilTractLinkChooser id="subsoilTractLinkChooser"
-                                                           value="#{planBatchEditor.chosenSubsoilTract}"
-                                                           required="true"
-                                                           linkStyleClass="btn-flat"
-                                                           icon="fa fa-plus-circle"
-                                                           onChange="onSubsoilTractChosen()"
-                                                           title="#{portalBundle['add']}"/>
-
-                            <p:remoteCommand name="onSubsoilTractChosen"
-                                             process="@this subsoilTractLinkChooser"
-                                             actionListener="#{planBatchEditor.addChosenSubsoilTract()}"
-                                             update="subsoilTractVolumesTable"
-                                             partialSubmit="true"/>
-                        </f:facet>
-
-                        <p:commandLink
-                                action="#{planBatchEditor.removeSubsoilTractVolume(subsoilTractVolume)}"
-                                process="@this subsoilTractVolumesTable"
-                                update="subsoilTractVolumesTable"
-                                partialSubmit="true"
-                                styleClass="btn-flat">
-                            <p:confirm header="#{portalBundle['deleteRecord']}"
-                                       message="#{portalBundle['deleteConfirmation']}"/>
-                            <i class="fa fa-trash-o"/>
-                        </p:commandLink>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['licenseArea']}">
-                        <h:outputText
-                                value="#{subsoilTractNamingHelper.getTractName(subsoilTractVolume.subsoilTract)}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['volumeByArea']}, #{applicationBundle['tonnShort']}">
-                        <i:inputText value="#{subsoilTractVolume.value}">
-                            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                        </i:inputText>
-                    </p:column>
-                </p:dataTable>
-            </div>
-        </div>
-
-        <div class="row">
-            <i:selectOneMenu value="#{planBatch.shipmentCondition}"
-                             label="#{applicationBundle['shipmentCondition']}"
-                             converter="#{selectItemsIdentifiableConverter}"
-                             required="true"
-                             hideNoSelectionOption="true"
-                             styleClass="col s12 m6">
-                <f:selectItem itemLabel=""
-                              noSelectionOption="true"/>
-                <f:selectItems value="#{shipmentConditions.getVisibleValuesWithAddition(planBatch.shipmentCondition)}"
-                               var="shipmentCondition"
-                               itemDisabled="#{not shipmentCondition.visible}"
-                               itemLabel="#{shipmentCondition.name}"/>
-            </i:selectOneMenu>
+            <super:routeNodeChooser value="#{planBatch.destinationPoint}"
+                                    label="#{applicationBundle['destinationPoint']}"
+                                    rendered="#{planBatch.businessOperation.transportable}"
+                                    required="true"
+                                    styleClass="col s12 m6"/>
 
             <i:inputText value="#{planBatchEditor.volumeTon}"
                          label="#{applicationBundle['volumeTon']}"
                          required="true"
-                         styleClass="col s12 m3">
+                         styleClass="col s12 #{planBatch.businessOperation.transportable ? 'm3' : 'm6'}">
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>
 
             <i:switcher value="#{planBatch.headLossCalculated}"
                         labelOff="#{applicationBundle['onTail']}"
                         labelOn="#{applicationBundle['onHead']}"
+                        rendered="#{planBatch.businessOperation.transportable}"
                         styleClass="col s12 m3"/>
-        </div>
-
-        <div class="row">
-            <super:counterpartyChooser id="producerChooser"
-                                       value="#{planBatch.producer}"
-                                       label="#{applicationBundle['producer']}"
-                                       required="true"
-                                       onChange="onCounterpartyDeclarationChange()"
-                                       disabled="#{planBatchEditor.transportOrderDataReceived}"
-                                       styleClass="col s12 m6"/>
-
-            <super:routeNodeChooser id="departurePointChooser"
-                                    value="#{planBatch.departurePoint}"
-                                    addableCounterpartyFilter="#{planBatch.producer.id}"
-                                    label="#{applicationBundle['departurePoint']}"
-                                    rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
-                                    required="true"
-                                    styleClass="col s12 m6"/>
-
-            <p:remoteCommand name="onCounterpartyDeclarationChange"
-                             process="@this producerChooser"
-                             update="departurePointChooser"
-                             partialSubmit="true"/>
-
-            <super:routeNodeChooser value="#{planBatch.destinationPoint}"
-                                    label="#{applicationBundle['destinationPoint']}"
-                                    rendered="#{planBatchType ne PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
-                                    required="true"
-                                    styleClass="col s12 m6"/>
-
-            <super:counterpartyChooser value="#{planBatch.customer}"
-                                       label="#{applicationBundle['buyer']}"
-                                       rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                   or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
-                                       styleClass="col s12 m6"/>
-
-            <super:supplyConditionChooser id="incoterms1Chooser"
-                                          value="#{planBatch.supplyCondition}"
-                                          label="#{applicationBundle['incoterms1']}"
-                                          rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
-                                                      or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                      or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
-                                          styleClass="col s12 m6"/>
-
-            <super:supplyDirectionChooser value="#{planBatch.supplyDirection}"
-                                          label="#{applicationBundle['incoterms2']}"
-                                          rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
-                                                      or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                      or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
-                                          styleClass="col s12 m6"/>
 
             <super:countryChooser value="#{planBatch.destinationCountry}"
                                   label="#{applicationBundle['destinationCountry']}"
-                                  rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
-                                              or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                              or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                  rendered="#{planBatch.market eq Market.EXPORT}"
                                   styleClass="col s12 m6"/>
 
             <super:counterpartyChooser value="#{planBatch.exporter}"
                                        label="#{applicationBundle['exporter']}"
                                        rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
-                                                   or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
+                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
+                                       required="true"
+                                       styleClass="col s12 m6"/>
+
+            <super:counterpartyChooser value="#{planBatch.consignor}"
+                                       label="#{applicationBundle['consignor']}"
                                        required="true"
                                        styleClass="col s12 m6"/>
 
             <super:counterpartyChooser value="#{planBatch.consignee}"
                                        label="#{applicationBundle['consignee']}"
-                                       rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
-                                                   or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                   or planBatchType eq PlanBatchType.AGENT_OIL}"
+                                       rendered="#{planBatch.businessOperation.transportable}"
                                        required="true"
                                        styleClass="col s12 m6"/>
 
-            <super:contractChooser value="#{planBatch.transportationContract}"
-                                   label="#{applicationBundle['transportationContract']}"
-                                   tradeDocumentTypes="#{planBatchEditor.tradeDocTypesForTransportationContract}"
-                                   rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
-                                               or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                               or planBatchType eq PlanBatchType.AGENT_OIL}"
-                                   required="true"
-                                   disabled="#{planBatchEditor.transportOrderDataReceived}"
+            <super:contractChooser value="#{planBatch.salesOrder}"
+                                   label="#{applicationBundle['salesOrder']}"
+                                   contractType="#{ContractType.SO}"
+                                   rendered="#{planBatchType eq PlanBatchType.AGENT_OIL}"
                                    styleClass="col s12 m6"/>
 
-            <super:counterpartyChooser value="#{planBatch.transportationTariffPayer}"
+            <super:contractChooser id="transportationContractChooser"
+                                   value="#{planBatch.transportationContract}"
+                                   label="#{applicationBundle['transportationContract']}"
+                                   contractType="#{ContractType.MM}"
+                                   tradeDocumentTypes="#{planBatchEditor.tradeDocTypesForTransportationContract}"
+                                   division="#{planBatch.cargoType.division}"
+                                   rendered="#{planBatch.businessOperation.transportable}"
+                                   required="true"
+                                   disabled="#{not empty planBatchEditor.transportationOrders}"
+                                   styleClass="col s12 m6"/>
+
+            <super:counterpartyChooser id="transportationTariffPayerChooser"
+                                       value="#{planBatch.transportationTariffPayer}"
                                        label="#{applicationBundle['transportationTariffPayer']}"
-                                       rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
-                                                   or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                   or planBatchType eq PlanBatchType.AGENT_OIL}"
+                                       rendered="#{planBatch.businessOperation.transportable}"
                                        required="true"
                                        styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['materialSupplyPlan']}"
                          value="#{planBatch.materialSupplyPlan}"
                          rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                     or planBatchType eq PlanBatchType.AGENT_OIL}"
+                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                        or planBatchType eq PlanBatchType.AGENT_OIL}"
+                         disabled="true"
                          styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['oilProductSupplyPlan']}"
                          value="#{planBatch.oilProductSupplyPlan}"
                          rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                         disabled="true"
                          styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['exportChart']}"
                          value="#{planBatch.exportChart}"
-                         rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
+                         rendered="#{planBatch.market eq Market.EXPORT}"
                          disabled="true"
                          styleClass="col s12 m6"/>
 
-            <super:counterpartyChooser value="#{planBatch.consignor}"
-                                       label="#{applicationBundle['consignor']}"
-                                       styleClass="col s12 m6"/>
+            <i:inputText label="#{applicationBundle['portPositionNumber']}"
+                         value="#{planBatch.tankerload.loadingOrderPosition}"
+                         rendered="#{not empty planBatch.tankerload}"
+                         disabled="true"
+                         styleClass="col s12 m2"/>
 
-            <super:contractChooser value="#{planBatch.salesOrder}"
-                                   label="#{applicationBundle['salesOrder']}"
-                                   contractType="#{ContractType.SO}"
-                                   rendered="#{planBatchType ne PlanBatchType.OIL_PRODUCTS}"
-                                   styleClass="col s12 m6"/>
+            <i:datepicker label="#{applicationBundle['shipmentDate']} #{applicationBundle['sinceLowerCase']}"
+                          value="#{planBatch.tankerload.shippingDateSince}"
+                          rendered="#{not empty planBatch.tankerload}"
+                          disabled="true"
+                          styleClass="col s12 m2"/>
 
-            <i:datepicker label="#{applicationBundle['customCargoDeclarationRegistrationTerm']}"
+            <i:datepicker label="#{applicationBundle['tillLowerCase']}"
+                          value="#{planBatch.tankerload.shippingDateTill}"
+                          rendered="#{not empty planBatch.tankerload}"
+                          disabled="true"
+                          styleClass="col s12 m2"/>
+
+            <i:datepicker id="customCargoDeclarationRegistrationTerm"
+                          label="#{applicationBundle['customCargoDeclarationRegistrationTerm']}"
                           value="#{planBatch.customCargoDeclarationRegistrationTerm}"
+                          rendered="#{planBatch.market eq Market.EXPORT}"
                           styleClass="col s12 m6"/>
 
             <super:customCargoDeclarationChooser id="customCargoDeclarationChooser"
                                                  label="#{applicationBundle['goodsDeclaration']}"
                                                  value="#{planBatch.customCargoDeclaration}"
+                                                 rendered="#{planBatch.market eq Market.EXPORT}"
                                                  onChange="onCustomCargoDeclarationChange()"
                                                  styleClass="col s12 m6"/>
 
@@ -421,23 +358,9 @@
             <i:inputText id="customCargoDeclarationRecipient"
                          label="#{applicationBundle['customCargoDeclarationRecipient']}"
                          value="#{planBatch.customCargoDeclaration.recipient.name}"
+                         rendered="#{planBatch.market eq Market.EXPORT}"
                          disabled="true"
                          styleClass="col s12 m6"/>
-
-            <i:inputText label="#{applicationBundle['portPositionNumber']}"
-                         value="#{planBatch.tankerload.loadingOrderPosition}"
-                         disabled="true"
-                         styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS or planBatchType eq PlanBatchType.PURCHASING_BATCH ? 'm2' : 'm6'}"/>
-
-            <i:datepicker label="#{applicationBundle['shipmentDate']} #{applicationBundle['sinceLowerCase']}"
-                          value="#{planBatch.tankerload.shippingDateSince}"
-                          disabled="true"
-                          styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS or planBatchType eq PlanBatchType.PURCHASING_BATCH ? 'm2' : 'm3'}"/>
-
-            <i:datepicker label="#{applicationBundle['tillLowerCase']}"
-                          value="#{planBatch.tankerload.shippingDateTill}"
-                          disabled="true"
-                          styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS or planBatchType eq PlanBatchType.PURCHASING_BATCH ? 'm2' : 'm3'}"/>
 
             <i:inputText label="#{applicationBundle['note']}"
                          value="#{planBatch.note}"

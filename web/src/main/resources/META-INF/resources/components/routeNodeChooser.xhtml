@@ -28,6 +28,7 @@
                        searchAction="#{routeNodeChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
+                       eagerLoading="#{not empty cc.attrs.addableCounterpartyFilter}"
                        valueFormatter="#{routeNode -> routeNode.name}"
                        renderOnSearch="nameOrRouteCode"
                        disabled="#{cc.attrs.disabled}"
@@ -46,12 +47,12 @@
                 </f:facet>
 
                 <div class="row">
-                    <div class="input-field col s6">
+                    <div class="input-field col s12 m6">
                         <p:inputText id="nameOrRouteCode"
                                      value="#{cc.nameOrKnoteTemplate}"
                                      placeholder="#{applicationBundle['nameOrRouteCode']}"/>
                     </div>
-                    <div class="input-field col s6">
+                    <div class="input-field col s12 m6">
                         <p:inputText id="ksssCode"
                                      value="#{cc.code}"
                                      placeholder="#{applicationBundle['ksssCode']}"/>

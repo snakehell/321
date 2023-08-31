@@ -10,5 +10,6 @@ public class SalesPlaceSearchCriteria {
     String nameTemplate;
     String code;
     CountryDto country;
+    String countryNameTemplate;
     Boolean active;
 }

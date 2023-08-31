@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
+import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,7 +30,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -323,10 +326,30 @@ public class TransportationOrder {
     TransportationOrderType transportationOrderType;
 
     /**
-     * Внешний код S/4HANA.
+     * Внешний код S/4HANA для МП.
      */
     @Column(name = "route_telegram_external_code")
     @EqualsAndHashCode.Include
     @ToString.Include
     String routeTelegramExternalCode;
+
+    /**
+     * Район сбыта (код справочника КССС "Районы сбыта").
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_place_id")
+    SalesPlace salesPlace;
+
+    /**
+     * Задания на платеж.
+     * Тексты и реквизиты документов.
+     */
+    @OneToMany(mappedBy = "transportationOrder")
+    List<PaymentDocument> paymentDocuments = new ArrayList<>();
+
+    /**
+     * Список внешних кодов документов для заказа.
+     */
+    @OneToMany(mappedBy = "transportationOrder")
+    Set<TransportationOrderCode> codes = new HashSet<>();
 }

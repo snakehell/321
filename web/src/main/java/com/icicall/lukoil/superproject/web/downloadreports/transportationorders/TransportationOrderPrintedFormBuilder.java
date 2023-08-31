@@ -87,20 +87,24 @@ public class TransportationOrderPrintedFormBuilder {
             materialQuantityBefore = holder.getMaterialQuantityBefore();
         }
 
-        var exporter = transportationOrder.getExporter() != null
+        val exporter = transportationOrder.getExporter() != null
                 ? transportationOrder.getExporter().getName()
                 : "";
 
-        var shippingDateSince = transportationOrder.getShippingDateSince() != null
+        val shippingDateSince = transportationOrder.getShippingDateSince() != null
                 ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateSince())
                 : "";
 
-        var shippingDateTill = transportationOrder.getShippingDateTill() != null
+        val shippingDateTill = transportationOrder.getShippingDateTill() != null
                 ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateTill())
                 : "";
 
         val destinationCountry = transportationOrder.getDestinationCountry() != null
                 ? transportationOrder.getDestinationCountry().getName()
+                : "";
+
+        val salesPlace = transportationOrder.getSalesPlace() != null
+                ? transportationOrder.getSalesPlace().getName()
                 : "";
 
         return TransportationOrderPrintedFormItem.builder()
@@ -114,7 +118,8 @@ public class TransportationOrderPrintedFormBuilder {
                 .materialQuantityBefore(materialQuantityBefore)
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())
-                .destinationPoint(transportationOrder.getDestinationPoint().getName())
+                // На текущий момент выводим данные по Району сбыта в поле Пункт назначения
+                .destinationPoint(salesPlace)
                 .destinationCountry(destinationCountry)
                 .consignee(transportationOrder.getConsignee().getName())
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
@@ -126,6 +131,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .shippingDateSince(shippingDateSince)
                 .shippingDateTill(shippingDateTill)
                 .export(transportationOrder.getMarket() == Market.EXPORT)
+                .notes(transportationOrder.getNotes())
                 .build();
     }
 

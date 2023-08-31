@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageDispatchTransshipmentActData;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -335,7 +336,9 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             }
 
             if (position.getPlanBatch() != null) {
-                builder.planBatch(position.getPlanBatch().getId().toString());
+                if (position.getPlanBatch().getCargoType() == CargoType.OIL) {
+                    builder.planBatch(position.getPlanBatch().getId().toString());
+                }
 
                 if (position.getPlanBatch().getTransportationOrder() != null
                         && pipeShipmentCondition) {

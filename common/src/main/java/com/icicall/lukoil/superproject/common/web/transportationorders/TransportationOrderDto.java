@@ -9,11 +9,13 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -30,6 +32,7 @@ import java.util.UUID;
 public class TransportationOrderDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
+    @ToString.Exclude
     PlanBatchDto planBatch;
     String externalCode;
     LocalDate creationDate;
@@ -44,6 +47,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     boolean headLossCalculated;
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
+    SalesPlaceDto salesPlace;
     CountryDto destinationCountry;
     CounterpartyDto producer;
     CounterpartyDto consignor;

@@ -5,20 +5,22 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
-import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
@@ -26,13 +28,10 @@ import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverte
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.PlanBatchTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.SalesPlaceConverter;
 import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.SupplyDirectionConverter;
-import com.icicall.lukoil.superproject.web.converters.TransferStatusFilterConverter;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
-import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
+import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -43,15 +42,27 @@ import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
-import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
-import java.io.IOException;
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.StringJoiner;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.ERROR;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SENT;
+import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SUCCESS;
 
 @Component
 @ViewScoped
@@ -60,11 +71,11 @@ import java.util.ResourceBundle;
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
     final PlanBatchCopyStrategy copyStrategy;
-    final TransportationOrderPlacementService orderPlacementService;
-    final TransportationOrderPlacementExcelExporter orderPlacementExporter;
-    final TransportationOrderPlacementProcessor placementProcessor;
-    final ResourceBundle transportationOrderPlacementBundle;
+    final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
+    final ResourceBundle integrationRequestStatusEnumsBundle;
     final ResourceBundle messagesBundle;
+    final ResourceBundle applicationBundle;
+    final TransportationOrderService transportationOrderService;
 
     @Getter
     final Filters filters;
@@ -72,16 +83,17 @@ public class PlanBatchesManager implements Serializable {
     @Getter
     List<PlanBatchReportDto> items;
 
-    TransportationOrderPlacementHolder orderPlacementHolder;
-
     @Getter
     @Setter
     boolean allSelected;
+
+    List<PlanBatchReportDto> modifiedPlanBatches = Collections.emptyList();
 
     @PostConstruct
     private void init() {
         if (filters.isFilledCorrectly()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
+            fillModifiedPlanBatches();
         }
     }
 
@@ -92,6 +104,7 @@ public class PlanBatchesManager implements Serializable {
         }
 
         items = planBatchService.getReports(filters.toSearchCriteria());
+        fillModifiedPlanBatches();
         filters.save();
     }
 
@@ -104,8 +117,30 @@ public class PlanBatchesManager implements Serializable {
                 .allMatch(PlanBatchReportDto::isSelected);
     }
 
-    public PlanBatchDto get(Integer id) {
+    private void fillModifiedPlanBatches() {
+        modifiedPlanBatches = items.stream()
+                .filter(modifyDeterminer::isModified)
+                .collect(Collectors.toUnmodifiableList());
+    }
+
+    public PlanBatchDto getAndOpenTransportDocumentsTab(Integer id) {
+        clickHiddenRedirectOnTransportDocumentsTabButton();
         return planBatchService.get(id);
+    }
+
+    private void clickHiddenRedirectOnTransportDocumentsTabButton() {
+        String clickRedirectButton = "document.getElementsByClassName('transportDocumentsTabLink')[0].click()";
+        Ajax.oncomplete(clickRedirectButton);
+    }
+
+    public PlanBatchDto get(Integer id) {
+        clickHiddenRedirectOnGeneralInfoTabButton();
+        return planBatchService.get(id);
+    }
+
+    private void clickHiddenRedirectOnGeneralInfoTabButton() {
+        String clickRedirectButton = "document.getElementsByClassName('generalInfoTabLink')[0].click()";
+        Ajax.oncomplete(clickRedirectButton);
     }
 
     public PlanBatchDto copy(Integer id) {
@@ -117,35 +152,141 @@ public class PlanBatchesManager implements Serializable {
         filters.setOilType(null);
     }
 
-    public void placeOrder(PlanBatchDto planBatch) {
-        var placementConfig = placementProcessor.getPlacementConfig(
-                filters.getUserId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
-
-        var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
-
-        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder, placementConfig);
-
-        clickHiddenDownloadButton();
-    }
-
-    public void downloadTransportationOrderPlacement() throws IOException {
-        orderPlacementExporter.downloadReport(orderPlacementHolder);
-    }
-
-    private void clickHiddenDownloadButton() {
-        if (!FacesContext.getCurrentInstance().isValidationFailed()) {
-            String clickDownloadButtonScript = "document.getElementById('hiddenDownloadPlaceOrder').click()";
-            Ajax.oncomplete(clickDownloadButtonScript);
-
-            Ajax.oncomplete("onTransportationOrderPlacement()");
-        }
-    }
-
     public Collection<RequestHistory> getPlanBatchRequestHistory(Integer planBatchId) {
         if (planBatchId != null) {
             return planBatchService.getPlanBatchRequestHistory(planBatchId);
         }
         return Collections.emptyList();
+    }
+
+    public String getLabelForTransportationOrderHyperlink(PlanBatchReportDto planBatch) {
+        TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
+
+        if (lastUnloadedOrder != null
+                && lastUnloadedOrder.getTransportationOrderType() == TransportationOrderType.MULTIPLE) {
+            return lastUnloadedOrder.getNumber();
+        }
+
+        if (canBeOrderCreated(planBatch) || canBeOrderCorrected(planBatch)) {
+            StringJoiner hyperlinkLabelJoiner = new StringJoiner(System.lineSeparator());
+
+            if (lastUnloadedOrder == null) {
+                return applicationBundle.getString("createOrder");
+            } else if (lastUnloadedOrder.getChangeNumber() == 0) {
+                hyperlinkLabelJoiner.add(lastUnloadedOrder.getNumber());
+            } else {
+                hyperlinkLabelJoiner.add(
+                        MessageFormat.format(applicationBundle.getString("correctedTransportationOrder"),
+                                lastUnloadedOrder.getNumber(), lastUnloadedOrder.getChangeNumber()));
+            }
+
+            if (modifiedPlanBatches.contains(planBatch)) {
+                hyperlinkLabelJoiner.add(applicationBundle.getString("correctOrder"));
+            }
+
+            return hyperlinkLabelJoiner.toString();
+        }
+
+        return null;
+    }
+
+    private boolean canBeOrderCreated(PlanBatchReportDto planBatchReport) {
+        var lastPlacedOrder = planBatchReport.getLastUnloadedOrder();
+
+        if (lastPlacedOrder != null) {
+            return false;
+        }
+
+        return planBatchReport.isTransportable();
+    }
+
+    private boolean canBeOrderCorrected(PlanBatchReportDto planBatchReport) {
+        var lastPlacedOrder = planBatchReport.getLastUnloadedOrder();
+
+        if (lastPlacedOrder == null) {
+            return false;
+        }
+
+        return planBatchReport.isTransportable()
+                && TransportationOrderType.SINGLE.equals(lastPlacedOrder.getTransportationOrderType());
+    }
+
+    public boolean shouldBeHighlighted(PlanBatchReportDto planBatch) {
+        if (planBatch == null || !(canBeOrderCreated(planBatch) || canBeOrderCorrected(planBatch))) {
+            return false;
+        }
+
+        TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
+
+        return lastUnloadedOrder == null || modifiedPlanBatches.contains(planBatch);
+    }
+
+    public String getLabelForRequestStatus(PlanBatchReportDto planBatch) {
+        switch (planBatch.getTransferStatus()) {
+            case SENT:
+            case SUCCESS:
+            case ERROR:
+            case FAILED_TRANSFER: {
+                return getEnumDescriptionFromBundle(integrationRequestStatusEnumsBundle, planBatch.getTransferStatus());
+            }
+            default:
+                return null;
+        }
+    }
+
+    public String getStyleForTransferStatus(PlanBatchReportDto planBatch) {
+        switch (planBatch.getTransferStatus()) {
+            case SENT:
+                return "yellow-text";
+            case SUCCESS:
+                return "green-text";
+            case ERROR:
+            case FAILED_TRANSFER: {
+                return "red-text";
+            }
+            default:
+                return "";
+        }
+    }
+
+    public boolean isRenderedIntegrationStatus(PlanBatchReportDto planBatch) {
+        RequestStatus actualIntegrationStatus = planBatch.getTransferStatus();
+
+        if (actualIntegrationStatus == null) {
+            return false;
+        }
+
+        List<RequestStatus> availableRequestStatuses = List.of(SENT, SUCCESS, ERROR, FAILED_TRANSFER);
+
+        return availableRequestStatuses.contains(actualIntegrationStatus);
+    }
+
+    public Long getSelectedItems() {
+        return items.stream()
+                .filter(PlanBatchReportDto::isSelected)
+                .count();
+    }
+
+    public BigDecimal getSummaryVolume() {
+        return getVolume(items.stream());
+    }
+
+    public BigDecimal getSummaryVolumeBySelectedItems() {
+        return getVolume(items.stream().filter(PlanBatchReportDto::isSelected));
+    }
+
+    private BigDecimal getVolume(Stream<PlanBatchReportDto> stream) {
+        return stream.map(PlanBatchReportDto::getVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public void exportPaymentAssignment(UUID transportationOrderId) {
+        transportationOrderService.exportPaymentAssignment(transportationOrderId);
+    }
+
+    public void exportRouteTelegram(UUID transportationOrderId) {
+        transportationOrderService.exportRouteTelegram(transportationOrderId);
     }
 
     @Component
@@ -162,12 +303,12 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         WorkplaceFilter<OilTypeDto> oilTypeFilter;
         WorkplaceFilter<CounterpartyDto> producerFilter;
-        WorkplaceFilter<SupplyDirectionDto> supplyDirectionFilter;
+        WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
         WorkplaceFilter<YearMonth> shippingPeriodFilter;
         WorkplaceFilter<ContractDto> purchaseContractFilter;
         WorkplaceFilter<ContractDto> salesContractFilter;
         WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
-        WorkplaceFilter<TransferStatus> transferStatusFilter;
+        WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
 
         final String userId;
         final String userName;
@@ -177,12 +318,12 @@ public class PlanBatchesManager implements Serializable {
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
         CounterpartyDto producer;
-        SupplyDirectionDto supplyDirection;
+        SalesPlaceDto salesPlace;
         YearMonth shippingPeriod;
         ContractDto purchaseContract;
         ContractDto salesContract;
         ShipmentConditionDto shipmentCondition;
-        TransferStatus transferStatus;
+        List<TransferStatus> transferStatuses;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -193,10 +334,10 @@ public class PlanBatchesManager implements Serializable {
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartyFilterConverter counterpartyFilterConverter,
-                       SupplyDirectionConverter supplyDirectionConverter,
+                       SalesPlaceConverter salesPlaceConverter,
                        ContractFilterConverter contractFilterConverter,
                        ShipmentConditionConverter shipmentConditionConverter,
-                       TransferStatusFilterConverter transferStatusFilterConverter) {
+                       TransferStatusesFilterConverter transferStatusesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.userId = currentUser.getId();
@@ -208,10 +349,10 @@ public class PlanBatchesManager implements Serializable {
                     mtrNodeFilterConverter,
                     oilTypeFilterConverter,
                     counterpartyFilterConverter,
-                    supplyDirectionConverter,
+                    salesPlaceConverter,
                     contractFilterConverter,
                     shipmentConditionConverter,
-                    transferStatusFilterConverter);
+                    transferStatusesFilterConverter);
 
             setFiltersValues(availableCargoTypes);
         }
@@ -222,10 +363,10 @@ public class PlanBatchesManager implements Serializable {
                                    MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                                    OilTypeFilterConverter oilTypeFilterConverter,
                                    CounterpartyFilterConverter counterpartyFilterConverter,
-                                   SupplyDirectionConverter supplyDirectionConverter,
+                                   SalesPlaceConverter salesPlaceConverter,
                                    ContractFilterConverter contractFilterConverter,
                                    ShipmentConditionConverter shipmentConditionConverter,
-                                   TransferStatusFilterConverter transferStatusFilterConverter) {
+                                   TransferStatusesFilterConverter transferStatusesFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
@@ -233,13 +374,13 @@ public class PlanBatchesManager implements Serializable {
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
-            supplyDirectionFilter = new WorkplaceFilter<>("supplyDirectionFilter", supplyDirectionConverter);
+            salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceConverter);
             shippingPeriodFilter = WorkplaceFilter.ofYearMonth("shippingPeriodFilter");
             purchaseContractFilter = new WorkplaceFilter<>("purchaseContractFilter", contractFilterConverter);
             salesContractFilter = new WorkplaceFilter<>("salesContractFilter", contractFilterConverter);
             shipmentConditionFilter =
                     new WorkplaceFilter<>("shipmentConditionFilter", shipmentConditionConverter);
-            transferStatusFilter = new WorkplaceFilter<>("transferStatusFilter", transferStatusFilterConverter);
+            transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
@@ -261,7 +402,7 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             producer = workplaceSettings.getFilterValue(producerFilter)
                     .orElse(null);
-            supplyDirection = workplaceSettings.getFilterValue(supplyDirectionFilter)
+            salesPlace = workplaceSettings.getFilterValue(salesPlaceFilter)
                     .orElse(null);
             shippingPeriod = workplaceSettings.getFilterValue(shippingPeriodFilter)
                     .orElse(YearMonth.now());
@@ -271,8 +412,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             shipmentCondition = workplaceSettings.getFilterValue(shipmentConditionFilter)
                     .orElse(null);
-            transferStatus = workplaceSettings.getFilterValue(transferStatusFilter)
-                    .orElse(null);
+            transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
+                    .orElse(new ArrayList<>()));
         }
 
         void save() {
@@ -282,12 +423,12 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
             workplaceSettings.setFilterValue(producerFilter, producer);
-            workplaceSettings.setFilterValue(supplyDirectionFilter, supplyDirection);
+            workplaceSettings.setFilterValue(salesPlaceFilter, salesPlace);
             workplaceSettings.setFilterValue(shippingPeriodFilter, shippingPeriod);
             workplaceSettings.setFilterValue(purchaseContractFilter, purchaseContract);
             workplaceSettings.setFilterValue(salesContractFilter, salesContract);
             workplaceSettings.setFilterValue(shipmentConditionFilter, shipmentCondition);
-            workplaceSettings.setFilterValue(transferStatusFilter, transferStatus);
+            workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.save();
         }
 
@@ -300,11 +441,12 @@ public class PlanBatchesManager implements Serializable {
                     .mtrNode(mtrNode)
                     .oilType(oilType)
                     .producer(producer)
-                    .supplyDirection(supplyDirection)
+                    .salesPlace(salesPlace)
                     .shippingPeriod(shippingPeriod)
                     .purchaseContract(purchaseContract)
                     .salesContract(salesContract)
                     .shipmentCondition(shipmentCondition)
+                    .transferStatuses(transferStatuses)
                     .build();
         }
 

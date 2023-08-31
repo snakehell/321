@@ -24,7 +24,6 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     UUID id;
     ReportDataType dataType;
     CargoMovementStatus cargoMovementStatus;
-    TransferStatus transferStatus;
     ShipmentConditionDto shipmentCondition;
     String shipmentConditionName;
     String number;

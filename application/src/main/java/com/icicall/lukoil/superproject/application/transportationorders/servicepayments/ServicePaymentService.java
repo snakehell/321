@@ -30,7 +30,9 @@ public class ServicePaymentService {
     public void updateExternalCode(UUID id, String externalCode) {
         //TODO: check message order
         ServicePayment servicePayment = servicePayments.get(id);
-        servicePayment.setExternalCode(externalCode);
-        servicePayments.add(servicePayment);
+        if (servicePayment != null) {
+            servicePayment.setExternalCode(externalCode);
+            servicePayments.add(servicePayment);
+        }
     }
 }
