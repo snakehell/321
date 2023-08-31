@@ -1,0 +1,92 @@
+package com.icicall.lukoil.superproject.domain.main.cargoflows;
+
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.enums.CompoundType;
+import com.icicall.lukoil.superproject.domain.main.enums.Market;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.persistence.UniqueConstraint;
+import javax.validation.constraints.NotNull;
+import java.util.UUID;
+
+/**
+ * Грузопотоки.
+ */
+@Entity
+@Table(name = "cargo_flows",
+        uniqueConstraints = @UniqueConstraint(
+                name = "cargo_flows_uq",
+                columnNames = {
+                "producer_id", "departure_point_id", "sales_places_id"
+        }))
+@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class CargoFlow {
+    /**
+     * ID.
+     */
+    @Id
+    @Column(name = "id", columnDefinition = "uuid", nullable = false)
+    @EqualsAndHashCode.Include
+    UUID id = UUID.randomUUID();
+
+    /**
+     * Производитель (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "producer_id", nullable = false)
+    @NotNull
+    Counterparty producer;
+
+    /**
+     * Пункт отправления (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "departure_point_id", nullable = false)
+    @NotNull
+    RouteNode departurePoint;
+
+    /**
+     * Пункт назначения (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "destination_point_id")
+    RouteNode destinationPoint;
+
+    /**
+     * Район сбыта (код справочника КССС "Районы сбыта").
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_places_id")
+    SalesPlace salesPlace;
+
+    /**
+     * Условие компаундирования.
+     */
+    @Column(name = "compounding_condition")
+    @Enumerated(EnumType.STRING)
+    CompoundType compoundingCondition;
+
+    @Column(name = "market")
+    @Enumerated(EnumType.STRING)
+    Market market;
+}
