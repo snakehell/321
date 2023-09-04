@@ -104,6 +104,14 @@
                                               rendered="#{planBatchesManager.filters.cargoType eq CargoType.OIL}"
                                               styleClass="value"/>
                             </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.businessOperations}">
+                                <h:outputText value="#{applicationBundle['businessOperation']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{businessOperationNamingHelper.convertToCodes(planBatchesManager.filters.businessOperations)}"
+                                              styleClass="value"/>
+                            </div>
                         </div>
 
                         <div class="row info-row">
@@ -208,6 +216,14 @@
                                                    itemLabel="#{oilType.name}"/>
                                 </i:selectOneMenu>
                             </div>
+
+                            <i:selectManyMenu value="#{filters.businessOperations}"
+                                              label="#{applicationBundle['businessOperation']}"
+                                              styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{planBatchesManager.businessOperations}"
+                                               var="businessOperation"
+                                               itemLabel="#{businessOperationNamingHelper.getDocumentNumber(businessOperation)}"/>
+                            </i:selectManyMenu>
 
                             <super:counterpartyChooser label="#{applicationBundle['producer']}"
                                                        value="#{filters.producer}"
@@ -433,6 +449,15 @@
                                   sortBy="#{item.planBatchType}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.planBatchType)}"
                                           rendered="#{not empty item.planBatchType}"/>
+                        </p:column>
+
+                        <p:column id="planBatchBusinessOperation"
+                                  headerText="#{applicationBundle['businessOperationShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('businessOperation')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortFunction="#{sortHelper.sortStringsAsNumbers}"
+                                  sortBy="#{item.businessOperation.code}">
+                            <h:outputText value="#{item.businessOperation.code}"/>
                         </p:column>
 
                         <p:column id="planBatchNumber"

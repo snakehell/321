@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesReportQuery;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
@@ -13,6 +14,7 @@ import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
+import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -34,6 +36,7 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
@@ -104,6 +107,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .select(PLAN_BATCHES.ID,
                         currentRequestStatus.field(STATUS),
                         BUSINESS_OPERATIONS.CODE,
+                        BUSINESS_OPERATIONS.NAME,
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
                         BUSINESS_OPERATIONS.TRANSPORTABLE,
                         COUNTERPARTIES.NAME,
@@ -214,6 +218,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         transportationOrderTypeConverter))
                 .customCargoDeclaration(row.get(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                 .transportable(row.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
+                .businessOperation(buildBusinessOperation(row, BUSINESS_OPERATIONS))
                 .build();
     }
 
@@ -277,6 +282,15 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
             condition = condition.and(currentRequestStatus.in(transferStatuses));
         }
 
+        List<BusinessOperationDto> businessOperationsCriteria = searchCriteria.getBusinessOperations();
+        if (!CollectionUtils.isEmpty(businessOperationsCriteria)) {
+            List<UUID> businessOperations = businessOperationsCriteria.stream()
+                    .map(BusinessOperationDto::getId)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(PLAN_BATCHES.BUSINESS_OPERATION_ID.in(businessOperations));
+        }
+
         return condition;
     }
 
@@ -313,6 +327,13 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .id(row.get(contracts.ID))
                 .registryNumber(row.get(contracts.REGISTRY_NUMBER))
                 .additionalAgreementNumber(row.get(contracts.ADDITIONAL_AGREEMENT_NUMBER))
+                .build();
+    }
+
+    private BusinessOperationDto buildBusinessOperation(Record row, BusinessOperations businessOperations) {
+        return BusinessOperationDto.builder()
+                .code(row.get(businessOperations.CODE))
+                .name(row.get(businessOperations.NAME))
                 .build();
     }
 
