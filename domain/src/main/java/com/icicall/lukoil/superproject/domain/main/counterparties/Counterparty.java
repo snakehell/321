@@ -15,15 +15,18 @@ import javax.persistence.ElementCollection;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -129,16 +132,34 @@ public class Counterparty {
     @ToString.Include
     boolean active;
 
-    @ElementCollection(fetch = FetchType.EAGER)
+    @ElementCollection
     @CollectionTable(name = "counterparty_roles",
             joinColumns = @JoinColumn(name = "counterparty_id"))
     @Column(name = "role")
     @Enumerated(EnumType.STRING)
-    List<Role> roles = new ArrayList<>();
+    Set<Role> roles = new HashSet<>();
 
     @ManyToMany
     @JoinTable(name = "counterparties_route_nodes",
             joinColumns = @JoinColumn(name = "counterparty_id"),
             inverseJoinColumns = @JoinColumn(name = "route_node_id"))
     List<RouteNode> linkedRouteNodes;
+
+    /**
+     * Список дополнительных внешних кодов для записи контрагента.
+     */
+    @OneToMany(mappedBy = "counterparty")
+    Set<CounterpartyCode> codes = new HashSet<>();
+
+    public Optional<String> findCode(CounterpartyCode.EntityCodeType type) {
+        return codes.stream()
+                .filter(c -> type == c.getCodeType())
+                .map(CounterpartyCode::getValue)
+                .findFirst();
+    }
+
+    public String getCode(CounterpartyCode.EntityCodeType type) {
+        return findCode(type)
+                .orElseThrow(() -> new NoSuchElementException("Counterparty code with type " + type + " not found"));
+    }
 }
