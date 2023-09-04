@@ -24,7 +24,6 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
-import static org.jooq.impl.DSL.noCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -80,17 +79,15 @@ public class MaterialTechnicalResourcesImpl implements MaterialTechnicalResource
     }
 
     private Condition buildServicesCondition(MaterialTechnicalResourceSearchCriteria searchCriteria) {
-        Condition condition = noCondition();
+        Condition condition = MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.like("9%");
 
         if (StringUtils.isNotBlank(searchCriteria.getNameTemplate())) {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());
 
-            condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.NAME.likeIgnoreCase(pattern))
+            condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.NAME.likeIgnoreCase(pattern)
                     .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(pattern))
-                    .or(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME.likeIgnoreCase(pattern));
+                    .or(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME.likeIgnoreCase(pattern)));
         }
-
-        condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.like("9%"));
 
         return condition;
     }

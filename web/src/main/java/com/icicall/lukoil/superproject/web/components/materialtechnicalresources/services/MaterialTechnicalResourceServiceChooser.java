@@ -20,9 +20,7 @@ public class MaterialTechnicalResourceServiceChooser extends UINamingContainer {
     }
 
     public MaterialTechnicalResourceSearchCriteria getSearchCriteria() {
-        return MaterialTechnicalResourceSearchCriteria.builder()
-                .nameTemplate(getNameSearchTemplate())
-                .build();
+        return new MaterialTechnicalResourceSearchCriteria(getNameSearchTemplate());
     }
 
     private enum PropertyKeys {
