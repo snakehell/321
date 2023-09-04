@@ -8,7 +8,7 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
-                xmlns:f="http://java.sun.com/jsf/core">
+                xmlns:f="http://xmlns.jcp.org/jsf/core">>
     <h:form id="routeEditorForm">
         <i:editor id="routeEditor"
                   controller="#{routeEditor}"
@@ -53,7 +53,7 @@
 
             <div jsf:id="tariffSections">
                 <super:routeSectionsTable id="tariffSectionsRouteTable"
-                                          isOnlyView="#{not empty routeEditor.route.code}"
+                                          readOnly="#{not empty routeEditor.route.code}"
                                           route="#{routeEditor.route}"/>
             </div>
         </i:editor>

@@ -20,10 +20,9 @@ import org.primefaces.event.ReorderEvent;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
-import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -41,9 +40,6 @@ public class RouteSectionsTableManager {
     final RouteCostProcessor routeCostProcessor;
     final RouteSectionOrderProcessor routeSectionOrderProcessor;
     final ResourceBundle messagesBundle;
-
-    @Getter
-    final CalculationProperty calculationProperty;
 
     @Getter
     RouteDto route;
@@ -68,10 +64,7 @@ public class RouteSectionsTableManager {
         this.routeSections = route.getRouteSections()
                 .stream()
                 .sorted(Comparator.comparing(RouteSectionDto::getOrdinal, Comparator.naturalOrder()))
-                .collect(Collectors.toList());
-
-        this.calculationProperty.tariffStartDate = LocalDate.now();
-        this.calculationProperty.volume = BigDecimal.ONE;
+                .collect(Collectors.toCollection(ArrayList::new));
 
         this.total = getFormattedCostForRoute();
     }
@@ -144,7 +137,7 @@ public class RouteSectionsTableManager {
             return "";
         }
 
-        var summedByCurrency = routeCostProcessor.calculateCostForRoute(routeSections, calculationProperty);
+        var summedByCurrency = routeCostProcessor.calculateCostForRoute(routeSections);
 
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
@@ -155,7 +148,7 @@ public class RouteSectionsTableManager {
         }
 
         var summedByCurrency =
-                routeCostProcessor.calculateCostForServiceProvider(routeSections, serviceProvider, calculationProperty);
+                routeCostProcessor.calculateCostForServiceProvider(routeSections, serviceProvider);
 
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
@@ -165,13 +158,13 @@ public class RouteSectionsTableManager {
             return "";
         }
 
-        var summedByCurrency = routeCostProcessor.calculateCostForTariffSection(tariffSection, calculationProperty);
+        var summedByCurrency = routeCostProcessor.calculateCostForTariffSection(tariffSection);
 
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
 
     public String getFormattedCostForTariff(TariffDto tariff) {
-        var cost = routeCostProcessor.calculateCostForTariff(tariff, calculationProperty.getVolume());
+        var cost = routeCostProcessor.calculateCostForTariff(tariff);
 
         if (cost.equals(BigDecimal.ZERO)) {
             return "";
@@ -206,7 +199,7 @@ public class RouteSectionsTableManager {
         }
 
         return TariffHelper.getTariffsFilteredByDate(
-                tariffSection.getTariffs(), calculationProperty.getTariffStartDate());
+                tariffSection.getTariffs(), routeCostProcessor.getCalculationProperty().getTariffStartDate());
 
     }
 
@@ -220,16 +213,5 @@ public class RouteSectionsTableManager {
                 .stream()
                 .map(RouteSectionDto::getTariffSection)
                 .collect(Collectors.toList());
-    }
-
-
-    @Component
-    @ViewScoped
-    @Getter
-    @Setter
-    @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class CalculationProperty implements Serializable {
-        LocalDate tariffStartDate;
-        BigDecimal volume;
     }
 }

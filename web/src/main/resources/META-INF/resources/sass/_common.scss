@@ -10,6 +10,10 @@ table {
       text-align: right;
     }
 
+    &.nested-table-holder {
+      padding: 0;
+    }
+
     .ui-icon-circle-triangle-s {
       display: inline;
     }
@@ -26,10 +30,6 @@ table {
       pointer-events: none;
       color: $primary-text-color;
     }
-  }
-
-  tr, td.nested-table-holder {
-    padding: 0;
   }
 
   td, th {

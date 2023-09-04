@@ -16,8 +16,7 @@ import java.util.UUID;
 @Mapper(uses = {
         CounterpartyMapper.class,
         TariffMapper.class})
-public abstract class TariffSectionMapper
-        extends AbstractEntityMapper<TariffSection, TariffSectionDto, UUID>
+public abstract class TariffSectionMapper extends AbstractEntityMapper<TariffSection, TariffSectionDto, UUID>
         implements DtoMapper<TariffSection, TariffSectionDto> {
 
     @AfterMapping

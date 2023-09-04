@@ -6,15 +6,20 @@ import com.icicall.lukoil.superproject.common.web.enums.Unit;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto;
 import com.icicall.lukoil.superproject.common.web.tariffs.TariffDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
-import com.icicall.lukoil.superproject.web.dictionaries.routes.routesections.RouteSectionsTableManager.CalculationProperty;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
+import javax.annotation.PostConstruct;
+import javax.faces.view.ViewScoped;
+import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,36 +35,40 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.reducing;
 
 @Component
-@RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@ViewScoped
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class RouteCostProcessor {
 
-    public Map<CurrencyDto, BigDecimal> calculateCostForRoute(List<RouteSectionDto> routeSections,
-                                                              CalculationProperty calculationProperty) {
+    @Getter
+    CalculationProperty calculationProperty;
+
+    @PostConstruct
+    public void init() {
+        calculationProperty = new CalculationProperty(LocalDate.now(), BigDecimal.ONE);
+    }
+
+    public Map<CurrencyDto, BigDecimal> calculateCostForRoute(List<RouteSectionDto> routeSections) {
         Stream<Map<CurrencyDto, BigDecimal>> mapStream = routeSections
                 .stream()
                 .map(RouteSectionDto::getTariffSection)
-                .map(tariffSection -> calculateCostForTariffSection(tariffSection, calculationProperty));
+                .map(this::calculateCostForTariffSection);
 
         return mergeMaps(mapStream);
     }
 
     public Map<CurrencyDto, BigDecimal> calculateCostForServiceProvider(List<RouteSectionDto> routeSections,
-                                                                        CounterpartyDto serviceProvider,
-                                                                        CalculationProperty calculationProperty) {
+                                                                        CounterpartyDto serviceProvider) {
         Stream<Map<CurrencyDto, BigDecimal>> mapStream = routeSections
                 .stream()
                 .map(RouteSectionDto::getTariffSection)
                 .filter(ts -> ts.getServiceProvider().equals(serviceProvider))
-                .map(tariffSection -> calculateCostForTariffSection(tariffSection, calculationProperty));
+                .map(this::calculateCostForTariffSection);
 
         return mergeMaps(mapStream);
     }
 
-    public Map<CurrencyDto, BigDecimal> calculateCostForTariffSection(TariffSectionDto tariffSection,
-                                                                      CalculationProperty calculationProperty) {
-        Function<TariffDto, BigDecimal> priceMapper = tariff ->
-                calculateCostForTariff(tariff, calculationProperty.getVolume());
+    public Map<CurrencyDto, BigDecimal> calculateCostForTariffSection(TariffSectionDto tariffSection) {
+        Function<TariffDto, BigDecimal> priceMapper = this::calculateCostForTariff;
 
         var filteredTariffByDate =
                 getTariffsFilteredByDate(tariffSection.getTariffs(), calculationProperty.getTariffStartDate());
@@ -72,16 +81,16 @@ public class RouteCostProcessor {
                 );
     }
 
-    public BigDecimal calculateCostForTariff(TariffDto tariff, BigDecimal volume) {
+    public BigDecimal calculateCostForTariff(TariffDto tariff) {
         var tariffSection = tariff.getTariffSection();
         BigDecimal length = tariffSection.getLength();
-        var multiplied = volume;
+        var multiplied = getCalculationProperty().getVolume();
 
         boolean isPresentUnitTkm = tariff.getUnit() == Unit.TKM_1 || tariff.getUnit() == Unit.TKM_100;
         var isPresentUnitT = tariff.getUnit() == Unit.T_1 || tariff.getUnit() == Unit.T_100;
 
         if (isPresentUnitTkm) {
-            if (length == null || length.equals(BigDecimal.ZERO)) {
+            if (length == null || length.signum() != 0) {
                 return BigDecimal.ZERO;
             }
 
@@ -96,7 +105,7 @@ public class RouteCostProcessor {
                     : multiplied.multiply(tariff.getPrice().divide(BigDecimal.valueOf(100), HALF_UP));
         }
 
-        return multiplied.setScale(2, HALF_UP);
+        return multiplied.setScale(4, HALF_UP);
     }
 
     private Map<CurrencyDto, BigDecimal> mergeMaps(Stream<Map<CurrencyDto, BigDecimal>> mapStream) {
@@ -112,17 +121,21 @@ public class RouteCostProcessor {
         return summedByCurrency
                 .entrySet()
                 .stream()
-                .filter(e -> !e.getValue().equals(BigDecimal.ZERO))
-                .map(this::getFormattedCost)
-                .collect(Collectors.joining("<br />"));
-    }
-
-    private String getFormattedCost(Map.Entry<CurrencyDto, BigDecimal> entry) {
-        var formattedCost = formatDecimalValue(entry.getValue());
-        return String.format("%s %s", formattedCost, entry.getKey().getName());
+                .filter(e -> e.getValue().signum() != 0)
+                .map(e -> String.format("%s %s", formatDecimalValue(e.getValue()), e.getKey().getName()))
+                .collect(Collectors.joining("<br/>"));
     }
 
     public String formatDecimalValue(BigDecimal value) {
         return FormatUtils.formatDecimalValue(Constants.PRICE_PATTERN, value);
+    }
+
+    @Getter
+    @Setter
+    @AllArgsConstructor(access = AccessLevel.PRIVATE)
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class CalculationProperty implements Serializable {
+        LocalDate tariffStartDate;
+        BigDecimal volume;
     }
 }

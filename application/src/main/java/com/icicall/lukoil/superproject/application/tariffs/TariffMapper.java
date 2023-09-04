@@ -14,8 +14,7 @@ import java.util.UUID;
 @Mapper(uses = {
         MaterialTechnicalResourceMapper.class,
         CurrencyMapper.class})
-public abstract class TariffMapper
-        extends AbstractEntityMapper<Tariff, TariffDto, UUID>
+public abstract class TariffMapper extends AbstractEntityMapper<Tariff, TariffDto, UUID>
         implements DtoMapper<Tariff, TariffDto> {
 
     @Mapping(target = "tariffSection", ignore = true)

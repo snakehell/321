@@ -2,9 +2,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.routes.processors;
 
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto;
 import com.icicall.lukoil.superproject.web.dictionaries.routes.TariffSectionReorderException;
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
 import org.primefaces.event.ReorderEvent;
 import org.springframework.stereotype.Component;
 
@@ -13,7 +11,6 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RouteSectionOrderProcessor {
 
     public void validateMovedRouteSection(ReorderEvent event,
@@ -22,7 +19,8 @@ public class RouteSectionOrderProcessor {
         int providerSizeByMovedRouteSection = routeSections
                 .stream()
                 .collect(Collectors.groupingBy(rs -> rs.getTariffSection().getServiceProvider()))
-                .get(movedRouteSection.getTariffSection().getServiceProvider()).size();
+                .get(movedRouteSection.getTariffSection().getServiceProvider())
+                .size();
 
         RouteSectionDto previous = null;
         if (event.getToIndex() - 1 >= 0) {

@@ -7,9 +7,9 @@
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:jsf="http://xmlns.jcp.org/jsf">
-    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.routes.routesections.RouteSectionsTable">
+    <cc:interface>
         <cc:attribute name="route" type="com.icicall.lukoil.superproject.common.web.routes.RouteDto"/>
-        <cc:attribute name="isOnlyView" type="java.lang.Boolean" default="true"/>
+        <cc:attribute name="readOnly" type="java.lang.Boolean" default="true"/>
     </cc:interface>
 
     <cc:implementation>
@@ -31,7 +31,7 @@
                         &#160;
                         <i:datepicker id="calcDate"
                                       label=""
-                                      value="#{routeSectionsTableManager.calculationProperty.tariffStartDate}">
+                                      value="#{routeCostProcessor.calculationProperty.tariffStartDate}">
                             <p:ajax event="change"
                                     partialSubmit="true"
                                     process="@this"
@@ -42,7 +42,7 @@
                         &#160;
                         <i:inputText id="volumeTons"
                                      styleClass="numeric"
-                                     value="#{routeSectionsTableManager.calculationProperty.volume}">
+                                     value="#{routeCostProcessor.calculationProperty.volume}">
                             <p:ajax event="change"
                                     partialSubmit="true"
                                     process="@this"
@@ -74,7 +74,7 @@
                                                     linkStyleClass="btn-flat btn-outlined-neutral"
                                                     cargoType="#{cc.attrs.route.cargoType}"
                                                     onChange="onTariffSectionChosen()"
-                                                    rendered="#{not cc.attrs.isOnlyView}"
+                                                    rendered="#{not cc.attrs.readOnly}"
                                                     existingTariffSections="#{routeSectionsTableManager.getExistingTariffSections()}"
                                                     label="#{applicationBundle['addTariffSection']}"/>
                     <p:remoteCommand name="onTariffSectionChosen"
@@ -89,8 +89,8 @@
                 <p:dataTable id="providersTable"
                              value="#{routeSectionsTableManager.routeSections}"
                              var="providerTable"
-                             draggableRows="#{not cc.attrs.isOnlyView}"
-                             rowDragSelector="#{cc.attrs.isOnlyView ? '' : '.drag-selector'}"
+                             draggableRows="#{not cc.attrs.readOnly}"
+                             rowDragSelector="#{cc.attrs.readOnly ? '' : '.drag-selector'}"
                              emptyMessage="#{dataTableBundle['noData']}"
                              tableStyleClass="if-data-table highlight route-sections-table"
                              lazy="true">
@@ -135,14 +135,14 @@
                                                    update="#{cc.clientId}:calculation
                                                            #{cc.clientId}:providersTable"
                                                    rendered="#{accessLevels.canWrite() and empty routeSectionsTableManager.route.code}"
-                                                   disabled="#{cc.attrs.isOnlyView}"
+                                                   disabled="#{cc.attrs.readOnly}"
                                                    styleClass="btn-flat">
                                         <p:confirm header="#{portalBundle['deleteRecord']}"
                                                    message="#{portalBundle['deleteConfirmation']}"/>
                                         <i class="fa fa-trash-o"/>
                                     </p:commandLink>
                                 </p:column>
-                                <p:column styleClass="second-level-group-row extra-short #{cc.attrs.isOnlyView ? '' : 'drag-selector'}">
+                                <p:column styleClass="second-level-group-row extra-short #{cc.attrs.readOnly ? '' : 'drag-selector'}">
                                     <h:outputText value="#{routeSection.ordinal}"/>
                                 </p:column>
                                 <p:column styleClass="second-level-group-row long-text">
