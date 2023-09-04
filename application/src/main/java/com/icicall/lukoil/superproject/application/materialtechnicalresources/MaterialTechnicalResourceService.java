@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.materialtechnicalresources;
 
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -10,8 +11,10 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -37,5 +40,12 @@ public class MaterialTechnicalResourceService {
     @Transactional
     public MaterialTechnicalResource save(MaterialTechnicalResource materialTechnicalResource) {
         return resources.add(materialTechnicalResource);
+    }
+
+    public List<MaterialTechnicalResourceDto> getServices(MaterialTechnicalResourceSearchCriteria searchCriteria) {
+        return resources.getServices(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.toList());
     }
 }
