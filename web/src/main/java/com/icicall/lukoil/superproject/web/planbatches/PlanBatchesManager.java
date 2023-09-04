@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -53,6 +54,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -73,6 +75,7 @@ public class PlanBatchesManager implements Serializable {
     final ResourceBundle integrationRequestStatusEnumsBundle;
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
+    final TransportationOrderService transportationOrderService;
 
     @Getter
     final Filters filters;
@@ -276,6 +279,14 @@ public class PlanBatchesManager implements Serializable {
         return stream.map(PlanBatchReportDto::getVolume)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public void exportPaymentAssignment(UUID transportationOrderId) {
+        transportationOrderService.exportPaymentAssignment(transportationOrderId);
+    }
+
+    public void exportRouteTelegram(UUID transportationOrderId) {
+        transportationOrderService.exportRouteTelegram(transportationOrderId);
     }
 
     @Component

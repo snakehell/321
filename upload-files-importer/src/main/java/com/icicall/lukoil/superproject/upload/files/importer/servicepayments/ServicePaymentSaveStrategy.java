@@ -23,7 +23,10 @@ public class ServicePaymentSaveStrategy implements EntitySaveStrategy<ServicePay
 
     @Override
     public Optional<ServicePaymentsData> save(ServicePaymentsData entity, Status.Builder<ServicePaymentsData> status) {
-        buildToDelete(entity).forEach(servicePaymentService::remove);
+        //TODO: refactor!
+        buildToDelete(entity).stream()
+                .peek(p -> p.setDeleted(true))
+                .forEach(servicePaymentService::save);
 
         List<OrderService> updated = entity.getUpdated()
                 .stream()

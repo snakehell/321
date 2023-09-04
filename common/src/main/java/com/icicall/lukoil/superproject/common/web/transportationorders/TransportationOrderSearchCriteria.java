@@ -13,4 +13,5 @@ public class TransportationOrderSearchCriteria {
     Integer planBatchId;
     String routeTelegramNumber;
     Year routeTelegramPeriod;
+    String paymentAssignmentNumber;
 }
