@@ -276,16 +276,29 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public BigDecimal getSummaryVolume() {
-        return getVolume(items.stream());
+        return getVolume(items.stream(), false);
     }
 
     public BigDecimal getSummaryVolumeBySelectedItems() {
-        return getVolume(items.stream().filter(PlanBatchReportDto::isSelected));
+        return getVolume(items.stream().filter(PlanBatchReportDto::isSelected), false);
     }
 
-    private BigDecimal getVolume(Stream<PlanBatchReportDto> stream) {
-        return stream.map(PlanBatchReportDto::getVolume)
-                .filter(Objects::nonNull)
+    public BigDecimal getSummaryShippedVolume() {
+        return getVolume(items.stream(), true);
+    }
+
+    public BigDecimal getSummaryShippedVolumeBySelectedItems() {
+        return getVolume(items.stream().filter(PlanBatchReportDto::isSelected), true);
+    }
+
+    private BigDecimal getVolume(Stream<PlanBatchReportDto> stream, boolean isShipped) {
+        Stream<BigDecimal> volumeStream;
+        if (isShipped) {
+            volumeStream = stream.map(PlanBatchReportDto::getShippedVolume);
+        } else {
+            volumeStream = stream.map(PlanBatchReportDto::getVolume);
+        }
+        return volumeStream.filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
