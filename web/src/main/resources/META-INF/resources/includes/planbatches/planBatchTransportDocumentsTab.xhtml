@@ -98,7 +98,7 @@
                        styleClass="btn-small btn-outlined"
                        value="#{applicationBundle['uploadTransportationOrderDraft']}"
                        action="#{planBatchEditor.unloadTransportationOrderDraft()}"
-                       rendered="#{selectedOrder ne null}"
+                       rendered="#{empty planBatchEditor.transportationOrders or (planBatchEditor.previewMode and selectedOrder.id eq null)}"
                        partialSubmit="true"/>
         <p:commandLink id="transportationOrderButton"
                        styleClass="btn-small btn-outlined"
