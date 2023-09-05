@@ -20,4 +20,5 @@ public class MaterialTechnicalResourceNodeDto implements Serializable, Identifia
     UUID parentId;
     boolean active;
     boolean productClass;
+    boolean selectable;
 }
