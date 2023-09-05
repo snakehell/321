@@ -13,5 +13,5 @@ public class MaterialTechnicalResourceNodeSearchCriteria {
     boolean filterEmptyNodes;
     MaterialTechnicalResourceNodeDocumentType documentType;
     CargoType cargoType;
-    boolean selectable;
+    boolean onlySelectable;
 }

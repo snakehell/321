@@ -366,7 +366,7 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
             condition = condition.and(table.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
         }
 
-        if (searchCriteria.isSelectable()) {
+        if (searchCriteria.isOnlySelectable()) {
             condition = condition.and(table.field(SELECTABLE).eq(Boolean.TRUE));
         }
 
