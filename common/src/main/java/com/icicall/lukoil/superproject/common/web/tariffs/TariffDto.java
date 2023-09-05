@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.common.web.tariffs;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.currencies.CurrencyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Unit;
-import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.MaterialTechnicalResourceDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -25,7 +25,7 @@ public class TariffDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     LocalDate startDate;
-    MaterialTechnicalResourceNodeDto serviceType;
+    MaterialTechnicalResourceDto serviceType;
     BigDecimal price;
     Unit unit;
     CurrencyDto currency;

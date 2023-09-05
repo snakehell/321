@@ -1,0 +1,121 @@
+package com.icicall.lukoil.superproject.domain.main.tankerloads;
+
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.enums.LoadType;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+import org.hibernate.envers.Audited;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
+import java.util.UUID;
+
+/**
+ * Погрузочная инструкция.
+ */
+@Entity
+@Table(name = "loading_instructions")
+@Audited
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class LoadingInstruction {
+
+    /**
+     * ID.
+     */
+    @Id
+    @Column(name = "id", columnDefinition = "uuid", nullable = false)
+    @EqualsAndHashCode.Include
+    UUID id;
+
+    /**
+     * Номер погрузочной инструкции.
+     */
+    @Column(name = "number", nullable = false)
+    @NotBlank
+    String number;
+
+    /**
+     * Дата создания инструкции.
+     */
+    @Column(name = "creation_date", nullable = false)
+    @NotNull
+    LocalDate creationDate;
+
+    /**
+     * Контрагент.
+     */
+    @ManyToOne
+    @JoinColumn(name = "counterparty_id", nullable = false)
+    @NotNull
+    Counterparty counterparty;
+
+    /**
+     * Адресат.
+     */
+    //TODO: на текущий момент делаем адресата строковым полем.
+    // Позже необходимо подтягивать значения из справочника Доверенные лицаю.
+    @Column(name = "addressee", nullable = false)
+    @NotBlank
+    String addressee;
+
+    /**
+     * Способ загрузки танкера.
+     */
+    @Column(name = "load_type")
+    @Enumerated(EnumType.STRING)
+    LoadType loadType;
+
+    /**
+     * Исполнитель.
+     */
+    @Column(name = "executor", nullable = false)
+    @NotBlank
+    String executor;
+
+    /**
+     * Тип принятия груза.
+     */
+    @ManyToOne
+    @JoinColumn(name = "cargo_acceptance_type_id")
+    CargoAcceptanceType cargoAcceptanceType;
+
+    /**
+     * Грузополучатель.
+     */
+    @Column(name = "consignee")
+    String consignee;
+
+    /**
+     * Уведомляемая сторона.
+     */
+    @ManyToOne
+    @JoinColumn(name = "notify_party_id")
+    NotifyParty notifyParty;
+
+    /**
+     * Условия фрахта.
+     */
+    @Column(name = "freight_conditions")
+    String freightConditions;
+
+    /**
+     * Условия подписания.
+     */
+    @Column(name = "signing_conditions")
+    String signingConditions;
+}

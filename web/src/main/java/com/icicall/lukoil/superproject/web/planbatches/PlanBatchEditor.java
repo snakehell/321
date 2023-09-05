@@ -87,6 +87,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterpa
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.text.MessageFormat.format;
+import static java.util.Objects.requireNonNullElse;
 import static java.util.stream.Collectors.groupingBy;
 import static org.springframework.util.ObjectUtils.getDisplayString;
 
@@ -895,15 +896,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public String getFormattedPositionNumberWithShipmentDates() {
-        var portPositionNumber = selectedTransportationOrder.getPortPositionNumber();
-        var shippingDateSince = selectedTransportationOrder.getShippingDateSince();
-        var shippingDateTill = selectedTransportationOrder.getShippingDateTill();
+        var portPositionNumber = requireNonNullElse(selectedTransportationOrder.getPortPositionNumber(), "");
+        var shippingDateSince = requireNonNullElse(selectedTransportationOrder.getShippingDateSince(), "");
+        var shippingDateTill = requireNonNullElse(selectedTransportationOrder.getShippingDateTill(), "");
 
-        if (portPositionNumber == null || shippingDateSince == null || shippingDateTill == null) {
-            return null;
-        }
-
-        return String.format("%s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
+        return String.format("№ %s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
     }
 
     public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {

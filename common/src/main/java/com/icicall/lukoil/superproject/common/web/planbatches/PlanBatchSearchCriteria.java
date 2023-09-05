@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -37,4 +38,5 @@ public class PlanBatchSearchCriteria {
     SalesPlaceDto salesPlace;
     String salesPlaceNameTemplate;
     List<TransferStatus> transferStatuses;
+    List<BusinessOperationDto> businessOperations;
 }

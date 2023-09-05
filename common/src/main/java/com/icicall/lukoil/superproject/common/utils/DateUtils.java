@@ -22,6 +22,10 @@ public final class DateUtils {
         return DateTimeFormatter.ofPattern(datePattern.getPattern());
     }
 
+    public static DateTimeFormatter getDateFormatterWithoutDots() {
+        return DateTimeFormatter.ofPattern("ddMMyyyy");
+    }
+
     public static LocalDate getStartOfMonth(@NonNull LocalDate date) {
         return date.withDayOfMonth(1);
     }
