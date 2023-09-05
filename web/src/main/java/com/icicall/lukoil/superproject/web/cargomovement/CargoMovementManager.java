@@ -232,7 +232,7 @@ public class CargoMovementManager implements Serializable {
                 .filter(CargoMovementReportDto::isSelected);
     }
 
-    public long getSelectedItems() {
+    public long getSelectedItemsNumber() {
         return getSelected().count();
     }
 
