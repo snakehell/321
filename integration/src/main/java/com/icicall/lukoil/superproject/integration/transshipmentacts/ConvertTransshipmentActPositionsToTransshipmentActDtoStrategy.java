@@ -250,13 +250,13 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                                 ? "20"
                                 : "15");
                         dto.setUomCode(KsssCodeConstants.Uom.CELSIUS);
-
                         result.add(dto);
 
                         dto = new VolumeWeightRecalculationParamDto();
                         dto.setCode("TDICH");
                         dto.setValue(df.format(i.getValue()));
                         dto.setUomCode(i.getUom().getCode());
+                        result.add(dto);
                     });
 
             actDto.setVolumeWeightRecalculationParams(result);
