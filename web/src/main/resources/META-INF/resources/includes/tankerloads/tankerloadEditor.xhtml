@@ -1,16 +1,8 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
-                xmlns:o="http://omnifaces.org/ui"
-                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:h="http://xmlns.jcp.org/jsf/html">
-
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus"
-                       var="LoadingStatusEnum"/>
 
     <h:form id="tankerloadEditorForm">
         <i:editor id="tankerloadEditor"
@@ -19,192 +11,21 @@
                   editable="#{accessLevels.canWrite()}"
                   styleClass="wide-container">
 
-            <c:set var="tankerload"
-                   value="#{tankerloadEditor.tankerload}"/>
+            <p:tabView id="tankerLoadTabs"
+                       styleClass="tabs">
+                <p:tab id="tankerLoadGeneralInfoTab"
+                       title="#{applicationBundle['tankerload']}"
+                       titleStyleClass="tab tankerLoadGeneralInfoTabLink">
+                    <ui:include src="tankerLoadGeneralInfoTab.xhtml"/>
+                </p:tab>
 
-            <div class="row">
-                <i:selectOneMenu value="#{tankerload.cargoType}"
-                                 label="#{applicationBundle['cargoType']}"
-                                 required="true"
-                                 styleClass="col s12 m6">
-                    <f:selectItem/>
-                    <f:selectItems value="#{availableCargoTypes.values}"
-                                   var="cargoType"
-                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
-                </i:selectOneMenu>
-
-                <super:routeNodeChooser label="#{applicationBundle['port']}"
-                                        value="#{tankerload.departurePoint}"
-                                        required="true"
-                                        styleClass="col s12 m6"/>
-
-                <i:inputText label="#{applicationBundle['loadingOrderPosition']}"
-                             value="#{tankerload.loadingOrderPosition}"
-                             styleClass="col s12 m6"/>
-
-                <i:inputText label="#{applicationBundle['berth']}"
-                             value="#{tankerload.berth}"
-                             styleClass="col s12 m6"/>
-
-                <i:datepicker label="#{applicationBundle['shippingDate']}, #{applicationBundle['sinceLowerCase']}"
-                              value="#{tankerload.shippingDateSince}"
-                              required="true"
-                              styleClass="col s12 m3"/>
-
-                <i:datepicker label="#{applicationBundle['shippingDate']}, #{applicationBundle['tillLowerCase']}"
-                              value="#{tankerload.shippingDateTill}"
-                              required="true"
-                              styleClass="col s12 m3"/>
-
-                <i:datepicker label="#{applicationBundle['actualLoadingDate']}"
-                              value="#{tankerloadEditor.actualLoadingDate}"
-                              disabled="true"
-                              styleClass="col s12 m6"/>
-
-                <super:tankerChooser id="tankerChooser"
-                                     label="#{applicationBundle['tanker']}"
-                                     value="#{tankerload.tanker}"
-                                     onChange="onTankerChange()"
-                                     styleClass="col s12 m6"/>
-
-                <p:remoteCommand name="onTankerChange"
-                                 process="@this tankerChooser"
-                                 update="tankerCountry"
-                                 partialSubmit="true"/>
-
-                <i:inputText id="tankerCountry"
-                             label="#{applicationBundle['tankerCountry']}"
-                             value="#{tankerload.tanker.flag}"
-                             disabled="true"
-                             styleClass="col s12 m6"/>
-
-                <i:inputText label="#{applicationBundle['plannedGrossLoadingVolumeTon']}"
-                             value="#{tankerloadEditor.plannedGrossLoadingVolumeTon}"
-                             required="true"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
-
-                <i:inputText label="#{applicationBundle['plannedNetLoadingVolumeTon']}"
-                             value="#{tankerloadEditor.plannedNetLoadingVolumeTon}"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
-
-                <i:inputText label="#{applicationBundle['actualLoadingVolumeTon']}"
-                             value="#{tankerloadEditor.actualLoadingVolumeTon}"
-                             disabled="true"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
-
-                <i:inputText label="#{applicationBundle['actualLoadingVolumeBarrel']}"
-                             value="#{tankerloadEditor.actualLoadingVolumeBarrel}"
-                             disabled="true"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
-
-                <super:routeNodeChooser label="#{applicationBundle['destinationPort']}"
-                                        value="#{tankerload.destinationPoint}"
-                                        styleClass="col s12 m6"/>
-
-                <i:inputText label="#{applicationBundle['loadingInstructionNumber']}"
-                             value="#{tankerload.loadingInstruction}"
-                             styleClass="col s12 m6"/>
-
-                <i:selectOneMenu value="#{tankerloadEditor.loadingStatus}"
-                                 label="#{applicationBundle['loadingStatus']}"
-                                 disabled="true"
-                                 styleClass="col s12 m6">
-                    <f:selectItems value="#{LoadingStatusEnum.values()}"
-                                   var="loadingStatusEnum"
-                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
-                </i:selectOneMenu>
-
-                <super:counterpartyChooser label="#{applicationBundle['buyer']}"
-                                           value="#{tankerload.customer}"
-                                           styleClass="col s12 m6"/>
-
-                <div class="editor-block">
-                    <div class="row">
-                        <h:outputText value="#{applicationBundle['relatedBatches']}"
-                                      styleClass="editor-block-title"/>
-                    </div>
-
-                    <!--@elvariable id="rowIndex" type="int"-->
-                    <p:dataTable id="tankerloadPlanBatchesTable"
-                                 value="#{tankerloadEditor.tankerloadPlanBatches}"
-                                 var="tankerloadPlanBatch"
-                                 rowIndexVar="rowIndex"
-                                 tableStyleClass="if-data-table highlight"
-                                 emptyMessage="#{dataTableBundle['noData']}">
-
-                        <p:column styleClass="action">
-                            <f:facet name="header">
-                                <p:commandLink action="#{tankerloadEditor.addRelatedPlanBatch()}"
-                                               process="tankerloadPlanBatchesTable"
-                                               update="tankerloadPlanBatchesTable"
-                                               partialSubmit="true"
-                                               styleClass="btn-flat"
-                                               title="#{portalBundle['add']}">
-                                    <i class="fa fa-plus-circle"/>
-                                </p:commandLink>
-                            </f:facet>
-
-                            <p:commandLink
-                                    action="#{tankerloadEditor.removeRelatedPlanBatch(tankerloadPlanBatch)}"
-                                    process="@this"
-                                    update="tankerloadPlanBatchesTable"
-                                    partialSubmit="true"
-                                    styleClass="btn-flat">
-                                <p:confirm header="#{portalBundle['deleteRecord']}"
-                                           message="#{portalBundle['deleteConfirmation']}"/>
-                                <i class="fa fa-trash-o"/>
-                            </p:commandLink>
-                        </p:column>
-
-                        <p:column headerText="#{applicationBundle['batchNumber']}"
-                                  styleClass="short-text">
-                            <super:planBatchChooser id="planBatchChooser"
-                                                    value="#{tankerloadPlanBatch.planBatch}"
-                                                    required="true"
-                                                    onChange="onPlanBatchChange_#{rowIndex}()"/>
-
-                            <p:remoteCommand name="onPlanBatchChange_#{rowIndex}"
-                                             process="@this planBatchChooser"
-                                             update="cargoName volumeNetTon orderNumber routeTelegramNumber"
-                                             partialSubmit="true"/>
-                        </p:column>
-
-                        <p:column headerText="#{applicationBundle['batchCargo']}"
-                                  styleClass="long-text">
-                            <h:outputText id="cargoName"
-                                          value="#{tankerloadPlanBatch.cargoName}"/>
-                        </p:column>
-
-                        <p:column headerText="#{applicationBundle['netWeight']}"
-                                  styleClass="numeric">
-                            <h:outputText id="volumeNetTon"
-                                          value="#{tankerloadPlanBatch.volumeNetTon}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
-                            </h:outputText>
-                        </p:column>
-
-                        <p:column headerText="#{applicationBundle['orderNumber']}"
-                                  styleClass="short-text">
-                            <h:outputText id="orderNumber"
-                                          value="#{tankerloadPlanBatch.planBatch.transportationOrder.number}"/>
-                        </p:column>
-
-                        <p:column headerText="#{applicationBundle['routeTelegramNumber']}"
-                                  styleClass="short-text">
-                            <h:outputText id="routeTelegramNumber"
-                                          value="#{tankerloadPlanBatch.planBatch.transportationOrder.routeTelegramNumber}"/>
-                        </p:column>
-                    </p:dataTable>
-                </div>
-            </div>
+                <p:tab id="loadingInstructionTab"
+                       title="#{applicationBundle['loadingInstruction']}"
+                       rendered="#{tankerloadEditor.tankerload.loadingInstruction ne null}"
+                       titleStyleClass="tab loadingInstructionTabLink">
+                    <ui:include src="loadingInstructionTab.xhtml"/>
+                </p:tab>
+            </p:tabView>
         </i:editor>
     </h:form>
 </ui:composition>

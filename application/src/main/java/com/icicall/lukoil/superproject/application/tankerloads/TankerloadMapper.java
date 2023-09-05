@@ -21,7 +21,8 @@ import java.util.UUID;
         RouteNodeMapper.class,
         CounterpartyMapper.class,
         TankerMapper.class,
-        AmountMapper.class
+        AmountMapper.class,
+        LoadingInstructionMapper.class
 })
 public abstract class TankerloadMapper extends AbstractEntityMapper<Tankerload, TankerloadDto, UUID>
         implements DtoMapper<Tankerload, TankerloadDto> {

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static java.util.stream.Collectors.toList;
 
@@ -23,6 +24,17 @@ public class BusinessOperationService {
 
     public List<BusinessOperationDto> getAllByPlanBatchType(@NonNull PlanBatchType planBatchType) {
         return businessOperations.getAllByPlanBatchType(planBatchType)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
+    }
+
+    public BusinessOperationDto get(UUID id) {
+        return mapper.mapToDto(businessOperations.get(id));
+    }
+
+    public List<BusinessOperationDto> getAll() {
+        return businessOperations.getAll()
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
