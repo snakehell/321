@@ -18,24 +18,21 @@
                                         styleClass="card">
                     <f:facet name="filters">
                         <div class="row">
-                            <super:counterpartyChooser id="producerChooser"
-                                                       label="#{applicationBundle['producer']}"
+                            <super:counterpartyChooser label="#{applicationBundle['producer']}"
                                                        value="#{cargoFlowManager.filters.producer}"
                                                        styleClass="col s12 m6 xl12"/>
 
-                            <super:routeNodeChooser id="departurePointChooser"
-                                                    styleClass="col s12 m6 xl12"
-                                                    label="#{applicationBundle['departurePoint']}"
-                                                    value="#{cargoFlowManager.filters.departurePoint}"/>
+                            <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
+                                                    value="#{cargoFlowManager.filters.departurePoint}"
+                                                    styleClass="col s12 m6 xl12"/>
 
-                            <super:routeNodeChooser id="destinationPointChooser"
-                                                    styleClass="col s12 m6 xl12"
-                                                    label="#{applicationBundle['destinationPoint']}"
-                                                    value="#{cargoFlowManager.filters.destinationPoint}"/>
+                            <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
+                                                    value="#{cargoFlowManager.filters.destinationPoint}"
+                                                    styleClass="col s12 m6 xl12"/>
 
-                            <super:salesPlaceChooser styleClass="col s12 m6 xl12"
-                                                     label="#{applicationBundle['salesPlace']}"
-                                                     value="#{cargoFlowManager.filters.salesPlace}"/>
+                            <super:salesPlaceChooser label="#{applicationBundle['salesPlace']}"
+                                                     value="#{cargoFlowManager.filters.salesPlace}"
+                                                     styleClass="col s12 m6 xl12"/>
                         </div>
                     </f:facet>
 

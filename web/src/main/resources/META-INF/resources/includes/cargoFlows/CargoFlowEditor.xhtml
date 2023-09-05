@@ -29,14 +29,12 @@
                              disabled="true"
                              styleClass="col s12 m12"/>
 
-                <super:counterpartyChooser id="producerChooser"
-                                           value="#{cargoFlow.producer}"
+                <super:counterpartyChooser value="#{cargoFlow.producer}"
                                            label="#{applicationBundle['producer']}"
                                            required="true"
                                            styleClass="col s12 m6"/>
 
-                <super:routeNodeChooser id="departurePointChooser"
-                                        value="#{cargoFlow.departurePoint}"
+                <super:routeNodeChooser value="#{cargoFlow.departurePoint}"
                                         label="#{applicationBundle['departurePoint']}"
                                         required="true"
                                         styleClass="col s12 m6"/>
