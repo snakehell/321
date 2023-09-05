@@ -36,6 +36,7 @@ import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
+import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -53,11 +54,13 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -66,6 +69,8 @@ import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.
 import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
 import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SENT;
 import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SUCCESS;
+import static java.util.Comparator.nullsLast;
+import static java.util.Comparator.reverseOrder;
 
 @Component
 @ViewScoped
@@ -80,6 +85,7 @@ public class PlanBatchesManager implements Serializable {
     final ResourceBundle applicationBundle;
     final TransportationOrderService transportationOrderService;
     final BusinessOperationService businessOperationService;
+    final DataTableContextSorter<PlanBatchReportDto> dataTableContextSorter;
 
     @Getter
     final Filters filters;
@@ -98,6 +104,7 @@ public class PlanBatchesManager implements Serializable {
         if (filters.isFilledCorrectly()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
             fillModifiedPlanBatches();
+            sortItems(items);
         }
     }
 
@@ -113,7 +120,18 @@ public class PlanBatchesManager implements Serializable {
 
         items = planBatchService.getReports(filters.toSearchCriteria());
         fillModifiedPlanBatches();
+        sortItems();
         filters.save();
+    }
+
+    private void sortItems() {
+        Consumer<List<PlanBatchReportDto>> sorter = this::sortItems;
+
+        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.PLAN_BATCHES, sorter, items);
+    }
+
+    private void sortItems(List<PlanBatchReportDto> list) {
+        list.sort(Comparator.comparing(PlanBatchReportDto::getId, nullsLast(reverseOrder())));
     }
 
     public void onAllSelected() {
