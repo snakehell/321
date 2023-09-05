@@ -31,7 +31,7 @@
                         &#160;
                         <i:datepicker id="calcDate"
                                       label=""
-                                      value="#{routeCostProcessor.calculationProperty.tariffStartDate}">
+                                      value="#{routeSectionsTableManager.tariffStartDate}">
                             <p:ajax event="change"
                                     partialSubmit="true"
                                     process="@this"
@@ -42,7 +42,7 @@
                         &#160;
                         <i:inputText id="volumeTons"
                                      styleClass="numeric"
-                                     value="#{routeCostProcessor.calculationProperty.volume}">
+                                     value="#{routeSectionsTableManager.volume}">
                             <p:ajax event="change"
                                     partialSubmit="true"
                                     process="@this"

@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component;
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -37,7 +38,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class RouteSectionsTableManager {
-    final RouteCostProcessor routeCostProcessor;
     final RouteSectionOrderProcessor routeSectionOrderProcessor;
     final ResourceBundle messagesBundle;
 
@@ -55,6 +55,16 @@ public class RouteSectionsTableManager {
     @Setter
     String total;
 
+    @Getter
+    @Setter
+    LocalDate tariffStartDate;
+
+    @Getter
+    @Setter
+    BigDecimal volume;
+
+    RouteCostProcessor routeCostProcessor;
+
     public void init(RouteDto route) {
         if (route == null) {
             return;
@@ -65,6 +75,10 @@ public class RouteSectionsTableManager {
                 .stream()
                 .sorted(Comparator.comparing(RouteSectionDto::getOrdinal, Comparator.naturalOrder()))
                 .collect(Collectors.toCollection(ArrayList::new));
+
+        this.tariffStartDate = LocalDate.now();
+        this.volume = BigDecimal.ONE;
+        this.routeCostProcessor = new RouteCostProcessor();
 
         this.total = getFormattedCostForRoute();
     }
@@ -137,7 +151,7 @@ public class RouteSectionsTableManager {
             return "";
         }
 
-        var summedByCurrency = routeCostProcessor.calculateCostForRoute(routeSections);
+        var summedByCurrency = routeCostProcessor.calculateCostForRoute(routeSections, tariffStartDate, volume);
 
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
@@ -148,7 +162,8 @@ public class RouteSectionsTableManager {
         }
 
         var summedByCurrency =
-                routeCostProcessor.calculateCostForServiceProvider(routeSections, serviceProvider);
+                routeCostProcessor.calculateCostForServiceProvider(
+                        routeSections, serviceProvider, tariffStartDate, volume);
 
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
@@ -158,21 +173,19 @@ public class RouteSectionsTableManager {
             return "";
         }
 
-        var summedByCurrency = routeCostProcessor.calculateCostForTariffSection(tariffSection);
+        var summedByCurrency = routeCostProcessor.calculateCostForTariffSection(tariffSection, tariffStartDate, volume);
 
         return routeCostProcessor.getFormattedCost(summedByCurrency);
     }
 
     public String getFormattedCostForTariff(TariffDto tariff) {
-        var cost = routeCostProcessor.calculateCostForTariff(tariff);
+        var cost = routeCostProcessor.calculateCostForTariff(tariff, volume);
 
-        if (cost.equals(BigDecimal.ZERO)) {
+        if (cost.signum() == 0) {
             return "";
         }
 
-        var formattedCost = routeCostProcessor.formatDecimalValue(cost);
-
-        return String.format("%s %s", formattedCost, tariff.getCurrency().getName());
+        return routeCostProcessor.getFormattedCost(cost, tariff.getCurrency());
     }
 
     private void validateRouteBeforeCalculation() {
@@ -186,7 +199,7 @@ public class RouteSectionsTableManager {
 
     private boolean isPresentEmptyLength(TariffSectionDto tariffSection) {
         Predicate<TariffDto> validateTariff = t -> (t.getUnit() == Unit.TKM_1 || t.getUnit() == Unit.TKM_100)
-                && (tariffSection.getLength() == null || tariffSection.getLength().equals(BigDecimal.ZERO));
+                && (tariffSection.getLength() == null || tariffSection.getLength().signum() == 0);
 
         return getTariffsFilteredByDate(tariffSection)
                 .stream()
@@ -198,8 +211,7 @@ public class RouteSectionsTableManager {
             return Collections.emptyList();
         }
 
-        return TariffHelper.getTariffsFilteredByDate(
-                tariffSection.getTariffs(), routeCostProcessor.getCalculationProperty().getTariffStartDate());
+        return TariffHelper.getTariffsFilteredByDate(tariffSection.getTariffs(), tariffStartDate);
 
     }
 

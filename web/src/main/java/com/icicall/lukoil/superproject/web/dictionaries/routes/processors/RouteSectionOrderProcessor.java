@@ -7,7 +7,6 @@ import org.primefaces.event.ReorderEvent;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -16,11 +15,10 @@ public class RouteSectionOrderProcessor {
     public void validateMovedRouteSection(ReorderEvent event,
                                           List<RouteSectionDto> routeSections,
                                           RouteSectionDto movedRouteSection) throws TariffSectionReorderException {
-        int providerSizeByMovedRouteSection = routeSections
-                .stream()
-                .collect(Collectors.groupingBy(rs -> rs.getTariffSection().getServiceProvider()))
-                .get(movedRouteSection.getTariffSection().getServiceProvider())
-                .size();
+        long providerSizeByMovedRouteSection = routeSections.stream()
+                .filter(rs -> rs.getTariffSection().getServiceProvider()
+                        .equals(movedRouteSection.getTariffSection().getServiceProvider()))
+                .count();
 
         RouteSectionDto previous = null;
         if (event.getToIndex() - 1 >= 0) {
