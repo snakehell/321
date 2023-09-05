@@ -35,6 +35,7 @@ import com.icicall.lukoil.superproject.web.converters.ShipmentConditionFilterCon
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
+import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -54,6 +55,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -75,6 +77,7 @@ public class CargoMovementManager implements Serializable {
     final TransshipmentActCopyStrategy copyStrategy;
     final ResourceBundle messagesBundle;
     final Uoms uoms;
+    final DataTableContextSorter<CargoMovementReportDto> dataTableContextSorter;
 
     @Getter
     final Filters filters;
@@ -86,20 +89,30 @@ public class CargoMovementManager implements Serializable {
     @Setter
     boolean allSelected;
 
+    boolean viewIsCreated = false;
+
     @PostConstruct
     private void init() {
         update();
+        viewIsCreated = true;
     }
 
     public void update() {
         items = cargoMovementService.getReports(filters.toSearchCriteria());
-        items.sort(Comparator.comparing(CargoMovementReportDto::getDate, nullsLast(reverseOrder()))
-                .thenComparing(CargoMovementReportDto::getOperation, nullsLast(naturalOrder()))
-                .thenComparing(dto -> dto.getShipmentCondition().getName(), nullsLast(naturalOrder()))
-                .thenComparing(CargoMovementReportDto::getVehicleNumber, nullsLast(naturalOrder()))
-                .thenComparing(CargoMovementReportDto::getNumber, nullsLast(naturalOrder())));
 
+        sortItems();
         filters.save();
+    }
+
+    private void sortItems() {
+        Consumer<List<CargoMovementReportDto>> sorter = items ->
+                items.sort(Comparator.comparing(CargoMovementReportDto::getDate, nullsLast(reverseOrder()))
+                        .thenComparing(dto -> dto.getOperation().getSortNumber(), nullsLast(naturalOrder()))
+                        .thenComparing(dto -> dto.getShipmentCondition().getName(), nullsLast(naturalOrder()))
+                        .thenComparing(CargoMovementReportDto::getMtrName, nullsLast(naturalOrder()))
+                        .thenComparing(dto -> dto.getOperationPoint().getName(), nullsLast(naturalOrder())));
+
+        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT, sorter, items, viewIsCreated);
     }
 
     public void onAllSelected() {

@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.web.converters.DataTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
+import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -28,10 +29,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
+import java.util.function.Consumer;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 import static java.util.Comparator.comparing;
-import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsFirst;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
@@ -45,6 +46,7 @@ public class FilesLoadingManager {
     final UploadDocumentEventService uploadDocumentEventService;
     final UploadDocumentService uploadDocumentService;
     final ResourceBundle enumsBundle;
+    final DataTableContextSorter<UploadDocumentEventDto> dataTableContextSorter;
 
     @Getter
     final Filters filters;
@@ -53,14 +55,16 @@ public class FilesLoadingManager {
 
     public void update() {
         items = uploadDocumentEventService.getAll(filters.toSearchCriteria());
-
-        items.sort(comparing(UploadDocumentEventDto::getUploadTimestamp, nullsLast(reverseOrder()))
-                .thenComparing(UploadDocumentEventDto::getUploadUsername, nullsFirst(naturalOrder()))
-                .thenComparing(UploadDocumentEventDto::getProcessedTimestamp, nullsFirst(naturalOrder()))
-                .thenComparing(UploadDocumentEventDto::getProcessedUsername, nullsFirst(naturalOrder()))
-                .thenComparing(UploadDocumentEventDto::getFileName, nullsFirst(naturalOrder())));
-
+        sortItems();
         filters.save();
+    }
+
+    private void sortItems() {
+        Consumer<List<UploadDocumentEventDto>> sorter = items ->
+                items.sort(comparing(UploadDocumentEventDto::getUploadTimestamp, nullsLast(reverseOrder()))
+                        .thenComparing(UploadDocumentEventDto::getProcessedTimestamp, nullsFirst(reverseOrder())));
+
+        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.FILES_LOADING, sorter, items);
     }
 
     public void downloadDocument(UploadDocumentEventDto dto) throws IOException {

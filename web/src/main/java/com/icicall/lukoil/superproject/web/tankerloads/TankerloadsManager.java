@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.LoadingStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -29,10 +30,15 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.Consumer;
+
+import static java.util.Comparator.nullsLast;
+import static java.util.Comparator.reverseOrder;
 
 @Component
 @ViewScoped
@@ -43,6 +49,7 @@ public class TankerloadsManager implements Serializable {
     final TankerloadCopyStrategy copyStrategy;
     final ResourceBundle messagesBundle;
     final UomService uomService;
+    final DataTableContextSorter<TankerloadReportDto> dataTableContextSorter;
 
     @Getter
     final Filters filters;
@@ -50,15 +57,25 @@ public class TankerloadsManager implements Serializable {
     @Getter
     List<TankerloadReportDto> items;
 
+    boolean viewIsCreated = false;
+
     @PostConstruct
     private void init() {
         update();
+        viewIsCreated = true;
     }
 
     public void update() {
         items = tankerloadService.getReport(filters.toSearchCriteria());
-
+        sortItems();
         filters.save();
+    }
+
+    private void sortItems() {
+        Consumer<List<TankerloadReportDto>> sorter = items ->
+                items.sort(Comparator.comparing(TankerloadReportDto::getShippingDateSince, nullsLast(reverseOrder())));
+
+        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.TANKERLOADS, sorter, items, viewIsCreated);
     }
 
     public TankerloadDto create() {
