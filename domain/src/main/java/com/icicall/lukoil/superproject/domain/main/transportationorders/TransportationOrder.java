@@ -102,7 +102,7 @@ public class TransportationOrder {
     int changeNumber = 0;
 
     /**
-     * Исходящий номер заказа (с началом каждого года заказы создаются с номером 1).
+     * Исходящий номер письма (с началом каждого года заказы создаются с номером 1).
      */
     @Column(name = "outgoing_number")
     Integer outgoingNumber;

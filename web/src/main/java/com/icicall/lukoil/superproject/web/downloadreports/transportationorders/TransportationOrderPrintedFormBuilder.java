@@ -16,7 +16,6 @@ import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.apache.commons.lang3.ObjectUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -95,7 +94,7 @@ public class TransportationOrderPrintedFormBuilder {
     }
 
     private String buildOutgoingNumberFull(CargoType cargoType, Integer outgoingNumber, LocalDate outgoingNumberDate) {
-        if (ObjectUtils.allNull(outgoingNumber, outgoingNumberDate)) {
+        if (outgoingNumber == null && outgoingNumberDate == null) {
             return "";
         }
 
