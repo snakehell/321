@@ -2,15 +2,19 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
@@ -44,12 +48,14 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TankerloadEditor implements EditorController<TankerloadDto> {
     private static final String DEFAULT_CONSIGNEE_VALUE = "TO THE ORDER OF ";
-    public static final String DEFAULT_SIGNING_CONDITIONS_VALUE =
+    private static final String DEFAULT_SIGNING_CONDITIONS_VALUE =
             "EACH ORIGINAL TO BE ORIGINALLY SIGNED BY MASTER OR AGENTS AND SHOWING VESSEL'S STAMP";
-    public static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHAR\"";
+    private static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHAR\"";
+    private static final String DEFAULT_ADDRESSEE = "Mr. A. ZASHIHIN";
 
     final TankerloadService tankerloadService;
     final UomService uomService;
+    final CounterpartyService counterpartyService;
     final User user;
 
     @Getter
@@ -83,10 +89,14 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     LoadingStatus loadingStatus = LoadingStatus.AWAITING;
 
+    @Getter
+    List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
+
     @Override
     public void prepare(TankerloadDto tankerload) {
         this.tankerload = tankerload;
 
+        this.allInstructionDocumentTypes = getAllDocumentTypes();
         fillActualLoadingData();
         fillVolumes();
         fillPlanBatchTankerloads();
@@ -180,12 +190,28 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .executor(user.getFullName())
                 .freightConditions(DEFAULT_FREIGHT_CONDITIONS_VALUE)
                 .signingConditions(DEFAULT_SIGNING_CONDITIONS_VALUE)
+                .counterparty(getCounterparty())
+                .addressee(DEFAULT_ADDRESSEE)
                 .consignee(getConsignee())
                 .build();
         tankerload.setLoadingInstruction(loadingInstructionDto);
+        loadingInstructionDto.setDocuments(buildLoadingInstructionDocuments());
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
+    }
+
+    private List<LoadingInstructionDocumentDto> buildLoadingInstructionDocuments() {
+        List<LoadingInstructionDocumentDto> loadingInstructionDocuments = new ArrayList<>();
+        getBindingDocumentTypes().forEach(d -> {
+            loadingInstructionDocuments.add(LoadingInstructionDocumentDto.builder()
+                    .id(UUID.randomUUID())
+                    .loadingInstructionDocumentType(d)
+                    .originalsNumber("1")
+                    .copiesNumber("6")
+                    .build());
+        });
+        return loadingInstructionDocuments;
     }
 
     public String getInstructionPosition() {
@@ -203,7 +229,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
     }
 
-    public String getConsignee() {
+    private String getConsignee() {
         if (tankerload.getCustomer() != null) {
             if (tankerload.getCustomer().getEnglishName() != null) {
                 return DEFAULT_CONSIGNEE_VALUE + tankerload.getCustomer().getEnglishName();
@@ -213,12 +239,44 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         return null;
     }
 
+    private CounterpartyDto getCounterparty() {
+        return counterpartyService.getByCode(KsssCodeConstants.Counterparties.LUKOIL_CHERNOMORYE_CODE);
+    }
+
     public List<CargoAcceptanceTypeDto> getCargoAcceptanceTypes() {
         return tankerloadService.getAllCargoAcceptanceTypes();
     }
 
     public List<NotifyPartyDto> getNotifyParties() {
         return tankerloadService.getAllNotifyParties();
+    }
+
+    public void createEmptyDocument() {
+        tankerload.getLoadingInstruction().getDocuments().add(LoadingInstructionDocumentDto.builder()
+                .id(UUID.randomUUID())
+                .build());
+    }
+
+    public void removeDocument(LoadingInstructionDocumentDto loadingInstructionDocument) {
+        tankerload.getLoadingInstruction().getDocuments().remove(loadingInstructionDocument);
+    }
+
+    public List<LoadingInstructionDocumentTypeDto> getBindingDocumentTypes() {
+        return tankerloadService.getAllDocumentTypes(true);
+    }
+
+    public List<LoadingInstructionDocumentTypeDto> getAllAvailableDocumentTypes() {
+        return allInstructionDocumentTypes.stream()
+                .filter(d -> !tankerload.getLoadingInstruction()
+                        .getDocuments().stream()
+                        .map(LoadingInstructionDocumentDto::getLoadingInstructionDocumentType)
+                        .collect(Collectors.toList())
+                        .contains(d))
+                .collect(Collectors.toList());
+    }
+
+    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
+        return tankerloadService.getAllDocumentTypes(null);
     }
 
     @Getter

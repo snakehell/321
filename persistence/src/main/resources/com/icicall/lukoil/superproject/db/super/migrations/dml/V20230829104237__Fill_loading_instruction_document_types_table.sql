@@ -1,0 +1,15 @@
+insert into loading_instruction_document_types values
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'BILLS OF LADING', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'CERTIFICATE OF QUALITY', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'CERTIFICATE OF QUANTITY', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'CERTIFICATE OF ORIGIN', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'CARGO MANIFEST', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'TIME SHEET', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'ULLAGE REPORT', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'MSTR''S RCPT FOR SAMPLES', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'MSTR''S RCPT FOR DOCUMENTS', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'MSDS', true),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'SHIP''S TANK CLEAN CERTIFICATE', false),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'MSDS (MATERIAL SAFETY DATA SHEET)', false),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'DRY TANK CERTIFICATE', false),
+                                       (md5(random()::text || clock_timestamp()::text)::uuid, 'DRY CERTIFICATE', false);

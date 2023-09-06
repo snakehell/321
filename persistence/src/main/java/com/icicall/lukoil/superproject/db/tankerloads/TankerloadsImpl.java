@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.Tankerloads;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -32,8 +33,10 @@ public class TankerloadsImpl implements Tankerloads {
     @Transactional
     public Tankerload add(Tankerload tankerload) {
         List<PlanBatch> planBatches = tankerload.getPlanBatches();
+        LoadingInstruction loadingInstruction = tankerload.getLoadingInstruction();
 
         tankerload.setPlanBatches(null);
+        tankerload.setLoadingInstruction(null);
         Tankerload savedTankerload = entityManager.merge(tankerload);
 
         List<PlanBatch> savedPlanBatches = planBatches.stream()
@@ -41,6 +44,9 @@ public class TankerloadsImpl implements Tankerloads {
                 .map(entityManager::merge)
                 .collect(Collectors.toCollection(ArrayList::new));
 
+        if (loadingInstruction != null) {
+            savedTankerload.setLoadingInstruction(entityManager.merge(loadingInstruction));
+        }
         savedTankerload.setPlanBatches(savedPlanBatches);
 
         return savedTankerload;
