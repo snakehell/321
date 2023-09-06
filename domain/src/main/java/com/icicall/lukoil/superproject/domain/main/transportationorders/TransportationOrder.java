@@ -213,6 +213,12 @@ public class TransportationOrder {
     String ccd;
 
     /**
+     * Получатель по декларации на товары.
+     */
+    @Column(name = "ccd_recipient")
+    String ccdRecipient;
+
+    /**
      * Прочие условия.
      */
     @Column(name = "conditions")

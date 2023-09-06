@@ -4,7 +4,10 @@ import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.AttorneyPrintedForm;
@@ -13,7 +16,6 @@ import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.val;
 import org.apache.commons.lang3.ObjectUtils;
 
 import java.math.BigDecimal;
@@ -27,6 +29,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.emptyStringIfNull;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
@@ -113,26 +117,6 @@ public class TransportationOrderPrintedFormBuilder {
             materialQuantityBefore = holder.getMaterialQuantityBefore();
         }
 
-        val exporter = transportationOrder.getExporter() != null
-                ? transportationOrder.getExporter().getName()
-                : "";
-
-        val shippingDateSince = transportationOrder.getShippingDateSince() != null
-                ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateSince())
-                : "";
-
-        val shippingDateTill = transportationOrder.getShippingDateTill() != null
-                ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateTill())
-                : "";
-
-        val destinationCountry = transportationOrder.getDestinationCountry() != null
-                ? transportationOrder.getDestinationCountry().getName()
-                : "";
-
-        val salesPlace = transportationOrder.getSalesPlace() != null
-                ? transportationOrder.getSalesPlace().getName()
-                : "";
-
         return TransportationOrderPrintedFormItem.builder()
                 .consignor(transportationOrder.getConsignor().getName())
                 .salesOrder(transportationOrder.getNumber())
@@ -145,19 +129,23 @@ public class TransportationOrderPrintedFormBuilder {
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())
                 // На текущий момент выводим данные по Району сбыта в поле Пункт назначения
-                .destinationPoint(salesPlace)
-                .destinationCountry(destinationCountry)
+                .destinationPoint(emptyStringIfNull(transportationOrder.getSalesPlace(), SalesPlaceDto::getName))
+                .destinationCountry(emptyStringIfNull(transportationOrder.getDestinationCountry(), CountryDto::getName))
                 .consignee(transportationOrder.getConsignee().getName())
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .market(buildMarket(transportationOrder.getMarket()))
                 .ccd(transportationOrder.getCcd())
-                .exporter(exporter)
+                .ccdRecipient(transportationOrder.getCcdRecipient())
+                .exporter(extractField(transportationOrder.getExporter(), CounterpartyDto::getName))
                 .portPositionNumber(transportationOrder.getPortPositionNumber())
-                .shippingDateSince(shippingDateSince)
-                .shippingDateTill(shippingDateTill)
+                .shippingDateSince(emptyStringIfNull(
+                        transportationOrder.getShippingDateSince(), date -> DateUtils.getDateFormatter().format(date)))
+                .shippingDateTill(emptyStringIfNull(
+                        transportationOrder.getShippingDateTill(), date -> DateUtils.getDateFormatter().format(date)))
                 .export(transportationOrder.getMarket() == Market.EXPORT)
                 .notes(transportationOrder.getNotes())
+                .conditions(null)
                 .build();
     }
 

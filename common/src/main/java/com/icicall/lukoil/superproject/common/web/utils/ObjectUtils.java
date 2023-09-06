@@ -14,4 +14,12 @@ public class ObjectUtils {
         }
         return fieldExtractor.apply(source);
     }
+
+    public static <E> String emptyStringIfNull(E source, Function<E, String> fieldExtractor) {
+        if (source == null) {
+            return "";
+        }
+
+        return fieldExtractor.apply(source);
+    }
 }
