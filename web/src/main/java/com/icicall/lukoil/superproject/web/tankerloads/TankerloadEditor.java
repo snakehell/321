@@ -2,12 +2,14 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
@@ -46,12 +48,14 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TankerloadEditor implements EditorController<TankerloadDto> {
     private static final String DEFAULT_CONSIGNEE_VALUE = "TO THE ORDER OF ";
-    public static final String DEFAULT_SIGNING_CONDITIONS_VALUE =
+    private static final String DEFAULT_SIGNING_CONDITIONS_VALUE =
             "EACH ORIGINAL TO BE ORIGINALLY SIGNED BY MASTER OR AGENTS AND SHOWING VESSEL'S STAMP";
-    public static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHAR\"";
+    private static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHAR\"";
+    private static final String DEFAULT_ADDRESSEE = "Mr. A. ZASHIHIN";
 
     final TankerloadService tankerloadService;
     final UomService uomService;
+    final CounterpartyService counterpartyService;
     final User user;
 
     @Getter
@@ -186,6 +190,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .executor(user.getFullName())
                 .freightConditions(DEFAULT_FREIGHT_CONDITIONS_VALUE)
                 .signingConditions(DEFAULT_SIGNING_CONDITIONS_VALUE)
+                .counterparty(getCounterparty())
+                .addressee(DEFAULT_ADDRESSEE)
                 .consignee(getConsignee())
                 .build();
         tankerload.setLoadingInstruction(loadingInstructionDto);
@@ -223,7 +229,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
     }
 
-    public String getConsignee() {
+    private String getConsignee() {
         if (tankerload.getCustomer() != null) {
             if (tankerload.getCustomer().getEnglishName() != null) {
                 return DEFAULT_CONSIGNEE_VALUE + tankerload.getCustomer().getEnglishName();
@@ -231,6 +237,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             return DEFAULT_CONSIGNEE_VALUE + tankerload.getCustomer().getName();
         }
         return null;
+    }
+
+    private CounterpartyDto getCounterparty() {
+        return counterpartyService.getByCode(KsssCodeConstants.Counterparties.LUKOIL_CHERNOMORYE_CODE);
     }
 
     public List<CargoAcceptanceTypeDto> getCargoAcceptanceTypes() {

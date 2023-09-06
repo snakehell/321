@@ -15,6 +15,7 @@
         <cc:attribute name="eagerLoading" type="boolean" default="false"/>
         <cc:attribute name="required" type="java.lang.Boolean"/>
         <cc:attribute name="disabled" type="java.lang.Boolean"/>
+        <cc:attribute name="englishEnable" type="java.lang.Boolean" default="false"/>
         <cc:attribute name="onChange"
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
@@ -31,7 +32,9 @@
                        popupTitle="#{cc.attrs.popupTitle}"
                        eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{counterparty -> counterparty.name}"
+                       valueFormatter="#{counterparty -> cc.attrs.englishEnable
+                                       ? counterpartyChooserManager.getFormatValue(counterparty)
+                                       : counterparty.name}"
                        renderOnSearch="nameTemplate code counterpartyRoles"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
@@ -41,6 +44,8 @@
                 <f:facet name="itemLayout">
                     <div class="name">
                         <h:outputText value="#{item.name}"/>
+                        <h:outputText rendered="#{not empty item.englishName}"
+                                      value=" / #{item.englishName}"/>
                     </div>
 
                     <div class="details">
