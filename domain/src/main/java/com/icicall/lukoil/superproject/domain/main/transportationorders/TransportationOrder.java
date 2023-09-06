@@ -103,6 +103,18 @@ public class TransportationOrder {
     int changeNumber = 0;
 
     /**
+     * Исходящий номер письма (с началом каждого года заказы создаются с номером 1).
+     */
+    @Column(name = "outgoing_number")
+    Integer outgoingNumber;
+
+    /**
+     * Дата исходящего номера заказа.
+     */
+    @Column(name = "outgoing_number_date")
+    LocalDate outgoingNumberDate;
+
+    /**
      * Рынок/Категория поставки.
      */
     @Column(name = "market", nullable = false)
@@ -200,6 +212,12 @@ public class TransportationOrder {
      */
     @Column(name = "ccd")
     String ccd;
+
+    /**
+     * Получатель по декларации на товары.
+     */
+    @Column(name = "ccd_recipient")
+    String ccdRecipient;
 
     /**
      * Прочие условия.

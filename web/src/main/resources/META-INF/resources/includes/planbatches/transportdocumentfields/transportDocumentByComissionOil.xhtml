@@ -80,9 +80,9 @@
                      styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm3' : 'm6'}"/>
 
         <i:inputText label="#{applicationBundle['otherConditions']}"
-                     value="#{selectedOrder.conditions}"
+                     value="#{if:getEnumDescriptionFromBundle(enumsBundle, selectedOrder.compoundType)}"
                      disabled="true"
-                     rendered="#{selectedOrder.conditions ne null}"
+                     rendered="#{selectedOrder.compoundType ne null}"
                      styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm6' : 'm12'}"/>
 
         <i:inputText label="#{applicationBundle['notes']}"

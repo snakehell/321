@@ -83,7 +83,8 @@
                      rendered="#{selectedOrder.market == Market.EXPORT}"
                      styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm6' : 'm3'}"/>
 
-        <i:inputText label="#{applicationBundle['customCargoDeclarationRecipientFull']}"
+        <i:inputText value="#{selectedOrder.ccdRecipient}"
+                     label="#{applicationBundle['customCargoDeclarationRecipientFull']}"
                      disabled="true"
                      rendered="#{selectedOrder.market == Market.EXPORT}"
                      styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm6' : 'm3'}"/>

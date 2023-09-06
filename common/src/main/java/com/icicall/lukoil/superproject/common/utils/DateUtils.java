@@ -1,16 +1,25 @@
 package com.icicall.lukoil.superproject.common.utils;
 
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT;
+
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class DateUtils {
     public static DateTimeFormatter getDateFormatter() {
-        return DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        return DateTimeFormatter.ofPattern(DEFAULT.getPattern());
+    }
+
+    public static DateTimeFormatter getDateFormatter(DatePattern datePattern) {
+        return DateTimeFormatter.ofPattern(datePattern.getPattern());
     }
 
     public static DateTimeFormatter getDateFormatterWithoutDots() {
@@ -31,5 +40,15 @@ public final class DateUtils {
 
     public static LocalDate getEndOfCurrentMonth() {
         return getEndOfMonth(LocalDate.now());
+    }
+
+    @AllArgsConstructor(access = AccessLevel.PRIVATE)
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    @Getter
+    public enum DatePattern {
+        DEFAULT("dd.MM.yyyy"),
+        MM("MM");
+
+        String pattern;
     }
 }
