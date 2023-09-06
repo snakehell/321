@@ -109,8 +109,10 @@
                                  jsf:rendered="#{not empty planBatchesManager.filters.businessOperations}">
                                 <h:outputText value="#{applicationBundle['businessOperation']}: "
                                               styleClass="label"/>
-                                <h:outputText value="#{businessOperationNamingHelper.convertToCodes(planBatchesManager.filters.businessOperations)}"
-                                              styleClass="value"/>
+                                <h:outputText value="#{planBatchesManager.filters.businessOperations}"
+                                              styleClass="value">
+                                    <f:converter converterId="BusinessOperationConverter"/>
+                                </h:outputText>
                             </div>
                         </div>
 
@@ -242,7 +244,7 @@
                                               styleClass="col s12 m6 xl12">
                                 <f:selectItems value="#{planBatchesManager.businessOperations}"
                                                var="businessOperation"
-                                               itemLabel="#{businessOperationNamingHelper.getDocumentNumber(businessOperation)}"/>
+                                               itemLabel="#{businessOperation.documentNumber}"/>
                             </i:selectManyMenu>
 
                             <super:counterpartyChooser label="#{applicationBundle['producer']}"
@@ -473,7 +475,7 @@
 
                         <p:column id="planBatchBusinessOperation"
                                   headerText="#{applicationBundle['businessOperationShort']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('businessOperation')}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('planBatchBusinessOperation')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{sortHelper.sortStringsAsNumbers}"
                                   sortBy="#{item.businessOperation.code}">

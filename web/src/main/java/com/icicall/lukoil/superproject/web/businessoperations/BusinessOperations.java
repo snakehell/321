@@ -1,0 +1,40 @@
+package com.icicall.lukoil.superproject.web.businessoperations;
+
+import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
+
+import javax.faces.view.ViewScoped;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Component
+@ViewScoped
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class BusinessOperations {
+    final List<BusinessOperationDto> allValues;
+    List<BusinessOperationDto> filteredValues;
+
+    public BusinessOperations(BusinessOperationService service) {
+        this.allValues = service.getAll(BusinessOperationSearchCriteria.builder().build());
+        this.allValues.sort(Comparator.comparing(BusinessOperationDto::getCode));
+        this.filteredValues = Collections.emptyList();
+    }
+
+    public List<BusinessOperationDto> getAllValues() {
+        return Collections.unmodifiableList(allValues);
+    }
+
+    public List<BusinessOperationDto> getValuesFilteredByPlanBatchType(PlanBatchType planBatchType) {
+        filteredValues = allValues.stream()
+                .filter(t -> (t.getPlanBatchType()).equals(planBatchType))
+                .collect(Collectors.toList());
+        return Collections.unmodifiableList(filteredValues);
+    }
+}

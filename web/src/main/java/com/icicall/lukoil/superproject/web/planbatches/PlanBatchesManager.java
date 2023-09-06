@@ -4,7 +4,6 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
-import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -24,6 +23,7 @@ import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
+import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
 import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
@@ -84,7 +84,7 @@ public class PlanBatchesManager implements Serializable {
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
     final TransportationOrderService transportationOrderService;
-    final BusinessOperationService businessOperationService;
+    final BusinessOperations businessOperationsKeeper;
     final DataTableContextSorter<PlanBatchReportDto> dataTableContextSorter;
 
     @Getter
@@ -109,7 +109,7 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public List<BusinessOperationDto> getBusinessOperations() {
-        return businessOperationService.getAll();
+        return businessOperationsKeeper.getAllValues();
     }
 
     public void update() {
