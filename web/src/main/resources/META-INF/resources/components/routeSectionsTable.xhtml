@@ -1,0 +1,195 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:jsf="http://xmlns.jcp.org/jsf">
+    <cc:interface>
+        <cc:attribute name="route" type="com.icicall.lukoil.superproject.common.web.routes.RouteDto"/>
+        <cc:attribute name="readOnly" type="java.lang.Boolean" default="true"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <f:event type="preRenderComponent" listener="#{routeSectionsTableManager.init(cc.attrs.route)}"/>
+
+        <div id="#{cc.clientId}"
+             jsf:rendered="#{not empty cc.attrs.route}">
+            <div class="editor-block">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['tariffSections']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+
+                <div jsf:id="calculation"
+                     jsf:rendered="#{accessLevels.canWrite()}"
+                     class="route-cost-calculation">
+                    <div class="inline-info">
+                        <h:outputText value="#{applicationBundle['costEstimationOf']}"/>
+                        &#160;
+                        <i:datepicker id="calcDate"
+                                      label=""
+                                      value="#{routeSectionsTableManager.tariffStartDate}">
+                            <p:ajax event="change"
+                                    partialSubmit="true"
+                                    process="@this"
+                                    update="@this"/>
+                        </i:datepicker>
+                        &#160;
+                        <h:outputText value="#{applicationBundle['forTheNumberOfLowerCase']}"/>
+                        &#160;
+                        <i:inputText id="volumeTons"
+                                     styleClass="numeric"
+                                     value="#{routeSectionsTableManager.volume}">
+                            <p:ajax event="change"
+                                    partialSubmit="true"
+                                    process="@this"
+                                    update="@this"/>
+                        </i:inputText>
+                        &#160;
+                        <h:outputText value="#{applicationBundle['tonnShort']}:"/>
+                        &#160;
+                        <div>
+                            <h:outputText escape="false" value="#{routeSectionsTableManager.total}"/>
+                        </div>
+
+                        <div class="right">
+                            <p:commandLink styleClass="recalculate-button btn-flat btn-outlined-neutral"
+                                           value="#{applicationBundle['recalculate']}"
+                                           partialSubmit="true"
+                                           process="@this"
+                                           action="#{routeSectionsTableManager.updateTotalValue()}"
+                                           update="#{cc.clientId}:calculation
+                                                   #{cc.clientId}:providersTable">
+                            </p:commandLink>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <super:tariffSectionLinkChooser id="tariffSectionLinkChooser"
+                                                    value="#{routeSectionsTableManager.chosenTariffSection}"
+                                                    linkStyleClass="btn-flat btn-outlined-neutral"
+                                                    cargoType="#{cc.attrs.route.cargoType}"
+                                                    onChange="onTariffSectionChosen()"
+                                                    rendered="#{not cc.attrs.readOnly}"
+                                                    existingTariffSections="#{routeSectionsTableManager.getExistingTariffSections()}"
+                                                    label="#{applicationBundle['addTariffSection']}"/>
+                    <p:remoteCommand name="onTariffSectionChosen"
+                                     process="@this tariffSectionLinkChooser"
+                                     actionListener="#{routeSectionsTableManager.addChosenTariffSection()}"
+                                     update="#{cc.clientId}:providersTable
+                                             #{cc.clientId}:calculation"
+                                     partialSubmit="true"/>
+                </div>
+
+                <!--@elvariable id="providerTable" type="com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto"-->
+                <p:dataTable id="providersTable"
+                             value="#{routeSectionsTableManager.routeSections}"
+                             var="providerTable"
+                             draggableRows="#{not cc.attrs.readOnly}"
+                             rowDragSelector="#{cc.attrs.readOnly ? '' : '.drag-selector'}"
+                             emptyMessage="#{dataTableBundle['noData']}"
+                             tableStyleClass="if-data-table highlight route-sections-table"
+                             lazy="true">
+                    <p:ajax event="rowReorder"
+                            listener="#{routeSectionsTableManager.reorderTariffSection}"
+                            update="#{cc.clientId}:providersTable"/>
+                    <p:columnGroup type="header">
+                        <p:column styleClass="action"/>
+
+                        <p:column headerText="#{applicationBundle['number']}"
+                                  styleClass="extra-short"/>
+
+                        <p:column headerText="#{applicationBundle['section']}"
+                                  styleClass="long-text"/>
+
+                        <p:column headerText="#{applicationBundle['cost']}"
+                                  styleClass="short-text numeric"/>
+                    </p:columnGroup>
+
+                    <p:headerRow groupBy="#{providerTable.tariffSection.serviceProvider.name}">
+                        <p:column styleClass="group-row long-text" colspan="3">
+                            <h:outputText value="#{applicationBundle['executor']}: " styleClass="label"/> <h:outputText value="#{providerTable.tariffSection.serviceProvider.name}"/>
+                        </p:column>
+
+                        <p:column styleClass="group-row short-text numeric">
+                            <h:outputText escape="false" value="#{routeSectionsTableManager.getFormattedCostForServiceProvider(providerTable.tariffSection.serviceProvider)}"/>
+                        </p:column>
+                    </p:headerRow>
+
+                    <p:column styleClass="nested-table-holder" colspan="4">
+                        <!--@elvariable id="routeSection" type="com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto"-->
+                        <p:dataTable id="routeSectionsTable"
+                                     value="#{providerTable}"
+                                     var="routeSection"
+                                     emptyMessage=""
+                                     tableStyleClass="if-data-table highlight hidden-thead-table route-sections-table"
+                                     lazy="true">
+                            <p:headerRow groupBy="#{routeSection}">
+                                <p:column styleClass="second-level-group-row action">
+                                    <p:commandLink action="#{routeSectionsTableManager.remove(routeSection)}"
+                                                   process="@this"
+                                                   update="#{cc.clientId}:calculation
+                                                           #{cc.clientId}:providersTable"
+                                                   rendered="#{accessLevels.canWrite() and empty routeSectionsTableManager.route.code}"
+                                                   disabled="#{cc.attrs.readOnly}"
+                                                   styleClass="btn-flat">
+                                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                   message="#{portalBundle['deleteConfirmation']}"/>
+                                        <i class="fa fa-trash-o"/>
+                                    </p:commandLink>
+                                </p:column>
+                                <p:column styleClass="second-level-group-row extra-short #{cc.attrs.readOnly ? '' : 'drag-selector'}">
+                                    <h:outputText value="#{routeSection.ordinal}"/>
+                                </p:column>
+                                <p:column styleClass="second-level-group-row long-text">
+                                    <h:outputText value="#{routeSection.tariffSection.name}"/>
+                                </p:column>
+                                <p:column styleClass="second-level-group-row short-text numeric">
+                                    <h:outputText escape="false" value="#{routeSectionsTableManager.getFormattedCostForTariffSection(routeSection.tariffSection)}"/>
+                                </p:column>
+                            </p:headerRow>
+
+                            <p:column styleClass="action"/>
+
+                            <p:column styleClass="extra-short"/>
+
+                            <p:column styleClass="nested-table-holder" colspan="2">
+                                <!--@elvariable id="tariff" type="com.icicall.lukoil.superproject.common.web.tariffs.TariffDto"-->
+                                <p:dataTable
+                                        value="#{routeSectionsTableManager.getTariffsFilteredByDate(routeSection.tariffSection)}"
+                                        var="tariff"
+                                        emptyMessage="#{applicationBundle['noTariffs']}"
+                                        tableStyleClass="if-data-table highlight hidden-thead-table">
+                                    <p:column styleClass="long-text">
+                                        <h:outputText value="#{tariff.serviceType.name}"/>
+                                    </p:column>
+                                    <p:column styleClass="short-text numeric">
+                                        <h:outputText value="#{routeSectionsTableManager.getFormattedCostForTariff(tariff)}"/>
+                                    </p:column>
+                                </p:dataTable>
+                            </p:column>
+                        </p:dataTable>
+                    </p:column>
+
+                    <p:columnGroup type="footer">
+                        <p:column styleClass="total" colspan="3">
+                            <f:facet name="footer">
+                                <h:outputText value="#{applicationBundle['total']}:"/>
+                            </f:facet>
+                        </p:column>
+
+                        <p:column styleClass="total numeric">
+                            <f:facet name="footer">
+                                <h:outputText escape="false" value="#{routeSectionsTableManager.total}"/>
+                            </f:facet>
+                        </p:column>
+                    </p:columnGroup>
+                </p:dataTable>
+            </div>
+        </div>
+    </cc:implementation>
+</ui:composition>

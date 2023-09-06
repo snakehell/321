@@ -225,7 +225,8 @@
                         <p:column id="portLoadingOrderPosition"
                                   headerText="#{applicationBundle['portLoadingOrderPosition']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('portLoadingOrderPosition')}"
-                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.shippingDateSince}">
                             <h:outputText value="#{reportItem.loadingOrderPosition},"
                                           rendered="#{not empty reportItem.loadingOrderPosition}"/>
                             <h:outputText value="#{if:formatDateTime(reportItem.shippingDateSince, 'dd.MM.yyyy')} - #{if:formatDateTime(reportItem.shippingDateTill, 'dd.MM.yyyy')}"/>

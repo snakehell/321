@@ -1,0 +1,52 @@
+.route-sections-table {
+  thead th, tbody td, tfoot td, tfoot th {
+    &.short-text {
+      width: 160px;
+      word-wrap: break-word;
+    }
+
+    &.extra-short {
+      width: 80px;
+      min-width: 80px;
+      max-width: 80px;
+    }
+
+    &.long-text {
+      width: 900px;
+      min-width: 900px;
+      max-width: 900px;
+      word-wrap: break-word;
+    }
+
+    &.total {
+      text-align: right;
+    }
+  }
+}
+
+table.route-sections-table tbody tr.ui-datatable-headerrow td.second-level-group-row.extra-short.drag-selector:hover {
+  cursor: pointer;
+}
+
+.route-cost-calculation {
+  .inline-info {
+    div {
+      display: inline-block;
+    }
+
+    .numeric input {
+      text-align: right;
+    }
+
+    input {
+      &.datepicker {
+        text-align: center;
+      }
+    }
+
+    .recalculate-button {
+      width: 150px;
+      text-align: center;
+    }
+  }
+}

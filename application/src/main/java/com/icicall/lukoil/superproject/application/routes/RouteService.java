@@ -46,6 +46,11 @@ public class RouteService {
     }
 
     @Transactional
+    public Route save(RouteDto route) {
+        return routes.add(mapper.mapToEntity(route));
+    }
+
+    @Transactional
     public Route save(Route route) {
         return routes.add(route);
     }

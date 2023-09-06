@@ -82,4 +82,10 @@ public class MaterialTechnicalResource {
      */
     @Column(name = "active")
     boolean active;
+
+    /**
+     * Признак доступности для выбора в чузере.
+     */
+    @Column(name = "selectable")
+    boolean selectable = false;
 }
