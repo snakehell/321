@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -144,7 +145,7 @@ public class TransportationOrderPrintedFormBuilder {
                         transportationOrder.getShippingDateTill(), date -> DateUtils.getDateFormatter().format(date)))
                 .export(transportationOrder.getMarket() == Market.EXPORT)
                 .notes(transportationOrder.getNotes())
-                .conditions(null)
+                .conditions(buildConditions(transportationOrder.getCompoundType()))
                 .build();
     }
 
@@ -157,6 +158,14 @@ public class TransportationOrderPrintedFormBuilder {
 
     private String buildMarket(Market market) {
         return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, market);
+    }
+
+    private String buildConditions(CompoundType compoundType) {
+        if (compoundType == null) {
+            return "";
+        }
+
+        return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, compoundType);
     }
 
     private boolean isCreation(TransportationOrderDto transportationOrder) {
