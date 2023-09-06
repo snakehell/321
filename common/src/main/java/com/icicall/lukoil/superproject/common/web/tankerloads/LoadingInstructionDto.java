@@ -11,6 +11,8 @@ import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -31,4 +33,6 @@ public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
     String consignee;
     NotifyPartyDto notifyParty;
     String signingConditions;
+    @Builder.Default
+    List<LoadingInstructionDocumentDto> documents = new ArrayList<>();
 }
