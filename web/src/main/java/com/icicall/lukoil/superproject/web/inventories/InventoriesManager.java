@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
+import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -29,8 +30,14 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
+import static java.util.Comparator.reverseOrder;
 
 @Component
 @ViewScoped
@@ -38,6 +45,7 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class InventoriesManager implements Serializable {
     final InventoryService inventoryService;
+    final DataTableContextSorter<InventoryReportDto> dataTableContextSorter;
 
     @Getter
     final Filters filters;
@@ -45,11 +53,27 @@ public class InventoriesManager implements Serializable {
     @Getter
     List<InventoryReportDto> items;
 
+    boolean viewIsCreated = false;
+
     @PostConstruct
+    public void init() {
+        update();
+        viewIsCreated = true;
+    }
+
     public void update() {
         items = inventoryService.getReports(filters.toSearchCriteria());
 
+        sortItems();
         filters.save();
+    }
+
+    private void sortItems() {
+        Consumer<List<InventoryReportDto>> sorter = items ->
+                items.sort(Comparator.comparing(InventoryReportDto::getDate, nullsLast(reverseOrder()))
+                        .thenComparing(InventoryReportDto::getTransshipmentPointName, nullsLast(naturalOrder())));
+
+        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.INVENTORIES, sorter, items, viewIsCreated);
     }
 
     public InventoryDto create() {

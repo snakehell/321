@@ -4,6 +4,9 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.Builder;
 import lombok.Value;
 
+import java.util.List;
+import java.util.UUID;
+
 @Value
 @Builder
 public class TariffSectionSearchCriteria {
@@ -12,4 +15,5 @@ public class TariffSectionSearchCriteria {
     String serviceProviderName;
     Boolean active;
     CargoType cargoType;
+    List<UUID> excludedTariffSections;
 }

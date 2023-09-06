@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.web.converters.ExternalEncodingDictionaryBelongingConverter;
 import com.icicall.lukoil.superproject.web.converters.ExternalEncodingDictionaryDocumentTypeConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
+import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +21,13 @@ import org.springframework.stereotype.Component;
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 
 @Component
 @ViewScoped
@@ -30,6 +36,7 @@ import java.util.UUID;
 public class ExternalEncodingDictionaryManager {
 
     final ExternalEncodingDictionaryService externalEncodingDictionaryService;
+    final DataTableContextSorter<ExternalEncodingDictionaryDto> dataTableContextSorter;
 
     @Getter
     final Filters filters;
@@ -37,11 +44,29 @@ public class ExternalEncodingDictionaryManager {
     @Getter
     List<ExternalEncodingDictionaryDto> items;
 
+    boolean viewIsCreated = false;
+
     @PostConstruct
+    public void init() {
+        update();
+        viewIsCreated = true;
+    }
+
     public void update() {
         items = externalEncodingDictionaryService.getAll(filters.toSearchCriteria());
 
+        sortItems();
         filters.save();
+    }
+
+    private void sortItems() {
+        Consumer<List<ExternalEncodingDictionaryDto>> sorter = items ->
+                items.sort(Comparator.comparing(ExternalEncodingDictionaryDto::getDocumentType,
+                                nullsLast(naturalOrder()))
+                        .thenComparing(ExternalEncodingDictionaryDto::getDescription, nullsLast(naturalOrder())));
+
+        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.EXTERNAL_ENCODING_DICTIONARY, sorter, items,
+                viewIsCreated);
     }
 
     public ExternalEncodingDictionaryDto create() {

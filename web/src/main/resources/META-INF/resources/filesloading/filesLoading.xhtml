@@ -185,12 +185,14 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['uploaded']}"
-                                  styleClass="text preformatted">
+                                  styleClass="text preformatted"
+                                  sortBy="#{item.uploadTimestamp}">
                             <h:outputText value="#{item.uploadedInfo}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['processed']}"
-                                  styleClass="text preformatted">
+                                  styleClass="text preformatted"
+                                  sortBy="#{item.processedTimestamp}">
                             <h:outputText value="#{item.processedInfo}"/>
                         </p:column>
 
