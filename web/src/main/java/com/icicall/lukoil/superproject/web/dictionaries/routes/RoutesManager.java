@@ -50,6 +50,12 @@ public class RoutesManager implements Serializable {
         routeService.remove(dto.getId());
     }
 
+    public RouteDto create() {
+        return RouteDto.builder()
+                .active(true)
+                .build();
+    }
+
     @Component
     @ViewScoped
     @Getter

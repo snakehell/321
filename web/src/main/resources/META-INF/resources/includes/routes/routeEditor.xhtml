@@ -2,23 +2,59 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
-                xmlns:h="http://xmlns.jcp.org/jsf/html">
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
     <h:form id="routeEditorForm">
         <i:editor id="routeEditor"
                   controller="#{routeEditor}"
                   editable="#{accessLevels.canWrite()}"
                   title="#{applicationBundle['route']}"
-                  styleClass="container">
+                  styleClass="wide-container">
 
             <c:set var="route"
                    value="#{routeEditor.route}"/>
 
             <div class="row">
+                <i:inputText value="#{route.id}"
+                             label="#{portalBundle['id']}"
+                             disabled="true"
+                             styleClass="col s12"/>
 
+                <i:inputText value="#{route.name}"
+                             label="#{applicationBundle['name']}"
+                             required="true"
+                             styleClass="col s12 m6"/>
+
+                <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                                   var="CargoType"/>
+                <i:selectOneMenu value="#{route.cargoType}"
+                                 label="#{applicationBundle['cargoType']}"
+                                 hideNoSelectionOption="true"
+                                 required="true"
+                                 styleClass="col s3">
+                    <f:selectItem noSelectionOption="true"/>
+                    <f:selectItems value="#{availableCargoTypes.values}"
+                                   var="cargoType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                    <p:ajax event="change"
+                            partialSubmit="true"
+                            process="@this"/>
+                </i:selectOneMenu>
+
+                <i:selectBooleanCheckbox value="#{route.active}"
+                                         label="#{applicationBundle['active']}"
+                                         styleClass="col s12 m3"/>
             </div>
 
-            <div class="editor-block">
-
+            <div jsf:id="tariffSections">
+                <super:routeSectionsTable id="tariffSectionsRouteTable"
+                                          readOnly="#{not empty routeEditor.route.code}"
+                                          route="#{routeEditor.route}"/>
             </div>
         </i:editor>
     </h:form>

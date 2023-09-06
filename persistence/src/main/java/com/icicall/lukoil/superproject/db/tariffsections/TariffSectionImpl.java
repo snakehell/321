@@ -13,6 +13,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
@@ -69,6 +70,10 @@ public class TariffSectionImpl implements TariffSections {
 
         if (searchCriteria.getCargoType() != null) {
             condition = condition.and(TARIFF_SECTIONS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getExcludedTariffSections())) {
+            condition = condition.and(TARIFF_SECTIONS.ID.notIn(searchCriteria.getExcludedTariffSections()));
         }
 
         return condition;

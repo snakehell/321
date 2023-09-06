@@ -10,6 +10,10 @@ table {
       text-align: right;
     }
 
+    &.nested-table-holder {
+      padding: 0;
+    }
+
     .ui-icon-circle-triangle-s {
       display: inline;
     }
@@ -99,12 +103,24 @@ table {
         font-weight: normal;
       }
     }
+
+    &.second-level-group-row {
+      background-color: #DBD9D928 !important;
+      font-weight: bold;
+      .label {
+        font-weight: normal;
+      }
+    }
   }
 
   .deleted {
     td {
       background-color: #ffe0e0;
     }
+  }
+
+  &.hidden-thead-table > thead {
+    display: none;
   }
 
   .manual-created {

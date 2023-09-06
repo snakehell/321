@@ -480,7 +480,7 @@
                                   headerText="#{applicationBundle['operation']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.operation}">
+                                  sortBy="#{item.operation.sortNumber}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.operation)}"/>
                         </p:column>
 

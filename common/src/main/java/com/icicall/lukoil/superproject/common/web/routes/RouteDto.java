@@ -9,6 +9,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -21,8 +22,10 @@ public class RouteDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     String name;
+    String code;
     CargoType cargoType;
     boolean active;
+    Instant lastChangeTimestamp;
     @Builder.Default
     List<RouteSectionDto> routeSections = new ArrayList<>();
 }

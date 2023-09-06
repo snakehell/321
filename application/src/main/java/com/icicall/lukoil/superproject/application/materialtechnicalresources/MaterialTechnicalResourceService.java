@@ -42,6 +42,11 @@ public class MaterialTechnicalResourceService {
         return resources.add(materialTechnicalResource);
     }
 
+    @Transactional
+    public MaterialTechnicalResource save(MaterialTechnicalResourceDto dto) {
+        return resources.add(mapper.mapToEntity(dto));
+    }
+
     public List<MaterialTechnicalResourceDto> getServices(MaterialTechnicalResourceSearchCriteria searchCriteria) {
         return resources.getServices(searchCriteria)
                 .stream()

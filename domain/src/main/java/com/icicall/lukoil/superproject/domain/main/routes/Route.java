@@ -17,8 +17,10 @@ import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
+import javax.persistence.Version;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -70,6 +72,14 @@ public class Route {
      */
     @Column(name = "active", nullable = false)
     boolean active = true;
+
+    /**
+     * Время последнего изменения задачи (время последнего сохранения в БД).
+     */
+    @Version
+    @Column(name = "last_change_timestamp", nullable = false)
+    @EqualsAndHashCode.Include
+    Instant lastChangeTimestamp;
 
     /**
      * Порядковые номера.
