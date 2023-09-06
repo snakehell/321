@@ -162,7 +162,7 @@ public class TransportationOrderPrintedFormBuilder {
 
     private String buildConditions(CompoundType compoundType) {
         if (compoundType == null) {
-            return "";
+            return null;
         }
 
         return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, compoundType);
