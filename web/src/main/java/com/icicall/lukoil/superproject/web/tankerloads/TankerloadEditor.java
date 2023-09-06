@@ -11,6 +11,8 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
@@ -83,10 +85,14 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     LoadingStatus loadingStatus = LoadingStatus.AWAITING;
 
+    @Getter
+    List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
+
     @Override
     public void prepare(TankerloadDto tankerload) {
         this.tankerload = tankerload;
 
+        this.allInstructionDocumentTypes = getAllDocumentTypes();
         fillActualLoadingData();
         fillVolumes();
         fillPlanBatchTankerloads();
@@ -183,9 +189,23 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .consignee(getConsignee())
                 .build();
         tankerload.setLoadingInstruction(loadingInstructionDto);
+        loadingInstructionDto.setDocuments(buildLoadingInstructionDocuments());
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
+    }
+
+    private List<LoadingInstructionDocumentDto> buildLoadingInstructionDocuments() {
+        List<LoadingInstructionDocumentDto> loadingInstructionDocuments = new ArrayList<>();
+        getBindingDocumentTypes().forEach(d -> {
+            loadingInstructionDocuments.add(LoadingInstructionDocumentDto.builder()
+                    .id(UUID.randomUUID())
+                    .loadingInstructionDocumentType(d)
+                    .originalsNumber("1")
+                    .copiesNumber("6")
+                    .build());
+        });
+        return loadingInstructionDocuments;
     }
 
     public String getInstructionPosition() {
@@ -219,6 +239,34 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     public List<NotifyPartyDto> getNotifyParties() {
         return tankerloadService.getAllNotifyParties();
+    }
+
+    public void createEmptyDocument() {
+        tankerload.getLoadingInstruction().getDocuments().add(LoadingInstructionDocumentDto.builder()
+                .id(UUID.randomUUID())
+                .build());
+    }
+
+    public void removeDocument(LoadingInstructionDocumentDto loadingInstructionDocument) {
+        tankerload.getLoadingInstruction().getDocuments().remove(loadingInstructionDocument);
+    }
+
+    public List<LoadingInstructionDocumentTypeDto> getBindingDocumentTypes() {
+        return tankerloadService.getAllDocumentTypes(true);
+    }
+
+    public List<LoadingInstructionDocumentTypeDto> getAllAvailableDocumentTypes() {
+        return allInstructionDocumentTypes.stream()
+                .filter(d -> !tankerload.getLoadingInstruction()
+                        .getDocuments().stream()
+                        .map(LoadingInstructionDocumentDto::getLoadingInstructionDocumentType)
+                        .collect(Collectors.toList())
+                        .contains(d))
+                .collect(Collectors.toList());
+    }
+
+    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
+        return tankerloadService.getAllDocumentTypes(null);
     }
 
     @Getter
