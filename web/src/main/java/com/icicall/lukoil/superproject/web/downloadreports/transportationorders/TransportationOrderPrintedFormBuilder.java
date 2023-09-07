@@ -2,8 +2,13 @@ package com.icicall.lukoil.superproject.web.downloadreports.transportationorders
 
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.AttorneyPrintedForm;
@@ -12,16 +17,20 @@ import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.val;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.emptyStringIfNull;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
@@ -50,7 +59,8 @@ public class TransportationOrderPrintedFormBuilder {
         builder.single(isSingle(transportationOrder));
         builder.cargoType(transportationOrder.getPlanBatch().getCargoType());
         builder.attorney(buildAttorney());
-        builder.executive(transportationOrder.getExecutive());
+
+        buildExecutive(builder, transportationOrder.getExecutive());
 
         return builder.build();
     }
@@ -58,12 +68,18 @@ public class TransportationOrderPrintedFormBuilder {
     private TransportationOrderPrintedFormHeaderInfo buildHeaderInfo(TransportationOrderPrintedFormHolder holder) {
         var transportationOrder = holder.getTransportationOrder();
 
+        CargoType cargoType = transportationOrder.getPlanBatch().getCargoType();
+
         return TransportationOrderPrintedFormHeaderInfo.builder()
+                .planBatchNumber(transportationOrder.getPlanBatch().getId().toString())
                 .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
                 .consignor(transportationOrder.getConsignor().getName())
-                .cargoType(buildCargoType(transportationOrder.getPlanBatch().getCargoType()))
+                .cargoType(buildCargoType(cargoType))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
+                .currentDate(DateUtils.getDateFormatter().format(LocalDate.now()))
+                .outgoingNumberFull(buildOutgoingNumberFull(cargoType,
+                        transportationOrder.getOutgoingNumber(), transportationOrder.getOutgoingNumberDate()))
                 .build();
     }
 
@@ -79,6 +95,21 @@ public class TransportationOrderPrintedFormBuilder {
         return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, cargoType).toLowerCase();
     }
 
+    private String buildOutgoingNumberFull(CargoType cargoType, Integer outgoingNumber, LocalDate outgoingNumberDate) {
+        if (outgoingNumber == null && outgoingNumberDate == null) {
+            return "";
+        }
+
+        String cargoTypeShort = cargoType == CargoType.OIL
+                ? transportationOrderPlacementBundle.getString("oilShort")
+                : transportationOrderPlacementBundle.getString("oilProductShort");
+
+        return String.format("%s-%s-%s",
+                cargoTypeShort,
+                DateUtils.getDateFormatter(DatePattern.MM).format(outgoingNumberDate),
+                outgoingNumber);
+    }
+
     private TransportationOrderPrintedFormItem buildItem(TransportationOrderPrintedFormHolder holder) {
         var transportationOrder = holder.getTransportationOrder();
 
@@ -86,26 +117,6 @@ public class TransportationOrderPrintedFormBuilder {
         if (holder.getMaterialQuantityBefore() != null) {
             materialQuantityBefore = holder.getMaterialQuantityBefore();
         }
-
-        val exporter = transportationOrder.getExporter() != null
-                ? transportationOrder.getExporter().getName()
-                : "";
-
-        val shippingDateSince = transportationOrder.getShippingDateSince() != null
-                ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateSince())
-                : "";
-
-        val shippingDateTill = transportationOrder.getShippingDateTill() != null
-                ? DateUtils.getDateFormatter().format(transportationOrder.getShippingDateTill())
-                : "";
-
-        val destinationCountry = transportationOrder.getDestinationCountry() != null
-                ? transportationOrder.getDestinationCountry().getName()
-                : "";
-
-        val salesPlace = transportationOrder.getSalesPlace() != null
-                ? transportationOrder.getSalesPlace().getName()
-                : "";
 
         return TransportationOrderPrintedFormItem.builder()
                 .consignor(transportationOrder.getConsignor().getName())
@@ -119,19 +130,23 @@ public class TransportationOrderPrintedFormBuilder {
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())
                 // На текущий момент выводим данные по Району сбыта в поле Пункт назначения
-                .destinationPoint(salesPlace)
-                .destinationCountry(destinationCountry)
+                .destinationPoint(emptyStringIfNull(transportationOrder.getSalesPlace(), SalesPlaceDto::getName))
+                .destinationCountry(emptyStringIfNull(transportationOrder.getDestinationCountry(), CountryDto::getName))
                 .consignee(transportationOrder.getConsignee().getName())
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .market(buildMarket(transportationOrder.getMarket()))
                 .ccd(transportationOrder.getCcd())
-                .exporter(exporter)
+                .ccdRecipient(transportationOrder.getCcdRecipient())
+                .exporter(extractField(transportationOrder.getExporter(), CounterpartyDto::getName))
                 .portPositionNumber(transportationOrder.getPortPositionNumber())
-                .shippingDateSince(shippingDateSince)
-                .shippingDateTill(shippingDateTill)
+                .shippingDateSince(emptyStringIfNull(
+                        transportationOrder.getShippingDateSince(), date -> DateUtils.getDateFormatter().format(date)))
+                .shippingDateTill(emptyStringIfNull(
+                        transportationOrder.getShippingDateTill(), date -> DateUtils.getDateFormatter().format(date)))
                 .export(transportationOrder.getMarket() == Market.EXPORT)
                 .notes(transportationOrder.getNotes())
+                .conditions(buildConditions(transportationOrder.getCompoundType()))
                 .build();
     }
 
@@ -146,12 +161,34 @@ public class TransportationOrderPrintedFormBuilder {
         return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, market);
     }
 
+    private String buildConditions(CompoundType compoundType) {
+        if (compoundType == null) {
+            return null;
+        }
+
+        return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, compoundType);
+    }
+
     private boolean isCreation(TransportationOrderDto transportationOrder) {
         return transportationOrder.getChangeNumber() == 0;
     }
 
     private boolean isSingle(TransportationOrderDto transportationOrder) {
         return transportationOrder.getTransportationOrderType().equals(TransportationOrderType.SINGLE);
+    }
+
+    private void buildExecutive(TransportationOrderPrintedForm.TransportationOrderPrintedFormBuilder builder,
+                                String executiveInfo) {
+        final String phoneNumberRegexp = "((\\+7)|(\\d+)|(\\(?(495|499)\\)?))";
+        Matcher phoneMatcher = Pattern.compile(phoneNumberRegexp)
+                .matcher(executiveInfo);
+
+        if (phoneMatcher.find()) {
+            builder.executive(executiveInfo.substring(0, phoneMatcher.start() - 1));
+            builder.executiveContacts(executiveInfo.substring(phoneMatcher.start()));
+        } else {
+            builder.executive(executiveInfo);
+        }
     }
 
     //TODO на текущий момент хардкодим доверенность из шаблона

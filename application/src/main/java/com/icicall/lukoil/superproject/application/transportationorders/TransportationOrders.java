@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.transportationorders;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.NonNull;
@@ -19,6 +20,8 @@ public interface TransportationOrders {
     Collection<TransportationOrder> getAll(@NonNull TransportationOrderSearchCriteria searchCriteria);
 
     int getNextSerialNumber(@NonNull UUID transportationContractId);
+
+    int getNextOutgoingNumber(CargoType cargoType);
 
     Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
 

@@ -27,6 +27,7 @@
                                    value="#{tankerload.loadingInstruction.counterparty}"
                                    label="#{applicationBundle['loadingInstructionExpeditor']}"
                                    required="true"
+                                   englishEnable="true"
                                    onChange="onExpeditorChange()"
                                    styleClass="col s12 m6"/>
 
@@ -36,10 +37,16 @@
                          update="@this expeditor"
                          partialSubmit="true"/>
 
-        <i:inputText label="#{applicationBundle['loadingInstructionAddressee']}"
+        <i:inputText id="loadingInstructionAddressee"
+                     label="#{applicationBundle['loadingInstructionAddressee']}"
                      value="#{tankerload.loadingInstruction.addressee}"
                      required="true"
-                     styleClass="col s12 m6"/>
+                     styleClass="col s12 m6">
+            <p:ajax event="change"
+                    process="@this"
+                    update="@this loadingInstructionAddressee"
+                    partialSubmit="true"/>
+        </i:inputText>
 
         <super:routeNodeChooser id="instructionPortChooser"
                                 label="#{applicationBundle['loadingInstructionPort']}"
@@ -77,7 +84,7 @@
                      styleClass="col s12 m6">
             <p:ajax event="change"
                     process="@this"
-                    update="@this
+                    update="@this instructionPosition
                             tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
                             tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPosition"
                     partialSubmit="true"/>
@@ -154,5 +161,89 @@
                          value="#{tankerload.loadingInstruction.signingConditions}"
                          styleClass="col s12 m6"/>
         </div>
+    </div>
+
+    <div class="editor-block">
+        <div class="row">
+            <h:outputText value="#{applicationBundle['documentaryInstructions']}"
+                          styleClass="editor-block-title"/>
+        </div>
+        <p:dataTable id="loadingInstructionDocumentsTable"
+                     value="#{tankerload.loadingInstruction.documents}"
+                     var="document"
+                     tableStyleClass="if-data-table highlight"
+                     emptyMessage="#{dataTableBundle['noData']}">
+
+            <p:column styleClass="action">
+                <f:facet name="header">
+                    <p:commandLink action="#{tankerloadEditor.createEmptyDocument()}"
+                                   process="loadingInstructionDocumentsTable"
+                                   rendered="#{tankerloadEditor.allInstructionDocumentTypes.size() gt tankerload.loadingInstruction.documents.size()}"
+                                   update="loadingInstructionDocumentsTable"
+                                   partialSubmit="true"
+                                   styleClass="btn-flat"
+                                   title="#{portalBundle['add']}">
+                        <i class="fa fa-plus-circle"/>
+                    </p:commandLink>
+                </f:facet>
+
+                <p:commandLink
+                        action="#{tankerloadEditor.removeDocument(document)}"
+                        process="@this"
+                        rendered="#{not document.loadingInstructionDocumentType.binding}"
+                        update="loadingInstructionDocumentsTable"
+                        partialSubmit="true"
+                        styleClass="btn-flat">
+                    <p:confirm header="#{portalBundle['deleteRecord']}"
+                               message="#{portalBundle['deleteConfirmation']}"/>
+                    <i class="fa fa-trash-o"/>
+                </p:commandLink>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['loadingInstructionDocumentType']}"
+                      styleClass="long-text">
+                <i:selectOneMenu value="#{document.loadingInstructionDocumentType}"
+                                 converter="#{selectItemsIdentifiableConverter}"
+                                 disabled="#{document.loadingInstructionDocumentType ne null}"
+                                 styleClass="col s12 m3">
+                    <f:selectItems value="#{document.loadingInstructionDocumentType ne null
+                                            ? tankerloadEditor.allInstructionDocumentTypes
+                                            : tankerloadEditor.allAvailableDocumentTypes}"
+                                   var="doc"
+                                   itemLabel="#{doc.name}"/>
+                </i:selectOneMenu>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['loadingInstructionDocumentOriginalsNumber']}"
+                      styleClass="code extra-short">
+                <i:inputText id="originalsNumber"
+                             required="true"
+                             value="#{document.originalsNumber}">
+                <p:ajax event="change"
+                        process="@this"
+                        update="@this originalsNumber"
+                        partialSubmit="true"/>
+                </i:inputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"
+                      styleClass="extra-short">
+                <i:inputText id="copiesNumber"
+                             required="true"
+                             value="#{document.copiesNumber}">
+                <p:ajax event="change"
+                        process="@this"
+                        update="@this copiesNumber"
+                        partialSubmit="true"/>
+                </i:inputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['loadingInstructionDocumentInspectorsCountersign']}"
+                      styleClass="extra-short">
+                <i:selectBooleanCheckbox value="#{document.independentInspectorsCountersign}"
+                                         styleClass="col s12">
+                </i:selectBooleanCheckbox>
+            </p:column>
+        </p:dataTable>
     </div>
 </ui:composition>

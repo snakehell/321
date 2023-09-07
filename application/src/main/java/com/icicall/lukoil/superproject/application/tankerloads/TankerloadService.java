@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
@@ -32,10 +33,11 @@ public class TankerloadService {
     LoadingInstructions loadingInstructions;
     CargoAcceptanceTypes cargoAcceptanceTypes;
     NotifyParties notifyParties;
+    LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
     TankerloadMapper mapper;
-    LoadingInstructionMapper loadingInstructionMapper;
     CargoAcceptanceTypeMapper cargoAcceptanceTypeMapper;
     NotifyPartyMapper notifyPartyMapper;
+    LoadingInstructionDocumentTypeMapper loadingInstructionDocumentTypeMapper;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
@@ -71,8 +73,7 @@ public class TankerloadService {
                 loadingInstruction.setNumber(
                         generateInstructionNumber(loadingInstruction.getCreationDate()));
             }
-            loadingInstructions.add(loadingInstructionMapper
-                    .mapToEntity(loadingInstruction));
+            tankerload.setLoadingInstruction(loadingInstruction);
         }
         tankerloads.add(mapper.mapToEntity(tankerload));
     }
@@ -81,5 +82,11 @@ public class TankerloadService {
         Integer nextNumber = loadingInstructions.getNextOrdinalNumberFor(creationDate);
         return DateUtils.getDateFormatterWithoutDots().format(creationDate)
                 + "/" + String.format("%02d", nextNumber);
+    }
+
+    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes(Boolean binding) {
+        return loadingInstructionDocumentTypes.getAll(binding).stream()
+                .map(loadingInstructionDocumentTypeMapper::mapToDto)
+                .collect(Collectors.toList());
     }
 }

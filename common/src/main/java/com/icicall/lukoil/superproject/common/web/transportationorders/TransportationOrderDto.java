@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -40,6 +41,8 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     String number;
     int serialNumber;
     int changeNumber;
+    Integer outgoingNumber;
+    LocalDate outgoingNumberDate;
     Market market;
     YearMonth shippingPeriod;
     MaterialTechnicalResourceNodeDto material;
@@ -55,6 +58,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     CounterpartyDto tariffPayer;
     CounterpartyDto exporter;
     String ccd;
+    String ccdRecipient;
     String conditions;
     String notes;
     String executive;
@@ -76,4 +80,5 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     boolean deleted;
     List<OrderServiceDto> services;
     TransportationOrderType transportationOrderType;
+    CompoundType compoundType;
 }

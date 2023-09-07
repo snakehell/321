@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.transportationorders;
 
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrders;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -10,18 +11,23 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.DatePart;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
+import java.time.LocalDate;
+import java.time.Year;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.trunc;
 
 @Repository
 @Transactional(readOnly = true)
@@ -75,6 +81,23 @@ public class TransportationOrdersImpl implements TransportationOrders {
         return query.fetchOptional(r -> r.get(maxSerialNumberField))
                 .map(maxSerialNumber -> ++maxSerialNumber)
                 .orElse(defaultSerialNumber);
+    }
+
+    @Override
+    public int getNextOutgoingNumber(CargoType cargoType) {
+        val maxOutgoingNumberField = max(TRANSPORTATION_ORDERS.OUTGOING_NUMBER);
+        LocalDate currentYear = Year.now().atDay(1);
+
+        var query = jooq.create()
+                .select(maxOutgoingNumberField)
+                .from(TRANSPORTATION_ORDERS)
+                .join(PLAN_BATCHES).on(PLAN_BATCHES.ID.eq(TRANSPORTATION_ORDERS.PLAN_BATCH_ID))
+                .where(trunc(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE, DatePart.YEAR).eq(currentYear)
+                        .and(PLAN_BATCHES.CARGO_TYPE.eq(cargoType.name())));
+
+        return query.fetchOptional(r -> r.get(maxOutgoingNumberField))
+                .map(maxOutgoingNumber -> ++maxOutgoingNumber)
+                .orElse(1);
     }
 
     @Override

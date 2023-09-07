@@ -33,4 +33,12 @@ public class CounterpartyChooserManager {
         }
         return service.getAll(searchCriteria);
     }
+
+    public String getFormatValue(CounterpartyDto counterparty) {
+        if (counterparty.getEnglishName() == null || counterparty.getEnglishName().isBlank()) {
+            return counterparty.getName();
+        }
+
+        return counterparty.getEnglishName();
+    }
 }

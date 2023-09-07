@@ -1,8 +1,11 @@
 table.tariffs-table {
   tbody {
     tr {
-      &.manual-created:hover td {
-        background-color: #faf1bd !important;
+      &.manual-created,
+      &.manual-created:hover {
+        td {
+          background-color: #faf1bd !important;
+        }
       }
     }
   }
