@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
@@ -145,6 +146,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .shippingDateTill(emptyStringIfNull(
                         transportationOrder.getShippingDateTill(), date -> DateUtils.getDateFormatter().format(date)))
                 .export(transportationOrder.getMarket() == Market.EXPORT)
+                .sea(isSea(transportationOrder.getPlanBatch()))
                 .notes(transportationOrder.getNotes())
                 .conditions(buildConditions(transportationOrder.getCompoundType()))
                 .build();
@@ -175,6 +177,10 @@ public class TransportationOrderPrintedFormBuilder {
 
     private boolean isSingle(TransportationOrderDto transportationOrder) {
         return transportationOrder.getTransportationOrderType().equals(TransportationOrderType.SINGLE);
+    }
+
+    private boolean isSea(PlanBatchDto planBatch) {
+        return planBatch.getShipmentCondition().isSea();
     }
 
     private void buildExecutive(TransportationOrderPrintedForm.TransportationOrderPrintedFormBuilder builder,
