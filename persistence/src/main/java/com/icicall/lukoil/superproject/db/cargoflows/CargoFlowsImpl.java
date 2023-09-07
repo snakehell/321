@@ -29,6 +29,7 @@ public class CargoFlowsImpl implements CargoFlows {
     EntityManager entityManager;
 
     @Override
+    @Transactional
     public CargoFlow add(CargoFlow cargoFlow) {
         return entityManager.merge(cargoFlow);
     }
