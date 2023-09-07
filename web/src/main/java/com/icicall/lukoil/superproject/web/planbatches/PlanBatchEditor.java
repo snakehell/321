@@ -46,6 +46,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
@@ -116,6 +117,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
     final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle transportationOrderPlacementBundle;
+    final ResourceBundle applicationBundle;
     final User currentUser;
 
     @Getter
@@ -917,6 +919,21 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         var shippingDateTill = requireNonNullElse(selectedTransportationOrder.getShippingDateTill(), "");
 
         return String.format("№ %s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
+    }
+
+    public String getCcdDescription() {
+        if (planBatch == null || planBatch.getId() == null) {
+            return null;
+        }
+
+        String ccd = selectedTransportationOrder.getCcd();
+        if (!StringUtils.isBlank(ccd)) {
+            return ccd;
+        }
+
+        return planBatch.getShipmentCondition().isSea()
+                ? applicationBundle.getString("centralEnergyCustoms")
+                : applicationBundle.getString("willBeProvidedAdditionally");
     }
 
     public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {
