@@ -1,0 +1,77 @@
+package com.icicall.lukoil.superproject.web.dictionaries.cargoflows;
+
+import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
+import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.PostConstruct;
+import javax.faces.view.ViewScoped;
+import java.io.Serializable;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
+@Component
+@ViewScoped
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class CargoFlowManager implements Serializable {
+    final CargoFlowService cargoFlowService;
+
+    @Getter
+    final Filters filters;
+
+    @Getter
+    List<CargoFlowDto> items = Collections.emptyList();
+
+    @PostConstruct
+    public void init() {
+        update();
+    }
+
+    public void update() {
+        items = cargoFlowService.getAll(filters.toSearchCriteria());
+    }
+
+    public CargoFlowDto get(@NonNull UUID id) {
+        return cargoFlowService.get(id);
+    }
+
+    public CargoFlowDto create() {
+        return CargoFlowDto.builder()
+                .build();
+    }
+
+    @Component
+    @ViewScoped
+    @NoArgsConstructor
+    @Getter
+    @Setter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class Filters implements Serializable {
+        CounterpartyDto producer;
+        RouteNodeDto departurePoint;
+        RouteNodeDto destinationPoint;
+        SalesPlaceDto salesPlace;
+
+        public CargoFlowSearchCriteria toSearchCriteria() {
+            return CargoFlowSearchCriteria.builder()
+                    .producer(producer)
+                    .departurePoint(departurePoint)
+                    .destinationPoint(destinationPoint)
+                    .salesPlace(salesPlace)
+                    .build();
+        }
+    }
+}
