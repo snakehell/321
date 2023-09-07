@@ -568,6 +568,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             planBatch.setExporter(getLukoilCounterparty());
         }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
+            planBatch.setResourceOwner(getLukoilCounterparty());
+        }
     }
 
     private TransportationOrderDto getLastOrderExceptPreview() {

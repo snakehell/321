@@ -294,6 +294,13 @@
                                        required="true"
                                        styleClass="col s12 m6"/>
 
+            <super:counterpartyChooser value="#{planBatch.resourceOwner}"
+                                       label="#{applicationBundle['resourceOwner']}"
+                                       rendered="#{planBatchType eq PlanBatchType.AGENT_OIL}"
+                                       eagerLoading="true"
+                                       roles="#{[Role.RESOURCE_OWNER]}"
+                                       styleClass="col s12 m6"/>
+
             <super:contractChooser value="#{planBatch.salesOrder}"
                                    label="#{applicationBundle['salesOrder']}"
                                    contractType="#{ContractType.SO}"

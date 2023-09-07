@@ -291,6 +291,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
             condition = condition.and(PLAN_BATCHES.BUSINESS_OPERATION_ID.in(businessOperations));
         }
 
+        if (!CollectionUtils.isEmpty(searchCriteria.getResourceOwnerIds())) {
+            condition = condition.and(PLAN_BATCHES.RESOURCE_OWNER_ID.in(searchCriteria.getResourceOwnerIds()));
+        }
+
         return condition;
     }
 
