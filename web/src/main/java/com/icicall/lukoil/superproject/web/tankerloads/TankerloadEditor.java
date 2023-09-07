@@ -105,7 +105,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Override
     public void save() {
         saveVolumes();
-        savePlanBatchTankerloads();
         tankerloadService.save(tankerload);
     }
 
@@ -134,24 +133,15 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void fillPlanBatchTankerloads() {
-        if (CollectionUtils.isEmpty(tankerload.getPlanBatches())) {
+        if (CollectionUtils.isEmpty(tankerload.getTankerloadPositions())) {
             tankerloadPlanBatches = new ArrayList<>();
             return;
         }
 
-        tankerloadPlanBatches = tankerload.getPlanBatches()
+        tankerloadPlanBatches = tankerload.getTankerloadPositions()
                 .stream()
-                .map(TankerloadPlanBatchDto::new)
+                .map(p -> new TankerloadPlanBatchDto(p.getPlanBatch(), p.getNetVolume()))
                 .collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    private void savePlanBatchTankerloads() {
-        List<PlanBatchDto> relatedPlanBatches = tankerloadPlanBatches.stream()
-                .map(TankerloadPlanBatchDto::getPlanBatch)
-                .collect(Collectors.toList());
-
-        relatedPlanBatches.forEach(p -> p.setTankerload(tankerload));
-        tankerload.setPlanBatches(relatedPlanBatches);
     }
 
     private void saveVolumes() {
@@ -170,14 +160,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .value(volume)
                 .uom(uom)
                 .build();
-    }
-
-    public void addRelatedPlanBatch() {
-        tankerloadPlanBatches.add(new TankerloadPlanBatchDto());
-    }
-
-    public void removeRelatedPlanBatch(TankerloadPlanBatchDto planBatchTankerload) {
-        tankerloadPlanBatches.remove(planBatchTankerload);
     }
 
     public void createLoadingInstruction() {
@@ -286,6 +268,14 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class TankerloadPlanBatchDto implements Serializable {
         PlanBatchDto planBatch;
+        BigDecimal netVolume;
+
+        public String getPlanBatchFormattedValue() {
+            if (planBatch == null) {
+                return null;
+            }
+            return planBatch.getId() + ", " + planBatch.getShippingPeriod();
+        }
 
         public String getCargoName() {
             if (planBatch == null) {
@@ -299,14 +289,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
             return planBatch.getMaterial()
                     .getName();
-        }
-
-        public BigDecimal getVolumeNetTon() {
-            if (planBatch == null) {
-                return null;
-            }
-
-            return AmountUtils.getVolumeByUomKsssCode(planBatch.getAmount(), KsssCodeConstants.Uom.TON);
         }
     }
 }

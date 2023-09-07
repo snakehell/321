@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.domain.main.tankerloads;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
-import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import lombok.EqualsAndHashCode;
@@ -130,15 +129,15 @@ public class Tankerload {
     String berth;
 
     /**
-     * Раскладка по сервисным участкам, плановый объем.
-     */
-    @OneToMany(mappedBy = "tankerload")
-    List<PlanBatch> planBatches = new ArrayList<>();
-
-    /**
      * Погрузочная инструкция.
      */
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "loading_instruction_id")
     private LoadingInstruction loadingInstruction;
+
+    /**
+     * Список связанных партий отгрузок.
+     */
+    @OneToMany(mappedBy = "tankerload")
+    List<TankerloadPosition> tankerloadPositions = new ArrayList<>();
 }

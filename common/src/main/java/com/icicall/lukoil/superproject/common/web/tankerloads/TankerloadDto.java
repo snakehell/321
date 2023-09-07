@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -37,9 +36,9 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     AmountDto plannedNetLoadingVolume;
     String loadingOrderPosition;
     String berth;
-    @Builder.Default
-    List<PlanBatchDto> planBatches = new ArrayList<>();
     LoadingInstructionDto loadingInstruction;
+    @Builder.Default
+    List<TankerloadPositionDto> tankerloadPositions = new ArrayList<>();
 
     @Override
     public String toString() {
