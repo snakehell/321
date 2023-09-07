@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
+import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -12,6 +13,8 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -27,6 +30,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
@@ -86,6 +90,7 @@ public class PlanBatchesManager implements Serializable {
     final TransportationOrderService transportationOrderService;
     final BusinessOperationService businessOperationService;
     final DataTableContextSorter<PlanBatchReportDto> dataTableContextSorter;
+    final CounterpartyService counterpartyService;
 
     @Getter
     final Filters filters;
@@ -99,8 +104,15 @@ public class PlanBatchesManager implements Serializable {
 
     List<PlanBatchReportDto> modifiedPlanBatches = Collections.emptyList();
 
+    @Getter
+    List<CounterpartyDto> resourceOwners = Collections.emptyList();
+
     @PostConstruct
     private void init() {
+        resourceOwners = counterpartyService.getAll(CounterpartySearchCriteria.builder()
+                .role(Role.RESOURCE_OWNER)
+                .build());
+
         if (filters.isFilledCorrectly()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
             fillModifiedPlanBatches();
@@ -349,6 +361,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
         WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
         WorkplaceFilter<Collection<BusinessOperationDto>> businessOperationFilter;
+        WorkplaceFilter<Collection<CounterpartyDto>> resourceOwnersFilter;
 
         final String userId;
         final String userName;
@@ -365,6 +378,7 @@ public class PlanBatchesManager implements Serializable {
         ShipmentConditionDto shipmentCondition;
         List<TransferStatus> transferStatuses;
         List<BusinessOperationDto> businessOperations;
+        List<CounterpartyDto> resourceOwners;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -379,7 +393,8 @@ public class PlanBatchesManager implements Serializable {
                        ContractFilterConverter contractFilterConverter,
                        ShipmentConditionConverter shipmentConditionConverter,
                        TransferStatusesFilterConverter transferStatusesFilterConverter,
-                       BusinessOperationsFilterConverter businessOperationsFilterConverter) {
+                       BusinessOperationsFilterConverter businessOperationsFilterConverter,
+                       CounterpartiesFilterConverter counterpartiesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.userId = currentUser.getId();
@@ -395,7 +410,8 @@ public class PlanBatchesManager implements Serializable {
                     contractFilterConverter,
                     shipmentConditionConverter,
                     transferStatusesFilterConverter,
-                    businessOperationsFilterConverter);
+                    businessOperationsFilterConverter,
+                    counterpartiesFilterConverter);
 
             setFiltersValues(availableCargoTypes);
         }
@@ -410,7 +426,8 @@ public class PlanBatchesManager implements Serializable {
                                    ContractFilterConverter contractFilterConverter,
                                    ShipmentConditionConverter shipmentConditionConverter,
                                    TransferStatusesFilterConverter transferStatusesFilterConverter,
-                                   BusinessOperationsFilterConverter businessOperationsFilterConverter) {
+                                   BusinessOperationsFilterConverter businessOperationsFilterConverter,
+                                   CounterpartiesFilterConverter counterpartiesFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
@@ -427,6 +444,7 @@ public class PlanBatchesManager implements Serializable {
             transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
             businessOperationFilter = new WorkplaceFilter<>("businessOperationFilter",
                     businessOperationsFilterConverter);
+            resourceOwnersFilter = new WorkplaceFilter<>("resourceOwnersFilter", counterpartiesFilterConverter);
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
@@ -462,6 +480,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(new ArrayList<>()));
             businessOperations = new ArrayList<>(workplaceSettings.getFilterValue(businessOperationFilter)
                     .orElse(new ArrayList<>()));
+            resourceOwners = new ArrayList<>(workplaceSettings.getFilterValue(resourceOwnersFilter)
+                    .orElse(new ArrayList<>()));
         }
 
         void save() {
@@ -478,10 +498,15 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(shipmentConditionFilter, shipmentCondition);
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.setFilterValue(businessOperationFilter, businessOperations);
+            workplaceSettings.setFilterValue(resourceOwnersFilter, resourceOwners);
             workplaceSettings.save();
         }
 
         public PlanBatchSearchCriteria toSearchCriteria() {
+            List<UUID> resourceOwnerIds = resourceOwners.stream()
+                    .map(CounterpartyDto::getId)
+                    .collect(Collectors.toList());
+
             return PlanBatchSearchCriteria.builder()
                     .username(userName)
                     .template(template)
@@ -497,6 +522,7 @@ public class PlanBatchesManager implements Serializable {
                     .shipmentCondition(shipmentCondition)
                     .transferStatuses(transferStatuses)
                     .businessOperations(businessOperations)
+                    .resourceOwnerIds(resourceOwnerIds)
                     .build();
         }
 

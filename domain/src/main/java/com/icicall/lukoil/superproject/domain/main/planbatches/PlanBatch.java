@@ -385,6 +385,13 @@ public class PlanBatch {
     @Enumerated(EnumType.STRING)
     CompoundType compoundType;
 
+    /**
+     * Владелец ресурса, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "resource_owner_id")
+    Counterparty resourceOwner;
+
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
 

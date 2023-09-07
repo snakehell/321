@@ -15,6 +15,7 @@ import lombok.Value;
 
 import java.time.YearMonth;
 import java.util.List;
+import java.util.UUID;
 
 @Value
 @Builder
@@ -39,4 +40,5 @@ public class PlanBatchSearchCriteria {
     String salesPlaceNameTemplate;
     List<TransferStatus> transferStatuses;
     List<BusinessOperationDto> businessOperations;
+    List<UUID> resourceOwnerIds;
 }
