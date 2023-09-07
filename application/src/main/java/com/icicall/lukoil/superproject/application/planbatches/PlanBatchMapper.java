@@ -19,10 +19,14 @@ import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderMapper;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
 @Mapper(uses = {
         BusinessOperationMapper.class,
@@ -54,6 +58,7 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
     @Mapping(target = "approval.status", source = "approvalStatus")
     @Mapping(target = "approval.timestamp", source = "approvalStatusTimestamp")
     @Mapping(target = "tankerload", ignore = true)
+    @Mapping(target = "tankerloadPositions", ignore = true)
     public abstract PlanBatch mapToEntity(PlanBatchDto dto);
 
     @Override
@@ -64,4 +69,21 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
     @Mapping(target = "planBatches", ignore = true)
     @Mapping(target = "loadingInstruction", ignore = true)
     protected abstract TankerloadDto mapToTankerloadDto(Tankerload entity);
+
+    @Mapping(target = "planBatch", ignore = true)
+    protected abstract TankerloadPositionDto tankerloadPositionToTankerloadPositionDto(
+            TankerloadPosition tankerloadPosition);
+
+    @AfterMapping
+    protected PlanBatchDto bind(@MappingTarget PlanBatchDto.PlanBatchDtoBuilder builder) {
+        PlanBatchDto planBatchDto = builder.build();
+        planBatchDto.getTankerloadPositions()
+                .forEach(p -> p.setPlanBatch(planBatchDto));
+        return planBatchDto;
+    }
+
+    @AfterMapping
+    public void unbind(PlanBatchDto source, @MappingTarget PlanBatch planBatch) {
+        planBatch.getTankerloadPositions().clear();
+    }
 }

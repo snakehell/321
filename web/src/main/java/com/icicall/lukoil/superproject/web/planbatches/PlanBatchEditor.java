@@ -40,6 +40,8 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -73,6 +75,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -177,6 +180,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     TransportationOrderPlacementHolder orderPlacementHolder;
     TransportationOrderPlacementConfig placementConfig;
 
+    @Getter
+    List<TankerloadDto> availableTankerloads = new ArrayList<>();
+
+    @Getter
+    List<TankerloadDto> savedTankerloads = new ArrayList<>();
+
     @PostConstruct
     private void init() {
         tradeDocTypesForTransportationContract = List.of(TradeDocumentType.SERVICES);
@@ -190,6 +199,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         this.placementConfig = placementProcessor.getPlacementConfig(
                 currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
 
+        fillTankerLoads();
         fillCargoTypes();
         fillBusinessOperationDependentFields();
         fillSalesContractData();
@@ -226,6 +236,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsSumVolume"), volume));
             Faces.validationFailed();
         }
+
+        if (isTankerloadsRepeated()) {
+            Toasts.showError(format(messagesBundle.getString("selectedTankerloadsShouldNotBeRepeated")));
+            Faces.validationFailed();
+        }
     }
 
     public void addChosenSubsoilTract() {
@@ -235,6 +250,20 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .build();
 
         planBatch.getSubsoilTractVolumes().add(subsoilTractVolume);
+    }
+
+    public void fillTankerLoads() {
+        this.savedTankerloads = planBatch.getTankerloadPositions().stream()
+                .map(TankerloadPositionDto::getTankerload)
+                .collect(Collectors.toList());
+
+        this.availableTankerloads = getAllTankerloads();
+
+        this.savedTankerloads.forEach(s -> {
+            if (!this.availableTankerloads.contains(s)) {
+                this.availableTankerloads.add(s);
+            }
+        });
     }
 
     private void fillTransportationOrders() {
@@ -799,6 +828,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (CollectionUtils.isEmpty(transportationOrders)) {
             updateTransportationContract();
         }
+        this.updateTankerloadPositionsTable();
     }
 
     public boolean isTransportOrderDataReceived() {
@@ -944,6 +974,72 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         return modifyDeterminer.isModified(planBatch, selectedTransportationOrder);
+    }
+
+    public void updateTankerloadPositionsTable() {
+        this.planBatch.getTankerloadPositions().clear();
+        fillTankerLoads();
+    }
+
+    public void createEmptyTankerloadPosition() {
+        TankerloadPositionDto tankerloadPosition = TankerloadPositionDto.builder()
+                .id(UUID.randomUUID())
+                .planBatch(planBatch)
+                .netVolume(volumeTon)
+                .initial(planBatch.getTankerloadPositions().isEmpty())
+                .build();
+
+        planBatch.getTankerloadPositions().add(tankerloadPosition);
+    }
+
+    public void removeTankerloadPosition(TankerloadPositionDto positionToRemove) {
+        planBatch.getTankerloadPositions().remove(positionToRemove);
+
+        if (positionToRemove.isInitial()) {
+            planBatch.getTankerloadPositions().sort(Comparator
+                    .comparing((TankerloadPositionDto position) -> position.getTankerload().getShippingDateSince())
+                    .thenComparing(position -> position.getTankerload().getShippingDateTill())
+                    .thenComparing(TankerloadPositionDto::getNetVolume).reversed());
+
+            for (TankerloadPositionDto position : planBatch.getTankerloadPositions()) {
+                position.setInitial(true);
+                break;
+            }
+        }
+    }
+
+    private List<TankerloadDto> getAllTankerloads() {
+        return planBatchService.getAvailableTankerloads(planBatch);
+    }
+
+    public boolean isRenderedTankerloadsPositionsTable() {
+        if (planBatch != null) {
+            PlanBatchType planBatchType = planBatch.getBusinessOperation().getPlanBatchType();
+            return planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                    || planBatchType == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                    || planBatchType == PlanBatchType.OIL_PRODUCTS;
+        }
+        return false;
+    }
+
+    public boolean isLastTankerloadPosition(TankerloadPositionDto position) {
+        List<TankerloadPositionDto> positions = planBatch.getTankerloadPositions();
+        return positions.indexOf(position) == positions.size() - 1;
+    }
+
+    public void onTankerloadChange(TankerloadPositionDto position) {
+        if (position != null
+                && position.getTankerload() != null
+                && position.getTankerload().getLoadingInstruction() != null) {
+            Toasts.showInfo(messagesBundle.getString("loadingInstructionHasAlreadyBeenFormedForTankerNomination"));
+        }
+    }
+
+    public boolean isTankerloadsRepeated() {
+        return planBatch.getTankerloadPositions().size() != planBatch.getTankerloadPositions().stream()
+                .map(TankerloadPositionDto::getTankerload)
+                .distinct()
+                .count();
     }
 
     @Getter

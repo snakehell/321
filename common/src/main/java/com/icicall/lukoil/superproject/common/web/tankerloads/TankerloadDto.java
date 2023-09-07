@@ -40,4 +40,16 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     @Builder.Default
     List<PlanBatchDto> planBatches = new ArrayList<>();
     LoadingInstructionDto loadingInstruction;
+
+    @Override
+    public String toString() {
+        String tankerload = shippingDateSince + "-" + shippingDateTill;
+        if (loadingOrderPosition != null) {
+            tankerload = tankerload + ", " + loadingOrderPosition;
+        }
+        if (tanker != null) {
+            tankerload = tankerload + ", " + tanker.getEnglishName();
+        }
+        return tankerload;
+    }
 }

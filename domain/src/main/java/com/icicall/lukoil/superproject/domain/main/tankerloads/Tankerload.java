@@ -14,6 +14,7 @@ import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.AssociationOverride;
 import javax.persistence.AttributeOverride;
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
@@ -137,7 +138,7 @@ public class Tankerload {
     /**
      * Погрузочная инструкция.
      */
-    @OneToOne
+    @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "loading_instruction_id")
     private LoadingInstruction loadingInstruction;
 }

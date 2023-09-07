@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -282,7 +283,7 @@ public class PlanBatch {
     Counterparty transportationTariffPayer;
 
     /**
-     * Танкерная партия.
+     * Танкерная номинация.
      */
     @ManyToOne
     @JoinColumn(name = "tankerload_id")
@@ -377,6 +378,12 @@ public class PlanBatch {
     @ManyToOne
     @JoinColumn(name = "sales_place_id")
     SalesPlace salesPlace;
+
+    /**
+     * Список связанных партий отгрузок.
+     */
+    @OneToMany(mappedBy = "planBatch")
+    List<TankerloadPosition> tankerloadPositions = new ArrayList<>();
 
     /**
      * Вид компаундирования.
