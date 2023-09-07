@@ -122,13 +122,14 @@ public class TransportationOrderPlacementService {
         }
 
         return lastOrder == null
-                ? buildPreviewTransportationOrder(planBatch, DummyTransportationOrderPropertyHolder.getEmpty())
-                : buildPreviewTransportationOrder(planBatch, DummyTransportationOrderPropertyHolder.of(
+                ? buildPreviewTransportationOrder(planBatch, PrototypeTransportationOrderPropertyHolder.getEmpty())
+                : buildPreviewTransportationOrder(planBatch, PrototypeTransportationOrderPropertyHolder.of(
                         lastOrder.getNumber(), lastOrder.getChangeNumber() + 1));
     }
 
-    private TransportationOrderDto buildPreviewTransportationOrder(PlanBatchDto planBatch,
-                                                                   DummyTransportationOrderPropertyHolder properties) {
+    private TransportationOrderDto buildPreviewTransportationOrder(
+            PlanBatchDto planBatch,
+            PrototypeTransportationOrderPropertyHolder properties) {
         TransportationOrderPlacementConfig placementConfig = properties.getPlacementConfig();
         LocalUserPresentation userPresentation =
                 extractField(placementConfig, TransportationOrderPlacementConfig::getUserPresentation);
@@ -178,7 +179,7 @@ public class TransportationOrderPlacementService {
                                                                 TransportationOrderPlacementConfig placementConfig) {
         String draftNumberName = placementConfig.getTransportationOrderPlacementBundle().getString("draft");
 
-        return buildPreviewTransportationOrder(planBatch, DummyTransportationOrderPropertyHolder.of(
+        return buildPreviewTransportationOrder(planBatch, PrototypeTransportationOrderPropertyHolder.of(
                 draftNumberName, null, placementConfig));
     }
 
@@ -219,40 +220,41 @@ public class TransportationOrderPlacementService {
 
     @Getter
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    private static class DummyTransportationOrderPropertyHolder {
+    private static class PrototypeTransportationOrderPropertyHolder {
         String number;
         Integer changeNumber;
         TransportationOrderPlacementConfig placementConfig;
 
-        private DummyTransportationOrderPropertyHolder() {
+        private PrototypeTransportationOrderPropertyHolder() {
 
         }
 
-        private DummyTransportationOrderPropertyHolder(String number,
-                                                       Integer changeNumber) {
+        private PrototypeTransportationOrderPropertyHolder(String number,
+                                                           Integer changeNumber) {
             this(number, changeNumber, null);
         }
 
-        private DummyTransportationOrderPropertyHolder(String number,
-                                                       Integer changeNumber,
-                                                       TransportationOrderPlacementConfig placementConfig) {
+        private PrototypeTransportationOrderPropertyHolder(String number,
+                                                           Integer changeNumber,
+                                                           TransportationOrderPlacementConfig placementConfig) {
             this.number = number;
             this.changeNumber = changeNumber;
             this.placementConfig = placementConfig;
         }
 
-        private static DummyTransportationOrderPropertyHolder getEmpty() {
-            return new DummyTransportationOrderPropertyHolder();
+        private static PrototypeTransportationOrderPropertyHolder getEmpty() {
+            return new PrototypeTransportationOrderPropertyHolder();
         }
 
-        private static DummyTransportationOrderPropertyHolder of(String number, Integer changeNumber) {
-            return new DummyTransportationOrderPropertyHolder(number, changeNumber);
+        private static PrototypeTransportationOrderPropertyHolder of(String number, Integer changeNumber) {
+            return new PrototypeTransportationOrderPropertyHolder(number, changeNumber);
         }
 
-        private static DummyTransportationOrderPropertyHolder of(String number,
-                                                                 Integer changeNumber,
-                                                                 TransportationOrderPlacementConfig placementConfig) {
-            return new DummyTransportationOrderPropertyHolder(number, changeNumber, placementConfig);
+        private static PrototypeTransportationOrderPropertyHolder of(
+                String number,
+                Integer changeNumber,
+                TransportationOrderPlacementConfig placementConfig) {
+            return new PrototypeTransportationOrderPropertyHolder(number, changeNumber, placementConfig);
         }
     }
 }
