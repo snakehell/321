@@ -76,6 +76,7 @@ public class TransportationOrderPlacementService {
                 .exporter(planBatch.getExporter())
                 .executive(extractExecutiveInfo(placementConfig.getUserPresentation(), TransportationOrderDto.class))
                 .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
+                .ccdRecipient(extractField(planBatch.getCustomCargoDeclaration(), ccd -> ccd.getRecipient().getName()))
                 .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
                 .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
                 .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
@@ -89,16 +90,22 @@ public class TransportationOrderPlacementService {
         if (linkedTransportationOrder != null) {
             builder.changeNumber(linkedTransportationOrder.getChangeNumber() + 1)
                     .serialNumber(linkedTransportationOrder.getSerialNumber())
-                    .number(linkedTransportationOrder.getNumber());
+                    .number(linkedTransportationOrder.getNumber())
+                    .outgoingNumber(linkedTransportationOrder.getOutgoingNumber())
+                    .outgoingNumberDate(linkedTransportationOrder.getOutgoingNumberDate());
         } else {
             int serialNumber =
                     transportationOrderService.getNextSerialNumber(planBatch.getTransportationContract().getId());
             String generatedNumber =
                     generateNumber(planBatch, serialNumber, placementConfig.getTransportationOrderPlacementBundle());
 
+            int outgoingNumber = transportationOrderService.getNextOutgoingNumber(planBatch.getCargoType());
+
             builder.changeNumber(0)
                     .serialNumber(serialNumber)
-                    .number(generatedNumber);
+                    .number(generatedNumber)
+                    .outgoingNumber(outgoingNumber)
+                    .outgoingNumberDate(LocalDate.now());
         }
 
         var newTransportationOrder = builder.build();
@@ -148,6 +155,7 @@ public class TransportationOrderPlacementService {
                 .exporter(planBatch.getExporter())
                 .executive(executiveInfo)
                 .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
+                .ccdRecipient(extractField(planBatch.getCustomCargoDeclaration(), ccd -> ccd.getRecipient().getName()))
                 .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
                 .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
                 .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
@@ -180,6 +188,7 @@ public class TransportationOrderPlacementService {
         String cargoType = planBatch.getCargoType() == CargoType.OIL
                 ? transportationOrderPlacementBundle.getString("oilShort")
                 : transportationOrderPlacementBundle.getString("oilProductShort");
+
         String registryNumber = planBatch.getTransportationContract().getRegistryNumber();
 
         String removedLetterPrefix = registryNumber.replaceAll(String.format("^%s", cargoType), "");
