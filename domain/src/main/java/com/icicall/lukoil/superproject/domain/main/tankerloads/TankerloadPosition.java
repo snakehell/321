@@ -1,0 +1,77 @@
+package com.icicall.lukoil.superproject.domain.main.tankerloads;
+
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldDefaults;
+import org.hibernate.envers.Audited;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
+import javax.persistence.Table;
+import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.util.UUID;
+
+/**
+ * Партии отгрузки.
+ */
+@Entity
+@Table(name = "tankerload_positions")
+@Audited
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class TankerloadPosition {
+
+    /**
+     * ID.
+     */
+    @Id
+    @Column(name = "id", columnDefinition = "uuid", nullable = false)
+    @EqualsAndHashCode.Include
+    UUID id;
+
+    /**
+     * Плановая партия.
+     */
+    @ManyToOne
+    @JoinColumn(name = "plan_batch_id", nullable = false)
+    @NotNull
+    PlanBatch planBatch;
+
+    /**
+     * Танкерная номинация.
+     */
+    @ManyToOne
+    @JoinColumn(name = "tankerload_id", nullable = false)
+    @NotNull
+    Tankerload tankerload;
+
+    /**
+     * Погрузочная инструкция.
+     */
+    @OneToOne
+    @JoinColumn(name = "loading_instruction_id")
+    LoadingInstruction loadingInstruction;
+
+    /**
+     * Объем к отгрузке нетто, т.
+     */
+    @Column(name = "net_volume", nullable = false)
+    @NotNull
+    BigDecimal netVolume;
+
+    /**
+     * Начальная запись.
+     */
+    @Column(name = "initial", nullable = false)
+    boolean initial;
+}

@@ -2,12 +2,18 @@ package com.icicall.lukoil.superproject.application.planbatches;
 
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadMapper;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadsForAddingToPlanBatchQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.AccessLevel;
@@ -29,11 +35,15 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchService {
     PlanBatches planBatches;
+    TankerloadPositions tankerloadPositions;
     PlanBatchMapper mapper;
+    TankerloadMapper tankerloadMapper;
+    TankerloadPositionMapper tankerloadPositionMapper;
     PlanBatchesReportQuery planBatchesReportQuery;
     IntegrationRequestHistoryQuery integrationRequestHistoryQuery;
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
+    TankerloadsForAddingToPlanBatchQuery tankerloadsForAddingToPlanBatchQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatches.getAll(searchCriteria)
@@ -69,12 +79,35 @@ public class PlanBatchService {
             planBatchDto.setApprovalStatusTimestamp(currentTimestamp);
         }
 
+        List<TankerloadPositionDto> positions = planBatchDto.getTankerloadPositions();
+
+        PlanBatchDto initialPlanBatch = null;
+        if (planBatchDto.getId() != null) {
+            initialPlanBatch = mapper.mapToDto(planBatches.get(planBatchDto.getId()));
+        }
+
         PlanBatchDto saved = mapper.mapToDto(planBatches.add(mapper.mapToEntity(planBatchDto)));
+
+        updateTankerLoadPositions(initialPlanBatch, saved, positions);
 
         if (planBatchDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
             integrationRequestService.post(DataFlow.PLAN_BATCHES, saved);
         }
+    }
+
+    @Transactional
+    public void updateTankerLoadPositions(PlanBatchDto initialPlanBatch, PlanBatchDto saved,
+                                          List<TankerloadPositionDto> positions) {
+        if (initialPlanBatch != null) {
+            for (TankerloadPositionDto tankerloadPosition : initialPlanBatch.getTankerloadPositions()) {
+                tankerloadPositions.remove(tankerloadPosition.getId());
+            }
+        }
+        positions.forEach(p -> {
+            p.setPlanBatch(saved);
+            tankerloadPositions.add(tankerloadPositionMapper.mapToEntity(p));
+        });
     }
 
     private boolean isStatusChanged(Approval.Status currentStatus, ApprovalStatus changed) {
@@ -98,5 +131,12 @@ public class PlanBatchService {
 
     public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
         return integrationRequestHistoryQuery.perform(String.valueOf(id));
+    }
+
+    public List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {
+        return tankerloadsForAddingToPlanBatchQuery.perform(planBatch)
+                .stream()
+                .map(tankerloadMapper::mapToDto)
+                .collect(Collectors.toList());
     }
 }
