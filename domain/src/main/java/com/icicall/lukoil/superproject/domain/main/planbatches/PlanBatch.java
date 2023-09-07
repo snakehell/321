@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.CompoundType;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
@@ -376,6 +377,13 @@ public class PlanBatch {
     @ManyToOne
     @JoinColumn(name = "sales_place_id")
     SalesPlace salesPlace;
+
+    /**
+     * Вид компаундирования.
+     */
+    @Column(name = "compound_type")
+    @Enumerated(EnumType.STRING)
+    CompoundType compoundType;
 
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();

@@ -83,6 +83,7 @@ public class TransportationOrderPlacementService {
                 .creationDate(LocalDate.now())
                 .transportationOrderType(placementConfig.getOrderType())
                 .notes(planBatch.getNote())
+                .compoundType(planBatch.getCompoundType())
                 .planBatch(planBatch);
 
         if (linkedTransportationOrder != null) {
@@ -152,6 +153,7 @@ public class TransportationOrderPlacementService {
                 .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
                 .shippingPeriod(planBatch.getShippingPeriod())
                 .notes(planBatch.getNote())
+                .compoundType(planBatch.getCompoundType())
                 .transportationOrderType(extractField(
                         placementConfig, TransportationOrderPlacementConfig::getOrderType))
                 .planBatch(planBatch);

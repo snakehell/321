@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.domain.main.transportationorders;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
+import com.icicall.lukoil.superproject.domain.main.enums.CompoundType;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -324,6 +325,13 @@ public class TransportationOrder {
     @Enumerated(EnumType.STRING)
     @NotNull
     TransportationOrderType transportationOrderType;
+
+    /**
+     * Вид компаундирования.
+     */
+    @Column(name = "compound_type")
+    @Enumerated(EnumType.STRING)
+    CompoundType compoundType;
 
     /**
      * Внешний код S/4HANA для МП.
