@@ -243,6 +243,12 @@ public class TransportationOrderPrintedForm {
     @Builder
     public static class TransportationOrderPrintedFormHeaderInfo {
         /**
+         * Номер плановой партии.
+         */
+        @Builder.Default
+        String planBatchNumber = DEFAULT_VALUE;
+
+        /**
          * Период отгрузки прописью и год (Пример - Июль 2023).
          */
         @Builder.Default
@@ -279,8 +285,8 @@ public class TransportationOrderPrintedForm {
         String currentDate = DEFAULT_VALUE;
 
         /**
-         * Исходящий номер Транспортного заказа.
-         * формат: Н-07-12,
+         * Исходящий номер письма.
+         * Формат: Н-07-12,
          * где Н или НП - тип груза,
          * 07 - месяц формирования заказа,
          * 12 - номер заказа.

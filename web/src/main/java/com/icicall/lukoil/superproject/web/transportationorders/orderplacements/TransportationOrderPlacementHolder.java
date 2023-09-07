@@ -15,4 +15,5 @@ import java.util.List;
 public class TransportationOrderPlacementHolder {
     List<TransportationOrderDto> transportationOrders;
     TransportationOrderPrintedForm printedForm;
+    boolean draft;
 }

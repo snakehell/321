@@ -71,6 +71,7 @@ public class TransportationOrderPrintedFormBuilder {
         CargoType cargoType = transportationOrder.getPlanBatch().getCargoType();
 
         return TransportationOrderPrintedFormHeaderInfo.builder()
+                .planBatchNumber(transportationOrder.getPlanBatch().getId().toString())
                 .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
                 .consignor(transportationOrder.getConsignor().getName())
                 .cargoType(buildCargoType(cargoType))
