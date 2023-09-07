@@ -112,6 +112,10 @@ public class CounterpartiesImpl implements Counterparties {
                     .and(COUNTERPARTY_ROLES.ROLE.in(roles))));
         }
 
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            condition = condition.and(COUNTERPARTIES.ID.in(searchCriteria.getIds()));
+        }
+
         return condition;
     }
 }

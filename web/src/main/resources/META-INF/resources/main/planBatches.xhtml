@@ -273,6 +273,14 @@
                                                itemLabel="#{shipmentCondition.name}"/>
                             </i:selectOneMenu>
 
+                            <i:selectManyMenu value="#{filters.resourceOwners}"
+                                              label="#{applicationBundle['resourceOwner']}"
+                                              styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{planBatchesManager.resourceOwners}"
+                                               var="resourceOwner"
+                                               itemLabel="#{resourceOwner.name}"/>
+                            </i:selectManyMenu>
+
                             <i:selectManyMenu value="#{filters.transferStatuses}"
                                               label="#{portalBundle['status']}"
                                               styleClass="col s12 m6 xl12">
