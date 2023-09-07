@@ -94,8 +94,7 @@
                                  planBatchEditorForm:planBatchEditor:planBatchTabs:planBatchTransportDocumentsTab"
                          partialSubmit="true"/>
         <p:commandLink id="transportationOrderDraftButton"
-                       style="margin-right: 100px"
-                       styleClass="btn-small btn-outlined"
+                       styleClass="btn-small btn-outlined btn-draft-order"
                        value="#{applicationBundle['uploadTransportationOrderDraft']}"
                        action="#{planBatchEditor.unloadTransportationOrderDraft()}"
                        rendered="#{empty planBatchEditor.transportationOrders or (planBatchEditor.previewMode and selectedOrder.id eq null)}"
