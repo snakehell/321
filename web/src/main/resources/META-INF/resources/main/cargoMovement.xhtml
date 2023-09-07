@@ -29,7 +29,25 @@
                                         styleClass="card">
 
                     <f:facet name="info">
-                        <div class="row info-row">
+                        <div class="row info-row row-marker">
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.sinceDate}">
+                                <h:outputText value="#{applicationBundle['since']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.sinceDate, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.tillDate}">
+                                <h:outputText value="#{applicationBundle['till']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.tillDate, 'dd.MM.yyyy')}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+
+                        <div class="row info-row row-marker">
                             <div class="col s12 m4"
                                 jsf:rendered="#{not empty cargoMovementManager.filters.reportDataType}">
                                 <h:outputText value="#{applicationBundle['reportDataType']}: "
@@ -107,22 +125,6 @@
                                 <h:outputText value="#{applicationBundle['operation']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.operation)}"
-                                              styleClass="value"/>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.sinceDate}">
-                                <h:outputText value="#{applicationBundle['since']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.sinceDate, 'dd.MM.yyyy')}"
-                                              styleClass="value"/>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.tillDate}">
-                                <h:outputText value="#{applicationBundle['till']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.tillDate, 'dd.MM.yyyy')}"
                                               styleClass="value"/>
                             </div>
 
