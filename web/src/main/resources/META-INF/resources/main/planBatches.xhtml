@@ -632,6 +632,36 @@
                                   sortBy="#{item.lastUnloadedOrder.routeTelegramDate}">
                             <h:outputText value="#{item.lastUnloadedOrder.routeTelegramDate}"/>
                         </p:column>
+
+                        <p:column id="headVolume"
+                                  headerText="#{applicationBundle['quantityIn']}, #{applicationBundle['tonnShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('headVolume')}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.quantityIn}">
+                            <h:outputText value="#{item.quantityIn}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="tailVolume"
+                                  headerText="#{applicationBundle['quantityOut']}, #{applicationBundle['tonnShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('tailVolume')}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.quantityOut}">
+                            <h:outputText value="#{item.quantityOut}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="lossCoefficientCalc"
+                                  headerText="#{applicationBundle['lossCoefficientCalc']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('lossCoefficientCalc')}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.getLossCoefficient()}">
+                            <h:outputText value="#{item.getLossCoefficient()}">
+                                <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                            </h:outputText>
+                        </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>
             </h:form>
