@@ -392,6 +392,13 @@ public class PlanBatch {
     @JoinColumn(name = "resource_owner_id")
     Counterparty resourceOwner;
 
+    /**
+     * Порт отправления (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "departure_port_id")
+    RouteNode departurePort;
+
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
 

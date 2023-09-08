@@ -22,12 +22,17 @@
                        var="Role"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.CompoundType"
                        var="CompoundType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
+                       var="TradeDocumentType"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
 
     <c:set var="planBatchType"
            value="#{planBatch.planBatchType}"/>
+
+    <c:set var="businessOperation"
+           value="#{planBatch.businessOperation}"/>
 
     <div class="editor-block">
         <div class="row">
@@ -63,7 +68,7 @@
                 <f:selectItem/>
                 <f:selectItems value="#{Market.values()}"
                                var="market"
-                               itemDisabled="#{market ne planBatch.businessOperation.market and not empty planBatch.businessOperation.market}"
+                               itemDisabled="#{market ne businessOperation.market and not empty businessOperation.market}"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
 
                 <p:ajax event="change"
@@ -151,7 +156,12 @@
                                        value="#{planBatchEditor.salesContractData}"
                                        label="#{applicationBundle['salesContract']}"
                                        contractType="#{ContractType.SD}"
-                                       cargoType="#{planBatch.cargoType}"
+                                       cargoType="#{planBatchType eq PlanBatchType.AGENT_OIL
+                                                        ? null
+                                                        : planBatch.cargoType}"
+                                       tradeDocumentTypes="#{planBatchType eq PlanBatchType.AGENT_OIL
+                                                        ? [TradeDocumentType.SERVICES]
+                                                        : null}"
                                        customer="#{planBatchType eq PlanBatchType.AGENT_OIL
                                                     ? planBatch.producer
                                                     : planBatch.customer}"
@@ -187,6 +197,12 @@
                                     required="true"
                                     styleClass="col s12 m6"/>
 
+            <super:routeNodeChooser value="#{planBatch.departurePort}"
+                                    label="#{applicationBundle['departurePort']}"
+                                    rendered="#{businessOperation.transportable and businessOperation.shipmentCondition.sea}"
+                                    required="true"
+                                    styleClass="col s12 m6"/>
+
             <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                               value="#{planBatch.material}"
                                                               selectOnlyFinalProduct="true"
@@ -213,7 +229,6 @@
 
             <super:salesPlaceChooser value="#{planBatch.salesPlace}"
                                      label="#{applicationBundle['supplyDirection']}"
-                                     rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
                                      required="true"
                                      styleClass="col s12 m6"/>
 
@@ -237,21 +252,21 @@
 
             <super:routeNodeChooser value="#{planBatch.destinationPoint}"
                                     label="#{applicationBundle['destinationPoint']}"
-                                    rendered="#{planBatch.businessOperation.transportable}"
+                                    rendered="#{businessOperation.destinationPointRequired}"
                                     required="true"
                                     styleClass="col s12 m6"/>
 
             <i:inputText value="#{planBatchEditor.volumeTon}"
                          label="#{applicationBundle['volumeTon']}"
                          required="true"
-                         styleClass="col s12 #{planBatch.businessOperation.transportable ? 'm3' : 'm6'}">
+                         styleClass="col s12 #{businessOperation.transportable ? 'm3' : 'm6'}">
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>
 
             <i:switcher value="#{planBatch.headLossCalculated}"
                         labelOff="#{applicationBundle['onTail']}"
                         labelOn="#{applicationBundle['onHead']}"
-                        rendered="#{planBatch.businessOperation.transportable}"
+                        rendered="#{businessOperation.transportable}"
                         styleClass="col s12 m3"/>
 
             <super:countryChooser value="#{planBatch.destinationCountry}"
@@ -273,7 +288,7 @@
 
             <super:counterpartyChooser value="#{planBatch.consignee}"
                                        label="#{applicationBundle['consignee']}"
-                                       rendered="#{planBatch.businessOperation.transportable}"
+                                       rendered="#{businessOperation.transportable}"
                                        required="true"
                                        styleClass="col s12 m6"/>
 
@@ -294,9 +309,9 @@
                                    value="#{planBatch.transportationContract}"
                                    label="#{applicationBundle['transportationContract']}"
                                    contractType="#{ContractType.MM}"
-                                   tradeDocumentTypes="#{planBatchEditor.tradeDocTypesForTransportationContract}"
+                                   tradeDocumentTypes="#{[TradeDocumentType.SERVICES]}"
                                    division="#{planBatch.cargoType.division}"
-                                   rendered="#{planBatch.businessOperation.transportable}"
+                                   rendered="#{businessOperation.transportable}"
                                    required="true"
                                    disabled="#{not empty planBatchEditor.transportationOrders}"
                                    styleClass="col s12 m6"/>
@@ -304,7 +319,7 @@
             <super:counterpartyChooser id="transportationTariffPayerChooser"
                                        value="#{planBatch.transportationTariffPayer}"
                                        label="#{applicationBundle['transportationTariffPayer']}"
-                                       rendered="#{planBatch.businessOperation.transportable}"
+                                       rendered="#{businessOperation.transportable}"
                                        required="true"
                                        styleClass="col s12 m6"/>
 

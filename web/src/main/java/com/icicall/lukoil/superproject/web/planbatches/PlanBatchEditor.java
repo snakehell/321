@@ -21,7 +21,6 @@ import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
 import com.icicall.lukoil.superproject.common.contracts.Division;
-import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
@@ -67,7 +66,6 @@ import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
-import javax.annotation.PostConstruct;
 import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
@@ -130,9 +128,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     List<OilTypeDto> filteredOilTypes = Collections.emptyList();
 
     @Getter
-    List<TradeDocumentType> tradeDocTypesForTransportationContract;
-
-    @Getter
     List<OrderServicePaymentDto> orderServicePayments = Collections.emptyList();
 
     @Getter
@@ -178,11 +173,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     TransportationOrderPlacementHolder orderPlacementHolder;
     TransportationOrderPlacementConfig placementConfig;
-
-    @PostConstruct
-    private void init() {
-        tradeDocTypesForTransportationContract = List.of(TradeDocumentType.SERVICES);
-    }
 
     @Override
     public void prepare(PlanBatchDto planBatch) {
