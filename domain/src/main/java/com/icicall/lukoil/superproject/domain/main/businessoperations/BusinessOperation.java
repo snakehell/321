@@ -101,4 +101,10 @@ public class BusinessOperation {
      */
     @Column(name = "transportable", nullable = false)
     boolean transportable;
+
+    /**
+     * Признак обязательности пункта назначения.
+     */
+    @Column(name = "destination_point_required", nullable = false)
+    boolean destinationPointRequired;
 }
