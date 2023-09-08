@@ -21,7 +21,7 @@ import java.time.YearMonth;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
+public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, PipeTransportation {
     @EqualsAndHashCode.Include
     Integer id;
     RequestStatus transferStatus;
@@ -34,6 +34,8 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
     String cargoName;
     BigDecimal volume;
     BigDecimal shippedVolume;
+    BigDecimal quantityIn;
+    BigDecimal quantityOut;
     ContractDto purchaseContract;
     ContractDto salesContract;
     String shipmentConditionName;
