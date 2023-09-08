@@ -22,6 +22,8 @@
                        var="Role"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.CompoundType"
                        var="CompoundType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
+                       var="TradeDocumentType"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
@@ -154,7 +156,12 @@
                                        value="#{planBatchEditor.salesContractData}"
                                        label="#{applicationBundle['salesContract']}"
                                        contractType="#{ContractType.SD}"
-                                       cargoType="#{planBatch.cargoType}"
+                                       cargoType="#{planBatchType eq PlanBatchType.AGENT_OIL
+                                                        ? null
+                                                        : planBatch.cargoType}"
+                                       tradeDocumentTypes="#{planBatchType eq PlanBatchType.AGENT_OIL
+                                                        ? [TradeDocumentType.SERVICES]
+                                                        : null}"
                                        customer="#{planBatchType eq PlanBatchType.AGENT_OIL
                                                     ? planBatch.producer
                                                     : planBatch.customer}"
@@ -302,7 +309,7 @@
                                    value="#{planBatch.transportationContract}"
                                    label="#{applicationBundle['transportationContract']}"
                                    contractType="#{ContractType.MM}"
-                                   tradeDocumentTypes="#{planBatchEditor.tradeDocTypesForTransportationContract}"
+                                   tradeDocumentTypes="#{[TradeDocumentType.SERVICES]}"
                                    division="#{planBatch.cargoType.division}"
                                    rendered="#{businessOperation.transportable}"
                                    required="true"
