@@ -89,6 +89,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
     Instant approvalStatusTimestamp;
     CustomCargoDeclarationDto customCargoDeclaration;
+    CustomCargoDeclarationDto temporaryCustomCargoDeclaration;
     LocalDate customCargoDeclarationRegistrationTerm;
     String portPositionNumber;
     LocalDate shippingDateSince;

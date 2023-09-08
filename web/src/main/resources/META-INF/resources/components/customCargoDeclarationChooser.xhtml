@@ -4,6 +4,7 @@
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.customcargodeclarations.CustomCargoDeclarationChooser">
         <cc:attribute name="value" required="true"/>
         <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
@@ -15,6 +16,12 @@
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="contract" type="com.icicall.lukoil.superproject.common.contracts.ContractDto"/>
+        <cc:attribute name="termType" type="com.icicall.lukoil.superproject.common.customcargodeclarations.types.DeclarationTermType"/>
+        <cc:attribute name="recipient" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
+        <cc:attribute name="supplyConditionId" type="java.util.UUID"/>
+        <cc:attribute name="supplyDirectionId" type="java.util.UUID"/>
+        <cc:attribute name="submissionMonth" type="java.time.YearMonth"/>
     </cc:interface>
 
     <cc:implementation>
@@ -26,6 +33,7 @@
                        searchAction="#{customCargoDeclarationChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
+                       eagerLoading="#{not empty cc.attrs.contract}"
                        renderOnSearch="searchPanel"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
@@ -40,29 +48,21 @@
                     </div>
 
                     <div class="details">
-                        <h:outputText value="#{applicationBundle['customCargoDeclarationRecipient']}: #{item.recipient.name};"/>
+                        <h:outputText value="#{applicationBundle['registrationDate']}: #{item.registrationDate};"/>
+                        <h:outputText value=" #{portalBundle['type']}: #{item.type.code}, #{item.type.name};"
+                                      rendered="#{not empty item.type}"/>
+
+                        <h:outputText value=" #{applicationBundle['recipient']}: #{item.recipient.name};"/>
                         <h:outputText value=" #{applicationBundle['contract']}: #{contractNamingHelper.getDocumentNumber(item.contract)};"/>
-                        <h:outputText value=" #{applicationBundle['supplyCondition']}: #{item.supplyCondition};"/>
-                        <h:outputText value=" #{applicationBundle['supplyDirection']}: #{item.supplyDirection}"/>
+                        <h:outputText value=" #{applicationBundle['incoterms1']}: #{item.supplyCondition};"/>
+                        <h:outputText value=" #{applicationBundle['incoterms2']}: #{item.supplyDirection}"/>
                     </div>
                 </f:facet>
 
                 <div class="row">
                     <i:inputText id="numberTemplate"
                                  value="#{cc.numberTemplate}"
-                                 label="#{applicationBundle['goodsDeclaration']}"
-                                 styleClass="col s12 m6"/>
-
-                    <i:inputText value="#{cc.recipientTemplate}"
-                                 label="#{applicationBundle['customCargoDeclarationRecipient']}"
-                                 styleClass="col s12 m6"/>
-
-                    <i:inputText value="#{cc.supplyDirectionTemplate}"
-                                 label="#{applicationBundle['supplyDirection']}"
-                                 styleClass="col s12 m6"/>
-
-                    <i:inputText value="#{cc.supplyConditionTemplate}"
-                                 label="#{applicationBundle['supplyCondition']}"
+                                 label="#{applicationBundle['number']}"
                                  styleClass="col s12 m6"/>
                 </div>
             </i:chooser>

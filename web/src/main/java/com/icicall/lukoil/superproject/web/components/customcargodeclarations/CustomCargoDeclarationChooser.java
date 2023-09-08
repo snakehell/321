@@ -1,9 +1,17 @@
 package com.icicall.lukoil.superproject.web.components.customcargodeclarations;
 
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationSearchCriteria;
+import com.icicall.lukoil.superproject.common.customcargodeclarations.types.DeclarationTermType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.web.utils.Constants.CUSTOM_DECLARATION_DEADLINE_IN_MONTHS;
 
 @FacesComponent(CustomCargoDeclarationChooser.COMPONENT_TYPE)
 public class CustomCargoDeclarationChooser extends UINamingContainer {
@@ -11,11 +19,24 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
             "com.icicall.lukoil.superproject.web.components.customcargodeclarations.CustomCargoDeclarationChooser";
 
     public CustomCargoDeclarationSearchCriteria getSearchCriteria() {
+        ContractDto contract = getContract();
+        CounterpartyDto recipient = getRecipient();
+        LocalDate startDate = getSubmissionMonth() != null
+                ? getSubmissionMonth().minusMonths(CUSTOM_DECLARATION_DEADLINE_IN_MONTHS).atDay(1)
+                : null;
+
         return CustomCargoDeclarationSearchCriteria.builder()
                 .template(getNumberTemplate())
-                .recipientTemplate(getRecipientTemplate())
-                .supplyDirectionTemplate(getSupplyDirectionTemplate())
-                .supplyConditionTemplate(getSupplyConditionTemplate())
+                .contractId(contract != null
+                        ? contract.getId()
+                        : null)
+                .termType(getTermType())
+                .recipientId(recipient != null
+                        ? recipient.getId()
+                        : null)
+                .supplyConditionId(getSupplyConditionId())
+                .supplyDirectionId(getSupplyDirectionId())
+                .startDate(startDate)
                 .build();
     }
 
@@ -27,34 +48,37 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.numberTemplate, template);
     }
 
-    public String getRecipientTemplate() {
-        return (String) getStateHelper().get(PropertyKeys.recipientTemplate);
+    private ContractDto getContract() {
+        return (ContractDto) getStateHelper().eval(PropertyKeys.contract);
     }
 
-    public void setRecipientTemplate(String recipientTemplate) {
-        getStateHelper().put(PropertyKeys.recipientTemplate, recipientTemplate);
+    private DeclarationTermType getTermType() {
+        return (DeclarationTermType) getStateHelper().eval(PropertyKeys.termType);
     }
 
-    public String getSupplyDirectionTemplate() {
-        return (String) getStateHelper().get(PropertyKeys.supplyDirectionTemplate);
+    private CounterpartyDto getRecipient() {
+        return (CounterpartyDto) getStateHelper().eval(PropertyKeys.recipient);
     }
 
-    public void setSupplyDirectionTemplate(String supplyDirectionTemplate) {
-        getStateHelper().put(PropertyKeys.supplyDirectionTemplate, supplyDirectionTemplate);
+    private UUID getSupplyConditionId() {
+        return (UUID) getStateHelper().eval(PropertyKeys.supplyConditionId);
     }
 
-    public String getSupplyConditionTemplate() {
-        return (String) getStateHelper().get(PropertyKeys.supplyConditionTemplate);
+    private UUID getSupplyDirectionId() {
+        return (UUID) getStateHelper().eval(PropertyKeys.supplyDirectionId);
     }
 
-    public void setSupplyConditionTemplate(String supplyConditionTemplate) {
-        getStateHelper().put(PropertyKeys.supplyConditionTemplate, supplyConditionTemplate);
+    private YearMonth getSubmissionMonth() {
+        return (YearMonth) getStateHelper().eval(PropertyKeys.submissionMonth);
     }
 
     private enum PropertyKeys {
         numberTemplate,
-        recipientTemplate,
-        supplyDirectionTemplate,
-        supplyConditionTemplate
+        contract,
+        termType,
+        recipient,
+        supplyConditionId,
+        supplyDirectionId,
+        submissionMonth
     }
 }

@@ -579,9 +579,16 @@
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.transportationContract)}"/>
                         </p:column>
 
-                        <p:column id="goodsDeclaration"
-                                  headerText="#{applicationBundle['goodsDeclaration']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('goodsDeclaration')}"
+                        <p:column id="temporaryCustomCargoDeclaration"
+                                  headerText="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('temporaryCustomCargoDeclaration')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.temporaryCustomCargoDeclaration}"/>
+                        </p:column>
+
+                        <p:column id="fullCustomCargoDeclaration"
+                                  headerText="#{applicationBundle['full']} #{applicationBundle['gtd']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('fullCustomCargoDeclaration')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.customCargoDeclaration}"/>
                         </p:column>
