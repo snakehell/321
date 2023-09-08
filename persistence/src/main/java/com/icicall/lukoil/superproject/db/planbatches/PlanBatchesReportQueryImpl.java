@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
+import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -93,6 +94,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
     private static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
+    private static final CustomCargoDeclarations TEMPORARY_CUSTOM_CARGO_DECLARATIONS
+            = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
 
     Jooq jooq;
 
@@ -153,6 +156,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         lastUnloadedOrdersTable.field(MAX_CHANGE_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
+                        TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         SALES_PLACES.NAME)
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -172,6 +176,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .leftJoin(CUSTOM_CARGO_DECLARATIONS).on(PLAN_BATCHES.CCD_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
+                .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS)
+                    .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
                 .outerApply(volumeAmount)
                 .outerApply(currentRequestStatus)
@@ -232,6 +238,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
                         transportationOrderTypeConverter))
                 .customCargoDeclaration(row.get(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
+                .temporaryCustomCargoDeclaration(row.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                 .transportable(row.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
                 .businessOperation(buildBusinessOperation(row, BUSINESS_OPERATIONS))
                 .build();

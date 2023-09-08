@@ -320,11 +320,18 @@ public class PlanBatch {
     Approval approval;
 
     /**
-     * Грузовая таможенная декларация (ГТД).
+     * Полная грузовая таможенная декларация (ПГТД).
      */
     @ManyToOne
     @JoinColumn(name = "ccd_id")
     CustomCargoDeclaration customCargoDeclaration;
+
+    /**
+     * Временная грузовая таможенная декларация (ВГТД).
+     */
+    @ManyToOne
+    @JoinColumn(name = "temporary_custom_declaration_id")
+    CustomCargoDeclaration temporaryCustomCargoDeclaration;
 
     /**
      * Срок оформления ГТД.
