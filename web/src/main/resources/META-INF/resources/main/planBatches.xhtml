@@ -374,7 +374,8 @@
                                 </i:selectBooleanCheckbox>
                             </f:facet>
 
-                            <i:selectBooleanCheckbox value="#{item.selected}">
+                            <i:selectBooleanCheckbox value="#{item.selected}"
+                                                     rendered="#{item.completeDocument}">
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{planBatchesManager.onItemSelected}"

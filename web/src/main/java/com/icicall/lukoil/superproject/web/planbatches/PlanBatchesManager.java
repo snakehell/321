@@ -147,11 +147,14 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void onAllSelected() {
-        items.forEach(i -> i.setSelected(allSelected));
+        items.stream()
+                .filter(PlanBatchReportDto::isCompleteDocument)
+                .forEach(i -> i.setSelected(allSelected));
     }
 
     public void onItemSelected() {
         allSelected = items.stream()
+                .filter(PlanBatchReportDto::isCompleteDocument)
                 .allMatch(PlanBatchReportDto::isSelected);
     }
 

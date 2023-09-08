@@ -32,7 +32,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -151,9 +150,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     TransportationOrderDto selectedTransportationOrder;
 
     @Getter
-    ApprovalStatus currentStatus;
-
-    @Getter
     @Setter
     SubsoilTractDto chosenSubsoilTract;
 
@@ -180,7 +176,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
-        currentStatus = planBatch.getApprovalStatus();
         previewMode = false;
         this.placementConfig = placementProcessor.getPlacementConfig(
                 currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);

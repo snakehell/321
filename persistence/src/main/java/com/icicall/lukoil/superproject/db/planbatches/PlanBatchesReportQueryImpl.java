@@ -9,9 +9,9 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.ReadinessStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
@@ -106,9 +106,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class));
         val cargoTypeConverter = new CargoTypeConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
-        val approvalStatusConverter = new ApprovalStatusConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
         val requestStatusConverter = new RequestStatusConverter();
+        val readinessStatusConverter = new ReadinessStatusConverter();
 
         var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
         val pipeTransportationValues = buildPipeTransportationValuesSelect(lastUnloadedOrdersTable.field(ID));
@@ -141,7 +141,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         SALES_ORDERS.REGISTRY_NUMBER,
                         SALES_ORDERS.ADDITIONAL_AGREEMENT_NUMBER,
                         SHIPMENT_CONDITIONS.NAME,
-                        PLAN_BATCHES.APPROVAL_STATUS,
                         TRANSPORTATION_CONTRACTS.ID,
                         TRANSPORTATION_CONTRACTS.REGISTRY_NUMBER,
                         TRANSPORTATION_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
@@ -157,7 +156,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
-                        SALES_PLACES.NAME)
+                        SALES_PLACES.NAME,
+                        PLAN_BATCHES.READINESS_STATUS)
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -192,9 +192,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         currentRequestStatus,
                         cargoTypeConverter,
                         planBatchTypeConverter,
-                        approvalStatusConverter,
                         requestStatusConverter,
                         transportationOrderTypeConverter,
+                        readinessStatusConverter,
                         lastUnloadedOrdersTable,
                         pipeTransportationValues)
         );
@@ -206,9 +206,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        Select<? extends Record> currentRequestStatus,
                                        CargoTypeConverter cargoTypeConverter,
                                        PlanBatchTypeConverter planBatchTypeConverter,
-                                       ApprovalStatusConverter approvalStatusConverter,
                                        RequestStatusConverter requestStatusConverter,
                                        TransportationOrderTypeConverter transportationOrderTypeConverter,
+                                       ReadinessStatusConverter readinessStatusConverter,
                                        Table<? extends Record> lastUnloadOrders,
                                        Select<? extends Record> pipeTransportationValues) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
@@ -234,13 +234,13 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .salesOrder(buildContract(row, SALES_ORDERS))
                 .shipmentConditionName(row.get(SHIPMENT_CONDITIONS.NAME))
                 .transportationContract(buildContract(row, TRANSPORTATION_CONTRACTS))
-                .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
                 .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
                         transportationOrderTypeConverter))
                 .customCargoDeclaration(row.get(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                 .temporaryCustomCargoDeclaration(row.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                 .transportable(row.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
                 .businessOperation(buildBusinessOperation(row, BUSINESS_OPERATIONS))
+                .readinessStatus(row.get(PLAN_BATCHES.READINESS_STATUS, readinessStatusConverter))
                 .build();
     }
 

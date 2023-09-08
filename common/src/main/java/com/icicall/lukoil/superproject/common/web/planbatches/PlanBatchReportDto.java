@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
-import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AllArgsConstructor;
@@ -43,10 +43,14 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     String customCargoDeclaration;
     String temporaryCustomCargoDeclaration;
     ContractDto salesOrder;
-    ApprovalStatus approvalStatus;
     TransportationOrderDto lastUnloadedOrder;
     BusinessOperationDto businessOperation;
+    ReadinessStatus readinessStatus;
 
     boolean transportable;
     boolean selected;
+
+    public boolean isCompleteDocument() {
+        return readinessStatus == ReadinessStatus.COMPLETE;
+    }
 }

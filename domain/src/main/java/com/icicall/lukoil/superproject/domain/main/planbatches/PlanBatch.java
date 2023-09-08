@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.Custo
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.CompoundType;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
+import com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -405,6 +406,13 @@ public class PlanBatch {
     @ManyToOne
     @JoinColumn(name = "departure_port_id")
     RouteNode departurePort;
+
+    /**
+     * Статус готовности документа.
+     */
+    @Column(name = "readiness_status")
+    @Enumerated(EnumType.STRING)
+    ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
 
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
