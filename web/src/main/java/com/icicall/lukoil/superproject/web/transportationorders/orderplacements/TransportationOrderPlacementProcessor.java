@@ -74,7 +74,10 @@ public class TransportationOrderPlacementProcessor {
                         currentUser.getFirstName(),
                         currentUser.getLastName(),
                         currentUser.getMiddleName(),
-                        currentUser.getEnclosedInformation().getPhone());
+                        currentUser.getEmail(),
+                        currentUser.getEnclosedInformation().getPhone(),
+                        currentUser.getEnclosedInformation().getCompanyName(),
+                        currentUser.getEnclosedInformation().getAdditionalInfo());
             }
 
             @Override

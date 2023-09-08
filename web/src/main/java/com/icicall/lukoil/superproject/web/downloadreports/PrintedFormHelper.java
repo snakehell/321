@@ -21,6 +21,10 @@ public class PrintedFormHelper {
         return DateTimeFormatter.ofPattern("dd-MM-yyyy_HH-mm-ss");
     }
 
+    public String generateFileName(String fileNameTemplateBundleName, String param) {
+        return generateFileName(fileNameTemplateBundleName, List.of(param));
+    }
+
     public String generateFileName(String fileNameTemplateBundleName, List<String> params) {
         String fileNameTemplate = printedFormBundle.getString(fileNameTemplateBundleName);
         return String.format(fileNameTemplate, params.toArray())
