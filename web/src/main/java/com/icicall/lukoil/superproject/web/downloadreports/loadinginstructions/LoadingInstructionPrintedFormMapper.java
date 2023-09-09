@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DetailItemPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DetailsGroupBy;
@@ -35,6 +36,7 @@ import org.springframework.util.CollectionUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -42,6 +44,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -173,12 +177,40 @@ public abstract class LoadingInstructionPrintedFormMapper {
             return Collections.emptyList();
         }
 
-        String freightConditions = loadingInstruction.getFreightConditions();
-        String cargoAcceptanceName = loadingInstruction.getCargoAcceptanceType().getName();
-        String consignee = String.format("\"%s\"", loadingInstruction.getConsignee());
+        List<String> result = new ArrayList<>();
 
-        return List.of(freightConditions, cargoAcceptanceName, consignee,
-                SIGNING_CONDITION_FIRST_PART, SIGNING_CONDITION_SECOND_PART);
+        if (!StringUtils.isBlank(loadingInstruction.getFreightConditions())) {
+            result.add(String.format("\"%s\"", loadingInstruction.getFreightConditions().toUpperCase()));
+        }
+
+        result.add(loadingInstruction.getCargoAcceptanceType().getName().toUpperCase());
+
+        if (!StringUtils.isBlank(loadingInstruction.getConsignee())) {
+            result.add(String.format("\"%s\"", loadingInstruction.getConsignee().toUpperCase()));
+        }
+
+        String signingConditions = loadingInstruction.getSigningConditions();
+        if (!StringUtils.isBlank(signingConditions)) {
+            boolean defaultSigningConditions = signingConditions.startsWith(SIGNING_CONDITION_FIRST_PART)
+                    && signingConditions.endsWith(SIGNING_CONDITION_SECOND_PART);
+
+            if (defaultSigningConditions) {
+                result.add(SIGNING_CONDITION_FIRST_PART);
+                result.add(SIGNING_CONDITION_SECOND_PART);
+            } else if (signingConditions.matches(".+(?i)signed by.+")) {
+                Matcher signMatcher = Pattern.compile("(?i)signed by")
+                        .matcher(signingConditions);
+
+                if (signMatcher.find()) {
+                    result.add(signingConditions.substring(0, signMatcher.end()).toUpperCase());
+                    result.add(signingConditions.substring(signMatcher.end() + 1).toUpperCase());
+                }
+            } else {
+                result.add(signingConditions.toUpperCase());
+            }
+        }
+
+        return result;
     }
 
     @Named(EXTRACT_DOCUMENTARY_INSTRUCTIONS)
