@@ -75,8 +75,10 @@ public class TransportationOrderPlacementService {
                 .market(planBatch.getMarket())
                 .exporter(planBatch.getExporter())
                 .executive(extractExecutiveInfo(placementConfig.getUserPresentation(), TransportationOrderDto.class))
-                .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
-                .ccdRecipient(extractField(planBatch.getCustomCargoDeclaration(), ccd -> ccd.getRecipient().getName()))
+                .ccd(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
+                        CustomCargoDeclarationDto::getExternalNumber))
+                .ccdRecipient(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
+                        ccd -> ccd.getRecipient().getName()))
                 .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
                 .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
                 .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
@@ -155,8 +157,10 @@ public class TransportationOrderPlacementService {
                 .market(planBatch.getMarket())
                 .exporter(planBatch.getExporter())
                 .executive(executiveInfo)
-                .ccd(extractField(planBatch.getCustomCargoDeclaration(), CustomCargoDeclarationDto::getExternalNumber))
-                .ccdRecipient(extractField(planBatch.getCustomCargoDeclaration(), ccd -> ccd.getRecipient().getName()))
+                .ccd(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
+                        CustomCargoDeclarationDto::getExternalNumber))
+                .ccdRecipient(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
+                        ccd -> ccd.getRecipient().getName()))
                 .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
                 .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
                 .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
