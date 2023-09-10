@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements;
 
-import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
@@ -23,7 +22,6 @@ public class PlanBatchOrderPlacementDto {
     @EqualsAndHashCode.Include
     Integer id;
     PlanBatchType planBatchType;
-    ApprovalStatus approvalStatus;
     BigDecimal volume;
     String cargoName;
     String producer;

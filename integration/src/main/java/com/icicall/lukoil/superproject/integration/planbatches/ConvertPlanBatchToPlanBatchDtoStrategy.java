@@ -1,6 +1,10 @@
 package com.icicall.lukoil.superproject.integration.planbatches;
 
+import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
+import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
+import com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
@@ -13,6 +17,8 @@ import org.springframework.util.CollectionUtils;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 
 public class ConvertPlanBatchToPlanBatchDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<PlanBatch>, Collection<PlanBatchDto>> {
@@ -62,13 +68,9 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                         dto.setSupplyDirectionCode(t.getSupplyDirection().getCode());
                     }
 
-                    if (t.getDeparturePoint() != null) {
-                        dto.setDeparturePointCode(t.getDeparturePoint().getCode());
-                    }
+                    setDeparturePoint(dto, t);
 
-                    if (t.getDestinationPoint() != null) {
-                        dto.setDestinationPointCode(t.getDestinationPoint().getCode());
-                    }
+                    setDestinationPoint(dto, t);
 
                     if (t.getShippingPeriod() != null) {
                         dto.setShippingDate(t.getShippingPeriod().atEndOfMonth());
@@ -106,11 +108,36 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
 
                     dto.setPartners(partners);
 
-                    //TODO: check fields - compounded sign and route
+                    dto.setCompounded(t.getCompoundType() != null
+                            ? true
+                            : null);
+
+                    //TODO: check fields - compounded sign (?) and route
 
                     return dto;
                 })
                 .collect(Collectors.toList());
+    }
+
+    private void setDeparturePoint(PlanBatchDto dto, PlanBatch entity) {
+        BusinessOperation businessOperation = entity.getBusinessOperation();
+
+        if (businessOperation.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH) {
+            dto.setDeparturePointCode(ObjectUtils.extractField(entity.getDestinationPoint(), RouteNode::getCode));
+        } else if (businessOperation.isTransportable()
+                && SEA.equals(businessOperation.getShipmentCondition().getCode())) {
+            dto.setDeparturePointCode(ObjectUtils.extractField(entity.getDeparturePort(), RouteNode::getCode));
+        } else {
+            dto.setDeparturePointCode(ObjectUtils.extractField(entity.getDeparturePoint(), RouteNode::getCode));
+        }
+    }
+
+    private void setDestinationPoint(PlanBatchDto dto, PlanBatch entity) {
+        BusinessOperation businessOperation = entity.getBusinessOperation();
+        if (businessOperation.isDestinationPointRequired()
+                && businessOperation.getPlanBatchType() != PlanBatchType.PURCHASING_BATCH) {
+            dto.setDestinationPointCode(ObjectUtils.extractField(entity.getDestinationPoint(), RouteNode::getCode));
+        }
     }
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)

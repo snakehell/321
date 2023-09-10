@@ -46,13 +46,9 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
 
     @Override
     @Mapping(target = "planBatchType", source = "businessOperation.planBatchType")
-    @Mapping(target = "approvalStatus", source = "approval.status")
-    @Mapping(target = "approvalStatusTimestamp", source = "approval.timestamp")
     public abstract PlanBatchDto mapToDto(PlanBatch entity);
 
     @Override
-    @Mapping(target = "approval.status", source = "approvalStatus")
-    @Mapping(target = "approval.timestamp", source = "approvalStatusTimestamp")
     @Mapping(target = "tankerload", ignore = true)
     public abstract PlanBatch mapToEntity(PlanBatchDto dto);
 
