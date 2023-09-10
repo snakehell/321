@@ -130,6 +130,7 @@ public class PlanBatchesManager implements Serializable {
             return;
         }
 
+        allSelected = false;
         items = planBatchService.getReports(filters.toSearchCriteria());
         fillModifiedPlanBatches();
         sortItems();
@@ -333,6 +334,26 @@ public class PlanBatchesManager implements Serializable {
         }
         return volumeStream.filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public void exportPlanBatches() {
+        List<Integer> planBatchIds = items.stream()
+                .filter(PlanBatchReportDto::isCompleteDocument)
+                .filter(PlanBatchReportDto::isSelected)
+                .map(PlanBatchReportDto::getId)
+                .collect(Collectors.toList());
+
+        if (planBatchIds.isEmpty()) {
+            Toasts.showError(messagesBundle.getString("selectEntitiesToExport"));
+            return;
+        }
+
+        planBatchService.exportPlanBatches(planBatchIds);
+        update();
+    }
+
+    public void exportPlanBatch(Integer planBatchId) {
+        planBatchService.exportPlanBatch(planBatchId);
     }
 
     public void exportPaymentAssignment(UUID transportationOrderId) {

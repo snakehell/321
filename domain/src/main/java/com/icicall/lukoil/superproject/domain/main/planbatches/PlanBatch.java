@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.planbatches;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
-import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
@@ -44,6 +43,7 @@ import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -312,13 +312,7 @@ public class PlanBatch {
      */
     @OneToOne
     @JoinColumn(name = "transportation_order_id")
-    private TransportationOrder transportationOrder;
-
-    /**
-     * Статус согласования партии.
-     */
-    @Embedded
-    Approval approval;
+    TransportationOrder transportationOrder;
 
     /**
      * Полная грузовая таможенная декларация (ПГТД).
@@ -413,6 +407,12 @@ public class PlanBatch {
     @Column(name = "readiness_status")
     @Enumerated(EnumType.STRING)
     ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
+
+    /**
+     * Метка времени изменения сущности для целей интеграции.
+     */
+    @Column(name = "integration_version")
+    Instant integrationVersion = Instant.now();
 
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();

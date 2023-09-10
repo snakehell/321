@@ -292,6 +292,18 @@
                     </f:facet>
 
                     <f:facet name="toolbarItems">
+                        <div jsf:id="toolbarItem">
+                            <p:commandLink action="#{planBatchesManager.exportPlanBatches()}"
+                                           process="@this"
+                                           update=":planBatchesForm:planBatchesWrapper:planBatchesTable"
+                                           partialSubmit="true"
+                                           styleClass="btn-flat waves-effect">
+                                <p:confirm header="#{applicationBundle['confirmation']}"
+                                           message="#{applicationBundle['confirmExport']}"/>
+                                <i class="fa fa-paper-plane-o"/>
+                            </p:commandLink>
+                        </div>
+
                         <i:toolbarItem id="columnToggler">
                             <button jsf:id="columnTogglerButton"
                                     type="button"
@@ -312,16 +324,14 @@
                                 <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
                                                listener="#{transportationOrderMultiplePlacementPopup.prepareToCreate(planBatchesManager.filters)}"
                                                render=":transportationOrderMultiplePlacementPopup:content"
-                                               label="#{applicationBundle['formTransportationOrders']}">
-                                </i:popupHandle>
+                                               label="#{applicationBundle['formTransportationOrders']}"/>
                             </li>
 
                             <li>
                                 <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
                                                listener="#{transportationOrderMultiplePlacementPopup.prepareToCorrect(planBatchesManager.filters)}"
                                                render=":transportationOrderMultiplePlacementPopup:content"
-                                               label="#{applicationBundle['correctTransportationOrders']}">
-                                </i:popupHandle>
+                                               label="#{applicationBundle['correctTransportationOrders']}"/>
                             </li>
                         </i:dropdown>
                     </f:facet>
@@ -430,6 +440,14 @@
                                             renderAfterSave="planBatchesForm"
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite() and item.completeDocument}">
+                                    <p:commandLink value="#{applicationBundle['planBatch']} - #{applicationBundle['sendToLukoil']}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.exportPlanBatch(item.id)}">
+                                        <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
                                 </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()
                                                         and not empty item.lastUnloadedOrder
