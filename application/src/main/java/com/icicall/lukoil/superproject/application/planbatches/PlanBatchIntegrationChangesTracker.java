@@ -62,6 +62,7 @@ public class PlanBatchIntegrationChangesTracker implements ObjectChangesTracker 
     @EqualsAndHashCode
     protected static class PlanBatchFieldValuesHolder implements ObjectChangesTracker.ComparedObject {
         String entityId;
+        String readinessStatus;
         String businessOperationCode;
         String planningCompanyCode;
         String materialCode;
@@ -90,6 +91,7 @@ public class PlanBatchIntegrationChangesTracker implements ObjectChangesTracker 
         PlanBatchFieldValuesHolder(PlanBatch planBatch) {
             if (planBatch != null) {
                 this.entityId = extractField(planBatch.getId(), Object::toString);
+                this.readinessStatus = extractField(planBatch.getReadinessStatus(), Enum::name);
                 this.businessOperationCode = extractField(planBatch.getBusinessOperation(), BusinessOperation::getCode);
                 this.planningCompanyCode = extractField(planBatch.getConsignor(), Counterparty::getCode);
                 this.materialCode = extractField(planBatch.getMaterial(), MaterialTechnicalResource::getCode);
@@ -131,6 +133,7 @@ public class PlanBatchIntegrationChangesTracker implements ObjectChangesTracker 
         PlanBatchFieldValuesHolder(PlanBatchDto planBatch) {
             if (planBatch != null) {
                 this.entityId = extractField(planBatch.getId(), Object::toString);
+                this.readinessStatus = extractField(planBatch.getReadinessStatus(), Enum::name);
                 this.businessOperationCode = extractField(planBatch.getBusinessOperation(),
                         BusinessOperationDto::getCode);
                 this.planningCompanyCode = extractField(planBatch.getConsignor(), CounterpartyDto::getCode);

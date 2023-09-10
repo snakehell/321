@@ -12,7 +12,7 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.ReadinessStatusConverter;
-import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
+import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
@@ -43,7 +43,6 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
-import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -103,11 +102,12 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     public List<PlanBatchReportDto> perform(PlanBatchSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val volumeAmount = buildVolumeAmount();
-        val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class));
+        val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class),
+                PLAN_BATCHES.INTEGRATION_VERSION);
         val cargoTypeConverter = new CargoTypeConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
-        val requestStatusConverter = new RequestStatusConverter();
+        val transferStatusConverter = new TransferStatusConverter();
         val readinessStatusConverter = new ReadinessStatusConverter();
 
         var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
@@ -117,6 +117,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .withRecursive(availableMtrClasses)
                 .select(PLAN_BATCHES.ID,
                         currentRequestStatus.field(STATUS),
+                        PLAN_BATCHES.INTEGRATION_VERSION,
                         BUSINESS_OPERATIONS.CODE,
                         BUSINESS_OPERATIONS.NAME,
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
@@ -192,7 +193,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         currentRequestStatus,
                         cargoTypeConverter,
                         planBatchTypeConverter,
-                        requestStatusConverter,
+                        transferStatusConverter,
                         transportationOrderTypeConverter,
                         readinessStatusConverter,
                         lastUnloadedOrdersTable,
@@ -206,7 +207,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        Select<? extends Record> currentRequestStatus,
                                        CargoTypeConverter cargoTypeConverter,
                                        PlanBatchTypeConverter planBatchTypeConverter,
-                                       RequestStatusConverter requestStatusConverter,
+                                       TransferStatusConverter transferStatusConverter,
                                        TransportationOrderTypeConverter transportationOrderTypeConverter,
                                        ReadinessStatusConverter readinessStatusConverter,
                                        Table<? extends Record> lastUnloadOrders,
@@ -217,7 +218,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
         return PlanBatchReportDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
-                .transferStatus(row.get(currentRequestStatus.field(STATUS), requestStatusConverter))
+                .transferStatus(row.get(currentRequestStatus.field(STATUS), transferStatusConverter))
                 .planBatchType(planBatchType)
                 .producerName(row.get(COUNTERPARTIES.NAME))
                 .supplyDirectionName(row.get(SUPPLY_DIRECTIONS.NAME))
@@ -296,10 +297,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
             List<String> transferStatuses = transferStatusesCriteria.stream()
                     .map(Enum::name)
                     .collect(Collectors.toList());
-
-            if (transferStatusesCriteria.contains(TransferStatus.ERROR)) {
-                transferStatuses.add(FAILED_TRANSFER.name());
-            }
 
             condition = condition.and(currentRequestStatus.in(transferStatuses));
         }

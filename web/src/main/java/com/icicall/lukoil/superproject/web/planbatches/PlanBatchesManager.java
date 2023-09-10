@@ -22,7 +22,6 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
-import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -68,11 +67,6 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
-import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.ERROR;
-import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
-import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SENT;
-import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.SUCCESS;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
 
@@ -263,46 +257,6 @@ public class PlanBatchesManager implements Serializable {
         return lastUnloadedOrder == null || modifiedPlanBatches.contains(planBatch);
     }
 
-    public String getLabelForRequestStatus(PlanBatchReportDto planBatch) {
-        switch (planBatch.getTransferStatus()) {
-            case SENT:
-            case SUCCESS:
-            case ERROR:
-            case FAILED_TRANSFER: {
-                return getEnumDescriptionFromBundle(integrationRequestStatusEnumsBundle, planBatch.getTransferStatus());
-            }
-            default:
-                return null;
-        }
-    }
-
-    public String getStyleForTransferStatus(PlanBatchReportDto planBatch) {
-        switch (planBatch.getTransferStatus()) {
-            case SENT:
-                return "yellow-text";
-            case SUCCESS:
-                return "green-text";
-            case ERROR:
-            case FAILED_TRANSFER: {
-                return "red-text";
-            }
-            default:
-                return "";
-        }
-    }
-
-    public boolean isRenderedIntegrationStatus(PlanBatchReportDto planBatch) {
-        RequestStatus actualIntegrationStatus = planBatch.getTransferStatus();
-
-        if (actualIntegrationStatus == null) {
-            return false;
-        }
-
-        List<RequestStatus> availableRequestStatuses = List.of(SENT, SUCCESS, ERROR, FAILED_TRANSFER);
-
-        return availableRequestStatuses.contains(actualIntegrationStatus);
-    }
-
     public Long getSelectedItems() {
         return items.stream()
                 .filter(PlanBatchReportDto::isSelected)
@@ -349,7 +303,6 @@ public class PlanBatchesManager implements Serializable {
         }
 
         planBatchService.exportPlanBatches(planBatchIds);
-        update();
     }
 
     public void exportPlanBatch(Integer planBatchId) {

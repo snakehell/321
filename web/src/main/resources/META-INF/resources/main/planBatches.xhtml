@@ -295,9 +295,9 @@
                         <div jsf:id="toolbarItem">
                             <p:commandLink action="#{planBatchesManager.exportPlanBatches()}"
                                            process="@this"
-                                           update=":planBatchesForm:planBatchesWrapper:planBatchesTable"
                                            partialSubmit="true"
-                                           styleClass="btn-flat waves-effect">
+                                           styleClass="btn-flat waves-effect"
+                                           oncomplete="onTransportationOrderPlacement();">
                                 <p:confirm header="#{applicationBundle['confirmation']}"
                                            message="#{applicationBundle['confirmExport']}"/>
                                 <i class="fa fa-paper-plane-o"/>
@@ -445,7 +445,8 @@
                                     <p:commandLink value="#{applicationBundle['planBatch']} - #{applicationBundle['sendToLukoil']}"
                                                    process="@this"
                                                    partialSubmit="true"
-                                                   action="#{planBatchesManager.exportPlanBatch(item.id)}">
+                                                   action="#{planBatchesManager.exportPlanBatch(item.id)}"
+                                                   oncomplete="onTransportationOrderPlacement();">
                                         <i class="fa fa-paper-plane-o"/>
                                     </p:commandLink>
                                 </li>
@@ -480,12 +481,12 @@
                                 <i class="fa fa-exchange"/>
                             </f:facet>
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
-                                           title="#{planBatchesManager.getLabelForRequestStatus(item)}"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
-                                           rendered="#{planBatchesManager.isRenderedIntegrationStatus(item)}"
+                                           rendered="#{not empty item.transferStatus}"
                                            listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
-                                <i class="fa fa-circle #{planBatchesManager.getStyleForTransferStatus(item)}"/>
+                                <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
                             </i:popupHandle>
                         </p:column>
 

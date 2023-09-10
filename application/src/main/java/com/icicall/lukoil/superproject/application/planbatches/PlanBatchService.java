@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.application.planbatches;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
@@ -61,11 +62,13 @@ public class PlanBatchService {
                 ? null
                 : planBatches.get(planBatchDto.getId());
 
-        boolean needToUpIntegrationVersion = planBatchIntegrationChangesTracker.isModified(
-                planBatchIntegrationChangesTracker.get(planBatchDto),
-                planBatchIntegrationChangesTracker.get(previous));
-        if (needToUpIntegrationVersion) {
-            planBatchDto.setIntegrationVersion(Instant.now());
+        if (planBatchDto.getReadinessStatus() != ReadinessStatus.DRAFT) {
+            boolean needToUpIntegrationVersion = planBatchIntegrationChangesTracker.isModified(
+                    planBatchIntegrationChangesTracker.get(planBatchDto),
+                    planBatchIntegrationChangesTracker.get(previous));
+            if (needToUpIntegrationVersion) {
+                planBatchDto.setIntegrationVersion(Instant.now());
+            }
         }
 
         mapper.mapToDto(planBatches.add(mapper.mapToEntity(planBatchDto)));

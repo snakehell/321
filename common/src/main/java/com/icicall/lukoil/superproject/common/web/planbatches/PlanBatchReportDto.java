@@ -4,7 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
-import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,7 +24,7 @@ import java.time.YearMonth;
 public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, PipeTransportation {
     @EqualsAndHashCode.Include
     Integer id;
-    RequestStatus transferStatus;
+    TransferStatus transferStatus;
     PlanBatchType planBatchType;
     String producerName;
     String supplyDirectionName;
