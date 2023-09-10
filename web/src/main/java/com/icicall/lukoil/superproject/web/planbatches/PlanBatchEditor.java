@@ -938,7 +938,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return String.format("№ %s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
     }
 
-    public String getCcdDescription() {
+    public String getCcdInfo() {
         if (planBatch == null || planBatch.getId() == null) {
             return null;
         }
