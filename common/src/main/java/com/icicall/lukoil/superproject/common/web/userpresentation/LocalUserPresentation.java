@@ -15,7 +15,10 @@ public class LocalUserPresentation {
     String firstName;
     String lastName;
     String middleName;
+    String email;
     String phoneNumber;
+    String companyName;
+    String additionalInfo;
 
     public String getFullName() {
         return Stream.of(getLastName(), getFirstName(), getMiddleName())

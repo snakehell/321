@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
@@ -20,7 +21,10 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionExcelExporter;
+import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -34,6 +38,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
+import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -53,9 +58,12 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     private static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHAR\"";
     private static final String DEFAULT_ADDRESSEE = "Mr. A. ZASHIHIN";
 
+    final LoadingInstructionExcelExporter loadingInstructionExcelExporter;
+    final LoadingInstructionPrintedFormMapper printedFormMapper;
     final TankerloadService tankerloadService;
     final UomService uomService;
     final CounterpartyService counterpartyService;
+    final UserService userService;
     final User user;
 
     @Getter
@@ -259,6 +267,24 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
         return tankerloadService.getAllDocumentTypes(null);
+    }
+
+    public void downloadLoadingInstructionExcel() throws IOException {
+        loadingInstructionExcelExporter.downloadReport(
+                printedFormMapper.mapToPrintedForm(tankerload, buildLocalUserPresentation()));
+    }
+
+    private LocalUserPresentation buildLocalUserPresentation() {
+        User currentUser = userService.build(user.getId(), true);
+
+        return new LocalUserPresentation(
+                currentUser.getFirstName(),
+                currentUser.getLastName(),
+                currentUser.getMiddleName(),
+                currentUser.getEmail(),
+                currentUser.getEnclosedInformation().getPhone(),
+                currentUser.getEnclosedInformation().getCompanyName(),
+                currentUser.getEnclosedInformation().getAdditionalInfo());
     }
 
     @Getter

@@ -161,6 +161,12 @@
                          value="#{tankerload.loadingInstruction.signingConditions}"
                          styleClass="col s12 m6"/>
         </div>
+
+        <div class="row">
+            <h:commandLink value="#{applicationBundle['formPrintedForm']}"
+                           action="#{tankerloadEditor.downloadLoadingInstructionExcel()}"
+                           styleClass="btn-small btn-outlined"/>
+        </div>
     </div>
 
     <div class="editor-block">

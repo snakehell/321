@@ -22,6 +22,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT_WITHOUT_DOTS;
+
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -80,7 +82,7 @@ public class TankerloadService {
 
     private String generateInstructionNumber(LocalDate creationDate) {
         Integer nextNumber = loadingInstructions.getNextOrdinalNumberFor(creationDate);
-        return DateUtils.getDateFormatterWithoutDots().format(creationDate)
+        return DateUtils.getDateFormatter(DEFAULT_WITHOUT_DOTS).format(creationDate)
                 + "/" + String.format("%02d", nextNumber);
     }
 
