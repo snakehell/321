@@ -175,7 +175,7 @@
                         <c:set var="filters"
                                value="#{planBatchesManager.filters}"/>
 
-                        <p:remoteCommand name="onTransportationOrderPlacement"
+                        <p:remoteCommand name="updatePlanBatches"
                                          process="@this"
                                          update="planBatchesForm"
                                          actionListener="#{planBatchesManager.update}"
@@ -297,7 +297,7 @@
                                            process="@this"
                                            partialSubmit="true"
                                            styleClass="btn-flat waves-effect"
-                                           oncomplete="onTransportationOrderPlacement();">
+                                           oncomplete="updatePlanBatches();">
                                 <p:confirm header="#{applicationBundle['confirmation']}"
                                            message="#{applicationBundle['confirmExport']}"/>
                                 <i class="fa fa-paper-plane-o"/>
@@ -446,7 +446,7 @@
                                                    process="@this"
                                                    partialSubmit="true"
                                                    action="#{planBatchesManager.exportPlanBatch(item.id)}"
-                                                   oncomplete="onTransportationOrderPlacement();">
+                                                   oncomplete="updatePlanBatches();">
                                         <i class="fa fa-paper-plane-o"/>
                                     </p:commandLink>
                                 </li>

@@ -905,7 +905,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     + "'planBatchEditorForm:planBatchEditor:planBatchTabs:hiddenDownloadPlaceOrder').click()";
             Ajax.oncomplete(clickDownloadButtonScript);
 
-            Ajax.oncomplete("onTransportationOrderPlacement()");
+            Ajax.oncomplete("updatePlanBatches()");
         }
     }
 
