@@ -30,7 +30,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.emptyStringIfNull;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.util.Comparator.comparing;
@@ -131,8 +130,8 @@ public class TransportationOrderPrintedFormBuilder {
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())
                 // На текущий момент выводим данные по Району сбыта в поле Пункт назначения
-                .destinationPoint(emptyStringIfNull(transportationOrder.getSalesPlace(), SalesPlaceDto::getName))
-                .destinationCountry(emptyStringIfNull(transportationOrder.getDestinationCountry(), CountryDto::getName))
+                .destinationPoint(extractField(transportationOrder.getSalesPlace(), SalesPlaceDto::getName, ""))
+                .destinationCountry(extractField(transportationOrder.getDestinationCountry(), CountryDto::getName, ""))
                 .consignee(transportationOrder.getConsignee().getName())
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
@@ -141,10 +140,10 @@ public class TransportationOrderPrintedFormBuilder {
                 .ccdRecipient(transportationOrder.getCcdRecipient())
                 .exporter(extractField(transportationOrder.getExporter(), CounterpartyDto::getName))
                 .portPositionNumber(transportationOrder.getPortPositionNumber())
-                .shippingDateSince(emptyStringIfNull(
-                        transportationOrder.getShippingDateSince(), date -> DateUtils.getDateFormatter().format(date)))
-                .shippingDateTill(emptyStringIfNull(
-                        transportationOrder.getShippingDateTill(), date -> DateUtils.getDateFormatter().format(date)))
+                .shippingDateSince(extractField(transportationOrder.getShippingDateSince(),
+                        date -> DateUtils.getDateFormatter().format(date), ""))
+                .shippingDateTill(extractField(transportationOrder.getShippingDateTill(),
+                        date -> DateUtils.getDateFormatter().format(date), ""))
                 .export(transportationOrder.getMarket() == Market.EXPORT)
                 .sea(isSea(transportationOrder.getPlanBatch()))
                 .notes(transportationOrder.getNotes())
