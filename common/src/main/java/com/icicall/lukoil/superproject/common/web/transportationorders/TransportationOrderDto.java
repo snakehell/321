@@ -64,6 +64,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID>,
     String conditions;
     String notes;
     String executive;
+    String executivePhoneNumber;
     UUID uploadDocumentHeaderId;
     StatusDto status;
     String paymentAssignmentNumber;
