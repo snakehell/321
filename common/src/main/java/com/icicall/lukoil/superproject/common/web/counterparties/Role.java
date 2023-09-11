@@ -2,5 +2,6 @@ package com.icicall.lukoil.superproject.common.web.counterparties;
 
 public enum Role {
     NPZ,
-    NGDO
+    NGDO,
+    RESOURCE_OWNER
 }

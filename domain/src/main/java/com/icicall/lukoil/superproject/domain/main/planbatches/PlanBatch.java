@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.planbatches;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
-import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
@@ -9,7 +8,9 @@ import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.CompoundType;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
+import com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -42,6 +43,7 @@ import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -310,20 +312,21 @@ public class PlanBatch {
      */
     @OneToOne
     @JoinColumn(name = "transportation_order_id")
-    private TransportationOrder transportationOrder;
+    TransportationOrder transportationOrder;
 
     /**
-     * Статус согласования партии.
-     */
-    @Embedded
-    Approval approval;
-
-    /**
-     * Грузовая таможенная декларация (ГТД).
+     * Полная грузовая таможенная декларация (ПГТД).
      */
     @ManyToOne
     @JoinColumn(name = "ccd_id")
     CustomCargoDeclaration customCargoDeclaration;
+
+    /**
+     * Временная грузовая таможенная декларация (ВГТД).
+     */
+    @ManyToOne
+    @JoinColumn(name = "temporary_custom_declaration_id")
+    CustomCargoDeclaration temporaryCustomCargoDeclaration;
 
     /**
      * Срок оформления ГТД.
@@ -376,6 +379,40 @@ public class PlanBatch {
     @ManyToOne
     @JoinColumn(name = "sales_place_id")
     SalesPlace salesPlace;
+
+    /**
+     * Вид компаундирования.
+     */
+    @Column(name = "compound_type")
+    @Enumerated(EnumType.STRING)
+    CompoundType compoundType;
+
+    /**
+     * Владелец ресурса, КССС.
+     */
+    @ManyToOne
+    @JoinColumn(name = "resource_owner_id")
+    Counterparty resourceOwner;
+
+    /**
+     * Порт отправления (справочник КССС «Транспортные узлы»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "departure_port_id")
+    RouteNode departurePort;
+
+    /**
+     * Статус готовности документа.
+     */
+    @Column(name = "readiness_status")
+    @Enumerated(EnumType.STRING)
+    ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
+
+    /**
+     * Метка времени изменения сущности для целей интеграции.
+     */
+    @Column(name = "integration_version")
+    Instant integrationVersion = Instant.now();
 
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.domain.main.transportationorders;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
+import com.icicall.lukoil.superproject.domain.main.enums.CompoundType;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -102,6 +103,18 @@ public class TransportationOrder {
     int changeNumber = 0;
 
     /**
+     * Исходящий номер письма (с началом каждого года заказы создаются с номером 1).
+     */
+    @Column(name = "outgoing_number")
+    Integer outgoingNumber;
+
+    /**
+     * Дата исходящего номера заказа.
+     */
+    @Column(name = "outgoing_number_date")
+    LocalDate outgoingNumberDate;
+
+    /**
      * Рынок/Категория поставки.
      */
     @Column(name = "market", nullable = false)
@@ -199,6 +212,12 @@ public class TransportationOrder {
      */
     @Column(name = "ccd")
     String ccd;
+
+    /**
+     * Получатель по декларации на товары.
+     */
+    @Column(name = "ccd_recipient")
+    String ccdRecipient;
 
     /**
      * Прочие условия.
@@ -324,6 +343,13 @@ public class TransportationOrder {
     @Enumerated(EnumType.STRING)
     @NotNull
     TransportationOrderType transportationOrderType;
+
+    /**
+     * Вид компаундирования.
+     */
+    @Column(name = "compound_type")
+    @Enumerated(EnumType.STRING)
+    CompoundType compoundType;
 
     /**
      * Внешний код S/4HANA для МП.

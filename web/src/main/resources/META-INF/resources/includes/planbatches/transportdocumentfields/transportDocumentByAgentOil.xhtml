@@ -62,6 +62,12 @@
                      disabled="true"
                      styleClass="col s12 m3"/>
 
+        <i:inputText label="#{applicationBundle['otherConditions']}"
+                     value="#{if:getEnumDescriptionFromBundle(enumsBundle, selectedOrder.compoundType)}"
+                     disabled="true"
+                     rendered="#{selectedOrder.compoundType ne null}"
+                     styleClass="col s12"/>
+
         <i:inputText label="#{applicationBundle['notes']}"
                      value="#{selectedOrder.notes}"
                      disabled="true"

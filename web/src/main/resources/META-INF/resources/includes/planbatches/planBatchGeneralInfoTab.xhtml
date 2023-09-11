@@ -16,16 +16,25 @@
                        var="ContractType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Market"
                        var="Market"/>
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
-                       var="ApprovalStatus"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus"
+                       var="ReadinessStatus"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
                        var="Role"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.CompoundType"
+                       var="CompoundType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.customcargodeclarations.types.DeclarationTermType"
+                       var="DeclarationTermType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
+                       var="TradeDocumentType"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
 
     <c:set var="planBatchType"
            value="#{planBatch.planBatchType}"/>
+
+    <c:set var="businessOperation"
+           value="#{planBatch.businessOperation}"/>
 
     <div class="editor-block">
         <div class="row">
@@ -49,7 +58,11 @@
             <p:remoteCommand name="onShippingMonthChange"
                              process="@this shippingMonthChooser"
                              actionListener="#{planBatchEditor.onShippingMonthChange()}"
-                             update="transportationContractChooser"
+                             update="transportationContractChooser
+                                     temporaryCustomCargoDeclarationChooser
+                                     temporaryCustomCargoDeclarationRegistrationDate
+                                     fullCustomCargoDeclarationChooser
+                                     fullCustomCargoDeclarationRegistrationDate"
                              partialSubmit="true"/>
 
             <i:selectOneMenu id="marketSelectOneMenu"
@@ -61,7 +74,7 @@
                 <f:selectItem/>
                 <f:selectItems value="#{Market.values()}"
                                var="market"
-                               itemDisabled="#{market ne planBatch.businessOperation.market and not empty planBatch.businessOperation.market}"
+                               itemDisabled="#{market ne businessOperation.market and not empty businessOperation.market}"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
 
                 <p:ajax event="change"
@@ -142,14 +155,27 @@
             <p:remoteCommand name="onCustomerChange"
                              process="@this customerChooser"
                              actionListener="#{planBatchEditor.onCustomerChange}"
-                             update="salesDataContract oilTypeSelectOneMenu mtrChooser incoterms1 incoterms2"
+                             update="salesDataContract
+                                     oilTypeSelectOneMenu
+                                     mtrChooser
+                                     incoterms1
+                                     incoterms2
+                                     temporaryCustomCargoDeclarationChooser
+                                     temporaryCustomCargoDeclarationRegistrationDate
+                                     fullCustomCargoDeclarationChooser
+                                     fullCustomCargoDeclarationRegistrationDate"
                              partialSubmit="true"/>
 
             <super:contractDataChooser id="salesDataContract"
                                        value="#{planBatchEditor.salesContractData}"
                                        label="#{applicationBundle['salesContract']}"
                                        contractType="#{ContractType.SD}"
-                                       cargoType="#{planBatch.cargoType}"
+                                       cargoType="#{planBatchType eq PlanBatchType.AGENT_OIL
+                                                        ? null
+                                                        : planBatch.cargoType}"
+                                       tradeDocumentTypes="#{planBatchType eq PlanBatchType.AGENT_OIL
+                                                        ? [TradeDocumentType.SERVICES]
+                                                        : null}"
                                        customer="#{planBatchType eq PlanBatchType.AGENT_OIL
                                                     ? planBatch.producer
                                                     : planBatch.customer}"
@@ -161,7 +187,16 @@
             <p:remoteCommand name="onSalesContractDataChange"
                              process="@this salesDataContract"
                              actionListener="#{planBatchEditor.onSalesContractDataChange()}"
-                             update="oilTypeSelectOneMenu mtrChooser incoterms1 incoterms2 customerChooser producerChooser"
+                             update="oilTypeSelectOneMenu
+                                     mtrChooser
+                                     incoterms1
+                                     incoterms2
+                                     customerChooser
+                                     producerChooser
+                                     temporaryCustomCargoDeclarationChooser
+                                     temporaryCustomCargoDeclarationRegistrationDate
+                                     fullCustomCargoDeclarationChooser
+                                     fullCustomCargoDeclarationRegistrationDate"
                              partialSubmit="true"/>
 
             <i:selectOneMenu value="#{planBatch.shipmentCondition}"
@@ -182,6 +217,12 @@
                                     addableCounterpartyFilter="#{planBatch.producer.id}"
                                     label="#{applicationBundle['departurePoint']}"
                                     rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
+                                    required="true"
+                                    styleClass="col s12 m6"/>
+
+            <super:routeNodeChooser value="#{planBatch.departurePort}"
+                                    label="#{applicationBundle['departurePort']}"
+                                    rendered="#{businessOperation.transportable and businessOperation.shipmentCondition.sea}"
                                     required="true"
                                     styleClass="col s12 m6"/>
 
@@ -211,7 +252,6 @@
 
             <super:salesPlaceChooser value="#{planBatch.salesPlace}"
                                      label="#{applicationBundle['supplyDirection']}"
-                                     rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
                                      required="true"
                                      styleClass="col s12 m6"/>
 
@@ -235,21 +275,21 @@
 
             <super:routeNodeChooser value="#{planBatch.destinationPoint}"
                                     label="#{applicationBundle['destinationPoint']}"
-                                    rendered="#{planBatch.businessOperation.transportable}"
+                                    rendered="#{businessOperation.destinationPointRequired}"
                                     required="true"
                                     styleClass="col s12 m6"/>
 
             <i:inputText value="#{planBatchEditor.volumeTon}"
                          label="#{applicationBundle['volumeTon']}"
                          required="true"
-                         styleClass="col s12 #{planBatch.businessOperation.transportable ? 'm3' : 'm6'}">
+                         styleClass="col s12 #{businessOperation.transportable ? 'm3' : 'm6'}">
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>
 
             <i:switcher value="#{planBatch.headLossCalculated}"
                         labelOff="#{applicationBundle['onTail']}"
                         labelOn="#{applicationBundle['onHead']}"
-                        rendered="#{planBatch.businessOperation.transportable}"
+                        rendered="#{businessOperation.transportable}"
                         styleClass="col s12 m3"/>
 
             <super:countryChooser value="#{planBatch.destinationCountry}"
@@ -271,8 +311,15 @@
 
             <super:counterpartyChooser value="#{planBatch.consignee}"
                                        label="#{applicationBundle['consignee']}"
-                                       rendered="#{planBatch.businessOperation.transportable}"
+                                       rendered="#{businessOperation.transportable}"
                                        required="true"
+                                       styleClass="col s12 m6"/>
+
+            <super:counterpartyChooser value="#{planBatch.resourceOwner}"
+                                       label="#{applicationBundle['resourceOwner']}"
+                                       rendered="#{planBatchType eq PlanBatchType.AGENT_OIL}"
+                                       eagerLoading="true"
+                                       roles="#{[Role.RESOURCE_OWNER]}"
                                        styleClass="col s12 m6"/>
 
             <super:contractChooser value="#{planBatch.salesOrder}"
@@ -285,9 +332,9 @@
                                    value="#{planBatch.transportationContract}"
                                    label="#{applicationBundle['transportationContract']}"
                                    contractType="#{ContractType.MM}"
-                                   tradeDocumentTypes="#{planBatchEditor.tradeDocTypesForTransportationContract}"
+                                   tradeDocumentTypes="#{[TradeDocumentType.SERVICES]}"
                                    division="#{planBatch.cargoType.division}"
-                                   rendered="#{planBatch.businessOperation.transportable}"
+                                   rendered="#{businessOperation.transportable}"
                                    required="true"
                                    disabled="#{not empty planBatchEditor.transportationOrders}"
                                    styleClass="col s12 m6"/>
@@ -295,7 +342,7 @@
             <super:counterpartyChooser id="transportationTariffPayerChooser"
                                        value="#{planBatch.transportationTariffPayer}"
                                        label="#{applicationBundle['transportationTariffPayer']}"
-                                       rendered="#{planBatch.businessOperation.transportable}"
+                                       rendered="#{businessOperation.transportable}"
                                        required="true"
                                        styleClass="col s12 m6"/>
 
@@ -337,30 +384,74 @@
                           disabled="true"
                           styleClass="col s12 m2"/>
 
-            <i:datepicker id="customCargoDeclarationRegistrationTerm"
-                          label="#{applicationBundle['customCargoDeclarationRegistrationTerm']}"
+            <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['gtd']}"
                           value="#{planBatch.customCargoDeclarationRegistrationTerm}"
-                          rendered="#{planBatch.market eq Market.EXPORT}"
+                          rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
                           styleClass="col s12 m6"/>
 
-            <super:customCargoDeclarationChooser id="customCargoDeclarationChooser"
-                                                 label="#{applicationBundle['goodsDeclaration']}"
-                                                 value="#{planBatch.customCargoDeclaration}"
-                                                 rendered="#{planBatch.market eq Market.EXPORT}"
-                                                 onChange="onCustomCargoDeclarationChange()"
-                                                 styleClass="col s12 m6"/>
+            <super:customCargoDeclarationChooser id="temporaryCustomCargoDeclarationChooser"
+                                                 label="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
+                                                 value="#{planBatch.temporaryCustomCargoDeclaration}"
+                                                 contract="#{planBatch.salesContract}"
+                                                 termType="#{DeclarationTermType.TEMPORARY}"
+                                                 recipient="#{planBatch.customer}"
+                                                 supplyConditionId="#{planBatchEditor.salesContractData.supplyConditionId}"
+                                                 supplyDirectionId="#{planBatchEditor.salesContractData.supplyDirectionId}"
+                                                 submissionMonth="#{planBatch.shippingPeriod}"
+                                                 rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                                                 onChange="onTemporaryCustomCargoDeclarationChange()"
+                                                 styleClass="col s12 m4"/>
 
-            <p:remoteCommand name="onCustomCargoDeclarationChange"
-                             process="@this customCargoDeclarationChooser"
-                             update="customCargoDeclarationRecipient customCargoDeclarationChooser"
+            <p:remoteCommand name="onTemporaryCustomCargoDeclarationChange"
+                             process="@this temporaryCustomCargoDeclarationChooser"
+                             actionListener="#{planBatchEditor.onTemporaryCustomCargoDeclarationChange()}"
+                             update="temporaryCustomCargoDeclarationRegistrationDate
+                                     fullCustomCargoDeclarationChooser
+                                     fullCustomCargoDeclarationRegistrationDate"
                              partialSubmit="true"/>
 
-            <i:inputText id="customCargoDeclarationRecipient"
-                         label="#{applicationBundle['customCargoDeclarationRecipient']}"
-                         value="#{planBatch.customCargoDeclaration.recipient.name}"
-                         rendered="#{planBatch.market eq Market.EXPORT}"
-                         disabled="true"
-                         styleClass="col s12 m6"/>
+            <i:datepicker id="temporaryCustomCargoDeclarationRegistrationDate"
+                          label="#{applicationBundle['registrationDate']} #{applicationBundle['temporaryCustomCargoDeclarationShort']}"
+                          value="#{planBatch.temporaryCustomCargoDeclaration.registrationDate}"
+                          rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                          disabled="true"
+                          styleClass="col s12 m2"/>
+
+            <super:customCargoDeclarationChooser id="fullCustomCargoDeclarationChooser"
+                                                 label="#{applicationBundle['full']} #{applicationBundle['gtd']}"
+                                                 value="#{planBatch.customCargoDeclaration}"
+                                                 contract="#{planBatch.salesContract}"
+                                                 termType="#{DeclarationTermType.FULL}"
+                                                 recipient="#{planBatch.customer}"
+                                                 supplyConditionId="#{planBatchEditor.salesContractData.supplyConditionId}"
+                                                 supplyDirectionId="#{planBatchEditor.salesContractData.supplyDirectionId}"
+                                                 submissionMonth="#{planBatch.shippingPeriod}"
+                                                 rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                                                 onChange="onFullCustomCargoDeclarationChange()"
+                                                 styleClass="col s12 m4"/>
+
+            <p:remoteCommand name="onFullCustomCargoDeclarationChange"
+                             process="@this fullCustomCargoDeclarationChooser"
+                             update="fullCustomCargoDeclarationRegistrationDate"
+                             partialSubmit="true"/>
+
+            <i:datepicker id="fullCustomCargoDeclarationRegistrationDate"
+                          label="#{applicationBundle['registrationDate']} #{applicationBundle['fullCustomCargoDeclarationShort']}"
+                          value="#{planBatch.customCargoDeclaration.registrationDate}"
+                          rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                          disabled="true"
+                          styleClass="col s12 m2"/>
+
+            <i:selectOneMenu value="#{planBatch.compoundType}"
+                             label="#{applicationBundle['compoundCondition']}"
+                             rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                        or planBatchType eq PlanBatchType.AGENT_OIL}"
+                             styleClass="col s12 m6">
+                <f:selectItem/>
+                <f:selectItems value="#{CompoundType.values()}"
+                               var="compoundType"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, compoundType)}"/>
+            </i:selectOneMenu>
 
             <i:inputText label="#{applicationBundle['note']}"
                          value="#{planBatch.note}"
@@ -381,13 +472,13 @@
         </div>
 
         <div class="row">
-            <i:selectOneMenu value="#{planBatch.approvalStatus}"
+            <i:selectOneMenu value="#{planBatch.readinessStatus}"
                              label="#{applicationBundle['status']}"
                              required="true"
                              styleClass="col s12 m6">
-                <f:selectItems value="#{ApprovalStatus.values()}"
-                               var="approvalStatus"
-                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
+                <f:selectItems value="#{ReadinessStatus.values()}"
+                               var="readinessStatus"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, readinessStatus)}"/>
             </i:selectOneMenu>
         </div>
     </div>

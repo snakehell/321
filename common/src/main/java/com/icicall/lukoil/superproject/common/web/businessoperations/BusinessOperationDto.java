@@ -24,6 +24,7 @@ public class BusinessOperationDto implements Serializable, Identifiable<UUID> {
     List<CargoType> cargoTypes;
     ShipmentConditionDto shipmentCondition;
     boolean transportable;
+    boolean destinationPointRequired;
 
     public String getDocumentNumber() {
         return code + "/" + name;

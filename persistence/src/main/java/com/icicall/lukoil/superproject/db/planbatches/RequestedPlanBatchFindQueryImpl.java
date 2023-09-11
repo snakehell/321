@@ -31,7 +31,7 @@ public class RequestedPlanBatchFindQueryImpl implements RequestedEntitiesFindQue
                 .join(INTEGRATION_REQUEST_ENTITIES)
                     .on(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID.eq(PLAN_BATCHES.ID.cast(String.class)))
                     .and(INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION
-                            .eq(PLAN_BATCHES.APPROVAL_STATUS_TIMESTAMP))
+                            .eq(PLAN_BATCHES.INTEGRATION_VERSION))
                 .where(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID.eq(integrationRequestId));
         return jooq.fetch(query, PlanBatch.class);
     }

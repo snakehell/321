@@ -3,8 +3,8 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
-import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
-import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,10 +21,10 @@ import java.time.YearMonth;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
+public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, PipeTransportation {
     @EqualsAndHashCode.Include
     Integer id;
-    RequestStatus transferStatus;
+    TransferStatus transferStatus;
     PlanBatchType planBatchType;
     String producerName;
     String supplyDirectionName;
@@ -34,16 +34,23 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer> {
     String cargoName;
     BigDecimal volume;
     BigDecimal shippedVolume;
+    BigDecimal quantityIn;
+    BigDecimal quantityOut;
     ContractDto purchaseContract;
     ContractDto salesContract;
     String shipmentConditionName;
     ContractDto transportationContract;
     String customCargoDeclaration;
+    String temporaryCustomCargoDeclaration;
     ContractDto salesOrder;
-    ApprovalStatus approvalStatus;
     TransportationOrderDto lastUnloadedOrder;
     BusinessOperationDto businessOperation;
+    ReadinessStatus readinessStatus;
 
     boolean transportable;
     boolean selected;
+
+    public boolean isCompleteDocument() {
+        return readinessStatus == ReadinessStatus.COMPLETE;
+    }
 }

@@ -28,6 +28,13 @@ public class TransportationOrderPlacementProcessor {
     public TransportationOrderPlacementHolder prepareToDownloadTransportationOrders(
             List<TransportationOrderDto> placedOrders,
             TransportationOrderPlacementConfig placementConfig) {
+        return prepareToDownloadTransportationOrders(placedOrders, placementConfig, false);
+    }
+
+    public TransportationOrderPlacementHolder prepareToDownloadTransportationOrders(
+            List<TransportationOrderDto> placedOrders,
+            TransportationOrderPlacementConfig placementConfig,
+            boolean isDraft) {
         var holders = buildHolders(placedOrders);
 
         var transportationOrderPrintedFormBuilder = new TransportationOrderPrintedFormBuilder(
@@ -35,7 +42,7 @@ public class TransportationOrderPlacementProcessor {
 
         var printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
 
-        return new TransportationOrderPlacementHolder(placedOrders, printedForm);
+        return new TransportationOrderPlacementHolder(placedOrders, printedForm, isDraft);
     }
 
     private List<TransportationOrderPrintedFormHolder> buildHolders(List<TransportationOrderDto> placedOrders) {

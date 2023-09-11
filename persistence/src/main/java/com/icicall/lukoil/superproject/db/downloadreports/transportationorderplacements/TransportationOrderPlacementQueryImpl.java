@@ -7,7 +7,6 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
@@ -48,8 +47,8 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
-import static com.icicall.lukoil.superproject.domain.main.Approval.Status.APPROVED;
 import static com.icicall.lukoil.superproject.domain.main.enums.Market.INTERNAL;
+import static com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus.COMPLETE;
 import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
 
 /**
@@ -75,14 +74,12 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
         val cargoTypeConverter = new CargoTypeConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
-        val approvalStatusConverter = new ApprovalStatusConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(
                         PLAN_BATCHES.ID,
-                        PLAN_BATCHES.APPROVAL_STATUS,
                         BUSINESS_OPERATIONS.CODE,
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
                         OIL_TYPES.NAME,
@@ -126,7 +123,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 availableMtrClasses,
                 cargoTypeConverter,
                 planBatchTypeConverter,
-                approvalStatusConverter,
                 transportationOrderTypeConverter,
                 lastUnloadedOrdersTable)
         );
@@ -136,7 +132,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                                                Table<? extends Record> availableMtrClasses,
                                                CargoTypeConverter cargoTypeConverter,
                                                PlanBatchTypeConverter planBatchTypeConverter,
-                                               ApprovalStatusConverter approvalStatusConverter,
                                                TransportationOrderTypeConverter transportationOrderTypeConverter,
                                                Table<? extends Record> lastUnloadOrders) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
@@ -145,7 +140,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         return PlanBatchOrderPlacementDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
                 .planBatchType(planBatchType)
-                .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
                 .volume(row.get(PLAN_BATCHES.QUANTITY_NET))
                 .cargoName(buildCargoName(row, cargoType))
                 .producer(row.get(PRODUCER.NAME))
@@ -170,7 +164,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
 
     private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria,
                                      Table<? extends Record> lastUnloadedOrders) {
-        Condition condition = PLAN_BATCHES.APPROVAL_STATUS.eq(APPROVED.name());
+        Condition condition = PLAN_BATCHES.READINESS_STATUS.eq(COMPLETE.name());
 
         condition = condition.and(PLAN_BATCHES.MARKET.eq(INTERNAL.name()));
 

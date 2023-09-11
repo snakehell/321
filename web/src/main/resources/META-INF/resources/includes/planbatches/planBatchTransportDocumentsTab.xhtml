@@ -93,9 +93,15 @@
                          update="planBatchEditorForm:planBatchEditor:content
                                  planBatchEditorForm:planBatchEditor:planBatchTabs:planBatchTransportDocumentsTab"
                          partialSubmit="true"/>
+        <p:commandLink id="transportationOrderDraftButton"
+                       styleClass="btn-small btn-outlined btn-draft-order"
+                       value="#{applicationBundle['uploadTransportationOrderDraft']}"
+                       action="#{planBatchEditor.unloadTransportationOrderDraft()}"
+                       rendered="#{empty planBatchEditor.transportationOrders or (planBatchEditor.previewMode and selectedOrder.id eq null)}"
+                       partialSubmit="true"/>
         <p:commandLink id="transportationOrderButton"
                        styleClass="btn-small btn-outlined"
-                       value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
+                       value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formOrderForSignature'] : applicationBundle['correctTransportationOrder']}"
                        action="#{planBatchEditor.placeOrder(planBatch)}"
                        rendered="#{planBatchEditor.canBeRenderedSecondaryButtonForTransportationOrderAction()}"
                        partialSubmit="true"
@@ -111,22 +117,43 @@
         <i:inputText label="#{applicationBundle['paymentAssignmentNumber']}"
                      value="#{selectedOrder.paymentAssignmentNumber}"
                      disabled="true"
-                     styleClass="col s12 m6"/>
+                     styleClass="col s12 m3"/>
 
         <i:datepicker label="#{applicationBundle['paymentAssignmentDate']}"
                       value="#{selectedOrder.paymentAssignmentDate}"
                       disabled="true"
-                      styleClass="col s12 m6"/>
+                      styleClass="col s12 m3"/>
+
+        <i:inputText label="#{applicationBundle['quantityIn']}, #{applicationBundle['tonnShort']}"
+                     value="#{selectedOrder.quantityIn}"
+                     disabled="true"
+                     styleClass="col s12 m3">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+        </i:inputText>
+
+        <i:inputText label="#{applicationBundle['quantityOut']}, #{applicationBundle['tonnShort']}"
+                     value="#{selectedOrder.quantityOut}"
+                     disabled="true"
+                     styleClass="col s12 m3">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+        </i:inputText>
 
         <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
                      value="#{selectedOrder.routeTelegramNumber}"
                      disabled="true"
-                     styleClass="col s12 m6"/>
+                     styleClass="col s12 m3"/>
 
         <i:datepicker label="#{applicationBundle['routeTelegramDate']}"
                       value="#{selectedOrder.routeTelegramDate}"
                       disabled="true"
-                      styleClass="col s12 m6"/>
+                      styleClass="col s12 m3"/>
+
+        <i:inputText label="#{applicationBundle['lossCoefficientCalc']}"
+                     value="#{selectedOrder.getLossCoefficient()}"
+                     disabled="true"
+                     styleClass="col s12 m6">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+        </i:inputText>
 
         <i:inputText label="#{applicationBundle['route']}"
                      value="#{selectedOrder.route.name}"
@@ -173,49 +200,49 @@
                 <p:column headerText="#{applicationBundle['receptionToUmn']}, #{applicationBundle['tonnShort']}"
                           styleClass="numeric">
                     <h:outputText value="#{payment.quantityIn}">
-                        <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                        <f:converter binding="#{bigDecimalCommaConverter}"/>
                     </h:outputText>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['deliveryToUmn']}, #{applicationBundle['tonnShort']}"
                           styleClass="numeric">
                     <h:outputText value="#{payment.quantityOut}">
-                        <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                        <f:converter binding="#{bigDecimalCommaConverter}"/>
                     </h:outputText>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['serviceCostForOneTonWithVat']}"
                           styleClass="numeric">
                     <h:outputText value="#{payment.serviceCostForOneTon}">
-                        <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                        <f:converter binding="#{bigDecimalCommaConverter}"/>
                     </h:outputText>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['amountByTariffForUmn']} #{applicationBundle['withoutVat']}"
                           styleClass="numeric">
                     <h:outputText value="#{payment.paymentSum}">
-                        <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                        <f:converter binding="#{bigDecimalCommaConverter}"/>
                     </h:outputText>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['vatAmountForUmn']}"
                           styleClass="numeric">
                     <h:outputText value="#{payment.taxSum}">
-                        <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                        <f:converter binding="#{bigDecimalCommaConverter}"/>
                     </h:outputText>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['vatRate']}"
                           styleClass="numeric">
                     <h:outputText value="#{payment.taxRate}">
-                        <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                        <f:converter binding="#{bigDecimalCommaConverter}"/>
                     </h:outputText>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['amountByTariffForUmn']} #{applicationBundle['withVat']}"
                           styleClass="numeric">
                     <h:outputText value="#{payment.totalSum}">
-                        <f:converter for="output" binding="#{bigDecimalCommaConverter}"/>
+                        <f:converter binding="#{bigDecimalCommaConverter}"/>
                     </h:outputText>
                 </p:column>
 

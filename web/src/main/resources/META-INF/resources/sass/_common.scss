@@ -122,12 +122,6 @@ table {
   &.hidden-thead-table > thead {
     display: none;
   }
-
-  .manual-created {
-    td {
-      background-color: #faf1bd !important;
-    }
-  }
 }
 
 .table-with-sticky-elements.highlight tbody tr:hover td {
@@ -193,4 +187,8 @@ table {
   .modal-content {
     display: inline-block;
   }
+}
+
+.row-marker {
+  padding-bottom: 7px;
 }

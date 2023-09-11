@@ -4,8 +4,10 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PipeTransportation;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
@@ -21,6 +23,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,7 +32,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransportationOrderDto implements Serializable, Identifiable<UUID> {
+public class TransportationOrderDto implements Serializable, Identifiable<UUID>, PipeTransportation {
     @EqualsAndHashCode.Include
     UUID id;
     @ToString.Exclude
@@ -40,6 +43,8 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     String number;
     int serialNumber;
     int changeNumber;
+    Integer outgoingNumber;
+    LocalDate outgoingNumberDate;
     Market market;
     YearMonth shippingPeriod;
     MaterialTechnicalResourceNodeDto material;
@@ -55,6 +60,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     CounterpartyDto tariffPayer;
     CounterpartyDto exporter;
     String ccd;
+    String ccdRecipient;
     String conditions;
     String notes;
     String executive;
@@ -76,4 +82,29 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     boolean deleted;
     List<OrderServiceDto> services;
     TransportationOrderType transportationOrderType;
+    CompoundType compoundType;
+
+    @Override
+    public BigDecimal getQuantityIn() {
+        if (services == null || services.isEmpty()) {
+            return null;
+        }
+        return services.stream()
+                .min(Comparator.comparing(OrderServiceDto::getProviderSerialNumber)
+                        .thenComparing(OrderServiceDto::getServiceSerialNumber))
+                .map(OrderServiceDto::getQuantityIn)
+                .orElse(null);
+    }
+
+    @Override
+    public BigDecimal getQuantityOut() {
+        if (services == null || services.isEmpty()) {
+            return null;
+        }
+        return services.stream()
+                .max(Comparator.comparing(OrderServiceDto::getProviderSerialNumber)
+                        .thenComparing(OrderServiceDto::getServiceSerialNumber))
+                .map(OrderServiceDto::getQuantityOut)
+                .orElse(null);
+    }
 }

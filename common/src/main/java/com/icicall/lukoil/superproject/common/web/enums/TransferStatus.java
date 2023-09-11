@@ -1,10 +1,33 @@
 package com.icicall.lukoil.superproject.common.web.enums;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+
 /**
  * Статус передачи документов в ИСУ ЛУКОЙЛ.
  */
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum TransferStatus {
-    SENT,
-    ERROR,
-    SUCCESS
+    /**
+     * Актуальная версия требует отправки.
+     */
+    ACTUAL_VERSION_NOT_SENT("grey-text"),
+    /**
+     * Передан успешно в SAP, ответ об обработке еще не получен.
+     */
+    SENT("yellow-text"),
+    /**
+     * Пришел ответ о возникшей ошибке при обработке.
+     */
+    ERROR("red-text"),
+    /**
+     * Пришел ответ об успешной обработке.
+     */
+    SUCCESS("green-text");
+
+    @Getter
+    String styleClass;
 }

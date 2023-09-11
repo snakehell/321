@@ -11,8 +11,9 @@ import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOpe
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
-import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
@@ -84,10 +85,8 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     String oilProductSupplyPlan;
     String exportChart;
     String route;
-    @Builder.Default
-    ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
-    Instant approvalStatusTimestamp;
     CustomCargoDeclarationDto customCargoDeclaration;
+    CustomCargoDeclarationDto temporaryCustomCargoDeclaration;
     LocalDate customCargoDeclarationRegistrationTerm;
     String portPositionNumber;
     LocalDate shippingDateSince;
@@ -97,11 +96,18 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     String attorneyRepresentative;
     @ToString.Exclude
     TankerloadDto tankerload;
+    CompoundType compoundType;
+    CounterpartyDto resourceOwner;
+    RouteNodeDto departurePort;
 
     @Builder.Default
     List<SubsoilTractVolumeDto> subsoilTractVolumes = new ArrayList<>();
 
     boolean deleted;
+
+    @Builder.Default
+    ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
+    Instant integrationVersion;
 
     @Override
     public String getEntityId() {
@@ -112,6 +118,6 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
 
     @Override
     public Instant getEntityIntegrationVersion() {
-        return approvalStatusTimestamp;
+        return integrationVersion;
     }
 }

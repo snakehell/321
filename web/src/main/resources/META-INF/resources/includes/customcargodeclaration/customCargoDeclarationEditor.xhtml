@@ -21,19 +21,19 @@
                              styleClass="col s12"/>
 
                 <i:inputText value="#{customCargoDeclaration.registrationDate}"
-                             label="#{applicationBundle['customCargoDeclarationRegistrationDate']}"
+                             label="#{applicationBundle['registrationDate']}"
                              styleClass="col s12 m2"/>
 
                 <i:inputText value="#{customCargoDeclaration.type.code}"
-                             label="#{applicationBundle['customCargoDeclarationTypeCode']}"
+                             label="#{applicationBundle['typeCode']} #{applicationBundle['gtd']}"
                              styleClass="col s12 m2"/>
 
                 <i:inputText value="#{customCargoDeclaration.type.name}"
-                             label="#{applicationBundle['customCargoDeclarationTypeName']}"
+                             label="#{applicationBundle['typeName']} #{applicationBundle['gtd']}"
                              styleClass="col s12 m8"/>
 
                 <i:inputText value="#{customCargoDeclaration.number}"
-                             label="#{applicationBundle['customCargoDeclarationNumber']}"
+                             label="#{applicationBundle['number']}"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{contractNamingHelper.getDocumentNumber(customCargoDeclaration.contract)}"
@@ -57,11 +57,11 @@
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.supplyCondition}"
-                             label="#{applicationBundle['supplyCondition']}"
+                             label="#{applicationBundle['incoterms1']}"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.supplyDirection}"
-                             label="#{applicationBundle['supplyDirection']}"
+                             label="#{applicationBundle['incoterms2']}"
                              styleClass="col s12 m4"/>
 
                 <i:inputText value="#{customCargoDeclaration.countryCode}"
@@ -118,7 +118,7 @@
                         </h:outputText>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['temporaryCustomDeclaration']}"
+                    <p:column headerText="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
                               styleClass="text">
                         <h:outputText value="#{position.temporaryCustomDeclaration}"/>
                     </p:column>

@@ -51,10 +51,12 @@ public class TransportationOrderPlacementExcelExporter {
 
         byte[] excelContent = excelProcessor.process(data);
 
-        transportationOrderService.importPlacedTransportationOrders(
-                placementHolder.getTransportationOrders(), buildUploadDocument(printedForm, excelContent));
+        if (!placementHolder.isDraft()) {
+            transportationOrderService.importPlacedTransportationOrders(
+                    placementHolder.getTransportationOrders(), buildUploadDocument(placementHolder, excelContent));
+        }
 
-        Faces.sendFile(excelContent, getFilename(printedForm), true);
+        Faces.sendFile(excelContent, getFilename(placementHolder), true);
     }
 
     private String getTemplatePath(TransportationOrderPrintedForm printedForm) {
@@ -69,8 +71,14 @@ public class TransportationOrderPlacementExcelExporter {
                 : SINGLE_OIL_PRODUCT_TEMPLATE_PATH;
     }
 
-    private String getFilename(TransportationOrderPrintedForm printedForm) {
+    private String getFilename(TransportationOrderPlacementHolder placementHolder) {
+        TransportationOrderPrintedForm printedForm = placementHolder.getPrintedForm();
         String fileName;
+
+        if (placementHolder.isDraft()) {
+            fileName = "transportationOrderDraft";
+            return printedFormHelper.generateFileName(fileName, getParametersForFilename(placementHolder));
+        }
 
         boolean isCreation = printedForm.isCreation();
         boolean isSingle = printedForm.isSingle();
@@ -85,21 +93,27 @@ public class TransportationOrderPlacementExcelExporter {
                     : "transportationOrderCorrectionMultiple";
         }
 
-        return printedFormHelper.generateFileName(fileName, getParametersForFilename(printedForm));
+        return printedFormHelper.generateFileName(fileName, getParametersForFilename(placementHolder));
     }
 
-    private List<String> getParametersForFilename(TransportationOrderPrintedForm printedForm) {
+    private List<String> getParametersForFilename(TransportationOrderPlacementHolder placementHolder) {
+        TransportationOrderPrintedForm printedForm = placementHolder.getPrintedForm();
         var formattedDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
+
+        if (placementHolder.isDraft()) {
+            return List.of(printedForm.getHeaderInfo().getPlanBatchNumber(), formattedDate);
+        }
 
         return printedForm.isSingle()
                 ? List.of(printedForm.getItem().getSalesOrder(), formattedDate)
                 : List.of(formattedDate);
     }
 
-    private UploadDocumentDto buildUploadDocument(TransportationOrderPrintedForm printedForm, byte[] excelContent) {
+    private UploadDocumentDto buildUploadDocument(TransportationOrderPlacementHolder placementHolder,
+                                                  byte[] excelContent) {
         UploadDocumentHeaderDto uploadDocumentHeaderDto = UploadDocumentHeaderDto.builder()
                 .id(UUID.randomUUID())
-                .fileName(getFilename(printedForm))
+                .fileName(getFilename(placementHolder))
                 .contentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
                 .state(UploadDocumentState.CREATED)
                 .username(currentUser.getUsername())

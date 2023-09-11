@@ -5,11 +5,13 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
+import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
@@ -20,7 +22,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
 import com.icicall.lukoil.superproject.common.contracts.Division;
-import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
+import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
@@ -30,7 +32,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -45,6 +46,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
@@ -65,7 +67,6 @@ import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
-import javax.annotation.PostConstruct;
 import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
@@ -110,11 +111,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final SupplyConditionService supplyConditionService;
     final SupplyDirectionService supplyDirectionService;
     final CounterpartyService counterpartyService;
+    final CustomCargoDeclarationService customCargoDeclarationService;
     final TransportationOrderPlacementProcessor placementProcessor;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
     final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle transportationOrderPlacementBundle;
+    final ResourceBundle applicationBundle;
     final User currentUser;
 
     @Getter
@@ -125,9 +128,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     @Getter
     List<OilTypeDto> filteredOilTypes = Collections.emptyList();
-
-    @Getter
-    List<TradeDocumentType> tradeDocTypesForTransportationContract;
 
     @Getter
     List<OrderServicePaymentDto> orderServicePayments = Collections.emptyList();
@@ -148,9 +148,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     @Setter
     TransportationOrderDto selectedTransportationOrder;
-
-    @Getter
-    ApprovalStatus currentStatus;
 
     @Getter
     @Setter
@@ -174,17 +171,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     Integer activeTabIndex;
 
     TransportationOrderPlacementHolder orderPlacementHolder;
-
-    @PostConstruct
-    private void init() {
-        tradeDocTypesForTransportationContract = List.of(TradeDocumentType.SERVICES);
-    }
+    TransportationOrderPlacementConfig placementConfig;
 
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
-        currentStatus = planBatch.getApprovalStatus();
         previewMode = false;
+        this.placementConfig = placementProcessor.getPlacementConfig(
+                currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
 
         fillCargoTypes();
         fillBusinessOperationDependentFields();
@@ -535,6 +529,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             planBatch.setExporter(getLukoilCounterparty());
         }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
+            planBatch.setResourceOwner(getLukoilCounterparty());
+        }
     }
 
     private TransportationOrderDto getLastOrderExceptPreview() {
@@ -654,6 +652,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void onMarketChange() {
         fillTransportationTariffPayer();
+
+        planBatch.setCustomCargoDeclarationRegistrationTerm(null);
+        planBatch.setCustomCargoDeclaration(null);
+        planBatch.setTemporaryCustomCargoDeclaration(null);
     }
 
     public void onSelectedTransportationOrderChange() {
@@ -694,6 +696,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getCargoType() == CargoType.OIL_PRODUCT) {
             setMaterialFromContractPosition(planBatch.getSalesContractPosition());
         }
+
+        planBatch.setCustomCargoDeclaration(null);
+        planBatch.setTemporaryCustomCargoDeclaration(null);
     }
 
     public void onCustomerChange() {
@@ -708,6 +713,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setSupplyDirection(null);
             planBatch.setMaterial(null);
             planBatch.setOilType(null);
+            planBatch.setCustomCargoDeclaration(null);
+            planBatch.setTemporaryCustomCargoDeclaration(null);
         }
     }
 
@@ -795,6 +802,21 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (CollectionUtils.isEmpty(transportationOrders)) {
             updateTransportationContract();
         }
+
+        planBatch.setCustomCargoDeclaration(null);
+        planBatch.setTemporaryCustomCargoDeclaration(null);
+    }
+
+    public void onTemporaryCustomCargoDeclarationChange() {
+        if (planBatch.getTemporaryCustomCargoDeclaration() == null) {
+            return;
+        }
+
+        CustomCargoDeclarationDto fullDeclaration = customCargoDeclarationService.findByTemporaryDeclaration(
+                        planBatch.getTemporaryCustomCargoDeclaration())
+                .orElse(null);
+
+        planBatch.setCustomCargoDeclaration(fullDeclaration);
     }
 
     public boolean isTransportOrderDataReceived() {
@@ -849,9 +871,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void placeOrder(PlanBatchDto planBatch) {
-        var placementConfig = placementProcessor.getPlacementConfig(
-                currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
-
         var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
 
         orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder, placementConfig);
@@ -859,8 +878,19 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         clickHiddenDownloadButton();
     }
 
+    public void unloadTransportationOrderDraft() {
+        TransportationOrderDto transportationOrderDto =
+                orderPlacementService.buildDraftTransportationOrder(planBatch, placementConfig);
+
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(
+                List.of(transportationOrderDto), placementConfig, true);
+
+        clickHiddenDownloadButton();
+    }
+
     public void downloadTransportationOrderPlacement() throws IOException {
         orderPlacementExporter.downloadReport(orderPlacementHolder);
+        orderPlacementHolder = null;
     }
 
     public void downloadTransportationOrderHistoryVersion() throws IOException {
@@ -875,7 +905,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     + "'planBatchEditorForm:planBatchEditor:planBatchTabs:hiddenDownloadPlaceOrder').click()";
             Ajax.oncomplete(clickDownloadButtonScript);
 
-            Ajax.oncomplete("onTransportationOrderPlacement()");
+            Ajax.oncomplete("updatePlanBatches()");
         }
     }
 
@@ -903,6 +933,21 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return String.format("№ %s, %s - %s", portPositionNumber, shippingDateSince, shippingDateTill);
     }
 
+    public String getCcdInfo() {
+        if (planBatch == null || planBatch.getId() == null) {
+            return null;
+        }
+
+        String ccd = selectedTransportationOrder.getCcd();
+        if (!StringUtils.isBlank(ccd)) {
+            return ccd;
+        }
+
+        return planBatch.getShipmentCondition().isSea()
+                ? applicationBundle.getString("centralEnergyCustoms")
+                : applicationBundle.getString("willBeProvidedAdditionally");
+    }
+
     public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {
         if (planBatch == null || planBatch.getId() == null) {
             return false;
@@ -923,7 +968,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean isRenderedTankerloadInfo() {
-        return planBatch.getShipmentCondition().isSea();
+        return planBatch.getShipmentCondition().isSea() && planBatch.getTankerload() != null;
     }
 
     public boolean isModified(PlanBatchDto planBatch) {

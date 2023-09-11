@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.planbatches;
 
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.NonNull;
@@ -13,4 +14,6 @@ public interface PlanBatches {
     PlanBatch get(@NonNull Integer id);
 
     PlanBatch add(PlanBatch planBatch);
+
+    Collection<ExportEntity> getAsExportEntities(Collection<Integer> planBatchIds);
 }

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.customcargodeclarations;
 
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarations;
+import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -23,6 +24,8 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
+import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_DECLARATION_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static org.jooq.impl.DSL.noCondition;
@@ -45,6 +48,22 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
     }
 
     @Override
+    public Optional<CustomCargoDeclaration> findByTemporaryDeclaration(@NonNull CustomCargoDeclarationDto declaration) {
+        val temporaryCargoDeclarations = CUSTOM_CARGO_DECLARATIONS.as("temporary_cargo_declarations");
+
+        var query = jooq.create()
+                .select()
+                .from(CUSTOM_CARGO_DECLARATIONS)
+                .join(CUSTOM_CARGO_DECLARATION_POSITIONS)
+                    .on(CUSTOM_CARGO_DECLARATIONS.ID.eq(CUSTOM_CARGO_DECLARATION_POSITIONS.CUSTOM_CARGO_DECLARATION_ID))
+                .join(temporaryCargoDeclarations).on(CUSTOM_CARGO_DECLARATION_POSITIONS.TEMPORARY_CUSTOM_DECLARATION_ID
+                        .eq(temporaryCargoDeclarations.ID))
+                .where(CUSTOM_CARGO_DECLARATION_POSITIONS.TEMPORARY_CUSTOM_DECLARATION_ID.eq(declaration.getId()));
+
+        return jooq.fetchOptional(query, CustomCargoDeclaration.class);
+    }
+
+    @Override
     public CustomCargoDeclaration add(CustomCargoDeclaration customCargoDeclaration) {
         return entityManager.merge(customCargoDeclaration);
     }
@@ -62,6 +81,8 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
                 .join(COUNTERPARTIES).on(CUSTOM_CARGO_DECLARATIONS.RECIPIENT_ID.eq(COUNTERPARTIES.ID))
                 .join(SUPPLY_DIRECTIONS).on(CUSTOM_CARGO_DECLARATIONS.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .join(SUPPLY_CONDITIONS).on(CUSTOM_CARGO_DECLARATIONS.SUPPLY_CONDITION_ID.eq(SUPPLY_CONDITIONS.ID))
+                .leftJoin(CUSTOM_DECLARATION_TYPES)
+                    .on(CUSTOM_CARGO_DECLARATIONS.TYPE_ID.eq(CUSTOM_DECLARATION_TYPES.ID))
                 .where(buildCondition(searchCriteria));
 
         return jooq.fetch(query, CustomCargoDeclaration.class);
@@ -80,24 +101,31 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
             condition = condition.and(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER.likeIgnoreCase(pattern));
         }
 
-        if (StringUtils.hasText(searchCriteria.getRecipientTemplate())) {
-            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getRecipientTemplate());
-            condition = condition.and(COUNTERPARTIES.NAME.likeIgnoreCase(pattern)
-                    .or(COUNTERPARTIES.FULL_NAME.likeIgnoreCase(pattern))
-                    .or(COUNTERPARTIES.SHORT_NAME.likeIgnoreCase(pattern))
-                    .or(COUNTERPARTIES.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        if (searchCriteria.getContractId() != null) {
+            condition = condition.and(CUSTOM_CARGO_DECLARATIONS.CONTRACT_ID.eq(searchCriteria.getContractId()));
         }
 
-        if (StringUtils.hasText(searchCriteria.getSupplyDirectionTemplate())) {
-            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getSupplyDirectionTemplate());
-            condition = condition.and(SUPPLY_DIRECTIONS.NAME.likeIgnoreCase(pattern)
-                    .or(SUPPLY_DIRECTIONS.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        if (searchCriteria.getTermType() != null) {
+            condition = condition.and(CUSTOM_DECLARATION_TYPES.TERM_TYPE.eq(searchCriteria.getTermType().name()));
         }
 
-        if (StringUtils.hasText(searchCriteria.getSupplyConditionTemplate())) {
-            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getSupplyConditionTemplate());
-            condition = condition.and(SUPPLY_CONDITIONS.NAME.likeIgnoreCase(pattern)
-                    .or(SUPPLY_CONDITIONS.CODE.likeIgnoreCase(pattern)));
+        if (searchCriteria.getRecipientId() != null) {
+            condition = condition.and(CUSTOM_CARGO_DECLARATIONS.RECIPIENT_ID.eq(searchCriteria.getRecipientId()));
+        }
+
+        if (searchCriteria.getSupplyConditionId() != null) {
+            condition = condition.and(
+                    CUSTOM_CARGO_DECLARATIONS.SUPPLY_CONDITION_ID.eq(searchCriteria.getSupplyConditionId()));
+        }
+
+        if (searchCriteria.getSupplyDirectionId() != null) {
+            condition = condition.and(
+                    CUSTOM_CARGO_DECLARATIONS.SUPPLY_DIRECTION_ID.eq(searchCriteria.getSupplyDirectionId()));
+        }
+
+        if (searchCriteria.getStartDate() != null) {
+            condition = condition.and(
+                    CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE.ge(searchCriteria.getStartDate()));
         }
 
         return condition;
