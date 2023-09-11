@@ -18,6 +18,7 @@ import java.util.List;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static org.jooq.impl.DSL.falseCondition;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
@@ -58,13 +59,17 @@ public class TankerloadsForAddingToPlanBatchQueryImpl implements TankerloadsForA
             condition = condition.and(TANKERLOADS.CARGO_TYPE.eq(planBatch.getCargoType().name()));
 
             if (planBatch.getCargoType() == CargoType.OIL) {
-                condition = condition.and(notExists(
-                        selectOne()
-                                .from(TANKERLOAD_POSITIONS)
-                                .join(PLAN_BATCHES).on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                                .where(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
-                                .and(PLAN_BATCHES.CARGO_TYPE.eq(planBatch.getCargoType().name()))
-                                .and(PLAN_BATCHES.OIL_TYPE_ID.notEqual(planBatch.getOilType().getId()))));
+                if (planBatch.getOilType() != null) {
+                    condition = condition.and(notExists(
+                            selectOne()
+                                    .from(TANKERLOAD_POSITIONS)
+                                    .join(PLAN_BATCHES).on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                                    .where(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
+                                    .and(PLAN_BATCHES.CARGO_TYPE.eq(planBatch.getCargoType().name()))
+                                    .and(PLAN_BATCHES.OIL_TYPE_ID.notEqual(planBatch.getOilType().getId()))));
+                } else {
+                    condition = falseCondition();
+                }
             }
         }
         return condition;

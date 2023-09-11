@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
@@ -15,16 +14,13 @@ import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
-import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionExcelExporter;
-import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -38,13 +34,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
-import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @ViewScoped
@@ -58,19 +56,19 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     private static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHAR\"";
     private static final String DEFAULT_ADDRESSEE = "Mr. A. ZASHIHIN";
 
-    final LoadingInstructionExcelExporter loadingInstructionExcelExporter;
-    final LoadingInstructionPrintedFormMapper printedFormMapper;
     final TankerloadService tankerloadService;
     final UomService uomService;
     final CounterpartyService counterpartyService;
-    final UserService userService;
     final User user;
+    final LoadingInstructionEditor loadingInstructionEditor;
 
     @Getter
     TankerloadDto tankerload;
 
     @Getter
     List<TankerloadPlanBatchDto> tankerloadPlanBatches = new ArrayList<>();
+    @Getter
+    List<LoadingInstructionRow> loadingInstructionsRows = new ArrayList<>();
 
     @Getter
     LocalDate actualLoadingDate;
@@ -97,22 +95,25 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     LoadingStatus loadingStatus = LoadingStatus.AWAITING;
 
-    @Getter
-    List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
-
     @Override
     public void prepare(TankerloadDto tankerload) {
         this.tankerload = tankerload;
 
-        this.allInstructionDocumentTypes = getAllDocumentTypes();
         fillActualLoadingData();
         fillVolumes();
         fillPlanBatchTankerloads();
+        fillLoadingInstructionsTable();
+
+        String elementId = "tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:closeInstructionEditorButton";
+        String request = "if(document.getElementById('" + elementId + "')){"
+                + "document.getElementById('" + elementId + "').click();}";
+        Ajax.oncomplete(request);
     }
 
     @Override
     public void save() {
         saveVolumes();
+        saveLoadingInstructions();
         tankerloadService.save(tankerload);
     }
 
@@ -146,17 +147,57 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             return;
         }
 
-        tankerloadPlanBatches = tankerload.getTankerloadPositions()
-                .stream()
+        tankerloadPlanBatches = tankerload.getTankerloadPositions().stream()
                 .map(p -> new TankerloadPlanBatchDto(p.getPlanBatch(), p.getNetVolume()))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
+
+    private void fillLoadingInstructionsTable() {
+        loadingInstructionsRows.clear();
+
+        List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions().stream()
+                .map(TankerloadPositionDto::getPlanBatch)
+                .map(PlanBatchDto::getCustomer)
+                .collect(Collectors.groupingBy(
+                        Function.identity(),
+                        Collectors.counting()
+                ))
+                .entrySet().stream()
+                .sorted(Map.Entry.<CounterpartyDto, Long>comparingByValue().reversed())
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+
+        uniqueSortedBuyers.forEach(b -> {
+            LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstructions().stream()
+                    .filter(li -> li.getCustomer().equals(b))
+                    .findFirst()
+                    .orElse(null);
+
+            loadingInstructionsRows.add(new LoadingInstructionRow(b, loadingInstruction));
+        });
+
+        tankerload.getLoadingInstructions().stream()
+                .filter(li -> !uniqueSortedBuyers.contains(li.getCustomer()))
+                .forEach(li -> loadingInstructionsRows.add(new LoadingInstructionRow(li.getCustomer(), li)));
+    }
+
 
     private void saveVolumes() {
         UomDto uomTon = uomService.getByCode(KsssCodeConstants.Uom.TON);
 
         tankerload.setPlannedGrossLoadingVolume(buildAmount(plannedGrossLoadingVolumeTon, uomTon));
         tankerload.setPlannedNetLoadingVolume(buildAmount(plannedNetLoadingVolumeTon, uomTon));
+    }
+
+    private void saveLoadingInstructions() {
+        List<LoadingInstructionDto> loadingInstructions = loadingInstructionsRows
+                .stream()
+                .map(LoadingInstructionRow::getLoadingInstruction)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        loadingInstructions.forEach(p -> p.setTankerload(tankerload));
+        tankerload.setLoadingInstructions(loadingInstructions);
     }
 
     private AmountDto buildAmount(BigDecimal volume, UomDto uom) {
@@ -170,30 +211,40 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .build();
     }
 
-    public void createLoadingInstruction() {
+    public void addLoadingInstructionRow() {
+        loadingInstructionsRows.add(new LoadingInstructionRow());
+    }
+
+    public void removeLoadingInstructionRow(LoadingInstructionRow row) {
+        loadingInstructionsRows.remove(row);
+    }
+
+    public void addLoadingInstruction(LoadingInstructionRow row) {
         LocalDate creationDate = LocalDate.now();
 
         LoadingInstructionDto loadingInstructionDto = LoadingInstructionDto.builder()
                 .id(UUID.randomUUID())
                 .creationDate(creationDate)
+                .customer(row.buyer)
                 .loadType(LoadType.UP_TO_FULL_CARGO)
                 .executor(user.getFullName())
+                .tankerload(tankerload)
                 .freightConditions(DEFAULT_FREIGHT_CONDITIONS_VALUE)
                 .signingConditions(DEFAULT_SIGNING_CONDITIONS_VALUE)
                 .counterparty(getCounterparty())
                 .addressee(DEFAULT_ADDRESSEE)
                 .consignee(getConsignee())
                 .build();
-        tankerload.setLoadingInstruction(loadingInstructionDto);
         loadingInstructionDto.setDocuments(buildLoadingInstructionDocuments());
 
-        String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
-        Ajax.oncomplete(request);
+        row.loadingInstruction = loadingInstructionDto;
+
+        loadingInstructionEditor.prepare(row);
     }
 
     private List<LoadingInstructionDocumentDto> buildLoadingInstructionDocuments() {
         List<LoadingInstructionDocumentDto> loadingInstructionDocuments = new ArrayList<>();
-        getBindingDocumentTypes().forEach(d -> {
+        loadingInstructionEditor.getBindingDocumentTypes().forEach(d -> {
             loadingInstructionDocuments.add(LoadingInstructionDocumentDto.builder()
                     .id(UUID.randomUUID())
                     .loadingInstructionDocumentType(d)
@@ -205,7 +256,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public String getInstructionPosition() {
-        if (StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
+        if (tankerload == null || StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
             return null;
         }
         return tankerload.getLoadingOrderPosition() + "|"
@@ -241,52 +292,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         return tankerloadService.getAllNotifyParties();
     }
 
-    public void createEmptyDocument() {
-        tankerload.getLoadingInstruction().getDocuments().add(LoadingInstructionDocumentDto.builder()
-                .id(UUID.randomUUID())
-                .build());
-    }
-
-    public void removeDocument(LoadingInstructionDocumentDto loadingInstructionDocument) {
-        tankerload.getLoadingInstruction().getDocuments().remove(loadingInstructionDocument);
-    }
-
-    public List<LoadingInstructionDocumentTypeDto> getBindingDocumentTypes() {
-        return tankerloadService.getAllDocumentTypes(true);
-    }
-
-    public List<LoadingInstructionDocumentTypeDto> getAllAvailableDocumentTypes() {
-        return allInstructionDocumentTypes.stream()
-                .filter(d -> !tankerload.getLoadingInstruction()
-                        .getDocuments().stream()
-                        .map(LoadingInstructionDocumentDto::getLoadingInstructionDocumentType)
-                        .collect(Collectors.toList())
-                        .contains(d))
-                .collect(Collectors.toList());
-    }
-
-    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
-        return tankerloadService.getAllDocumentTypes(null);
-    }
-
-    public void downloadLoadingInstructionExcel() throws IOException {
-        loadingInstructionExcelExporter.downloadReport(
-                printedFormMapper.mapToPrintedForm(tankerload, buildLocalUserPresentation()));
-    }
-
-    private LocalUserPresentation buildLocalUserPresentation() {
-        User currentUser = userService.build(user.getId(), true);
-
-        return new LocalUserPresentation(
-                currentUser.getFirstName(),
-                currentUser.getLastName(),
-                currentUser.getMiddleName(),
-                currentUser.getEmail(),
-                currentUser.getEnclosedInformation().getPhone(),
-                currentUser.getEnclosedInformation().getCompanyName(),
-                currentUser.getEnclosedInformation().getAdditionalInfo());
-    }
-
     @Getter
     @Setter
     @NoArgsConstructor
@@ -315,6 +320,40 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
             return planBatch.getMaterial()
                     .getName();
+        }
+    }
+
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class LoadingInstructionRow implements Serializable {
+        CounterpartyDto buyer;
+        LoadingInstructionDto loadingInstruction;
+
+        public String getNumber() {
+            return loadingInstruction != null
+                    ? loadingInstruction.getNumber()
+                    : null;
+        }
+
+        public String getDate() {
+            return loadingInstruction != null
+                    ? loadingInstruction.getCreationDate().toString()
+                    : null;
+        }
+
+        public String getUnloadingPointName() {
+            return null;
+        }
+
+        public String getVolume() {
+            return null;
+        }
+
+        public String getCargoName() {
+            return null;
         }
     }
 }

@@ -70,6 +70,22 @@ public class LoadingInstruction {
     Counterparty counterparty;
 
     /**
+     * Танкерная номинация.
+     */
+    @ManyToOne
+    @JoinColumn(name = "tankerload_id", nullable = false)
+    @NotNull
+    Tankerload tankerload;
+
+    /**
+     * Покупатель.
+     */
+    @ManyToOne
+    @JoinColumn(name = "customer_id", nullable = false)
+    @NotNull
+    Counterparty customer;
+
+    /**
      * Адресат.
      */
     //TODO: на текущий момент делаем адресата строковым полем.

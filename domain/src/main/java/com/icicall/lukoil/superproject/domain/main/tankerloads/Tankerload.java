@@ -140,4 +140,19 @@ public class Tankerload {
      */
     @OneToMany(mappedBy = "tankerload")
     List<TankerloadPosition> tankerloadPositions = new ArrayList<>();
+
+    /**
+     * Список погрузочных инструкций.
+     */
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "tankerload", orphanRemoval = true)
+    List<LoadingInstruction> loadingInstructions = new ArrayList<>();
+
+    public void setLoadingInstructions(List<LoadingInstruction> instructions) {
+        this.loadingInstructions.clear();
+
+        if (instructions != null) {
+            instructions.forEach(p -> p.setTankerload(this));
+            this.loadingInstructions.addAll(instructions);
+        }
+    }
 }

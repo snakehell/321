@@ -69,19 +69,22 @@ public class TankerloadService {
 
     @Transactional
     public void save(TankerloadDto tankerload) {
-        LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstruction();
-        if (loadingInstruction != null) {
-            if (loadingInstruction.getNumber() == null) {
-                loadingInstruction.setNumber(
-                        generateInstructionNumber(loadingInstruction.getCreationDate()));
-            }
-            tankerload.setLoadingInstruction(loadingInstruction);
+        int emptyInstructionCounter = 0;
+        List<LoadingInstructionDto> instructionsWithNullNumber = tankerload.getLoadingInstructions().stream()
+                .filter(i -> i.getNumber() == null)
+                .collect(Collectors.toList());
+
+        for (LoadingInstructionDto instruction : instructionsWithNullNumber) {
+            emptyInstructionCounter++;
+            instruction.setNumber(generateInstructionNumber(instruction.getCreationDate(),
+                    emptyInstructionCounter));
         }
+
         tankerloads.add(mapper.mapToEntity(tankerload));
     }
 
-    private String generateInstructionNumber(LocalDate creationDate) {
-        Integer nextNumber = loadingInstructions.getNextOrdinalNumberFor(creationDate);
+    private String generateInstructionNumber(LocalDate creationDate, Integer ordinalNumber) {
+        Integer nextNumber = ordinalNumber + loadingInstructions.getNextOrdinalNumberFor(creationDate);
         return DateUtils.getDateFormatter(DEFAULT_WITHOUT_DOTS).format(creationDate)
                 + "/" + String.format("%02d", nextNumber);
     }

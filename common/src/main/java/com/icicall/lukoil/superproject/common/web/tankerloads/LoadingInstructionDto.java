@@ -24,6 +24,8 @@ public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
     UUID id;
     String number;
     LocalDate creationDate;
+    TankerloadDto tankerload;
+    CounterpartyDto customer;
     CounterpartyDto counterparty;
     String addressee;
     LoadType loadType;
