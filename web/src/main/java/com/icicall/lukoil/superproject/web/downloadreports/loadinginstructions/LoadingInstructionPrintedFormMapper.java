@@ -81,34 +81,34 @@ public abstract class LoadingInstructionPrintedFormMapper {
     @Autowired
     MaterialTechnicalResourceService mtrSerivce;
 
-    @Mapping(target = "instr", source = "tankerload.departurePoint.name")
-    @Mapping(target = "vesselRu", source = "tankerload.tanker.name")
-    @Mapping(target = "to", source = "tankerload.loadingInstruction.counterparty.englishName")
-    @Mapping(target = "attn", source = "tankerload.loadingInstruction.addressee")
-    @Mapping(target = "date", source = "tankerload.loadingInstruction.creationDate",
+    @Mapping(target = "instr", source = "loadingInstruction.tankerload.departurePoint.name")
+    @Mapping(target = "vesselRu", source = "loadingInstruction.tankerload.tanker.name")
+    @Mapping(target = "to", source = "loadingInstruction.counterparty.englishName")
+    @Mapping(target = "attn", source = "loadingInstruction.addressee")
+    @Mapping(target = "date", source = "loadingInstruction.creationDate",
             qualifiedByName = FORMAT_CREATION_DATE)
-    @Mapping(target = "ourRef", source = "tankerload.loadingInstruction.number")
-    @Mapping(target = "vesselEn", source = "tankerload.tanker.englishName")
-    @Mapping(target = "product", source = "tankerload.tankerloadPositions",
+    @Mapping(target = "ourRef", source = "loadingInstruction.number")
+    @Mapping(target = "vesselEn", source = "loadingInstruction.tankerload.tanker.englishName")
+    @Mapping(target = "product", source = "loadingInstruction.tankerload.tankerloadPositions",
             qualifiedByName = EXTRACT_PRODUCT)
-    @Mapping(target = "position", source = "tankerload",
+    @Mapping(target = "position", source = "loadingInstruction.tankerload",
             qualifiedByName = FORMAT_POSITION_INFO)
-    @Mapping(target = "quantity", source = "tankerload.tankerloadPositions",
+    @Mapping(target = "quantity", source = "loadingInstruction",
             qualifiedByName = EXTRACT_QUANTITY)
-    @Mapping(target = "buyer", source = "tankerload.customer.englishName")
-    @Mapping(target = "buyerEmail", source = "tankerload.customer",
+    @Mapping(target = "buyer", source = "loadingInstruction.tankerload.customer.englishName")
+    @Mapping(target = "buyerEmail", source = "loadingInstruction.tankerload.customer",
             qualifiedByName = EXTRACT_BUYER_EMAIL)
-    @Mapping(target = "blToBeMarkedBlocks", source = "tankerload.loadingInstruction",
+    @Mapping(target = "blToBeMarkedBlocks", source = "loadingInstruction",
             qualifiedByName = EXTRACT_BL_TO_BE_MARKED_BLOCK)
-    @Mapping(target = "documentaryInstructions", source = "tankerload.loadingInstruction.documents",
+    @Mapping(target = "documentaryInstructions", source = "loadingInstruction.documents",
             qualifiedByName = EXTRACT_DOCUMENTARY_INSTRUCTIONS)
-    @Mapping(target = "distribution", source = "tankerload.loadingInstruction.documents",
+    @Mapping(target = "distribution", source = "loadingInstruction.documents",
             qualifiedByName = BUILD_DISTRIBUTION)
     @Mapping(target = "executive", source = "userPresentation",
             qualifiedByName = BUILD_EXECUTIVE)
-    @Mapping(target = "details", source = "tankerload.tankerloadPositions",
+    @Mapping(target = "details", source = "loadingInstruction",
             qualifiedByName = BUILD_DETAILS_TABLE)
-    public abstract LoadingInstructionPrintedForm mapToPrintedForm(TankerloadDto tankerload,
+    public abstract LoadingInstructionPrintedForm mapToPrintedForm(LoadingInstructionDto loadingInstruction,
                                                                    LocalUserPresentation userPresentation);
 
     @Named(FORMAT_CREATION_DATE)
@@ -150,18 +150,19 @@ public abstract class LoadingInstructionPrintedFormMapper {
     }
 
     @Named(EXTRACT_QUANTITY)
-    String extractQuantity(List<TankerloadPositionDto> positions) {
-        if (CollectionUtils.isEmpty(positions)) {
-            return null;
-        }
-
-        LoadingInstructionDto loadingInstruction = positions.get(0).getLoadingInstruction();
-
+    String extractQuantity(LoadingInstructionDto loadingInstruction) {
         if (loadingInstruction == null) {
             return null;
         }
 
-        BigDecimal sum = positions.stream()
+        List<TankerloadPositionDto> filteredPositionsByLoadingInstruction =
+                extractPositionsForCurrentLoadingInstruction(loadingInstruction);
+
+        if (CollectionUtils.isEmpty(filteredPositionsByLoadingInstruction)) {
+            return null;
+        }
+
+        BigDecimal sum = filteredPositionsByLoadingInstruction.stream()
                 .map(TankerloadPositionDto::getNetVolume)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -180,7 +181,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         List<String> result = new ArrayList<>();
 
         if (!StringUtils.isBlank(loadingInstruction.getFreightConditions())) {
-            result.add(String.format("\"%s\"", loadingInstruction.getFreightConditions().toUpperCase()));
+            result.add(String.format("%s", loadingInstruction.getFreightConditions().toUpperCase()));
         }
 
         result.add(loadingInstruction.getCargoAcceptanceType().getName().toUpperCase());
@@ -246,7 +247,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .filter(d -> includeForFirstPart.contains(extractField(d.getLoadingInstructionDocumentType(),
                         LoadingInstructionDocumentTypeDto::getName)));
 
-        return getDocuments(loadingInstructionDocumentStream, compareByDocumentName);
+        return getDocuments(loadingInstructionDocumentStream, null);
     }
 
     private List<DocumentaryInstructionItemPrintedForm> getOtherDocuments(
@@ -336,6 +337,10 @@ public abstract class LoadingInstructionPrintedFormMapper {
 
     @Named(EXTRACT_BUYER_EMAIL)
     String extractBuyerEmail(CounterpartyDto counterparty) {
+        if (counterparty == null) {
+            return null;
+        }
+
         String code = counterparty.getCode();
 
         if (KsssCodeConstants.Counterparties.LITASCO_SA.equals(code)) {
@@ -366,21 +371,28 @@ public abstract class LoadingInstructionPrintedFormMapper {
     }
 
     @Named(BUILD_DETAILS_TABLE)
-    List<DetailItemPrintedForm> buildDetailsTable(List<TankerloadPositionDto> tankerloadPositions) {
-        if (CollectionUtils.isEmpty(tankerloadPositions)) {
+    List<DetailItemPrintedForm> buildDetailsTable(LoadingInstructionDto loadingInstruction) {
+        if (loadingInstruction == null) {
+            return Collections.emptyList();
+        }
+
+        List<TankerloadPositionDto> filteredPositionsByLoadingInstruction =
+                extractPositionsForCurrentLoadingInstruction(loadingInstruction);
+
+        if (CollectionUtils.isEmpty(filteredPositionsByLoadingInstruction)) {
             return null;
         }
 
-        return tankerloadPositions.stream()
+        return filteredPositionsByLoadingInstruction.stream()
                 .filter(position -> position.getPlanBatch() != null)
                 .collect(Collectors.groupingBy(
                         position -> new DetailsGroupBy(
                                 extractField(position.getPlanBatch().getProducer(),
-                                        CounterpartyDto::getName),
+                                        CounterpartyDto::getEnglishName),
                                 extractField(position.getPlanBatch().getSalesContract(),
-                                        ContractDto::getRegistryNumber),
+                                        ContractDto::getFullNumber),
                                 extractField(position.getPlanBatch().getPurchaseContract(),
-                                        ContractDto::getRegistryNumber)),
+                                        ContractDto::getFullNumber)),
                         HashMap::new,
                         Collectors.mapping(position -> position, Collectors.toList())))
                 .entrySet()
@@ -419,6 +431,21 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .telegram(paymentAssignmentNumbers)
                 .deliveryAcceptancePoint(departurePoints)
                 .build();
+    }
+
+    private List<TankerloadPositionDto> extractPositionsForCurrentLoadingInstruction(
+            LoadingInstructionDto loadingInstruction) {
+        TankerloadDto tankerload = loadingInstruction.getTankerload();
+
+        if (tankerload == null) {
+            return null;
+        }
+
+        return tankerload.getTankerloadPositions()
+                .stream()
+                .filter(position -> position.getLoadingInstruction() != null)
+                .filter(position -> position.getLoadingInstruction().equals(loadingInstruction))
+                .collect(Collectors.toList());
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

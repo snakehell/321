@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMa
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import java.util.UUID;
 
@@ -22,4 +23,10 @@ public abstract class LoadingInstructionMapper
     protected LoadingInstruction newInstance() {
         return new LoadingInstruction();
     }
+
+    @Mapping(target = "tankerload", ignore = true)
+    public abstract LoadingInstructionDto mapToDto(LoadingInstruction entity);
+
+    @Mapping(target = "tankerload", ignore = true)
+    public abstract LoadingInstruction mapToEntity(LoadingInstructionDto dto);
 }

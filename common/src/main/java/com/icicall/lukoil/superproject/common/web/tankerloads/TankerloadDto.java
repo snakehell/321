@@ -39,6 +39,8 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     LoadingInstructionDto loadingInstruction;
     @Builder.Default
     List<TankerloadPositionDto> tankerloadPositions = new ArrayList<>();
+    @Builder.Default
+    List<LoadingInstructionDto> loadingInstructions = new ArrayList<>();
 
     @Override
     public String toString() {
