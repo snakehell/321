@@ -1,2 +1,2 @@
-alter table cargo_flows
-    drop constraint cargo_flows_uq;
+alter table if exists cargo_flows
+    drop constraint if exists cargo_flows_uq;
