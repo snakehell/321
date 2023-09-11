@@ -10,7 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 @Transactional(readOnly = true)
@@ -24,6 +25,6 @@ public class BusinessOperationService {
         return businessOperations.getAll(searchCriteria)
                 .stream()
                 .map(mapper::mapToDto)
-                .collect(Collectors.toList());
+                .collect(toList());
     }
 }

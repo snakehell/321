@@ -17,9 +17,7 @@ import org.springframework.util.CollectionUtils;
 import java.util.Collection;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
-import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -45,9 +43,7 @@ public class BusinessOperationsImpl implements BusinessOperations {
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
-            condition = condition.and(exists(selectOne()
-                    .from(BUSINESS_OPERATIONS)
-                    .where(BUSINESS_OPERATIONS.ID.in(searchCriteria.getIds()))));
+            condition = condition.and(BUSINESS_OPERATIONS.ID.in(searchCriteria.getIds()));
         }
 
         return condition;

@@ -18,9 +18,9 @@ public class BusinessOperationConverter implements Converter {
 
     @Override
     public String getAsString(FacesContext context, UIComponent component, Object value) {
-        List<BusinessOperationDto> businessOperationDtos = (List<BusinessOperationDto>) value;
+        List<BusinessOperationDto> businessOperations = (List<BusinessOperationDto>) value;
 
-        return businessOperationDtos.stream()
+        return businessOperations.stream()
                 .map(BusinessOperationDto::getCode)
                 .collect(Collectors.joining(", "));
     }
