@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatches;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
@@ -20,7 +21,10 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Collection;
+import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -161,5 +165,33 @@ public class PlanBatchesImpl implements PlanBatches {
         }
 
         return condition;
+    }
+
+    @Override
+    public Collection<ExportEntity> getAsExportEntities(@NonNull Collection<Integer> planBatchIds) {
+        return jooq.create()
+                .select(PLAN_BATCHES.ID,
+                        PLAN_BATCHES.INTEGRATION_VERSION)
+                .from(PLAN_BATCHES)
+                .where(PLAN_BATCHES.ID.in(planBatchIds))
+                .fetch(r -> {
+                    String id = r.get(PLAN_BATCHES.ID).toString();
+                    Instant integrationVersion = Optional.ofNullable(r.get(PLAN_BATCHES.INTEGRATION_VERSION))
+                            .map(Timestamp::valueOf)
+                            .map(Timestamp::toInstant)
+                            .orElse(null);
+
+                    return new ExportEntity() {
+                        @Override
+                        public String getEntityId() {
+                            return id;
+                        }
+
+                        @Override
+                        public Instant getEntityIntegrationVersion() {
+                            return integrationVersion;
+                        }
+                    };
+                });
     }
 }

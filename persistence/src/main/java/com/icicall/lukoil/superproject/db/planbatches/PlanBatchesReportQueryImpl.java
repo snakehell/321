@@ -9,13 +9,14 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
-import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
+import com.icicall.lukoil.superproject.db.converters.ReadinessStatusConverter;
+import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
+import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -42,13 +43,13 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
-import static com.icicall.lukoil.superproject.common.web.requests.RequestStatus.FAILED_TRANSFER;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
@@ -70,7 +71,11 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.firstValue;
+import static org.jooq.impl.DSL.lastValue;
+import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.partitionBy;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.trunc;
@@ -82,10 +87,14 @@ import static org.jooq.impl.DSL.when;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
+    private static final Field<BigDecimal> HEAD_VALUE = field("head_value", BigDecimal.class);
+    private static final Field<BigDecimal> TAIL_VALUE = field("tail_value", BigDecimal.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
     private static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
+    private static final CustomCargoDeclarations TEMPORARY_CUSTOM_CARGO_DECLARATIONS
+            = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
 
     Jooq jooq;
 
@@ -93,19 +102,22 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     public List<PlanBatchReportDto> perform(PlanBatchSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val volumeAmount = buildVolumeAmount();
-        val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class));
+        val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class),
+                PLAN_BATCHES.INTEGRATION_VERSION);
         val cargoTypeConverter = new CargoTypeConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
-        val approvalStatusConverter = new ApprovalStatusConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
-        val requestStatusConverter = new RequestStatusConverter();
+        val transferStatusConverter = new TransferStatusConverter();
+        val readinessStatusConverter = new ReadinessStatusConverter();
 
         var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
+        val pipeTransportationValues = buildPipeTransportationValuesSelect(lastUnloadedOrdersTable.field(ID));
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(PLAN_BATCHES.ID,
                         currentRequestStatus.field(STATUS),
+                        PLAN_BATCHES.INTEGRATION_VERSION,
                         BUSINESS_OPERATIONS.CODE,
                         BUSINESS_OPERATIONS.NAME,
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
@@ -118,6 +130,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         OIL_TYPES.NAME,
                         PLAN_BATCHES.QUANTITY_NET,
                         volumeAmount.field(VALUE),
+                        pipeTransportationValues.field(HEAD_VALUE),
+                        pipeTransportationValues.field(TAIL_VALUE),
                         PURCHASE_CONTRACTS.ID,
                         PURCHASE_CONTRACTS.REGISTRY_NUMBER,
                         PURCHASE_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
@@ -128,7 +142,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         SALES_ORDERS.REGISTRY_NUMBER,
                         SALES_ORDERS.ADDITIONAL_AGREEMENT_NUMBER,
                         SHIPMENT_CONDITIONS.NAME,
-                        PLAN_BATCHES.APPROVAL_STATUS,
                         TRANSPORTATION_CONTRACTS.ID,
                         TRANSPORTATION_CONTRACTS.REGISTRY_NUMBER,
                         TRANSPORTATION_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
@@ -143,7 +156,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         lastUnloadedOrdersTable.field(MAX_CHANGE_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
-                        SALES_PLACES.NAME)
+                        TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
+                        SALES_PLACES.NAME,
+                        PLAN_BATCHES.READINESS_STATUS)
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -162,9 +177,12 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .leftJoin(CUSTOM_CARGO_DECLARATIONS).on(PLAN_BATCHES.CCD_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
+                .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS)
+                    .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
                 .outerApply(volumeAmount)
                 .outerApply(currentRequestStatus)
+                .outerApply(pipeTransportationValues)
                 .where(buildCondition(searchCriteria, availableMtrClasses,
                         lastUnloadedOrdersTable, currentRequestStatus.field(STATUS)));
 
@@ -175,10 +193,11 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         currentRequestStatus,
                         cargoTypeConverter,
                         planBatchTypeConverter,
-                        approvalStatusConverter,
-                        requestStatusConverter,
+                        transferStatusConverter,
                         transportationOrderTypeConverter,
-                        lastUnloadedOrdersTable)
+                        readinessStatusConverter,
+                        lastUnloadedOrdersTable,
+                        pipeTransportationValues)
         );
     }
 
@@ -188,17 +207,18 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        Select<? extends Record> currentRequestStatus,
                                        CargoTypeConverter cargoTypeConverter,
                                        PlanBatchTypeConverter planBatchTypeConverter,
-                                       ApprovalStatusConverter approvalStatusConverter,
-                                       RequestStatusConverter requestStatusConverter,
+                                       TransferStatusConverter transferStatusConverter,
                                        TransportationOrderTypeConverter transportationOrderTypeConverter,
-                                       Table<? extends Record> lastUnloadOrders) {
+                                       ReadinessStatusConverter readinessStatusConverter,
+                                       Table<? extends Record> lastUnloadOrders,
+                                       Select<? extends Record> pipeTransportationValues) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = row.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter);
         BigDecimal shippedVolume = row.get(volumeAmount.field(VALUE));
 
         return PlanBatchReportDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
-                .transferStatus(row.get(currentRequestStatus.field(STATUS), requestStatusConverter))
+                .transferStatus(row.get(currentRequestStatus.field(STATUS), transferStatusConverter))
                 .planBatchType(planBatchType)
                 .producerName(row.get(COUNTERPARTIES.NAME))
                 .supplyDirectionName(row.get(SUPPLY_DIRECTIONS.NAME))
@@ -208,17 +228,20 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .cargoName(buildCargoName(row, cargoType))
                 .volume(row.get(PLAN_BATCHES.QUANTITY_NET))
                 .shippedVolume(shippedVolume)
+                .quantityIn(row.get(pipeTransportationValues.field(HEAD_VALUE)))
+                .quantityOut(row.get(pipeTransportationValues.field(TAIL_VALUE)))
                 .purchaseContract(buildContract(row, PURCHASE_CONTRACTS))
                 .salesContract(buildContract(row, SALES_CONTRACTS))
                 .salesOrder(buildContract(row, SALES_ORDERS))
                 .shipmentConditionName(row.get(SHIPMENT_CONDITIONS.NAME))
                 .transportationContract(buildContract(row, TRANSPORTATION_CONTRACTS))
-                .approvalStatus(row.get(PLAN_BATCHES.APPROVAL_STATUS, approvalStatusConverter))
                 .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
                         transportationOrderTypeConverter))
                 .customCargoDeclaration(row.get(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
+                .temporaryCustomCargoDeclaration(row.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                 .transportable(row.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
                 .businessOperation(buildBusinessOperation(row, BUSINESS_OPERATIONS))
+                .readinessStatus(row.get(PLAN_BATCHES.READINESS_STATUS, readinessStatusConverter))
                 .build();
     }
 
@@ -274,10 +297,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
             List<String> transferStatuses = transferStatusesCriteria.stream()
                     .map(Enum::name)
                     .collect(Collectors.toList());
-
-            if (transferStatusesCriteria.contains(TransferStatus.ERROR)) {
-                transferStatuses.add(FAILED_TRANSFER.name());
-            }
 
             condition = condition.and(currentRequestStatus.in(transferStatuses));
         }
@@ -347,5 +366,25 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         }
 
         return row.get(MATERIAL_TECHNICAL_RESOURCES.NAME);
+    }
+
+    //TODO: move to DB
+    private Select<? extends Record> buildPipeTransportationValuesSelect(Field<UUID> transportationOrderId) {
+        val transportationOrderValuesGroup = name("transportationOrderValuesGroup")
+                .as(partitionBy(ORDER_SERVICES.TRANSPORTATION_ORDER_ID)
+                        .orderBy(ORDER_SERVICES.PROVIDER_SERIAL_NUMBER, ORDER_SERVICES.SERVICE_SERIAL_NUMBER)
+                        .rangeBetweenUnboundedPreceding()
+                        .andUnboundedFollowing());
+
+        return select(firstValue(ORDER_SERVICES.QUANTITY_IN)
+                        .over(transportationOrderValuesGroup)
+                        .as(HEAD_VALUE),
+                    lastValue(ORDER_SERVICES.QUANTITY_OUT)
+                            .over(transportationOrderValuesGroup)
+                            .as(TAIL_VALUE))
+                .from(ORDER_SERVICES)
+                .where(ORDER_SERVICES.TRANSPORTATION_ORDER_ID.eq(transportationOrderId))
+                .window(transportationOrderValuesGroup)
+                .limit(1);
     }
 }

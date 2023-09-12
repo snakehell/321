@@ -22,7 +22,6 @@ import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto
 import com.icicall.lukoil.superproject.integration.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.integration.routetelegrams.ConvertTransportationOrderToRouteTelegramDtoStrategy;
 import com.icicall.lukoil.superproject.integration.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
@@ -57,6 +56,8 @@ public class IntegrationRequestExporterConfigFactory {
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>>
             convertTransportationOrderToPaymentAssignmentDtoStrategy;
+    ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<RouteTelegramDto>>
+            convertTransportationOrderToRouteTelegramDtoStrategy;
     ResourceBundle messagesBundle;
     ObjectMapper objectMapper;
     RpcSender sender;
@@ -136,7 +137,7 @@ public class IntegrationRequestExporterConfigFactory {
                 (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
                 (entity, exportResult) -> {},
                 getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
-                        new ConvertTransportationOrderToRouteTelegramDtoStrategy()),
+                        convertTransportationOrderToRouteTelegramDtoStrategy),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
                         exportResult.skipExport("Empty export entities");

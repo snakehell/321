@@ -70,7 +70,7 @@
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['declarationOfGoods']}"
-                     value="#{selectedOrder.ccd}"
+                     value="#{planBatchEditor.ccdInfo}"
                      disabled="true"
                      styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm3' : 'm6'}"/>
 
@@ -83,12 +83,12 @@
                      value="#{if:getEnumDescriptionFromBundle(enumsBundle, selectedOrder.compoundType)}"
                      disabled="true"
                      rendered="#{selectedOrder.compoundType ne null}"
-                     styleClass="col s12 #{planBatchEditor.renderedTankerloadInfo ? 'm6' : 'm12'}"/>
+                     styleClass="col s12"/>
 
         <i:inputText label="#{applicationBundle['notes']}"
                      value="#{selectedOrder.notes}"
                      disabled="true"
                      rendered="#{selectedOrder.notes ne null}"
-                     styleClass="col s12 m12"/>
+                     styleClass="col s12"/>
     </div>
 </ui:composition>

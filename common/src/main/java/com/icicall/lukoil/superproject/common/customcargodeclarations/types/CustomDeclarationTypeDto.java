@@ -18,4 +18,5 @@ public class CustomDeclarationTypeDto implements Serializable, Identifiable<UUID
     UUID id;
     String code;
     String name;
+    DeclarationTermType termType;
 }

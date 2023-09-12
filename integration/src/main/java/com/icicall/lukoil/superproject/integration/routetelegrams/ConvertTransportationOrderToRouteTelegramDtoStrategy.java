@@ -1,19 +1,34 @@
 package com.icicall.lukoil.superproject.integration.routetelegrams;
 
+import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+
+@Component
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ConvertTransportationOrderToRouteTelegramDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<RouteTelegramDto>> {
+    TransportHubService transportHubService;
+
     @Override
     public Collection<RouteTelegramDto> convert(
             Collection<TransportationOrder> transportationOrders, ExportResult.Builder exportResult) {
@@ -36,9 +51,7 @@ public class ConvertTransportationOrderToRouteTelegramDtoStrategy implements
                         dto.setDeparturePointCode(t.getDeparturePoint().getCode());
                     }
 
-                    if (t.getDestinationPoint() != null) {
-                        dto.setDestinationPointCode(t.getDestinationPoint().getCode());
-                    }
+                    setDestinationPoint(dto, t);
 
                     if (t.getShippingPeriod() != null) {
                         dto.setShippingPeriod(t.getShippingPeriod().atEndOfMonth());
@@ -52,6 +65,23 @@ public class ConvertTransportationOrderToRouteTelegramDtoStrategy implements
                     return dto;
                 })
                 .collect(Collectors.toList());
+    }
+
+    private void setDestinationPoint(RouteTelegramDto dto, TransportationOrder entity) {
+        BusinessOperation businessOperation = entity.getPlanBatch().getBusinessOperation();
+
+        //TODO: try to rewrite as common case
+        if (businessOperation.isTransportable()
+                && SEA.equals(businessOperation.getShipmentCondition().getCode())) {
+            RouteNode departurePortAsDestinationPoint =
+                    transportHubService.findTransshipmentUnitFor(entity.getPlanBatch().getDeparturePort(),
+                            KsssCodeConstants.ShipmentCondition.PIPE,
+                            entity.getPlanBatch().getCargoType())
+                        .orElse(entity.getPlanBatch().getDeparturePort());
+            dto.setDestinationPointCode(extractField(departurePortAsDestinationPoint, RouteNode::getCode));
+        } else {
+            dto.setDestinationPointCode(extractField(entity.getDestinationPoint(), RouteNode::getCode));
+        }
     }
 
     private BigDecimal getQuantityIn(TransportationOrder transportationOrder) {

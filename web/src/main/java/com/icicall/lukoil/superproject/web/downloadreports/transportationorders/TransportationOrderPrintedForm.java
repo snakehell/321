@@ -221,6 +221,11 @@ public class TransportationOrderPrintedForm {
          * Булево поле, определяющее тип рынка.
          */
         boolean export;
+
+        /**
+         * Булево поле, определяющее условие отгрузки (Морской транспорт).
+         */
+        boolean sea;
     }
 
     @Value

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.customcargodeclarations;
 
+import com.icicall.lukoil.superproject.domain.main.enums.DeclarationTermType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -9,6 +10,8 @@ import org.hibernate.envers.Audited;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
@@ -47,4 +50,10 @@ public class CustomDeclarationType {
     @NotBlank
     String name;
 
+    /**
+     * Вид таможенной декларации (временная/полная).
+     */
+    @Column(name = "term_type")
+    @Enumerated(EnumType.STRING)
+    DeclarationTermType termType;
 }

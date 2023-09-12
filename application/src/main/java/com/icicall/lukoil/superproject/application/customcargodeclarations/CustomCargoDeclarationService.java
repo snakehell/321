@@ -27,6 +27,13 @@ public class CustomCargoDeclarationService {
         return customCargoDeclarations.findByNumber(number);
     }
 
+    public Optional<CustomCargoDeclarationDto> findByTemporaryDeclaration(
+            @NonNull CustomCargoDeclarationDto declaration) {
+
+        return customCargoDeclarations.findByTemporaryDeclaration(declaration)
+                .map(mapper::mapToDto);
+    }
+
     @Transactional
     public CustomCargoDeclaration save(CustomCargoDeclaration customCargoDeclaration) {
         return customCargoDeclarations.add(customCargoDeclaration);

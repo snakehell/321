@@ -21,7 +21,6 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
 import javax.validation.constraints.NotNull;
 import java.util.UUID;
 
@@ -29,12 +28,7 @@ import java.util.UUID;
  * Грузопотоки.
  */
 @Entity
-@Table(name = "cargo_flows",
-        uniqueConstraints = @UniqueConstraint(
-                name = "cargo_flows_uq",
-                columnNames = {
-                "producer_id", "departure_point_id", "sales_places_id"
-        }))
+@Table(name = "cargo_flows")
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter

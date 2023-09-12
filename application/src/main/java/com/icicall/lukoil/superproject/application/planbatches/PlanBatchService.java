@@ -7,14 +7,13 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositio
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadsForAddingToPlanBatchQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
-import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
-import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -23,6 +22,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -43,6 +43,7 @@ public class PlanBatchService {
     IntegrationRequestHistoryQuery integrationRequestHistoryQuery;
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
+    PlanBatchIntegrationChangesTracker planBatchIntegrationChangesTracker;
     TankerloadsForAddingToPlanBatchQuery tankerloadsForAddingToPlanBatchQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
@@ -67,16 +68,17 @@ public class PlanBatchService {
 
     @Transactional
     public void save(PlanBatchDto planBatchDto) {
-        Approval currentApproval = planBatchDto.getId() == null
+        PlanBatch previous = planBatchDto.getId() == null
                 ? null
-                : planBatches.get(planBatchDto.getId()).getApproval();
+                : planBatches.get(planBatchDto.getId());
 
-        //TODO: move to mapper?
-        if (currentApproval == null
-                || currentApproval.getStatus() == null
-                || isStatusChanged(currentApproval.getStatus(), planBatchDto.getApprovalStatus())) {
-            Instant currentTimestamp = Instant.now();
-            planBatchDto.setApprovalStatusTimestamp(currentTimestamp);
+        if (planBatchDto.getReadinessStatus() != ReadinessStatus.DRAFT) {
+            boolean needToUpIntegrationVersion = planBatchIntegrationChangesTracker.isModified(
+                    planBatchIntegrationChangesTracker.get(planBatchDto),
+                    planBatchIntegrationChangesTracker.get(previous));
+            if (needToUpIntegrationVersion) {
+                planBatchDto.setIntegrationVersion(Instant.now());
+            }
         }
 
         List<TankerloadPositionDto> positions = planBatchDto.getTankerloadPositions();
@@ -89,11 +91,6 @@ public class PlanBatchService {
         PlanBatchDto saved = mapper.mapToDto(planBatches.add(mapper.mapToEntity(planBatchDto)));
 
         updateTankerLoadPositions(initialPlanBatch, saved, positions);
-
-        if (planBatchDto.getApprovalStatus() == ApprovalStatus.APPROVED
-                && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.PLAN_BATCHES, saved);
-        }
     }
 
     @Transactional
@@ -108,11 +105,6 @@ public class PlanBatchService {
             p.setPlanBatch(saved);
             tankerloadPositions.add(tankerloadPositionMapper.mapToEntity(p));
         });
-    }
-
-    private boolean isStatusChanged(Approval.Status currentStatus, ApprovalStatus changed) {
-        return (currentStatus == Approval.Status.DRAFT && changed != ApprovalStatus.DRAFT)
-                || (currentStatus == Approval.Status.APPROVED && changed != ApprovalStatus.APPROVED);
     }
 
     public Collection<PlanBatch> getRequestedEntities(@NonNull UUID integrationRequestId) {
@@ -131,6 +123,16 @@ public class PlanBatchService {
 
     public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
         return integrationRequestHistoryQuery.perform(String.valueOf(id));
+    }
+
+    @Transactional
+    public void exportPlanBatch(@NotNull Integer planBatchId) {
+        integrationRequestService.post(DataFlow.PLAN_BATCHES, get(planBatchId));
+    }
+
+    @Transactional
+    public void exportPlanBatches(@NotNull List<Integer> planBatchIds) {
+        integrationRequestService.post(DataFlow.PLAN_BATCHES, planBatches.getAsExportEntities(planBatchIds));
     }
 
     public List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {

@@ -156,7 +156,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                     "document.getElementById('hiddenDownloadMultiplePlacementOrder').click()";
             Ajax.oncomplete(clickDownloadButtonScript);
 
-            Ajax.oncomplete("onTransportationOrderPlacement()");
+            Ajax.oncomplete("updatePlanBatches()");
         }
     }
 

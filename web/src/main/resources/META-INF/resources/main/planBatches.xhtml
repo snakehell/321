@@ -175,7 +175,7 @@
                         <c:set var="filters"
                                value="#{planBatchesManager.filters}"/>
 
-                        <p:remoteCommand name="onTransportationOrderPlacement"
+                        <p:remoteCommand name="updatePlanBatches"
                                          process="@this"
                                          update="planBatchesForm"
                                          actionListener="#{planBatchesManager.update}"
@@ -292,6 +292,18 @@
                     </f:facet>
 
                     <f:facet name="toolbarItems">
+                        <div jsf:id="toolbarItem">
+                            <p:commandLink action="#{planBatchesManager.exportPlanBatches()}"
+                                           process="@this"
+                                           partialSubmit="true"
+                                           styleClass="btn-flat waves-effect"
+                                           oncomplete="updatePlanBatches();">
+                                <p:confirm header="#{applicationBundle['confirmation']}"
+                                           message="#{applicationBundle['confirmExport']}"/>
+                                <i class="fa fa-paper-plane-o"/>
+                            </p:commandLink>
+                        </div>
+
                         <i:toolbarItem id="columnToggler">
                             <button jsf:id="columnTogglerButton"
                                     type="button"
@@ -312,16 +324,14 @@
                                 <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
                                                listener="#{transportationOrderMultiplePlacementPopup.prepareToCreate(planBatchesManager.filters)}"
                                                render=":transportationOrderMultiplePlacementPopup:content"
-                                               label="#{applicationBundle['formTransportationOrders']}">
-                                </i:popupHandle>
+                                               label="#{applicationBundle['formTransportationOrders']}"/>
                             </li>
 
                             <li>
                                 <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
                                                listener="#{transportationOrderMultiplePlacementPopup.prepareToCorrect(planBatchesManager.filters)}"
                                                render=":transportationOrderMultiplePlacementPopup:content"
-                                               label="#{applicationBundle['correctTransportationOrders']}">
-                                </i:popupHandle>
+                                               label="#{applicationBundle['correctTransportationOrders']}"/>
                             </li>
                         </i:dropdown>
                     </f:facet>
@@ -374,7 +384,8 @@
                                 </i:selectBooleanCheckbox>
                             </f:facet>
 
-                            <i:selectBooleanCheckbox value="#{item.selected}">
+                            <i:selectBooleanCheckbox value="#{item.selected}"
+                                                     rendered="#{item.completeDocument}">
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{planBatchesManager.onItemSelected}"
@@ -430,6 +441,15 @@
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
+                                <li jsf:rendered="#{accessLevels.canWrite() and item.completeDocument}">
+                                    <p:commandLink value="#{applicationBundle['planBatch']} - #{applicationBundle['sendToLukoil']}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.exportPlanBatch(item.id)}"
+                                                   oncomplete="updatePlanBatches();">
+                                        <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
+                                </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()
                                                         and not empty item.lastUnloadedOrder
                                                         and not empty item.lastUnloadedOrder.paymentAssignmentNumber}">
@@ -461,12 +481,12 @@
                                 <i class="fa fa-exchange"/>
                             </f:facet>
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
-                                           title="#{planBatchesManager.getLabelForRequestStatus(item)}"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
-                                           rendered="#{planBatchesManager.isRenderedIntegrationStatus(item)}"
+                                           rendered="#{not empty item.transferStatus}"
                                            listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
-                                <i class="fa fa-circle #{planBatchesManager.getStyleForTransferStatus(item)}"/>
+                                <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
                             </i:popupHandle>
                         </p:column>
 
@@ -481,7 +501,7 @@
 
                         <p:column id="planBatchBusinessOperation"
                                   headerText="#{applicationBundle['businessOperationShort']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('businessOperation')}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('planBatchBusinessOperation')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortFunction="#{sortHelper.sortStringsAsNumbers}"
                                   sortBy="#{item.businessOperation.code}">
@@ -579,9 +599,16 @@
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.transportationContract)}"/>
                         </p:column>
 
-                        <p:column id="goodsDeclaration"
-                                  headerText="#{applicationBundle['goodsDeclaration']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('goodsDeclaration')}"
+                        <p:column id="temporaryCustomCargoDeclaration"
+                                  headerText="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('temporaryCustomCargoDeclaration')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.temporaryCustomCargoDeclaration}"/>
+                        </p:column>
+
+                        <p:column id="fullCustomCargoDeclaration"
+                                  headerText="#{applicationBundle['full']} #{applicationBundle['gtd']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('fullCustomCargoDeclaration')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.customCargoDeclaration}"/>
                         </p:column>
@@ -631,6 +658,36 @@
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.lastUnloadedOrder.routeTelegramDate}">
                             <h:outputText value="#{item.lastUnloadedOrder.routeTelegramDate}"/>
+                        </p:column>
+
+                        <p:column id="headVolume"
+                                  headerText="#{applicationBundle['quantityIn']}, #{applicationBundle['tonnShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('headVolume')}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.quantityIn}">
+                            <h:outputText value="#{item.quantityIn}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="tailVolume"
+                                  headerText="#{applicationBundle['quantityOut']}, #{applicationBundle['tonnShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('tailVolume')}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.quantityOut}">
+                            <h:outputText value="#{item.quantityOut}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="lossCoefficientCalc"
+                                  headerText="#{applicationBundle['lossCoefficientCalc']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('lossCoefficientCalc')}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.getLossCoefficient()}">
+                            <h:outputText value="#{item.getLossCoefficient()}">
+                                <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                            </h:outputText>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>
