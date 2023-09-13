@@ -20,7 +20,7 @@ public final class DateUtils {
     }
 
     public static DateTimeFormatter getDateFormatter(DatePattern datePattern) {
-        return getDateFormatter(datePattern, Locale.ROOT);
+        return getDateFormatter(datePattern, new Locale("ru"));
     }
 
     public static DateTimeFormatter getDateFormatter(DatePattern datePattern, Locale locale) {
