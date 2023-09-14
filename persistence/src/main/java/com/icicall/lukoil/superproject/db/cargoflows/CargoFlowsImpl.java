@@ -51,18 +51,20 @@ public class CargoFlowsImpl implements CargoFlows {
         }
 
         if (searchCriteria.getDeparturePoint() != null) {
-            condition = condition.and(CARGO_FLOWS.DEPARTURE_POINT_ID
-                    .eq(searchCriteria.getDeparturePoint().getId()));
+            condition = condition.and(CARGO_FLOWS.DEPARTURE_POINT_ID.eq(searchCriteria.getDeparturePoint().getId()));
         }
 
         if (searchCriteria.getDestinationPoint() != null) {
-            condition = condition.and(CARGO_FLOWS.DESTINATION_POINT_ID
-                    .eq(searchCriteria.getDestinationPoint().getId()));
+            condition = condition.and(
+                    CARGO_FLOWS.DESTINATION_POINT_ID.eq(searchCriteria.getDestinationPoint().getId()));
         }
 
         if (searchCriteria.getSalesPlace() != null) {
-            condition = condition.and(CARGO_FLOWS.SALES_PLACES_ID
-                    .eq(searchCriteria.getSalesPlace().getId()));
+            condition = condition.and(CARGO_FLOWS.SALES_PLACES_ID.eq(searchCriteria.getSalesPlace().getId()));
+        }
+
+        if (searchCriteria.getCargoType() != null) {
+            condition = condition.and(CARGO_FLOWS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
         }
 
         return condition;
