@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.cargoflows;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
@@ -28,4 +29,5 @@ public class CargoFlowDto implements Serializable, Identifiable<UUID> {
     SalesPlaceDto salesPlace;
     CompoundType compoundingCondition;
     Market market;
+    CargoType cargoType;
 }
