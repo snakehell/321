@@ -32,12 +32,12 @@ public class LoadingInstructionExcelExporter {
 
         byte[] excelContent = excelProcessor.process(data);
 
-        Faces.sendFile(excelContent, generateFileName(printedForm, FILE_NAME_BUNDLE), true);
+        Faces.sendFile(excelContent, generateFileName(), true);
     }
 
-    public String generateFileName(LoadingInstructionPrintedForm printedForm, String fileName) {
+    public String generateFileName() {
         String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
 
-        return printedFormHelper.generateFileName(fileName, currentDate);
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, currentDate);
     }
 }

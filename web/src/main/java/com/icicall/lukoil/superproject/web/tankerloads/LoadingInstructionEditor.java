@@ -159,14 +159,15 @@ public class LoadingInstructionEditor {
     private LocalUserPresentation buildLocalUserPresentation() {
         User currentUser = userService.build(user.getId(), true);
 
-        return new LocalUserPresentation(
-                currentUser.getFirstName(),
-                currentUser.getLastName(),
-                currentUser.getMiddleName(),
-                currentUser.getEmail(),
-                currentUser.getEnclosedInformation().getPhone(),
-                currentUser.getEnclosedInformation().getCompanyName(),
-                currentUser.getEnclosedInformation().getAdditionalInfo());
+        return LocalUserPresentation.builder()
+                .firstName(currentUser.getFirstName())
+                .lastName(currentUser.getLastName())
+                .middleName(currentUser.getMiddleName())
+                .email(currentUser.getEmail())
+                .phoneNumber(currentUser.getEnclosedInformation().getPhone())
+                .companyName(currentUser.getEnclosedInformation().getCompanyName())
+                .additionalInfo(currentUser.getEnclosedInformation().getAdditionalInfo())
+                .build();
     }
 
 
