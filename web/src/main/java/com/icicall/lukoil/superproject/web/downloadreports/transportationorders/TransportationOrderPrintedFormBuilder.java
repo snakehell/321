@@ -26,8 +26,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.emptyStringIfNull;
@@ -61,7 +59,8 @@ public class TransportationOrderPrintedFormBuilder {
         builder.cargoType(transportationOrder.getPlanBatch().getCargoType());
         builder.attorney(buildAttorney());
 
-        buildExecutive(builder, transportationOrder.getExecutive());
+        builder.executive(transportationOrder.getExecutive());
+        builder.executivePhoneNumber(transportationOrder.getExecutivePhoneNumber());
 
         return builder.build();
     }
@@ -181,20 +180,6 @@ public class TransportationOrderPrintedFormBuilder {
 
     private boolean isSea(PlanBatchDto planBatch) {
         return planBatch.getShipmentCondition().isSea();
-    }
-
-    private void buildExecutive(TransportationOrderPrintedForm.TransportationOrderPrintedFormBuilder builder,
-                                String executiveInfo) {
-        final String phoneNumberRegexp = "((\\+7)|(\\d+)|(\\(?(495|499)\\)?))";
-        Matcher phoneMatcher = Pattern.compile(phoneNumberRegexp)
-                .matcher(executiveInfo);
-
-        if (phoneMatcher.find()) {
-            builder.executive(executiveInfo.substring(0, phoneMatcher.start() - 1));
-            builder.executiveContacts(executiveInfo.substring(phoneMatcher.start()));
-        } else {
-            builder.executive(executiveInfo);
-        }
     }
 
     //TODO на текущий момент хардкодим доверенность из шаблона
