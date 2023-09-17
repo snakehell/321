@@ -17,8 +17,8 @@
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
             <!--Daily rollover -->
             <fileNamePattern>/app/log/server.%d{yyyy-MM-dd}.log</fileNamePattern>
-            <!--Store logs for last 7 days-->
-            <maxHistory>7</maxHistory>
+            <!--Store logs for last 30 days-->
+            <maxHistory>30</maxHistory>
         </rollingPolicy>
 
         <encoder>
