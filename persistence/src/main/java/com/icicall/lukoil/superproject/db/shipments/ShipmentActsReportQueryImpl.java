@@ -137,7 +137,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
 
         if (searchCriteria.getCargoType() != null) {
             condition =
-                    condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().getCode()));
+                    condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
         }
         if (searchCriteria.getMtrNode() != null) {
             condition = condition.and(SHIPMENTS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
