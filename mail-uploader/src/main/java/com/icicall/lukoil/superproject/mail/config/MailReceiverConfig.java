@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.mail.config;
 
+import com.icicall.lukoil.superproject.application.uploads.mail.UploadMessageService;
 import com.icicall.lukoil.superproject.mail.uploader.MailUploader;
+import com.icicall.lukoil.superproject.mail.uploader.VerifyingPop3MailReceiver;
 import com.icicall.lukoil.superproject.mail.utils.DateTimeUtils;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -51,6 +53,7 @@ import java.util.Properties;
 public class MailReceiverConfig {
 
     MailUploader mailUploader;
+    UploadMessageService uploadMessageService;
 
     @Bean
     @ConditionalOnProperty(prefix = "icicall.super.mail.integration",
@@ -73,6 +76,7 @@ public class MailReceiverConfig {
         mailReceiver.setShouldDeleteMessages(false);
         mailReceiver.setShouldMarkMessagesAsRead(true);
         mailReceiver.setAutoCloseFolder(false);
+        mailReceiver.setMaxFetchSize(100);
         mailReceiver.setUserFlag(buildUserFlag());
         mailReceiver.setSelectorExpression(buildSelectorExpression(properties));
         mailReceiver.afterPropertiesSet();
@@ -92,7 +96,9 @@ public class MailReceiverConfig {
         javaMailProperties.setProperty("mail.pop3.ssl.trust", "*");
         javaMailProperties.setProperty("mail.debug", "true");
 
-        val mailReceiver = new Pop3MailReceiver(buildMailReceiverUrl(Pop3MailReceiver.PROTOCOL, properties));
+        val mailReceiver = new VerifyingPop3MailReceiver(buildMailReceiverUrl(Pop3MailReceiver.PROTOCOL, properties),
+                uploadMessageService);
+
         mailReceiver.setJavaMailProperties(javaMailProperties);
 
         mailReceiver.setJavaMailAuthenticator(new Authenticator() {
@@ -105,6 +111,8 @@ public class MailReceiverConfig {
         mailReceiver.setShouldDeleteMessages(false);
         mailReceiver.setUserFlag(buildUserFlag());
         mailReceiver.setSelectorExpression(buildSelectorExpression(properties));
+        mailReceiver.setAutoCloseFolder(false);
+        mailReceiver.setMaxFetchSize(100);
         mailReceiver.afterPropertiesSet();
 
         return mailReceiver;
@@ -170,7 +178,7 @@ public class MailReceiverConfig {
 
     @Bean
     @InboundChannelAdapter(value = "emails",
-            poller = @Poller(fixedDelay = "${icicall.super.mail.integration.poller.delay}"))
+            poller = @Poller(fixedDelay = "${icicall.super.mail.integration.poller.delay}", maxMessagesPerPoll = "100"))
     public MessageSource<Object> fileReadingMessageSource(MailReceiver mailReceiver) {
         return new MailReceivingMessageSource(mailReceiver);
     }

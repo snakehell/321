@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
-import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageDispatchTransshipmentActData;
+import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
@@ -34,7 +34,7 @@ import static java.util.stream.Collectors.toList;
 public class TransshipmentActService {
     TransshipmentActs transshipmentActs;
     RequestedEntitiesFindQuery<TransshipmentActPosition> requestedEntitiesFindQuery;
-    PreviousStageDispatchTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
+    PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
 
@@ -96,7 +96,7 @@ public class TransshipmentActService {
         return transshipmentActs.getActPositions(codes, entityCodeType);
     }
 
-    public Optional<PreviousStageDispatchTransshipmentActData> findPreviousStageDispatchData(
+    public Optional<PreviousStageTransshipmentActData> findPreviousStageActData(
             @NonNull UUID transshipmentActPositionId) {
         return previousStageDispatchTransshipmentActFindQuery.perform(transshipmentActPositionId);
     }

@@ -47,7 +47,7 @@ public class TransportationOrderPlacementService {
                                                                    TransportationOrderPlacementConfig placementConfig) {
         return planBatches
                 .stream()
-                .peek(pb -> pb.setExecutive(extractExecutiveInfo(placementConfig.getUserPresentation(), pb.getClass())))
+                .peek(pb -> pb.setExecutive(extractExecutiveInfo(placementConfig.getUserPresentation())))
                 .map(pb -> buildTransportationOrder(pb, placementConfig))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
@@ -57,6 +57,8 @@ public class TransportationOrderPlacementService {
         TransportationOrderDto linkedTransportationOrder =
                 transportationOrderService.findLastLinkedTransportationOrder(planBatch.getId())
                         .orElse(null);
+
+        LocalUserPresentation userPresentation = placementConfig.getUserPresentation();
 
         TransportationOrderDto.TransportationOrderDtoBuilder builder = TransportationOrderDto.builder()
                 .id(UUID.randomUUID())
@@ -74,7 +76,8 @@ public class TransportationOrderPlacementService {
                 .tariffPayer(planBatch.getTransportationTariffPayer())
                 .market(planBatch.getMarket())
                 .exporter(planBatch.getExporter())
-                .executive(extractExecutiveInfo(placementConfig.getUserPresentation(), TransportationOrderDto.class))
+                .executive(userPresentation.getFullName())
+                .executivePhoneNumber(userPresentation.getPhoneNumber())
                 .ccd(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                         CustomCargoDeclarationDto::getExternalNumber))
                 .ccdRecipient(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
@@ -136,9 +139,8 @@ public class TransportationOrderPlacementService {
         LocalUserPresentation userPresentation =
                 extractField(placementConfig, TransportationOrderPlacementConfig::getUserPresentation);
 
-        String executiveInfo = userPresentation != null
-                ? extractExecutiveInfo(userPresentation, TransportationOrderDto.class)
-                : null;
+        String executive = extractField(userPresentation, LocalUserPresentation::getFullName);
+        String executivePhoneNumber = extractField(userPresentation, LocalUserPresentation::getPhoneNumber);
 
         var builder = TransportationOrderDto.builder()
                 .number(properties.getNumber())
@@ -156,7 +158,8 @@ public class TransportationOrderPlacementService {
                 .tariffPayer(planBatch.getTransportationTariffPayer())
                 .market(planBatch.getMarket())
                 .exporter(planBatch.getExporter())
-                .executive(executiveInfo)
+                .executive(executive)
+                .executivePhoneNumber(executivePhoneNumber)
                 .ccd(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                         CustomCargoDeclarationDto::getExternalNumber))
                 .ccdRecipient(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
@@ -202,24 +205,14 @@ public class TransportationOrderPlacementService {
         return String.format("%s%s-%05d", cargoType, removedLeadingZeroes, serialNumber);
     }
 
-    private String extractExecutiveInfo(LocalUserPresentation currentUser, Class<?> currentInstanceClass) {
-        String executiveInfo = null;
+    private String extractExecutiveInfo(LocalUserPresentation currentUser) {
+        String initials = Stream.of(currentUser.getFirstName(), currentUser.getMiddleName())
+                .filter(Objects::nonNull)
+                .map(u -> u.charAt(0))
+                .map(Objects::toString)
+                .collect(joining(".", " ", "."));
 
-        if (currentInstanceClass.equals(PlanBatchDto.class)) {
-            String initials = Stream.of(currentUser.getFirstName(), currentUser.getMiddleName())
-                    .filter(Objects::nonNull)
-                    .map(u -> u.charAt(0))
-                    .map(Objects::toString)
-                    .collect(joining(".", " ", "."));
-
-            executiveInfo = String.format("%s%s", currentUser.getLastName(), initials);
-        } else if (currentInstanceClass.equals(TransportationOrderDto.class)) {
-            String phoneField = currentUser.getPhoneNumber();
-
-            executiveInfo = String.format("%s %s", currentUser.getFullName(), phoneField);
-        }
-
-        return executiveInfo;
+        return String.format("%s%s", currentUser.getLastName(), initials);
     }
 
     @Getter

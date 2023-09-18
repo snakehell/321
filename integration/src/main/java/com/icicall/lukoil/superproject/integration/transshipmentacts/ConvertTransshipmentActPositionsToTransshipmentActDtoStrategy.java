@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
-import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageDispatchTransshipmentActData;
+import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
@@ -44,6 +44,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.EXTERNAL;
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.OUTBOUND;
@@ -115,7 +116,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         List<TransshipmentActPositionDto> dtos = allPositions.stream()
                 .collect(groupingBy(p -> getDisplayString(p.getExternalCode(OUTBOUND)),
                         groupingBy(p ->
-                                PositionGroup.of(p, transshipmentActService.findPreviousStageDispatchData(p.getId())))))
+                                PositionGroup.of(p, transshipmentActService.findPreviousStageActData(p.getId())))))
                 .entrySet()
                 .stream()
                 .flatMap(e -> buildPosition(e.getKey(), externalCode, e.getValue(), changedPositionsRemains))
@@ -125,7 +126,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             dtos.addAll(changedPositionsRemains.stream()
                     .collect(groupingBy(p -> getDisplayString(p.getExternalCode(OUTBOUND)),
                             groupingBy(p -> PositionGroup.of(
-                                    p, transshipmentActService.findPreviousStageDispatchData(p.getId())))))
+                                    p, transshipmentActService.findPreviousStageActData(p.getId())))))
                     .entrySet()
                     .stream()
                     .flatMap(e -> buildPosition(e.getKey(), externalCode, e.getValue(), changedPositionsRemains))
@@ -190,8 +191,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     dto.setAdditionalUoms(actPositions.stream()
                             .flatMap(p -> p.getAdditionalAmounts().stream())
                             .collect(groupingBy(Amount::getUom,
-                                    reducing(BigDecimal.ZERO,
-                                    Amount::getValue, BigDecimal::add)))
+                                    reducing(BigDecimal.ZERO, Amount::getValue, BigDecimal::add)))
                             .entrySet()
                             .stream()
                             .map(a -> new AdditionalUomDto(a.getKey().getCode(), a.getValue()))
@@ -279,6 +279,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
     @Value
     @Builder
     private static class PositionGroup {
+        private static final String PIPE_VEHICLE_NUMBER = "PIPE";
+
         String order;
         UUID material;
         String materialCode;
@@ -300,16 +302,17 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         String inventoryCode;
 
         static PositionGroup of(TransshipmentActPosition position,
-                                Optional<PreviousStageDispatchTransshipmentActData> previousActData) {
-            final boolean pipeShipmentCondition =
+                                Optional<PreviousStageTransshipmentActData> previousActData) {
+            final boolean pipeTransportation =
                     Objects.equals(position.getTransshipmentAct().getShipmentCondition().getCode(), PIPE);
-            final boolean seaShipmentCondition =
-                    Objects.equals(position.getTransshipmentAct().getShipmentCondition().getCode(), SEA);
+            final boolean waterShipmentCondition =
+                    Objects.equals(position.getTransshipmentAct().getShipmentCondition().getCode(), SEA)
+                    || Objects.equals(position.getTransshipmentAct().getShipmentCondition().getCode(), RIVER);
 
             PositionGroup.PositionGroupBuilder builder = PositionGroup.builder();
 
-            if (pipeShipmentCondition) {
-                builder.vehicleNumber("PIPE");
+            if (pipeTransportation) {
+                builder.vehicleNumber(PIPE_VEHICLE_NUMBER);
             }
 
             if (position.getShipment() != null) {
@@ -323,7 +326,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 }
 
 
-                if (!pipeShipmentCondition && position.getPreviousTransshipmentAct() == null) {
+                if (!pipeTransportation && position.getPreviousTransshipmentAct() == null) {
                     builder.vehicleNumber(shipment.getVehicleNumber());
                 }
             }
@@ -340,8 +343,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     builder.planBatch(position.getPlanBatch().getId().toString());
                 }
 
-                if (position.getPlanBatch().getTransportationOrder() != null
-                        && pipeShipmentCondition) {
+                if (position.getPlanBatch().getTransportationOrder() != null && pipeTransportation) {
                     TransportationOrder transportationOrder = position.getPlanBatch().getTransportationOrder();
 
                     builder.transportationOrder(transportationOrder.getId())
@@ -350,7 +352,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 }
             }
 
-            if (seaShipmentCondition && position.getTransshipmentAct().getTanker() != null) {
+            if (waterShipmentCondition && position.getTransshipmentAct().getTanker() != null) {
                 builder.vehicleCode(position.getTransshipmentAct().getTanker().getId().toString())
                         .vehicleNumber(position.getTransshipmentAct().getTanker().getName());
             }
@@ -364,11 +366,14 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     .uomCode(position.getAmount().getUom().getCode())
                     .containerNumber(position.getContainerNumber());
 
-            previousActData.ifPresent(d -> builder.actNumberPrevious(d.getActNumberPrevious())
-                    .actDatePrevious(d.getActDatePrevious())
-                    .vehicleCodePrevious(d.getVehicleCodePrevious())
-                    .vehicleNumberPrevious(d.getVehicleNumberPrevious()));
+            previousActData.ifPresent(d -> builder.actNumberPrevious(d.getActNumber())
+                    .actDatePrevious(d.getActDate())
+                    .vehicleNumberPrevious(d.isPipeTransportation()
+                            ? PIPE_VEHICLE_NUMBER
+                            : d.getVehicleNumber())
+                    .vehicleCodePrevious(d.getVehicleCode()));
 
+            //TODO: add inventory act
             return builder.build();
         }
     }

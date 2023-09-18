@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.domain.main.cargoflows;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.CompoundType;
 import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -83,4 +84,15 @@ public class CargoFlow {
     @Column(name = "market")
     @Enumerated(EnumType.STRING)
     Market market;
+
+    /**
+     * Тип груза.
+     * OIL (Нефть)
+     * GAS_CONDENSATE (Газовый конденсат)
+     * OIL_PRODUCT (Нефтепродукт)
+     */
+    @Column(name = "cargo_type")
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    CargoType cargoType;
 }
