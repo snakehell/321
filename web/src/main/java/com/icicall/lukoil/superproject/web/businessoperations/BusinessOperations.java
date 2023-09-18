@@ -19,12 +19,10 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class BusinessOperations {
     final List<BusinessOperationDto> allValues;
-    List<BusinessOperationDto> filteredValues;
 
     public BusinessOperations(BusinessOperationService service) {
         this.allValues = service.getAll(BusinessOperationSearchCriteria.builder().build());
         this.allValues.sort(Comparator.comparing(BusinessOperationDto::getCode));
-        this.filteredValues = Collections.emptyList();
     }
 
     public List<BusinessOperationDto> getAllValues() {
@@ -32,9 +30,8 @@ public class BusinessOperations {
     }
 
     public List<BusinessOperationDto> getValuesFilteredByPlanBatchType(PlanBatchType planBatchType) {
-        filteredValues = allValues.stream()
+        return allValues.stream()
                 .filter(t -> (t.getPlanBatchType()).equals(planBatchType))
-                .collect(Collectors.toList());
-        return Collections.unmodifiableList(filteredValues);
+                .collect(Collectors.toUnmodifiableList());
     }
 }
