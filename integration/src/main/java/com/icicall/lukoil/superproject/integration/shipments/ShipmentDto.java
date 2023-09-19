@@ -36,6 +36,11 @@ public class ShipmentDto {
      */
     String transportationOrder;
 
+    /**
+     * Код строки заявки на отгрузку в ИСУ Поставки.
+     */
+    String transportationOrderPosition;
+
     @NotNull(message = "Действие не указано")
     Action action;
 
@@ -163,7 +168,22 @@ public class ShipmentDto {
     String orderNumberLukoil;
 
     /**
+     * Код строки разнарядки (месячной) ИСУ ЛУКОЙЛ / ИСУ ЛЛК.
+     */
+    String orderPositionLukoil;
+
+    /**
      * Код станции пограничного перехода, КССС.
      */
     String borderCrossingStationCode;
+
+    /**
+     * Дата отгрузки.
+     */
+    LocalDate shipmentDate;
+
+    /**
+     * Идентификатор системы-отправителя.
+     */
+    String systemSender;
 }
