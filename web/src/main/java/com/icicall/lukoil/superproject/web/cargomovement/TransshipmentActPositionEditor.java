@@ -1,10 +1,14 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -18,6 +22,7 @@ import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.Objects;
+import java.util.ResourceBundle;
 
 @Component
 @ViewScoped
@@ -25,7 +30,9 @@ import java.util.Objects;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransshipmentActPositionEditor {
     final TransshipmentActPositionCopyStrategy copyStrategy;
+    final CargoMovementEditor cargoMovementEditor;
     final UomService uomService;
+    final ResourceBundle messagesBundle;
 
     @Getter
     TransshipmentActPositionDto position;
@@ -138,5 +145,38 @@ public class TransshipmentActPositionEditor {
             return null;
         }
         return YearMonth.from(position.getTransshipmentAct().getDate());
+    }
+
+    public void onPlanBatchChange() {
+        if (position.getTransshipmentAct().getCargoType() == CargoType.OIL) {
+            String quantityConversionTable = extractQuantityConversionTable(
+                    position.getPlanBatch().getSalesContract());
+
+            if (!canBeUpdatedQuantityConversionTable(quantityConversionTable)) {
+                String errorMessage = "forbiddenAddPlanBatchThereIsDifferentConversionTableInContract";
+                Toasts.showError(messagesBundle.getString(errorMessage));
+                position.setPlanBatch(null);
+                return;
+            }
+
+            cargoMovementEditor.updateDataWithinOilDensityMassConversionTable(quantityConversionTable);
+        }
+    }
+
+    private boolean canBeUpdatedQuantityConversionTable(String quantityConversionTable) {
+        if (cargoMovementEditor.getConversionTableNumber() == null) {
+            return true;
+        }
+
+        return !StringUtils.isBlank(quantityConversionTable)
+                && cargoMovementEditor.getConversionTableNumber().equals(quantityConversionTable);
+    }
+
+    private String extractQuantityConversionTable(ContractDto salesContract) {
+        if (salesContract == null || StringUtils.isBlank(salesContract.getQuantityConversionTable())) {
+            return null;
+        }
+
+        return salesContract.getQuantityConversionTable();
     }
 }
