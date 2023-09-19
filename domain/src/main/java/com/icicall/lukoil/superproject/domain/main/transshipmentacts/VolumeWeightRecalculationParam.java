@@ -50,10 +50,15 @@ public class VolumeWeightRecalculationParam {
     OilQualityIndicator qualityIndicator;
 
     /**
+     * Значение параметра (строковое).
+     */
+    @Column(name = "string_value")
+    String stringValue;
+
+    /**
      * Значение параметра.
      */
-    @Column(name = "value", nullable = false)
-    @NotNull
+    @Column(name = "value")
     BigDecimal value;
 
     /**

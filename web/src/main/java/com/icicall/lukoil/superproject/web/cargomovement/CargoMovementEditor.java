@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
@@ -32,6 +33,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 @ViewScoped
 @Component
@@ -64,7 +67,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     @Getter
     @Setter
-    BigDecimal conversionTableNumber;
+    String conversionTableNumber;
     @Getter
     @Setter
     BigDecimal materialTemperature;
@@ -157,8 +160,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private void saveVolumeWeightRecalculationParams() {
         List<VolumeWeightRecalculationParamDto> recalculationParams = new ArrayList<>();
 
-        if (conversionTableNumber != null) {
+        if (StringUtils.hasText(conversionTableNumber)) {
             saveRecalculationParam(conversionTableNumber,
+                    VolumeWeightRecalculationParamDto::setStringValue,
                     OilQualityIndicator.CONVERSION_TABLE_NUMBER,
                     null,
                     recalculationParams);
@@ -236,6 +240,14 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                                         OilQualityIndicator indicator,
                                         UomDto uom,
                                         List<VolumeWeightRecalculationParamDto> recalculationParams) {
+        saveRecalculationParam(value, VolumeWeightRecalculationParamDto::setValue, indicator, uom, recalculationParams);
+    }
+
+    private <T> void saveRecalculationParam(T value,
+                                            BiConsumer<VolumeWeightRecalculationParamDto, T> fieldSetter,
+                                            OilQualityIndicator indicator,
+                                            UomDto uom,
+                                            List<VolumeWeightRecalculationParamDto> recalculationParams) {
 
         VolumeWeightRecalculationParamDto param = findRecalculationParam(indicator)
                 .orElseGet(() -> VolumeWeightRecalculationParamDto.builder()
@@ -243,7 +255,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                         .qualityIndicator(indicator)
                         .build());
 
-        param.setValue(value);
+        fieldSetter.accept(param, value);
         param.setUom(uom);
         recalculationParams.add(param);
     }
@@ -302,7 +314,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void fillVolumeWeightRecalculationParams() {
-        conversionTableNumber = findRecalculationParamValue(OilQualityIndicator.CONVERSION_TABLE_NUMBER);
+        conversionTableNumber = findRecalculationParamValue(OilQualityIndicator.CONVERSION_TABLE_NUMBER,
+                VolumeWeightRecalculationParamDto::getStringValue);
         materialTemperature = findRecalculationParamValue(OilQualityIndicator.MATERIAL_TEMPERATURE);
         density15 = findRecalculationParamValue(OilQualityIndicator.DENSITY_15);
         density20 = findRecalculationParamValue(OilQualityIndicator.DENSITY_20);
@@ -319,8 +332,13 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private BigDecimal findRecalculationParamValue(OilQualityIndicator oilQualityIndicator) {
+        return findRecalculationParamValue(oilQualityIndicator, VolumeWeightRecalculationParamDto::getValue);
+    }
+
+    private <T> T findRecalculationParamValue(OilQualityIndicator oilQualityIndicator,
+                                              Function<VolumeWeightRecalculationParamDto, T> fieldExtractor) {
         return findRecalculationParam(oilQualityIndicator)
-                .map(VolumeWeightRecalculationParamDto::getValue)
+                .map(fieldExtractor)
                 .orElse(null);
     }
 
