@@ -2,6 +2,7 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:o="http://omnifaces.org/ui"
+                xmlns:p="http://primefaces.org/ui"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
@@ -9,9 +10,15 @@
 
     <div class="editor-block">
         <div class="row">
-            <i:inputText value="#{cargoMovementEditor.conversionTableNumber}"
+            <i:inputText id="conversionTableNumber"
+                         value="#{cargoMovementEditor.conversionTableNumber}"
                          label="#{applicationBundle['conversionTableNumber']}"
-                         styleClass="col s12 m6"/>
+                         styleClass="col s12 m6">
+                <p:ajax event="change"
+                        process="@this"
+                        update="@this conversionTableNumber"
+                        partialSubmit="true"/>
+            </i:inputText>
 
             <i:inputText value="#{cargoMovementEditor.materialTemperature}"
                          label="#{applicationBundle['materialTemperature']}"
@@ -19,7 +26,8 @@
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>
 
-            <i:inputText value="#{cargoMovementEditor.density15}"
+            <i:inputText id="density15"
+                         value="#{cargoMovementEditor.density15}"
                          label="#{applicationBundle['oilDensity15']}"
                          styleClass="col s12 m3">
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
@@ -27,6 +35,7 @@
 
             <i:selectOneMenu value="#{cargoMovementEditor.density15Uom}"
                              converter="#{selectItemsIdentifiableConverter}"
+                             disabled="true"
                              styleClass="col s12 m3">
                 <f:selectItem itemLabel=""/>
                 <f:selectItems value="#{uoms.values}"
@@ -34,14 +43,23 @@
                                itemLabel="#{uom.name}"/>
             </i:selectOneMenu>
 
-            <i:inputText value="#{cargoMovementEditor.density20}"
+            <i:inputText id="density20"
+                         value="#{cargoMovementEditor.density20}"
                          label="#{applicationBundle['oilDensity20']}"
                          styleClass="col s12 m3">
+                <p:ajax event="change"
+                        listener="#{cargoMovementEditor.onDensity20Change()}"
+                        process="@this"
+                        update="density20
+                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15
+                        cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels"
+                        partialSubmit="true"/>
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>
 
             <i:selectOneMenu value="#{cargoMovementEditor.density20Uom}"
                              converter="#{selectItemsIdentifiableConverter}"
+                             disabled="true"
                              styleClass="col s12 m3">
                 <f:selectItem itemLabel=""/>
                 <f:selectItems value="#{uoms.values}"
@@ -51,12 +69,6 @@
 
             <i:inputText value="#{cargoMovementEditor.massFractionWater}"
                          label="#{applicationBundle['massFractionWater']}"
-                         styleClass="col s12 m6">
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-            </i:inputText>
-
-            <i:inputText value="#{cargoMovementEditor.massFractionSalts}"
-                         label="#{applicationBundle['massFractionSalts']}"
                          styleClass="col s12 m6">
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>

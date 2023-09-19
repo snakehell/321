@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
+import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -15,6 +17,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
+import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -26,6 +29,7 @@ import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -44,7 +48,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final TransshipmentActService transshipmentActService;
     final UomService uomService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
+    final OilDensityMassConversionTableService oilDensityMassConversionTableService;
     final ResourceBundle applicationBundle;
+    final ResourceBundle messagesBundle;
 
     @Getter
     TransshipmentActDto transshipmentAct;
@@ -379,5 +385,66 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void removeAdditionalDocument(AdditionalDocumentDto additionalDocument) {
         transshipmentAct.getAdditionalDocuments().remove(additionalDocument);
+    }
+
+    public void onDensity20Change() {
+        if (conversionTableNumber == null) {
+            Toasts.showError(messagesBundle.getString("thereIsNoConversionTableNumber"));
+            return;
+        }
+
+        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition()
+                .orElse(null);
+
+        if (oilDensityMassConversionTablePosition == null) {
+            Toasts.showError(messagesBundle.getString("enteredDensityAt20DegreeNotFound"));
+            density15 = null;
+            volumeBarrels = null;
+            return;
+        }
+
+        updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
+    }
+
+    public void onVolumeTonsChange() {
+        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition()
+                .orElse(null);
+
+        if (oilDensityMassConversionTablePosition == null || volumeTon == null) {
+            volumeBarrels = null;
+            return;
+        }
+
+        updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
+    }
+
+    public void updateDataWithinOilDensityMassConversionTable(String quantityConversionTable) {
+        conversionTableNumber = quantityConversionTable;
+
+        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition()
+                .orElse(null);
+
+        updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
+    }
+
+    private void updateDataWithinOilDensityMassConversionTable(OilDensityMassConversionTablePositionDto position) {
+        if (position != null) {
+            density15 = position.getDensity15();
+
+            if (volumeTon == null) {
+                Toasts.showError(messagesBundle.getString("thereIsNoVolumeTonToCalculateVolumeBarrels"));
+                return;
+            }
+
+            volumeBarrels = position.getKbbl().multiply(volumeTon).setScale(3, RoundingMode.DOWN);
+        }
+    }
+
+    private Optional<OilDensityMassConversionTablePositionDto> findOilDensityMassConversionTablePosition() {
+        if (!StringUtils.hasText(conversionTableNumber) || density20 == null) {
+            return Optional.empty();
+        }
+
+        return oilDensityMassConversionTableService.findPosition(conversionTableNumber, density20);
     }
 }
