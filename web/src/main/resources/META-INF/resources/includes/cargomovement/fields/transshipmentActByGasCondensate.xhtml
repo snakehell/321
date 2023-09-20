@@ -97,14 +97,14 @@
                         <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.previousTransshipmentAct.number}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['shipmentRequest']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.salesOrder.registryNumber}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
-                              styleClass="extra-short">
-                        <h:outputText value="#{position.transshipmentAct.number}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['routeChangeIndicator']}"

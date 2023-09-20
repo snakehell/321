@@ -237,6 +237,12 @@ public class TransportationOrder {
     @Column(name = "executive")
     String executive;
 
+    /**
+     * Номер телефона ответственного исполнителя.
+     */
+    @Column(name = "executive_phone_number")
+    String executivePhoneNumber;
+
     @Column(name = "order_document_header_id", columnDefinition = "uuid")
     UUID uploadDocumentHeaderId;
 

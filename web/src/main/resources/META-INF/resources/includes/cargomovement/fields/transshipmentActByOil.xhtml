@@ -25,9 +25,15 @@
                      value="#{transshipmentAct.customsCargoDeclaration}"
                      styleClass="col s12 m6"/>
 
-        <i:inputText value="#{cargoMovementEditor.volumeTon}"
+        <i:inputText id="volumeTon"
+                     value="#{cargoMovementEditor.volumeTon}"
                      label="#{applicationBundle['volumeTon']}"
                      styleClass="col s12 m3">
+            <p:ajax event="change"
+                    listener="#{cargoMovementEditor.onVolumeTonsChange()}"
+                    process="@this volumeTon"
+                    update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels"
+                    partialSubmit="true"/>
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
 
@@ -43,7 +49,8 @@
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
 
-        <i:inputText value="#{cargoMovementEditor.volumeBarrels}"
+        <i:inputText id="volumeBarrels"
+                     value="#{cargoMovementEditor.volumeBarrels}"
                      label="#{applicationBundle['volumeBarrels']}"
                      styleClass="col s12 m3">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
@@ -113,6 +120,11 @@
                         <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.previousTransshipmentAct.number}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['shipmentRequest']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.salesOrder.registryNumber}"
@@ -134,11 +146,6 @@
                     <p:column headerText="#{applicationBundle['waybillNumber']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.shipment.waybillNumber}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
-                              styleClass="extra-short">
-                        <h:outputText value="#{position.transshipmentAct.number}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['routeChangeIndicator']}"

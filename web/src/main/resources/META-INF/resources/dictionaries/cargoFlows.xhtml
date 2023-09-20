@@ -4,9 +4,14 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:p="http://primefaces.org/ui"
                 template="/templates/layout.xhtml">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
 
     <ui:define name="prContent">
         <ui:include src="/includes/cargoFlows/CargoFlowEditor.xhtml"/>
@@ -17,22 +22,34 @@
                 <i:dataComponentWrapper searchAction="#{cargoFlowManager.update}"
                                         styleClass="card">
                     <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{cargoFlowManager.filters}"/>
+
                         <div class="row">
                             <super:counterpartyChooser label="#{applicationBundle['producer']}"
-                                                       value="#{cargoFlowManager.filters.producer}"
+                                                       value="#{filters.producer}"
                                                        styleClass="col s12 m6 xl12"/>
 
                             <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
-                                                    value="#{cargoFlowManager.filters.departurePoint}"
+                                                    value="#{filters.departurePoint}"
                                                     styleClass="col s12 m6 xl12"/>
 
                             <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
-                                                    value="#{cargoFlowManager.filters.destinationPoint}"
+                                                    value="#{filters.destinationPoint}"
                                                     styleClass="col s12 m6 xl12"/>
 
-                            <super:salesPlaceChooser label="#{applicationBundle['salesPlace']}"
-                                                     value="#{cargoFlowManager.filters.salesPlace}"
+                            <super:salesPlaceChooser label="#{applicationBundle['supplyDirection']}"
+                                                     value="#{filters.salesPlace}"
                                                      styleClass="col s12 m6 xl12"/>
+
+                            <i:selectOneMenu value="#{filters.cargoType}"
+                                             label="#{applicationBundle['cargoType']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem/>
+                                <f:selectItems value="#{availableCargoTypes.values}"
+                                               var="cargoType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                            </i:selectOneMenu>
                         </div>
                     </f:facet>
 
@@ -101,6 +118,12 @@
                                   styleClass="short-text">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.market)}"
                                           rendered="#{not empty item.market}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['cargoType']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoType)}"
+                                          rendered="#{not empty item.cargoType}"/>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>

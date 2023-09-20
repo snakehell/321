@@ -40,6 +40,7 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
         entity.setSalesMarket(dto.getSalesMarket());
         entity.setShipmentOrder(dto.getOrderNumber());
         entity.setShipmentRequest(dto.getTransportationOrder());
+        entity.setShipmentRequestPosition(dto.getTransportationOrderPosition());
         entity.setShipmentOrderPosition(dto.getOrderCode());
         entity.setShipmentDate(dto.getDate());
         entity.setCcd(dto.getCcd());
@@ -121,12 +122,16 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
         entity.setTicketCode(dto.getTicketCode());
         entity.setRouteTelegramNumber(dto.getRouteTelegramNumber());
         entity.setOrderNumberLukoil(dto.getOrderNumberLukoil());
+        entity.setOrderPositionLukoil(dto.getOrderPositionLukoil());
 
         validateAndSetValue(dto.getBorderCrossingStationCode(),
                 routeNodeService::findByCode,
                 entity::setBorderCrossingStation,
                 "borderCrossingStationCode",
                 status);
+
+        entity.setShippingDate(dto.getShipmentDate());
+        entity.setSystemSender(dto.getSystemSender());
     }
 
     private <T> void validateAndSetValue(String field,

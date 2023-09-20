@@ -9,17 +9,13 @@ import java.util.function.Function;
 public class ObjectUtils {
 
     public static <E, T> T extractField(E source, Function<E, T> fieldExtractor) {
-        if (source == null) {
-            return null;
-        }
-        return fieldExtractor.apply(source);
+        return extractField(source, fieldExtractor, null);
     }
 
-    public static <E> String emptyStringIfNull(E source, Function<E, String> fieldExtractor) {
+    public static <E, T> T extractField(E source, Function<E, T> fieldExtractor, T defaultObj) {
         if (source == null) {
-            return "";
+            return defaultObj;
         }
-
         return fieldExtractor.apply(source);
     }
 }

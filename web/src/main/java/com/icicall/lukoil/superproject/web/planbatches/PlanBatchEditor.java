@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
@@ -74,6 +75,7 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -120,7 +122,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
     final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle transportationOrderPlacementBundle;
-    final ResourceBundle applicationBundle;
     final User currentUser;
 
     @Getter
@@ -975,8 +976,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         return planBatch.getShipmentCondition().isSea()
-                ? applicationBundle.getString("centralEnergyCustoms")
-                : applicationBundle.getString("willBeProvidedAdditionally");
+                ? transportationOrderPlacementBundle.getString("centralEnergyCustoms")
+                : transportationOrderPlacementBundle.getString("willBeProvidedAdditionally");
     }
 
     public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {
@@ -1008,6 +1009,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         return modifyDeterminer.isModified(planBatch, selectedTransportationOrder);
+    }
+
+    public String getTransportationOrderHeaderInfo() {
+        return MessageFormat.format(transportationOrderPlacementBundle.getString("transportationOrderHeaderInfo"),
+                selectedTransportationOrder.getConsignor().getName(),
+                Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.getCargoType()));
     }
 
     public void updateTankerloadPositionsTable() {

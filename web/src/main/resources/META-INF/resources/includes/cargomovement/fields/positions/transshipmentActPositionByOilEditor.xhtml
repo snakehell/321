@@ -35,6 +35,7 @@
                     <p:remoteCommand name="onPlanBatchChanged"
                                      process="@this positionPlanBatchChooser"
                                      update="transshipmentActPositionEditorBlock"
+                                     actionListener="#{transshipmentActPositionEditor.onPlanBatchChange()}"
                                      partialSubmit="true"/>
 
                     <super:planBatchChooser id="positionPlanBatchChooser"
@@ -122,7 +123,10 @@
                                action="#{transshipmentActPositionEditor.save()}"
                                rendered="#{accessLevels.canWrite()}"
                                styleClass="btn waves-effect waves-light"
-                               update="transshipmentActPositions">
+                               update="transshipmentActPositions
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:conversionTableNumber
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels">
                 </p:commandLink>
             </div>
         </div>

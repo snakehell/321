@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -41,14 +42,19 @@ public class MailUploaderImpl implements MailUploader {
     public void upload(MimeMessage message) {
         UploadMessageDto.UploadMessageDtoBuilder uploadMessageBuilder = UploadMessageDto.builder();
         try {
-            log.info(String.format("Headers: [%s]\nSubject [%s]\nContent-Type [%s]",
+            log.info(String.format(
+                    "Headers: [%s]; Content-Type [%s]\nSubject [%s]; Sent [%s]; From [%s]\nMessageID [%s]",
                     message.getAllHeaders(),
+                    message.getContentType(),
                     message.getSubject(),
-                    message.getContentType()));
+                    message.getSentDate(),
+                    Arrays.toString(message.getFrom()),
+                    message.getMessageID()));
 
             boolean isProcessed = uploadMessageService.isAlreadyProcessed(message.getMessageID());
             if (isProcessed) {
-                log.info("Already processed message (ID {}", message.getMessageID());
+                log.info("Already processed message with ID {}", message.getMessageID());
+                return;
             }
 
             val contentType = message.getContentType();

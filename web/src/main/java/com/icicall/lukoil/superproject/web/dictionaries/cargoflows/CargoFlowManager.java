@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.cargoflows;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
@@ -64,6 +65,7 @@ public class CargoFlowManager implements Serializable {
         RouteNodeDto departurePoint;
         RouteNodeDto destinationPoint;
         SalesPlaceDto salesPlace;
+        CargoType cargoType;
 
         public CargoFlowSearchCriteria toSearchCriteria() {
             return CargoFlowSearchCriteria.builder()
@@ -71,6 +73,7 @@ public class CargoFlowManager implements Serializable {
                     .departurePoint(departurePoint)
                     .destinationPoint(destinationPoint)
                     .salesPlace(salesPlace)
+                    .cargoType(cargoType)
                     .build();
         }
     }

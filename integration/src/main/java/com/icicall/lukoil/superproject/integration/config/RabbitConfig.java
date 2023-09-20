@@ -31,6 +31,7 @@ public class RabbitConfig {
     private static final String KSSS_SUPPLY_CONDITIONS_EXCHANGE = "ksss_supply_conditions_exchange";
     private static final String KSSS_SALES_PLACES_EXCHANGE = "ksss_sales_places_exchange";
     private static final String SUBSOIL_LICENCES_EXCHANGE = "subsoil_licences_exchange";
+    private static final String CONTRACTS_EXCHANGE = "contracts_exchange";
 
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
     public static final String CONTRACT_PROCESSING_STATUSES_QUEUE =
@@ -166,8 +167,19 @@ public class RabbitConfig {
     }
 
     @Bean
+    public FanoutExchange contractsExchange() {
+        return new FanoutExchange(CONTRACTS_EXCHANGE);
+    }
+
+    @Bean
     public Queue contractsQueue() {
         return new Queue(CONTRACTS_QUEUE);
+    }
+
+    @Bean
+    public Binding contractsBinding(Queue contractsQueue,
+                                    FanoutExchange contractsExchange) {
+        return BindingBuilder.bind(contractsQueue).to(contractsExchange);
     }
 
     @Bean

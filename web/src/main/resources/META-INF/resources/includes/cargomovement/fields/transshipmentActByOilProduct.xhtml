@@ -86,6 +86,13 @@
                         </p:commandLink>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['producer']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{empty position.shipment
+                                                ? position.planBatch.producer.name
+                                                : position.shipment.refinery.name}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['vehicleNumber']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.shipment.vehicleNumber}"/>
@@ -111,24 +118,17 @@
                         <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.previousTransshipmentAct.number}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['shipmentRequest']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.salesOrder.registryNumber}"
                                       rendered="#{not empty position.salesOrder}"/>
                         <h:outputText value="#{position.shipment.shipmentRequest}"
                                       rendered="#{empty position.salesOrder}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['producer']}"
-                              styleClass="short-text">
-                        <h:outputText value="#{empty position.shipment
-                                                ? position.planBatch.producer.name
-                                                : position.shipment.refinery.name}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
-                              styleClass="extra-short">
-                        <h:outputText value="#{position.previousTransshipmentAct.number}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['routeChangeIndicator']}"
