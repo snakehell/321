@@ -76,7 +76,6 @@ public class MailReceiverConfig {
         mailReceiver.setShouldDeleteMessages(false);
         mailReceiver.setShouldMarkMessagesAsRead(true);
         mailReceiver.setAutoCloseFolder(false);
-        mailReceiver.setMaxFetchSize(100);
         mailReceiver.setUserFlag(buildUserFlag());
         mailReceiver.setSelectorExpression(buildSelectorExpression(properties));
         mailReceiver.afterPropertiesSet();
@@ -112,7 +111,6 @@ public class MailReceiverConfig {
         mailReceiver.setUserFlag(buildUserFlag());
         mailReceiver.setSelectorExpression(buildSelectorExpression(properties));
         mailReceiver.setAutoCloseFolder(false);
-        mailReceiver.setMaxFetchSize(100);
         mailReceiver.afterPropertiesSet();
 
         return mailReceiver;
