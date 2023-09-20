@@ -216,13 +216,17 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             DecimalFormat df = new DecimalFormat("#.######", dfs);
 
             List<VolumeWeightRecalculationParamDto> result = params.stream()
-                    .filter(p -> p.getValue() != null)
+                    .filter(p -> p.getValue() != null || StringUtils.hasText(p.getStringValue()))
                     .map(p -> {
                         String code = DataMapper.convert(p.getQualityIndicator());
                         if (StringUtils.hasText(code)) {
                             VolumeWeightRecalculationParamDto dto = new VolumeWeightRecalculationParamDto();
                             dto.setCode(code);
-                            dto.setValue(df.format(p.getValue()));
+                            if (StringUtils.hasText(p.getStringValue())) {
+                                dto.setValue(p.getStringValue());
+                            } else {
+                                dto.setValue(df.format(p.getValue()));
+                            }
 
                             if (p.getUom() != null) {
                                 dto.setUomCode(p.getUom().getCode());
