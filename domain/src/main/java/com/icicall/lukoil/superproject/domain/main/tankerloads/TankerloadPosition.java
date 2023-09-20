@@ -37,7 +37,13 @@ public class TankerloadPosition {
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
-    UUID id;
+    UUID id = UUID.randomUUID();
+
+    /**
+     * Плановый номер коносамента.
+     */
+    @Column(name = "bill_of_lading_plan_number")
+    Integer billOfLadingPlanNumber;
 
     /**
      * Плановая партия.

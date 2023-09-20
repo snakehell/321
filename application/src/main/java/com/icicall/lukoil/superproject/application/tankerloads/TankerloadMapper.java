@@ -38,7 +38,7 @@ public abstract class TankerloadMapper extends AbstractEntityMapper<Tankerload, 
     protected abstract TankerloadPositionDto tankerloadPositionToTankerloadPositionDto(
             TankerloadPosition tankerloadPosition);
 
-    @Mapping(target = "loadingInstruction", ignore = true)
+    @Mapping(target = "tankerload", ignore = true)
     protected abstract TankerloadPosition tankerloadPositionDtoToTankerloadPosition(
             TankerloadPositionDto tankerloadPositionDto);
 

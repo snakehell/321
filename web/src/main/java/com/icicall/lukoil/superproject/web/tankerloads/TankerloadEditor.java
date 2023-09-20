@@ -344,12 +344,20 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                     : null;
         }
 
+        //TODO: Add filling from future DESTINATION field
         public String getUnloadingPointName() {
             return null;
         }
 
-        public String getVolume() {
-            return null;
+        public BigDecimal getVolume() {
+            if (loadingInstruction != null) {
+                return loadingInstruction.getTankerload().getTankerloadPositions()
+                        .stream()
+                        .filter(p -> p.getPlanBatch() != null && p.getPlanBatch().getCustomer().equals(buyer))
+                        .map(TankerloadPositionDto::getNetVolume)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+            }
+            return BigDecimal.ZERO;
         }
 
         public String getCargoName() {

@@ -3,23 +3,20 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
-import com.icicall.lukoil.superproject.common.contracts.ContractDto;
-import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
+import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -29,10 +26,13 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
-import java.io.Serializable;
 import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -47,16 +47,20 @@ public class LoadingInstructionEditor {
     final LoadingInstructionPrintedFormMapper printedFormMapper;
     final UserService userService;
     final User user;
+    final ResourceBundle loadingInstructionsBundle;
 
     @Getter
     TankerloadEditor.LoadingInstructionRow row;
     @Getter
-    List<Details> details = new ArrayList<>();
+    List<TankerloadPositionDto> details = new ArrayList<>();
     @Getter
     @Setter
     LoadingInstructionDto loadingInstruction;
     @Getter
     List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
+    @Getter
+    List<PlanBatchDto> allAvailablePlantBatches = new ArrayList<>();
+    List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
     @Getter
     boolean opened;
 
@@ -68,6 +72,7 @@ public class LoadingInstructionEditor {
         this.row = row;
         this.loadingInstruction = copyStrategy.copy(row.getLoadingInstruction());
         this.allInstructionDocumentTypes = getAllDocumentTypes();
+        this.allAvailablePlantBatches = getAllPlanBatches();
         opened = true;
 
         fillDetails();
@@ -78,41 +83,45 @@ public class LoadingInstructionEditor {
 
     private void fillDetails() {
         details.clear();
+        alreadyExistingPositions.clear();
 
-        row.getLoadingInstruction().getTankerload()
-                .getTankerloadPositions().forEach(tlp -> {
-                    PlanBatchDto planBatch = tlp.getPlanBatch();
-                    LoadingInstructionDto loadingInstruction = tlp.getLoadingInstruction();
-                    if (planBatch != null
-                            && loadingInstruction != null
-                            && loadingInstruction.equals(row.getLoadingInstruction())) {
+        details.addAll(
+                row.getLoadingInstruction().getTankerload().getTankerloadPositions()
+                .stream()
+                .filter(p -> p.getPlanBatch() != null
+                        && p.getPlanBatch().getCustomer().equals(row.getBuyer()))
+                .sorted(Comparator.comparing(TankerloadPositionDto::getBillOfLadingPlanNumber,
+                        Comparator.nullsLast(Integer::compareTo)))
+                .collect(Collectors.toList()));
 
-                        TransportationOrderDto transportationOrder = planBatch.getTransportationOrder();
-                        String telegram = transportationOrder != null
-                                ? transportationOrder.getPaymentAssignmentNumber()
-                                : null;
-
-                        Details detail = Details.builder()
-                                .resources(planBatch.getProducer())
-                                .quantity(tlp.getNetVolume())
-                                .dogovor(planBatch.getPurchaseContract())
-                                .contract(planBatch.getSalesContract())
-                                .telegram(telegram)
-                                .departurePoint(planBatch.getDeparturePoint())
-                                .build();
-                        details.add(detail);
-                    }
-                });
+        alreadyExistingPositions.addAll(details);
     }
 
     public void save() {
+        details.forEach(d -> {
+            d.setLoadingInstruction(loadingInstruction);
+        });
+
         TankerloadDto tankerload = loadingInstruction.getTankerload();
         List<LoadingInstructionDto> loadingInstructions = tankerload.getLoadingInstructions();
+
+        saveTankerloadPositions();
 
         loadingInstructions.remove(loadingInstruction);
         loadingInstructions.add(loadingInstruction);
 
         row.setLoadingInstruction(loadingInstruction);
+    }
+
+    private void saveTankerloadPositions() {
+        this.loadingInstruction.getTankerload().getTankerloadPositions().clear();
+        this.loadingInstruction.getTankerload().getTankerloadPositions().addAll(details);
+    }
+
+    public String getRowStyleClass(TankerloadPositionDto position) {
+        return position.getLoadingInstruction() == null
+                ? "unlinked-row"
+                : "";
     }
 
     public void createEmptyDocument() {
@@ -145,9 +154,14 @@ public class LoadingInstructionEditor {
         return tankerloadService.getAllDocumentTypes(null);
     }
 
+    private List<PlanBatchDto> getAllPlanBatches() {
+        return tankerloadService.getAllAvailableForAddingPlanBatches(loadingInstruction);
+    }
+
     public BigDecimal getTotalQuantity() {
         return details.stream()
-                .map(Details::getQuantity)
+                .map(TankerloadPositionDto::getNetVolume)
+                .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -170,20 +184,44 @@ public class LoadingInstructionEditor {
                 .build();
     }
 
+    public void createEmptyDetail() {
+        details.add(TankerloadPositionDto.builder()
+                .billOfLadingPlanNumber(getNextDetailNumber())
+                .loadingInstruction(loadingInstruction)
+                .tankerload(loadingInstruction.getTankerload())
+                .build());
+    }
 
-    @Getter
-    @Setter
-    @Builder
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Details implements Serializable {
-        int rowNumber;
-        CounterpartyDto resources;
-        BigDecimal quantity;
-        ContractDto dogovor;
-        ContractDto contract;
-        String telegram;
-        RouteNodeDto departurePoint;
+    public void removeDetail(TankerloadPositionDto detail) {
+        details.remove(detail);
+    }
+
+    private Integer getNextDetailNumber() {
+        return details.stream()
+                .map(TankerloadPositionDto::getBillOfLadingPlanNumber)
+                .filter(Objects::nonNull)
+                .max(Integer::compareTo)
+                .map(n -> n + 1)
+                .orElse(1);
+    }
+
+    public String getPlanBatchFormattedValue(PlanBatchDto planBatch) {
+        if (planBatch.getTransportationOrder() != null) {
+            TransportationOrderDto transportationOrder = planBatch.getTransportationOrder();
+            return MessageFormat.format(loadingInstructionsBundle.getString("planBatchLabel"),
+                    transportationOrder.getRouteTelegramNumber(),
+                    DateUtils.getDateFormatter().format(transportationOrder.getRouteTelegramDate()),
+                    FormatUtils.formatDecimalValue("#,##0.####", transportationOrder.getQuantityIn()));
+        } else {
+            return planBatch.getId().toString();
+        }
+    }
+
+    public boolean isExistingPosition(TankerloadPositionDto tankerloadPosition) {
+        return alreadyExistingPositions.contains(tankerloadPosition);
+    }
+
+    public void onPlanBatchChange(TankerloadPositionDto detail) {
+        detail.setNetVolume(detail.getPlanBatch().getAmount().getValue());
     }
 }
