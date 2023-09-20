@@ -138,7 +138,7 @@ public class Tankerload {
     /**
      * Список связанных партий отгрузок.
      */
-    @OneToMany(mappedBy = "tankerload")
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "tankerload", orphanRemoval = true)
     List<TankerloadPosition> tankerloadPositions = new ArrayList<>();
 
     /**
@@ -153,6 +153,15 @@ public class Tankerload {
         if (instructions != null) {
             instructions.forEach(p -> p.setTankerload(this));
             this.loadingInstructions.addAll(instructions);
+        }
+    }
+
+    public void setTankerloadPositions(List<TankerloadPosition> positions) {
+        this.tankerloadPositions.clear();
+
+        if (positions != null) {
+            positions.forEach(p -> p.setTankerload(this));
+            this.tankerloadPositions.addAll(positions);
         }
     }
 }

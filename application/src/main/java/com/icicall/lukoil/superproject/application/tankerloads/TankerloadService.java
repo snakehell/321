@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.application.tankerloads;
 
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
@@ -36,10 +38,12 @@ public class TankerloadService {
     CargoAcceptanceTypes cargoAcceptanceTypes;
     NotifyParties notifyParties;
     LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
+    PlanBatchesForAddingToTankerloadPositionsQuery planBatchesForAddingToTankerloadPositionsQuery;
     TankerloadMapper mapper;
     CargoAcceptanceTypeMapper cargoAcceptanceTypeMapper;
     NotifyPartyMapper notifyPartyMapper;
     LoadingInstructionDocumentTypeMapper loadingInstructionDocumentTypeMapper;
+    PlanBatchMapper planBatchMapper;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
@@ -92,6 +96,12 @@ public class TankerloadService {
     public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes(Boolean binding) {
         return loadingInstructionDocumentTypes.getAll(binding).stream()
                 .map(loadingInstructionDocumentTypeMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<PlanBatchDto> getAllAvailableForAddingPlanBatches(LoadingInstructionDto loadingInstruction) {
+        return planBatchesForAddingToTankerloadPositionsQuery.perform(loadingInstruction).stream()
+                .map(planBatchMapper::mapToDto)
                 .collect(Collectors.toList());
     }
 }

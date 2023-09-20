@@ -21,6 +21,7 @@ public class TankerloadPositionDto implements Serializable, Identifiable<UUID> {
 
     @EqualsAndHashCode.Include
     UUID id;
+    Integer billOfLadingPlanNumber;
     @ToString.Exclude
     PlanBatchDto planBatch;
     @ToString.Exclude

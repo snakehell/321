@@ -12,7 +12,7 @@
 
     <div jsf:id="loadingInstructionEditor"
          jsf:rendered="#{loadingInstructionEditor.opened}"
-         class="card">
+         class="card loading-instruction">
 
         <div class="card-content">
             <div class="card-title">
@@ -53,60 +53,112 @@
                     <div class="row">
                         <div class="editor-block">
                             <div class="row">
-                                <h:outputText value="#{applicationBundle['details']}"
+                                <h:outputText value="#{loadingInstructionsBundle['details']}"
                                               styleClass="editor-block-title"/>
                             </div>
                             <div class="row">
-                                <!--@elvariable id="indexNumber" type="java.lang.Integer"-->
+                                <!--@elvariable id="detail" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto"-->
                                 <p:dataTable id="detailsTable"
                                              value="#{loadingInstructionEditor.details}"
                                              var="detail"
-                                             rowIndexVar="indexNumber"
-                                             tableStyleClass="if-data-table highlight"
+                                             tableStyleClass="if-data-table highlight details-table"
+                                             rowStyleClass="#{loadingInstructionEditor.getRowStyleClass(detail)}"
                                              emptyMessage="#{dataTableBundle['noData']}">
 
                                     <p:column styleClass="action">
-
+                                        <f:facet name="header">
+                                            <p:commandLink action="#{loadingInstructionEditor.createEmptyDetail()}"
+                                                           process="detailsTable"
+                                                           update="detailsTable"
+                                                           partialSubmit="true"
+                                                           styleClass="btn-flat"
+                                                           title="#{portalBundle['add']}">
+                                                <i class="fa fa-plus-circle"/>
+                                            </p:commandLink>
+                                        </f:facet>
                                     </p:column>
 
                                     <p:column headerText="#{applicationBundle['ordinalNumberShort']}"
+                                              styleClass="extra-short">
+                                        <i:inputText value="#{detail.billOfLadingPlanNumber}"
+                                                     required="true">
+                                            <f:validateLongRange for="input" minimum="0"/>
+                                        </i:inputText>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['telegram']}"
+                                              styleClass="text">
+                                        <i:selectOneMenu id="telegram"
+                                                         value="#{detail.planBatch}"
+                                                         required="true"
+                                                         disabled="#{loadingInstructionEditor.isExistingPosition(detail)}"
+                                                         converter="#{selectItemsIdentifiableConverter}">
+                                            <f:selectItem itemLabel=""/>
+                                            <f:selectItems value="#{loadingInstructionEditor.isExistingPosition(detail)
+                                                                    ? [detail.planBatch]
+                                                                    : loadingInstructionEditor.allAvailablePlantBatches}"
+                                                           var="planBatch"
+                                                           itemLabel="#{loadingInstructionEditor.getPlanBatchFormattedValue(planBatch)}"/>
+                                            <p:ajax event="change"
+                                                    process="telegram"
+                                                    listener="#{loadingInstructionEditor.onPlanBatchChange(detail)}"
+                                                    update="telegram tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
+                                                    partialSubmit="true"/>
+                                        </i:selectOneMenu>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['resources']}"
+                                              styleClass="short-text">
+                                        <h:outputText id="resourses"
+                                                      value="#{detail.planBatch.producer.englishName}"/>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['quantityMT']}"
                                               styleClass="numeric">
-                                        <h:outputText value="#{indexNumber + 1}"/>
+                                        <i:inputText id="quantity"
+                                                     value="#{detail.netVolume}"
+                                                     disabled="#{detail.planBatch eq null}"
+                                                     required="true">
+                                            <f:validateLongRange for="input" minimum="0"/>
+                                            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                                            <p:ajax event="change"
+                                                    process="quantity"
+                                                    update="quantity tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
+                                                    partialSubmit="true"/>
+                                        </i:inputText>
                                     </p:column>
 
-                                    <p:column headerText="#{applicationBundle['resourses']}"
+                                    <p:column headerText="#{loadingInstructionsBundle['dogovor']}"
+                                              styleClass="extra-short">
+                                        <h:outputText value="#{detail.planBatch.purchaseContract.fullNumber}"/>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['contract']}"
+                                              styleClass="extra-short">
+                                        <h:outputText value="#{detail.planBatch.salesContract.fullNumber}"/>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['deliveryAcceptancePoint']}"
                                               styleClass="short-text">
-                                        <h:outputText value="#{detail.resources.englishName}"/>
+                                        <h:outputText value="#{detail.planBatch.departurePoint.name}"/>
                                     </p:column>
 
-                                    <p:column headerText="#{applicationBundle['quantityMT']}"
-                                              styleClass="numeric">
-                                        <h:outputText value="#{detail.quantity}"/>
-                                    </p:column>
-
-                                    <p:column headerText="#{applicationBundle['dogovor']}"
-                                              styleClass="short-text">
-                                        <h:outputText value="#{detail.dogovor.fullNumber}"/>
-                                    </p:column>
-
-                                    <p:column headerText="#{applicationBundle['contractEn']}"
-                                              styleClass="short-text">
-                                        <h:outputText value="#{detail.contract.fullNumber}"/>
-                                    </p:column>
-
-                                    <p:column headerText="#{applicationBundle['telegram']}"
-                                              styleClass="short-text">
-                                        <h:outputText value="#{detail.telegram}"/>
-                                    </p:column>
-
-                                    <p:column headerText="#{applicationBundle['deliveryAcceptancePoint']}"
-                                              styleClass="short-text">
-                                        <h:outputText value="#{detail.departurePoint.name}"/>
+                                    <p:column styleClass="action">
+                                        <p:commandLink
+                                                action="#{loadingInstructionEditor.removeDetail(detail)}"
+                                                process="@this"
+                                                update="detailsTable"
+                                                partialSubmit="true"
+                                                styleClass="btn-flat">
+                                            <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                       message="#{portalBundle['deleteConfirmation']}"/>
+                                            <i class="fa fa-trash-o"/>
+                                        </p:commandLink>
                                     </p:column>
 
                                     <p:columnGroup type="footer">
                                         <p:row>
-                                            <p:column styleClass="total numeric" colspan="1">
+                                            <p:column styleClass="total" colspan="1">
                                                 <f:facet name="footer">
                                                     <h:outputText value="#{applicationBundle['total']}:"/>
                                                 </f:facet>
@@ -118,11 +170,13 @@
                                                 </f:facet>
                                             </p:column>
 
-                                            <p:column colspan="1"/>
+                                            <p:column colspan="2"/>
 
                                             <p:column styleClass="total numeric">
                                                 <f:facet name="footer">
-                                                    <h:outputText value="#{loadingInstructionEditor.totalQuantity}">
+                                                    <h:outputText id="totalQuantity"
+                                                                  styleClass="value"
+                                                                  value="#{loadingInstructionEditor.totalQuantity}">
                                                         <f:converter binding="#{bigDecimalCommaConverter}"/>
                                                     </h:outputText>
                                                 </f:facet>
