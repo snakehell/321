@@ -23,6 +23,7 @@ import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
@@ -206,7 +207,8 @@ public class LoadingInstructionEditor {
     }
 
     public String getPlanBatchFormattedValue(PlanBatchDto planBatch) {
-        if (planBatch.getTransportationOrder() != null) {
+        if (planBatch.getTransportationOrder() != null
+                && StringUtils.hasText(planBatch.getTransportationOrder().getRouteTelegramNumber())) {
             TransportationOrderDto transportationOrder = planBatch.getTransportationOrder();
             return MessageFormat.format(loadingInstructionsBundle.getString("planBatchLabel"),
                     transportationOrder.getRouteTelegramNumber(),
