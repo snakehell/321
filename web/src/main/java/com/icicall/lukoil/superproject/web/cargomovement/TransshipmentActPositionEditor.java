@@ -148,7 +148,7 @@ public class TransshipmentActPositionEditor {
     }
 
     public void onPlanBatchChange() {
-        if (position.getTransshipmentAct().getCargoType() == CargoType.OIL) {
+        if (position.getPlanBatch() != null && position.getTransshipmentAct().getCargoType() == CargoType.OIL) {
             String quantityConversionTable = extractQuantityConversionTable(
                     position.getPlanBatch().getSalesContract());
 
