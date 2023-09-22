@@ -441,7 +441,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 return;
             }
 
-            volumeBarrels = conversionTablePosition.getKbbl().multiply(volumeTon).setScale(3, RoundingMode.DOWN);
+            volumeBarrels = calculateBarrels(volumeTon, conversionTablePosition.getKbbl());
 
             transshipmentAct.getPositions()
                     .forEach(pos ->
@@ -451,13 +451,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     private void updateDataWithinOilDensityMassConversionTableForPositions(
             TransshipmentActPositionDto actPosition,
-            OilDensityMassConversionTablePositionDto position) {
+            OilDensityMassConversionTablePositionDto conversionTablePosition) {
         AmountDto tonAmount = actPosition.getAmount();
         if (tonAmount != null && tonAmount.getValue() != null) {
-            BigDecimal calculatedBarrels = position.getKbbl().multiply(tonAmount.getValue())
-                    .setScale(3, RoundingMode.DOWN);
+            UomDto barrelUom = uomService.getByCode(Uom.BARREL);
 
-            UomDto uom = uomService.getByCode(Uom.BARREL);
             Optional<AmountDto> positionAmountOpt = findAmount(actPosition.getAdditionalAmounts(), Uom.BARREL);
             if (positionAmountOpt.isPresent()) {
                 AmountDto positionBarrelAmount = positionAmountOpt.get();
@@ -465,10 +463,18 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             }
 
             actPosition.getAdditionalAmounts().add(AmountDto.builder()
-                            .value(calculatedBarrels)
-                            .uom(uom)
+                            .value(calculateBarrels(tonAmount.getValue(), conversionTablePosition.getKbbl()))
+                            .uom(barrelUom)
                             .build());
         }
+    }
+
+    private BigDecimal calculateBarrels(BigDecimal tons, BigDecimal kbbl) {
+        if (tons == null || kbbl == null) {
+            return BigDecimal.ZERO;
+        }
+
+        return tons.multiply(kbbl).setScale(3, RoundingMode.DOWN);
     }
 
     private Optional<OilDensityMassConversionTablePositionDto> findOilDensityMassConversionTablePosition() {
