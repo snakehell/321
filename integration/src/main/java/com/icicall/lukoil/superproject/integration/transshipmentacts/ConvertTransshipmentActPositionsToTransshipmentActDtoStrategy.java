@@ -283,7 +283,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
     @Value
     @Builder
     private static class PositionGroup {
-        private static final String PIPE_VEHICLE_NUMBER = "PIPE";
+        private static final String PIPE_VEHICLE_NUMBER = "ТП";
 
         String order;
         UUID material;
