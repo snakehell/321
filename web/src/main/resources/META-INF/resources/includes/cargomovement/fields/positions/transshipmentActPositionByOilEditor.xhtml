@@ -44,14 +44,17 @@
                                             cargoType="#{position.transshipmentAct.cargoType}"
                                             shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
                                             onChange="onPlanBatchChanged();"
+                                            disabled="#{position.deleted}"
                                             styleClass="col s12 m6"/>
 
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
+                                                   disabled="#{position.deleted}"
                                                    styleClass="col s12 m6"/>
 
                     <super:shipmentChooser label="#{applicationBundle['shipment']}"
                                            value="#{position.shipment}"
+                                           disabled="#{position.deleted}"
                                            styleClass="col s12 m3"/>
 
                     <super:oilTypeChooser label="#{applicationBundle['oilType']}"
@@ -61,6 +64,7 @@
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
                                            value="#{position.salesOrder}"
+                                           disabled="#{position.deleted}"
                                            styleClass="col s12 m6"/>
 
                     <super:contractChooser label="#{applicationBundle['contract']}"
@@ -87,24 +91,28 @@
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['volumeTon']}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m3">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTonGross}"
                                  label="#{applicationBundle['volumeTonGross']}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m3">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTonAstm}"
                                  label="#{applicationBundle['volumeTonAstm']}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m3">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeBarrels}"
                                  label="#{applicationBundle['volumeBarrels']}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m3">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
@@ -121,7 +129,7 @@
                                partialSubmit="true"
                                process="@this transshipmentActPositions"
                                action="#{transshipmentActPositionEditor.save()}"
-                               rendered="#{accessLevels.canWrite()}"
+                               rendered="#{accessLevels.canWrite() and not position.deleted}"
                                styleClass="btn waves-effect waves-light"
                                update="transshipmentActPositions
                                      cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:conversionTableNumber

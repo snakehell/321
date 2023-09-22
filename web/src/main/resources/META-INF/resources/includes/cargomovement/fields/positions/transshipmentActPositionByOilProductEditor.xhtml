@@ -43,22 +43,27 @@
                                             cargoType="#{position.transshipmentAct.cargoType}"
                                             shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
                                             onChange="onPlanBatchChanged();"
+                                            disabled="#{position.deleted}"
                                             styleClass="col s12 m6"/>
 
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
+                                                   disabled="#{position.deleted}"
                                                    styleClass="col s12 m6"/>
 
                     <super:shipmentChooser label="#{applicationBundle['shipment']}"
                                            value="#{position.shipment}"
+                                           disabled="#{position.deleted}"
                                            styleClass="col s12 m3"/>
 
                     <i:inputText label="#{applicationBundle['containerNumber']}"
                                  value="#{position.containerNumber}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m3"/>
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
                                            value="#{position.salesOrder}"
+                                           disabled="#{position.deleted}"
                                            styleClass="col s12 m6"/>
 
                     <i:inputText label="#{applicationBundle['producer']}"
@@ -75,6 +80,7 @@
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['volumeTon']}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m6 offset-m6">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
@@ -91,7 +97,7 @@
                                partialSubmit="true"
                                process="@this transshipmentActPositions"
                                action="#{transshipmentActPositionEditor.save()}"
-                               rendered="#{accessLevels.canWrite()}"
+                               rendered="#{accessLevels.canWrite() and not position.deleted}"
                                styleClass="btn waves-effect waves-light"
                                update="transshipmentActPositions">
                 </p:commandLink>
