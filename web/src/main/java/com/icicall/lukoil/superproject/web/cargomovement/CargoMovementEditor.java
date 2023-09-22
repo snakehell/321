@@ -94,9 +94,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     BigDecimal massFractionWater;
     @Getter
     @Setter
-    BigDecimal massFractionSalts;
-    @Getter
-    @Setter
     BigDecimal massFractionSediments;
     @Getter
     @Setter
@@ -200,13 +197,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         if (massFractionWater != null) {
             saveRecalculationParam(massFractionWater,
                     OilQualityIndicator.MASS_FRACTION_WATER,
-                    null,
-                    recalculationParams);
-        }
-
-        if (massFractionSalts != null) {
-            saveRecalculationParam(massFractionSalts,
-                    OilQualityIndicator.MASS_FRACTION_SALTS,
                     null,
                     recalculationParams);
         }
@@ -326,7 +316,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         density15 = findRecalculationParamValue(OilQualityIndicator.DENSITY_15);
         density20 = findRecalculationParamValue(OilQualityIndicator.DENSITY_20);
         massFractionWater = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_WATER);
-        massFractionSalts = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_SALTS);
         massFractionSediments = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_SEDIMENTS);
         massFractionSulfur = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_SULFUR);
         massFractionChlorineSalts = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS);
