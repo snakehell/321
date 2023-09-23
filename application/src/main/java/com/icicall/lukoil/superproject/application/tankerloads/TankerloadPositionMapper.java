@@ -37,7 +37,6 @@ public abstract class TankerloadPositionMapper
     @Mapping(target = "loadingInstructions", ignore = true)
     protected abstract Tankerload tankerloadDtoToTankerload(TankerloadDto tankerloadDto);
 
-    @Mapping(target = "loadingInstruction", ignore = true)
     @Mapping(target = "tankerloadPositions", ignore = true)
     @Mapping(target = "loadingInstructions", ignore = true)
     protected abstract TankerloadDto tankerloadToTankerloadDto(Tankerload tankerload);

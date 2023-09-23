@@ -61,7 +61,6 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
     @Mapping(target = "loadingInstructions", ignore = true)
     protected abstract TankerloadDto mapToTankerloadDto(Tankerload entity);
 
-    @Mapping(target = "loadingInstruction", ignore = true)
     @Mapping(target = "tankerloadPositions", ignore = true)
     @Mapping(target = "loadingInstructions", ignore = true)
     protected abstract Tankerload mapToTankerload(TankerloadDto tankerloadDto);

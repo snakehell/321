@@ -34,7 +34,6 @@ public abstract class TransshipmentActPositionMapper
     @Mapping(target = "transshipmentAct", ignore = true)
     public abstract TransshipmentActPosition mapToEntity(TransshipmentActPositionDto dto);
 
-    @Mapping(target = "loadingInstruction", ignore = true)
     @Mapping(target = "tankerloadPositions", ignore = true)
     @Mapping(target = "loadingInstructions", ignore = true)
     protected abstract TankerloadDto tankerloadToTankerloadDto(Tankerload tankerload);
