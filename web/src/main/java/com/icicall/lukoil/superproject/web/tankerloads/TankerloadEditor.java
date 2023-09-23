@@ -359,9 +359,5 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             }
             return BigDecimal.ZERO;
         }
-
-        public String getCargoName() {
-            return null;
-        }
     }
 }
