@@ -5,7 +5,6 @@ import com.icicall.lukoil.superproject.application.transportationorders.Transpor
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -61,11 +60,12 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 extractField(planBatch.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
                 extractField(planBatch.getDeparturePoint(), RouteNodeDto::getName),
                 extractField(planBatch.getDestinationPoint(), RouteNodeDto::getName),
-                extractField(planBatch.getDestinationCountry(), CountryDto::getName),
                 extractField(planBatch.getProducer(), CounterpartyDto::getName),
                 extractField(planBatch.getConsignee(), CounterpartyDto::getName),
                 extractField(planBatch.getConsignor(), CounterpartyDto::getName),
                 extractField(planBatch.getTransportationTariffPayer(), CounterpartyDto::getName),
+                extractField(planBatch.getExporter(), CounterpartyDto::getName),
+                null,
                 planBatch.isHeadLossCalculated(),
                 extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                         CustomCargoDeclarationDto::getExternalNumber),
@@ -85,11 +85,12 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 extractField(lastOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
                 extractField(lastOrder.getDeparturePoint(), RouteNodeDto::getName),
                 extractField(lastOrder.getDestinationPoint(), RouteNodeDto::getName),
-                extractField(lastOrder.getDestinationCountry(), CountryDto::getName),
                 extractField(lastOrder.getProducer(), CounterpartyDto::getName),
                 extractField(lastOrder.getConsignee(), CounterpartyDto::getName),
                 extractField(lastOrder.getConsignor(), CounterpartyDto::getName),
                 extractField(lastOrder.getTariffPayer(), CounterpartyDto::getName),
+                extractField(lastOrder.getExporter(), CounterpartyDto::getName),
+                null,
                 lastOrder.isHeadLossCalculated(),
                 lastOrder.getCcd(),
                 lastOrder.getPortPositionNumber(),
@@ -109,11 +110,13 @@ public class PlanBatchToFormOrderModifyDeterminer {
         String cargoName;
         String departurePoint;
         String destinationPoint;
-        String destinationCountry;
         String producer;
         String consignee;
         String consignor;
         String tariffPayer;
+        String exporter;
+        // На текущий момент всегда null, поскольку еще не реализовано.
+        String chartOwner;
         boolean headLossCalculated;
         String ccdExternalNumber;
         String portPositionNumber;
