@@ -3,7 +3,9 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -57,6 +59,7 @@ public class LoadingInstructionEditor {
     @Getter
     @Setter
     LoadingInstructionDto loadingInstruction;
+    OilTypeDto oilTypeFromInitialPlanBatch;
     @Getter
     List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
     @Getter
@@ -77,6 +80,7 @@ public class LoadingInstructionEditor {
         opened = true;
 
         fillDetails();
+        fillOilType();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
@@ -96,6 +100,28 @@ public class LoadingInstructionEditor {
                 .collect(Collectors.toList()));
 
         alreadyExistingPositions.addAll(details);
+    }
+
+    private void fillOilType() {
+        if (isOilCargoType()) {
+            oilTypeFromInitialPlanBatch = details.stream()
+                    .map(TankerloadPositionDto::getPlanBatch)
+                    .map(PlanBatchDto::getOilType)
+                    .findFirst()
+                    .orElse(null);
+
+            if (oilTypeFromInitialPlanBatch != null) {
+                loadingInstruction.setOilType(oilTypeFromInitialPlanBatch);
+            }
+        }
+    }
+
+    public boolean isOilCargoType() {
+        return this.loadingInstruction.getTankerload().getCargoType() == CargoType.OIL;
+    }
+
+    public boolean isOilTypePreFilled() {
+        return oilTypeFromInitialPlanBatch != null;
     }
 
     public void save() {

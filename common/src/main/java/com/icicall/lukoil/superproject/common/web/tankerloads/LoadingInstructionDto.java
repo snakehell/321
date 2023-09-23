@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import lombok.AccessLevel;
@@ -24,6 +25,7 @@ public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
     UUID id;
     String number;
     LocalDate creationDate;
+    OilTypeDto oilType;
     TankerloadDto tankerload;
     CounterpartyDto customer;
     CounterpartyDto counterparty;

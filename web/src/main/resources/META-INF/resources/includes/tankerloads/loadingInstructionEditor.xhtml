@@ -193,12 +193,24 @@
                     <i:inputText label="#{applicationBundle['loadingInstructionNumber']}"
                                  value="#{loadingInstruction.number}"
                                  disabled="true"
-                                 styleClass="col s12 m6"/>
+                                 styleClass="#{loadingInstructionEditor.oilCargoType ? 'col s12 m3' : 'col s12 m6'}"/>
 
                     <i:datepicker label="#{applicationBundle['loadingInstructionDate']}"
                                   value="#{loadingInstruction.creationDate}"
                                   disabled="true"
-                                  styleClass="col s12 m6"/>
+                                  styleClass="#{loadingInstructionEditor.oilCargoType ? 'col s12 m3' : 'col s12 m6'}"/>
+
+                    <i:selectOneMenu value="#{loadingInstruction.oilType}"
+                                     label="#{applicationBundle['loadingInstructionProduct']}"
+                                     rendered="#{loadingInstructionEditor.oilCargoType}"
+                                     disabled="#{loadingInstructionEditor.oilTypePreFilled}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{oilTypes.values}"
+                                       var="oilType"
+                                       itemLabel="#{oilType.name}"/>
+                    </i:selectOneMenu>
 
                     <super:counterpartyChooser id="expeditor"
                                                value="#{loadingInstruction.counterparty}"
