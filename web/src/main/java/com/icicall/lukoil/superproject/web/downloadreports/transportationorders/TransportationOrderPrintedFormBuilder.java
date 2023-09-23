@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
@@ -117,6 +118,11 @@ public class TransportationOrderPrintedFormBuilder {
             materialQuantityBefore = holder.getMaterialQuantityBefore();
         }
 
+        CargoType cargoType = transportationOrder.getPlanBatch().getCargoType();
+        String destination = cargoType == CargoType.OIL
+                ? extractField(transportationOrder.getSalesPlace(), SalesPlaceDto::getName, "")
+                : extractField(transportationOrder.getDestinationPoint(), RouteNodeDto::getName, "");
+
         return TransportationOrderPrintedFormItem.builder()
                 .consignor(transportationOrder.getConsignor().getName())
                 .salesOrder(transportationOrder.getNumber())
@@ -129,7 +135,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .producer(transportationOrder.getProducer().getName())
                 .departurePoint(transportationOrder.getDeparturePoint().getName())
                 // На текущий момент выводим данные по Району сбыта в поле Пункт назначения
-                .destinationPoint(extractField(transportationOrder.getSalesPlace(), SalesPlaceDto::getName, ""))
+                .destinationPoint(destination)
                 .destinationCountry(extractField(transportationOrder.getDestinationCountry(), CountryDto::getName, ""))
                 .consignee(transportationOrder.getConsignee().getName())
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
