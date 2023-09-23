@@ -26,6 +26,9 @@ public abstract class TankerloadPositionMapper
         return new TankerloadPosition();
     }
 
+    @Mapping(target = "planBatch", ignore = true)
+    public abstract TankerloadPosition mapToEntity(TankerloadPositionDto dto);
+
     @Mapping(target = "documents", ignore = true)
     protected abstract LoadingInstruction loadingInstructionDtoToLoadingInstruction(
             LoadingInstructionDto loadingInstructionDto);
@@ -34,4 +37,9 @@ public abstract class TankerloadPositionMapper
     @Mapping(target = "tankerloadPositions", ignore = true)
     @Mapping(target = "loadingInstructions", ignore = true)
     protected abstract Tankerload tankerloadDtoToTankerload(TankerloadDto tankerloadDto);
+
+    @Mapping(target = "loadingInstruction", ignore = true)
+    @Mapping(target = "tankerloadPositions", ignore = true)
+    @Mapping(target = "loadingInstructions", ignore = true)
+    protected abstract TankerloadDto tankerloadToTankerloadDto(Tankerload tankerload);
 }

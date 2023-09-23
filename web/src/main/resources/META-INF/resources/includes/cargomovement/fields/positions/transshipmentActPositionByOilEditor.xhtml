@@ -46,6 +46,26 @@
                                             onChange="onPlanBatchChanged();"
                                             styleClass="col s12 m6"/>
 
+                    <i:selectOneMenu id="tankerloadPosition"
+                                     value="#{position.tankerloadPosition}"
+                                     label="#{applicationBundle['nominationPosition']}"
+                                     required="true"
+                                     rendered="#{position.transshipmentAct.shipmentCondition.isSea()}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel="#{transshipmentActPositionEditor.hasOnlyOneAvailablePosition()
+                                                 ? transshipmentActPositionEditor.getTankerloadPositionFormattedValue(transshipmentActPositionEditor.availableTankerloadPositions[0])
+                                                 : ''}"
+                                      itemValue="#{transshipmentActPositionEditor.hasOnlyOneAvailablePosition()
+                                                 ? transshipmentActPositionEditor.availableTankerloadPositions[0]
+                                                 : null}"/>
+                        <f:selectItems value="#{transshipmentActPositionEditor.hasOnlyOneAvailablePosition()
+                                                ? null
+                                                : transshipmentActPositionEditor.availableTankerloadPositions}"
+                                       var="tankerloadPosition"
+                                       itemLabel="#{transshipmentActPositionEditor.getTankerloadPositionFormattedValue(tankerloadPosition)}"/>
+                    </i:selectOneMenu>
+
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
                                                    styleClass="col s12 m6"/>
@@ -126,7 +146,9 @@
                                update="transshipmentActPositions
                                      cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:conversionTableNumber
                                      cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels">
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint">
                 </p:commandLink>
             </div>
         </div>

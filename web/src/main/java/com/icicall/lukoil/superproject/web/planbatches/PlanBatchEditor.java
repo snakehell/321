@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourcenode
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
@@ -43,6 +44,7 @@ import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditi
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -103,6 +105,7 @@ import static org.springframework.util.ObjectUtils.getDisplayString;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final PlanBatchService planBatchService;
+    final TankerloadService tankerloadService;
     final UploadDocuments uploadDocuments;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final Uoms uoms;
@@ -178,10 +181,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     TransportationOrderPlacementConfig placementConfig;
 
     @Getter
-    List<TankerloadDto> availableTankerloads = new ArrayList<>();
+    final List<TankerloadDto> availableTankerloads = new ArrayList<>();
 
     @Getter
-    List<TankerloadDto> savedTankerloads = new ArrayList<>();
+    final List<TankerloadPositionDto> planBatchTankerloadPositions = new ArrayList<>();
 
     @Override
     public void prepare(PlanBatchDto planBatch) {
@@ -190,7 +193,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         this.placementConfig = placementProcessor.getPlacementConfig(
                 currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
 
-        fillTankerLoads();
+        updateTankerloads();
         fillCargoTypes();
         fillBusinessOperationDependentFields();
         fillSalesContractData();
@@ -212,7 +215,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         saveIncoterms();
         updateTransportationOrder();
         updateSubsoilTractVolumes();
-        planBatchService.save(planBatch);
+        planBatchService.save(planBatch, planBatchTankerloadPositions);
     }
 
     public void validate() {
@@ -243,18 +246,27 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.getSubsoilTractVolumes().add(subsoilTractVolume);
     }
 
-    public void fillTankerLoads() {
-        this.savedTankerloads = planBatch.getTankerloadPositions().stream()
+    public void updateTankerloads() {
+        planBatchTankerloadPositions.clear();
+
+        if (planBatch.getId() != null) {
+            TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                    .planBatchId(planBatch.getId())
+                    .build();
+            planBatchTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
+        }
+
+        availableTankerloads.clear();
+        availableTankerloads.addAll(tankerloadService.getAvailableTankerloads(planBatch));
+
+        planBatchTankerloadPositions
+                .stream()
                 .map(TankerloadPositionDto::getTankerload)
-                .collect(Collectors.toList());
-
-        this.availableTankerloads = getAllTankerloads();
-
-        this.savedTankerloads.forEach(s -> {
-            if (!this.availableTankerloads.contains(s)) {
-                this.availableTankerloads.add(s);
-            }
-        });
+                .forEach(s -> {
+                    if (!availableTankerloads.contains(s)) {
+                        availableTankerloads.add(s);
+                    }
+                });
     }
 
     private void fillTransportationOrders() {
@@ -836,7 +848,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setCustomCargoDeclaration(null);
         planBatch.setTemporaryCustomCargoDeclaration(null);
 
-        this.updateTankerloadPositionsTable();
+        updateTankerloads();
     }
 
     public void onTemporaryCustomCargoDeclarationChange() {
@@ -1017,40 +1029,31 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.getCargoType()));
     }
 
-    public void updateTankerloadPositionsTable() {
-        this.planBatch.getTankerloadPositions().clear();
-        fillTankerLoads();
-    }
-
     public void createEmptyTankerloadPosition() {
         TankerloadPositionDto tankerloadPosition = TankerloadPositionDto.builder()
                 .id(UUID.randomUUID())
                 .planBatch(planBatch)
                 .netVolume(volumeTon)
-                .initial(planBatch.getTankerloadPositions().isEmpty())
+                .initial(planBatchTankerloadPositions.isEmpty())
                 .build();
 
-        planBatch.getTankerloadPositions().add(tankerloadPosition);
+        planBatchTankerloadPositions.add(tankerloadPosition);
     }
 
     public void removeTankerloadPosition(TankerloadPositionDto positionToRemove) {
-        planBatch.getTankerloadPositions().remove(positionToRemove);
+        planBatchTankerloadPositions.remove(positionToRemove);
 
         if (positionToRemove.isInitial()) {
-            planBatch.getTankerloadPositions().sort(Comparator
+            planBatchTankerloadPositions.sort(Comparator
                     .comparing((TankerloadPositionDto position) -> position.getTankerload().getShippingDateSince())
                     .thenComparing(position -> position.getTankerload().getShippingDateTill())
                     .thenComparing(TankerloadPositionDto::getNetVolume).reversed());
 
-            for (TankerloadPositionDto position : planBatch.getTankerloadPositions()) {
+            for (TankerloadPositionDto position : planBatchTankerloadPositions) {
                 position.setInitial(true);
                 break;
             }
         }
-    }
-
-    private List<TankerloadDto> getAllTankerloads() {
-        return planBatchService.getAvailableTankerloads(planBatch);
     }
 
     public boolean isRenderedTankerloadsPositionsTable() {
@@ -1064,8 +1067,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean isLastTankerloadPosition(TankerloadPositionDto position) {
-        List<TankerloadPositionDto> positions = planBatch.getTankerloadPositions();
-        return positions.indexOf(position) == positions.size() - 1;
+        return planBatchTankerloadPositions.indexOf(position) == planBatchTankerloadPositions.size() - 1;
     }
 
     public void onTankerloadChange(TankerloadPositionDto position) {
@@ -1077,7 +1079,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean isTankerloadsRepeated() {
-        return planBatch.getTankerloadPositions().size() != planBatch.getTankerloadPositions().stream()
+        return planBatchTankerloadPositions.size() != planBatchTankerloadPositions.stream()
                 .map(TankerloadPositionDto::getTankerload)
                 .distinct()
                 .count();

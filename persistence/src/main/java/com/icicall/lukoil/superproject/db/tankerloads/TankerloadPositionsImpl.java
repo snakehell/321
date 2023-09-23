@@ -1,17 +1,25 @@
 package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
+import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
+import java.util.List;
 import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static org.jooq.impl.DSL.noCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -20,6 +28,7 @@ import java.util.UUID;
 public class TankerloadPositionsImpl implements TankerloadPositions {
 
     EntityManager entityManager;
+    Jooq jooq;
 
     @Override
     @Transactional
@@ -37,5 +46,34 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         }
 
         entityManager.remove(entity);
+    }
+
+    @Override
+    public List<TankerloadPosition> getAll(@NonNull TankerloadPositionsSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(TANKERLOAD_POSITIONS)
+                .join(TANKERLOADS)
+                .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
+                .where(buildCondition(searchCriteria));
+        return jooq.fetch(query, TankerloadPosition.class);
+    }
+
+    private Condition buildCondition(@NonNull TankerloadPositionsSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (searchCriteria.getPlanBatchId() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
+        }
+
+        if (searchCriteria.getTanker() != null) {
+            condition = condition.and(TANKERLOADS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
+        }
+
+        if (searchCriteria.getTransshipmentPoint() != null) {
+            condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(
+                    searchCriteria.getTransshipmentPoint().getId()));
+        }
+        return condition;
     }
 }

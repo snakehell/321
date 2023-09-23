@@ -10,6 +10,8 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadActualLoadingDataDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -38,12 +40,16 @@ public class TankerloadService {
     CargoAcceptanceTypes cargoAcceptanceTypes;
     NotifyParties notifyParties;
     LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
+    TankerloadPositions tankerloadPositions;
     PlanBatchesForAddingToTankerloadPositionsQuery planBatchesForAddingToTankerloadPositionsQuery;
+    TankerloadsForAddingToPlanBatchQuery tankerloadsForAddingToPlanBatchQuery;
     TankerloadMapper mapper;
     CargoAcceptanceTypeMapper cargoAcceptanceTypeMapper;
     NotifyPartyMapper notifyPartyMapper;
     LoadingInstructionDocumentTypeMapper loadingInstructionDocumentTypeMapper;
     PlanBatchMapper planBatchMapper;
+    TankerloadPositionMapper tankerloadPositionMapper;
+    TankerloadMapper tankerloadMapper;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
@@ -102,6 +108,21 @@ public class TankerloadService {
     public List<PlanBatchDto> getAllAvailableForAddingPlanBatches(LoadingInstructionDto loadingInstruction) {
         return planBatchesForAddingToTankerloadPositionsQuery.perform(loadingInstruction).stream()
                 .map(planBatchMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<TankerloadPositionDto> getAllTankerloadPositions(
+            @NonNull TankerloadPositionsSearchCriteria searchCriteria) {
+        return tankerloadPositions.getAll(searchCriteria)
+                .stream()
+                .map(tankerloadPositionMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {
+        return tankerloadsForAddingToPlanBatchQuery.perform(planBatch)
+                .stream()
+                .map(tankerloadMapper::mapToDto)
                 .collect(Collectors.toList());
     }
 }
