@@ -22,7 +22,6 @@ import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTra
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -103,9 +102,6 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
 
     @Builder.Default
     List<SubsoilTractVolumeDto> subsoilTractVolumes = new ArrayList<>();
-
-    @Builder.Default
-    List<TankerloadPositionDto> tankerloadPositions = new ArrayList<>();
 
     boolean deleted;
 

@@ -12,6 +12,7 @@
         <i:editor id="cargoMovementEditor"
                   title="#{cargoMovementEditor.transshipmentActName}"
                   controller="#{cargoMovementEditor}"
+                  validator="#{cargoMovementEditor.validate()}"
                   editable="#{accessLevels.canWrite()}"
                   styleClass="wide-container">
 
@@ -19,7 +20,6 @@
                        styleClass="tabs">
                 <p:tab id="cargoMovementGeneralInfoTab"
                        title="#{applicationBundle['generalInfo']}"
-
                        titleStyleClass="tab">
                     <ui:include src="cargoMovementGeneralInfoTab.xhtml"/>
                 </p:tab>

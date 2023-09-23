@@ -252,7 +252,7 @@
                                var="oilType"
                                itemLabel="#{oilType.name}"/>
                 <p:ajax event="change"
-                        listener="#{planBatchEditor.updateTankerloadPositionsTable()}"
+                        listener="#{planBatchEditor.updateTankerloads()}"
                         process="@this"
                         update="@this oilTypeSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
@@ -292,7 +292,7 @@
 
             <p:remoteCommand name="onDestinationPointChange"
                              process="@this destinationPoint"
-                             actionListener="#{planBatchEditor.updateTankerloadPositionsTable()}"
+                             actionListener="#{planBatchEditor.updateTankerloads()}"
                              update="planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
                              partialSubmit="true"/>
 
@@ -370,7 +370,7 @@
                                   styleClass="editor-block-title"/>
                 </div>
                 <p:dataTable id="tankerloadPositionsTable"
-                             value="#{planBatch.tankerloadPositions}"
+                             value="#{planBatchEditor.planBatchTankerloadPositions}"
                              var="tankerloadPosition"
                              tableStyleClass="if-data-table highlight"
                              emptyMessage="#{dataTableBundle['noData']}">
