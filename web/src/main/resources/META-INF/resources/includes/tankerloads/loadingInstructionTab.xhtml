@@ -91,7 +91,7 @@
                         <p:commandLink styleClass="btn-flat"
                                        partialSubmit="true"
                                        process="@this"
-                                       rendered="#{row.loadingInstruction eq null}"
+                                       rendered="#{row.loadingInstruction eq null and row.buyer ne null}"
                                        update="tankerloadEditorForm:tankerloadEditor:content"
                                        action="#{tankerloadEditor.addLoadingInstruction(row)}">
                             <i class="fa fa-pencil-square-o status-draft"/>
@@ -112,13 +112,14 @@
                         <super:counterpartyChooser id="buyer"
                                                    value="#{row.buyer}"
                                                    disabled="#{row.buyer ne null}"
+                                                   required="true"
                                                    onChange="onTableBuyerChange()"
                                                    englishEnable="true"
                                                    styleClass="col s12"/>
 
                         <p:remoteCommand name="onTableBuyerChange"
                                          process="@this buyer"
-                                         update="@this buyer"
+                                         update="@this buyer loadingInstructionsRows"
                                          partialSubmit="true"/>
                     </p:column>
 

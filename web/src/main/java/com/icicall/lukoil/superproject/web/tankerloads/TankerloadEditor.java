@@ -233,7 +233,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .signingConditions(DEFAULT_SIGNING_CONDITIONS_VALUE)
                 .counterparty(getCounterparty())
                 .addressee(DEFAULT_ADDRESSEE)
-                .consignee(getConsignee())
+                .consignee(getConsignee(row))
                 .build();
         loadingInstructionDto.setDocuments(buildLoadingInstructionDocuments());
 
@@ -264,18 +264,12 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 + "-" + DateUtils.getDateFormatter().format(tankerload.getShippingDateTill());
     }
 
-    public void updateConsignee() {
-        if (tankerload.getLoadingInstruction() != null) {
-            tankerload.getLoadingInstruction().setConsignee(getConsignee());
-        }
-    }
-
-    private String getConsignee() {
-        if (tankerload.getCustomer() != null) {
-            if (tankerload.getCustomer().getEnglishName() != null) {
-                return DEFAULT_CONSIGNEE_VALUE + tankerload.getCustomer().getEnglishName();
+    private String getConsignee(LoadingInstructionRow row) {
+        if (row.getBuyer() != null) {
+            if (row.getBuyer().getEnglishName() != null) {
+                return DEFAULT_CONSIGNEE_VALUE + row.getBuyer().getEnglishName();
             }
-            return DEFAULT_CONSIGNEE_VALUE + tankerload.getCustomer().getName();
+            return DEFAULT_CONSIGNEE_VALUE + row.getBuyer().getName();
         }
         return null;
     }

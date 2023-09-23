@@ -1073,7 +1073,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void onTankerloadChange(TankerloadPositionDto position) {
         if (position != null
                 && position.getTankerload() != null
-                && position.getTankerload().getLoadingInstruction() != null) {
+                && !CollectionUtils.isEmpty(position.getTankerload().getLoadingInstructions())) {
             Toasts.showInfo(messagesBundle.getString("loadingInstructionHasAlreadyBeenFormedForTankerNomination"));
         }
     }

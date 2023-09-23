@@ -23,7 +23,6 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -127,13 +126,6 @@ public class Tankerload {
      */
     @Column(name = "berth")
     String berth;
-
-    /**
-     * Погрузочная инструкция.
-     */
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "loading_instruction_id")
-    private LoadingInstruction loadingInstruction;
 
     /**
      * Список связанных партий отгрузок.

@@ -36,7 +36,6 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     AmountDto plannedNetLoadingVolume;
     String loadingOrderPosition;
     String berth;
-    LoadingInstructionDto loadingInstruction;
     @Builder.Default
     List<TankerloadPositionDto> tankerloadPositions = new ArrayList<>();
     @Builder.Default
