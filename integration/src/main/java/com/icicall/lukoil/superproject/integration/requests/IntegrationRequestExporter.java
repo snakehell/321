@@ -67,6 +67,10 @@ public class IntegrationRequestExporter {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,
                     configFactory.getInventoryActExportConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.ACT_ADDITIONAL_DOCUMENTS) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest,
+                    configFactory.getTransshipmentActAdditionalInfoConfig(integrationRequest));
         } else {
             exportResult = ExportResult.builder(integrationRequest)
                     .addError("Export configuration for data flow not found!")

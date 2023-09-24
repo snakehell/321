@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.integration.common.TransferDto;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
@@ -26,6 +27,8 @@ import com.icicall.lukoil.superproject.integration.routetelegrams.RouteTelegramD
 import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy;
+import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.TransshipmentActAdditionalInfo;
 import com.icicall.lukoil.superproject.integration.utils.RpcSender;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +36,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotEmpty;
 import java.util.Collection;
@@ -193,6 +197,32 @@ public class IntegrationRequestExporterConfigFactory {
                         return false;
                     }
                     return sender.send(RabbitConfig.INVENTORY_ACTS_QUEUE, requestDto);
+                },
+                (entity, response, exportResult) -> {
+                    if (!response) {
+                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
+                    }
+                });
+    }
+
+    public ExportConfig<TransshipmentAct, IntegrationRequest, TransferDto<TransshipmentActAdditionalInfo>, Boolean>
+            getTransshipmentActAdditionalInfoConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> transshipmentActService.findRequestedEntity(object.getId())
+                        .filter(a -> !CollectionUtils.isEmpty(a.getAdditionalDocuments()))
+                        .orElseGet(() -> {
+                            exportResult.skipExport("Empty export entities");
+                            return null;
+                        }),
+                (entity, exportResult) -> {},
+                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        new ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy()),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject() == null) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.TRANSSHIPMENT_ACT_ADDITIONAL_INFO_QUEUE, requestDto);
                 },
                 (entity, response, exportResult) -> {
                     if (!response) {
