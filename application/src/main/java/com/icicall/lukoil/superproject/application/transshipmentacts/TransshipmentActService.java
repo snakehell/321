@@ -117,4 +117,19 @@ public class TransshipmentActService {
                     transshipmentActs.add(p);
                 });
     }
+
+    @Transactional
+    public void exportTransshipmentActAdditionalInfo(@NotNull UUID transshipmentActId) {
+        integrationRequestService.post(DataFlow.ACT_ADDITIONAL_DOCUMENTS, new ExportEntity() {
+            @Override
+            public String getEntityId() {
+                return transshipmentActId.toString();
+            }
+
+            @Override
+            public Instant getEntityIntegrationVersion() {
+                return null;
+            }
+        });
+    }
 }

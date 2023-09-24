@@ -303,6 +303,10 @@ public class CargoMovementManager implements Serializable {
         return filters.getShipmentCondition() != null && filters.getShipmentCondition().isPipe();
     }
 
+    public void exportTransshipmentActAdditionalInfo(UUID transshipmentActId) {
+        transshipmentActService.exportTransshipmentActAdditionalInfo(transshipmentActId);
+    }
+
     @Component
     @ViewScoped
     @Getter
