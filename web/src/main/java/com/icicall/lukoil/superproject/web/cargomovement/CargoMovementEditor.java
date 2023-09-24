@@ -293,11 +293,15 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private BigDecimal findAmount(Collection<AmountDto> amounts, String uomCode, BigDecimal defaultValue) {
-        return amounts.stream()
-                .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
-                .findFirst()
+        return findAmount(amounts, uomCode)
                 .map(AmountDto::getValue)
                 .orElse(defaultValue);
+    }
+
+    private Optional<AmountDto> findAmount(Collection<AmountDto> amounts, String uomCode) {
+        return amounts.stream()
+                .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
+                .findAny();
     }
 
     public BigDecimal getPositionVolume(TransshipmentActPositionDto position) {
@@ -416,17 +420,50 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
     }
 
-    private void updateDataWithinOilDensityMassConversionTable(OilDensityMassConversionTablePositionDto position) {
-        if (position != null) {
-            density15 = position.getDensity15();
+    private void updateDataWithinOilDensityMassConversionTable(
+            OilDensityMassConversionTablePositionDto conversionTablePosition) {
+        if (conversionTablePosition != null) {
+            density15 = conversionTablePosition.getDensity15();
 
             if (volumeTon == null) {
                 Toasts.showError(messagesBundle.getString("thereIsNoVolumeTonToCalculateVolumeBarrels"));
                 return;
             }
 
-            volumeBarrels = position.getKbbl().multiply(volumeTon).setScale(3, RoundingMode.DOWN);
+            volumeBarrels = calculateBarrels(volumeTon, conversionTablePosition.getKbbl());
+
+            transshipmentAct.getPositions()
+                    .forEach(pos ->
+                            updateDataWithinOilDensityMassConversionTableForPositions(pos, conversionTablePosition));
         }
+    }
+
+    private void updateDataWithinOilDensityMassConversionTableForPositions(
+            TransshipmentActPositionDto actPosition,
+            OilDensityMassConversionTablePositionDto conversionTablePosition) {
+        AmountDto tonAmount = actPosition.getAmount();
+        if (tonAmount != null && tonAmount.getValue() != null) {
+            UomDto barrelUom = uomService.getByCode(Uom.BARREL);
+
+            Optional<AmountDto> positionAmountOpt = findAmount(actPosition.getAdditionalAmounts(), Uom.BARREL);
+            if (positionAmountOpt.isPresent()) {
+                AmountDto positionBarrelAmount = positionAmountOpt.get();
+                actPosition.getAdditionalAmounts().removeIf(aa -> aa.getUom().equals(positionBarrelAmount.getUom()));
+            }
+
+            actPosition.getAdditionalAmounts().add(AmountDto.builder()
+                            .value(calculateBarrels(tonAmount.getValue(), conversionTablePosition.getKbbl()))
+                            .uom(barrelUom)
+                            .build());
+        }
+    }
+
+    private BigDecimal calculateBarrels(BigDecimal tons, BigDecimal kbbl) {
+        if (tons == null || kbbl == null) {
+            return BigDecimal.ZERO;
+        }
+
+        return tons.multiply(kbbl).setScale(3, RoundingMode.DOWN);
     }
 
     private Optional<OilDensityMassConversionTablePositionDto> findOilDensityMassConversionTablePosition() {
