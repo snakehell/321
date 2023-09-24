@@ -69,11 +69,13 @@
 
                 <i:selectOneMenu value="#{cargoFlow.cargoType}"
                                  label="#{applicationBundle['cargoType']}"
+                                 hideNoSelectionOption="true"
+                                 required="true"
                                  styleClass="col s12 m3">
-                    <f:selectItem/>
-                    <f:selectItems value="#{availableCargoTypes.values}"
+                    <f:selectItem noSelectionOption="true"/>
+                    <f:selectItems value="#{CargoType.values()}"
                                    var="cargoType"
-                                   itemDisabled="#{cargoType eq CargoType.GAS_CONDENSATE}"
+                                   itemDisabled="#{not availableCargoTypes.isAvailable(cargoType)}"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                 </i:selectOneMenu>
             </div>

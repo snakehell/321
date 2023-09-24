@@ -44,4 +44,8 @@ public class AvailableCargoTypes {
                 .sorted(Comparator.naturalOrder())
                 .collect(Collectors.toUnmodifiableList());
     }
+
+    public boolean isAvailable(CargoType cargoType) {
+        return values.contains(cargoType);
+    }
 }
