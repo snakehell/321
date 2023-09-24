@@ -4,6 +4,8 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:if="http://icicall.com/idealfaces/functions">
@@ -62,7 +64,8 @@
                                      temporaryCustomCargoDeclarationChooser
                                      temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
-                                     fullCustomCargoDeclarationRegistrationDate"
+                                     fullCustomCargoDeclarationRegistrationDate
+                                     planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
                              partialSubmit="true"/>
 
             <i:selectOneMenu id="marketSelectOneMenu"
@@ -248,6 +251,12 @@
                 <f:selectItems value="#{planBatchEditor.filteredOilTypes}"
                                var="oilType"
                                itemLabel="#{oilType.name}"/>
+                <p:ajax event="change"
+                        listener="#{planBatchEditor.updateTankerloads()}"
+                        process="@this"
+                        update="@this oilTypeSelectOneMenu
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                        partialSubmit="true"/>
             </i:selectOneMenu>
 
             <super:salesPlaceChooser value="#{planBatch.salesPlace}"
@@ -273,14 +282,22 @@
                          disabled="true"
                          styleClass="col s12 m6"/>
 
-            <super:routeNodeChooser value="#{planBatch.destinationPoint}"
+            <super:routeNodeChooser id="destinationPoint"
+                                    value="#{planBatch.destinationPoint}"
                                     label="#{applicationBundle['destinationPoint']}"
                                     rendered="#{businessOperation.destinationPointRequired}"
+                                    onChange="onDestinationPointChange()"
                                     required="true"
                                     styleClass="col s12 m6"/>
 
+            <p:remoteCommand name="onDestinationPointChange"
+                             process="@this destinationPoint"
+                             actionListener="#{planBatchEditor.updateTankerloads()}"
+                             update="planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                             partialSubmit="true"/>
+
             <i:inputText value="#{planBatchEditor.volumeTon}"
-                         label="#{applicationBundle['volumeTon']}"
+                         label="#{applicationBundle['netVolume']}, #{applicationBundle['tonnShort']}"
                          required="true"
                          styleClass="col s12 #{businessOperation.transportable ? 'm3' : 'm6'}">
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
@@ -345,7 +362,84 @@
                                        rendered="#{businessOperation.transportable}"
                                        required="true"
                                        styleClass="col s12 m6"/>
+        </div>
 
+            <div jsf:rendered="#{planBatchEditor.renderedTankerloadsPositionsTable}" class="editor-block">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['tankerloads']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+                <p:dataTable id="tankerloadPositionsTable"
+                             value="#{planBatchEditor.planBatchTankerloadPositions}"
+                             var="tankerloadPosition"
+                             tableStyleClass="if-data-table highlight"
+                             emptyMessage="#{dataTableBundle['noData']}">
+
+                    <p:column styleClass="action">
+                        <f:facet name="header">
+                            <p:commandLink action="#{planBatchEditor.createEmptyTankerloadPosition()}"
+                                           process="tankerloadPositionsTable"
+                                           update="tankerloadPositionsTable"
+                                           partialSubmit="true"
+                                           styleClass="btn-flat"
+                                           title="#{portalBundle['add']}">
+                                <i class="fa fa-plus-circle"/>
+                            </p:commandLink>
+                        </f:facet>
+
+                        <p:commandLink
+                                action="#{planBatchEditor.removeTankerloadPosition(tankerloadPosition)}"
+                                process="@this"
+                                update="tankerloadPositionsTable"
+                                partialSubmit="true"
+                                styleClass="btn-flat">
+                            <p:confirm header="#{portalBundle['deleteRecord']}"
+                                       message="#{portalBundle['deleteConfirmation']}"/>
+                            <i class="fa fa-trash-o"/>
+                        </p:commandLink>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['tankerload']}"
+                              styleClass="long-text">
+                        <i:selectOneMenu id="tankerload"
+                                         hideNoSelectionOption="true"
+                                         required="true"
+                                         value="#{tankerloadPosition.tankerload}"
+                                         converter="#{selectItemsIdentifiableConverter}"
+                                         disabled="#{not planBatchEditor.isLastTankerloadPosition(tankerloadPosition)}"
+                                         styleClass="col s12">
+                            <f:selectItem itemLabel=""/>
+                            <f:selectItems value="#{planBatchEditor.availableTankerloads}"
+                                           var="tankerLoad"
+                                           itemLabel="#{tankerLoad}"/>
+                            <p:ajax event="change"
+                                    process="@this tankerload"
+                                    listener="#{planBatchEditor.onTankerloadChange(tankerloadPosition)}"
+                                    update="@this tankerload
+                                            planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
+                                            planBatchEditorForm:planBatchEditor:planBatchTabs:destinationPoint"
+                                    partialSubmit="true"/>
+                        </i:selectOneMenu>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['netShippedVolume']}, #{applicationBundle['tonnShort']}"
+                              styleClass="short-text">
+                        <i:inputText id="netVolume"
+                                     value="#{tankerloadPosition.netVolume}"
+                                     required="true"
+                                     styleClass="col s12">
+                            <f:validateLongRange for="input" minimum="0"/>
+                            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                            <p:ajax event="change"
+                                    process="@this"
+                                    update="@this netVolume"
+                                    partialSubmit="true"/>
+                        </i:inputText>
+                    </p:column>
+                </p:dataTable>
+            </div>
+
+        <div class="row">
             <i:inputText label="#{applicationBundle['materialSupplyPlan']}"
                          value="#{planBatch.materialSupplyPlan}"
                          rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
@@ -365,24 +459,6 @@
                          rendered="#{planBatch.market eq Market.EXPORT}"
                          disabled="true"
                          styleClass="col s12 m6"/>
-
-            <i:inputText label="#{applicationBundle['portPositionNumber']}"
-                         value="#{planBatch.tankerload.loadingOrderPosition}"
-                         rendered="#{not empty planBatch.tankerload}"
-                         disabled="true"
-                         styleClass="col s12 m2"/>
-
-            <i:datepicker label="#{applicationBundle['shipmentDate']} #{applicationBundle['sinceLowerCase']}"
-                          value="#{planBatch.tankerload.shippingDateSince}"
-                          rendered="#{not empty planBatch.tankerload}"
-                          disabled="true"
-                          styleClass="col s12 m2"/>
-
-            <i:datepicker label="#{applicationBundle['tillLowerCase']}"
-                          value="#{planBatch.tankerload.shippingDateTill}"
-                          rendered="#{not empty planBatch.tankerload}"
-                          disabled="true"
-                          styleClass="col s12 m2"/>
 
             <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['gtd']}"
                           value="#{planBatch.customCargoDeclarationRegistrationTerm}"

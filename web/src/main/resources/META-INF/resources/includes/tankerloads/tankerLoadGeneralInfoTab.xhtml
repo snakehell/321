@@ -5,7 +5,6 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
-                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:if="http://icicall.com/idealfaces/functions">
@@ -55,24 +54,26 @@
                      value="#{tankerload.berth}"
                      styleClass="col s12 m6"/>
 
-        <i:datepicker label="#{applicationBundle['shippingDate']}, #{applicationBundle['sinceLowerCase']}"
+        <i:datepicker id="sinceDate"
+                      label="#{applicationBundle['shippingDate']}, #{applicationBundle['sinceLowerCase']}"
                       value="#{tankerload.shippingDateSince}"
                       required="true"
                       styleClass="col s12 m3">
             <p:ajax event="change"
                     process="@this"
-                    update="@this
+                    update="@this sinceDate
                             tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition"
                     partialSubmit="true"/>
         </i:datepicker>
 
-        <i:datepicker label="#{applicationBundle['shippingDate']}, #{applicationBundle['tillLowerCase']}"
+        <i:datepicker id="tillDate"
+                      label="#{applicationBundle['shippingDate']}, #{applicationBundle['tillLowerCase']}"
                       value="#{tankerload.shippingDateTill}"
                       required="true"
                       styleClass="col s12 m3">
             <p:ajax event="change"
                     process="@this"
-                    update="@this
+                    update="@this tillDate
                             tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition"
                     partialSubmit="true"/>
         </i:datepicker>
@@ -108,7 +109,6 @@
 
         <i:inputText label="#{applicationBundle['plannedNetLoadingVolumeTon']}"
                      value="#{tankerloadEditor.plannedNetLoadingVolumeTon}"
-                     required="true"
                      styleClass="col s12 m6">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
@@ -127,7 +127,7 @@
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
 
-        <super:routeNodeChooser label="#{applicationBundle['destinationPort']}"
+        <super:routeNodeChooser label="#{applicationBundle['unloadingPort']}"
                                 value="#{tankerload.destinationPoint}"
                                 styleClass="col s12 m6"/>
 
@@ -145,112 +145,51 @@
                                    value="#{tankerload.customer}"
                                    onChange="onGeneralBuyerChange()"
                                    styleClass="col s12 m6"/>
-
-        <p:remoteCommand name="onGeneralBuyerChange"
-                         action="#{tankerloadEditor.updateConsignee()}"
-                         process="@this generalBuyer"
-                         update="@this
-                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionBuyer
-                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:consignee"
-                         partialSubmit="true"/>
     </div>
 
-
-    <div jsf:rendered="#{tankerload.loadingInstruction eq null}" class="editor-block">
+    <div class="editor-block">
         <div class="row">
-            <div jsf:id="createLoadingInstructionButton">
-                <p:commandLink value="#{applicationBundle['createLoadingInstruction']}"
-                               styleClass="btn-small btn-outlined"
-                               action="#{tankerloadEditor.createLoadingInstruction()}"
-                               update="tankerLoadTabs"
-                               onclick="scrollToTop();"
-                               partialSubmit="true">
-                </p:commandLink>
-            </div>
+            <h:outputText value="#{applicationBundle['relatedBatches']}"
+                          styleClass="editor-block-title"/>
         </div>
+
+        <p:dataTable id="tankerloadPlanBatchesTable"
+                     value="#{tankerloadEditor.tankerloadPlanBatches}"
+                     var="tankerloadPlanBatch"
+                     tableStyleClass="if-data-table highlight"
+                     emptyMessage="#{dataTableBundle['noData']}">
+
+            <p:column headerText="#{applicationBundle['batchNumber']}"
+                      styleClass="short-text">
+                <h:outputText id="planBatch"
+                              value="#{tankerloadPlanBatch.planBatchFormattedValue}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['batchCargo']}"
+                      styleClass="long-text">
+                <h:outputText id="cargoName"
+                              value="#{tankerloadPlanBatch.cargoName}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['netWeight']}"
+                      styleClass="numeric">
+                <h:outputText id="volumeNetTon"
+                              value="#{tankerloadPlanBatch.netVolume}">
+                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                </h:outputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['orderNumber']}"
+                      styleClass="short-text">
+                <h:outputText id="orderNumber"
+                              value="#{tankerloadPlanBatch.planBatch.transportationOrder.number}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['routeTelegramNumber']}"
+                      styleClass="short-text">
+                <h:outputText id="routeTelegramNumber"
+                              value="#{tankerloadPlanBatch.planBatch.transportationOrder.routeTelegramNumber}"/>
+            </p:column>
+        </p:dataTable>
     </div>
-            <div class="editor-block">
-                <div class="row">
-                    <h:outputText value="#{applicationBundle['relatedBatches']}"
-                                  styleClass="editor-block-title"/>
-                </div>
-
-                <!--@elvariable id="rowIndex" type="int"-->
-                <p:dataTable id="tankerloadPlanBatchesTable"
-                             value="#{tankerloadEditor.tankerloadPlanBatches}"
-                             var="tankerloadPlanBatch"
-                             rowIndexVar="rowIndex"
-                             tableStyleClass="if-data-table highlight"
-                             emptyMessage="#{dataTableBundle['noData']}">
-
-                    <p:column styleClass="action">
-                        <f:facet name="header">
-                            <p:commandLink action="#{tankerloadEditor.addRelatedPlanBatch()}"
-                                           process="tankerloadPlanBatchesTable"
-                                           update="tankerloadPlanBatchesTable"
-                                           partialSubmit="true"
-                                           styleClass="btn-flat"
-                                           title="#{portalBundle['add']}">
-                                <i class="fa fa-plus-circle"/>
-                            </p:commandLink>
-                        </f:facet>
-
-                        <p:commandLink
-                                action="#{tankerloadEditor.removeRelatedPlanBatch(tankerloadPlanBatch)}"
-                                process="@this"
-                                update="tankerloadPlanBatchesTable"
-                                partialSubmit="true"
-                                styleClass="btn-flat">
-                            <p:confirm header="#{portalBundle['deleteRecord']}"
-                                       message="#{portalBundle['deleteConfirmation']}"/>
-                            <i class="fa fa-trash-o"/>
-                        </p:commandLink>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['batchNumber']}"
-                              styleClass="short-text">
-                        <super:planBatchChooser id="planBatchChooser"
-                                                value="#{tankerloadPlanBatch.planBatch}"
-                                                required="true"
-                                                onChange="onPlanBatchChange_#{rowIndex}()"/>
-
-                        <p:remoteCommand name="onPlanBatchChange_#{rowIndex}"
-                                         process="@this planBatchChooser"
-                                         update="cargoName volumeNetTon orderNumber routeTelegramNumber"
-                                         partialSubmit="true"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['batchCargo']}"
-                              styleClass="long-text">
-                        <h:outputText id="cargoName"
-                                      value="#{tankerloadPlanBatch.cargoName}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['netWeight']}"
-                              styleClass="numeric">
-                        <h:outputText id="volumeNetTon"
-                                      value="#{tankerloadPlanBatch.volumeNetTon}">
-                            <f:converter binding="#{bigDecimalCommaConverter}"/>
-                        </h:outputText>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['orderNumber']}"
-                              styleClass="short-text">
-                        <h:outputText id="orderNumber"
-                                      value="#{tankerloadPlanBatch.planBatch.transportationOrder.number}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['routeTelegramNumber']}"
-                              styleClass="short-text">
-                        <h:outputText id="routeTelegramNumber"
-                                      value="#{tankerloadPlanBatch.planBatch.transportationOrder.routeTelegramNumber}"/>
-                    </p:column>
-                </p:dataTable>
-
-                <script>
-                    function scrollToTop() {
-                        window.scrollTo(0, 0);
-                    }
-                </script>
-            </div>
 </ui:composition>

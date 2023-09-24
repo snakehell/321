@@ -551,7 +551,7 @@
                         </p:column>
 
                         <p:column id="volume"
-                                  headerText="#{applicationBundle['volumeTon']}"
+                                  headerText="#{applicationBundle['netVolume']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('volume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.volume}">

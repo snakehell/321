@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.domain.main.tankerloads;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.LoadType;
+import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -62,12 +63,35 @@ public class LoadingInstruction {
     LocalDate creationDate;
 
     /**
+     * Сорт нефти.
+     */
+    @ManyToOne
+    @JoinColumn(name = "oil_type_id")
+    OilType oilType;
+
+    /**
      * Контрагент.
      */
     @ManyToOne
     @JoinColumn(name = "counterparty_id", nullable = false)
     @NotNull
     Counterparty counterparty;
+
+    /**
+     * Танкерная номинация.
+     */
+    @ManyToOne
+    @JoinColumn(name = "tankerload_id", nullable = false)
+    @NotNull
+    Tankerload tankerload;
+
+    /**
+     * Покупатель.
+     */
+    @ManyToOne
+    @JoinColumn(name = "customer_id", nullable = false)
+    @NotNull
+    Counterparty customer;
 
     /**
      * Адресат.

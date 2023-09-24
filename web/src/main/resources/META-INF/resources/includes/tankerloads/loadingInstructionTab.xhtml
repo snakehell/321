@@ -1,249 +1,168 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-                xmlns:o="http://omnifaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
 
     <c:set var="tankerload"
            value="#{tankerloadEditor.tankerload}"/>
-    <div class="row">
 
-        <i:inputText label="#{applicationBundle['loadingInstructionNumber']}"
-                     value="#{tankerload.loadingInstruction.number}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-
-        <i:datepicker label="#{applicationBundle['loadingInstructionDate']}"
-                      value="#{tankerload.loadingInstruction.creationDate}"
-                      disabled="true"
-                      styleClass="col s12 m6"/>
-
-        <super:counterpartyChooser id="expeditor"
-                                   value="#{tankerload.loadingInstruction.counterparty}"
-                                   label="#{applicationBundle['loadingInstructionExpeditor']}"
-                                   required="true"
-                                   englishEnable="true"
-                                   onChange="onExpeditorChange()"
-                                   styleClass="col s12 m6"/>
-
-        <p:remoteCommand name="onExpeditorChange"
-                         process="@this expeditor"
-                         ignoreComponentNotFound="true"
-                         update="@this expeditor"
-                         partialSubmit="true"/>
-
-        <i:inputText id="loadingInstructionAddressee"
-                     label="#{applicationBundle['loadingInstructionAddressee']}"
-                     value="#{tankerload.loadingInstruction.addressee}"
-                     required="true"
-                     styleClass="col s12 m6">
-            <p:ajax event="change"
-                    process="@this"
-                    update="@this loadingInstructionAddressee"
-                    partialSubmit="true"/>
-        </i:inputText>
-
-        <super:routeNodeChooser id="instructionPortChooser"
-                                label="#{applicationBundle['loadingInstructionPort']}"
-                                value="#{tankerload.departurePoint}"
-                                required="true"
-                                onChange="onInstrucationPortChange()"
-                                styleClass="col s12 m6"/>
-
-        <p:remoteCommand name="onInstrucationPortChange"
-                         process="@this instructionPortChooser"
-                         ignoreComponentNotFound="true"
-                         update="@this
-                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPortChooser"
-                         partialSubmit="true"/>
-
-        <super:tankerChooser id="instructionTankerChooser"
-                             label="#{applicationBundle['loadingInstructionVessel']}"
-                             value="#{tankerload.tanker}"
-                             required="true"
-                             onChange="onInstructionTankerChange()"
-                             styleClass="col s12 m6"/>
-
-        <p:remoteCommand name="onInstructionTankerChange"
-                         process="@this instructionTankerChooser"
-                         ignoreComponentNotFound="true"
-                         update="@this
-                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
-                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:tankerCountry"
-                         partialSubmit="true"/>
-
-        <i:inputText id="instructionPosition"
-                     label="#{applicationBundle['loadingOrderPosition']}"
-                     value="#{tankerload.loadingOrderPosition}"
-                     required="true"
-                     styleClass="col s12 m6">
-            <p:ajax event="change"
-                    process="@this"
-                    update="@this instructionPosition
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPosition"
-                    partialSubmit="true"/>
-        </i:inputText>
-
-        <i:inputText id="extendedInstructionPosition"
-                     label="#{applicationBundle['loadingInstructionPosition']}"
-                     value="#{tankerloadEditor.instructionPosition}"
-                     disabled="true"
-                     styleClass="col s12 m6">
-        </i:inputText>
-
-        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.LoadType"
-                           var="LoadTypes"/>
-        <i:selectOneMenu value="#{tankerload.loadingInstruction.loadType}"
-                         label="#{applicationBundle['loadingInstructionLoadType']}"
-                         styleClass="col s12 m6">
-            <f:selectItem itemLabel=""/>
-            <f:selectItems value="#{LoadTypes.values()}"
-                           var="loadTypes"
-                           itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadTypes)}"/>
-        </i:selectOneMenu>
-
-        <i:inputText id="instructionBuyer"
-                     label="#{applicationBundle['loadingInstructionBuyer']}"
-                     value="#{tankerload.customer.englishName ne null
-                              ? tankerload.customer.englishName
-                              : tankerload.customer.name}"
-                     disabled="true"
-                     styleClass="col s12 m6">
-        </i:inputText>
-
-        <i:inputText label="#{applicationBundle['executor']}"
-                     value="#{tankerload.loadingInstruction.executor}"
-                     disabled="true"
-                     styleClass="col s12 m6"/>
-    </div>
-
-    <div class="editor-block">
+    <div jsf:id="loadingInstructions">
         <div class="row">
-            <h:outputText value="#{applicationBundle['blToBeMarked']}"
-                          styleClass="editor-block-title"/>
-        </div>
-        <div class="row">
-            <i:inputText label="#{applicationBundle['freightConditions']}"
-                         value="#{tankerload.loadingInstruction.freightConditions}"
-                         styleClass="col s12 m6"/>
 
-            <i:selectOneMenu value="#{tankerload.loadingInstruction.cargoAcceptanceType}"
-                             label="#{applicationBundle['cargoAcceptance']}"
-                             converter="#{selectItemsIdentifiableConverter}"
-                             styleClass="col s12 m6">
-                <f:selectItems value="#{tankerloadEditor.cargoAcceptanceTypes}"
-                               var="cargoAcceptanceTypes"
-                               itemLabel="#{cargoAcceptanceTypes.name}"/>
-            </i:selectOneMenu>
+            <super:routeNodeChooser id="instructionPortChooser"
+                                    label="#{applicationBundle['loadingInstructionPort']}"
+                                    value="#{tankerload.departurePoint}"
+                                    required="true"
+                                    onChange="onInstrucationPortChange()"
+                                    styleClass="col s12 m3"/>
 
-            <i:inputText id="consignee"
-                         label="#{applicationBundle['consignee']}"
-                         value="#{tankerload.loadingInstruction.consignee}"
-                         styleClass="col s12 m6"/>
+            <p:remoteCommand name="onInstrucationPortChange"
+                             process="@this instructionPortChooser"
+                             ignoreComponentNotFound="true"
+                             update="@this
+                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPortChooser"
+                             partialSubmit="true"/>
 
-            <i:selectOneMenu value="#{tankerload.loadingInstruction.notifyParty}"
-                             label="#{applicationBundle['notifyParty']}"
-                             converter="#{selectItemsIdentifiableConverter}"
-                             styleClass="col s12 m6">
-                <f:selectItem itemLabel=""/>
-                <f:selectItems value="#{tankerloadEditor.notifyParties}"
-                               var="notifyParties"
-                               itemLabel="#{notifyParties.name}"/>
-            </i:selectOneMenu>
-
-            <i:inputText label="#{applicationBundle['signingConditions']}"
-                         value="#{tankerload.loadingInstruction.signingConditions}"
-                         styleClass="col s12 m6"/>
-        </div>
-    </div>
-
-    <div class="editor-block">
-        <div class="row">
-            <h:outputText value="#{applicationBundle['documentaryInstructions']}"
-                          styleClass="editor-block-title"/>
-        </div>
-        <p:dataTable id="loadingInstructionDocumentsTable"
-                     value="#{tankerload.loadingInstruction.documents}"
-                     var="document"
-                     tableStyleClass="if-data-table highlight"
-                     emptyMessage="#{dataTableBundle['noData']}">
-
-            <p:column styleClass="action">
-                <f:facet name="header">
-                    <p:commandLink action="#{tankerloadEditor.createEmptyDocument()}"
-                                   process="loadingInstructionDocumentsTable"
-                                   rendered="#{tankerloadEditor.allInstructionDocumentTypes.size() gt tankerload.loadingInstruction.documents.size()}"
-                                   update="loadingInstructionDocumentsTable"
-                                   partialSubmit="true"
-                                   styleClass="btn-flat"
-                                   title="#{portalBundle['add']}">
-                        <i class="fa fa-plus-circle"/>
-                    </p:commandLink>
-                </f:facet>
-
-                <p:commandLink
-                        action="#{tankerloadEditor.removeDocument(document)}"
-                        process="@this"
-                        rendered="#{not document.loadingInstructionDocumentType.binding}"
-                        update="loadingInstructionDocumentsTable"
-                        partialSubmit="true"
-                        styleClass="btn-flat">
-                    <p:confirm header="#{portalBundle['deleteRecord']}"
-                               message="#{portalBundle['deleteConfirmation']}"/>
-                    <i class="fa fa-trash-o"/>
-                </p:commandLink>
-            </p:column>
-
-            <p:column headerText="#{applicationBundle['loadingInstructionDocumentType']}"
-                      styleClass="long-text">
-                <i:selectOneMenu value="#{document.loadingInstructionDocumentType}"
-                                 converter="#{selectItemsIdentifiableConverter}"
-                                 disabled="#{document.loadingInstructionDocumentType ne null}"
-                                 styleClass="col s12 m3">
-                    <f:selectItems value="#{document.loadingInstructionDocumentType ne null
-                                            ? tankerloadEditor.allInstructionDocumentTypes
-                                            : tankerloadEditor.allAvailableDocumentTypes}"
-                                   var="doc"
-                                   itemLabel="#{doc.name}"/>
-                </i:selectOneMenu>
-            </p:column>
-
-            <p:column headerText="#{applicationBundle['loadingInstructionDocumentOriginalsNumber']}"
-                      styleClass="code extra-short">
-                <i:inputText id="originalsNumber"
-                             required="true"
-                             value="#{document.originalsNumber}">
+            <i:inputText id="instructionPosition"
+                         label="#{applicationBundle['loadingOrderPosition']}"
+                         value="#{tankerload.loadingOrderPosition}"
+                         required="true"
+                         styleClass="col s12 m3">
                 <p:ajax event="change"
                         process="@this"
-                        update="@this originalsNumber"
+                        update="@this instructionPosition
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPosition"
                         partialSubmit="true"/>
-                </i:inputText>
-            </p:column>
+            </i:inputText>
 
-            <p:column headerText="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"
-                      styleClass="extra-short">
-                <i:inputText id="copiesNumber"
-                             required="true"
-                             value="#{document.copiesNumber}">
-                <p:ajax event="change"
-                        process="@this"
-                        update="@this copiesNumber"
-                        partialSubmit="true"/>
-                </i:inputText>
-            </p:column>
+            <i:inputText id="extendedInstructionPosition"
+                         label="#{applicationBundle['loadingInstructionPosition']}"
+                         value="#{tankerloadEditor.instructionPosition}"
+                         disabled="true"
+                         styleClass="col s12 m3">
+            </i:inputText>
 
-            <p:column headerText="#{applicationBundle['loadingInstructionDocumentInspectorsCountersign']}"
-                      styleClass="extra-short">
-                <i:selectBooleanCheckbox value="#{document.independentInspectorsCountersign}"
-                                         styleClass="col s12">
-                </i:selectBooleanCheckbox>
-            </p:column>
-        </p:dataTable>
+            <super:tankerChooser id="instructionTankerChooser"
+                                 label="#{applicationBundle['loadingInstructionVessel']}"
+                                 value="#{tankerload.tanker}"
+                                 required="true"
+                                 onChange="onInstructionTankerChange()"
+                                 styleClass="col s12 m3"/>
+
+            <p:remoteCommand name="onInstructionTankerChange"
+                             process="@this instructionTankerChooser"
+                             ignoreComponentNotFound="true"
+                             update="@this
+                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
+                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:tankerCountry"
+                             partialSubmit="true"/>
+
+            <div class="editor-block">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['loadingInstructions']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+
+                <p:dataTable id="loadingInstructionsRows"
+                             value="#{tankerloadEditor.loadingInstructionsRows}"
+                             rendered="#{not loadingInstructionEditor.opened}"
+                             var="row"
+                             tableStyleClass="if-data-table highlight"
+                             emptyMessage="#{dataTableBundle['noData']}">
+
+                    <p:column styleClass="action">
+                        <f:facet name="header">
+                            <p:commandLink action="#{tankerloadEditor.addLoadingInstructionRow()}"
+                                           process="loadingInstructionsRows"
+                                           update="loadingInstructionsRows"
+                                           partialSubmit="true"
+                                           styleClass="btn-flat"
+                                           title="#{portalBundle['add']}">
+                                <i class="fa fa-plus-circle"/>
+                            </p:commandLink>
+                        </f:facet>
+
+                        <p:commandLink styleClass="btn-flat"
+                                       partialSubmit="true"
+                                       process="@this"
+                                       rendered="#{row.loadingInstruction eq null and row.buyer ne null}"
+                                       update="tankerloadEditorForm:tankerloadEditor:content"
+                                       action="#{tankerloadEditor.addLoadingInstruction(row)}">
+                            <i class="fa fa-pencil-square-o status-draft"/>
+                        </p:commandLink>
+
+                        <p:commandLink styleClass="btn-flat"
+                                       partialSubmit="true"
+                                       process="@this"
+                                       rendered="#{row.loadingInstruction ne null}"
+                                       update="tankerloadEditorForm:tankerloadEditor:content"
+                                       action="#{loadingInstructionEditor.prepare(row)}">
+                            <i class="fa fa-pencil"/>
+                        </p:commandLink>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['buyer']}"
+                              styleClass="short-text">
+                        <super:counterpartyChooser id="buyer"
+                                                   value="#{row.buyer}"
+                                                   disabled="#{row.buyer ne null}"
+                                                   required="true"
+                                                   onChange="onTableBuyerChange()"
+                                                   englishEnable="true"
+                                                   styleClass="col s12"/>
+
+                        <p:remoteCommand name="onTableBuyerChange"
+                                         process="@this buyer"
+                                         update="@this buyer loadingInstructionsRows"
+                                         partialSubmit="true"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['loadingInstructionNumberShort']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{row.number}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['loadingInstructionDateShort']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{row.date}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['unloadingPoint']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{row.unloadingPointName}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['loadingInstructionVolumeInTons']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{row.volume}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['cargo']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{row.loadingInstruction.oilType.name}"/>
+                    </p:column>
+
+                    <p:column styleClass="action">
+                        <p:commandLink
+                                action="#{tankerloadEditor.removeLoadingInstructionRow(row)}"
+                                process="@this"
+                                update="loadingInstructionsRows"
+                                partialSubmit="true"
+                                styleClass="btn-flat">
+                            <p:confirm header="#{portalBundle['deleteRecord']}"
+                                       message="#{portalBundle['deleteConfirmation']}"/>
+                            <i class="fa fa-trash-o"/>
+                        </p:commandLink>
+                    </p:column>
+                </p:dataTable>
+                <ui:include src="loadingInstructionEditor.xhtml"/>
+            </div>
+        </div>
     </div>
 </ui:composition>

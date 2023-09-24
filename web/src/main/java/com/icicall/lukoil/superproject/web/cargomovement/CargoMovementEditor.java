@@ -18,16 +18,22 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -111,6 +117,25 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         setTransshipmentActName();
         fillVolumes();
         fillVolumeWeightRecalculationParams();
+    }
+
+    public void validate() {
+        if (transshipmentAct.getCargoType() == CargoType.OIL
+                && transshipmentAct.getShipmentCondition().isSea()
+                && !isSameNominationPositions()) {
+            Toasts.showError(messagesBundle.getString("incompatibleNominationPositionsInBillOfLadingPosition"));
+            Faces.validationFailed();
+        }
+    }
+
+    private boolean isSameNominationPositions() {
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .map(ActPosition::new)
+                .distinct()
+                .count() < 2;
     }
 
     @Override
@@ -472,5 +497,27 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
 
         return oilDensityMassConversionTableService.findPosition(conversionTableNumber, density20);
+    }
+
+    public boolean hasSeaShipmentConditionFilledFields() {
+        return transshipmentAct != null
+                && transshipmentAct.getPositions().size() > 0
+                && transshipmentAct.getShipmentCondition().isSea()
+                && transshipmentAct.getCargoType() == CargoType.OIL
+                && transshipmentAct.getPositions()
+                    .stream()
+                    .anyMatch(p -> !p.isDeleted());
+    }
+
+    @EqualsAndHashCode
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    private static class ActPosition implements Serializable {
+        LoadingInstructionDto loadingInstruction;
+        TankerloadDto tankerload;
+
+        private ActPosition(TankerloadPositionDto tankerloadPosition) {
+            this.loadingInstruction = tankerloadPosition.getLoadingInstruction();
+            this.tankerload = tankerloadPosition.getTankerload();
+        }
     }
 }

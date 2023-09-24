@@ -283,7 +283,7 @@ public class PlanBatch {
     Counterparty transportationTariffPayer;
 
     /**
-     * Танкерная партия.
+     * Танкерная номинация.
      */
     @ManyToOne
     @JoinColumn(name = "tankerload_id")

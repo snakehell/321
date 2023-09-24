@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourcenode
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
@@ -41,6 +42,9 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -75,6 +79,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -100,6 +105,7 @@ import static org.springframework.util.ObjectUtils.getDisplayString;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final PlanBatchService planBatchService;
+    final TankerloadService tankerloadService;
     final UploadDocuments uploadDocuments;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final Uoms uoms;
@@ -174,6 +180,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     TransportationOrderPlacementHolder orderPlacementHolder;
     TransportationOrderPlacementConfig placementConfig;
 
+    @Getter
+    final List<TankerloadDto> availableTankerloads = new ArrayList<>();
+
+    @Getter
+    final List<TankerloadPositionDto> planBatchTankerloadPositions = new ArrayList<>();
+
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
@@ -181,6 +193,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         this.placementConfig = placementProcessor.getPlacementConfig(
                 currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
 
+        updateTankerloads();
         fillCargoTypes();
         fillBusinessOperationDependentFields();
         fillSalesContractData();
@@ -202,7 +215,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         saveIncoterms();
         updateTransportationOrder();
         updateSubsoilTractVolumes();
-        planBatchService.save(planBatch);
+        planBatchService.save(planBatch, planBatchTankerloadPositions);
     }
 
     public void validate() {
@@ -217,6 +230,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsSumVolume"), volume));
             Faces.validationFailed();
         }
+
+        if (isTankerloadsRepeated()) {
+            Toasts.showError(format(messagesBundle.getString("selectedTankerloadsShouldNotBeRepeated")));
+            Faces.validationFailed();
+        }
     }
 
     public void addChosenSubsoilTract() {
@@ -226,6 +244,29 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .build();
 
         planBatch.getSubsoilTractVolumes().add(subsoilTractVolume);
+    }
+
+    public void updateTankerloads() {
+        planBatchTankerloadPositions.clear();
+
+        if (planBatch.getId() != null) {
+            TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                    .planBatchId(planBatch.getId())
+                    .build();
+            planBatchTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
+        }
+
+        availableTankerloads.clear();
+        availableTankerloads.addAll(tankerloadService.getAvailableTankerloads(planBatch));
+
+        planBatchTankerloadPositions
+                .stream()
+                .map(TankerloadPositionDto::getTankerload)
+                .forEach(s -> {
+                    if (!availableTankerloads.contains(s)) {
+                        availableTankerloads.add(s);
+                    }
+                });
     }
 
     private void fillTransportationOrders() {
@@ -806,6 +847,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         planBatch.setCustomCargoDeclaration(null);
         planBatch.setTemporaryCustomCargoDeclaration(null);
+
+        updateTankerloads();
     }
 
     public void onTemporaryCustomCargoDeclarationChange() {
@@ -984,6 +1027,62 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return MessageFormat.format(transportationOrderPlacementBundle.getString("transportationOrderHeaderInfo"),
                 selectedTransportationOrder.getConsignor().getName(),
                 Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.getCargoType()));
+    }
+
+    public void createEmptyTankerloadPosition() {
+        TankerloadPositionDto tankerloadPosition = TankerloadPositionDto.builder()
+                .id(UUID.randomUUID())
+                .planBatch(planBatch)
+                .netVolume(volumeTon)
+                .initial(planBatchTankerloadPositions.isEmpty())
+                .build();
+
+        planBatchTankerloadPositions.add(tankerloadPosition);
+    }
+
+    public void removeTankerloadPosition(TankerloadPositionDto positionToRemove) {
+        planBatchTankerloadPositions.remove(positionToRemove);
+
+        if (positionToRemove.isInitial()) {
+            planBatchTankerloadPositions.sort(Comparator
+                    .comparing((TankerloadPositionDto position) -> position.getTankerload().getShippingDateSince())
+                    .thenComparing(position -> position.getTankerload().getShippingDateTill())
+                    .thenComparing(TankerloadPositionDto::getNetVolume).reversed());
+
+            for (TankerloadPositionDto position : planBatchTankerloadPositions) {
+                position.setInitial(true);
+                break;
+            }
+        }
+    }
+
+    public boolean isRenderedTankerloadsPositionsTable() {
+        if (planBatch != null) {
+            PlanBatchType planBatchType = planBatch.getBusinessOperation().getPlanBatchType();
+            return planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                    || planBatchType == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                    || planBatchType == PlanBatchType.OIL_PRODUCTS;
+        }
+        return false;
+    }
+
+    public boolean isLastTankerloadPosition(TankerloadPositionDto position) {
+        return planBatchTankerloadPositions.indexOf(position) == planBatchTankerloadPositions.size() - 1;
+    }
+
+    public void onTankerloadChange(TankerloadPositionDto position) {
+        if (position != null
+                && position.getTankerload() != null
+                && !CollectionUtils.isEmpty(position.getTankerload().getLoadingInstructions())) {
+            Toasts.showInfo(messagesBundle.getString("loadingInstructionHasAlreadyBeenFormedForTankerNomination"));
+        }
+    }
+
+    public boolean isTankerloadsRepeated() {
+        return planBatchTankerloadPositions.size() != planBatchTankerloadPositions.stream()
+                .map(TankerloadPositionDto::getTankerload)
+                .distinct()
+                .count();
     }
 
     @Getter

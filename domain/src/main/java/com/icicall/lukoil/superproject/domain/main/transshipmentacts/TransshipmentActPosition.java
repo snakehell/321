@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -100,6 +101,13 @@ public class TransshipmentActPosition {
     @ManyToOne
     @JoinColumn(name = "plan_batch_id")
     PlanBatch planBatch;
+
+    /**
+     * Позиция танкерной номинации.
+     */
+    @ManyToOne
+    @JoinColumn(name = "tankerload_position_id")
+    TankerloadPosition tankerloadPosition;
 
     /**
      * Индикатор переадресации.
