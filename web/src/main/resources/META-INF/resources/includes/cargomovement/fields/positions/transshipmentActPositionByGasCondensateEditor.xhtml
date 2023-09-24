@@ -56,15 +56,15 @@
                                            disabled="#{position.deleted}"
                                            styleClass="col s12 m6"/>
 
-                    <super:counterpartyChooser label="#{applicationBundle['producer']}"
-                                               value="#{position.planBatch.producer}"
-                                               disabled="true"
-                                               styleClass="col s12 m6"/>
+                    <i:inputText label="#{applicationBundle['producer']}"
+                                 value="#{position.planBatch.producer.name}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
-                    <super:counterpartyChooser label="#{applicationBundle['consignee']}"
-                                               value="#{position.planBatch.consignee}"
-                                               disabled="true"
-                                               styleClass="col s12 m6"/>
+                    <i:inputText value="#{position.planBatch.consignee.name}"
+                                 label="#{applicationBundle['consignee']}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['volumeTon']}"

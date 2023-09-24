@@ -57,20 +57,20 @@
                                            disabled="#{position.deleted}"
                                            styleClass="col s12 m3"/>
 
-                    <super:oilTypeChooser label="#{applicationBundle['oilType']}"
-                                          value="#{position.planBatch.oilType}"
-                                          disabled="true"
-                                          styleClass="col s12 m3"/>
+                    <i:inputText value="#{position.planBatch.oilType.name}"
+                                 label="#{applicationBundle['oilType']}"
+                                 disabled="true"
+                                 styleClass="col s12 m3"/>
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
                                            value="#{position.salesOrder}"
                                            disabled="#{position.deleted}"
                                            styleClass="col s12 m6"/>
 
-                    <super:contractChooser label="#{applicationBundle['contract']}"
-                                           value="#{position.planBatch.salesContract}"
-                                           disabled="true"
-                                           styleClass="col s12 m6"/>
+                    <i:inputText value="#{contractNamingHelper.getDocumentNumber(position.planBatch.salesContract)}"
+                                 label="#{applicationBundle['contract']}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
                     <i:inputText label="#{applicationBundle['producer']}"
                                  value="#{empty position.planBatch
@@ -79,15 +79,15 @@
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
-                    <super:supplyDirectionChooser label="#{applicationBundle['supplyDirection']}"
-                                                  value="#{position.planBatch.supplyDirection}"
-                                                  disabled="true"
-                                                  styleClass="col s12 m6"/>
+                    <i:inputText value="#{position.planBatch.supplyDirection.name}"
+                                 label="#{applicationBundle['supplyDirection']}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
-                    <super:counterpartyChooser label="#{applicationBundle['consignee']}"
-                                               value="#{position.planBatch.consignee}"
-                                               disabled="true"
-                                               styleClass="col s12 m6"/>
+                    <i:inputText value="#{position.planBatch.consignee.name}"
+                                 label="#{applicationBundle['consignee']}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['volumeTon']}"
