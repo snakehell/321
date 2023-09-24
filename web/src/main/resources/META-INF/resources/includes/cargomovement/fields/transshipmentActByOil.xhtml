@@ -90,12 +90,13 @@
                         </f:facet>
 
                         <p:commandLink styleClass="btn-flat"
-                                       title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                       title="#{portalBundle[(accessLevels.canWrite()
+                                            and not position.deleted) ? 'edit' : 'view']}"
                                        partialSubmit="true"
                                        process="cargoMovementEditorForm:cargoMovementEditor:content"
                                        update="cargoMovementEditorForm:cargoMovementEditor:content"
                                        action="#{transshipmentActPositionEditor.prepare(position)}">
-                            <i class="fa #{(accessLevels.canWrite() ? 'fa-pencil' : 'fa-info')}"/>
+                            <i class="fa #{((accessLevels.canWrite() and not position.deleted) ? 'fa-pencil' : 'fa-info')}"/>
                             <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                         </p:commandLink>
                     </p:column>
