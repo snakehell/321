@@ -3,12 +3,14 @@ package com.icicall.lukoil.superproject.domain.main.tankerloads;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.LoadType;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
+import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
@@ -147,6 +149,14 @@ public class LoadingInstruction {
      */
     @Column(name = "signing_conditions")
     String signingConditions;
+
+    /**
+     * Пункт разгрузки.
+     */
+    @ManyToOne
+    @JoinColumn(name = "unload_point_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    UnloadPoint unloadPoint;
 
     /**
      * Документы инструкции.
