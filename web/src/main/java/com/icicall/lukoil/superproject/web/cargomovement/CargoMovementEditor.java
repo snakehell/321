@@ -411,10 +411,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             return;
         }
 
-        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition()
-                .orElse(null);
+        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
 
-        if (oilDensityMassConversionTablePosition == null) {
+        if (oilDensityMassConversionTablePosition.isEmpty()) {
             Toasts.showError(messagesBundle.getString("enteredDensityAt20DegreeNotFound"));
             density15 = null;
             volumeBarrels = null;
@@ -425,10 +424,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public void onVolumeTonsChange() {
-        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition()
-                .orElse(null);
+        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
 
-        if (oilDensityMassConversionTablePosition == null || volumeTon == null) {
+        if (oilDensityMassConversionTablePosition.isEmpty() || volumeTon == null) {
             volumeBarrels = null;
             return;
         }
@@ -439,15 +437,16 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     public void updateDataWithinOilDensityMassConversionTable(String quantityConversionTable) {
         conversionTableNumber = quantityConversionTable;
 
-        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition()
-                .orElse(null);
+        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
 
         updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
     }
 
     private void updateDataWithinOilDensityMassConversionTable(
-            OilDensityMassConversionTablePositionDto conversionTablePosition) {
-        if (conversionTablePosition != null) {
+            Optional<OilDensityMassConversionTablePositionDto> conversionTablePositionOpt) {
+        if (conversionTablePositionOpt.isPresent()) {
+            var conversionTablePosition = conversionTablePositionOpt.get();
+
             density15 = conversionTablePosition.getDensity15();
 
             if (volumeTon == null) {
