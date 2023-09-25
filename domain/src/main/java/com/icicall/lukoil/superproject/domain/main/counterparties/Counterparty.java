@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.counterparties;
 
+import com.icicall.lukoil.superproject.domain.main.countries.Country;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -8,6 +9,7 @@ import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.CollectionTable;
 import javax.persistence.Column;
@@ -19,6 +21,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
+import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
@@ -150,6 +153,14 @@ public class Counterparty {
      */
     @OneToMany(mappedBy = "counterparty")
     Set<CounterpartyCode> codes = new HashSet<>();
+
+    /**
+     * Страна контрагента.
+     */
+    @ManyToOne
+    @JoinColumn(name = "country_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    Country country;
 
     public Optional<String> findCode(CounterpartyCode.EntityCodeType type) {
         return codes.stream()

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.counterparties;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -36,6 +37,7 @@ public class CounterpartyDto implements Serializable, Identifiable<UUID> {
     String inn;
     String railwayCode;
     boolean active;
+    CountryDto country;
     @Builder.Default
     List<Role> roles = new ArrayList<>();
     @Builder.Default

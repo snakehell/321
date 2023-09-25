@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.integration.counterparties;
 
 import lombok.Value;
+import lombok.experimental.FieldNameConstants;
 
 import javax.validation.constraints.NotBlank;
 
@@ -8,6 +9,7 @@ import javax.validation.constraints.NotBlank;
  * Справочник КССС "Контрагенты".
  */
 @Value
+@FieldNameConstants
 public class CounterpartyDto {
 
     /**
@@ -66,4 +68,9 @@ public class CounterpartyDto {
      * Признак активности.
      */
     Boolean active;
+
+    /**
+     * Cтрана контрагента.
+     */
+    String countryCode;
 }
