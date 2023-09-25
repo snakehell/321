@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
@@ -243,16 +244,16 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private List<LoadingInstructionDocumentDto> buildLoadingInstructionDocuments() {
-        List<LoadingInstructionDocumentDto> loadingInstructionDocuments = new ArrayList<>();
-        loadingInstructionEditor.getBindingDocumentTypes().forEach(d -> {
-            loadingInstructionDocuments.add(LoadingInstructionDocumentDto.builder()
-                    .id(UUID.randomUUID())
-                    .loadingInstructionDocumentType(d)
-                    .originalsNumber("1")
-                    .copiesNumber("6")
-                    .build());
-        });
-        return loadingInstructionDocuments;
+        return tankerloadService.getAllDocumentTypes()
+                .stream()
+                .filter(LoadingInstructionDocumentTypeDto::isBinding)
+                .map(d -> LoadingInstructionDocumentDto.builder()
+                        .id(UUID.randomUUID())
+                        .loadingInstructionDocumentType(d)
+                        .originalsNumber("1")
+                        .copiesNumber("6")
+                        .build())
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     public String getInstructionPosition() {

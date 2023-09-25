@@ -99,8 +99,8 @@ public class TankerloadService {
                 + "/" + String.format("%02d", nextNumber);
     }
 
-    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes(Boolean binding) {
-        return loadingInstructionDocumentTypes.getAll(binding).stream()
+    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
+        return loadingInstructionDocumentTypes.getAll().stream()
                 .map(loadingInstructionDocumentTypeMapper::mapToDto)
                 .collect(Collectors.toList());
     }

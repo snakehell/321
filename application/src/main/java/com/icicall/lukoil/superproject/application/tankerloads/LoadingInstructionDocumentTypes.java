@@ -5,5 +5,5 @@ import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstructio
 import java.util.List;
 
 public interface LoadingInstructionDocumentTypes {
-    List<LoadingInstructionDocumentType> getAll(Boolean binding);
+    List<LoadingInstructionDocumentType> getAll();
 }
