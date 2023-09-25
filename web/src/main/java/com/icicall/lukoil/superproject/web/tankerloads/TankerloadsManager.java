@@ -175,6 +175,7 @@ public class TankerloadsManager implements Serializable {
                     .month(month)
                     .cargoType(cargoType)
                     .port(port)
+                    .loadingStatus(loadingStatus)
                     .build();
         }
     }
