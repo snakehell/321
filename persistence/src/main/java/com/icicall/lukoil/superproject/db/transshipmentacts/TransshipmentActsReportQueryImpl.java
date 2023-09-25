@@ -42,6 +42,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
@@ -69,6 +70,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<String> PRODUCERS = field("producers", String.class);
     private static final Field<Integer> DEPARTURE_POINTS_COUNT = field("departure_points_count", Integer.class);
     private static final Field<String> DEPARTURE_POINTS = field("departure_points", String.class);
+    private static final Field<Boolean> ADDITIONAL_DOCUMENTS_EXIST =
+            field("additional_documents_exist", Boolean.class);
 
     Jooq jooq;
 
@@ -107,7 +110,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         destinationPoint.NAME,
                         when(positionsInfo.field(PRODUCERS_COUNT).le(2), positionsInfo.field(PRODUCERS))
                                 .otherwise("...").as(PRODUCERS),
-                        transshipmentInfo.field(VALUE))
+                        transshipmentInfo.field(VALUE),
+                        field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(SHIPMENT_CONDITIONS).on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -146,6 +150,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .shipmentPointName(r.get(DEPARTURE_POINTS))
                             .destinationPoint(buildRouteNode(r, destinationPoint))
                             .manufacturerName(r.get(PRODUCERS))
+                            .additionalDocumentsExist(r.get(ADDITIONAL_DOCUMENTS_EXIST))
                             .build();
                 });
     }
@@ -184,6 +189,12 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                     .and(nextActs.OPERATION.notEqual(TRANSSHIPMENT_ACTS.OPERATION))
                     .and(nextActPositions.DELETED.isFalse());
+    }
+
+    private Select<? extends Record> checkAdditionalDocumentsExist() {
+        return selectOne()
+                .from(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS)
+                .where(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
     }
 
     private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,

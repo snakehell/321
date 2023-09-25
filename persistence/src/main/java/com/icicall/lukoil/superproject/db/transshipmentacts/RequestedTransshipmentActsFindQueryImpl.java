@@ -2,7 +2,7 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -15,28 +15,23 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class RequestedTransshipmentActFindQueryImpl implements RequestedEntitiesFindQuery<TransshipmentActPosition> {
+public class RequestedTransshipmentActsFindQueryImpl
+        implements RequestedEntitiesFindQuery<TransshipmentAct> {
     Jooq jooq;
 
-    //TODO: get only changes
     @Override
-    public Collection<TransshipmentActPosition> perform(UUID integrationRequestId) {
+    public Collection<TransshipmentAct> perform(UUID integrationRequestId) {
         val query = jooq.create()
-                .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
+                .select(TRANSSHIPMENT_ACTS.asterisk())
                 .from(TRANSSHIPMENT_ACTS)
-                .join(TRANSSHIPMENT_ACT_POSITIONS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                 .join(INTEGRATION_REQUEST_ENTITIES)
                     .on(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID.eq(TRANSSHIPMENT_ACTS.ID.cast(String.class)))
-                    .and(INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION
-                            .eq(TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP))
                 .where(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID.eq(integrationRequestId));
-        return jooq.fetch(query, TransshipmentActPosition.class);
+        return jooq.fetch(query, TransshipmentAct.class);
     }
 }

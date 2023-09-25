@@ -455,7 +455,16 @@
                                             parentComponent="cargoMovementContainer"
                                             afterSave="#{cargoMovementManager.update()}"
                                             renderAfterSave="cargoMovementForm"
-                                            label="#{portalBundle['copy']}"/>
+                                            label="#{portalBundle['copy']}"
+                                            icon="fa fa-copy"/>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite() and item.additionalDocumentsExist}">
+                                    <p:commandLink value="#{applicationBundle['additionalDocuments']} - #{applicationBundle['sendToLukoil']}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   action="#{cargoMovementManager.exportTransshipmentActAdditionalInfo(item.id)}">
+                                        <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
                                 </li>
                             </i:dropdown>
                         </p:column>
