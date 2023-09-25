@@ -339,12 +339,6 @@
                                        roles="#{[Role.RESOURCE_OWNER]}"
                                        styleClass="col s12 m6"/>
 
-            <super:contractChooser value="#{planBatch.salesOrder}"
-                                   label="#{applicationBundle['salesOrder']}"
-                                   contractType="#{ContractType.SO}"
-                                   rendered="#{planBatchType eq PlanBatchType.AGENT_OIL}"
-                                   styleClass="col s12 m6"/>
-
             <super:contractChooser id="transportationContractChooser"
                                    value="#{planBatch.transportationContract}"
                                    label="#{applicationBundle['transportationContract']}"
