@@ -51,7 +51,8 @@ public final class DateUtils {
         DEFAULT_WITHOUT_DOTS("ddMMyyyy"),
         MM("MM"),
         MONTH_WORD("MMMM"),
-        DD("dd");
+        DD("dd"),
+        YY("yy");
 
         String pattern;
     }
