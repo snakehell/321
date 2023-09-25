@@ -9,8 +9,8 @@ import javax.faces.convert.FacesConverter;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@FacesConverter("BusinessOperationConverter")
-public class BusinessOperationConverter implements Converter {
+@FacesConverter("BusinessOperationsConverter")
+public class BusinessOperationsConverter implements Converter {
     @Override
     public BusinessOperationDto getAsObject(FacesContext context, UIComponent component, String value) {
         throw new UnsupportedOperationException();
