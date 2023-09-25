@@ -163,22 +163,19 @@ public class LoadingInstructionEditor {
         loadingInstruction.getDocuments().remove(loadingInstructionDocument);
     }
 
-    public List<LoadingInstructionDocumentTypeDto> getBindingDocumentTypes() {
-        return tankerloadService.getAllDocumentTypes(true);
-    }
-
     public List<LoadingInstructionDocumentTypeDto> getAllAvailableDocumentTypes() {
-        return allInstructionDocumentTypes.stream()
-                .filter(d -> !loadingInstruction
-                        .getDocuments().stream()
-                        .map(LoadingInstructionDocumentDto::getLoadingInstructionDocumentType)
-                        .collect(Collectors.toList())
-                        .contains(d))
+        List<LoadingInstructionDocumentTypeDto> existingTypes = loadingInstruction.getDocuments()
+                .stream()
+                .map(LoadingInstructionDocumentDto::getLoadingInstructionDocumentType)
                 .collect(Collectors.toList());
+
+        List<LoadingInstructionDocumentTypeDto> result = new ArrayList<>(allInstructionDocumentTypes);
+        result.removeAll(existingTypes);
+        return result;
     }
 
     private List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
-        return tankerloadService.getAllDocumentTypes(null);
+        return tankerloadService.getAllDocumentTypes();
     }
 
     private List<PlanBatchDto> getAllPlanBatches() {

@@ -6,14 +6,12 @@ import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstructio
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_DOCUMENT_TYPES;
-import static org.jooq.impl.DSL.noCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -24,19 +22,9 @@ public class LoadingInstructionDocumentTypesImpl implements LoadingInstructionDo
     Jooq jooq;
 
     @Override
-    public List<LoadingInstructionDocumentType> getAll(Boolean binding) {
+    public List<LoadingInstructionDocumentType> getAll() {
         var query = jooq.create()
-                .select()
-                .from(LOADING_INSTRUCTION_DOCUMENT_TYPES)
-                .where(buildCondition(binding));
+                .selectFrom(LOADING_INSTRUCTION_DOCUMENT_TYPES);
         return jooq.fetch(query, LoadingInstructionDocumentType.class);
-    }
-
-    private Condition buildCondition(Boolean binding) {
-        Condition condition = noCondition();
-        if (binding != null) {
-            condition = condition.and(LOADING_INSTRUCTION_DOCUMENT_TYPES.BINDING.eq(binding));
-        }
-        return condition;
     }
 }

@@ -45,8 +45,8 @@
                                                    styleClass="col s12 m6"/>
 
                         <p:remoteCommand name="onInstructionBuyerChange"
-                                         process="@this instructionBuyer"
-                                         update="@this instructionBuyer"
+                                         process="instructionBuyer"
+                                         update="instructionBuyer"
                                          partialSubmit="true"/>
                     </div>
 
@@ -221,9 +221,9 @@
                                                styleClass="col s12 m6"/>
 
                     <p:remoteCommand name="onExpeditorChange"
-                                     process="@this expeditor"
+                                     process="expeditor"
                                      ignoreComponentNotFound="true"
-                                     update="@this expeditor"
+                                     update="expeditor"
                                      partialSubmit="true"/>
 
                     <i:inputText id="loadingInstructionAddressee"
@@ -233,7 +233,7 @@
                                  styleClass="col s12 m6">
                         <p:ajax event="change"
                                 process="@this"
-                                update="@this loadingInstructionAddressee"
+                                update="loadingInstructionAddressee"
                                 partialSubmit="true"/>
                     </i:inputText>
 
@@ -356,7 +356,7 @@
                                                      value="#{document.originalsNumber}">
                                             <p:ajax event="change"
                                                     process="@this"
-                                                    update="@this originalsNumber"
+                                                    update="originalsNumber"
                                                     partialSubmit="true"/>
                                         </i:inputText>
                                     </p:column>
@@ -368,13 +368,13 @@
                                                      value="#{document.copiesNumber}">
                                             <p:ajax event="change"
                                                     process="@this"
-                                                    update="@this copiesNumber"
+                                                    update="copiesNumber"
                                                     partialSubmit="true"/>
                                         </i:inputText>
                                     </p:column>
 
                                     <p:column headerText="#{applicationBundle['loadingInstructionDocumentInspectorsCountersign']}"
-                                              styleClass="extra-short">
+                                              styleClass="action">
                                         <i:selectBooleanCheckbox value="#{document.independentInspectorsCountersign}"
                                                                  styleClass="col s12">
                                         </i:selectBooleanCheckbox>
