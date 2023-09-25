@@ -76,12 +76,17 @@
                 <i:inputText value="#{counterparty.phone}"
                              label="#{portalBundle['phone']}"
                              disabled="true"
-                             styleClass="col s12 m6"/>
+                             styleClass="col s12 m4"/>
 
                 <i:inputText value="#{counterparty.railwayCode}"
                              label="#{applicationBundle['railwayCode']}"
                              disabled="true"
-                             styleClass="col s12 m6"/>
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{counterparty.country.name}"
+                             label="#{applicationBundle['country']}"
+                             disabled="true"
+                             styleClass="col s12 m4"/>
             </div>
 
             <div class="editor-block">
