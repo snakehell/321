@@ -70,11 +70,12 @@ public class TransportationOrderPlacementProcessor {
         return new TransportationOrderPlacementConfig() {
             @Override
             public LocalUserPresentation getUserPresentation() {
-                return new LocalUserPresentation(
-                        currentUser.getFirstName(),
-                        currentUser.getLastName(),
-                        currentUser.getMiddleName(),
-                        currentUser.getEnclosedInformation().getPhone());
+                return LocalUserPresentation.builder()
+                        .firstName(currentUser.getFirstName())
+                        .lastName(currentUser.getLastName())
+                        .middleName(currentUser.getMiddleName())
+                        .phoneNumber(currentUser.getEnclosedInformation().getPhone())
+                        .build();
             }
 
             @Override

@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
@@ -39,7 +40,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @ViewScoped
@@ -57,12 +61,15 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final UomService uomService;
     final CounterpartyService counterpartyService;
     final User user;
+    final LoadingInstructionEditor loadingInstructionEditor;
 
     @Getter
     TankerloadDto tankerload;
 
     @Getter
     List<TankerloadPlanBatchDto> tankerloadPlanBatches = new ArrayList<>();
+    @Getter
+    List<LoadingInstructionRow> loadingInstructionsRows = new ArrayList<>();
 
     @Getter
     LocalDate actualLoadingDate;
@@ -89,23 +96,25 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     LoadingStatus loadingStatus = LoadingStatus.AWAITING;
 
-    @Getter
-    List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
-
     @Override
     public void prepare(TankerloadDto tankerload) {
         this.tankerload = tankerload;
 
-        this.allInstructionDocumentTypes = getAllDocumentTypes();
         fillActualLoadingData();
         fillVolumes();
         fillPlanBatchTankerloads();
+        fillLoadingInstructionsTable();
+
+        String elementId = "tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:closeInstructionEditorButton";
+        String request = "if(document.getElementById('" + elementId + "')){"
+                + "document.getElementById('" + elementId + "').click();}";
+        Ajax.oncomplete(request);
     }
 
     @Override
     public void save() {
         saveVolumes();
-        savePlanBatchTankerloads();
+        saveLoadingInstructions();
         tankerloadService.save(tankerload);
     }
 
@@ -134,31 +143,62 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void fillPlanBatchTankerloads() {
-        if (CollectionUtils.isEmpty(tankerload.getPlanBatches())) {
+        if (CollectionUtils.isEmpty(tankerload.getTankerloadPositions())) {
             tankerloadPlanBatches = new ArrayList<>();
             return;
         }
 
-        tankerloadPlanBatches = tankerload.getPlanBatches()
-                .stream()
-                .map(TankerloadPlanBatchDto::new)
+        tankerloadPlanBatches = tankerload.getTankerloadPositions().stream()
+                .map(p -> new TankerloadPlanBatchDto(p.getPlanBatch(), p.getNetVolume()))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    private void savePlanBatchTankerloads() {
-        List<PlanBatchDto> relatedPlanBatches = tankerloadPlanBatches.stream()
-                .map(TankerloadPlanBatchDto::getPlanBatch)
+    private void fillLoadingInstructionsTable() {
+        loadingInstructionsRows.clear();
+
+        List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions().stream()
+                .map(TankerloadPositionDto::getPlanBatch)
+                .map(PlanBatchDto::getCustomer)
+                .collect(Collectors.groupingBy(
+                        Function.identity(),
+                        Collectors.counting()
+                ))
+                .entrySet().stream()
+                .sorted(Map.Entry.<CounterpartyDto, Long>comparingByValue().reversed())
+                .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
 
-        relatedPlanBatches.forEach(p -> p.setTankerload(tankerload));
-        tankerload.setPlanBatches(relatedPlanBatches);
+        uniqueSortedBuyers.forEach(b -> {
+            LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstructions().stream()
+                    .filter(li -> li.getCustomer().equals(b))
+                    .findFirst()
+                    .orElse(null);
+
+            loadingInstructionsRows.add(new LoadingInstructionRow(b, loadingInstruction));
+        });
+
+        tankerload.getLoadingInstructions().stream()
+                .filter(li -> !uniqueSortedBuyers.contains(li.getCustomer()))
+                .forEach(li -> loadingInstructionsRows.add(new LoadingInstructionRow(li.getCustomer(), li)));
     }
+
 
     private void saveVolumes() {
         UomDto uomTon = uomService.getByCode(KsssCodeConstants.Uom.TON);
 
         tankerload.setPlannedGrossLoadingVolume(buildAmount(plannedGrossLoadingVolumeTon, uomTon));
         tankerload.setPlannedNetLoadingVolume(buildAmount(plannedNetLoadingVolumeTon, uomTon));
+    }
+
+    private void saveLoadingInstructions() {
+        List<LoadingInstructionDto> loadingInstructions = loadingInstructionsRows
+                .stream()
+                .map(LoadingInstructionRow::getLoadingInstruction)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        loadingInstructions.forEach(p -> p.setTankerload(tankerload));
+        tankerload.setLoadingInstructions(loadingInstructions);
     }
 
     private AmountDto buildAmount(BigDecimal volume, UomDto uom) {
@@ -172,50 +212,52 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .build();
     }
 
-    public void addRelatedPlanBatch() {
-        tankerloadPlanBatches.add(new TankerloadPlanBatchDto());
+    public void addLoadingInstructionRow() {
+        loadingInstructionsRows.add(new LoadingInstructionRow());
     }
 
-    public void removeRelatedPlanBatch(TankerloadPlanBatchDto planBatchTankerload) {
-        tankerloadPlanBatches.remove(planBatchTankerload);
+    public void removeLoadingInstructionRow(LoadingInstructionRow row) {
+        loadingInstructionsRows.remove(row);
     }
 
-    public void createLoadingInstruction() {
+    public void addLoadingInstruction(LoadingInstructionRow row) {
         LocalDate creationDate = LocalDate.now();
 
         LoadingInstructionDto loadingInstructionDto = LoadingInstructionDto.builder()
                 .id(UUID.randomUUID())
                 .creationDate(creationDate)
+                .customer(row.buyer)
                 .loadType(LoadType.UP_TO_FULL_CARGO)
                 .executor(user.getFullName())
+                .tankerload(tankerload)
                 .freightConditions(DEFAULT_FREIGHT_CONDITIONS_VALUE)
                 .signingConditions(DEFAULT_SIGNING_CONDITIONS_VALUE)
                 .counterparty(getCounterparty())
                 .addressee(DEFAULT_ADDRESSEE)
-                .consignee(getConsignee())
+                .consignee(getConsignee(row))
                 .build();
-        tankerload.setLoadingInstruction(loadingInstructionDto);
         loadingInstructionDto.setDocuments(buildLoadingInstructionDocuments());
 
-        String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
-        Ajax.oncomplete(request);
+        row.loadingInstruction = loadingInstructionDto;
+
+        loadingInstructionEditor.prepare(row);
     }
 
     private List<LoadingInstructionDocumentDto> buildLoadingInstructionDocuments() {
-        List<LoadingInstructionDocumentDto> loadingInstructionDocuments = new ArrayList<>();
-        getBindingDocumentTypes().forEach(d -> {
-            loadingInstructionDocuments.add(LoadingInstructionDocumentDto.builder()
-                    .id(UUID.randomUUID())
-                    .loadingInstructionDocumentType(d)
-                    .originalsNumber("1")
-                    .copiesNumber("6")
-                    .build());
-        });
-        return loadingInstructionDocuments;
+        return tankerloadService.getAllDocumentTypes()
+                .stream()
+                .filter(LoadingInstructionDocumentTypeDto::isBinding)
+                .map(d -> LoadingInstructionDocumentDto.builder()
+                        .id(UUID.randomUUID())
+                        .loadingInstructionDocumentType(d)
+                        .originalsNumber("1")
+                        .copiesNumber("6")
+                        .build())
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     public String getInstructionPosition() {
-        if (StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
+        if (tankerload == null || StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
             return null;
         }
         return tankerload.getLoadingOrderPosition() + "|"
@@ -223,18 +265,12 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 + "-" + DateUtils.getDateFormatter().format(tankerload.getShippingDateTill());
     }
 
-    public void updateConsignee() {
-        if (tankerload.getLoadingInstruction() != null) {
-            tankerload.getLoadingInstruction().setConsignee(getConsignee());
-        }
-    }
-
-    private String getConsignee() {
-        if (tankerload.getCustomer() != null) {
-            if (tankerload.getCustomer().getEnglishName() != null) {
-                return DEFAULT_CONSIGNEE_VALUE + tankerload.getCustomer().getEnglishName();
+    private String getConsignee(LoadingInstructionRow row) {
+        if (row.getBuyer() != null) {
+            if (row.getBuyer().getEnglishName() != null) {
+                return DEFAULT_CONSIGNEE_VALUE + row.getBuyer().getEnglishName();
             }
-            return DEFAULT_CONSIGNEE_VALUE + tankerload.getCustomer().getName();
+            return DEFAULT_CONSIGNEE_VALUE + row.getBuyer().getName();
         }
         return null;
     }
@@ -251,34 +287,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         return tankerloadService.getAllNotifyParties();
     }
 
-    public void createEmptyDocument() {
-        tankerload.getLoadingInstruction().getDocuments().add(LoadingInstructionDocumentDto.builder()
-                .id(UUID.randomUUID())
-                .build());
-    }
-
-    public void removeDocument(LoadingInstructionDocumentDto loadingInstructionDocument) {
-        tankerload.getLoadingInstruction().getDocuments().remove(loadingInstructionDocument);
-    }
-
-    public List<LoadingInstructionDocumentTypeDto> getBindingDocumentTypes() {
-        return tankerloadService.getAllDocumentTypes(true);
-    }
-
-    public List<LoadingInstructionDocumentTypeDto> getAllAvailableDocumentTypes() {
-        return allInstructionDocumentTypes.stream()
-                .filter(d -> !tankerload.getLoadingInstruction()
-                        .getDocuments().stream()
-                        .map(LoadingInstructionDocumentDto::getLoadingInstructionDocumentType)
-                        .collect(Collectors.toList())
-                        .contains(d))
-                .collect(Collectors.toList());
-    }
-
-    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
-        return tankerloadService.getAllDocumentTypes(null);
-    }
-
     @Getter
     @Setter
     @NoArgsConstructor
@@ -286,6 +294,14 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class TankerloadPlanBatchDto implements Serializable {
         PlanBatchDto planBatch;
+        BigDecimal netVolume;
+
+        public String getPlanBatchFormattedValue() {
+            if (planBatch == null) {
+                return null;
+            }
+            return planBatch.getId() + ", " + planBatch.getShippingPeriod();
+        }
 
         public String getCargoName() {
             if (planBatch == null) {
@@ -300,13 +316,43 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             return planBatch.getMaterial()
                     .getName();
         }
+    }
 
-        public BigDecimal getVolumeNetTon() {
-            if (planBatch == null) {
-                return null;
+    @Getter
+    @Setter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class LoadingInstructionRow implements Serializable {
+        CounterpartyDto buyer;
+        LoadingInstructionDto loadingInstruction;
+
+        public String getNumber() {
+            return loadingInstruction != null
+                    ? loadingInstruction.getNumber()
+                    : null;
+        }
+
+        public String getDate() {
+            return loadingInstruction != null
+                    ? loadingInstruction.getCreationDate().toString()
+                    : null;
+        }
+
+        //TODO: Add filling from future DESTINATION field
+        public String getUnloadingPointName() {
+            return null;
+        }
+
+        public BigDecimal getVolume() {
+            if (loadingInstruction != null) {
+                return loadingInstruction.getTankerload().getTankerloadPositions()
+                        .stream()
+                        .filter(p -> p.getPlanBatch() != null && p.getPlanBatch().getCustomer().equals(buyer))
+                        .map(TankerloadPositionDto::getNetVolume)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
             }
-
-            return AmountUtils.getVolumeByUomKsssCode(planBatch.getAmount(), KsssCodeConstants.Uom.TON);
+            return BigDecimal.ZERO;
         }
     }
 }

@@ -8,6 +8,8 @@ import com.icicall.lukoil.superproject.application.contracts.ContractPositionMap
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -31,6 +33,10 @@ public abstract class TransshipmentActPositionMapper
 
     @Mapping(target = "transshipmentAct", ignore = true)
     public abstract TransshipmentActPosition mapToEntity(TransshipmentActPositionDto dto);
+
+    @Mapping(target = "tankerloadPositions", ignore = true)
+    @Mapping(target = "loadingInstructions", ignore = true)
+    protected abstract TankerloadDto tankerloadToTankerloadDto(Tankerload tankerload);
 
     @Override
     protected TransshipmentActPosition newInstance() {

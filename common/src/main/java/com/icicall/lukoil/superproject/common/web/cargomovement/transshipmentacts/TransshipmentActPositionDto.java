@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -30,6 +31,7 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     ContractDto salesOrder;
     ContractPositionDto salesOrderPosition;
     PlanBatchDto planBatch;
+    TankerloadPositionDto tankerloadPosition;
     Boolean routeChangeIndicator;
     AmountDto amount;
     @Builder.Default

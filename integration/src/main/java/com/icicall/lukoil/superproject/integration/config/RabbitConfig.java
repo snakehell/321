@@ -31,6 +31,7 @@ public class RabbitConfig {
     private static final String KSSS_SUPPLY_CONDITIONS_EXCHANGE = "ksss_supply_conditions_exchange";
     private static final String KSSS_SALES_PLACES_EXCHANGE = "ksss_sales_places_exchange";
     private static final String SUBSOIL_LICENCES_EXCHANGE = "subsoil_licences_exchange";
+    private static final String CONTRACTS_EXCHANGE = "contracts_exchange";
 
     public static final String CONTRACTS_QUEUE = "super.integration_contracts_queue";
     public static final String CONTRACT_PROCESSING_STATUSES_QUEUE =
@@ -42,6 +43,8 @@ public class RabbitConfig {
     public static final String SHIPMENTS_QUEUE = "super.shipments_queue";
     public static final String SUBSOIL_LICENCES_QUEUE = "super.subsoil_licences_queue";
     public static final String TRANSSHIPMENT_ACTS_QUEUE = "super.integration_transshipment_acts_queue";
+    public static final String TRANSSHIPMENT_ACT_ADDITIONAL_INFO_QUEUE =
+            "super.integration_transshipment_act_additional_info_queue";
     public static final String TANKERS_QUEUE = "super.integration_tankers_queue";
     public static final String PLAN_BATCHES_QUEUE = "super.integration_plan_batches_queue";
     public static final String PAYMENT_ASSIGNMENTS_QUEUE = "super.integration_payment_assignments_queue";
@@ -166,8 +169,19 @@ public class RabbitConfig {
     }
 
     @Bean
+    public FanoutExchange contractsExchange() {
+        return new FanoutExchange(CONTRACTS_EXCHANGE);
+    }
+
+    @Bean
     public Queue contractsQueue() {
         return new Queue(CONTRACTS_QUEUE);
+    }
+
+    @Bean
+    public Binding contractsBinding(Queue contractsQueue,
+                                    FanoutExchange contractsExchange) {
+        return BindingBuilder.bind(contractsQueue).to(contractsExchange);
     }
 
     @Bean
@@ -209,6 +223,11 @@ public class RabbitConfig {
     @Bean
     public Queue transshipmentActsQueue() {
         return new Queue(TRANSSHIPMENT_ACTS_QUEUE);
+    }
+
+    @Bean
+    public Queue transshipmentActAdditionalInfoQueue() {
+        return new Queue(TRANSSHIPMENT_ACT_ADDITIONAL_INFO_QUEUE);
     }
 
     @Bean

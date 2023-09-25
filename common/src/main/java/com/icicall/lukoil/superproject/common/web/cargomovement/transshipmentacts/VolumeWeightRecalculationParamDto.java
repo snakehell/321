@@ -17,6 +17,7 @@ import java.util.UUID;
 public class VolumeWeightRecalculationParamDto implements Serializable, Identifiable<UUID> {
     UUID id;
     OilQualityIndicator qualityIndicator;
+    String stringValue;
     BigDecimal value;
     UomDto uom;
 }

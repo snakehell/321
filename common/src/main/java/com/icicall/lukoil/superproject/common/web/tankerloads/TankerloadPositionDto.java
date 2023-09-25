@@ -1,0 +1,32 @@
+package com.icicall.lukoil.superproject.common.web.tankerloads;
+
+import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+import lombok.experimental.FieldDefaults;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.UUID;
+
+@Data
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class TankerloadPositionDto implements Serializable, Identifiable<UUID> {
+
+    @EqualsAndHashCode.Include
+    UUID id;
+    Integer billOfLadingPlanNumber;
+    @ToString.Exclude
+    PlanBatchDto planBatch;
+    @ToString.Exclude
+    TankerloadDto tankerload;
+    LoadingInstructionDto loadingInstruction;
+    BigDecimal netVolume;
+    boolean initial;
+}

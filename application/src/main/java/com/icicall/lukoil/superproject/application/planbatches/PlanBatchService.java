@@ -2,12 +2,17 @@ package com.icicall.lukoil.superproject.application.planbatches;
 
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -29,10 +34,13 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchService {
     PlanBatches planBatches;
+    TankerloadPositions tankerloadPositions;
     PlanBatchMapper mapper;
+    TankerloadPositionMapper tankerloadPositionMapper;
     PlanBatchesReportQuery planBatchesReportQuery;
     IntegrationRequestHistoryQuery integrationRequestHistoryQuery;
     IntegrationRequestService integrationRequestService;
+    TankerloadService tankerloadService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
     PlanBatchIntegrationChangesTracker planBatchIntegrationChangesTracker;
 
@@ -57,7 +65,7 @@ public class PlanBatchService {
     }
 
     @Transactional
-    public void save(PlanBatchDto planBatchDto) {
+    public void save(PlanBatchDto planBatchDto, List<TankerloadPositionDto> positions) {
         PlanBatch previous = planBatchDto.getId() == null
                 ? null
                 : planBatches.get(planBatchDto.getId());
@@ -71,7 +79,29 @@ public class PlanBatchService {
             }
         }
 
-        mapper.mapToDto(planBatches.add(mapper.mapToEntity(planBatchDto)));
+        PlanBatch savedPlanBatch = planBatches.add(mapper.mapToEntity(planBatchDto));
+        saveTankerloadPositions(savedPlanBatch, positions);
+    }
+
+    private void saveTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positionDtos) {
+        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                .planBatchId(savedPlanBatch.getId())
+                .build();
+        List<TankerloadPositionDto> savedPositions =
+                tankerloadService.getAllTankerloadPositions(searchCriteria);
+
+        savedPositions.forEach(s -> {
+            if (!positionDtos.contains(s)) {
+                tankerloadPositions.remove(s.getId());
+            }
+        });
+
+        positionDtos.stream()
+                .map(tankerloadPositionMapper::mapToEntity)
+                .forEach(p -> {
+                    p.setPlanBatch(savedPlanBatch);
+                    tankerloadPositions.add(p);
+                });
     }
 
     public Collection<PlanBatch> getRequestedEntities(@NonNull UUID integrationRequestId) {

@@ -9,8 +9,7 @@
                   title="#{applicationBundle['tankerload']}"
                   controller="#{tankerloadEditor}"
                   editable="#{accessLevels.canWrite()}"
-                  styleClass="wide-container">
-
+                  styleClass="wide-container tankerload-editor">
             <p:tabView id="tankerLoadTabs"
                        styleClass="tabs">
                 <p:tab id="tankerLoadGeneralInfoTab"
@@ -20,8 +19,7 @@
                 </p:tab>
 
                 <p:tab id="loadingInstructionTab"
-                       title="#{applicationBundle['loadingInstruction']}"
-                       rendered="#{tankerloadEditor.tankerload.loadingInstruction ne null}"
+                       title="#{applicationBundle['loadingInstructions']}"
                        titleStyleClass="tab loadingInstructionTabLink">
                     <ui:include src="loadingInstructionTab.xhtml"/>
                 </p:tab>

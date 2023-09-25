@@ -42,6 +42,9 @@ public class KsssCodeConstants {
         public static final String LUKOIL_COUNTERPARTY_CODE = "1071";
         public static final String TRANSNEFT_COUNTERPARTY_CODE = "2179";
         public static final String LUKOIL_CHERNOMORYE_CODE = "1037";
+        public static final String LITASCO_SA = "164509";
+        public static final String LITASCO_MIDDLE_EAST_DMCC = "200870";
+        public static final String LUKOIL_ASIA_PACIFIC_PTE_LTD = "80291";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

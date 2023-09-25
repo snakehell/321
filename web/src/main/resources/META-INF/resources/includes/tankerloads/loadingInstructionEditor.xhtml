@@ -1,0 +1,406 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+    <div jsf:id="loadingInstructionEditor"
+         jsf:rendered="#{loadingInstructionEditor.opened}"
+         class="card loading-instruction">
+
+        <div class="card-content">
+            <div class="card-title">
+                <p:commandLink id="closeInstructionEditorButton"
+                               type="button"
+                               process="loadingInstructions"
+                               update="loadingInstructions"
+                               action="#{loadingInstructionEditor.close()}"
+                               immediate="true"
+                               class="btn-flat backward-button">
+                    <i class="fa fa-arrow-left"/>
+                </p:commandLink>
+
+                <h:outputText value="#{applicationBundle['loadingInstruction']}"
+                              styleClass="editor-block-title"/>
+            </div>
+
+            <c:set var="loadingInstruction"
+                   value="#{loadingInstructionEditor.loadingInstruction}"/>
+
+            <div class="editor-block">
+                <div class="row">
+                    <div class="row">
+                        <super:counterpartyChooser id="instructionBuyer"
+                                                   value="#{loadingInstruction.customer}"
+                                                   label="#{applicationBundle['loadingInstructionBuyer']}"
+                                                   disabled="true"
+                                                   onChange="onInstructionBuyerChange()"
+                                                   englishEnable="true"
+                                                   styleClass="col s12 m6"/>
+
+                        <p:remoteCommand name="onInstructionBuyerChange"
+                                         process="instructionBuyer"
+                                         update="instructionBuyer"
+                                         partialSubmit="true"/>
+                    </div>
+
+                    <div class="row">
+                        <div class="editor-block">
+                            <div class="row">
+                                <h:outputText value="#{loadingInstructionsBundle['details']}"
+                                              styleClass="editor-block-title"/>
+                            </div>
+                            <div class="row">
+                                <!--@elvariable id="detail" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto"-->
+                                <p:dataTable id="detailsTable"
+                                             value="#{loadingInstructionEditor.details}"
+                                             var="detail"
+                                             tableStyleClass="if-data-table highlight details-table"
+                                             rowStyleClass="#{loadingInstructionEditor.getRowStyleClass(detail)}"
+                                             emptyMessage="#{dataTableBundle['noData']}">
+
+                                    <p:column styleClass="action">
+                                        <f:facet name="header">
+                                            <p:commandLink action="#{loadingInstructionEditor.createEmptyDetail()}"
+                                                           process="detailsTable"
+                                                           update="detailsTable"
+                                                           partialSubmit="true"
+                                                           styleClass="btn-flat"
+                                                           title="#{portalBundle['add']}">
+                                                <i class="fa fa-plus-circle"/>
+                                            </p:commandLink>
+                                        </f:facet>
+                                    </p:column>
+
+                                    <p:column headerText="#{applicationBundle['ordinalNumberShort']}"
+                                              styleClass="extra-short">
+                                        <i:inputText value="#{detail.billOfLadingPlanNumber}"
+                                                     required="true">
+                                            <f:validateLongRange for="input" minimum="0"/>
+                                        </i:inputText>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['telegram']}"
+                                              styleClass="text">
+                                        <i:selectOneMenu id="telegram"
+                                                         value="#{detail.planBatch}"
+                                                         required="true"
+                                                         disabled="#{loadingInstructionEditor.isExistingPosition(detail)}"
+                                                         converter="#{selectItemsIdentifiableConverter}">
+                                            <f:selectItem itemLabel=""/>
+                                            <f:selectItems value="#{loadingInstructionEditor.isExistingPosition(detail)
+                                                                    ? [detail.planBatch]
+                                                                    : loadingInstructionEditor.allAvailablePlantBatches}"
+                                                           var="planBatch"
+                                                           itemLabel="#{loadingInstructionEditor.getPlanBatchFormattedValue(planBatch)}"/>
+                                            <p:ajax event="change"
+                                                    process="telegram"
+                                                    listener="#{loadingInstructionEditor.onPlanBatchChange(detail)}"
+                                                    update="telegram tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
+                                                    partialSubmit="true"/>
+                                        </i:selectOneMenu>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['resources']}"
+                                              styleClass="short-text">
+                                        <h:outputText id="resourses"
+                                                      value="#{detail.planBatch.producer.englishName}"/>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['quantityMT']}"
+                                              styleClass="numeric">
+                                        <i:inputText id="quantity"
+                                                     value="#{detail.netVolume}"
+                                                     disabled="#{detail.planBatch eq null}"
+                                                     required="true">
+                                            <f:validateLongRange for="input" minimum="0"/>
+                                            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                                            <p:ajax event="change"
+                                                    process="quantity"
+                                                    update="quantity tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
+                                                    partialSubmit="true"/>
+                                        </i:inputText>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['dogovor']}"
+                                              styleClass="extra-short">
+                                        <h:outputText value="#{detail.planBatch.purchaseContract.fullNumber}"/>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['contract']}"
+                                              styleClass="extra-short">
+                                        <h:outputText value="#{detail.planBatch.salesContract.fullNumber}"/>
+                                    </p:column>
+
+                                    <p:column headerText="#{loadingInstructionsBundle['deliveryAcceptancePoint']}"
+                                              styleClass="short-text">
+                                        <h:outputText value="#{detail.planBatch.departurePoint.name}"/>
+                                    </p:column>
+
+                                    <p:column styleClass="action">
+                                        <p:commandLink
+                                                action="#{loadingInstructionEditor.removeDetail(detail)}"
+                                                process="@this"
+                                                update="detailsTable"
+                                                partialSubmit="true"
+                                                styleClass="btn-flat">
+                                            <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                       message="#{portalBundle['deleteConfirmation']}"/>
+                                            <i class="fa fa-trash-o"/>
+                                        </p:commandLink>
+                                    </p:column>
+
+                                    <p:columnGroup type="footer">
+                                        <p:row>
+                                            <p:column styleClass="total" colspan="1">
+                                                <f:facet name="footer">
+                                                    <h:outputText value="#{applicationBundle['total']}:"/>
+                                                </f:facet>
+                                            </p:column>
+
+                                            <p:column styleClass="total numeric">
+                                                <f:facet name="footer">
+                                                    <h:outputText value="#{loadingInstructionEditor.details.size()}"/>
+                                                </f:facet>
+                                            </p:column>
+
+                                            <p:column colspan="2"/>
+
+                                            <p:column styleClass="total numeric">
+                                                <f:facet name="footer">
+                                                    <h:outputText id="totalQuantity"
+                                                                  styleClass="value"
+                                                                  value="#{loadingInstructionEditor.totalQuantity}">
+                                                        <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                                    </h:outputText>
+                                                </f:facet>
+                                            </p:column>
+
+                                            <p:column colspan="4"/>
+                                        </p:row>
+                                    </p:columnGroup>
+                                </p:dataTable>
+                            </div>
+                        </div>
+                    </div>
+
+                    <i:inputText label="#{applicationBundle['loadingInstructionNumber']}"
+                                 value="#{loadingInstruction.number}"
+                                 disabled="true"
+                                 styleClass="#{loadingInstructionEditor.oilCargoType ? 'col s12 m3' : 'col s12 m6'}"/>
+
+                    <i:datepicker label="#{applicationBundle['loadingInstructionDate']}"
+                                  value="#{loadingInstruction.creationDate}"
+                                  disabled="true"
+                                  styleClass="#{loadingInstructionEditor.oilCargoType ? 'col s12 m3' : 'col s12 m6'}"/>
+
+                    <i:selectOneMenu value="#{loadingInstruction.oilType}"
+                                     label="#{applicationBundle['loadingInstructionProduct']}"
+                                     rendered="#{loadingInstructionEditor.oilCargoType}"
+                                     disabled="#{loadingInstructionEditor.oilTypePreFilled}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{oilTypes.values}"
+                                       var="oilType"
+                                       itemLabel="#{oilType.name}"/>
+                    </i:selectOneMenu>
+
+                    <super:counterpartyChooser id="expeditor"
+                                               value="#{loadingInstruction.counterparty}"
+                                               label="#{applicationBundle['loadingInstructionExpeditor']}"
+                                               required="true"
+                                               englishEnable="true"
+                                               onChange="onExpeditorChange()"
+                                               styleClass="col s12 m6"/>
+
+                    <p:remoteCommand name="onExpeditorChange"
+                                     process="expeditor"
+                                     ignoreComponentNotFound="true"
+                                     update="expeditor"
+                                     partialSubmit="true"/>
+
+                    <i:inputText id="loadingInstructionAddressee"
+                                 label="#{applicationBundle['loadingInstructionAddressee']}"
+                                 value="#{loadingInstruction.addressee}"
+                                 required="true"
+                                 styleClass="col s12 m6">
+                        <p:ajax event="change"
+                                process="@this"
+                                update="loadingInstructionAddressee"
+                                partialSubmit="true"/>
+                    </i:inputText>
+
+                    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.LoadType"
+                                       var="LoadTypes"/>
+                    <i:selectOneMenu value="#{loadingInstruction.loadType}"
+                                     label="#{applicationBundle['loadingInstructionLoadType']}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{LoadTypes.values()}"
+                                       var="loadTypes"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadTypes)}"/>
+                    </i:selectOneMenu>
+
+                    <div class="row">
+                        <i:inputText label="#{applicationBundle['executor']}"
+                                     value="#{loadingInstruction.executor}"
+                                     disabled="true"
+                                     styleClass="col s12 m6"/>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="editor-block">
+                        <div class="row">
+                            <h:outputText value="#{applicationBundle['blToBeMarked']}"
+                                          styleClass="editor-block-title"/>
+                        </div>
+                        <div class="row">
+                            <i:inputText label="#{applicationBundle['freightConditions']}"
+                                         value="#{loadingInstruction.freightConditions}"
+                                         styleClass="col s12 m6"/>
+
+                            <i:selectOneMenu value="#{loadingInstruction.cargoAcceptanceType}"
+                                             label="#{applicationBundle['cargoAcceptance']}"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             styleClass="col s12 m6">
+                                <f:selectItems value="#{tankerloadEditor.cargoAcceptanceTypes}"
+                                               var="cargoAcceptanceTypes"
+                                               itemLabel="#{cargoAcceptanceTypes.name}"/>
+                            </i:selectOneMenu>
+
+                            <i:inputText id="consignee"
+                                         label="#{applicationBundle['consignee']}"
+                                         value="#{loadingInstruction.consignee}"
+                                         styleClass="col s12 m6"/>
+
+                            <i:selectOneMenu value="#{loadingInstruction.notifyParty}"
+                                             label="#{applicationBundle['notifyParty']}"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             styleClass="col s12 m6">
+                                <f:selectItem itemLabel=""/>
+                                <f:selectItems value="#{tankerloadEditor.notifyParties}"
+                                               var="notifyParties"
+                                               itemLabel="#{notifyParties.name}"/>
+                            </i:selectOneMenu>
+
+                            <i:inputText label="#{applicationBundle['signingConditions']}"
+                                         value="#{loadingInstruction.signingConditions}"
+                                         styleClass="col s12 m12"/>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="editor-block">
+                            <div class="row">
+                                <h:outputText value="#{applicationBundle['documentaryInstructions']}"
+                                              styleClass="editor-block-title"/>
+                            </div>
+                            <div class="row">
+                                <p:dataTable id="loadingInstructionDocumentsTable"
+                                             value="#{loadingInstruction.documents}"
+                                             var="document"
+                                             tableStyleClass="if-data-table highlight"
+                                             emptyMessage="#{dataTableBundle['noData']}">
+
+                                    <p:column styleClass="action">
+                                        <f:facet name="header">
+                                            <p:commandLink action="#{loadingInstructionEditor.createEmptyDocument()}"
+                                                           process="loadingInstructionDocumentsTable"
+                                                           rendered="#{loadingInstructionEditor.allInstructionDocumentTypes.size() gt loadingInstruction.documents.size()}"
+                                                           update="loadingInstructionDocumentsTable"
+                                                           partialSubmit="true"
+                                                           styleClass="btn-flat"
+                                                           title="#{portalBundle['add']}">
+                                                <i class="fa fa-plus-circle"/>
+                                            </p:commandLink>
+                                        </f:facet>
+
+                                        <p:commandLink
+                                                action="#{loadingInstructionEditor.removeDocument(document)}"
+                                                process="@this"
+                                                rendered="#{not document.loadingInstructionDocumentType.binding}"
+                                                update="loadingInstructionDocumentsTable"
+                                                partialSubmit="true"
+                                                styleClass="btn-flat">
+                                            <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                       message="#{portalBundle['deleteConfirmation']}"/>
+                                            <i class="fa fa-trash-o"/>
+                                        </p:commandLink>
+                                    </p:column>
+
+                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentType']}"
+                                              styleClass="long-text">
+                                        <i:selectOneMenu value="#{document.loadingInstructionDocumentType}"
+                                                         converter="#{selectItemsIdentifiableConverter}"
+                                                         disabled="#{document.loadingInstructionDocumentType ne null}"
+                                                         styleClass="col s12">
+                                            <f:selectItems value="#{document.loadingInstructionDocumentType ne null
+                                                            ? loadingInstructionEditor.allInstructionDocumentTypes
+                                                            : loadingInstructionEditor.allAvailableDocumentTypes}"
+                                                           var="doc"
+                                                           itemLabel="#{doc.name}"/>
+                                        </i:selectOneMenu>
+                                    </p:column>
+
+                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentOriginalsNumber']}"
+                                              styleClass="code extra-short">
+                                        <i:inputText id="originalsNumber"
+                                                     required="true"
+                                                     value="#{document.originalsNumber}">
+                                            <p:ajax event="change"
+                                                    process="@this"
+                                                    update="originalsNumber"
+                                                    partialSubmit="true"/>
+                                        </i:inputText>
+                                    </p:column>
+
+                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"
+                                              styleClass="extra-short">
+                                        <i:inputText id="copiesNumber"
+                                                     required="true"
+                                                     value="#{document.copiesNumber}">
+                                            <p:ajax event="change"
+                                                    process="@this"
+                                                    update="copiesNumber"
+                                                    partialSubmit="true"/>
+                                        </i:inputText>
+                                    </p:column>
+
+                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentInspectorsCountersign']}"
+                                              styleClass="action">
+                                        <i:selectBooleanCheckbox value="#{document.independentInspectorsCountersign}"
+                                                                 styleClass="col s12">
+                                        </i:selectBooleanCheckbox>
+                                    </p:column>
+                                </p:dataTable>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <h:commandLink value="#{applicationBundle['formPrintedForm']}"
+                               action="#{loadingInstructionEditor.downloadLoadingInstructionExcel()}"
+                               styleClass="btn-small btn-outlined"/>
+            </div>
+
+            <div class="action">
+                <p:commandLink value="#{portalBundle['ok']}"
+                               action="#{loadingInstructionEditor.save()}"
+                               process="loadingInstructions loadingInstructionsRows"
+                               styleClass="btn waves-effect waves-light"
+                               update="loadingInstructions loadingInstructionsRows">
+                    <f:actionListener binding="#{loadingInstructionEditor.close()}"/>
+                </p:commandLink>
+            </div>
+        </div>
+    </div>
+</ui:composition>

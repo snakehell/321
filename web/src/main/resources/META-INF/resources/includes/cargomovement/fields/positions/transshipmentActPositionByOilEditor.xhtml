@@ -35,6 +35,7 @@
                     <p:remoteCommand name="onPlanBatchChanged"
                                      process="@this positionPlanBatchChooser"
                                      update="transshipmentActPositionEditorBlock"
+                                     actionListener="#{transshipmentActPositionEditor.onPlanBatchChange()}"
                                      partialSubmit="true"/>
 
                     <super:planBatchChooser id="positionPlanBatchChooser"
@@ -43,29 +44,53 @@
                                             cargoType="#{position.transshipmentAct.cargoType}"
                                             shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
                                             onChange="onPlanBatchChanged();"
+                                            disabled="#{position.deleted}"
                                             styleClass="col s12 m6"/>
+
+                    <i:selectOneMenu id="tankerloadPosition"
+                                     value="#{position.tankerloadPosition}"
+                                     label="#{applicationBundle['nominationPosition']}"
+                                     required="true"
+                                     rendered="#{position.transshipmentAct.shipmentCondition.isSea()}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel="#{transshipmentActPositionEditor.hasOnlyOneAvailablePosition()
+                                                 ? transshipmentActPositionEditor.getTankerloadPositionFormattedValue(transshipmentActPositionEditor.availableTankerloadPositions[0])
+                                                 : ''}"
+                                      itemValue="#{transshipmentActPositionEditor.hasOnlyOneAvailablePosition()
+                                                 ? transshipmentActPositionEditor.availableTankerloadPositions[0]
+                                                 : null}"/>
+                        <f:selectItems value="#{transshipmentActPositionEditor.hasOnlyOneAvailablePosition()
+                                                ? null
+                                                : transshipmentActPositionEditor.availableTankerloadPositions}"
+                                       var="tankerloadPosition"
+                                       itemLabel="#{transshipmentActPositionEditor.getTankerloadPositionFormattedValue(tankerloadPosition)}"/>
+                    </i:selectOneMenu>
 
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
+                                                   disabled="#{position.deleted}"
                                                    styleClass="col s12 m6"/>
 
                     <super:shipmentChooser label="#{applicationBundle['shipment']}"
                                            value="#{position.shipment}"
+                                           disabled="#{position.deleted}"
                                            styleClass="col s12 m3"/>
 
-                    <super:oilTypeChooser label="#{applicationBundle['oilType']}"
-                                          value="#{position.planBatch.oilType}"
-                                          disabled="true"
-                                          styleClass="col s12 m3"/>
+                    <i:inputText value="#{position.planBatch.oilType.name}"
+                                 label="#{applicationBundle['oilType']}"
+                                 disabled="true"
+                                 styleClass="col s12 m3"/>
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
                                            value="#{position.salesOrder}"
+                                           disabled="#{position.deleted}"
                                            styleClass="col s12 m6"/>
 
-                    <super:contractChooser label="#{applicationBundle['contract']}"
-                                           value="#{position.planBatch.salesContract}"
-                                           disabled="true"
-                                           styleClass="col s12 m6"/>
+                    <i:inputText value="#{contractNamingHelper.getDocumentNumber(position.planBatch.salesContract)}"
+                                 label="#{applicationBundle['contract']}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
                     <i:inputText label="#{applicationBundle['producer']}"
                                  value="#{empty position.planBatch
@@ -74,36 +99,40 @@
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
-                    <super:supplyDirectionChooser label="#{applicationBundle['supplyDirection']}"
-                                                  value="#{position.planBatch.supplyDirection}"
-                                                  disabled="true"
-                                                  styleClass="col s12 m6"/>
+                    <i:inputText value="#{position.planBatch.supplyDirection.name}"
+                                 label="#{applicationBundle['supplyDirection']}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
-                    <super:counterpartyChooser label="#{applicationBundle['consignee']}"
-                                               value="#{position.planBatch.consignee}"
-                                               disabled="true"
-                                               styleClass="col s12 m6"/>
+                    <i:inputText value="#{position.planBatch.consignee.name}"
+                                 label="#{applicationBundle['consignee']}"
+                                 disabled="true"
+                                 styleClass="col s12 m6"/>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['volumeTon']}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m3">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTonGross}"
                                  label="#{applicationBundle['volumeTonGross']}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m3">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTonAstm}"
                                  label="#{applicationBundle['volumeTonAstm']}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m3">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeBarrels}"
                                  label="#{applicationBundle['volumeBarrels']}"
+                                 disabled="#{position.deleted}"
                                  styleClass="col s12 m3">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>
@@ -120,9 +149,14 @@
                                partialSubmit="true"
                                process="@this transshipmentActPositions"
                                action="#{transshipmentActPositionEditor.save()}"
-                               rendered="#{accessLevels.canWrite()}"
+                               rendered="#{accessLevels.canWrite() and not position.deleted}"
                                styleClass="btn waves-effect waves-light"
-                               update="transshipmentActPositions">
+                               update="transshipmentActPositions
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:conversionTableNumber
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint">
                 </p:commandLink>
             </div>
         </div>

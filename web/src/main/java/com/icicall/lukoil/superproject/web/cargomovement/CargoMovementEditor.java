@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
+import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -15,16 +17,25 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
+import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
+import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -32,6 +43,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 @ViewScoped
 @Component
@@ -41,7 +54,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final TransshipmentActService transshipmentActService;
     final UomService uomService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
+    final OilDensityMassConversionTableService oilDensityMassConversionTableService;
     final ResourceBundle applicationBundle;
+    final ResourceBundle messagesBundle;
 
     @Getter
     TransshipmentActDto transshipmentAct;
@@ -64,7 +79,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     @Getter
     @Setter
-    BigDecimal conversionTableNumber;
+    String conversionTableNumber;
     @Getter
     @Setter
     BigDecimal materialTemperature;
@@ -85,9 +100,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     BigDecimal massFractionWater;
     @Getter
     @Setter
-    BigDecimal massFractionSalts;
-    @Getter
-    @Setter
     BigDecimal massFractionSediments;
     @Getter
     @Setter
@@ -105,6 +117,25 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         setTransshipmentActName();
         fillVolumes();
         fillVolumeWeightRecalculationParams();
+    }
+
+    public void validate() {
+        if (transshipmentAct.getCargoType() == CargoType.OIL
+                && transshipmentAct.getShipmentCondition().isSea()
+                && !isSameNominationPositions()) {
+            Toasts.showError(messagesBundle.getString("incompatibleNominationPositionsInBillOfLadingPosition"));
+            Faces.validationFailed();
+        }
+    }
+
+    private boolean isSameNominationPositions() {
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .map(ActPosition::new)
+                .distinct()
+                .count() < 2;
     }
 
     @Override
@@ -157,8 +188,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private void saveVolumeWeightRecalculationParams() {
         List<VolumeWeightRecalculationParamDto> recalculationParams = new ArrayList<>();
 
-        if (conversionTableNumber != null) {
+        if (StringUtils.hasText(conversionTableNumber)) {
             saveRecalculationParam(conversionTableNumber,
+                    VolumeWeightRecalculationParamDto::setStringValue,
                     OilQualityIndicator.CONVERSION_TABLE_NUMBER,
                     null,
                     recalculationParams);
@@ -190,13 +222,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         if (massFractionWater != null) {
             saveRecalculationParam(massFractionWater,
                     OilQualityIndicator.MASS_FRACTION_WATER,
-                    null,
-                    recalculationParams);
-        }
-
-        if (massFractionSalts != null) {
-            saveRecalculationParam(massFractionSalts,
-                    OilQualityIndicator.MASS_FRACTION_SALTS,
                     null,
                     recalculationParams);
         }
@@ -236,6 +261,14 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                                         OilQualityIndicator indicator,
                                         UomDto uom,
                                         List<VolumeWeightRecalculationParamDto> recalculationParams) {
+        saveRecalculationParam(value, VolumeWeightRecalculationParamDto::setValue, indicator, uom, recalculationParams);
+    }
+
+    private <T> void saveRecalculationParam(T value,
+                                            BiConsumer<VolumeWeightRecalculationParamDto, T> fieldSetter,
+                                            OilQualityIndicator indicator,
+                                            UomDto uom,
+                                            List<VolumeWeightRecalculationParamDto> recalculationParams) {
 
         VolumeWeightRecalculationParamDto param = findRecalculationParam(indicator)
                 .orElseGet(() -> VolumeWeightRecalculationParamDto.builder()
@@ -243,7 +276,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                         .qualityIndicator(indicator)
                         .build());
 
-        param.setValue(value);
+        fieldSetter.accept(param, value);
         param.setUom(uom);
         recalculationParams.add(param);
     }
@@ -285,11 +318,15 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private BigDecimal findAmount(Collection<AmountDto> amounts, String uomCode, BigDecimal defaultValue) {
-        return amounts.stream()
-                .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
-                .findFirst()
+        return findAmount(amounts, uomCode)
                 .map(AmountDto::getValue)
                 .orElse(defaultValue);
+    }
+
+    private Optional<AmountDto> findAmount(Collection<AmountDto> amounts, String uomCode) {
+        return amounts.stream()
+                .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
+                .findAny();
     }
 
     public BigDecimal getPositionVolume(TransshipmentActPositionDto position) {
@@ -302,12 +339,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void fillVolumeWeightRecalculationParams() {
-        conversionTableNumber = findRecalculationParamValue(OilQualityIndicator.CONVERSION_TABLE_NUMBER);
+        conversionTableNumber = findRecalculationParamValue(OilQualityIndicator.CONVERSION_TABLE_NUMBER,
+                VolumeWeightRecalculationParamDto::getStringValue);
         materialTemperature = findRecalculationParamValue(OilQualityIndicator.MATERIAL_TEMPERATURE);
         density15 = findRecalculationParamValue(OilQualityIndicator.DENSITY_15);
         density20 = findRecalculationParamValue(OilQualityIndicator.DENSITY_20);
         massFractionWater = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_WATER);
-        massFractionSalts = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_SALTS);
         massFractionSediments = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_SEDIMENTS);
         massFractionSulfur = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_SULFUR);
         massFractionChlorineSalts = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS);
@@ -319,8 +356,13 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private BigDecimal findRecalculationParamValue(OilQualityIndicator oilQualityIndicator) {
+        return findRecalculationParamValue(oilQualityIndicator, VolumeWeightRecalculationParamDto::getValue);
+    }
+
+    private <T> T findRecalculationParamValue(OilQualityIndicator oilQualityIndicator,
+                                              Function<VolumeWeightRecalculationParamDto, T> fieldExtractor) {
         return findRecalculationParam(oilQualityIndicator)
-                .map(VolumeWeightRecalculationParamDto::getValue)
+                .map(fieldExtractor)
                 .orElse(null);
     }
 
@@ -361,5 +403,120 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void removeAdditionalDocument(AdditionalDocumentDto additionalDocument) {
         transshipmentAct.getAdditionalDocuments().remove(additionalDocument);
+    }
+
+    public void onDensity20Change() {
+        if (conversionTableNumber == null) {
+            Toasts.showError(messagesBundle.getString("thereIsNoConversionTableNumber"));
+            return;
+        }
+
+        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
+
+        if (oilDensityMassConversionTablePosition.isEmpty()) {
+            Toasts.showError(messagesBundle.getString("enteredDensityAt20DegreeNotFound"));
+            density15 = null;
+            volumeBarrels = null;
+            return;
+        }
+
+        updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
+    }
+
+    public void onVolumeTonsChange() {
+        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
+
+        if (oilDensityMassConversionTablePosition.isEmpty() || volumeTon == null) {
+            volumeBarrels = null;
+            return;
+        }
+
+        updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
+    }
+
+    public void updateDataWithinOilDensityMassConversionTable(String quantityConversionTable) {
+        conversionTableNumber = quantityConversionTable;
+
+        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
+
+        updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
+    }
+
+    private void updateDataWithinOilDensityMassConversionTable(
+            Optional<OilDensityMassConversionTablePositionDto> conversionTablePositionOpt) {
+        if (conversionTablePositionOpt.isPresent()) {
+            var conversionTablePosition = conversionTablePositionOpt.get();
+
+            density15 = conversionTablePosition.getDensity15();
+
+            if (volumeTon == null) {
+                Toasts.showError(messagesBundle.getString("thereIsNoVolumeTonToCalculateVolumeBarrels"));
+                return;
+            }
+
+            volumeBarrels = calculateBarrels(volumeTon, conversionTablePosition.getKbbl());
+
+            transshipmentAct.getPositions()
+                    .forEach(pos ->
+                            updateDataWithinOilDensityMassConversionTableForPositions(pos, conversionTablePosition));
+        }
+    }
+
+    private void updateDataWithinOilDensityMassConversionTableForPositions(
+            TransshipmentActPositionDto actPosition,
+            OilDensityMassConversionTablePositionDto conversionTablePosition) {
+        AmountDto tonAmount = actPosition.getAmount();
+        if (tonAmount != null && tonAmount.getValue() != null) {
+            UomDto barrelUom = uomService.getByCode(Uom.BARREL);
+
+            Optional<AmountDto> positionAmountOpt = findAmount(actPosition.getAdditionalAmounts(), Uom.BARREL);
+            if (positionAmountOpt.isPresent()) {
+                AmountDto positionBarrelAmount = positionAmountOpt.get();
+                actPosition.getAdditionalAmounts().removeIf(aa -> aa.getUom().equals(positionBarrelAmount.getUom()));
+            }
+
+            actPosition.getAdditionalAmounts().add(AmountDto.builder()
+                            .value(calculateBarrels(tonAmount.getValue(), conversionTablePosition.getKbbl()))
+                            .uom(barrelUom)
+                            .build());
+        }
+    }
+
+    private BigDecimal calculateBarrels(BigDecimal tons, BigDecimal kbbl) {
+        if (tons == null || kbbl == null) {
+            return BigDecimal.ZERO;
+        }
+
+        return tons.multiply(kbbl).setScale(3, RoundingMode.DOWN);
+    }
+
+    private Optional<OilDensityMassConversionTablePositionDto> findOilDensityMassConversionTablePosition() {
+        if (!StringUtils.hasText(conversionTableNumber) || density20 == null) {
+            return Optional.empty();
+        }
+
+        return oilDensityMassConversionTableService.findPosition(conversionTableNumber, density20);
+    }
+
+    public boolean hasSeaShipmentConditionFilledFields() {
+        return transshipmentAct != null
+                && transshipmentAct.getPositions().size() > 0
+                && transshipmentAct.getShipmentCondition().isSea()
+                && transshipmentAct.getCargoType() == CargoType.OIL
+                && transshipmentAct.getPositions()
+                    .stream()
+                    .anyMatch(p -> !p.isDeleted());
+    }
+
+    @EqualsAndHashCode
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    private static class ActPosition implements Serializable {
+        LoadingInstructionDto loadingInstruction;
+        TankerloadDto tankerload;
+
+        private ActPosition(TankerloadPositionDto tankerloadPosition) {
+            this.loadingInstruction = tankerloadPosition.getLoadingInstruction();
+            this.tankerload = tankerloadPosition.getTankerload();
+        }
     }
 }

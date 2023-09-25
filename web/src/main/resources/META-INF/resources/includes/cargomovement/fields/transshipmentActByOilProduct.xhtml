@@ -76,14 +76,22 @@
                         </f:facet>
 
                         <p:commandLink styleClass="btn-flat"
-                                       title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                       title="#{portalBundle[(accessLevels.canWrite()
+                                            and not position.deleted) ? 'edit' : 'view']}"
                                        partialSubmit="true"
                                        process="cargoMovementEditorForm:cargoMovementEditor:content"
                                        update="cargoMovementEditorForm:cargoMovementEditor:content"
                                        action="#{transshipmentActPositionEditor.prepare(position)}">
-                            <i class="fa #{(accessLevels.canWrite() ? 'fa-pencil' : 'fa-info')}"/>
+                            <i class="fa #{((accessLevels.canWrite() and not position.deleted) ? 'fa-pencil' : 'fa-info')}"/>
                             <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                         </p:commandLink>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['producer']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{empty position.shipment
+                                                ? position.planBatch.producer.name
+                                                : position.shipment.refinery.name}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['vehicleNumber']}"
@@ -111,24 +119,17 @@
                         <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.previousTransshipmentAct.number}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['shipmentRequest']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.salesOrder.registryNumber}"
                                       rendered="#{not empty position.salesOrder}"/>
                         <h:outputText value="#{position.shipment.shipmentRequest}"
                                       rendered="#{empty position.salesOrder}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['producer']}"
-                              styleClass="short-text">
-                        <h:outputText value="#{empty position.shipment
-                                                ? position.planBatch.producer.name
-                                                : position.shipment.refinery.name}"/>
-                    </p:column>
-
-                    <p:column headerText="#{applicationBundle['actNumberPrevious']}"
-                              styleClass="extra-short">
-                        <h:outputText value="#{position.previousTransshipmentAct.number}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['routeChangeIndicator']}"

@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements;
 
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -24,6 +26,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.YY;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.stream.Collectors.joining;
 
@@ -197,12 +200,14 @@ public class TransportationOrderPlacementService {
                 ? transportationOrderPlacementBundle.getString("oilShort")
                 : transportationOrderPlacementBundle.getString("oilProductShort");
 
-        String registryNumber = planBatch.getTransportationContract().getRegistryNumber();
+        ContractDto transportationContract = planBatch.getTransportationContract();
+        String lastTwoDigitsOfYear = DateUtils.getDateFormatter(YY).format(transportationContract.getStartDate());
+        String registryNumber = transportationContract.getRegistryNumber();
 
-        String removedLetterPrefix = registryNumber.replaceAll(String.format("^%s", cargoType), "");
-        String removedLeadingZeroes = removedLetterPrefix.replaceAll("^0+", "");
+        String lastThreeDigitRegistryNumber = registryNumber.substring(
+                Math.max(0, registryNumber.length() - 3));
 
-        return String.format("%s%s-%05d", cargoType, removedLeadingZeroes, serialNumber);
+        return String.format("%s%s%s-%05d", cargoType, lastTwoDigitsOfYear, lastThreeDigitRegistryNumber, serialNumber);
     }
 
     private String extractExecutiveInfo(LocalUserPresentation currentUser) {

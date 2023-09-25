@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.domain.main.tankerloads;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
-import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import lombok.EqualsAndHashCode;
@@ -14,6 +13,7 @@ import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.AssociationOverride;
 import javax.persistence.AttributeOverride;
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
@@ -23,7 +23,6 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -129,15 +128,32 @@ public class Tankerload {
     String berth;
 
     /**
-     * Раскладка по сервисным участкам, плановый объем.
+     * Список связанных партий отгрузок.
      */
-    @OneToMany(mappedBy = "tankerload")
-    List<PlanBatch> planBatches = new ArrayList<>();
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "tankerload", orphanRemoval = true)
+    List<TankerloadPosition> tankerloadPositions = new ArrayList<>();
 
     /**
-     * Погрузочная инструкция.
+     * Список погрузочных инструкций.
      */
-    @OneToOne
-    @JoinColumn(name = "loading_instruction_id")
-    private LoadingInstruction loadingInstruction;
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "tankerload", orphanRemoval = true)
+    List<LoadingInstruction> loadingInstructions = new ArrayList<>();
+
+    public void setLoadingInstructions(List<LoadingInstruction> instructions) {
+        this.loadingInstructions.clear();
+
+        if (instructions != null) {
+            instructions.forEach(p -> p.setTankerload(this));
+            this.loadingInstructions.addAll(instructions);
+        }
+    }
+
+    public void setTankerloadPositions(List<TankerloadPosition> positions) {
+        this.tankerloadPositions.clear();
+
+        if (positions != null) {
+            positions.forEach(p -> p.setTankerload(this));
+            this.tankerloadPositions.addAll(positions);
+        }
+    }
 }

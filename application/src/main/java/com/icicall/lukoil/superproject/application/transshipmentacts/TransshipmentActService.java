@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationRequestSe
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
@@ -33,7 +34,8 @@ import static java.util.stream.Collectors.toList;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActService {
     TransshipmentActs transshipmentActs;
-    RequestedEntitiesFindQuery<TransshipmentActPosition> requestedEntitiesFindQuery;
+    RequestedEntitiesFindQuery<TransshipmentActPosition> requestedPositionsFindQuery;
+    RequestedEntitiesFindQuery<TransshipmentAct> requestedActsFindQuery;
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
@@ -88,7 +90,13 @@ public class TransshipmentActService {
     }
 
     public Collection<TransshipmentActPosition> getRequestedEntities(@NonNull UUID integrationRequestId) {
-        return requestedEntitiesFindQuery.perform(integrationRequestId);
+        return requestedPositionsFindQuery.perform(integrationRequestId);
+    }
+
+    public Optional<TransshipmentAct> findRequestedEntity(@NonNull UUID integrationRequestId) {
+        return requestedActsFindQuery.perform(integrationRequestId)
+                .stream()
+                .findFirst();
     }
 
     public Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<String> codes,
@@ -108,5 +116,20 @@ public class TransshipmentActService {
                     p.setExternalCode(EntityCodeType.EXTERNAL, externalCode);
                     transshipmentActs.add(p);
                 });
+    }
+
+    @Transactional
+    public void exportTransshipmentActAdditionalInfo(@NotNull UUID transshipmentActId) {
+        integrationRequestService.post(DataFlow.ACT_ADDITIONAL_DOCUMENTS, new ExportEntity() {
+            @Override
+            public String getEntityId() {
+                return transshipmentActId.toString();
+            }
+
+            @Override
+            public Instant getEntityIntegrationVersion() {
+                return null;
+            }
+        });
     }
 }

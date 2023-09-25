@@ -73,10 +73,20 @@
                           required="true"
                           styleClass="col s12 m6"/>
 
-            <super:routeNodeChooser label="#{applicationBundle['operationPoint']}"
+            <super:routeNodeChooser id="operationPoint"
+                                    label="#{applicationBundle['operationPoint']}"
                                     value="#{transshipmentAct.transshipmentPoint}"
                                     required="true"
+                                    disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields()}"
+                                    onChange="onOperationPointChange()"
                                     styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onOperationPointChange"
+                             process="@this operationPoint"
+                             actionListener="#{transshipmentActPositionEditor.setActTransshipmentPoint(transshipmentAct.transshipmentPoint)}"
+                             ignoreComponentNotFound="true"
+                             update="operationPoint transshipmentActByOil:tankerloadPosition"
+                             partialSubmit="true"/>
 
             <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
                                     value="#{transshipmentAct.destinationPoint}"

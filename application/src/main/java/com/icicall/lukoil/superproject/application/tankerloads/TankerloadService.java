@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.application.tankerloads;
 
+import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
@@ -8,6 +10,8 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadActualLoadingDataDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -22,6 +26,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT_WITHOUT_DOTS;
+
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -34,10 +40,16 @@ public class TankerloadService {
     CargoAcceptanceTypes cargoAcceptanceTypes;
     NotifyParties notifyParties;
     LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
+    TankerloadPositions tankerloadPositions;
+    PlanBatchesForAddingToTankerloadPositionsQuery planBatchesForAddingToTankerloadPositionsQuery;
+    TankerloadsForAddingToPlanBatchQuery tankerloadsForAddingToPlanBatchQuery;
     TankerloadMapper mapper;
     CargoAcceptanceTypeMapper cargoAcceptanceTypeMapper;
     NotifyPartyMapper notifyPartyMapper;
     LoadingInstructionDocumentTypeMapper loadingInstructionDocumentTypeMapper;
+    PlanBatchMapper planBatchMapper;
+    TankerloadPositionMapper tankerloadPositionMapper;
+    TankerloadMapper tankerloadMapper;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
@@ -67,26 +79,50 @@ public class TankerloadService {
 
     @Transactional
     public void save(TankerloadDto tankerload) {
-        LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstruction();
-        if (loadingInstruction != null) {
-            if (loadingInstruction.getNumber() == null) {
-                loadingInstruction.setNumber(
-                        generateInstructionNumber(loadingInstruction.getCreationDate()));
-            }
-            tankerload.setLoadingInstruction(loadingInstruction);
+        int emptyInstructionCounter = 0;
+        List<LoadingInstructionDto> instructionsWithNullNumber = tankerload.getLoadingInstructions().stream()
+                .filter(i -> i.getNumber() == null)
+                .collect(Collectors.toList());
+
+        for (LoadingInstructionDto instruction : instructionsWithNullNumber) {
+            emptyInstructionCounter++;
+            instruction.setNumber(generateInstructionNumber(instruction.getCreationDate(),
+                    emptyInstructionCounter));
         }
+
         tankerloads.add(mapper.mapToEntity(tankerload));
     }
 
-    private String generateInstructionNumber(LocalDate creationDate) {
-        Integer nextNumber = loadingInstructions.getNextOrdinalNumberFor(creationDate);
-        return DateUtils.getDateFormatterWithoutDots().format(creationDate)
+    private String generateInstructionNumber(LocalDate creationDate, Integer ordinalNumber) {
+        Integer nextNumber = ordinalNumber + loadingInstructions.getNextOrdinalNumberFor(creationDate);
+        return DateUtils.getDateFormatter(DEFAULT_WITHOUT_DOTS).format(creationDate)
                 + "/" + String.format("%02d", nextNumber);
     }
 
-    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes(Boolean binding) {
-        return loadingInstructionDocumentTypes.getAll(binding).stream()
+    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
+        return loadingInstructionDocumentTypes.getAll().stream()
                 .map(loadingInstructionDocumentTypeMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<PlanBatchDto> getAllAvailableForAddingPlanBatches(LoadingInstructionDto loadingInstruction) {
+        return planBatchesForAddingToTankerloadPositionsQuery.perform(loadingInstruction).stream()
+                .map(planBatchMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<TankerloadPositionDto> getAllTankerloadPositions(
+            @NonNull TankerloadPositionsSearchCriteria searchCriteria) {
+        return tankerloadPositions.getAll(searchCriteria)
+                .stream()
+                .map(tankerloadPositionMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {
+        return tankerloadsForAddingToPlanBatchQuery.perform(planBatch)
+                .stream()
+                .map(tankerloadMapper::mapToDto)
                 .collect(Collectors.toList());
     }
 }

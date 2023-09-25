@@ -8,10 +8,12 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import org.mapstruct.AfterMapping;
-import org.mapstruct.BeforeMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 import java.util.UUID;
@@ -32,24 +34,26 @@ public abstract class TankerloadMapper extends AbstractEntityMapper<Tankerload, 
         return new Tankerload();
     }
 
+    @Mapping(target = "tankerload", ignore = true)
+    protected abstract TankerloadPositionDto tankerloadPositionToTankerloadPositionDto(
+            TankerloadPosition tankerloadPosition);
+
+    @Mapping(target = "tankerload", ignore = true)
+    protected abstract TankerloadPosition tankerloadPositionDtoToTankerloadPosition(
+            TankerloadPositionDto tankerloadPositionDto);
+
     @AfterMapping
-    protected TankerloadDto bind(@MappingTarget TankerloadDto.TankerloadDtoBuilder tankerloadDtoBuilder) {
-        TankerloadDto tankerloadDto = tankerloadDtoBuilder.build();
-        tankerloadDto.getPlanBatches()
+    protected TankerloadDto bind(@MappingTarget TankerloadDto.TankerloadDtoBuilder builder) {
+        TankerloadDto tankerloadDto = builder.build();
+        tankerloadDto.getLoadingInstructions()
                 .forEach(p -> p.setTankerload(tankerloadDto));
         return tankerloadDto;
     }
 
     @AfterMapping
     protected Tankerload bind(@MappingTarget Tankerload tankerload) {
-        tankerload.getPlanBatches()
+        tankerload.getLoadingInstructions()
                 .forEach(p -> p.setTankerload(tankerload));
         return tankerload;
-    }
-
-    @BeforeMapping
-    public void unbind(TankerloadDto source, @MappingTarget Tankerload tankerload) {
-        tankerload.getPlanBatches()
-                .forEach(p -> p.setTankerload(null));
     }
 }

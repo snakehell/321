@@ -9,6 +9,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT;
 
@@ -19,11 +20,11 @@ public final class DateUtils {
     }
 
     public static DateTimeFormatter getDateFormatter(DatePattern datePattern) {
-        return DateTimeFormatter.ofPattern(datePattern.getPattern());
+        return getDateFormatter(datePattern, new Locale("ru"));
     }
 
-    public static DateTimeFormatter getDateFormatterWithoutDots() {
-        return DateTimeFormatter.ofPattern("ddMMyyyy");
+    public static DateTimeFormatter getDateFormatter(DatePattern datePattern, Locale locale) {
+        return DateTimeFormatter.ofPattern(datePattern.getPattern(), locale);
     }
 
     public static LocalDate getStartOfMonth(@NonNull LocalDate date) {
@@ -47,7 +48,11 @@ public final class DateUtils {
     @Getter
     public enum DatePattern {
         DEFAULT("dd.MM.yyyy"),
-        MM("MM");
+        DEFAULT_WITHOUT_DOTS("ddMMyyyy"),
+        MM("MM"),
+        MONTH_WORD("MMMM"),
+        DD("dd"),
+        YY("yy");
 
         String pattern;
     }

@@ -1,0 +1,13 @@
+COMMENT ON VIEW v_processing_consignments_data IS 'Данные партий закупки сырья';
+COMMENT ON COLUMN v_processing_consignments_data.M_Y IS 'Месяц поставки';
+COMMENT ON COLUMN v_processing_consignments_data.CON_ID IS 'ID партии';
+COMMENT ON COLUMN v_processing_consignments_data.CON_QUANTITY IS 'Объем, т';
+COMMENT ON COLUMN v_processing_consignments_data.BO_ID IS 'код S/4HANA номинации';
+COMMENT ON COLUMN v_processing_consignments_data.PURCH_CONTRACT_NUM IS 'Реестровый номер Закупочного контракта';
+COMMENT ON COLUMN v_processing_consignments_data.GR_DISTR_ID IS '';
+COMMENT ON COLUMN v_processing_consignments_data.PRODUCER_CODE IS 'КССС-код Производителя';
+COMMENT ON COLUMN v_processing_consignments_data.OWNER_CODE IS 'КССС-код Контрагента';
+COMMENT ON COLUMN v_processing_consignments_data.DIRECTION IS 'Направление поставки (название)';
+COMMENT ON COLUMN v_processing_consignments_data.DIRECTION_CODE IS 'Направление поставки (КССС-код)';
+COMMENT ON COLUMN v_processing_consignments_data.MATERIAL_CODE IS 'Груз (КССС-код)';
+COMMENT ON COLUMN v_processing_consignments_data.MATERIAL_NAME IS 'Груз (название)';

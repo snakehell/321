@@ -68,6 +68,12 @@ public class Shipment {
     String shipmentRequest;
 
     /**
+     * Код строки заявки на отгрузку в ИСУ Поставки.
+     */
+    @Column(name = "shipment_request_position")
+    String shipmentRequestPosition;
+
+    /**
      * Код строки разнарядки.
      */
     @Column(name = "position_number", nullable = false)
@@ -226,9 +232,27 @@ public class Shipment {
     String orderNumberLukoil;
 
     /**
+     * Код строки разнарядки (месячной) ИСУ ЛУКОЙЛ / ИСУ ЛЛК.
+     */
+    @Column(name = "order_position_lukoil")
+    String orderPositionLukoil;
+
+    /**
      * Станция пограничного перехода.
      */
     @ManyToOne
     @JoinColumn(name = "border_crossing_station_id")
     RouteNode borderCrossingStation;
+
+    /**
+     * Дата отгрузки.
+     */
+    @Column(name = "shipping_date")
+    LocalDate shippingDate;
+
+    /**
+     * Идентификатор системы-отправителя.
+     */
+    @Column(name = "system_sender")
+    String systemSender;
 }

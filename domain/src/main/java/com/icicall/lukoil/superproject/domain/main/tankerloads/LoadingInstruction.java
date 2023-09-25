@@ -2,12 +2,15 @@ package com.icicall.lukoil.superproject.domain.main.tankerloads;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.LoadType;
+import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
+import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
@@ -62,12 +65,35 @@ public class LoadingInstruction {
     LocalDate creationDate;
 
     /**
+     * Сорт нефти.
+     */
+    @ManyToOne
+    @JoinColumn(name = "oil_type_id")
+    OilType oilType;
+
+    /**
      * Контрагент.
      */
     @ManyToOne
     @JoinColumn(name = "counterparty_id", nullable = false)
     @NotNull
     Counterparty counterparty;
+
+    /**
+     * Танкерная номинация.
+     */
+    @ManyToOne
+    @JoinColumn(name = "tankerload_id", nullable = false)
+    @NotNull
+    Tankerload tankerload;
+
+    /**
+     * Покупатель.
+     */
+    @ManyToOne
+    @JoinColumn(name = "customer_id", nullable = false)
+    @NotNull
+    Counterparty customer;
 
     /**
      * Адресат.
@@ -123,6 +149,14 @@ public class LoadingInstruction {
      */
     @Column(name = "signing_conditions")
     String signingConditions;
+
+    /**
+     * Пункт разгрузки.
+     */
+    @ManyToOne
+    @JoinColumn(name = "unload_point_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    UnloadPoint unloadPoint;
 
     /**
      * Документы инструкции.
