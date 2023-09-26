@@ -61,7 +61,7 @@ public class ShipmentCondition {
     /**
      * Тип транспортировки.
      */
-    @Column(name = "transportation_type", nullable = false)
+    @Column(name = "transportation_type")
     @Enumerated(EnumType.STRING)
     TransportationType transportationType;
 }
