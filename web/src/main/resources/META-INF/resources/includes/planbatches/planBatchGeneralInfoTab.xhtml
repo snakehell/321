@@ -171,7 +171,7 @@
 
             <super:contractDataChooser id="salesDataContract"
                                        value="#{planBatchEditor.salesContractData}"
-                                       label="#{applicationBundle['salesContract']}"
+                                       label="#{applicationBundle['salesAgencyContract']}"
                                        contractType="#{ContractType.SD}"
                                        cargoType="#{planBatchType eq PlanBatchType.AGENT_OIL
                                                         ? null
@@ -183,7 +183,9 @@
                                                     ? planBatch.producer
                                                     : planBatch.customer}"
                                        required="true"
-                                       rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
+                                       rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                                    or planBatchType eq PlanBatchType.AGENT_OIL}"
                                        onChange="onSalesContractDataChange()"
                                        styleClass="col s12 m6"/>
 
@@ -268,8 +270,7 @@
                          label="#{applicationBundle['incoterms1']}"
                          value="#{planBatchEditor.salesContractData.supplyConditionName}"
                          rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                        or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                          disabled="true"
                          styleClass="col s12 m6"/>
 
@@ -277,8 +278,7 @@
                          label="#{applicationBundle['incoterms2']}"
                          value="#{planBatchEditor.salesContractData.supplyDirectionName}"
                          rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                        or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                                        or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                          disabled="true"
                          styleClass="col s12 m6"/>
 
@@ -316,7 +316,7 @@
 
             <super:counterpartyChooser value="#{planBatch.exporter}"
                                        label="#{applicationBundle['exporter']}"
-                                       rendered="#{planBatchType eq PlanBatchType.OIL_PRODUCTS
+                                       rendered="#{(planBatch.market eq Market.EXPORT and planBatchType eq PlanBatchType.OIL_PRODUCTS)
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION}"
                                        required="true"
                                        styleClass="col s12 m6"/>
@@ -358,11 +358,16 @@
                                        styleClass="col s12 m6"/>
         </div>
 
-            <div jsf:rendered="#{planBatchEditor.renderedTankerloadsPositionsTable}" class="editor-block">
+            <div jsf:rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                    or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                 class="editor-block">
+
                 <div class="row">
                     <h:outputText value="#{applicationBundle['tankerloads']}"
                                   styleClass="editor-block-title"/>
                 </div>
+
                 <p:dataTable id="tankerloadPositionsTable"
                              value="#{planBatchEditor.planBatchTankerloadPositions}"
                              var="tankerloadPosition"

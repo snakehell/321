@@ -567,7 +567,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         planBatch.setConsignor(getLukoilCounterparty());
 
-        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS
+        if ((planBatch.getMarket() == Market.EXPORT && planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS)
                 || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION) {
 
             planBatch.setExporter(getLukoilCounterparty());
@@ -645,8 +645,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
 
             SupplyConditionDto supplyCondition = salesContractData.getSupplyConditionId() != null
                     ? supplyConditionService.get(salesContractData.getSupplyConditionId())
@@ -714,8 +713,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setSalesContract(salesContract);
 
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
 
             CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomerId());
             planBatch.setCustomer(customer);
@@ -735,19 +733,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 : null;
 
         planBatch.setSalesContractPosition(salesContractPosition);
-
-        if (planBatch.getCargoType() == CargoType.OIL_PRODUCT) {
-            setMaterialFromContractPosition(planBatch.getSalesContractPosition());
-        }
-
         planBatch.setCustomCargoDeclaration(null);
         planBatch.setTemporaryCustomCargoDeclaration(null);
     }
 
     public void onCustomerChange() {
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
 
             salesContractData = null;
             planBatch.setSalesContract(null);
@@ -756,6 +748,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setSupplyDirection(null);
             planBatch.setMaterial(null);
             planBatch.setOilType(null);
+            planBatch.setCustomCargoDeclaration(null);
+            planBatch.setTemporaryCustomCargoDeclaration(null);
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
             planBatch.setCustomCargoDeclaration(null);
             planBatch.setTemporaryCustomCargoDeclaration(null);
         }
@@ -1055,16 +1052,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 break;
             }
         }
-    }
-
-    public boolean isRenderedTankerloadsPositionsTable() {
-        if (planBatch != null) {
-            PlanBatchType planBatchType = planBatch.getBusinessOperation().getPlanBatchType();
-            return planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                    || planBatchType == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                    || planBatchType == PlanBatchType.OIL_PRODUCTS;
-        }
-        return false;
     }
 
     public boolean isLastTankerloadPosition(TankerloadPositionDto position) {
