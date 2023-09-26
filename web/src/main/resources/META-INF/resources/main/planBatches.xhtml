@@ -69,6 +69,14 @@
                             </div>
 
                             <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.departurePoint.name}">
+                                <h:outputText value="#{applicationBundle['departurePoint']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.filters.departurePoint.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
                                  jsf:rendered="#{not empty planBatchesManager.filters.purchaseContract}">
                                 <h:outputText value="#{applicationBundle['purchaseContract']}: "
                                               styleClass="label"/>
@@ -250,6 +258,10 @@
                             <super:counterpartyChooser label="#{applicationBundle['producer']}"
                                                        value="#{filters.producer}"
                                                        styleClass="col s12 m6 xl12"/>
+
+                            <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
+                                                    value="#{filters.departurePoint}"
+                                                    styleClass="col s12 m6 xl12"/>
 
                             <super:salesPlaceChooser label="#{applicationBundle['supplyDirection']}"
                                                           value="#{filters.salesPlace}"
@@ -524,6 +536,14 @@
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.producerName}">
                             <h:outputText value="#{item.producerName}"/>
+                        </p:column>
+
+                        <p:column id="departurePoint"
+                                  headerText="#{applicationBundle['departurePoint']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('departurePoint')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.departurePointName}">
+                            <h:outputText value="#{item.departurePointName}"/>
                         </p:column>
 
                         <p:column id="supplyDirection"
