@@ -22,6 +22,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -34,6 +35,7 @@ import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverte
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.PlanBatchTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SalesPlaceConverter;
 import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
@@ -339,6 +341,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
         WorkplaceFilter<Collection<BusinessOperationDto>> businessOperationFilter;
         WorkplaceFilter<Collection<CounterpartyDto>> resourceOwnersFilter;
+        WorkplaceFilter<RouteNodeDto> departurePointFilter;
 
         final String userId;
         final String userName;
@@ -356,6 +359,7 @@ public class PlanBatchesManager implements Serializable {
         List<TransferStatus> transferStatuses;
         List<BusinessOperationDto> businessOperations;
         List<CounterpartyDto> resourceOwners;
+        RouteNodeDto departurePoint;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -371,7 +375,8 @@ public class PlanBatchesManager implements Serializable {
                        ShipmentConditionConverter shipmentConditionConverter,
                        TransferStatusesFilterConverter transferStatusesFilterConverter,
                        BusinessOperationsFilterConverter businessOperationsFilterConverter,
-                       CounterpartiesFilterConverter counterpartiesFilterConverter) {
+                       CounterpartiesFilterConverter counterpartiesFilterConverter,
+                       RouteNodeFilterConverter routeNodeFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.userId = currentUser.getId();
@@ -388,7 +393,8 @@ public class PlanBatchesManager implements Serializable {
                     shipmentConditionConverter,
                     transferStatusesFilterConverter,
                     businessOperationsFilterConverter,
-                    counterpartiesFilterConverter);
+                    counterpartiesFilterConverter,
+                    routeNodeFilterConverter);
 
             setFiltersValues(availableCargoTypes);
         }
@@ -404,7 +410,8 @@ public class PlanBatchesManager implements Serializable {
                                    ShipmentConditionConverter shipmentConditionConverter,
                                    TransferStatusesFilterConverter transferStatusesFilterConverter,
                                    BusinessOperationsFilterConverter businessOperationsFilterConverter,
-                                   CounterpartiesFilterConverter counterpartiesFilterConverter) {
+                                   CounterpartiesFilterConverter counterpartiesFilterConverter,
+                                   RouteNodeFilterConverter routeNodeFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
@@ -422,6 +429,7 @@ public class PlanBatchesManager implements Serializable {
             businessOperationFilter = new WorkplaceFilter<>("businessOperationFilter",
                     businessOperationsFilterConverter);
             resourceOwnersFilter = new WorkplaceFilter<>("resourceOwnersFilter", counterpartiesFilterConverter);
+            departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
@@ -459,6 +467,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(new ArrayList<>()));
             resourceOwners = new ArrayList<>(workplaceSettings.getFilterValue(resourceOwnersFilter)
                     .orElse(new ArrayList<>()));
+            departurePoint = workplaceSettings.getFilterValue(departurePointFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -476,6 +486,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.setFilterValue(businessOperationFilter, businessOperations);
             workplaceSettings.setFilterValue(resourceOwnersFilter, resourceOwners);
+            workplaceSettings.setFilterValue(departurePointFilter, departurePoint);
             workplaceSettings.save();
         }
 
@@ -500,6 +511,7 @@ public class PlanBatchesManager implements Serializable {
                     .transferStatuses(transferStatuses)
                     .businessOperations(businessOperations)
                     .resourceOwnerIds(resourceOwnerIds)
+                    .departurePoint(departurePoint)
                     .build();
         }
 

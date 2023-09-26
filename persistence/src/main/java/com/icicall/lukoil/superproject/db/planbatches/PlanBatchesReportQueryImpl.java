@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConv
 import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
+import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -95,6 +96,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
     private static final CustomCargoDeclarations TEMPORARY_CUSTOM_CARGO_DECLARATIONS
             = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
+    private static final RouteNodes DEPARTURE_POINT = ROUTE_NODES.as("departure_point");
+    private static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
 
     Jooq jooq;
 
@@ -124,7 +127,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         BUSINESS_OPERATIONS.TRANSPORTABLE,
                         COUNTERPARTIES.NAME,
                         SUPPLY_DIRECTIONS.NAME,
-                        ROUTE_NODES.NAME,
+                        DESTINATION_POINT.NAME,
+                        DEPARTURE_POINT.NAME,
                         PLAN_BATCHES.SHIPPING_PERIOD,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         OIL_TYPES.NAME,
@@ -173,7 +177,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(SALES_ORDERS).on(PLAN_BATCHES.SALES_ORDER_ID.eq(SALES_ORDERS.ID))
                 .leftJoin(SHIPMENT_CONDITIONS).on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
-                .leftJoin(ROUTE_NODES).on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(ROUTE_NODES.ID))
+                .leftJoin(DEPARTURE_POINT).on(PLAN_BATCHES.DEPARTURE_POINT_ID.eq(DEPARTURE_POINT.ID))
+                .leftJoin(DESTINATION_POINT).on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(DESTINATION_POINT.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .leftJoin(CUSTOM_CARGO_DECLARATIONS).on(PLAN_BATCHES.CCD_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
@@ -222,7 +227,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .planBatchType(planBatchType)
                 .producerName(row.get(COUNTERPARTIES.NAME))
                 .supplyDirectionName(row.get(SUPPLY_DIRECTIONS.NAME))
-                .destinationPointName(row.get(ROUTE_NODES.NAME))
+                .departurePointName(row.get(DEPARTURE_POINT.NAME))
+                .destinationPointName(row.get(DESTINATION_POINT.NAME))
                 .salesPlaceName(row.get(SALES_PLACES.NAME))
                 .shippingPeriod(YearMonth.from(row.get(PLAN_BATCHES.SHIPPING_PERIOD)))
                 .cargoName(buildCargoName(row, cargoType))
@@ -312,6 +318,11 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
         if (!CollectionUtils.isEmpty(searchCriteria.getResourceOwnerIds())) {
             condition = condition.and(PLAN_BATCHES.RESOURCE_OWNER_ID.in(searchCriteria.getResourceOwnerIds()));
+        }
+
+        if (searchCriteria.getDeparturePoint() != null) {
+            condition = condition.and(
+                    PLAN_BATCHES.DEPARTURE_POINT_ID.eq(searchCriteria.getDeparturePoint().getId()));
         }
 
         return condition;
