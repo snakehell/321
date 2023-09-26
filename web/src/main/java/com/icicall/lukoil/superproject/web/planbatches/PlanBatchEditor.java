@@ -434,6 +434,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         return ServicePaymentTotalSumDto.builder()
+                .serviceCostForOneTonTotal(getTotal(payments, OrderServicePaymentDto::getServiceCostForOneTon))
                 .paymentSumTotal(getTotal(payments, OrderServicePaymentDto::getPaymentSum))
                 .taxSumTotal(getTotal(payments, OrderServicePaymentDto::getTaxSum))
                 .totalSumTotal(getTotal(payments, OrderServicePaymentDto::getTotalSum))
@@ -1089,6 +1090,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Builder
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class ServicePaymentTotalSumDto implements Serializable {
+        BigDecimal serviceCostForOneTonTotal;
         BigDecimal paymentSumTotal;
         BigDecimal taxSumTotal;
         BigDecimal totalSumTotal;

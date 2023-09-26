@@ -284,15 +284,19 @@
                             </f:facet>
                         </p:column>
 
-                        <p:column styleClass="numeric"/>
-
-                        <p:column styleClass="nested-table-holder" colspan="6">
+                        <p:column styleClass="nested-table-holder" colspan="7">
                             <f:facet name="footer">
                                 <p:dataTable id="serviceCostSumsTable"
                                              value="#{planBatchEditor.servicePaymentTotalSums}"
                                              var="row"
                                              tableStyleClass="if-data-table service-cost hidden-thead-table"
                                              emptyMessage="">
+
+                                    <p:column styleClass="numeric total">
+                                        <h:outputText value="#{row.serviceCostForOneTonTotal}">
+                                            <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                        </h:outputText>
+                                    </p:column>
 
                                     <p:column styleClass="numeric total">
                                         <h:outputText value="#{row.paymentSumTotal}">
