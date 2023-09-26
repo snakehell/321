@@ -1,5 +1,6 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
@@ -8,9 +9,12 @@
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
 
+    <c:set var="transshipmentAct"
+           value="#{cargoMovementEditor.transshipmentAct}"/>
+
     <h:form id="cargoMovementEditorForm">
         <i:editor id="cargoMovementEditor"
-                  title="#{cargoMovementEditor.transshipmentActName}"
+                  title="#{transshipmentAct.actType.name}"
                   controller="#{cargoMovementEditor}"
                   validator="#{cargoMovementEditor.validate()}"
                   editable="#{accessLevels.canWrite()}"
@@ -26,7 +30,7 @@
 
                 <p:tab id="cargoMovementQualitativeInfoTab"
                        title="#{applicationBundle['qualitativeCharacteristics']}"
-                       rendered="#{cargoMovementEditor.transshipmentAct.cargoType == CargoType.OIL}"
+                       rendered="#{transshipmentAct.cargoType == CargoType.OIL}"
                        titleStyleClass="tab">
                     <ui:include src="cargoMovementQualityParamsTab.xhtml"/>
                 </p:tab>

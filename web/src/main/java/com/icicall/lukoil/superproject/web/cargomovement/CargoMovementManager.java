@@ -107,7 +107,6 @@ public class CargoMovementManager implements Serializable {
     private void sortItems() {
         Consumer<List<CargoMovementReportDto>> sorter = items ->
                 items.sort(Comparator.comparing(CargoMovementReportDto::getDate, nullsLast(reverseOrder()))
-                        .thenComparing(dto -> dto.getOperation().getSortNumber(), nullsLast(naturalOrder()))
                         .thenComparing(dto -> dto.getShipmentCondition().getName(), nullsLast(naturalOrder()))
                         .thenComparing(CargoMovementReportDto::getMtrName, nullsLast(naturalOrder()))
                         .thenComparing(dto -> dto.getOperationPoint().getName(), nullsLast(naturalOrder())));

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -33,9 +34,14 @@ public class CreateTransshipmentActPopup implements Serializable {
     @Setter
     CargoType cargoType;
 
+    @Getter
+    @Setter
+    TransshipmentActTypeDto actType;
+
     public boolean prepare() {
         cargoType = null;
         shipmentCondition = null;
+        actType = null;
 
         return true;
     }
@@ -45,6 +51,7 @@ public class CreateTransshipmentActPopup implements Serializable {
 
         return TransshipmentActDto.builder()
                 .date(LocalDate.now())
+                .actType(actType)
                 .operation(operation)
                 .cargoType(cargoType)
                 .shipmentCondition(shipmentCondition)
