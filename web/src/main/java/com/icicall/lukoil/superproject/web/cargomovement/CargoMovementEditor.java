@@ -11,7 +11,6 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -55,14 +54,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final UomService uomService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final OilDensityMassConversionTableService oilDensityMassConversionTableService;
-    final ResourceBundle applicationBundle;
     final ResourceBundle messagesBundle;
 
     @Getter
     TransshipmentActDto transshipmentAct;
-
-    @Getter
-    String transshipmentActName;
 
     @Getter
     @Setter
@@ -114,7 +109,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Override
     public void prepare(TransshipmentActDto transshipmentAct) {
         this.transshipmentAct = transshipmentAct;
-        setTransshipmentActName();
         fillVolumes();
         fillVolumeWeightRecalculationParams();
     }
@@ -285,24 +279,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         if (transshipmentAct.getCargoType() == CargoType.OIL) {
             transshipmentAct.setMaterial(mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL));
         }
-    }
-
-    private void setTransshipmentActName() {
-        if (transshipmentAct == null) {
-            return;
-        }
-
-        if (transshipmentAct.getShipmentCondition() != null
-                && transshipmentAct.getShipmentCondition().isSea()
-                && transshipmentAct.getOperation() == Operation.DISPATCH) {
-
-            transshipmentActName = applicationBundle.getString("billOfLading");
-            return;
-        }
-
-        transshipmentActName = transshipmentAct.getOperation() == Operation.RECEIPT
-                ? applicationBundle.getString("acceptanceAct")
-                : applicationBundle.getString("shipmentAct");
     }
 
     private void fillVolumes() {

@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourcenode
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
 import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
+import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeMapper;
 import com.icicall.lukoil.superproject.application.volumeweightrecalculationparams.VolumeWeightRecalculationParamMapper;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto.TransshipmentActDtoBuilder;
@@ -27,7 +28,8 @@ import java.util.UUID;
         AmountMapper.class,
         TransshipmentActPositionMapper.class,
         VolumeWeightRecalculationParamMapper.class,
-        AdditionalDocumentMapper.class
+        AdditionalDocumentMapper.class,
+        TransshipmentActTypeMapper.class
 })
 public abstract class TransshipmentActMapper extends AbstractEntityMapper<TransshipmentAct, TransshipmentActDto, UUID>
         implements DtoMapper<TransshipmentAct, TransshipmentActDto> {

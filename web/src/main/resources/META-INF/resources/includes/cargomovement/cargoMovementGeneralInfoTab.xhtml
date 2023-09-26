@@ -11,7 +11,7 @@
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.Operation"
-                       var="DocumentType"/>
+                       var="Operation"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
                        var="ApprovalStatus"/>
 
@@ -27,12 +27,11 @@
 
             <i:selectOneMenu value="#{transshipmentAct.operation}"
                              label="#{applicationBundle['operation']}"
-                             disabled="true"
                              styleClass="col s12 m6">
                 <f:selectItem/>
-                <f:selectItems value="#{DocumentType.values()}"
-                               var="documentType"
-                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, documentType)}"/>
+                <f:selectItems value="#{Operation.values()}"
+                               var="operation"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, operation)}"/>
             </i:selectOneMenu>
 
             <i:selectOneMenu value="#{transshipmentAct.cargoType}"

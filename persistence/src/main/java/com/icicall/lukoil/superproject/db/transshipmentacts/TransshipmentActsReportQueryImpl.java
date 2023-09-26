@@ -6,9 +6,11 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSea
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.ActionTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.OperationConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
@@ -44,6 +46,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -84,6 +87,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val transshipmentInfo = buildTransshipmentInfo();
         val operationConverter = new OperationConverter();
         val cargoTypeConverter = new CargoTypeConverter();
+        val actionTypeConverter = new ActionTypeConverter();
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -96,6 +100,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         availableMtrClasses.field(CARGO_TYPE),
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        TRANSSHIPMENT_ACT_TYPES.ID,
+                        TRANSSHIPMENT_ACT_TYPES.NAME,
+                        TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE,
                         TRANSSHIPMENT_ACTS.OPERATION,
                         TRANSSHIPMENT_ACTS.VALUE,
                         UOMS.CODE,
@@ -119,6 +126,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
                 .join(transshipmentPoint).on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(transshipmentPoint.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .leftJoin(destinationPoint).on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
                 .leftJoin(TANKERS).on(TRANSSHIPMENT_ACTS.TANKER_ID.eq(TANKERS.ID))
                 .leftJoin(UOMS).on(TRANSSHIPMENT_ACTS.UOM_ID.eq(UOMS.ID))
@@ -135,6 +144,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
+                            .actType(buildTransshipmentActType(r, actionTypeConverter))
                             .dataType(ReportDataType.TRANSSHIPMENT)
                             .cargoMovementStatus(resolveStatus(volume, operation, transshipmentVolume))
                             .shipmentCondition(buildShipmentCondition(r))
@@ -277,6 +287,14 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .leftJoin(SHIPMENTS).on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(PLAN_BATCHES).on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
                 .where(condition));
+    }
+
+    private TransshipmentActTypeDto buildTransshipmentActType(Record record, ActionTypeConverter converter) {
+        return TransshipmentActTypeDto.builder()
+                .id(record.get(TRANSSHIPMENT_ACT_TYPES.ID))
+                .name(record.get(TRANSSHIPMENT_ACT_TYPES.NAME))
+                .actionType(record.get(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE, converter))
+                .build();
     }
 
     private ShipmentConditionDto buildShipmentCondition(Record record) {

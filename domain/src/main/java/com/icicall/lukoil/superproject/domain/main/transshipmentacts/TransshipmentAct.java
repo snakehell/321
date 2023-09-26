@@ -74,11 +74,19 @@ public class TransshipmentAct {
     LocalDate date;
 
     /**
+     * Тип документа.
+     */
+    @ManyToOne
+    @JoinColumn(name = "transshipment_act_type_id", nullable = false)
+    @NotNull
+    TransshipmentActType actType;
+
+    /**
      * Тип операции.
      * RECEIPT (прием, код в WS S4HANA - 1)
      * DISPATCH (отгрузка, код в WS S4HANA - 2)
      */
-    @Column(name = "operation", nullable = false)
+    @Column(name = "operation")
     @Enumerated(EnumType.STRING)
     @NotNull
     Operation operation;

@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourcenode
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
 import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
+import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeMapper;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import org.mapstruct.Mapper;
@@ -18,7 +19,8 @@ import java.util.UUID;
         ShipmentConditionMapper.class,
         RouteNodeMapper.class,
         TankerMapper.class,
-        AmountMapper.class
+        AmountMapper.class,
+        TransshipmentActTypeMapper.class
 })
 public abstract class TransshipmentActShortMapper
         extends AbstractEntityMapper<TransshipmentAct, TransshipmentActDto, UUID> {
