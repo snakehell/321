@@ -122,6 +122,16 @@
                                     <f:converter converterId="BusinessOperationsConverter"/>
                                 </h:outputText>
                             </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.headLossCalculated}">
+                                <h:outputText value="#{applicationBundle['lossesCalculation']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.filters.headLossCalculated eq true
+                                                                    ? applicationBundle['onHead']
+                                                                    : applicationBundle['onTail']}"
+                                              styleClass="value"/>
+                            </div>
                         </div>
 
                         <div class="row info-row">
@@ -254,6 +264,16 @@
                                                var="businessOperation"
                                                itemLabel="#{businessOperation.documentNumber}"/>
                             </i:selectManyMenu>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['lossesCalculation']}"
+                                             value="#{filters.headLossCalculated}">
+                                <f:selectItem/>
+                                <f:selectItem itemLabel="#{applicationBundle['onHead']}"
+                                              itemValue="true"/>
+                                <f:selectItem itemLabel="#{applicationBundle['onTail']}"
+                                              itemValue="false"/>
+                            </i:selectOneMenu>
 
                             <super:counterpartyChooser label="#{applicationBundle['producer']}"
                                                        value="#{filters.producer}"

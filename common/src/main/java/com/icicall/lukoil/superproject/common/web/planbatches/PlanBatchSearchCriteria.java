@@ -43,4 +43,5 @@ public class PlanBatchSearchCriteria {
     List<BusinessOperationDto> businessOperations;
     List<UUID> resourceOwnerIds;
     RouteNodeDto departurePoint;
+    Boolean headLossCalculated;
 }
