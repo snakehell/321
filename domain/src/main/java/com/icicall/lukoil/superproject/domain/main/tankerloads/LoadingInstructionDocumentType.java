@@ -42,6 +42,20 @@ public class LoadingInstructionDocumentType {
     String name;
 
     /**
+     * Количество копий.
+     */
+    @Column(name = "default_copies_number", nullable = false)
+    @NotBlank
+    String defaultCopiesNumber;
+
+    /**
+     * Количество оригиналов.
+     */
+    @Column(name = "default_originals_number", nullable = false)
+    @NotBlank
+    String defaultOriginalsNumber;
+
+    /**
      * Обязательный документ.
      */
     @Column(name = "binding", nullable = false)

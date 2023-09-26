@@ -18,5 +18,7 @@ public class LoadingInstructionDocumentTypeDto implements Serializable, Identifi
     @EqualsAndHashCode.Include
     UUID id;
     String name;
+    String defaultCopiesNumber;
+    String defaultOriginalsNumber;
     boolean binding;
 }

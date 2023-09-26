@@ -79,11 +79,17 @@ public class LoadingInstructionEditor {
         this.allAvailablePlantBatches = getAllPlanBatches();
         opened = true;
 
+        sortDocuments();
         fillDetails();
         fillOilType();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
+    }
+
+    private void sortDocuments() {
+        loadingInstruction.getDocuments()
+                .sort(Comparator.comparing(LoadingInstructionDocumentDto::getOrdinalNumber));
     }
 
     private void fillDetails() {
@@ -152,11 +158,16 @@ public class LoadingInstructionEditor {
     }
 
     public void createEmptyDocument() {
-        loadingInstruction.getDocuments().add(LoadingInstructionDocumentDto.builder()
-                .id(UUID.randomUUID())
-                .originalsNumber("1")
-                .copiesNumber("6")
-                .build());
+        getAllAvailableDocumentTypes()
+                .stream()
+                .findFirst()
+                .ifPresent(document -> loadingInstruction.getDocuments().add(
+                        LoadingInstructionDocumentDto.builder()
+                                .id(UUID.randomUUID())
+                                .originalsNumber(document.getDefaultOriginalsNumber())
+                                .copiesNumber(document.getDefaultCopiesNumber())
+                                .ordinalNumber((short) loadingInstruction.getDocuments().size())
+                                .build()));
     }
 
     public void removeDocument(LoadingInstructionDocumentDto loadingInstructionDocument) {

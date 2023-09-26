@@ -38,6 +38,15 @@ public class LoadingInstructionDocument {
     UUID id;
 
     /**
+     * Порядковый номер. <br>
+     * (Нужен для формирования правильной последовательности
+     *  при внесении изменений в сущность документа)
+     */
+    @Column(name = "ordinal_number", nullable = false)
+    @NotNull
+    Short ordinalNumber;
+
+    /**
      * Документ инструкции.
      */
     @ManyToOne
