@@ -31,6 +31,7 @@
                                 value="#{tankerload.departurePoint}"
                                 required="true"
                                 onChange="onGeneralPortChange()"
+                                shipmentCondition="#{tankerloadsManager.seaShipmentCondition}"
                                 styleClass="col s12 m6"/>
 
         <p:remoteCommand name="onGeneralPortChange"
@@ -129,6 +130,7 @@
 
         <super:routeNodeChooser label="#{applicationBundle['unloadingPort']}"
                                 value="#{tankerload.destinationPoint}"
+                                shipmentCondition="#{tankerloadsManager.seaShipmentCondition}"
                                 styleClass="col s12 m6"/>
 
         <i:selectOneMenu value="#{tankerloadEditor.loadingStatus}"

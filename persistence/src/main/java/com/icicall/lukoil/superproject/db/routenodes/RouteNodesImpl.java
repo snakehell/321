@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.routenodes;
 
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodes;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
@@ -108,6 +109,17 @@ public class RouteNodesImpl implements RouteNodes {
                         .getCounterpartyLinkSearchCondition().getCounterpartyId())));
             }
         }
+
+        if (searchCriteria.getTransportationType() != null) {
+            condition = condition.and(
+                    ROUTE_NODES.TRANSPORTATION_TYPE.eq(searchCriteria.getTransportationType().name()));
+
+            if (searchCriteria.getCargoType() != null
+                    && searchCriteria.getTransportationType() == TransportationType.PIPE) {
+                condition = condition.and(ROUTE_NODES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+            }
+        }
+
         return condition;
     }
 

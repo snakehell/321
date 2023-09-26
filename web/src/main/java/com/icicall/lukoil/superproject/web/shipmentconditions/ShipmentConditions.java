@@ -50,4 +50,11 @@ public class ShipmentConditions {
 
         return getVisibleValues();
     }
+
+    public ShipmentConditionDto getByCode(String code) {
+        return getAllValues().stream()
+                .filter(sc -> sc.getCode().equals(code))
+                .findAny()
+                .orElseThrow();
+    }
 }

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.shipmentconditions;
 
+import com.icicall.lukoil.superproject.domain.main.enums.TransportationType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -9,6 +10,8 @@ import lombok.experimental.FieldDefaults;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
@@ -55,4 +58,10 @@ public class ShipmentCondition {
     @NotNull
     boolean visible;
 
+    /**
+     * Тип транспортировки.
+     */
+    @Column(name = "transportation_type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    TransportationType transportationType;
 }

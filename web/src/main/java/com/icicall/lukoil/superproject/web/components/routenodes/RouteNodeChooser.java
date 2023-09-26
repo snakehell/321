@@ -1,7 +1,10 @@
 package com.icicall.lukoil.superproject.web.components.routenodes;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.routenodes.CounterpartyLinkSearchCondition;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -16,6 +19,8 @@ public class RouteNodeChooser extends UINamingContainer {
                 .counterpartyLinkSearchCondition(getCounterpartyLinkCondition())
                 .nameOrKnoteTemplate(getNameOrKnoteTemplate())
                 .code(getCode())
+                .transportationType(convertToTransportationType())
+                .cargoType(getCargoType())
                 .build();
     }
 
@@ -45,8 +50,70 @@ public class RouteNodeChooser extends UINamingContainer {
         return CounterpartyLinkSearchCondition.buildIncludableCondition(addableCounterpartyFilter);
     }
 
+    private TransportationType convertToTransportationType() {
+        ShipmentConditionDto shipmentCondition = getShipmentCondition();
+
+        if (shipmentCondition == null) {
+            return null;
+        }
+
+        return shipmentCondition.getTransportationType();
+    }
+
+    public ShipmentConditionDto getShipmentCondition() {
+        ShipmentConditionDto shipmentCondition = getConfiguredShipmentCondition();
+
+        if (shipmentCondition != null) {
+            return shipmentCondition;
+        }
+
+        return (ShipmentConditionDto) getStateHelper().get(PropertyKeys.chosenShipmentCondition);
+    }
+
+    public ShipmentConditionDto getConfiguredShipmentCondition() {
+        return (ShipmentConditionDto) getStateHelper().eval(PropertyKeys.shipmentCondition);
+    }
+
+    public void setShipmentCondition(ShipmentConditionDto shipmentCondition) {
+        getStateHelper().put(PropertyKeys.chosenShipmentCondition, shipmentCondition);
+    }
+
+    public CargoType getCargoType() {
+        CargoType cargoType = getConfiguredCargoType();
+
+        if (cargoType != null) {
+            return cargoType;
+        }
+
+        return (CargoType) getStateHelper().get(PropertyKeys.chosenCargoType);
+    }
+
+    public CargoType getConfiguredCargoType() {
+        return (CargoType) getStateHelper().eval(PropertyKeys.cargoType);
+    }
+
+    public void setCargoType(CargoType cargoType) {
+        getStateHelper().put(PropertyKeys.chosenCargoType, cargoType);
+    }
+
+    public void clearCargoType() {
+        ShipmentConditionDto shipmentCondition = getShipmentCondition();
+
+        if (shipmentCondition == null) {
+            return;
+        }
+
+        if (!shipmentCondition.isPipe()) {
+            setCargoType(null);
+        }
+    }
+
     private enum PropertyKeys {
         nameOrKnoteTemplate,
-        code
+        code,
+        shipmentCondition,
+        cargoType,
+        chosenShipmentCondition,
+        chosenCargoType
     }
 }

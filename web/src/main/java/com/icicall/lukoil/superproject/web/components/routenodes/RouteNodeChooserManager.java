@@ -12,8 +12,10 @@ import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 
 @Component
@@ -27,12 +29,17 @@ public class RouteNodeChooserManager {
     public List<RouteNodeDto> search(RouteNodeSearchCriteria searchCriteria) {
         if (!StringUtils.hasText(searchCriteria.getNameOrKnoteTemplate())
                 && !StringUtils.hasText(searchCriteria.getCode())
-                && searchCriteria.getCounterpartyLinkSearchCondition() == null) {
+                && searchCriteria.getCounterpartyLinkSearchCondition() == null
+                && searchCriteria.getTransportationType() == null
+                && searchCriteria.getCargoType() == null) {
 
             Toasts.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
             return new ArrayList<>();
         }
 
-        return routeNodeService.getAll(searchCriteria);
+        return routeNodeService.getAll(searchCriteria)
+                .stream()
+                .sorted(Comparator.comparing(RouteNodeDto::getKnote, Comparator.nullsLast(Comparator.naturalOrder())))
+                .collect(Collectors.toList());
     }
 }

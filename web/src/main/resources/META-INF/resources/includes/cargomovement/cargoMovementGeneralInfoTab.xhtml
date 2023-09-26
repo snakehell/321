@@ -79,6 +79,8 @@
                                     required="true"
                                     disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields()}"
                                     onChange="onOperationPointChange()"
+                                    shipmentCondition="#{transshipmentAct.shipmentCondition}"
+                                    cargoType="#{transshipmentAct.cargoType}"
                                     styleClass="col s12 m6"/>
 
             <p:remoteCommand name="onOperationPointChange"
@@ -90,6 +92,8 @@
 
             <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
                                     value="#{transshipmentAct.destinationPoint}"
+                                    shipmentCondition="#{transshipmentAct.shipmentCondition}"
+                                    cargoType="#{transshipmentAct.cargoType}"
                                     styleClass="col s12 m6"/>
 
             <super:wrapper id="transshipmentActByOil" rendered="#{transshipmentAct.cargoType == CargoType.OIL}">
