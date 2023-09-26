@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.routenodes;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import lombok.Builder;
 import lombok.Value;
 
@@ -13,4 +15,6 @@ public class RouteNodeSearchCriteria {
     CounterpartyLinkSearchCondition counterpartyLinkSearchCondition;
     String nameOrKnoteTemplate;
     String code;
+    TransportationType transportationType;
+    CargoType cargoType;
 }

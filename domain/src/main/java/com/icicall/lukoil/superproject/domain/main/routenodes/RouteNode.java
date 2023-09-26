@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.domain.main.routenodes;
 
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.TransportationType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -10,6 +12,8 @@ import org.hibernate.envers.Audited;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
@@ -69,4 +73,18 @@ public class RouteNode {
      */
     @Column(name = "active", nullable = false)
     boolean active;
+
+    /**
+     * Тип транспортировки, связанный с этим Транспортным узлом.
+     */
+    @Column(name = "transportation_type")
+    @Enumerated(EnumType.STRING)
+    TransportationType transportationType;
+
+    /**
+     * Тип груза.
+     */
+    @Column(name = "cargo_type")
+    @Enumerated(EnumType.STRING)
+    CargoType cargoType;
 }

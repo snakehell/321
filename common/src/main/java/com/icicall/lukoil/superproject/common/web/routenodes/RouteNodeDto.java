@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.common.web.routenodes;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import lombok.Builder;
 import lombok.Value;
 
@@ -16,4 +18,6 @@ public class RouteNodeDto implements Serializable, Identifiable<UUID> {
     String knote;
     String railwayName;
     boolean active;
+    TransportationType transportationType;
+    CargoType cargoType;
 }

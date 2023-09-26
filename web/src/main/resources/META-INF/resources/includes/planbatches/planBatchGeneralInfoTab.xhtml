@@ -215,6 +215,11 @@
                                var="shipmentCondition"
                                itemDisabled="#{not shipmentCondition.visible}"
                                itemLabel="#{shipmentCondition.name}"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="planBatchEditorForm:planBatchEditor:planBatchTabs:departurePointChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:destinationPoint"
+                        partialSubmit="true"/>
             </i:selectOneMenu>
 
             <super:routeNodeChooser id="departurePointChooser"
@@ -223,11 +228,14 @@
                                     label="#{applicationBundle['departurePoint']}"
                                     rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
                                     required="true"
+                                    shipmentCondition="#{planBatchEditor.shipmentConditionForDeparturePoint}"
+                                    cargoType="#{planBatch.cargoType}"
                                     styleClass="col s12 m6"/>
 
             <super:routeNodeChooser value="#{planBatch.departurePort}"
                                     label="#{applicationBundle['departurePort']}"
                                     rendered="#{businessOperation.transportable and businessOperation.shipmentCondition.sea}"
+                                    shipmentCondition="#{planBatch.shipmentCondition}"
                                     required="true"
                                     styleClass="col s12 m6"/>
 
@@ -288,6 +296,8 @@
                                     rendered="#{businessOperation.destinationPointRequired}"
                                     onChange="onDestinationPointChange()"
                                     required="true"
+                                    shipmentCondition="#{planBatch.shipmentCondition}"
+                                    cargoType="#{planBatch.cargoType}"
                                     styleClass="col s12 m6"/>
 
             <p:remoteCommand name="onDestinationPointChange"

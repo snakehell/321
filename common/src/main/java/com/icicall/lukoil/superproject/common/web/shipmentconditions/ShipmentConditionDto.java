@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.shipmentconditions;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -18,6 +19,7 @@ public class ShipmentConditionDto implements Serializable, Identifiable<UUID> {
     String code;
     String name;
     boolean visible;
+    TransportationType transportationType;
 
     public boolean isPipe() {
         return KsssCodeConstants.ShipmentCondition.PIPE.equals(code);

@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -17,6 +18,7 @@ import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.LoadingStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -47,6 +49,7 @@ import static java.util.Comparator.reverseOrder;
 public class TankerloadsManager implements Serializable {
     final TankerloadService tankerloadService;
     final TankerloadCopyStrategy copyStrategy;
+    final ShipmentConditions shipmentConditions;
     final ResourceBundle messagesBundle;
     final UomService uomService;
     final DataTableContextSorter<TankerloadReportDto> dataTableContextSorter;
@@ -103,6 +106,10 @@ public class TankerloadsManager implements Serializable {
         }
 
         return result;
+    }
+
+    public ShipmentConditionDto getSeaShipmentCondition() {
+        return shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA);
     }
 
     @Component

@@ -1073,6 +1073,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .count();
     }
 
+    public ShipmentConditionDto getShipmentConditionForDeparturePoint() {
+        if (planBatch == null) {
+            return null;
+        }
+
+        return !planBatch.getBusinessOperation().isTransportable()
+                && planBatch.getBusinessOperation().getShipmentCondition().isSea()
+                ? shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA)
+                : shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.PIPE);
+    }
+
     @Getter
     @Builder
     @FieldDefaults(level = AccessLevel.PRIVATE)
