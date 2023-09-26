@@ -45,6 +45,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @ViewScoped
 @Component
@@ -244,16 +245,20 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private List<LoadingInstructionDocumentDto> buildLoadingInstructionDocuments() {
-        return tankerloadService.getAllDocumentTypes()
+        List<LoadingInstructionDocumentDto> documents = tankerloadService.getAllDocumentTypes()
                 .stream()
                 .filter(LoadingInstructionDocumentTypeDto::isBinding)
                 .map(d -> LoadingInstructionDocumentDto.builder()
                         .id(UUID.randomUUID())
                         .loadingInstructionDocumentType(d)
-                        .originalsNumber("1")
-                        .copiesNumber("6")
+                        .originalsNumber(d.getDefaultOriginalsNumber())
+                        .copiesNumber(d.getDefaultCopiesNumber())
                         .build())
                 .collect(Collectors.toCollection(ArrayList::new));
+
+        IntStream.range(0, documents.size())
+                .forEach(i -> documents.get(i).setOrdinalNumber((short) (i)));
+        return documents;
     }
 
     public String getInstructionPosition() {

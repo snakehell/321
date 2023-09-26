@@ -17,6 +17,7 @@ import java.util.UUID;
 public class LoadingInstructionDocumentDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
+    Short ordinalNumber;
     LoadingInstructionDocumentTypeDto loadingInstructionDocumentType;
     String copiesNumber;
     String originalsNumber;
