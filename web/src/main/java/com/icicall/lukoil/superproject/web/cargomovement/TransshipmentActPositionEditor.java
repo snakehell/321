@@ -248,6 +248,9 @@ public class TransshipmentActPositionEditor {
         if (position.getTankerload() != null && position.getTankerload().getTanker() != null) {
             joiner.add(position.getTankerload().getTanker().getEnglishName());
         }
+        if (position.getBillOfLadingPlanNumber() != null) {
+            joiner.add(position.getBillOfLadingPlanNumber().toString());
+        }
         return joiner.toString();
     }
 
