@@ -513,10 +513,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private static class ActPosition implements Serializable {
         LoadingInstructionDto loadingInstruction;
         TankerloadDto tankerload;
+        Integer billOfLadingPlanNumber;
 
         private ActPosition(TankerloadPositionDto tankerloadPosition) {
             this.loadingInstruction = tankerloadPosition.getLoadingInstruction();
             this.tankerload = tankerloadPosition.getTankerload();
+            this.billOfLadingPlanNumber = tankerloadPosition.getBillOfLadingPlanNumber();
         }
     }
 }
