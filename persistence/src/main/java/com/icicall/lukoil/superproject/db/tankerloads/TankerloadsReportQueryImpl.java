@@ -115,6 +115,13 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
             condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(searchCriteria.getPort().getId()));
         }
 
+        if (searchCriteria.getLoadingStatus() != null) {
+            if (searchCriteria.getLoadingStatus().equals(LoadingStatus.AWAITING)) {
+                condition = condition.and(actualLoadingData.field(LOADING_DATE).isNull());
+            } else {
+                condition = condition.and(actualLoadingData.field(LOADING_DATE).isNotNull());
+            }
+        }
         return condition;
     }
 }

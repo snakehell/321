@@ -14,4 +14,5 @@ public class SearchCriteria {
     YearMonth month;
     CargoType cargoType;
     RouteNodeDto port;
+    LoadingStatus loadingStatus;
 }
