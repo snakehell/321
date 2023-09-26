@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.converters;
 import com.icicall.ideal.portal.spring.core.account.converters.WorkplaceFilterConverter;
 import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationSearchCriteria;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -13,6 +14,7 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -42,8 +44,10 @@ public class BusinessOperationsFilterConverter implements WorkplaceFilterConvert
             return null;
         }
 
-        return Arrays.stream(raw.split(DELIMITER))
-                .map(b -> service.get(UUID.fromString(b)))
+        List<UUID> ids = Arrays.stream(raw.split(DELIMITER))
+                .map(UUID::fromString)
                 .collect(Collectors.toList());
+
+        return service.getAll(BusinessOperationSearchCriteria.builder().ids(ids).build());
     }
 }

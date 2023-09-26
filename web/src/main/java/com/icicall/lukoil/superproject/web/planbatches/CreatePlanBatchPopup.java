@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
-import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationService;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CreatePlanBatchPopup implements Serializable {
-    final BusinessOperationService businessOperationService;
+    final BusinessOperations businessOperationsKeeper;
 
     @Getter
     @Setter
@@ -51,7 +51,7 @@ public class CreatePlanBatchPopup implements Serializable {
             return;
         }
 
-        businessOperations = businessOperationService.getAllByPlanBatchType(planBatchType);
+        businessOperations = businessOperationsKeeper.getValuesFilteredByPlanBatchType(planBatchType);
     }
 
     public PlanBatchDto createPlanBatch() {
