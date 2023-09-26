@@ -27,6 +27,7 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
+import com.icicall.lukoil.superproject.web.converters.BooleanFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
@@ -342,6 +343,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<Collection<BusinessOperationDto>> businessOperationFilter;
         WorkplaceFilter<Collection<CounterpartyDto>> resourceOwnersFilter;
         WorkplaceFilter<RouteNodeDto> departurePointFilter;
+        WorkplaceFilter<Boolean> headLossCalculatedFilter;
 
         final String userId;
         final String userName;
@@ -360,6 +362,7 @@ public class PlanBatchesManager implements Serializable {
         List<BusinessOperationDto> businessOperations;
         List<CounterpartyDto> resourceOwners;
         RouteNodeDto departurePoint;
+        Boolean headLossCalculated;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -376,7 +379,8 @@ public class PlanBatchesManager implements Serializable {
                        TransferStatusesFilterConverter transferStatusesFilterConverter,
                        BusinessOperationsFilterConverter businessOperationsFilterConverter,
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
-                       RouteNodeFilterConverter routeNodeFilterConverter) {
+                       RouteNodeFilterConverter routeNodeFilterConverter,
+                       BooleanFilterConverter booleanFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.userId = currentUser.getId();
@@ -394,7 +398,8 @@ public class PlanBatchesManager implements Serializable {
                     transferStatusesFilterConverter,
                     businessOperationsFilterConverter,
                     counterpartiesFilterConverter,
-                    routeNodeFilterConverter);
+                    routeNodeFilterConverter,
+                    booleanFilterConverter);
 
             setFiltersValues(availableCargoTypes);
         }
@@ -411,7 +416,8 @@ public class PlanBatchesManager implements Serializable {
                                    TransferStatusesFilterConverter transferStatusesFilterConverter,
                                    BusinessOperationsFilterConverter businessOperationsFilterConverter,
                                    CounterpartiesFilterConverter counterpartiesFilterConverter,
-                                   RouteNodeFilterConverter routeNodeFilterConverter) {
+                                   RouteNodeFilterConverter routeNodeFilterConverter,
+                                   BooleanFilterConverter booleanFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
@@ -430,6 +436,8 @@ public class PlanBatchesManager implements Serializable {
                     businessOperationsFilterConverter);
             resourceOwnersFilter = new WorkplaceFilter<>("resourceOwnersFilter", counterpartiesFilterConverter);
             departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
+            headLossCalculatedFilter = new WorkplaceFilter<>("headLossCalculatedFilter",
+                    booleanFilterConverter);
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
@@ -469,6 +477,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(new ArrayList<>()));
             departurePoint = workplaceSettings.getFilterValue(departurePointFilter)
                     .orElse(null);
+            headLossCalculated = workplaceSettings.getFilterValue(headLossCalculatedFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -487,6 +497,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(businessOperationFilter, businessOperations);
             workplaceSettings.setFilterValue(resourceOwnersFilter, resourceOwners);
             workplaceSettings.setFilterValue(departurePointFilter, departurePoint);
+            workplaceSettings.setFilterValue(headLossCalculatedFilter, headLossCalculated);
             workplaceSettings.save();
         }
 
@@ -512,6 +523,7 @@ public class PlanBatchesManager implements Serializable {
                     .businessOperations(businessOperations)
                     .resourceOwnerIds(resourceOwnerIds)
                     .departurePoint(departurePoint)
+                    .headLossCalculated(headLossCalculated)
                     .build();
         }
 

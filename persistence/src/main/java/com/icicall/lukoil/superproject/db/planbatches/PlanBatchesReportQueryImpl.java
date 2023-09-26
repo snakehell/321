@@ -298,6 +298,11 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
         }
 
+        if (searchCriteria.getHeadLossCalculated() != null) {
+            condition = condition.and(PLAN_BATCHES.HEAD_LOSS_CALCULATED.eq(searchCriteria.getHeadLossCalculated()))
+                    .and(BUSINESS_OPERATIONS.TRANSPORTABLE.eq(true));
+        }
+
         List<TransferStatus> transferStatusesCriteria = searchCriteria.getTransferStatuses();
         if (!CollectionUtils.isEmpty(transferStatusesCriteria)) {
             List<String> transferStatuses = transferStatusesCriteria.stream()
