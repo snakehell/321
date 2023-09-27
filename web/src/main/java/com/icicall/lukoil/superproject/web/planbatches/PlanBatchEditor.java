@@ -451,16 +451,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private Stream<OrderServicePaymentDto> buildServicePayments(OrderServiceDto orderService) {
-        if (orderService.getPayments().isEmpty()) {
-            return Stream.of(OrderServicePaymentDto.builder()
-                    .serviceProviderName(orderService.getServiceProvider().getName())
-                    .serviceName(orderService.getServiceType().getName())
-                    .quantityIn(orderService.getQuantityIn())
-                    .quantityOut(orderService.getQuantityOut())
-                    .providerSerialNumber(orderService.getProviderSerialNumber())
-                    .serviceSerialNumber(orderService.getServiceSerialNumber())
-                    .build());
-        }
         return orderService.getPayments()
                 .stream()
                 .filter(p -> !p.isDeleted())
