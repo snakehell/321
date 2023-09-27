@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements;
 
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
@@ -35,7 +36,8 @@ import static java.util.stream.Collectors.joining;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderPlacementService {
-    final TransportationOrderService transportationOrderService;
+    TransportationOrderService transportationOrderService;
+    TankerloadService tankerloadService;
 
     public List<TransportationOrderDto> placeOrders(List<PlanBatchDto> planBatches,
                                                     TransportationOrderPlacementConfig placementConfig) {
@@ -61,6 +63,8 @@ public class TransportationOrderPlacementService {
                 transportationOrderService.findLastLinkedTransportationOrder(planBatch.getId())
                         .orElse(null);
 
+        TankerloadDto tankerload = tankerloadService.getTankerloadFromInitialPosition(planBatch.getId());
+
         LocalUserPresentation userPresentation = placementConfig.getUserPresentation();
 
         TransportationOrderDto.TransportationOrderDtoBuilder builder = TransportationOrderDto.builder()
@@ -85,9 +89,9 @@ public class TransportationOrderPlacementService {
                         CustomCargoDeclarationDto::getExternalNumber))
                 .ccdRecipient(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                         ccd -> ccd.getRecipient().getName()))
-                .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
-                .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
-                .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
+                .portPositionNumber(extractField(tankerload, TankerloadDto::getLoadingOrderPosition))
+                .shippingDateSince(extractField(tankerload, TankerloadDto::getShippingDateSince))
+                .shippingDateTill(extractField(tankerload, TankerloadDto::getShippingDateTill))
                 .shippingPeriod(planBatch.getShippingPeriod())
                 .creationDate(LocalDate.now())
                 .transportationOrderType(placementConfig.getOrderType())
@@ -141,6 +145,7 @@ public class TransportationOrderPlacementService {
         TransportationOrderPlacementConfig placementConfig = properties.getPlacementConfig();
         LocalUserPresentation userPresentation =
                 extractField(placementConfig, TransportationOrderPlacementConfig::getUserPresentation);
+        TankerloadDto tankerload = tankerloadService.getTankerloadFromInitialPosition(planBatch.getId());
 
         String executive = extractField(userPresentation, LocalUserPresentation::getFullName);
         String executivePhoneNumber = extractField(userPresentation, LocalUserPresentation::getPhoneNumber);
@@ -167,9 +172,9 @@ public class TransportationOrderPlacementService {
                         CustomCargoDeclarationDto::getExternalNumber))
                 .ccdRecipient(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                         ccd -> ccd.getRecipient().getName()))
-                .portPositionNumber(extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition))
-                .shippingDateSince(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince))
-                .shippingDateTill(extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill))
+                .portPositionNumber(extractField(tankerload, TankerloadDto::getLoadingOrderPosition))
+                .shippingDateSince(extractField(tankerload, TankerloadDto::getShippingDateSince))
+                .shippingDateTill(extractField(tankerload, TankerloadDto::getShippingDateTill))
                 .shippingPeriod(planBatch.getShippingPeriod())
                 .notes(planBatch.getNote())
                 .compoundType(planBatch.getCompoundType())

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -33,6 +34,7 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 public class PlanBatchToFormOrderModifyDeterminer {
     TransportationOrderService transportationOrderService;
     PlanBatchService planBatchService;
+    TankerloadService tankerloadService;
 
     public boolean isModified(PlanBatchReportDto planBatchReportDto) {
         if (planBatchReportDto == null || planBatchReportDto.getLastUnloadedOrder() == null) {
@@ -54,6 +56,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
     }
 
     private OrderFieldsModifyDeterminer buildDeterminerDto(PlanBatchDto planBatch) {
+        TankerloadDto tankerload = tankerloadService.getTankerloadFromInitialPosition(planBatch.getId());
         return new OrderFieldsModifyDeterminer(
                 planBatch.getMarket(),
                 extractField(planBatch.getAmount(), AmountDto::getValue).setScale(3, RoundingMode.HALF_UP),
@@ -69,9 +72,9 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 planBatch.isHeadLossCalculated(),
                 extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                         CustomCargoDeclarationDto::getExternalNumber),
-                extractField(planBatch.getTankerload(), TankerloadDto::getLoadingOrderPosition),
-                extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateSince),
-                extractField(planBatch.getTankerload(), TankerloadDto::getShippingDateTill),
+                extractField(tankerload, TankerloadDto::getLoadingOrderPosition),
+                extractField(tankerload, TankerloadDto::getShippingDateSince),
+                extractField(tankerload, TankerloadDto::getShippingDateTill),
                 planBatch.getNote(),
                 extractField(planBatch.getCompoundType(), Enum::name)
         );

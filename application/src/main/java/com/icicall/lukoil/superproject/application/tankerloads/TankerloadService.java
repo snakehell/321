@@ -125,4 +125,16 @@ public class TankerloadService {
                 .map(tankerloadMapper::mapToDto)
                 .collect(Collectors.toList());
     }
+
+    public TankerloadDto getTankerloadFromInitialPosition(@NonNull Integer planBatchId) {
+        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                .planBatchId(planBatchId)
+                .initial(true)
+                .build();
+        return getAllTankerloadPositions(searchCriteria)
+                .stream()
+                .map(TankerloadPositionDto::getTankerload)
+                .findFirst()
+                .orElse(null);
+    }
 }
