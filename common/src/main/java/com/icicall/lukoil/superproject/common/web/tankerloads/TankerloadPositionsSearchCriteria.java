@@ -11,4 +11,5 @@ public class TankerloadPositionsSearchCriteria {
     TankerDto tanker;
     RouteNodeDto transshipmentPoint;
     Integer planBatchId;
+    Boolean initial;
 }

@@ -18,7 +18,6 @@ import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
-import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -281,13 +280,6 @@ public class PlanBatch {
     @ManyToOne
     @JoinColumn(name = "transportation_tariff_payer_id")
     Counterparty transportationTariffPayer;
-
-    /**
-     * Танкерная номинация.
-     */
-    @ManyToOne
-    @JoinColumn(name = "tankerload_id")
-    Tankerload tankerload;
 
     /**
      * Массив участков недропользования с объемами.
