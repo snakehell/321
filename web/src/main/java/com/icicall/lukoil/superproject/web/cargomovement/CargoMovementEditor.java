@@ -476,9 +476,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public boolean hasSeaShipmentConditionFilledFields() {
         return transshipmentAct != null
-                && transshipmentAct.getPositions().size() > 0
-                && transshipmentAct.getShipmentCondition().isSea()
                 && transshipmentAct.getCargoType() == CargoType.OIL
+                && transshipmentAct.getShipmentCondition() != null
+                && transshipmentAct.getShipmentCondition().isSea()
                 && transshipmentAct.getPositions()
                     .stream()
                     .anyMatch(p -> !p.isDeleted());
