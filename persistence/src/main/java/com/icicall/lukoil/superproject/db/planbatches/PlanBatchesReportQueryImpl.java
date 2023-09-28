@@ -52,6 +52,7 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
@@ -71,13 +72,16 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.firstValue;
 import static org.jooq.impl.DSL.lastValue;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.partitionBy;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.trunc;
 import static org.jooq.impl.DSL.when;
@@ -324,6 +328,12 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         if (!CollectionUtils.isEmpty(searchCriteria.getResourceOwnerIds())) {
             condition = condition.and(PLAN_BATCHES.RESOURCE_OWNER_ID.in(searchCriteria.getResourceOwnerIds()));
         }
+        if (searchCriteria.getSubsoilTract() != null) {
+            condition = condition.and(buildSubsoilTractCondition(searchCriteria));
+        }
+        if (searchCriteria.getSubsoilTractsIncluded() != null) {
+            condition = condition.and(buildSubsoilTractsIncludedCondition(searchCriteria));
+        }
 
         if (searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(
@@ -331,6 +341,30 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         }
 
         return condition;
+    }
+
+    private Condition buildSubsoilTractsIncludedCondition(@NonNull PlanBatchSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        return searchCriteria.getSubsoilTractsIncluded()
+                ? exists(getRecordsFromPlanBatchSubsoilTractVolumes(condition))
+                : notExists(getRecordsFromPlanBatchSubsoilTractVolumes(condition));
+    }
+
+    private Condition buildSubsoilTractCondition(@NonNull PlanBatchSearchCriteria searchCriteria) {
+        Condition condition =
+                PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.SUBSOIL_TRACT_ID.eq(searchCriteria.getSubsoilTract().getId());
+
+        return exists(getRecordsFromPlanBatchSubsoilTractVolumes(condition));
+    }
+
+    private Select<? extends Record> getRecordsFromPlanBatchSubsoilTractVolumes(Condition additionalCondition) {
+        Condition condition = PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID)
+                .and(additionalCondition);
+
+        return selectOne()
+                .from(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES)
+                .where(condition);
     }
 
     private Condition buildSearchTemplateCondition(@NonNull String template,
