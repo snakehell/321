@@ -36,7 +36,7 @@ public class CounterpartyService {
     public CounterpartyDto getByCode(String code) {
         return findByCode(code)
                 .map(mapper::mapToDto)
-                .orElse(null);
+                .orElseThrow();
     }
 
     @Transactional
