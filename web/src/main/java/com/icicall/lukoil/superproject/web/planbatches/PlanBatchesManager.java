@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -40,6 +41,7 @@ import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SalesPlaceConverter;
 import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.SubsoilTractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
@@ -320,6 +322,12 @@ public class PlanBatchesManager implements Serializable {
         transportationOrderService.exportRouteTelegram(transportationOrderId);
     }
 
+    public void onSubsoilTractIncludedChange() {
+        if (Boolean.FALSE.equals(filters.subsoilTractsIncluded)) {
+            filters.setSubsoilTract(null);
+        }
+    }
+
     @Component
     @ViewScoped
     @Getter
@@ -344,6 +352,8 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<Collection<CounterpartyDto>> resourceOwnersFilter;
         WorkplaceFilter<RouteNodeDto> departurePointFilter;
         WorkplaceFilter<Boolean> headLossCalculatedFilter;
+        WorkplaceFilter<SubsoilTractDto> subsoilTractFilter;
+        WorkplaceFilter<Boolean> subsoilTractsIncludedFilter;
 
         final String userId;
         final String userName;
@@ -363,6 +373,8 @@ public class PlanBatchesManager implements Serializable {
         List<CounterpartyDto> resourceOwners;
         RouteNodeDto departurePoint;
         Boolean headLossCalculated;
+        SubsoilTractDto subsoilTract;
+        Boolean subsoilTractsIncluded;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -380,7 +392,8 @@ public class PlanBatchesManager implements Serializable {
                        BusinessOperationsFilterConverter businessOperationsFilterConverter,
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
-                       BooleanFilterConverter booleanFilterConverter) {
+                       BooleanFilterConverter booleanFilterConverter,
+                       SubsoilTractFilterConverter subsoilTractFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.userId = currentUser.getId();
@@ -399,7 +412,8 @@ public class PlanBatchesManager implements Serializable {
                     businessOperationsFilterConverter,
                     counterpartiesFilterConverter,
                     routeNodeFilterConverter,
-                    booleanFilterConverter);
+                    booleanFilterConverter,
+                    subsoilTractFilterConverter);
 
             setFiltersValues(availableCargoTypes);
         }
@@ -417,7 +431,8 @@ public class PlanBatchesManager implements Serializable {
                                    BusinessOperationsFilterConverter businessOperationsFilterConverter,
                                    CounterpartiesFilterConverter counterpartiesFilterConverter,
                                    RouteNodeFilterConverter routeNodeFilterConverter,
-                                   BooleanFilterConverter booleanFilterConverter) {
+                                   BooleanFilterConverter booleanFilterConverter,
+                                   SubsoilTractFilterConverter subsoilTractFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
@@ -437,6 +452,9 @@ public class PlanBatchesManager implements Serializable {
             resourceOwnersFilter = new WorkplaceFilter<>("resourceOwnersFilter", counterpartiesFilterConverter);
             departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
             headLossCalculatedFilter = new WorkplaceFilter<>("headLossCalculatedFilter",
+                    booleanFilterConverter);
+            subsoilTractFilter = new WorkplaceFilter<>("subsoilTractFilter", subsoilTractFilterConverter);
+            subsoilTractsIncludedFilter = new WorkplaceFilter<>("subsoilTractsIncludedFilter",
                     booleanFilterConverter);
         }
 
@@ -479,6 +497,10 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             headLossCalculated = workplaceSettings.getFilterValue(headLossCalculatedFilter)
                     .orElse(null);
+            subsoilTract = workplaceSettings.getFilterValue(subsoilTractFilter)
+                    .orElse(null);
+            subsoilTractsIncluded = workplaceSettings.getFilterValue(subsoilTractsIncludedFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -498,6 +520,8 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(resourceOwnersFilter, resourceOwners);
             workplaceSettings.setFilterValue(departurePointFilter, departurePoint);
             workplaceSettings.setFilterValue(headLossCalculatedFilter, headLossCalculated);
+            workplaceSettings.setFilterValue(subsoilTractFilter, subsoilTract);
+            workplaceSettings.setFilterValue(subsoilTractsIncludedFilter, subsoilTractsIncluded);
             workplaceSettings.save();
         }
 
@@ -524,6 +548,8 @@ public class PlanBatchesManager implements Serializable {
                     .resourceOwnerIds(resourceOwnerIds)
                     .departurePoint(departurePoint)
                     .headLossCalculated(headLossCalculated)
+                    .subsoilTract(subsoilTract)
+                    .subsoilTractsIncluded(subsoilTractsIncluded)
                     .build();
         }
 

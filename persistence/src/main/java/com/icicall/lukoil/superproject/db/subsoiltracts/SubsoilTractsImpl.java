@@ -18,6 +18,7 @@ import org.springframework.util.StringUtils;
 import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.tables.SubsoilTracts.SUBSOIL_TRACTS;
 import static org.jooq.impl.DSL.noCondition;
@@ -43,6 +44,11 @@ public class SubsoilTractsImpl implements SubsoilTracts {
     @Override
     public SubsoilTract add(SubsoilTract subsoilTract) {
         return em.merge(subsoilTract);
+    }
+
+    @Override
+    public SubsoilTract get(UUID id) {
+        return em.find(SubsoilTract.class, id);
     }
 
     @Override

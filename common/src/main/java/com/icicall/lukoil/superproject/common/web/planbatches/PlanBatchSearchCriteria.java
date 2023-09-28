@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -44,4 +45,6 @@ public class PlanBatchSearchCriteria {
     List<UUID> resourceOwnerIds;
     RouteNodeDto departurePoint;
     Boolean headLossCalculated;
+    SubsoilTractDto subsoilTract;
+    Boolean subsoilTractsIncluded;
 }

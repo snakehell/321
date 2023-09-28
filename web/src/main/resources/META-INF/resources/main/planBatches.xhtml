@@ -132,6 +132,24 @@
                                                                     : applicationBundle['onTail']}"
                                               styleClass="value"/>
                             </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.subsoilTractsIncluded}">
+                                <h:outputText value="#{applicationBundle['containsSubsoilTracts']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.filters.subsoilTractsIncluded eq true
+                                                                    ? applicationBundle['includingSubsoilTracts']
+                                                                    : applicationBundle['notIncludingSubsoilTracts']}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.subsoilTract}">
+                                <h:outputText value="#{applicationBundle['licenseArea']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{subsoilTractNamingHelper.getTractName(planBatchesManager.filters.subsoilTract)}"
+                                              styleClass="value"/>
+                            </div>
                         </div>
 
                         <div class="row info-row">
@@ -322,6 +340,28 @@
                                                var="status"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
                             </i:selectManyMenu>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['containsSubsoilTracts']}"
+                                             value="#{filters.subsoilTractsIncluded}">
+                                <f:selectItem/>
+                                <f:selectItem itemLabel="#{applicationBundle['includingSubsoilTracts']}"
+                                              itemValue="true"/>
+                                <f:selectItem itemLabel="#{applicationBundle['notIncludingSubsoilTracts']}"
+                                              itemValue="false"/>
+                                <p:ajax event="change"
+                                        partialSubmit="true"
+                                        listener="#{planBatchesManager.onSubsoilTractIncludedChange()}"
+                                        process="@this"
+                                        update="planBatchesForm:planBatchesWrapper:filtersBlock
+                                                planBatchesForm:planBatchesWrapper:info"/>
+                            </i:selectOneMenu>
+
+                            <super:subsoilTractChooser id="subsoiltTractChooser"
+                                                       rendered="#{filters.subsoilTractsIncluded ne false}"
+                                                       label="#{applicationBundle['licenseArea']}"
+                                                       value="#{filters.subsoilTract}"
+                                                       styleClass="col s12 m6 xl12"/>
                         </div>
                     </f:facet>
 
