@@ -334,7 +334,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setCargoType(cargoTypes.get(0));
         }
 
-        planBatch.setMarket(planBatch.getBusinessOperation().getMarket());
+        if (planBatch.getMarket() == null) {
+            planBatch.setMarket(planBatch.getBusinessOperation().getMarket());
+        }
         fillTransportationTariffPayer();
 
         ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
