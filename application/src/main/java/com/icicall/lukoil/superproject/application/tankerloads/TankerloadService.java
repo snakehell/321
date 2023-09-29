@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
+import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -50,6 +52,7 @@ public class TankerloadService {
     PlanBatchMapper planBatchMapper;
     TankerloadPositionMapper tankerloadPositionMapper;
     TankerloadMapper tankerloadMapper;
+    UnloadPointService unloadPointService;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
@@ -90,7 +93,17 @@ public class TankerloadService {
                     emptyInstructionCounter));
         }
 
+        saveUnloadPoints(tankerload.getLoadingInstructions());
+
         tankerloads.add(mapper.mapToEntity(tankerload));
+    }
+
+    private void saveUnloadPoints(List<LoadingInstructionDto> loadingInstructions) {
+        loadingInstructions.stream()
+                .map(LoadingInstructionDto::getUnloadPoint)
+                .filter(Objects::nonNull)
+                .filter(up -> !unloadPointService.isExists(up.getDestination()))
+                .forEach(unloadPointService::add);
     }
 
     private String generateInstructionNumber(LocalDate creationDate, Integer ordinalNumber) {

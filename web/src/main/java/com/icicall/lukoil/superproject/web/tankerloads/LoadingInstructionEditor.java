@@ -1,8 +1,10 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
+import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -13,12 +15,14 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -48,14 +52,21 @@ public class LoadingInstructionEditor {
     final TankerloadService tankerloadService;
     final LoadingInstructionExcelExporter loadingInstructionExcelExporter;
     final LoadingInstructionPrintedFormMapper printedFormMapper;
+    final UnloadPointService unloadPointService;
     final UserService userService;
     final User user;
     final ResourceBundle loadingInstructionsBundle;
+    final ResourceBundle messagesBundle;
 
     @Getter
     TankerloadEditor.LoadingInstructionRow row;
+
     @Getter
     List<TankerloadPositionDto> details = new ArrayList<>();
+
+    @Getter
+    List<String> unloadPointRadioElements = new ArrayList<>();
+
     @Getter
     @Setter
     LoadingInstructionDto loadingInstruction;
@@ -67,6 +78,18 @@ public class LoadingInstructionEditor {
     List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
     @Getter
     boolean opened;
+
+    @Getter
+    @Setter
+    String unloadPointManual;
+
+    @Getter
+    @Setter
+    UnloadPointDto unloadPoint;
+
+    @Getter
+    @Setter
+    String unloadPointRadioElement;
 
     public void close() {
         opened = false;
@@ -82,6 +105,8 @@ public class LoadingInstructionEditor {
         sortDocuments();
         fillDetails();
         fillOilType();
+        fillUnloadPoint();
+        fillUnloadPointRadioElements();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
@@ -131,6 +156,13 @@ public class LoadingInstructionEditor {
     }
 
     public void save() {
+        if (isDestinationDuplicate()) {
+            Toasts.showError("enteredDestinationAlreadyExists");
+            return;
+        }
+
+        saveUnloadPoint();
+
         details.forEach(d -> {
             d.setLoadingInstruction(loadingInstruction);
         });
@@ -144,6 +176,14 @@ public class LoadingInstructionEditor {
         loadingInstructions.add(loadingInstruction);
 
         row.setLoadingInstruction(loadingInstruction);
+    }
+
+    private boolean isDestinationDuplicate() {
+        if (!isUnloadPointFromDictionary() && StringUtils.hasText(unloadPointManual)) {
+            return unloadPointService.isExists(unloadPointManual);
+        }
+
+        return false;
     }
 
     private void saveTankerloadPositions() {
@@ -259,5 +299,49 @@ public class LoadingInstructionEditor {
 
     public void onPlanBatchChange(TankerloadPositionDto detail) {
         detail.setNetVolume(detail.getPlanBatch().getAmount().getValue());
+    }
+
+    private void fillUnloadPoint() {
+        this.unloadPointManual = null;
+        this.unloadPoint = row.getLoadingInstruction().getUnloadPoint();
+    }
+
+    private void saveUnloadPoint() {
+        if (!isUnloadPointFromDictionary() && StringUtils.hasText(unloadPointManual)) {
+            this.unloadPoint = UnloadPointDto.builder()
+                    .id(UUID.randomUUID())
+                    .destination(unloadPointManual)
+                    .build();
+        }
+
+        loadingInstruction.setUnloadPoint(unloadPoint);
+    }
+
+    public void onUnloadPointManuallyChange() {
+        if (isDestinationDuplicate()) {
+            Toasts.showError(messagesBundle.getString("enteredDestinationAlreadyExists"));
+            unloadPointManual = null;
+        }
+    }
+
+    public void onUnloadPointRadioButtonClick() {
+        if (!isUnloadPointFromDictionary()) {
+            unloadPoint = null;
+        }
+    }
+
+    private void fillUnloadPointRadioElements() {
+        this.unloadPointRadioElement = DestinationRadioValues.FROM_DICTIONARY;
+        this.unloadPointRadioElements = List.of(DestinationRadioValues.FROM_DICTIONARY, DestinationRadioValues.MANUAL);
+    }
+
+    public boolean isUnloadPointFromDictionary() {
+        return unloadPointRadioElement.equals(DestinationRadioValues.FROM_DICTIONARY);
+    }
+
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    private static class DestinationRadioValues {
+        private static final String FROM_DICTIONARY = "fromDictionary";
+        private static final String MANUAL = "manually";
     }
 }

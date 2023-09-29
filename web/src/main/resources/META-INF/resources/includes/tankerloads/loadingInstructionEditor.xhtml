@@ -237,6 +237,38 @@
                                 partialSubmit="true"/>
                     </i:inputText>
 
+                    <i:inputText id="unloadPointManually"
+                                 value="#{loadingInstructionEditor.unloadPointManual}"
+                                 styleClass="col s12 m6"
+                                 label="#{applicationBundle['destinationManually']}"
+                                 disabled="#{loadingInstructionEditor.unloadPointFromDictionary}"
+                                 placeholder="#{applicationBundle['unloadingPoint']}">
+                        <p:ajax event="change"
+                                process="@this"
+                                update="@this"
+                                listener="#{loadingInstructionEditor.onUnloadPointManuallyChange()}"
+                                partialSubmit="true"/>
+                    </i:inputText>
+
+                    <super:unloadPointChooser id="unloadPointDictionary"
+                                              value="#{loadingInstructionEditor.unloadPoint}"
+                                              label="#{applicationBundle['destinationFromDictionary']}"
+                                              disabled="#{not loadingInstructionEditor.unloadPointFromDictionary}"
+                                              styleClass="col s12 m3"/>
+
+                    <i:selectOneRadioGroup id="unloadPointRadioButton"
+                                           value="#{loadingInstructionEditor.unloadPointRadioElement}"
+                                           items="#{loadingInstructionEditor.unloadPointRadioElements}"
+                                           valueFormatter="#{value -> applicationBundle[value.toString()]}"
+                                           styleClass="col s12 m3">
+                        <p:ajax event="click"
+                                listener="#{loadingInstructionEditor.onUnloadPointRadioButtonClick()}"
+                                process="@this unloadPointRadioButton"
+                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:unloadPointDictionary
+                                        tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:unloadPointManually"
+                                partialSubmit="true"/>
+                    </i:selectOneRadioGroup>
+
                     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.LoadType"
                                        var="LoadTypes"/>
                     <i:selectOneMenu value="#{loadingInstruction.loadType}"

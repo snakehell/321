@@ -1,0 +1,65 @@
+package com.icicall.lukoil.superproject.db.unloadpoints;
+
+import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPoints;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.jooq.Condition;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.persistence.EntityManager;
+import java.util.List;
+
+import static com.icicall.lukoil.superproject.db.tables.UnloadPoints.UNLOAD_POINTS;
+import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class UnloadPointsImpl implements UnloadPoints {
+    Jooq jooq;
+    EntityManager entityManager;
+
+    @Override
+    public List<UnloadPoint> getAll(UnloadPointSearchCriteria searchCriteria) {
+        var query = jooq.create()
+                .selectFrom(UNLOAD_POINTS)
+                .where(buildCondition(searchCriteria));
+
+        return jooq.fetch(query, UnloadPoint.class);
+    }
+
+    private Condition buildCondition(UnloadPointSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (!StringUtils.isBlank(searchCriteria.getNameTemplate())) {
+            var likePattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());
+            condition.and(UNLOAD_POINTS.DESTINATION.likeIgnoreCase(likePattern));
+        }
+
+        return condition;
+    }
+
+    @Override
+    @Transactional
+    public UnloadPoint add(UnloadPoint unloadPoint) {
+        return entityManager.merge(unloadPoint);
+    }
+
+    @Override
+    public boolean isExists(String destination) {
+        var query = select(UNLOAD_POINTS.ID)
+                .from(UNLOAD_POINTS)
+                .where(UNLOAD_POINTS.DESTINATION.equalIgnoreCase(destination));
+
+        return jooq.create().fetchExists(query);
+    }
+}

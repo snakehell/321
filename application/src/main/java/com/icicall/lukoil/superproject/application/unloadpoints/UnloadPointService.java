@@ -1,0 +1,38 @@
+package com.icicall.lukoil.superproject.application.unloadpoints;
+
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class UnloadPointService {
+    UnloadPoints unloadPoints;
+    UnloadPointMapper mapper;
+
+    public List<UnloadPointDto> getAll(UnloadPointSearchCriteria searchCriteria) {
+        return unloadPoints.getAll(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public UnloadPoint add(UnloadPointDto unloadPoint) {
+        return unloadPoints.add(mapper.mapToEntity(unloadPoint));
+    }
+
+    public boolean isExists(String destination) {
+        return unloadPoints.isExists(destination);
+    }
+}
