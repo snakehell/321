@@ -1,0 +1,141 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
+
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.planbatches.PlanBatchChooser">
+        <cc:attribute name="value" required="true"/>
+        <cc:attribute name="binding" type="javax.faces.component.UIComponent" required="false"/>
+        <cc:attribute name="label" type="java.lang.String" required="false"/>
+        <cc:attribute name="title" type="java.lang.String" required="false"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="required" type="java.lang.Boolean"/>
+        <cc:attribute name="disabled" type="java.lang.Boolean"/>
+        <cc:attribute name="onChange"
+                      type="java.lang.String"
+                      shortDescription="JS code executed when chooser value changed"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="icon" type="java.lang.String"/>
+        <cc:attribute name="update" type="java.lang.String"/>
+        <cc:attribute name="linkStyleClass" type="java.lang.String"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+
+        <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
+        <cc:attribute name="shippingPeriod" type="java.time.YearMonth"/>
+        <cc:attribute name="producer" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
+        <cc:attribute name="salesPlace" type="com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto"/>
+        <cc:attribute name="materialTechnicalResource"
+                      type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"/>
+        <cc:attribute name="oilType" type="com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto"/>
+        <cc:attribute name="planBatchType" type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"/>
+        <cc:attribute name="parentless" type="java.lang.Boolean"/>
+    </cc:interface>
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <super:linkChooser id="chooser"
+                               value="#{cc.attrs.value}"
+                               label="#{cc.attrs.label}"
+                               searchAction="#{planBatchChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                               clearSearchResultBeforePopupOpen="true"
+                               popupTitle="#{cc.attrs.popupTitle}"
+                               renderOnSearch="template"
+                               disabled="#{cc.attrs.disabled}"
+                               onChange="#{cc.attrs.onChange}"
+                               icon="#{cc.attrs.icon}"
+                               update="#{cc.attrs.update}"
+                               linkStyleClass="#{cc.attrs.linkStyleClass}"
+                               styleClass="#{cc.attrs.styleClass}">
+
+                <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto"-->
+                <f:facet name="itemLayout">
+                    <div class="name">
+                        <h:outputText value="#{of:format2('&#123;0&#125;, &#123;1&#125;',
+                                                            of:formatNumber(item.id, '#'),
+                                                            item.shippingPeriod)}"/>
+                    </div>
+
+                    <div class="details">
+                        <h:outputText value="#{applicationBundle['cargo']}: #{item.cargoType eq CargoType.OIL ? item.oilType.name : item.material.name};"/>
+                        <h:outputText value=" #{applicationBundle['volumeTon']}: #{of:formatNumber(item.amount.value, '#,##0.###')}"/>
+
+                        <h:outputText value="; #{applicationBundle['producer']}: #{item.producer.name}"
+                                      rendered="#{not empty item.producer}"/>
+
+                        <h:outputText value="; #{applicationBundle['supplyDirection']}: #{item.salesPlace.name}"
+                                      rendered="#{not empty item.salesPlace}"/>
+
+                        <h:outputText value="; #{applicationBundle['routeTelegramNumber']}: #{item.transportationOrder.routeTelegramNumber}"
+                                      rendered="#{not empty item.transportationOrder.routeTelegramNumber}"/>
+
+                        <h:outputText value="; #{applicationBundle['paymentAssignmentNumber']}: #{item.transportationOrder.paymentAssignmentNumber}"
+                                      rendered="#{not empty item.transportationOrder.paymentAssignmentNumber}"/>
+                    </div>
+                </f:facet>
+
+                <div class="row">
+                    <i:inputText id="template"
+                                 value="#{cc.template}"
+                                 label="#{portalBundle['search']}"
+                                 styleClass="col s12 m4"/>
+
+                    <i:selectOneMenu value="#{cc.cargoType}"
+                                     label="#{applicationBundle['cargoType']}"
+                                     disabled="#{not empty cc.attrs.cargoType}"
+                                     styleClass="col s12 m4">
+                        <f:selectItem/>
+                        <f:selectItems value="#{availableCargoTypes.values}"
+                                       var="planBatchCargoType"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchCargoType)}"/>
+                    </i:selectOneMenu>
+
+                    <i:inputText value="#{cc.cargoNameTemplate}"
+                                 label="#{applicationBundle['cargo']}"
+                                 rendered="#{empty cc.attrs.oilType
+                                            or empty cc.attrs.materialTechnicalResource
+                                            or not empty cc.attrs.cargoType}"
+                                 disabled="#{not empty cc.attrs.oilType or not empty cc.attrs.materialTechnicalResource}"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.attrs.materialTechnicalResource.name}"
+                                 label="#{applicationBundle['material']}"
+                                 rendered="#{not empty cc.attrs.oilType
+                                             and not empty cc.attrs.materialTechnicalResource
+                                             and empty cc.attrs.cargoType}"
+                                 disabled="true"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.attrs.oilType.name}"
+                                 label="#{applicationBundle['oilType']}"
+                                 rendered="#{not empty cc.attrs.oilType
+                                             and not empty cc.attrs.materialTechnicalResource
+                                             and empty cc.attrs.cargoType}"
+                                 disabled="true"
+                                 styleClass="col s12 m4"/>
+
+                    <i:yearMonthChooser value="#{cc.shippingPeriod}"
+                                        label="#{portalBundle['month']}"
+                                        styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.producerNameTemplate}"
+                                 label="#{applicationBundle['producer']}"
+                                 disabled="#{not empty cc.attrs.producer}"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.salesPlaceNameTemplate}"
+                                 label="#{applicationBundle['supplyDirection']}"
+                                 disabled="#{not empty cc.attrs.salesPlace}"
+                                 styleClass="col s12 m4"/>
+                </div>
+            </super:linkChooser>
+        </div>
+    </cc:implementation>
+</ui:composition>

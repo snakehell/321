@@ -26,11 +26,13 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.Optional;
 
+import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.RELATED_PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
@@ -38,6 +40,8 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.notExists;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -68,6 +72,7 @@ public class PlanBatchesImpl implements PlanBatches {
                 .withRecursive(availableMtrClasses)
                 .select()
                 .from(PLAN_BATCHES)
+                .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES).on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
@@ -162,6 +167,16 @@ public class PlanBatchesImpl implements PlanBatches {
             condition = condition.and(SALES_PLACES.NAME.likeIgnoreCase(pattern)
                     .or(SALES_PLACES.FULL_NAME.likeIgnoreCase(pattern))
                     .or(SALES_PLACES.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (searchCriteria.getPlanBatchType() != null) {
+            condition = condition.and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.eq(searchCriteria.getPlanBatchType().name()));
+        }
+
+        if (searchCriteria.isParentless()) {
+            condition = condition.and(notExists(selectOne()
+                    .from(RELATED_PLAN_BATCHES)
+                    .where(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID.eq(PLAN_BATCHES.ID))));
         }
 
         return condition;

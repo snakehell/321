@@ -38,6 +38,7 @@ import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.planbatches.RelationType;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
@@ -58,6 +59,7 @@ import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
+import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.BigDecimalUtils;
 import lombok.AccessLevel;
@@ -149,6 +151,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     List<PlanBatchTransshipmentActDto> transshipmentActs = Collections.emptyList();
 
     @Getter
+    List<RelatedPlanBatchDto> relatedPlanBatches = new ArrayList<>();
+
+    @Getter
     @Setter
     BigDecimal volumeTon;
 
@@ -181,6 +186,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     TransportationOrderPlacementConfig placementConfig;
 
     @Getter
+    @Setter
+    PlanBatchDto chosenPlanBatch;
+
+    @Getter
     final List<TankerloadDto> availableTankerloads = new ArrayList<>();
 
     @Getter
@@ -206,6 +215,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillTranshipmentActs();
         fillTransportationContract();
         fillCounterparties();
+        fillRelatedPlanBatches();
     }
 
     @Override
@@ -213,6 +223,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         saveVolumeTon();
         saveMaterialTechnicalResource();
         saveIncoterms();
+        saveChildPlanBatches();
         updateTransportationOrder();
         updateSubsoilTractVolumes();
         planBatchService.save(planBatch, planBatchTankerloadPositions);
@@ -568,6 +579,27 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
+    private void fillRelatedPlanBatches() {
+        relatedPlanBatches.clear();
+
+        relatedPlanBatches.addAll(planBatch.getParentPlanBatches()
+                .stream()
+                .map(p -> buildRelatedPlanBatch(p, RelationType.PARENT))
+                .collect(Collectors.toList()));
+
+        relatedPlanBatches.addAll(planBatch.getChildPlanBatches()
+                .stream()
+                .map(p -> buildRelatedPlanBatch(p, RelationType.CHILD))
+                .collect(Collectors.toList()));
+    }
+
+    private RelatedPlanBatchDto buildRelatedPlanBatch(@NonNull PlanBatchDto planBatch, RelationType relationType) {
+        return RelatedPlanBatchDto.builder()
+                .planBatch(planBatch)
+                .relationType(relationType)
+                .build();
+    }
+
     private TransportationOrderDto getLastOrderExceptPreview() {
         return transportationOrders
                 .stream()
@@ -647,6 +679,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     : null;
             planBatch.setSupplyDirection(supplyDirection);
         }
+    }
+
+    private void saveChildPlanBatches() {
+        List<PlanBatchDto> childPlanBatches = relatedPlanBatches.stream()
+                .filter(p -> p.relationType == RelationType.CHILD)
+                .map(RelatedPlanBatchDto::getPlanBatch)
+                .collect(Collectors.toList());
+
+        planBatch.setChildPlanBatches(childPlanBatches);
     }
 
     private void updateSubsoilTractVolumes() {
@@ -1076,6 +1117,47 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 : shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.PIPE);
     }
 
+    public BigDecimal getRelatedPlanBatchQuantity(@NonNull RelatedPlanBatchDto relatedPlanBatch) {
+        if (planBatch.getPlanBatchType() != PlanBatchType.AGENT_OIL
+                && relatedPlanBatch.planBatch.getTransportationOrder() != null
+                && relatedPlanBatch.planBatch.getTransportationOrder().getQuantityOut() != null) {
+
+            return relatedPlanBatch.planBatch.getTransportationOrder().getQuantityOut();
+        }
+
+        return AmountUtils.getVolumeByUomKsssCode(relatedPlanBatch.planBatch.getAmount(), KsssCodeConstants.Uom.TON);
+    }
+
+    public void addChosenRelatedPlanBatch() {
+        boolean alreadyAdded = relatedPlanBatches.stream()
+                .anyMatch(r -> r.getPlanBatch().equals(chosenPlanBatch));
+
+        if (alreadyAdded) {
+            Toasts.showError(messagesBundle.getString("selectedPlanBatchAlreadyAdded"));
+            return;
+        }
+
+        relatedPlanBatches.add(RelatedPlanBatchDto.builder()
+                .planBatch(chosenPlanBatch)
+                .relationType(RelationType.CHILD)
+                .build());
+    }
+
+    public void removeRelatedPlanBatch(@NonNull RelatedPlanBatchDto relatedPlanBatch) {
+        relatedPlanBatches.remove(relatedPlanBatch);
+    }
+
+    public BigDecimal getTotalRelatedPlanBatches() {
+        if (CollectionUtils.isEmpty(relatedPlanBatches)) {
+            return null;
+        }
+
+        return relatedPlanBatches
+                .stream()
+                .map(this::getRelatedPlanBatchQuantity)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     @Getter
     @Builder
     @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -1117,5 +1199,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         String number;
         LocalDate date;
         BigDecimal volume;
+    }
+
+    @Getter
+    @Builder
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class RelatedPlanBatchDto implements Serializable {
+        PlanBatchDto planBatch;
+        RelationType relationType;
     }
 }

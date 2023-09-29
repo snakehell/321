@@ -1,0 +1,124 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
+                       var="PlanBatchType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.RelationType"
+                       var="RelationType"/>
+
+    <c:set var="planBatch"
+           value="#{planBatchEditor.planBatch}"/>
+
+    <div class="editor-block">
+        <p:dataTable id="relatedPlanBatchesTable"
+                     value="#{planBatchEditor.relatedPlanBatches}"
+                     var="relatedPlanBatch"
+                     tableStyleClass="if-data-table highlight"
+                     emptyMessage="#{dataTableBundle['noData']}">
+
+            <p:column styleClass="action">
+                <f:facet name="header">
+                    <super:planBatchLinkChooser id="planBatchLinkChooser"
+                                                value="#{planBatchEditor.chosenPlanBatch}"
+                                                cargoType="#{planBatch.cargoType}"
+                                                planBatchType="#{planBatch.planBatchType == PlanBatchType.AGENT_OIL
+                                                                    ? PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                                                    : PlanBatchType.AGENT_OIL}"
+                                                parentless="true"
+                                                rendered="#{accessLevels.canWrite()
+                                                                and planBatch.planBatchType != PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                                                linkStyleClass="btn-flat"
+                                                icon="fa fa-plus-circle"
+                                                onChange="onRelatedPlanBatchChosen()"
+                                                title="#{portalBundle['add']}"/>
+
+                    <p:remoteCommand name="onRelatedPlanBatchChosen"
+                                     process="@this planBatchLinkChooser"
+                                     actionListener="#{planBatchEditor.addChosenRelatedPlanBatch()}"
+                                     update="relatedPlanBatchesTable"
+                                     partialSubmit="true"/>
+                </f:facet>
+
+                <p:commandLink action="#{planBatchEditor.removeRelatedPlanBatch(relatedPlanBatch)}"
+                               rendered="#{accessLevels.canWrite() and relatedPlanBatch.relationType eq RelationType.CHILD}"
+                               process="@this"
+                               update="relatedPlanBatchesTable"
+                               partialSubmit="true"
+                               styleClass="btn-flat">
+                    <p:confirm header="#{portalBundle['deleteRecord']}"
+                               message="#{portalBundle['deleteConfirmation']}"/>
+                    <i class="fa fa-trash-o"/>
+                </p:commandLink>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['number']}"
+                      styleClass="extra-short">
+                <h:outputText value="#{relatedPlanBatch.planBatch.id}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['planBatchType']}"
+                      styleClass="short-text">
+                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, relatedPlanBatch.planBatch.planBatchType)}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['producer']}"
+                      styleClass="short-text">
+                <h:outputText value="#{relatedPlanBatch.planBatch.producer.name}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['salesContract']}"
+                      rendered="#{planBatch.planBatchType != PlanBatchType.AGENT_OIL}"
+                      styleClass="short-text">
+                <h:outputText value="#{contractNamingHelper.getDocumentNumber(relatedPlanBatch.planBatch.salesContract)}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['purchaseContract']}"
+                      rendered="#{planBatch.planBatchType == PlanBatchType.AGENT_OIL}"
+                      styleClass="short-text">
+                <h:outputText value="#{contractNamingHelper.getDocumentNumber(relatedPlanBatch.planBatch.purchaseContract)}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['supplyDirection']}"
+                      styleClass="short-text">
+                <h:outputText value="#{relatedPlanBatch.planBatch.salesPlace.name}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['routeTelegramNumber']}"
+                      styleClass="short-text">
+                <h:outputText value="#{relatedPlanBatch.planBatch.transportationOrder.routeTelegramNumber}"/>
+            </p:column>
+
+            <p:column headerText="#{planBatch.planBatchType == PlanBatchType.AGENT_OIL
+                                    ? applicationBundle['volumeNetTon']
+                                    : applicationBundle['tailVolumeNetTon']}"
+                      styleClass="numeric">
+                <h:outputText value="#{planBatchEditor.getRelatedPlanBatchQuantity(relatedPlanBatch)}">
+                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                </h:outputText>
+            </p:column>
+
+            <p:columnGroup type="footer">
+                <p:column styleClass="total" colspan="7">
+                    <f:facet name="footer">
+                        <h:outputText value="#{applicationBundle['total']}:"/>
+                    </f:facet>
+                </p:column>
+
+                <p:column styleClass="total numeric">
+                    <f:facet name="footer">
+                        <h:outputText value="#{planBatchEditor.totalRelatedPlanBatches}">
+                            <f:converter binding="#{bigDecimalCommaConverter}"/>
+                        </h:outputText>
+                    </f:facet>
+                </p:column>
+            </p:columnGroup>
+        </p:dataTable>
+    </div>
+</ui:composition>
