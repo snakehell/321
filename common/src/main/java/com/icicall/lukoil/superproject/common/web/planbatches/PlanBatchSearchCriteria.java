@@ -45,6 +45,7 @@ public class PlanBatchSearchCriteria {
     List<UUID> resourceOwnerIds;
     RouteNodeDto departurePoint;
     Boolean headLossCalculated;
+    boolean parentless;
     SubsoilTractDto subsoilTract;
     Boolean subsoilTractsIncluded;
 }

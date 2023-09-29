@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 
 import javax.faces.component.FacesComponent;
@@ -40,6 +41,8 @@ public class PlanBatchChooser extends UINamingContainer {
                 .salesPlaceNameTemplate(salesPlace == null
                         ? getSalesPlaceNameTemplateValue()
                         : null)
+                .planBatchType(getPlanBatchType())
+                .parentless(isParentless())
                 .build();
     }
 
@@ -160,6 +163,14 @@ public class PlanBatchChooser extends UINamingContainer {
         return (String) getStateHelper().get(PropertyKeys.cargoNameTemplate);
     }
 
+    private PlanBatchType getPlanBatchType() {
+        return (PlanBatchType) getStateHelper().eval(PropertyKeys.planBatchType);
+    }
+
+    private boolean isParentless() {
+        return (boolean) getStateHelper().eval(PropertyKeys.parentless, false);
+    }
+
     private enum PropertyKeys {
         template,
         cargoType,
@@ -171,6 +182,8 @@ public class PlanBatchChooser extends UINamingContainer {
         producer,
         producerNameTemplate,
         salesPlace,
-        salesPlaceNameTemplate
+        salesPlaceNameTemplate,
+        planBatchType,
+        parentless
     }
 }

@@ -95,9 +95,12 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     CompoundType compoundType;
     CounterpartyDto resourceOwner;
     RouteNodeDto departurePort;
-
     @Builder.Default
     List<SubsoilTractVolumeDto> subsoilTractVolumes = new ArrayList<>();
+    @Builder.Default
+    List<PlanBatchDto> childPlanBatches = new ArrayList<>();
+    @Builder.Default
+    List<PlanBatchDto> parentPlanBatches = new ArrayList<>();
 
     boolean deleted;
 

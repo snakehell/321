@@ -81,6 +81,15 @@
                        titleStyleClass="tab">
                     <ui:include src="planBatchSubsoilTractsTab.xhtml"/>
                 </p:tab>
+
+                <p:tab id="planBatchRelatedBatchesTab"
+                       title="#{applicationBundle['relatedBatches']}"
+                       rendered="#{planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                    or planBatch.planBatchType eq PlanBatchType.AGENT_OIL
+                                    or planBatch.planBatchType eq PlanBatchType.PURCHASING_BATCH}"
+                       titleStyleClass="tab">
+                    <ui:include src="planBatchRelatedBatchesTab.xhtml"/>
+                </p:tab>
             </p:tabView>
         </i:editor>
     </h:form>

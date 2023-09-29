@@ -37,6 +37,8 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
@@ -406,12 +408,32 @@ public class PlanBatch {
     @Column(name = "integration_version")
     Instant integrationVersion = Instant.now();
 
+    @ManyToMany
+    @JoinTable(name = "related_plan_batches",
+            joinColumns = @JoinColumn(name = "plan_batch_parent_id"),
+            inverseJoinColumns = @JoinColumn(name = "plan_batch_child_id"))
+    List<PlanBatch> childPlanBatches = new ArrayList<>();
+
+    @ManyToMany
+    @JoinTable(name = "related_plan_batches",
+            joinColumns = @JoinColumn(name = "plan_batch_child_id"),
+            inverseJoinColumns = @JoinColumn(name = "plan_batch_parent_id"))
+    List<PlanBatch> parentPlanBatches = new ArrayList<>();
+
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
 
         if (subsoilTractVolumes != null) {
             subsoilTractVolumes.forEach(p -> p.setPlanBatch(this));
             this.subsoilTractVolumes.addAll(subsoilTractVolumes);
+        }
+    }
+
+    public void setChildPlanBatches(Collection<PlanBatch> childPlanBatches) {
+        this.childPlanBatches.clear();
+
+        if (childPlanBatches != null) {
+            this.childPlanBatches.addAll(childPlanBatches);
         }
     }
 }

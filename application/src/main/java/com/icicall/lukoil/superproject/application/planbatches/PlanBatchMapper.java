@@ -21,8 +21,12 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
+import org.mapstruct.IterableMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+
+import java.util.List;
 
 @Mapper(uses = {
         BusinessOperationMapper.class,
@@ -56,6 +60,16 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
     @Mapping(target = "tankerloadPositions", ignore = true)
     @Mapping(target = "loadingInstructions", ignore = true)
     protected abstract TankerloadDto mapToTankerloadDto(Tankerload entity);
+
+    @Named(value = "shortVersion")
+    @Mapping(target = "planBatchType", source = "businessOperation.planBatchType")
+    @Mapping(target = "subsoilTractVolumes", ignore = true)
+    @Mapping(target = "childPlanBatches", ignore = true)
+    @Mapping(target = "parentPlanBatches", ignore = true)
+    abstract PlanBatchDto mapToShortVersionDto(PlanBatch entity);
+
+    @IterableMapping(qualifiedByName = "shortVersion")
+    protected abstract List<PlanBatchDto> mapToChildPlanBatchesDto(List<PlanBatch> entity);
 
     @Mapping(target = "tankerloadPositions", ignore = true)
     @Mapping(target = "loadingInstructions", ignore = true)
