@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
@@ -62,7 +63,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 planBatch.getShippingPeriod(),
                 extractField(planBatch.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
                 extractField(planBatch.getDeparturePoint(), RouteNodeDto::getName),
-                extractField(planBatch.getDestinationPoint(), RouteNodeDto::getName),
+                extractField(planBatch.getSalesPlace(), SalesPlaceDto::getName),
                 extractField(planBatch.getProducer(), CounterpartyDto::getName),
                 extractField(planBatch.getConsignee(), CounterpartyDto::getName),
                 extractField(planBatch.getConsignor(), CounterpartyDto::getName),
@@ -87,7 +88,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 lastOrder.getShippingPeriod(),
                 extractField(lastOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getName),
                 extractField(lastOrder.getDeparturePoint(), RouteNodeDto::getName),
-                extractField(lastOrder.getDestinationPoint(), RouteNodeDto::getName),
+                extractField(lastOrder.getSalesPlace(), SalesPlaceDto::getName),
                 extractField(lastOrder.getProducer(), CounterpartyDto::getName),
                 extractField(lastOrder.getConsignee(), CounterpartyDto::getName),
                 extractField(lastOrder.getConsignor(), CounterpartyDto::getName),
@@ -112,7 +113,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
         YearMonth shippingPeriod;
         String cargoName;
         String departurePoint;
-        String destinationPoint;
+        String salesPlace;
         String producer;
         String consignee;
         String consignor;
