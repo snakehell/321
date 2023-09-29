@@ -235,7 +235,7 @@
             <super:routeNodeChooser value="#{planBatch.departurePort}"
                                     label="#{applicationBundle['departurePort']}"
                                     rendered="#{businessOperation.transportable and businessOperation.shipmentCondition.sea}"
-                                    shipmentCondition="#{planBatch.shipmentCondition}"
+                                    shipmentCondition="#{businessOperation.shipmentCondition}"
                                     required="true"
                                     styleClass="col s12 m6"/>
 
