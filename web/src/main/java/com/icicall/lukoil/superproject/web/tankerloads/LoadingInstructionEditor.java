@@ -147,7 +147,7 @@ public class LoadingInstructionEditor {
     }
 
     private void saveTankerloadPositions() {
-        this.loadingInstruction.getTankerload().getTankerloadPositions().clear();
+        this.loadingInstruction.getTankerload().getTankerloadPositions().removeIf(details::contains);
         this.loadingInstruction.getTankerload().getTankerloadPositions().addAll(details);
     }
 
