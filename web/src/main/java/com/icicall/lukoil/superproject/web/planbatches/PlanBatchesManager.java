@@ -83,7 +83,6 @@ public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
     final PlanBatchCopyStrategy copyStrategy;
     final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
-    final ResourceBundle integrationRequestStatusEnumsBundle;
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
     final TransportationOrderService transportationOrderService;

@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -37,6 +38,7 @@ public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
     String consignee;
     NotifyPartyDto notifyParty;
     String signingConditions;
+    UnloadPointDto unloadPoint;
     @Builder.Default
     List<LoadingInstructionDocumentDto> documents = new ArrayList<>();
 }

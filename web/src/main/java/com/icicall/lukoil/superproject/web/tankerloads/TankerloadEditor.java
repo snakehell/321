@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
@@ -46,6 +47,8 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @ViewScoped
 @Component
@@ -344,9 +347,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                     : null;
         }
 
-        //TODO: Add filling from future DESTINATION field
         public String getUnloadingPointName() {
-            return null;
+            return loadingInstruction != null
+                    ? extractField(loadingInstruction.getUnloadPoint(), UnloadPointDto::getDestination)
+                    : null;
         }
 
         public BigDecimal getVolume() {
