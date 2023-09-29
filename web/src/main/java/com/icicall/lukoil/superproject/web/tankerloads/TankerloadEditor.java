@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
@@ -38,11 +39,13 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -66,6 +69,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final CounterpartyService counterpartyService;
     final User user;
     final LoadingInstructionEditor loadingInstructionEditor;
+    final ResourceBundle applicationBundle;
+    final ResourceBundle messagesBundle;
 
     @Getter
     TankerloadDto tankerload;
@@ -225,6 +230,14 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public void addLoadingInstruction(LoadingInstructionRow row) {
+        if (StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
+            String errorMessage = messagesBundle.getString("fieldNotFilledIn");
+            Toasts.showError(MessageFormat.format(errorMessage, applicationBundle.getString("loadingOrderPosition")));
+            String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
+            Ajax.oncomplete(request);
+            return;
+        }
+
         LocalDate creationDate = LocalDate.now();
 
         LoadingInstructionDto loadingInstructionDto = LoadingInstructionDto.builder()
@@ -265,7 +278,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public String getInstructionPosition() {
-        if (tankerload == null || StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
+        if (tankerload == null
+                || StringUtils.isBlank(tankerload.getLoadingOrderPosition())
+                || tankerload.getShippingDateSince() == null
+                || tankerload.getShippingDateTill() == null) {
             return null;
         }
         return tankerload.getLoadingOrderPosition() + "|"
