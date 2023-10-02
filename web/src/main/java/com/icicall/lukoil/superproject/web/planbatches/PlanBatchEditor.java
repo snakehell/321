@@ -869,6 +869,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setPurchaseContractPosition(null);
         planBatch.setProducer(null);
         planBatch.setDeparturePoint(null);
+
+        updateTankerloads();
     }
 
     public void onShippingMonthChange() {
@@ -1106,6 +1108,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .map(TankerloadPositionDto::getTankerload)
                 .distinct()
                 .count();
+    }
+
+    public BigDecimal getTotalNetShippedVolume() {
+        return planBatchTankerloadPositions.stream()
+                .map(TankerloadPositionDto::getNetVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public ShipmentConditionDto getShipmentConditionForDeparturePoint() {

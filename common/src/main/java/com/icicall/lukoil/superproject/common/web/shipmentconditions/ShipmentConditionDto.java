@@ -28,4 +28,8 @@ public class ShipmentConditionDto implements Serializable, Identifiable<UUID> {
     public boolean isSea() {
         return KsssCodeConstants.ShipmentCondition.SEA.equals(code);
     }
+
+    public boolean isRiver() {
+        return KsssCodeConstants.ShipmentCondition.RIVER.equals(code);
+    }
 }

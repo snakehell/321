@@ -43,6 +43,19 @@ public final class DateUtils {
         return getEndOfMonth(LocalDate.now());
     }
 
+    public static String getDateInterval(LocalDate sinceDate, LocalDate tillDate) {
+        if (sinceDate.getMonthValue() == tillDate.getMonthValue() && sinceDate.getYear() == tillDate.getYear()) {
+            return getDateFormatter(DateUtils.DatePattern.DD).format(sinceDate) + "-"
+                    + getDateFormatter().format(tillDate);
+        } else if (sinceDate.getYear() == tillDate.getYear()) {
+            return getDateFormatter(DateUtils.DatePattern.DAY_MONTH).format(sinceDate) + "-"
+                    + getDateFormatter().format(tillDate);
+        } else {
+            return getDateFormatter().format(sinceDate) + "-" +  getDateFormatter().format(tillDate);
+        }
+    }
+
+
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
     @Getter
@@ -52,7 +65,8 @@ public final class DateUtils {
         MM("MM"),
         MONTH_WORD("MMMM"),
         DD("dd"),
-        YY("yy");
+        YY("yy"),
+        DAY_MONTH("dd.MM");
 
         String pattern;
     }
