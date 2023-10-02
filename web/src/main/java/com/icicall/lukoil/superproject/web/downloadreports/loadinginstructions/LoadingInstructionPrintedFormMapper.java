@@ -3,9 +3,9 @@ package com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -13,9 +13,9 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DetailItemPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DetailsGroupBy;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DistributionPrintedForm;
@@ -55,6 +55,7 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUILD_EXECUTIVE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BL_TO_BE_MARKED_BLOCK;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER_EMAIL;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_DESTINATION;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_DOCUMENTARY_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_PRODUCT;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY;
@@ -91,7 +92,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
             qualifiedByName = FORMAT_CREATION_DATE)
     @Mapping(target = "ourRef", source = "loadingInstruction.number")
     @Mapping(target = "vesselEn", source = "loadingInstruction.tankerload.tanker.englishName")
-    @Mapping(target = "product", source = "loadingInstruction.tankerload.tankerloadPositions",
+    @Mapping(target = "product", source = "loadingInstruction",
             qualifiedByName = EXTRACT_PRODUCT)
     @Mapping(target = "position", source = "loadingInstruction.tankerload",
             qualifiedByName = FORMAT_POSITION_INFO)
@@ -102,6 +103,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
     @Mapping(target = "buyer", source = "loadingInstruction.tankerload.customer.englishName")
     @Mapping(target = "buyerEmail", source = "loadingInstruction.tankerload.customer",
             qualifiedByName = EXTRACT_BUYER_EMAIL)
+    @Mapping(target = "destination", source = "loadingInstruction",
+            qualifiedByName = EXTRACT_DESTINATION)
     @Mapping(target = "blToBeMarkedBlocks", source = "loadingInstruction",
             qualifiedByName = EXTRACT_BL_TO_BE_MARKED_BLOCK)
     @Mapping(target = "documentaryInstructions", source = "loadingInstruction.documents",
@@ -121,16 +124,12 @@ public abstract class LoadingInstructionPrintedFormMapper {
     }
 
     @Named(EXTRACT_PRODUCT)
-    String extractProduct(List<TankerloadPositionDto> positions) {
-        return positions.stream()
-                .map(TankerloadPositionDto::getPlanBatch)
-                .filter(Objects::nonNull)
-                .findAny()
-                .map(PlanBatchDto::getMaterial)
-                .flatMap(material -> mtrSerivce.findByCode(material.getCode()))
-                .map(MaterialTechnicalResource::getEnglishName)
-                .map(String::toUpperCase)
-                .orElse(null);
+    String extractProduct(LoadingInstructionDto loadingInstruction) {
+        if (loadingInstruction == null) {
+            return null;
+        }
+
+        return extractField(loadingInstruction.getOilType(), OilTypeDto::getName);
     }
 
     @Named(FORMAT_POSITION_INFO)
@@ -364,6 +363,15 @@ public abstract class LoadingInstructionPrintedFormMapper {
         return null;
     }
 
+    @Named(EXTRACT_DESTINATION)
+    String extractDestination(LoadingInstructionDto loadingInstruction) {
+        if (loadingInstruction == null) {
+            return null;
+        }
+
+        return extractField(loadingInstruction.getUnloadPoint(), UnloadPointDto::getDestination);
+    }
+
     @Named(BUILD_EXECUTIVE)
     ExecutivePrintedForm buildExecutive(LocalUserPresentation userPresentation) {
         return ExecutivePrintedForm.builder()
@@ -470,6 +478,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String EXTRACT_DOCUMENTARY_INSTRUCTIONS = "extractDocumentaryInstructions";
         static final String BUILD_DISTRIBUTION = "buildDistribution";
         static final String EXTRACT_BUYER_EMAIL = "extractBuyerEmail";
+        static final String EXTRACT_DESTINATION = "extractDestination";
         static final String BUILD_EXECUTIVE = "buildExecutive";
         static final String BUILD_DETAILS_TABLE = "buildDetailsTable";
     }
