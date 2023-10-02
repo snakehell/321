@@ -30,12 +30,16 @@ import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 
 @Component
 @ViewScoped
@@ -104,7 +108,7 @@ public class LoadingInstructionEditor {
 
     private void sortDocuments() {
         loadingInstruction.getDocuments()
-                .sort(Comparator.comparing(LoadingInstructionDocumentDto::getOrdinalNumber));
+                .sort(comparing(LoadingInstructionDocumentDto::getOrdinalNumber));
     }
 
     private void fillDetails() {
@@ -116,8 +120,11 @@ public class LoadingInstructionEditor {
                 .stream()
                 .filter(p -> p.getPlanBatch() != null
                         && p.getPlanBatch().getCustomer().equals(row.getBuyer()))
-                .sorted(Comparator.comparing(TankerloadPositionDto::getBillOfLadingPlanNumber,
-                        Comparator.nullsLast(Integer::compareTo)))
+                .sorted(comparing(TankerloadPositionDto::getBillOfLadingPlanNumber, nullsLast(Integer::compareTo))
+                        .thenComparing(pos ->
+                                extractField(pos.getPlanBatch().getTransportationOrder(),
+                                        TransportationOrderDto::getRouteTelegramNumber),
+                                nullsLast(naturalOrder())))
                 .collect(Collectors.toList()));
 
         alreadyExistingPositions.addAll(details);

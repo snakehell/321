@@ -17,7 +17,8 @@ public class LoadingInstructionPrintedForm {
     String vesselEn;
     String product;
     String position;
-    String quantity;
+    BigDecimal quantity;
+    String quantityDescription;
     String buyer;
     String buyerEmail;
     List<String> blToBeMarkedBlocks;
@@ -75,6 +76,7 @@ public class LoadingInstructionPrintedForm {
     @Value
     @Builder
     public static class DetailItemPrintedForm {
+        Integer billOfLadingPlanNumber;
         String resources;
         BigDecimal quantity;
         String salesContract;
@@ -85,6 +87,7 @@ public class LoadingInstructionPrintedForm {
 
     @Value
     public static class DetailsGroupBy {
+        Integer billOfLadingPlanNumber;
         String producer;
         String salesContract;
         String purchaseContract;

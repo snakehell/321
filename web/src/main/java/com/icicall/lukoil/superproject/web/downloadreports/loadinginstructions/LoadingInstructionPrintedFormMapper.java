@@ -38,7 +38,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -59,6 +58,7 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_DOCUMENTARY_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_PRODUCT;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY_DESCRIPTION;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_CREATION_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_POSITION_INFO;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.BILLS_OF_LADING;
@@ -72,7 +72,9 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.SIGNING_CONDITION_FIRST_PART;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.SIGNING_CONDITION_SECOND_PART;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.TWO;
-import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 
 @Mapper(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
         nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
@@ -95,6 +97,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
             qualifiedByName = FORMAT_POSITION_INFO)
     @Mapping(target = "quantity", source = "loadingInstruction",
             qualifiedByName = EXTRACT_QUANTITY)
+    @Mapping(target = "quantityDescription", source = "loadingInstruction",
+            qualifiedByName = EXTRACT_QUANTITY_DESCRIPTION)
     @Mapping(target = "buyer", source = "loadingInstruction.tankerload.customer.englishName")
     @Mapping(target = "buyerEmail", source = "loadingInstruction.tankerload.customer",
             qualifiedByName = EXTRACT_BUYER_EMAIL)
@@ -118,10 +122,6 @@ public abstract class LoadingInstructionPrintedFormMapper {
 
     @Named(EXTRACT_PRODUCT)
     String extractProduct(List<TankerloadPositionDto> positions) {
-        if (CollectionUtils.isEmpty(positions)) {
-            return null;
-        }
-
         return positions.stream()
                 .map(TankerloadPositionDto::getPlanBatch)
                 .filter(Objects::nonNull)
@@ -154,7 +154,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
     }
 
     @Named(EXTRACT_QUANTITY)
-    String extractQuantity(LoadingInstructionDto loadingInstruction) {
+    BigDecimal extractQuantity(LoadingInstructionDto loadingInstruction) {
         if (loadingInstruction == null) {
             return null;
         }
@@ -166,14 +166,26 @@ public abstract class LoadingInstructionPrintedFormMapper {
             return null;
         }
 
-        BigDecimal sum = filteredPositionsByLoadingInstruction.stream()
+        return filteredPositionsByLoadingInstruction.stream()
                 .map(TankerloadPositionDto::getNetVolume)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 
-        return String.format("%s MT %s",
-                formatDecimalValue("#,##0", sum),
-                loadingInstruction.getLoadType().name().replaceAll("_", " "));
+    @Named(EXTRACT_QUANTITY_DESCRIPTION)
+    String extractQuantityDescription(LoadingInstructionDto loadingInstruction) {
+        if (loadingInstruction == null) {
+            return null;
+        }
+
+        List<TankerloadPositionDto> filteredPositionsByLoadingInstruction =
+                extractPositionsForCurrentLoadingInstruction(loadingInstruction);
+
+        if (CollectionUtils.isEmpty(filteredPositionsByLoadingInstruction)) {
+            return null;
+        }
+
+        return String.format("MT %s", loadingInstruction.getLoadType().name().replaceAll("_", " "));
     }
 
     @Named(EXTRACT_BL_TO_BE_MARKED_BLOCK)
@@ -244,14 +256,12 @@ public abstract class LoadingInstructionPrintedFormMapper {
     private List<DocumentaryInstructionItemPrintedForm> getCertificateDocuments(
             List<LoadingInstructionDocumentDto> documents) {
         var includeForFirstPart = List.of(CERTIFICATE_OF_QUALITY, CERTIFICATE_OF_QUANTITY, CERTIFICATE_OF_ORIGIN);
-        Comparator<LoadingInstructionDocumentDto> compareByDocumentName =
-                Comparator.comparing(l -> l.getLoadingInstructionDocumentType().getName(), Comparator.reverseOrder());
 
         var loadingInstructionDocumentStream = documents.stream()
                 .filter(d -> includeForFirstPart.contains(extractField(d.getLoadingInstructionDocumentType(),
                         LoadingInstructionDocumentTypeDto::getName)));
 
-        return getDocuments(loadingInstructionDocumentStream, null);
+        return getDocuments(loadingInstructionDocumentStream);
     }
 
     private List<DocumentaryInstructionItemPrintedForm> getOtherDocuments(
@@ -263,19 +273,11 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .filter(d -> !excludableForSecondPart.contains(extractField(d.getLoadingInstructionDocumentType(),
                         LoadingInstructionDocumentTypeDto::getName)));
 
-        return getDocuments(loadingInstructionDocumentStream, null);
+        return getDocuments(loadingInstructionDocumentStream);
     }
 
-    private List<DocumentaryInstructionItemPrintedForm> getDocuments(
-            Stream<LoadingInstructionDocumentDto> searchDocs,
-            Comparator<LoadingInstructionDocumentDto> comparator) {
-        var mapped = searchDocs;
-
-        if (comparator != null) {
-            mapped = mapped.sorted(comparator);
-        }
-
-        return mapped.map(this::buildDocumentaryInstruction)
+    private List<DocumentaryInstructionItemPrintedForm> getDocuments(Stream<LoadingInstructionDocumentDto> searchDocs) {
+        return searchDocs.map(this::buildDocumentaryInstruction)
                 .collect(Collectors.toList());
     }
 
@@ -391,6 +393,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .filter(position -> position.getPlanBatch() != null)
                 .collect(Collectors.groupingBy(
                         position -> new DetailsGroupBy(
+                                position.getBillOfLadingPlanNumber(),
                                 extractField(position.getPlanBatch().getProducer(),
                                         CounterpartyDto::getEnglishName),
                                 extractField(position.getPlanBatch().getSalesContract(),
@@ -401,6 +404,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
                         Collectors.mapping(position -> position, Collectors.toList())))
                 .entrySet()
                 .stream()
+                .sorted(comparing(entry -> entry.getKey().getBillOfLadingPlanNumber(), nullsLast(naturalOrder())))
                 .map(this::buildDetailItem)
                 .collect(Collectors.toList());
     }
@@ -414,25 +418,28 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        String paymentAssignmentNumbers = groupedPositions.stream()
+        String routeTelegramNumbers = groupedPositions.stream()
                 .map(TankerloadPositionDto::getPlanBatch)
                 .map(pb -> extractField(pb.getTransportationOrder(),
-                        TransportationOrderDto::getPaymentAssignmentNumber))
+                        TransportationOrderDto::getRouteTelegramNumber))
                 .filter(Objects::nonNull)
+                .sorted(String::compareTo)
                 .collect(Collectors.joining(", "));
 
         String departurePoints = groupedPositions.stream()
                 .map(TankerloadPositionDto::getPlanBatch)
                 .map(pb -> extractField(pb.getDeparturePoint(), RouteNodeDto::getName))
                 .filter(Objects::nonNull)
+                .distinct()
                 .collect(Collectors.joining(String.format(", %s", "\r\n")));
 
         return DetailItemPrintedForm.builder()
+                .billOfLadingPlanNumber(generalInfo.getBillOfLadingPlanNumber())
                 .resources(generalInfo.getProducer())
                 .quantity(quantity)
                 .salesContract(generalInfo.getSalesContract())
                 .purchaseContract(generalInfo.getPurchaseContract())
-                .telegram(paymentAssignmentNumbers)
+                .telegram(routeTelegramNumbers)
                 .deliveryAcceptancePoint(departurePoints)
                 .build();
     }
@@ -458,6 +465,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String EXTRACT_PRODUCT = "extractProduct";
         static final String FORMAT_POSITION_INFO = "formatPositionInfo";
         static final String EXTRACT_QUANTITY = "extractQuantity";
+        static final String EXTRACT_QUANTITY_DESCRIPTION = "extractQuantityDescription";
         static final String EXTRACT_BL_TO_BE_MARKED_BLOCK = "extractBlToBeMarkedBlock";
         static final String EXTRACT_DOCUMENTARY_INSTRUCTIONS = "extractDocumentaryInstructions";
         static final String BUILD_DISTRIBUTION = "buildDistribution";
