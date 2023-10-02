@@ -21,6 +21,7 @@ public class LoadingInstructionPrintedForm {
     String quantityDescription;
     String buyer;
     String buyerEmail;
+    String destination;
     List<String> blToBeMarkedBlocks;
     DocumentaryInstructionPrintedForm documentaryInstructions;
     DistributionPrintedForm distribution;
