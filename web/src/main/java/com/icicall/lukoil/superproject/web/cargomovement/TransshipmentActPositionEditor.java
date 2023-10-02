@@ -107,6 +107,8 @@ public class TransshipmentActPositionEditor {
 
         updateTankerAndTransshipmentPoint(position.getTransshipmentAct());
 
+        cargoMovementEditor.countVolumesFromPositions();
+
         Ajax.oncomplete("closeTransshipmentActPositionEditor()");
     }
 
