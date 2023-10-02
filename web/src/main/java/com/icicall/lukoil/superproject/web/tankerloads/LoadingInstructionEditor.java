@@ -1,8 +1,6 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
-import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
@@ -16,9 +14,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
-import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
-import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionExcelExporter;
-import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -32,7 +27,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.util.ArrayList;
@@ -50,11 +44,7 @@ import java.util.stream.Collectors;
 public class LoadingInstructionEditor {
     final LoadingInstructionCopyStrategy copyStrategy;
     final TankerloadService tankerloadService;
-    final LoadingInstructionExcelExporter loadingInstructionExcelExporter;
-    final LoadingInstructionPrintedFormMapper printedFormMapper;
     final UnloadPointService unloadPointService;
-    final UserService userService;
-    final User user;
     final ResourceBundle loadingInstructionsBundle;
     final ResourceBundle messagesBundle;
 
@@ -238,25 +228,6 @@ public class LoadingInstructionEditor {
                 .map(TankerloadPositionDto::getNetVolume)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    public void downloadLoadingInstructionExcel() throws IOException {
-        loadingInstructionExcelExporter.downloadReport(
-                printedFormMapper.mapToPrintedForm(loadingInstruction, buildLocalUserPresentation()));
-    }
-
-    private LocalUserPresentation buildLocalUserPresentation() {
-        User currentUser = userService.build(user.getId(), true);
-
-        return LocalUserPresentation.builder()
-                .firstName(currentUser.getFirstName())
-                .lastName(currentUser.getLastName())
-                .middleName(currentUser.getMiddleName())
-                .email(currentUser.getEmail())
-                .phoneNumber(currentUser.getEnclosedInformation().getPhone())
-                .companyName(currentUser.getEnclosedInformation().getCompanyName())
-                .additionalInfo(currentUser.getEnclosedInformation().getAdditionalInfo())
-                .build();
     }
 
     public void createEmptyDetail() {

@@ -8,10 +8,14 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.Value;
+import lombok.experimental.FieldNameConstants;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -33,4 +37,14 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
 
     BigDecimal plannedVolume;
     BigDecimal shippedVolume;
+
+    @Builder.Default
+    List<LoadingInstructionInfo> loadingInstructions = new ArrayList<>();
+
+    @Value
+    @FieldNameConstants
+    public static class LoadingInstructionInfo {
+        UUID id;
+        String customerName;
+    }
 }

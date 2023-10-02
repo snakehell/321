@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -45,13 +46,13 @@ public class TankerloadService {
     TankerloadPositions tankerloadPositions;
     PlanBatchesForAddingToTankerloadPositionsQuery planBatchesForAddingToTankerloadPositionsQuery;
     TankerloadsForAddingToPlanBatchQuery tankerloadsForAddingToPlanBatchQuery;
-    TankerloadMapper mapper;
+    TankerloadMapper tankerloadMapper;
     CargoAcceptanceTypeMapper cargoAcceptanceTypeMapper;
     NotifyPartyMapper notifyPartyMapper;
     LoadingInstructionDocumentTypeMapper loadingInstructionDocumentTypeMapper;
     PlanBatchMapper planBatchMapper;
     TankerloadPositionMapper tankerloadPositionMapper;
-    TankerloadMapper tankerloadMapper;
+    LoadingInstructionMapper loadingInstructionMapper;
     UnloadPointService unloadPointService;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
@@ -59,7 +60,7 @@ public class TankerloadService {
     }
 
     public TankerloadDto get(@NonNull UUID id) {
-        return mapper.mapToDto(tankerloads.get(id));
+        return tankerloadMapper.mapToDto(tankerloads.get(id));
     }
 
     public Optional<TankerloadActualLoadingDataDto> getActualLoadingData(@NonNull UUID id) {
@@ -95,7 +96,7 @@ public class TankerloadService {
 
         saveUnloadPoints(tankerload.getLoadingInstructions());
 
-        tankerloads.add(mapper.mapToEntity(tankerload));
+        tankerloads.add(tankerloadMapper.mapToEntity(tankerload));
     }
 
     private void saveUnloadPoints(List<LoadingInstructionDto> loadingInstructions) {
@@ -149,5 +150,12 @@ public class TankerloadService {
                 .map(TankerloadPositionDto::getTankerload)
                 .findFirst()
                 .orElse(null);
+    }
+
+    public LoadingInstructionDto getLoadingInstruction(@NonNull UUID id) {
+        LoadingInstruction loadingInstruction = loadingInstructions.get(id);
+        LoadingInstructionDto loadingInstructionDto = loadingInstructionMapper.mapToDto(loadingInstruction);
+        loadingInstructionDto.setTankerload(tankerloadMapper.mapToDto(loadingInstruction.getTankerload()));
+        return loadingInstructionDto;
     }
 }

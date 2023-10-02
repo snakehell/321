@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto.LoadingInstructionInfo;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import lombok.AccessLevel;
@@ -13,14 +14,20 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.DatePart;
+import org.jooq.Field;
+import org.jooq.JSON;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
@@ -29,7 +36,14 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoa
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.jsonArray;
+import static org.jooq.impl.DSL.jsonArrayAgg;
+import static org.jooq.impl.DSL.jsonObject;
+import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.trunc;
 
 @Repository
@@ -43,6 +57,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
     public List<TankerloadReportDto> perform(SearchCriteria searchCriteria) {
         val availableCargoTypes = buildUserCargoTypeRestrictions(searchCriteria.getUsername());
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
+        val loadingInstructionInfoField = field("loading_instruction_info", JSON.class);
+        val loadingInstructionsInfo = buildLoadingInstructionsInfo(TANKERLOADS.ID, loadingInstructionInfoField);
         val cargoTypeConverter = new CargoTypeConverter();
 
         return jooq.create()
@@ -58,12 +74,14 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         TANKERS.MMSI,
                         actualLoadingData.field(LOADING_DATE),
                         TANKERLOADS.PLANNED_NET_LOADING_VOLUME,
-                        actualLoadingData.field(SHIPPED_VOLUME))
+                        actualLoadingData.field(SHIPPED_VOLUME),
+                        loadingInstructionsInfo.field(loadingInstructionInfoField))
                 .from(TANKERLOADS)
                 .join(availableCargoTypes).on(TANKERLOADS.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
                 .join(ROUTE_NODES).on(TANKERLOADS.DEPARTURE_POINT_ID.eq(ROUTE_NODES.ID))
                 .leftJoin(TANKERS).on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
                 .outerApply(actualLoadingData)
+                .crossApply(loadingInstructionsInfo)
                 .where(buildCondition(searchCriteria, actualLoadingData))
                 .fetch(r -> {
                     TankerDto tanker = TankerDto.builder()
@@ -78,6 +96,9 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             ? LoadingStatus.AWAITING
                             : LoadingStatus.LOADED;
 
+                    LoadingInstructionInfo[] loadingInstructions = r.get(
+                            loadingInstructionsInfo.field(loadingInstructionInfoField), LoadingInstructionInfo[].class);
+
                     return TankerloadReportDto.builder()
                             .id(r.get(TANKERLOADS.ID))
                             .cargoType(r.get(TANKERLOADS.CARGO_TYPE, cargoTypeConverter))
@@ -90,8 +111,26 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .loadingStatus(loadingStatus)
                             .plannedVolume(r.get(TANKERLOADS.PLANNED_NET_LOADING_VOLUME))
                             .shippedVolume(r.get(actualLoadingData.field(SHIPPED_VOLUME)))
+                            .loadingInstructions(List.of(loadingInstructions))
                             .build();
                 });
+    }
+
+    private Select<? extends Record> buildLoadingInstructionsInfo(@NotNull Field<UUID> tankerloadId,
+                                                                  @NotNull Field<JSON> loadingInstructionInfoField) {
+        val customers = COUNTERPARTIES.as("loading_instruction_customers");
+        return select(
+                    coalesce(
+                        jsonArrayAgg(
+                                jsonObject(
+                                        key(LoadingInstructionInfo.Fields.id).value(LOADING_INSTRUCTIONS.ID),
+                                        key(LoadingInstructionInfo.Fields.customerName).value(customers.NAME))
+                            ).orderBy(customers.NAME),
+                        jsonArray()
+                    ).as(loadingInstructionInfoField))
+                .from(LOADING_INSTRUCTIONS)
+                .join(customers).on(LOADING_INSTRUCTIONS.CUSTOMER_ID.eq(customers.ID))
+                .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(tankerloadId));
     }
 
     private Condition buildCondition(SearchCriteria searchCriteria,
