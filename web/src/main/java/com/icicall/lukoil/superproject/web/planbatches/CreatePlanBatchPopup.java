@@ -1,9 +1,11 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
+import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +13,7 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
@@ -25,6 +28,7 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CreatePlanBatchPopup implements Serializable {
     final BusinessOperations businessOperationsKeeper;
+    final AvailableCargoTypes availableCargoTypes;
 
     @Getter
     @Setter
@@ -35,12 +39,20 @@ public class CreatePlanBatchPopup implements Serializable {
     BusinessOperationDto businessOperation;
 
     @Getter
+    @Setter
+    CargoType cargoType;
+
+    @Getter
     List<BusinessOperationDto> businessOperations;
+
+    @Getter
+    List<CargoType> cargoTypes = Collections.emptyList();
 
     public boolean prepare() {
         planBatchType = null;
         businessOperation = null;
         businessOperations = Collections.emptyList();
+        cargoTypes = Collections.emptyList();
         return true;
     }
 
@@ -48,10 +60,33 @@ public class CreatePlanBatchPopup implements Serializable {
         if (planBatchType == null) {
             businessOperation = null;
             businessOperations = Collections.emptyList();
+            cargoTypes = Collections.emptyList();
             return;
         }
 
         businessOperations = businessOperationsKeeper.getValuesFilteredByPlanBatchType(planBatchType);
+
+        if (!CollectionUtils.isEmpty(businessOperations)) {
+            businessOperation = businessOperations.get(0);
+            updateCargoType();
+        }
+    }
+
+    public void onBusinessOperationChange() {
+        updateCargoType();
+    }
+
+    private void updateCargoType() {
+        if (businessOperation == null) {
+            cargoTypes = Collections.emptyList();
+            return;
+        }
+
+        cargoTypes = availableCargoTypes.getValuesByBusinessOperation(businessOperation);
+
+        if (!CollectionUtils.isEmpty(cargoTypes)) {
+            cargoType = cargoTypes.get(0);
+        }
     }
 
     public PlanBatchDto createPlanBatch() {
@@ -62,6 +97,7 @@ public class CreatePlanBatchPopup implements Serializable {
                 .shippingPeriod(YearMonth.now())
                 .planBatchType(planBatchType)
                 .businessOperation(businessOperation)
+                .cargoType(cargoType)
                 .build();
     }
 }

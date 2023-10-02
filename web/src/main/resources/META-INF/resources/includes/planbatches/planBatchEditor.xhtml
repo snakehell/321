@@ -46,12 +46,17 @@
             <div class="row">
                 <h:outputText value="#{planBatch.businessOperation.name}"
                               rendered="#{not empty planBatch.businessOperation}"/>
+                <h:outputText value=" / #{if:getEnumDescriptionFromBundle(enumsBundle, planBatch.cargoType)}"
+                              rendered="#{not empty planBatch.cargoType and planBatch.planBatchType == PlanBatchType.PURCHASING_BATCH}"/>
             </div>
 
             <p:tabView id="planBatchTabs"
                        activeIndex="#{planBatchEditor.activeTabIndex}"
                        styleClass="tabs">
-                <p:ajax event="tabChange" process="@this planBatchTabs" partialSubmit="true" update="planBatchEditorForm:planBatchEditor:content"/>
+                <p:ajax event="tabChange"
+                        process="@this planBatchTabs"
+                        partialSubmit="true"
+                        update="planBatchEditorForm:planBatchEditor:content"/>
 
                 <p:tab id="planBatchGeneralInfoTab"
                        title="#{applicationBundle['batch']}"

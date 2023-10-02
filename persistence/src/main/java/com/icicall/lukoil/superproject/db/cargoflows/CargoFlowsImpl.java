@@ -3,6 +3,8 @@ package com.icicall.lukoil.superproject.db.cargoflows;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlows;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.tables.RouteNodes;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.cargoflows.CargoFlow;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -12,12 +14,16 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.List;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -25,6 +31,9 @@ import static org.jooq.impl.DSL.noCondition;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class CargoFlowsImpl implements CargoFlows {
+    private static final RouteNodes DEPARTURE_POINT = ROUTE_NODES.as("departure_point");
+    private static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
+
     Jooq jooq;
     EntityManager entityManager;
 
@@ -35,9 +44,20 @@ public class CargoFlowsImpl implements CargoFlows {
     }
 
     @Override
+    public CargoFlow get(UUID id) {
+        return entityManager.find(CargoFlow.class, id);
+    }
+
+    @Override
     public List<CargoFlow> getAll(@NonNull CargoFlowSearchCriteria searchCriteria) {
+
         val query = jooq.create()
-                .selectFrom(CARGO_FLOWS)
+                .select()
+                .from(CARGO_FLOWS)
+                .join(COUNTERPARTIES).on(CARGO_FLOWS.PRODUCER_ID.eq(COUNTERPARTIES.ID))
+                .join(DEPARTURE_POINT).on(CARGO_FLOWS.DEPARTURE_POINT_ID.eq(DEPARTURE_POINT.ID))
+                .leftJoin(DESTINATION_POINT).on(CARGO_FLOWS.DESTINATION_POINT_ID.eq(DESTINATION_POINT.ID))
+                .leftJoin(SALES_PLACES).on(CARGO_FLOWS.SALES_PLACES_ID.eq(SALES_PLACES.ID))
                 .where(buildCondition(searchCriteria));
 
         return jooq.fetch(query, CargoFlow.class);
@@ -67,11 +87,42 @@ public class CargoFlowsImpl implements CargoFlows {
             condition = condition.and(CARGO_FLOWS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
         }
 
-        return condition;
-    }
+        if (searchCriteria.getMarket() != null) {
+            condition = condition.and(CARGO_FLOWS.MARKET.eq(searchCriteria.getMarket().name()));
+        }
 
-    @Override
-    public CargoFlow get(UUID id) {
-        return entityManager.find(CargoFlow.class, id);
+        if (StringUtils.hasText(searchCriteria.getProducerNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getProducerNameTemplate());
+
+            condition = condition.and(COUNTERPARTIES.NAME.likeIgnoreCase(pattern)
+                    .or(COUNTERPARTIES.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(COUNTERPARTIES.SHORT_NAME.likeIgnoreCase(pattern))
+                    .or(COUNTERPARTIES.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getDeparturePointNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getDeparturePointNameTemplate());
+
+            condition = condition.and(DEPARTURE_POINT.NAME.likeIgnoreCase(pattern)
+                    .or(DEPARTURE_POINT.KNOTE.likeIgnoreCase(pattern)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getDestinationPointNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getDestinationPointNameTemplate());
+
+            condition = condition.and(DESTINATION_POINT.NAME.likeIgnoreCase(pattern)
+                    .or(DESTINATION_POINT.KNOTE.likeIgnoreCase(pattern)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getSalesPlaceNameTemplate())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getSalesPlaceNameTemplate());
+
+            condition = condition.and(SALES_PLACES.NAME.likeIgnoreCase(pattern)
+                    .or(SALES_PLACES.FULL_NAME.likeIgnoreCase(pattern))
+                    .or(SALES_PLACES.ENGLISH_NAME.likeIgnoreCase(pattern))
+                    .or(SALES_PLACES.EXTERNAL_CODE.likeIgnoreCase(pattern)));
+        }
+
+        return condition;
     }
 }

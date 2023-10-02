@@ -14,6 +14,8 @@
                        var="Market"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                       var="Role"/>
 
     <c:set var="cargoFlow"
            value="#{cargoFlowEditor.cargoFlow}"/>
@@ -49,7 +51,7 @@
                                          label="#{applicationBundle['supplyDirection']}"
                                          styleClass="col s12 m6"/>
 
-                <i:selectOneMenu value="#{cargoFlow.compoundingCondition}"
+                <i:selectOneMenu value="#{cargoFlow.compoundType}"
                                  label="#{applicationBundle['compoundCondition']}"
                                  styleClass="col s12 m6">
                     <f:selectItem/>
@@ -60,8 +62,10 @@
 
                 <i:selectOneMenu value="#{cargoFlow.market}"
                                  label="#{applicationBundle['market']}"
+                                 hideNoSelectionOption="true"
+                                 required="true"
                                  styleClass="col s12 m3">
-                    <f:selectItem/>
+                    <f:selectItem noSelectionOption="true"/>
                     <f:selectItems value="#{Market.values()}"
                                    var="market"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>

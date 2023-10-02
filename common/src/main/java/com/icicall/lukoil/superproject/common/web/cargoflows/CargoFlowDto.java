@@ -27,7 +27,23 @@ public class CargoFlowDto implements Serializable, Identifiable<UUID> {
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
     SalesPlaceDto salesPlace;
-    CompoundType compoundingCondition;
+    CompoundType compoundType;
     Market market;
     CargoType cargoType;
+
+    public String getName() {
+        String destinationPointName = this.getDestinationPoint() != null
+                ? " - " + this.getDestinationPoint().getName()
+                : "";
+
+        String salesPlaceName = this.getSalesPlace() != null
+                ? " - " + this.getSalesPlace().getName()
+                : "";
+
+        return String.format("%s / %s%s%s",
+                this.getProducer().getName(),
+                this.getDeparturePoint().getName(),
+                destinationPointName,
+                salesPlaceName);
+    }
 }

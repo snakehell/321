@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.domain.main.planbatches;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
+import com.icicall.lukoil.superproject.domain.main.cargoflows.CargoFlow;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
@@ -407,6 +408,13 @@ public class PlanBatch {
      */
     @Column(name = "integration_version")
     Instant integrationVersion = Instant.now();
+
+    /**
+     * Грузопоток (справочник «Грузопотоки»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "cargo_flow_id")
+    CargoFlow cargoFlow;
 
     @ManyToMany
     @JoinTable(name = "related_plan_batches",

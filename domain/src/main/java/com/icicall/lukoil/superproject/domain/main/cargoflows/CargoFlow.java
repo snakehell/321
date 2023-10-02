@@ -79,7 +79,7 @@ public class CargoFlow {
      */
     @Column(name = "compounding_condition")
     @Enumerated(EnumType.STRING)
-    CompoundType compoundingCondition;
+    CompoundType compoundType;
 
     @Column(name = "market")
     @Enumerated(EnumType.STRING)

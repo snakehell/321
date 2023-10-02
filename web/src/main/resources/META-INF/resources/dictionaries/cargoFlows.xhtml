@@ -110,8 +110,8 @@
 
                         <p:column headerText="#{applicationBundle['compoundCondition']}"
                                   styleClass="text">
-                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.compoundingCondition)}"
-                                          rendered="#{not empty item.compoundingCondition}"/>
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.compoundType)}"
+                                          rendered="#{not empty item.compoundType}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['market']}"
