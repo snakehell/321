@@ -101,7 +101,8 @@
                 <p:ajax event="change"
                         process="@this"
                         listener="#{planBatchEditor.onCargoTypeChange()}"
-                        update="planBatchEditorForm:planBatchEditor:content"
+                        update="planBatchEditorForm:planBatchEditor:content
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
                         partialSubmit="true"/>
             </i:selectOneMenu>
 
@@ -228,26 +229,48 @@
                                     label="#{applicationBundle['departurePoint']}"
                                     rendered="#{planBatchType ne PlanBatchType.PURCHASING_BATCH}"
                                     required="true"
+                                    onChange="onDeparturePointChange();"
                                     shipmentCondition="#{planBatchEditor.shipmentConditionForDeparturePoint}"
                                     cargoType="#{planBatch.cargoType}"
                                     styleClass="col s12 m6"/>
 
-            <super:routeNodeChooser value="#{planBatch.departurePort}"
+            <p:remoteCommand name="onDeparturePointChange"
+                             process="@this departurePointChooser"
+                             actionListener="#{planBatchEditor.updateTankerloads()}"
+                             update="planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                             partialSubmit="true"/>
+
+            <super:routeNodeChooser id="departurePortChooser"
+                                    value="#{planBatch.departurePort}"
                                     label="#{applicationBundle['departurePort']}"
                                     rendered="#{businessOperation.transportable and businessOperation.shipmentCondition.sea}"
                                     shipmentCondition="#{businessOperation.shipmentCondition}"
+                                    onChange="onDeparturePortChange();"
                                     required="true"
                                     styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onDeparturePortChange"
+                             process="@this departurePortChooser"
+                             actionListener="#{planBatchEditor.updateTankerloads()}"
+                             update="planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                             partialSubmit="true"/>
 
             <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                               value="#{planBatch.material}"
                                                               selectOnlyFinalProduct="true"
                                                               label="#{applicationBundle['cargo']}"
+                                                              onChange="onMtrChooserChange();"
                                                               cargoType="#{planBatch.cargoType}"
                                                               rendered="#{planBatch.cargoType ne CargoType.OIL}"
                                                               disabled="#{empty planBatch.cargoType}"
                                                               required="true"
                                                               styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onMtrChooserChange"
+                             process="@this mtrChooser"
+                             actionListener="#{planBatchEditor.updateTankerloads()}"
+                             update="planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                             partialSubmit="true"/>
 
             <i:selectOneMenu id="oilTypeSelectOneMenu"
                              value="#{planBatch.oilType}"
@@ -368,11 +391,7 @@
                                        styleClass="col s12 m6"/>
         </div>
 
-            <div jsf:rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                    or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
-                 class="editor-block">
-
+            <div class="editor-block">
                 <div class="row">
                     <h:outputText value="#{applicationBundle['tankerloads']}"
                                   styleClass="editor-block-title"/>
@@ -441,10 +460,32 @@
                             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                             <p:ajax event="change"
                                     process="@this"
-                                    update="@this netVolume"
+                                    update="@this netVolume planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
                                     partialSubmit="true"/>
                         </i:inputText>
                     </p:column>
+
+                    <p:columnGroup type="footer">
+                        <p:row>
+
+                            <p:column styleClass="total"
+                                      colspan="2">
+                                <f:facet name="footer">
+                                    <h:outputText value="#{applicationBundle['total']}:"/>
+                                </f:facet>
+                            </p:column>
+
+                            <p:column styleClass="total numeric">
+                                <f:facet name="footer">
+                                    <h:outputText id="totalNetShippedVolume"
+                                                  styleClass="value"
+                                                  value="#{planBatchEditor.totalNetShippedVolume}">
+                                        <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                    </h:outputText>
+                                </f:facet>
+                            </p:column>
+                        </p:row>
+                    </p:columnGroup>
                 </p:dataTable>
             </div>
 
