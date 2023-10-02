@@ -49,6 +49,8 @@ public class TransshipmentActTypesFilterConverter implements
                 .map(UUID::fromString)
                 .collect(Collectors.toList());
 
-        return service.getAll(new TransshipmentActTypeSearchCriteria(ids));
+        return service.getAll(TransshipmentActTypeSearchCriteria.builder()
+                .ids(ids)
+                .build());
     }
 }

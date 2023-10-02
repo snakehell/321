@@ -25,14 +25,17 @@
                                  hideNoSelectionOption="true"
                                  required="true"
                                  styleClass="col s12">
-                    <f:selectItem itemLabel=""/>
+                    <f:selectItem itemLabel="" noSelectionOption="true"/>
                     <f:selectItems value="#{transshipmentActTypes.values}"
                                    var="actType"
+                                   itemDisabled="#{not empty createTransshipmentActPopup.actType
+                                                    and createTransshipmentActPopup.actType.actionType ne actType.actionType}"
                                    itemLabel="#{actType.name}"/>
                 </i:selectOneMenu>
 
                 <i:selectOneMenu value="#{createTransshipmentActPopup.operation}"
                                  label="#{applicationBundle['operation']}"
+                                 disabled="#{createTransshipmentActPopup.preset}"
                                  styleClass="col s12">
                     <f:selectItem itemLabel=""/>
                     <f:selectItems value="#{Operation.values()}"
@@ -42,6 +45,7 @@
 
                 <i:selectOneMenu value="#{createTransshipmentActPopup.cargoType}"
                                  label="#{applicationBundle['cargoType']}"
+                                 disabled="#{createTransshipmentActPopup.preset}"
                                  required="true"
                                  styleClass="col s12">
                     <f:selectItem/>
@@ -52,6 +56,7 @@
 
                 <i:selectOneMenu value="#{createTransshipmentActPopup.shipmentCondition}"
                                  label="#{applicationBundle['shipmentCondition']}"
+                                 disabled="#{createTransshipmentActPopup.shipmentConditionPreset}"
                                  converter="#{selectItemsIdentifiableConverter}"
                                  required="true"
                                  styleClass="col s12">

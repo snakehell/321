@@ -359,16 +359,14 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem>
-                            <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
-                                            object="#{cargoMovementManager.createDraft()}"
-                                            inspectBeforeShow="#{cargoMovementManager.validateBeforeTransshipmentActCreation()}"
-                                            parentComponent="cargoMovementContainer"
-                                            afterSave="#{cargoMovementManager.update()}"
-                                            renderAfterSave="cargoMovementForm"
-                                            icon="fa fa-exchange"
-                                            rendered="#{accessLevels.canWrite()}"
-                                            title="#{applicationBundle['createTransshipmentAct']}"
-                                            styleClass="btn-flat"/>
+                            <i:popupHandle popup=":createTransshipmentActPopup"
+                                           rendered="#{accessLevels.canWrite()}"
+                                           styleClass="btn-flat"
+                                           listener="#{createTransshipmentActPopup.preparePreset(cargoMovementManager.selectedItems)}"
+                                           render="createTransshipmentActPopup:content"
+                                           title="#{applicationBundle['createTransshipmentAct']}">
+                                <i class="fa fa-exchange"/>
+                            </i:popupHandle>
                         </i:toolbarItem>
                     </f:facet>
 
