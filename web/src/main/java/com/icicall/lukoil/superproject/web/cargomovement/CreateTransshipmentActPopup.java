@@ -15,7 +15,6 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
-import java.time.LocalDate;
 
 @Component
 @ViewScoped
@@ -50,7 +49,6 @@ public class CreateTransshipmentActPopup implements Serializable {
         Ajax.oncomplete("M.Modal.getInstance(document.getElementById('createTransshipmentActPopup')).close();");
 
         return TransshipmentActDto.builder()
-                .date(LocalDate.now())
                 .actType(actType)
                 .operation(operation)
                 .cargoType(cargoType)
