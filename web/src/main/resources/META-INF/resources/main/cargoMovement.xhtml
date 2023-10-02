@@ -65,6 +65,16 @@
                             </div>
 
                             <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.transshipmentActTypes}">
+                                <h:outputText value="#{applicationBundle['documentType']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.transshipmentActTypes}"
+                                              styleClass="value">
+                                    <f:converter converterId="TransshipmentActTypesConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
                                  jsf:rendered="#{not empty cargoMovementManager.filters.mtrNode}">
                                 <h:outputText value="#{applicationBundle['product']}: "
                                               styleClass="label"/>
@@ -231,6 +241,15 @@
                                         update="cargoMovementForm:cargoMovementWrapper:dependentFieldsOnCargoType"
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
+
+                            <i:selectManyMenu value="#{filters.transshipmentActTypes}"
+                                              label="#{applicationBundle['documentType']}"
+                                              styleClass="col s12 m6 xl12"
+                                              rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
+                                <f:selectItems value="#{cargoMovementManager.transshipmentActTypes}"
+                                               var="actType"
+                                               itemLabel="#{actType.name}"/>
+                            </i:selectManyMenu>
 
                             <div jsf:id="dependentFieldsOnCargoType">
                                 <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
