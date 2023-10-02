@@ -120,6 +120,17 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             Toasts.showError(messagesBundle.getString("incompatibleNominationPositionsInBillOfLadingPosition"));
             Faces.validationFailed();
         }
+
+        if (allPositionsDeleted()) {
+            Toasts.showError(messagesBundle.getString("needAtLeastOnePositionInTransshipmentAct"));
+            Faces.validationFailed();
+        }
+    }
+
+    private boolean allPositionsDeleted() {
+        return transshipmentAct.getPositions()
+                .stream()
+                .allMatch(TransshipmentActPositionDto::isDeleted);
     }
 
     private boolean isSameNominationPositions() {
@@ -144,16 +155,19 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         if (!transshipmentAct.getPositions().isEmpty()) {
             volumeTon = transshipmentAct.getPositions()
                     .stream()
+                    .filter(p -> !p.isDeleted())
                     .map(this::getPositionVolume)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             volumeTonGross = transshipmentAct.getPositions()
                     .stream()
+                    .filter(p -> !p.isDeleted())
                     .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_GROSS, BigDecimal.ZERO))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             volumeTonAstm = transshipmentAct.getPositions()
                     .stream()
+                    .filter(p -> !p.isDeleted())
                     .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_ASTM, BigDecimal.ZERO))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -303,8 +317,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void fillVolumes() {
-        if (transshipmentAct.getAmount() != null) {
+        if (transshipmentAct.getAmount() != null && transshipmentAct.getAmount().getValue() != null) {
             volumeTon = transshipmentAct.getAmount().getValue();
+        } else if (!transshipmentAct.getPositions().isEmpty()) {
+            countVolumesFromPositions();
         } else {
             volumeTon = null;
         }
@@ -387,6 +403,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void removePosition(TransshipmentActPositionDto position) {
         position.setDeleted(true);
+        countVolumesFromPositions();
     }
 
     public void addAdditionalDocument() {

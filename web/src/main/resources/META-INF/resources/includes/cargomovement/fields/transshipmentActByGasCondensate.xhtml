@@ -118,7 +118,8 @@
                     <p:column styleClass="action" rendered="#{accessLevels.canWrite()}">
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
                                        process="@this"
-                                       update="positionsTable"
+                                       update="positionsTable
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
                                        message="#{portalBundle['deleteConfirmation']}"/>
