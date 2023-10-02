@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
@@ -122,6 +123,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final SupplyDirectionService supplyDirectionService;
     final CounterpartyService counterpartyService;
     final CustomCargoDeclarationService customCargoDeclarationService;
+    final CargoFlowService cargoFlowService;
     final TransportationOrderPlacementProcessor placementProcessor;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
@@ -337,7 +339,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getMarket() == null) {
             planBatch.setMarket(planBatch.getBusinessOperation().getMarket());
         }
-        fillTransportationTariffPayer();
+        updateTransportationTariffPayer();
 
         ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
         if (shipmentConditions.getVisibleValues().contains(shipmentCondition)) {
@@ -710,7 +712,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return lukoilCounterparty;
     }
 
-    private void fillTransportationTariffPayer() {
+    private void updateTransportationTariffPayer() {
         if (!planBatch.getBusinessOperation().isTransportable()) {
             return;
         }
@@ -726,11 +728,82 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onMarketChange() {
-        fillTransportationTariffPayer();
-
+        planBatch.setCargoFlow(null);
+        planBatch.setProducer(null);
+        planBatch.setDeparturePoint(null);
+        planBatch.setDestinationPoint(null);
+        planBatch.setSalesPlace(null);
+        purchaseContractData = null;
+        planBatch.setPurchaseContract(null);
+        planBatch.setPurchaseContractPosition(null);
+        salesContractData = null;
+        planBatch.setSalesContract(null);
+        planBatch.setSalesContractPosition(null);
+        planBatch.setMaterial(null);
+        planBatch.setOilType(null);
+        planBatch.setDestinationCountry(null);
+        planBatch.setExporter(null);
+        planBatch.setCompoundType(null);
         planBatch.setCustomCargoDeclarationRegistrationTerm(null);
         planBatch.setCustomCargoDeclaration(null);
         planBatch.setTemporaryCustomCargoDeclaration(null);
+        updateTransportationTariffPayer();
+        updateTankerloads();
+    }
+
+    public void onCargoFlowChange() {
+        if (planBatch.getCargoFlow() == null) {
+            return;
+        }
+
+        if (planBatch.getMarket() == null) {
+            planBatch.setMarket(planBatch.getCargoFlow().getMarket());
+            planBatch.setCustomCargoDeclarationRegistrationTerm(null);
+            planBatch.setCustomCargoDeclaration(null);
+            planBatch.setTemporaryCustomCargoDeclaration(null);
+        }
+
+        planBatch.setProducer(planBatch.getCargoFlow().getProducer());
+        planBatch.setSalesPlace(planBatch.getCargoFlow().getSalesPlace());
+        updateTransportationTariffPayer();
+
+        if (planBatch.getPlanBatchType() != PlanBatchType.PURCHASING_BATCH) {
+            planBatch.setDeparturePoint(planBatch.getCargoFlow().getDeparturePoint());
+            updateTankerloads();
+        }
+
+        if (planBatch.getBusinessOperation().isDestinationPointRequired()) {
+            planBatch.setDestinationPoint(planBatch.getCargoFlow().getDestinationPoint());
+            updateTankerloads();
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH) {
+
+            purchaseContractData = null;
+            planBatch.setPurchaseContract(null);
+            planBatch.setPurchaseContractPosition(null);
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH) {
+            planBatch.setMaterial(null);
+            planBatch.setOilType(null);
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
+            salesContractData = null;
+            planBatch.setSalesContract(null);
+            planBatch.setSalesContractPosition(null);
+            planBatch.setMaterial(null);
+            planBatch.setOilType(null);
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
+
+            planBatch.setCompoundType(planBatch.getCargoFlow().getCompoundType());
+        }
     }
 
     public void onSelectedTransportationOrderChange() {
@@ -750,11 +823,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomerId());
             planBatch.setCustomer(customer);
-        }
-
-        if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
-            CounterpartyDto producer = counterpartyService.get(salesContractData.getCustomerId());
-            planBatch.setProducer(producer);
         }
 
         if (planBatch.getCargoType() == CargoType.OIL) {
@@ -799,14 +867,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         ContractDto purchaseContract = contractService.get(purchaseContractData.getContractId());
         planBatch.setPurchaseContract(purchaseContract);
 
-        if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH) {
-
-            CounterpartyDto producer = counterpartyService.get(purchaseContractData.getCustomerId());
-            planBatch.setProducer(producer);
-        }
-
         ContractPositionDto purchaseContractPosition = purchaseContractData.getContractPositionId() != null
                 ? contractService.getPosition(purchaseContractData.getContractPositionId())
                 : null;
@@ -823,54 +883,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getCargoType() == CargoType.GAS_CONDENSATE) {
             setMaterialFromContractPosition(purchaseContractPosition);
         }
-    }
-
-    public void onProducerChange() {
-        planBatch.setDeparturePoint(null);
-
-        if (planBatch.getMarket() == Market.INTERNAL
-                && planBatch.getBusinessOperation().isTransportable()) {
-
-            planBatch.setTransportationTariffPayer(planBatch.getProducer());
-        }
-
-        if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH) {
-
-            purchaseContractData = null;
-            planBatch.setPurchaseContract(null);
-            planBatch.setPurchaseContractPosition(null);
-        }
-
-        if (planBatch.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH) {
-            planBatch.setMaterial(null);
-            planBatch.setOilType(null);
-        }
-
-        if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
-            salesContractData = null;
-            planBatch.setSalesContract(null);
-            planBatch.setSalesContractPosition(null);
-            planBatch.setMaterial(null);
-            planBatch.setOilType(null);
-        }
-    }
-
-    public void onCargoTypeChange() {
-        if (planBatch.getPlanBatchType() != PlanBatchType.PURCHASING_BATCH) {
-            return;
-        }
-
-        planBatch.setMaterial(null);
-        planBatch.setOilType(null);
-        purchaseContractData = null;
-        planBatch.setPurchaseContract(null);
-        planBatch.setPurchaseContractPosition(null);
-        planBatch.setProducer(null);
-        planBatch.setDeparturePoint(null);
-
-        updateTankerloads();
     }
 
     public void onShippingMonthChange() {
@@ -1115,17 +1127,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .map(TankerloadPositionDto::getNetVolume)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    public ShipmentConditionDto getShipmentConditionForDeparturePoint() {
-        if (planBatch == null) {
-            return null;
-        }
-
-        return !planBatch.getBusinessOperation().isTransportable()
-                && planBatch.getBusinessOperation().getShipmentCondition().isSea()
-                ? shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA)
-                : shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.PIPE);
     }
 
     public BigDecimal getRelatedPlanBatchQuantity(@NonNull RelatedPlanBatchDto relatedPlanBatch) {
