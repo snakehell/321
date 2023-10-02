@@ -91,6 +91,7 @@ public class CargoMovementService {
         return transshipmentActService.getActs(searchCriteria)
                 .stream()
                 .flatMap(act -> act.getPositions().stream()
+                        .filter(position -> !position.isDeleted())
                         .map(position -> TransshipmentActPositionDto.builder()
                                 .id(UUID.randomUUID())
                                 .previousTransshipmentAct(act)

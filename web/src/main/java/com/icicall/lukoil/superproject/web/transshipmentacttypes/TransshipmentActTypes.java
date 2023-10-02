@@ -18,7 +18,7 @@ public class TransshipmentActTypes {
     List<TransshipmentActTypeDto> values;
 
     public TransshipmentActTypes(TransshipmentActTypeService service) {
-        this.values = service.getAll(new TransshipmentActTypeSearchCriteria());
+        this.values = service.getAll(TransshipmentActTypeSearchCriteria.builder().build());
     }
 
     public List<TransshipmentActTypeDto> getValues() {

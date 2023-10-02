@@ -1,18 +1,17 @@
 package com.icicall.lukoil.superproject.common.web.transshipmentacttypes;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.experimental.FieldDefaults;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import lombok.Builder;
+import lombok.Value;
 
 import java.util.List;
 import java.util.UUID;
 
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE)
+@Value
+@Builder
 public class TransshipmentActTypeSearchCriteria {
     List<UUID> ids;
+    ActionType actionType;
+    ShipmentConditionDto shipmentCondition;
 }
