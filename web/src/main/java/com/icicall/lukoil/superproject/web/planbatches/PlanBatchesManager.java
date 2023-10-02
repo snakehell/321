@@ -28,7 +28,6 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
-import com.icicall.lukoil.superproject.web.converters.BooleanFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
@@ -391,7 +390,6 @@ public class PlanBatchesManager implements Serializable {
                        BusinessOperationsFilterConverter businessOperationsFilterConverter,
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
-                       BooleanFilterConverter booleanFilterConverter,
                        SubsoilTractFilterConverter subsoilTractFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
@@ -411,7 +409,6 @@ public class PlanBatchesManager implements Serializable {
                     businessOperationsFilterConverter,
                     counterpartiesFilterConverter,
                     routeNodeFilterConverter,
-                    booleanFilterConverter,
                     subsoilTractFilterConverter);
 
             setFiltersValues(availableCargoTypes);
@@ -430,7 +427,6 @@ public class PlanBatchesManager implements Serializable {
                                    BusinessOperationsFilterConverter businessOperationsFilterConverter,
                                    CounterpartiesFilterConverter counterpartiesFilterConverter,
                                    RouteNodeFilterConverter routeNodeFilterConverter,
-                                   BooleanFilterConverter booleanFilterConverter,
                                    SubsoilTractFilterConverter subsoilTractFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
@@ -450,11 +446,9 @@ public class PlanBatchesManager implements Serializable {
                     businessOperationsFilterConverter);
             resourceOwnersFilter = new WorkplaceFilter<>("resourceOwnersFilter", counterpartiesFilterConverter);
             departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
-            headLossCalculatedFilter = new WorkplaceFilter<>("headLossCalculatedFilter",
-                    booleanFilterConverter);
+            headLossCalculatedFilter = WorkplaceFilter.ofBoolean("headLossCalculatedFilter");
             subsoilTractFilter = new WorkplaceFilter<>("subsoilTractFilter", subsoilTractFilterConverter);
-            subsoilTractsIncludedFilter = new WorkplaceFilter<>("subsoilTractsIncludedFilter",
-                    booleanFilterConverter);
+            subsoilTractsIncludedFilter = WorkplaceFilter.ofBoolean("subsoilTractsIncludedFilter");
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
