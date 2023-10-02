@@ -118,6 +118,10 @@ public abstract class LoadingInstructionPrintedFormMapper {
 
     @Named(EXTRACT_PRODUCT)
     String extractProduct(List<TankerloadPositionDto> positions) {
+        if (CollectionUtils.isEmpty(positions)) {
+            return null;
+        }
+
         return positions.stream()
                 .map(TankerloadPositionDto::getPlanBatch)
                 .filter(Objects::nonNull)

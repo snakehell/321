@@ -11,8 +11,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
-
 import java.time.LocalDate;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
 
@@ -38,5 +38,10 @@ public class LoadingInstructionsImpl implements LoadingInstructions {
                 .where(LOADING_INSTRUCTIONS.CREATION_DATE.eq(creationDate))
                 .fetchOne();
         return query.component1() + 1;
+    }
+
+    @Override
+    public LoadingInstruction get(@NonNull UUID id) {
+        return entityManager.find(LoadingInstruction.class, id);
     }
 }

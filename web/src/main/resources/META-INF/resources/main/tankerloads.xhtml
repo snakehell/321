@@ -6,6 +6,7 @@
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
@@ -194,6 +195,18 @@
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
+
+                                <!--@elvariable id="loadingInstruction" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto.LoadingInstructionInfo"-->
+                                <ui:repeat value="#{reportItem.loadingInstructions}"
+                                           rendered="#{accessLevels.canWrite()}"
+                                           var="loadingInstruction">
+                                    <li>
+                                        <h:commandLink value="#{of:format1(applicationBundle['unloadLoadingInstructionFor'], loadingInstruction.customerName)}"
+                                                       action="#{tankerloadsManager.downloadLoadingInstructionExcel(loadingInstruction.id)}">
+                                            <i class="fa fa-file-excel-o"/>
+                                        </h:commandLink>
+                                    </li>
+                                </ui:repeat>
                             </i:dropdown>
                         </p:column>
 

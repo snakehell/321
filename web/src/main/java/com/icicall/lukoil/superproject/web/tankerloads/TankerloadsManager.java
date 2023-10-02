@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
@@ -10,14 +11,18 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
+import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.LoadingStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionExcelExporter;
+import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
@@ -30,6 +35,7 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
 import java.util.Comparator;
@@ -50,6 +56,10 @@ public class TankerloadsManager implements Serializable {
     final TankerloadService tankerloadService;
     final TankerloadCopyStrategy copyStrategy;
     final ShipmentConditions shipmentConditions;
+    final LoadingInstructionExcelExporter loadingInstructionExcelExporter;
+    final LoadingInstructionPrintedFormMapper printedFormMapper;
+    final UserService userService;
+    final User user;
     final ResourceBundle messagesBundle;
     final UomService uomService;
     final DataTableContextSorter<TankerloadReportDto> dataTableContextSorter;
@@ -110,6 +120,27 @@ public class TankerloadsManager implements Serializable {
 
     public ShipmentConditionDto getSeaShipmentCondition() {
         return shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA);
+    }
+
+    public void downloadLoadingInstructionExcel(UUID loadingInstructionId) throws IOException {
+        LoadingInstructionDto loadingInstruction = tankerloadService.getLoadingInstruction(loadingInstructionId);
+
+        loadingInstructionExcelExporter.downloadReport(
+                printedFormMapper.mapToPrintedForm(loadingInstruction, buildLocalUserPresentation()));
+    }
+
+    private LocalUserPresentation buildLocalUserPresentation() {
+        User currentUser = userService.build(user.getId(), true);
+
+        return LocalUserPresentation.builder()
+                .firstName(currentUser.getFirstName())
+                .lastName(currentUser.getLastName())
+                .middleName(currentUser.getMiddleName())
+                .email(currentUser.getEmail())
+                .phoneNumber(currentUser.getEnclosedInformation().getPhone())
+                .companyName(currentUser.getEnclosedInformation().getCompanyName())
+                .additionalInfo(currentUser.getEnclosedInformation().getAdditionalInfo())
+                .build();
     }
 
     @Component
