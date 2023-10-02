@@ -291,7 +291,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     private String getConsignee(LoadingInstructionRow row) {
         if (row.getBuyer() != null) {
-            if (row.getBuyer().getEnglishName() != null) {
+            if (!StringUtils.isBlank(row.getBuyer().getEnglishName())) {
                 return DEFAULT_CONSIGNEE_VALUE + row.getBuyer().getEnglishName();
             }
             return DEFAULT_CONSIGNEE_VALUE + row.getBuyer().getName();
