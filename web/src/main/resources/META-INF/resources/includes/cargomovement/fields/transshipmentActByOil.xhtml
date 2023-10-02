@@ -38,23 +38,23 @@
         <i:inputText id="volumeTon"
                      value="#{cargoMovementEditor.volumeTon}"
                      label="#{applicationBundle['volumeTon']}"
+                     disabled="true"
                      styleClass="col s12 m3">
-            <p:ajax event="change"
-                    listener="#{cargoMovementEditor.onVolumeTonsChange()}"
-                    process="@this volumeTon"
-                    update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels"
-                    partialSubmit="true"/>
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
 
-        <i:inputText value="#{cargoMovementEditor.volumeTonGross}"
+        <i:inputText id="volumeTonGross"
+                     value="#{cargoMovementEditor.volumeTonGross}"
                      label="#{applicationBundle['volumeTonGross']}"
+                     disabled="true"
                      styleClass="col s12 m3">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
 
-        <i:inputText value="#{cargoMovementEditor.volumeTonAstm}"
+        <i:inputText id="volumeTonAstm"
+                     value="#{cargoMovementEditor.volumeTonAstm}"
                      label="#{applicationBundle['volumeTonAstm']}"
+                     disabled="true"
                      styleClass="col s12 m3">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>

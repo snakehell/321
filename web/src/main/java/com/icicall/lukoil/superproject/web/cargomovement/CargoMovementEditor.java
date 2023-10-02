@@ -140,6 +140,27 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         transshipmentActService.save(transshipmentAct);
     }
 
+    public void countVolumesFromPositions() {
+        if (!transshipmentAct.getPositions().isEmpty()) {
+            volumeTon = transshipmentAct.getPositions()
+                    .stream()
+                    .map(this::getPositionVolume)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            volumeTonGross = transshipmentAct.getPositions()
+                    .stream()
+                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_GROSS, BigDecimal.ZERO))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            volumeTonAstm = transshipmentAct.getPositions()
+                    .stream()
+                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_ASTM, BigDecimal.ZERO))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            onVolumeTonsChange();
+        }
+    }
+
     private void saveVolumes() {
         transshipmentAct.getAdditionalAmounts().clear();
 
@@ -285,7 +306,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         if (transshipmentAct.getAmount() != null) {
             volumeTon = transshipmentAct.getAmount().getValue();
         } else {
-            volumeTon = BigDecimal.ZERO;
+            volumeTon = null;
         }
 
         volumeTonGross = findAmount(transshipmentAct.getAdditionalAmounts(), Uom.TON_GROSS, null);

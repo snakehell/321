@@ -22,8 +22,10 @@
                                                           cargoType="#{CargoType.GAS_CONDENSATE}"
                                                           styleClass="col s12 m6"/>
 
-        <i:inputText value="#{cargoMovementEditor.volumeTon}"
+        <i:inputText id="volumeTon"
+                     value="#{cargoMovementEditor.volumeTon}"
                      label="#{applicationBundle['volumeTon']}"
+                     disabled="true"
                      styleClass="col s12 m3">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>

@@ -87,7 +87,8 @@
                                action="#{transshipmentActPositionEditor.save()}"
                                rendered="#{accessLevels.canWrite() and not position.deleted}"
                                styleClass="btn waves-effect waves-light"
-                               update="transshipmentActPositions">
+                               update="transshipmentActPositions
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon">
                 </p:commandLink>
             </div>
         </div>
