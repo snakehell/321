@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.cargomovement;
 
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -10,6 +11,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Value
 @Builder
@@ -31,4 +33,5 @@ public class CargoMovementSearchCriteria {
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
     String username;
+    List<TransshipmentActTypeDto> transshipmentActTypes;
 }

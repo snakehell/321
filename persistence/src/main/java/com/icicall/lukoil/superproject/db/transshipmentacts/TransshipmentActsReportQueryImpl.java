@@ -26,12 +26,14 @@ import org.jooq.Select;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -256,6 +258,15 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 || StringUtils.hasText(searchCriteria.getRouteTelegram())
                 || searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(addPositionCondition(searchCriteria));
+        }
+
+        List<TransshipmentActTypeDto> transshipmentActTypeCriteria = searchCriteria.getTransshipmentActTypes();
+        if (!CollectionUtils.isEmpty(transshipmentActTypeCriteria)) {
+            List<UUID> transshipmentActTypes = transshipmentActTypeCriteria.stream()
+                    .map(TransshipmentActTypeDto::getId)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.in(transshipmentActTypes));
         }
 
         return condition;

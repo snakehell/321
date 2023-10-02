@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.transshipmentacttypes;
 
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.transshipmentacttypes.TransshipmentActTypeSearchCriteria;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
@@ -17,7 +18,7 @@ public class TransshipmentActTypes {
     List<TransshipmentActTypeDto> values;
 
     public TransshipmentActTypes(TransshipmentActTypeService service) {
-        this.values = service.getAll();
+        this.values = service.getAll(new TransshipmentActTypeSearchCriteria());
     }
 
     public List<TransshipmentActTypeDto> getValues() {
