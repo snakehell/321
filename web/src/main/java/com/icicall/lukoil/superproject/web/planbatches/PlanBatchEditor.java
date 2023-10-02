@@ -1043,7 +1043,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean isRenderedTankerloadInfo() {
-        return planBatch.getShipmentCondition().isSea()
+        return planBatch.getShipmentCondition() != null
+                && planBatch.getShipmentCondition().isSea()
                 && planBatchTankerloadPositions.stream()
                 .anyMatch(TankerloadPositionDto::isInitial);
     }
