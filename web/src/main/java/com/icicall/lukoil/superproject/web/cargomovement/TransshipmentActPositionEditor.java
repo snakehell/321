@@ -261,6 +261,7 @@ public class TransshipmentActPositionEditor {
                 .stream()
                 .filter(p -> !p.isDeleted())
                 .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
         if (transshipmentAct.getShipmentCondition().isSea() && !CollectionUtils.isEmpty(tankerloadPositions)) {
             if (actTransshipmentPoint == null) {
