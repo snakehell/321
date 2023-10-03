@@ -153,6 +153,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .sea(isSea(transportationOrder.getPlanBatch()))
                 .notes(transportationOrder.getNotes())
                 .conditions(buildConditions(transportationOrder.getCompoundType()))
+                .scheduleOwnerName(transportationOrder.getScheduleOwnerName())
                 .build();
     }
 

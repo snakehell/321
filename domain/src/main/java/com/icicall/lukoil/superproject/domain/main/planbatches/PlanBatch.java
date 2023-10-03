@@ -428,6 +428,13 @@ public class PlanBatch {
             inverseJoinColumns = @JoinColumn(name = "plan_batch_parent_id"))
     List<PlanBatch> parentPlanBatches = new ArrayList<>();
 
+    /**
+     * Владелец графика (для типов партий: Комиссионная нефть с транспортировкой
+     * и Комиссионная нефть без транспортировки).
+     */
+    @Column(name = "schedule_owner_name")
+    String scheduleOwnerName;
+
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
 
