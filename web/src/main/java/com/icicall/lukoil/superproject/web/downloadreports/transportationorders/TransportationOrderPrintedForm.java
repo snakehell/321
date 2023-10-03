@@ -226,6 +226,11 @@ public class TransportationOrderPrintedForm {
          * Булево поле, определяющее условие отгрузки (Морской транспорт).
          */
         boolean sea;
+
+        /**
+         * Владелец графика.
+         */
+        String scheduleOwnerName;
     }
 
     @Value

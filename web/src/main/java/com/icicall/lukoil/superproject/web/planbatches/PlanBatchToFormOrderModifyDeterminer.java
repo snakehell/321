@@ -69,7 +69,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 extractField(planBatch.getConsignor(), CounterpartyDto::getName),
                 extractField(planBatch.getTransportationTariffPayer(), CounterpartyDto::getName),
                 extractField(planBatch.getExporter(), CounterpartyDto::getName),
-                null,
+                planBatch.getScheduleOwnerName(),
                 planBatch.isHeadLossCalculated(),
                 extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                         CustomCargoDeclarationDto::getExternalNumber),
@@ -94,7 +94,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 extractField(lastOrder.getConsignor(), CounterpartyDto::getName),
                 extractField(lastOrder.getTariffPayer(), CounterpartyDto::getName),
                 extractField(lastOrder.getExporter(), CounterpartyDto::getName),
-                null,
+                lastOrder.getScheduleOwnerName(),
                 lastOrder.isHeadLossCalculated(),
                 lastOrder.getCcd(),
                 lastOrder.getPortPositionNumber(),
@@ -119,8 +119,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
         String consignor;
         String tariffPayer;
         String exporter;
-        // На текущий момент всегда null, поскольку еще не реализовано.
-        String chartOwner;
+        String scheduleOwnerName;
         boolean headLossCalculated;
         String ccdExternalNumber;
         String portPositionNumber;

@@ -210,6 +210,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillSalesContractData();
         fillPurchaseContractData();
         fillTransportationOrders();
+        fillScheduleOwnerName();
         fillSelectedTransportationOrder();
         fillVolumeTon();
         fillOilTypes();
@@ -229,6 +230,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         updateTransportationOrder();
         updateSubsoilTractVolumes();
         planBatchService.save(planBatch, planBatchTankerloadPositions);
+    }
+
+    private void fillScheduleOwnerName() {
+        if (StringUtils.isBlank(planBatch.getScheduleOwnerName())
+                && (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION)) {
+            planBatch.setScheduleOwnerName(getLukoilCounterparty().getName());
+        }
     }
 
     public void validate() {

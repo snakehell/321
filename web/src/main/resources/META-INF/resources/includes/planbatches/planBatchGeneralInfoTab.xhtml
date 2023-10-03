@@ -370,6 +370,84 @@
                                var="compoundType"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, compoundType)}"/>
             </i:selectOneMenu>
+
+            <i:inputText id="scheduleOwnerName"
+                         label="#{applicationBundle['chartOwner']}"
+                         value="#{planBatch.scheduleOwnerName}"
+                         required="true"
+                         rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
+                         styleClass="col s12 m6"/>
+
+            <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['gtd']}"
+                          value="#{planBatch.customCargoDeclarationRegistrationTerm}"
+                          rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                          styleClass="col s12 m6"/>
+
+            <super:customCargoDeclarationChooser id="temporaryCustomCargoDeclarationChooser"
+                                                 label="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
+                                                 value="#{planBatch.temporaryCustomCargoDeclaration}"
+                                                 contract="#{planBatch.salesContract}"
+                                                 termType="#{DeclarationTermType.TEMPORARY}"
+                                                 recipient="#{planBatch.customer}"
+                                                 supplyConditionId="#{planBatchEditor.salesContractData.supplyConditionId}"
+                                                 supplyDirectionId="#{planBatchEditor.salesContractData.supplyDirectionId}"
+                                                 submissionMonth="#{planBatch.shippingPeriod}"
+                                                 rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                                                 onChange="onTemporaryCustomCargoDeclarationChange()"
+                                                 styleClass="col s12 m4"/>
+
+            <p:remoteCommand name="onTemporaryCustomCargoDeclarationChange"
+                             process="@this temporaryCustomCargoDeclarationChooser"
+                             actionListener="#{planBatchEditor.onTemporaryCustomCargoDeclarationChange()}"
+                             update="temporaryCustomCargoDeclarationRegistrationDate
+                                     fullCustomCargoDeclarationChooser
+                                     fullCustomCargoDeclarationRegistrationDate"
+                             partialSubmit="true"/>
+
+            <i:datepicker id="temporaryCustomCargoDeclarationRegistrationDate"
+                          label="#{applicationBundle['registrationDate']} #{applicationBundle['temporaryCustomCargoDeclarationShort']}"
+                          value="#{planBatch.temporaryCustomCargoDeclaration.registrationDate}"
+                          rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                          disabled="true"
+                          styleClass="col s12 m2"/>
+
+            <i:inputText label="#{applicationBundle['note']}"
+                         value="#{planBatch.note}"
+                         styleClass="col s12 m6"/>
+
+            <super:customCargoDeclarationChooser id="fullCustomCargoDeclarationChooser"
+                                                 label="#{applicationBundle['full']} #{applicationBundle['gtd']}"
+                                                 value="#{planBatch.customCargoDeclaration}"
+                                                 contract="#{planBatch.salesContract}"
+                                                 termType="#{DeclarationTermType.FULL}"
+                                                 recipient="#{planBatch.customer}"
+                                                 supplyConditionId="#{planBatchEditor.salesContractData.supplyConditionId}"
+                                                 supplyDirectionId="#{planBatchEditor.salesContractData.supplyDirectionId}"
+                                                 submissionMonth="#{planBatch.shippingPeriod}"
+                                                 rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                                                 onChange="onFullCustomCargoDeclarationChange()"
+                                                 styleClass="col s12 m4"/>
+
+            <p:remoteCommand name="onFullCustomCargoDeclarationChange"
+                             process="@this fullCustomCargoDeclarationChooser"
+                             update="fullCustomCargoDeclarationRegistrationDate"
+                             partialSubmit="true"/>
+
+            <i:datepicker id="fullCustomCargoDeclarationRegistrationDate"
+                          label="#{applicationBundle['registrationDate']} #{applicationBundle['fullCustomCargoDeclarationShort']}"
+                          value="#{planBatch.customCargoDeclaration.registrationDate}"
+                          rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
+                          disabled="true"
+                          styleClass="col s12 m2"/>
+
+            <i:inputText label="#{applicationBundle['attorney']}"
+                         value="#{planBatch.attorney}"
+                         styleClass="col s12 m6"/>
+
+            <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
+                         value="#{planBatch.attorneyRepresentative}"
+                         styleClass="col s12 m6"/>
         </div>
 
             <div class="editor-block">
@@ -491,83 +569,6 @@
                          disabled="true"
                          styleClass="col s12 m6"/>
 
-            <i:datepicker label="#{applicationBundle['registrationTerm']} #{applicationBundle['gtd']}"
-                          value="#{planBatch.customCargoDeclarationRegistrationTerm}"
-                          rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
-                          styleClass="col s12 m6"/>
-
-            <super:customCargoDeclarationChooser id="temporaryCustomCargoDeclarationChooser"
-                                                 label="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
-                                                 value="#{planBatch.temporaryCustomCargoDeclaration}"
-                                                 contract="#{planBatch.salesContract}"
-                                                 termType="#{DeclarationTermType.TEMPORARY}"
-                                                 recipient="#{planBatch.customer}"
-                                                 supplyConditionId="#{planBatchEditor.salesContractData.supplyConditionId}"
-                                                 supplyDirectionId="#{planBatchEditor.salesContractData.supplyDirectionId}"
-                                                 submissionMonth="#{planBatch.shippingPeriod}"
-                                                 rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
-                                                 onChange="onTemporaryCustomCargoDeclarationChange()"
-                                                 styleClass="col s12 m4"/>
-
-            <p:remoteCommand name="onTemporaryCustomCargoDeclarationChange"
-                             process="@this temporaryCustomCargoDeclarationChooser"
-                             actionListener="#{planBatchEditor.onTemporaryCustomCargoDeclarationChange()}"
-                             update="temporaryCustomCargoDeclarationRegistrationDate
-                                     fullCustomCargoDeclarationChooser
-                                     fullCustomCargoDeclarationRegistrationDate"
-                             partialSubmit="true"/>
-
-            <i:datepicker id="temporaryCustomCargoDeclarationRegistrationDate"
-                          label="#{applicationBundle['registrationDate']} #{applicationBundle['temporaryCustomCargoDeclarationShort']}"
-                          value="#{planBatch.temporaryCustomCargoDeclaration.registrationDate}"
-                          rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
-                          disabled="true"
-                          styleClass="col s12 m2"/>
-
-            <super:customCargoDeclarationChooser id="fullCustomCargoDeclarationChooser"
-                                                 label="#{applicationBundle['full']} #{applicationBundle['gtd']}"
-                                                 value="#{planBatch.customCargoDeclaration}"
-                                                 contract="#{planBatch.salesContract}"
-                                                 termType="#{DeclarationTermType.FULL}"
-                                                 recipient="#{planBatch.customer}"
-                                                 supplyConditionId="#{planBatchEditor.salesContractData.supplyConditionId}"
-                                                 supplyDirectionId="#{planBatchEditor.salesContractData.supplyDirectionId}"
-                                                 submissionMonth="#{planBatch.shippingPeriod}"
-                                                 rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
-                                                 onChange="onFullCustomCargoDeclarationChange()"
-                                                 styleClass="col s12 m4"/>
-
-            <p:remoteCommand name="onFullCustomCargoDeclarationChange"
-                             process="@this fullCustomCargoDeclarationChooser"
-                             update="fullCustomCargoDeclarationRegistrationDate"
-                             partialSubmit="true"/>
-
-            <i:datepicker id="fullCustomCargoDeclarationRegistrationDate"
-                          label="#{applicationBundle['registrationDate']} #{applicationBundle['fullCustomCargoDeclarationShort']}"
-                          value="#{planBatch.customCargoDeclaration.registrationDate}"
-                          rendered="#{planBatch.market eq Market.EXPORT and planBatchType ne PlanBatchType.AGENT_OIL}"
-                          disabled="true"
-                          styleClass="col s12 m2"/>
-
-            <i:inputText label="#{applicationBundle['note']}"
-                         value="#{planBatch.note}"
-                         styleClass="col s12"/>
-
-            <i:inputText label="#{applicationBundle['attorney']}"
-                         value="#{planBatch.attorney}"
-                         styleClass="col s12 m6"/>
-
-            <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
-                         value="#{planBatch.attorneyRepresentative}"
-                         styleClass="col s12 m6"/>
-
-            <i:inputText label="#{applicationBundle['executive']}"
-                         value="#{planBatch.executive}"
-                         disabled="true"
-                         styleClass="col s12 m6"/>
-        </div>
-
-        <div class="row">
             <i:selectOneMenu value="#{planBatch.readinessStatus}"
                              label="#{applicationBundle['status']}"
                              required="true"
@@ -576,6 +577,11 @@
                                var="readinessStatus"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, readinessStatus)}"/>
             </i:selectOneMenu>
+
+            <i:inputText label="#{applicationBundle['executive']}"
+                         value="#{planBatch.executive}"
+                         disabled="true"
+                         styleClass="col s12 m6"/>
         </div>
     </div>
 </ui:composition>

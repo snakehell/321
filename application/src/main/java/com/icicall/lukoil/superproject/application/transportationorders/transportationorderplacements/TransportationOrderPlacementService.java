@@ -97,6 +97,7 @@ public class TransportationOrderPlacementService {
                 .transportationOrderType(placementConfig.getOrderType())
                 .notes(planBatch.getNote())
                 .compoundType(planBatch.getCompoundType())
+                .scheduleOwnerName(planBatch.getScheduleOwnerName())
                 .planBatch(planBatch);
 
         if (linkedTransportationOrder != null) {
@@ -180,6 +181,7 @@ public class TransportationOrderPlacementService {
                 .compoundType(planBatch.getCompoundType())
                 .transportationOrderType(extractField(
                         placementConfig, TransportationOrderPlacementConfig::getOrderType))
+                .scheduleOwnerName(planBatch.getScheduleOwnerName())
                 .planBatch(planBatch);
 
         Integer changeNumber = properties.getChangeNumber();
