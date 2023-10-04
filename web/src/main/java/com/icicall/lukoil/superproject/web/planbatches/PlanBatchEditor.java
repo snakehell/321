@@ -63,6 +63,7 @@ import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.BigDecimalUtils;
+import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -129,6 +130,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
     final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle transportationOrderPlacementBundle;
+    final ConsigneeNamingHelper consigneeNamingHelper;
     final User currentUser;
 
     @Getter
@@ -585,10 +587,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION) {
 
             planBatch.setExporter(getLukoilCounterparty());
+            planBatch.setSubConsignee(getLukoilCounterparty());
         }
 
         if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
             planBatch.setResourceOwner(getLukoilCounterparty());
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
+            planBatch.setConsignee(getLukoilCounterparty());
         }
     }
 
@@ -758,6 +765,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setTemporaryCustomCargoDeclaration(null);
         updateTransportationTariffPayer();
         updateTankerloads();
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
+            if (planBatch.getMarket() == Market.EXPORT) {
+                planBatch.setSubConsignee(getLukoilCounterparty());
+            } else {
+                planBatch.setSubConsignee(null);
+            }
+        }
     }
 
     public void onCargoFlowChange() {
@@ -834,6 +849,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setCustomer(customer);
         }
 
+        if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION) {
+            planBatch.setConsignee(planBatch.getCustomer());
+        }
+
         if (planBatch.getCargoType() == CargoType.OIL) {
             setOilTypeFromContract(planBatch.getSalesContract());
         }
@@ -862,9 +881,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setTemporaryCustomCargoDeclaration(null);
         }
 
-        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
-            planBatch.setCustomCargoDeclaration(null);
-            planBatch.setTemporaryCustomCargoDeclaration(null);
+        if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION) {
+            planBatch.setConsignee(planBatch.getCustomer());
         }
     }
 
@@ -971,7 +989,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void placeOrder(PlanBatchDto planBatch) {
         var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
 
-        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder, placementConfig);
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder,
+                placementConfig,
+                consigneeNamingHelper);
 
         clickHiddenDownloadButton();
     }
@@ -981,7 +1001,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 orderPlacementService.buildDraftTransportationOrder(planBatch, placementConfig);
 
         orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(
-                List.of(transportationOrderDto), placementConfig, true);
+                List.of(transportationOrderDto), placementConfig, consigneeNamingHelper, true);
 
         clickHiddenDownloadButton();
     }

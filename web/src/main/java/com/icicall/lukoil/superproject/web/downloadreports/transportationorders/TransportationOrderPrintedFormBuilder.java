@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.AttorneyPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormHeaderInfo;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormItem;
+import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -39,6 +40,7 @@ import static java.util.Comparator.naturalOrder;
 public class TransportationOrderPrintedFormBuilder {
     List<TransportationOrderPrintedFormHolder> holders;
     ResourceBundle transportationOrderPlacementBundle;
+    ConsigneeNamingHelper consigneeNamingHelper;
 
     public TransportationOrderPrintedForm generatePrintedForm() {
         var builder = TransportationOrderPrintedForm.builder();
@@ -137,7 +139,7 @@ public class TransportationOrderPrintedFormBuilder {
                 // На текущий момент выводим данные по Району сбыта в поле Пункт назначения
                 .destinationPoint(destination)
                 .destinationCountry(extractField(transportationOrder.getDestinationCountry(), CountryDto::getName, ""))
-                .consignee(transportationOrder.getConsignee().getName())
+                .consignee(consigneeNamingHelper.getConsigneeFullName(transportationOrder))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .market(buildMarket(transportationOrder.getMarket()))

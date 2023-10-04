@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
+import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +46,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final TransportationOrderPlacementProcessor placementProcessor;
     final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
+    final ConsigneeNamingHelper consigneeNamingHelper;
 
     String currentUserId;
     String currentUsername;
@@ -115,7 +117,9 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
         var placedOrders = orderPlacementService.placeOrders(planBatches, placementConfig);
 
-        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrders, placementConfig);
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrders,
+                placementConfig,
+                consigneeNamingHelper);
 
         clickHiddenDownloadButton();
 

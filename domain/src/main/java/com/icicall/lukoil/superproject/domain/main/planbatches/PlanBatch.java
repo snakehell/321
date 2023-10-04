@@ -243,6 +243,13 @@ public class PlanBatch {
     Counterparty consignee;
 
     /**
+     * Субгрузополучатель (код справочника КССС «Контрагенты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "sub_consignee_id")
+    Counterparty subConsignee;
+
+    /**
      * Покупатель (код справочника КССС «Контрагенты»).
      */
     @ManyToOne
