@@ -373,6 +373,12 @@ public class TransportationOrder {
     SalesPlace salesPlace;
 
     /**
+     * Владелец графика.
+     */
+    @Column(name = "schedule_owner_name")
+    String scheduleOwnerName;
+
+    /**
      * Задания на платеж.
      * Тексты и реквизиты документов.
      */
