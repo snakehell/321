@@ -70,7 +70,7 @@
                         <h:outputText value="; #{applicationBundle['producer']}: #{item.producer.name}"
                                       rendered="#{not empty item.producer}"/>
 
-                        <h:outputText value="; #{applicationBundle['supplyDirection']}: #{item.salesPlace.name}"
+                        <h:outputText value="; #{applicationBundle['salesPlace']}: #{item.salesPlace.name}"
                                       rendered="#{not empty item.salesPlace}"/>
 
                         <h:outputText value="; #{applicationBundle['routeTelegramNumber']}: #{item.transportationOrder.routeTelegramNumber}"
@@ -131,7 +131,7 @@
                                  styleClass="col s12 m4"/>
 
                     <i:inputText value="#{cc.salesPlaceNameTemplate}"
-                                 label="#{applicationBundle['supplyDirection']}"
+                                 label="#{applicationBundle['salesPlace']}"
                                  disabled="#{not empty cc.attrs.salesPlace}"
                                  styleClass="col s12 m4"/>
                 </div>
