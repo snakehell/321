@@ -395,6 +395,19 @@
 
                                     <p:column headerText="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"
                                               styleClass="extra-short">
+                                        <f:facet name="header">
+                                            <h:outputText value="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"/>
+                                            <i:inputText id="defaultCopiesNumber"
+                                                         placeholder="#{applicationBundle['generalValue']}"
+                                                         value="#{loadingInstructionEditor.defaultCopiesNumber}">
+                                                <p:ajax event="change"
+                                                        process="@this"
+                                                        listener="#{loadingInstructionEditor.onDefaultCopiesNumberChange()}"
+                                                        update="defaultCopiesNumber
+                                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:loadingInstructionDocumentsTable"
+                                                        partialSubmit="true"/>
+                                            </i:inputText>
+                                        </f:facet>
                                         <i:inputText id="copiesNumber"
                                                      required="true"
                                                      value="#{document.copiesNumber}">

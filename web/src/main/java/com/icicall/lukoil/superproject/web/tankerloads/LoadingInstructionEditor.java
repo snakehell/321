@@ -66,6 +66,9 @@ public class LoadingInstructionEditor {
     LoadingInstructionDto loadingInstruction;
     OilTypeDto oilTypeFromInitialPlanBatch;
     @Getter
+    @Setter
+    String defaultCopiesNumber;
+    @Getter
     List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
     @Getter
     List<PlanBatchDto> allAvailablePlantBatches = new ArrayList<>();
@@ -95,6 +98,7 @@ public class LoadingInstructionEditor {
         this.allInstructionDocumentTypes = getAllDocumentTypes();
         this.allAvailablePlantBatches = getAllPlanBatches();
         opened = true;
+        defaultCopiesNumber = null;
 
         sortDocuments();
         fillDetails();
@@ -202,7 +206,9 @@ public class LoadingInstructionEditor {
                         LoadingInstructionDocumentDto.builder()
                                 .id(UUID.randomUUID())
                                 .originalsNumber(document.getDefaultOriginalsNumber())
-                                .copiesNumber(document.getDefaultCopiesNumber())
+                                .copiesNumber(defaultCopiesNumber != null
+                                        ? defaultCopiesNumber
+                                        : document.getDefaultCopiesNumber())
                                 .ordinalNumber((short) loadingInstruction.getDocuments().size())
                                 .build()));
     }
@@ -321,5 +327,12 @@ public class LoadingInstructionEditor {
     private static class DestinationRadioValues {
         private static final String FROM_DICTIONARY = "fromDictionary";
         private static final String MANUAL = "manually";
+    }
+
+    public void onDefaultCopiesNumberChange() {
+        if (defaultCopiesNumber != null) {
+            this.loadingInstruction.getDocuments()
+                    .forEach(d -> d.setCopiesNumber(defaultCopiesNumber));
+        }
     }
 }
