@@ -61,7 +61,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     private static final String DEFAULT_CONSIGNEE_VALUE = "TO THE ORDER OF ";
     private static final String DEFAULT_SIGNING_CONDITIONS_VALUE =
             "EACH ORIGINAL TO BE ORIGINALLY SIGNED BY MASTER OR AGENTS AND SHOWING VESSEL'S STAMP";
-    private static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHAR\"";
+    private static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHARTER PARTY\"";
     private static final String DEFAULT_ADDRESSEE = "Mr. A. ZASHIHIN";
 
     final TankerloadService tankerloadService;
