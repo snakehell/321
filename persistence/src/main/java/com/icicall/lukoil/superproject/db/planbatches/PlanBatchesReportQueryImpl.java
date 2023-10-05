@@ -96,7 +96,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> TAIL_VALUE = field("tail_value", BigDecimal.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
-    private static final Contracts SALES_ORDERS = CONTRACTS.as("sales_orders");
     private static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
     private static final CustomCargoDeclarations TEMPORARY_CUSTOM_CARGO_DECLARATIONS
             = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
@@ -142,16 +141,16 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         pipeTransportationValues.field(TAIL_VALUE),
                         PURCHASE_CONTRACTS.ID,
                         PURCHASE_CONTRACTS.REGISTRY_NUMBER,
+                        PURCHASE_CONTRACTS.FULL_NUMBER,
                         PURCHASE_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
                         SALES_CONTRACTS.ID,
                         SALES_CONTRACTS.REGISTRY_NUMBER,
+                        SALES_CONTRACTS.FULL_NUMBER,
                         SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
-                        SALES_ORDERS.ID,
-                        SALES_ORDERS.REGISTRY_NUMBER,
-                        SALES_ORDERS.ADDITIONAL_AGREEMENT_NUMBER,
                         SHIPMENT_CONDITIONS.NAME,
                         TRANSPORTATION_CONTRACTS.ID,
                         TRANSPORTATION_CONTRACTS.REGISTRY_NUMBER,
+                        TRANSPORTATION_CONTRACTS.FULL_NUMBER,
                         TRANSPORTATION_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
@@ -178,7 +177,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(COUNTERPARTIES).on(PLAN_BATCHES.PRODUCER_ID.eq(COUNTERPARTIES.ID))
                 .leftJoin(PURCHASE_CONTRACTS).on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(SALES_CONTRACTS).on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
-                .leftJoin(SALES_ORDERS).on(PLAN_BATCHES.SALES_ORDER_ID.eq(SALES_ORDERS.ID))
                 .leftJoin(SHIPMENT_CONDITIONS).on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .leftJoin(DEPARTURE_POINT).on(PLAN_BATCHES.DEPARTURE_POINT_ID.eq(DEPARTURE_POINT.ID))
@@ -242,7 +240,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .quantityOut(row.get(pipeTransportationValues.field(TAIL_VALUE)))
                 .purchaseContract(buildContract(row, PURCHASE_CONTRACTS))
                 .salesContract(buildContract(row, SALES_CONTRACTS))
-                .salesOrder(buildContract(row, SALES_ORDERS))
                 .shipmentConditionName(row.get(SHIPMENT_CONDITIONS.NAME))
                 .transportationContract(buildContract(row, TRANSPORTATION_CONTRACTS))
                 .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
@@ -373,8 +370,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
         return (PLAN_BATCHES.ID.cast(String.class).like(searchTemplate))
                 .or(PURCHASE_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(searchTemplate))
+                .or(PURCHASE_CONTRACTS.FULL_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(PURCHASE_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(SALES_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(searchTemplate))
+                .or(SALES_CONTRACTS.FULL_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.NUMBER).likeIgnoreCase(searchTemplate))
                 .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER)
@@ -399,6 +398,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         return ContractDto.builder()
                 .id(row.get(contracts.ID))
                 .registryNumber(row.get(contracts.REGISTRY_NUMBER))
+                .fullNumber(row.get(contracts.FULL_NUMBER))
                 .additionalAgreementNumber(row.get(contracts.ADDITIONAL_AGREEMENT_NUMBER))
                 .build();
     }

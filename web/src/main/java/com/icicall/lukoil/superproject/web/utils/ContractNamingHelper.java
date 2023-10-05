@@ -21,16 +21,27 @@ public class ContractNamingHelper {
         if (contract == null) {
             return "";
         }
+        return buildDocumentNumber(contract.getFullNumber(), contract.getAdditionalAgreementNumber());
+    }
 
-        if (StringUtils.isBlank(contract.getAdditionalAgreementNumber())) {
-            return contract.getRegistryNumber();
+    public String getDocumentRegistryNumber(ContractContentDto contract) {
+        if (contract == null) {
+            return "";
+        }
+
+        return buildDocumentNumber(contract.getRegistryNumber(), contract.getAdditionalAgreementNumber());
+    }
+
+    private String buildDocumentNumber(String contractNumber, String additionalAgreementNumber) {
+        if (StringUtils.isBlank(additionalAgreementNumber)) {
+            return contractNumber;
         }
 
         String agreementLabel = applicationBundle.getString("additionalAgreementShortLabel");
 
         return String.format("%s (%s %s)",
-                contract.getRegistryNumber(),
+                contractNumber,
                 agreementLabel,
-                contract.getAdditionalAgreementNumber());
+                additionalAgreementNumber);
     }
 }

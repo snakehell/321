@@ -5,7 +5,8 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:o="http://omnifaces.org/ui"
-                xmlns:f="http://xmlns.jcp.org/jsf/core">
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
 
     <cc:interface componentType="com.icicall.lukoil.superproject.web.components.contracts.ContractChooser">
         <cc:attribute name="value" required="true"/>
@@ -22,6 +23,7 @@
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="useRegistryNumber" type="java.lang.Boolean" default="false"/>
     </cc:interface>
 
     <cc:implementation>
@@ -38,8 +40,16 @@
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
                        focusFieldId="numberTemplate"
-                       styleClass="#{cc.attrs.styleClass} chooser-with-details"
-                       valueFormatter="#{contract -> contractNamingHelper.getDocumentNumber(contract)}">
+                       styleClass="#{cc.attrs.styleClass} chooser-with-details">
+                <c:choose>
+                    <c:when test="#{cc.attrs.useRegistryNumber}">
+                        <f:attribute name="valueFormatter" value="#{contract -> contractNamingHelper.getDocumentRegistryNumber(contract)}"/>
+                    </c:when>
+                    <c:otherwise>
+                        <f:attribute name="valueFormatter"
+                                     value="#{contract -> contractNamingHelper.getDocumentNumber(contract)}"/>
+                    </c:otherwise>
+                </c:choose>
 
                 <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.contracts.ContractDto"-->
                 <f:facet name="itemLayout">
@@ -49,6 +59,8 @@
 
                     <div class="details">
                         <h:outputText value="#{portalBundle['code']}: #{item.code};"/>
+                        <h:outputText value=" #{applicationBundle['registryNumber']}: #{item.registryNumber};"
+                                      rendered="#{not empty item.registryNumber}"/>
                         <h:outputText value=" #{applicationBundle['counterparty']}: #{item.customer.name};"/>
                         <h:outputText value=" #{portalBundle['type']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.contractType)};"/>
                         <h:outputText value=" #{applicationBundle['tradeDocumentType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.tradeDocumentType)}"/>

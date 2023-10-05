@@ -678,7 +678,7 @@
                                   headerText="#{applicationBundle['transportationContract']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('carrierContract')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.transportationContract)}"/>
+                            <h:outputText value="#{contractNamingHelper.getDocumentRegistryNumber(item.transportationContract)}"/>
                         </p:column>
 
                         <p:column id="temporaryCustomCargoDeclaration"
