@@ -55,6 +55,8 @@
                     </div>
 
                     <div class="details">
+                        <h:outputText value="#{applicationBundle['registryNumber']}: #{item.registryNumber}; "
+                                      rendered="#{not empty item.registryNumber}"/>
                         <h:outputText value="#{applicationBundle['validity']}:"
                                       rendered="#{not empty item.startDate or not empty item.endDate}"/>
                         <h:outputText

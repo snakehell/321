@@ -366,6 +366,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         salesContractData = ContractDataDto.builder()
                 .registryNumber(planBatch.getSalesContract().getRegistryNumber())
+                .fullNumber(planBatch.getSalesContract().getFullNumber())
                 .additionalAgreementNumber(planBatch.getSalesContract().getAdditionalAgreementNumber())
                 .supplyConditionId(planBatch.getSupplyCondition() != null
                         ? planBatch.getSupplyCondition().getId()
@@ -390,6 +391,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         purchaseContractData = ContractDataDto.builder()
                 .registryNumber(planBatch.getPurchaseContract().getRegistryNumber())
+                .fullNumber(planBatch.getPurchaseContract().getFullNumber())
                 .additionalAgreementNumber(planBatch.getPurchaseContract().getAdditionalAgreementNumber())
                 .build();
     }

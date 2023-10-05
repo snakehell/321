@@ -100,8 +100,10 @@ public class PlanBatchesImpl implements PlanBatches {
 
             condition = condition.and((PLAN_BATCHES.ID.cast(String.class).like(pattern))
                     .or(PURCHASE_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(pattern))
+                    .or(PURCHASE_CONTRACTS.FULL_NUMBER.likeIgnoreCase(pattern))
                     .or(PURCHASE_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(pattern))
                     .or(SALES_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(pattern))
+                    .or(SALES_CONTRACTS.FULL_NUMBER.likeIgnoreCase(pattern))
                     .or(SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(pattern))
                     .or(TRANSPORTATION_ORDERS.NUMBER.likeIgnoreCase(pattern))
                     .or(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER.likeIgnoreCase(pattern))

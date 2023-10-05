@@ -12,6 +12,7 @@ import java.util.UUID;
 public class ContractDataDto implements Serializable, ContractContentDto {
     UUID contractId;
     String registryNumber;
+    String fullNumber;
     String additionalAgreementNumber;
     UUID contractPositionId;
     UUID customerId;
