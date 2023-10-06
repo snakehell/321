@@ -142,12 +142,6 @@
                            var="loadingStatusEnum"
                            itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
         </i:selectOneMenu>
-
-        <super:counterpartyChooser id="generalBuyer"
-                                   label="#{applicationBundle['buyer']}"
-                                   value="#{tankerload.customer}"
-                                   onChange="onGeneralBuyerChange()"
-                                   styleClass="col s12 m6"/>
     </div>
 
     <div class="editor-block">
