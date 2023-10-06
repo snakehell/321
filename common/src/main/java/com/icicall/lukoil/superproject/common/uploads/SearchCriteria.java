@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Value
 @Builder
@@ -14,4 +15,5 @@ public class SearchCriteria {
     LocalDate processedFrom;
     LocalDate processedTo;
     DataType dataType;
+    List<UploadDocumentEventStatus> eventStatuses;
 }
