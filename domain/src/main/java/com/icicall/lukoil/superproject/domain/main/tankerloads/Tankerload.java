@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.tankerloads;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
-import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
@@ -82,13 +81,6 @@ public class Tankerload {
      */
     @Column(name = "shipping_date_till")
     LocalDate shippingDateTill;
-
-    /**
-     * Покупатель (код справочника КССС «Контрагенты»).
-     */
-    @ManyToOne
-    @JoinColumn(name = "customer_id")
-    Counterparty customer;
 
     /**
      * Танкер (справочник «Танкеры»).
