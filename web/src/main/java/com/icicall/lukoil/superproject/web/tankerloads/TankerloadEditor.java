@@ -161,6 +161,16 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
+    public void onTableBuyerChange(LoadingInstructionRow row) {
+        if (loadingInstructionsRows.stream()
+                .map(LoadingInstructionRow::getBuyer)
+                .filter(b -> b.equals(row.getBuyer()))
+                .count() > 1) {
+            Toasts.showError(messagesBundle.getString("buyerHasAlreadyBeenSpecified"));
+            row.setBuyer(null);
+        }
+    }
+
     private void fillLoadingInstructionsTable() {
         loadingInstructionsRows.clear();
 
