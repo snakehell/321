@@ -118,6 +118,7 @@
 
                         <p:remoteCommand name="onTableBuyerChange"
                                          process="@this buyer"
+                                         actionListener="#{tankerloadEditor.onTableBuyerChange(row)}"
                                          update="@this loadingInstructionsRows"
                                          partialSubmit="true"/>
                     </p:column>
