@@ -43,9 +43,19 @@
                             <i:inputText value="#{mtrManager.filters.nameTemplate}"
                                          label="#{portalBundle['name']}"
                                          styleClass="col s12 m4 xl12"/>
+
                             <i:inputText label="#{applicationBundle['ksssCode']}"
                                          value="#{mtrManager.filters.fullKsssCode}"
                                          styleClass="col s12 m4 xl12"/>
+
+                            <i:selectOneMenu value="#{mtrManager.filters.onlySelectable}"
+                                             label="#{applicationBundle['availableToSelect']}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem itemLabel=""
+                                              itemValue="false"/>
+                                <f:selectItem itemLabel="#{applicationBundle['availableToSelect']}"
+                                              itemValue="true"/>
+                            </i:selectOneMenu>
                         </div>
                     </f:facet>
 

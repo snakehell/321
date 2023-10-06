@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeSearchCriteria;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -84,19 +83,20 @@ public class MaterialTechnicalResourceManager {
 
     @Component
     @ViewScoped
-    @NoArgsConstructor
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
         String nameTemplate;
         String fullKsssCode;
+        boolean onlySelectable = true;
 
         public MaterialTechnicalResourceNodeSearchCriteria toSearchCriteria() {
             return MaterialTechnicalResourceNodeSearchCriteria.builder()
                     .nameTemplate(nameTemplate)
                     .code(fullKsssCode)
                     .documentType(DICTIONARY)
+                    .onlySelectable(onlySelectable)
                     .build();
         }
     }
