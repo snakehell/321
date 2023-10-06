@@ -8,9 +8,11 @@ import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.web.converters.DataTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.UploadDocumentEventStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -25,6 +27,8 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -116,6 +120,7 @@ public class FilesLoadingManager {
         WorkplaceFilter<LocalDate> processedFromFilter;
         WorkplaceFilter<LocalDate> processedToFilter;
         WorkplaceFilter<DataType> dataTypeFilter;
+        WorkplaceFilter<Collection<UploadDocumentEventStatus>> eventStatusesFilter;
 
         String template;
         LocalDate uploadFrom;
@@ -123,21 +128,23 @@ public class FilesLoadingManager {
         LocalDate processedFrom;
         LocalDate processedTo;
         DataType dataType;
+        List<UploadDocumentEventStatus> eventStatuses;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        StringFilterConverter stringFilterConverter,
-                       DataTypeFilterConverter dataTypeFilterConverter) {
+                       DataTypeFilterConverter dataTypeFilterConverter,
+                       UploadDocumentEventStatusesFilterConverter eventStatusesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
 
-            createFilters(stringFilterConverter,
-                          dataTypeFilterConverter);
+            createFilters(stringFilterConverter, dataTypeFilterConverter, eventStatusesFilterConverter);
 
             setFiltersValues();
         }
 
         private void createFilters(StringFilterConverter stringFilterConverter,
-                              DataTypeFilterConverter dataTypeFilterConverter) {
+                                   DataTypeFilterConverter dataTypeFilterConverter,
+                                   UploadDocumentEventStatusesFilterConverter eventStatusesFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             uploadFromFilter = WorkplaceFilter.ofLocalDate("uploadFromFilter");
@@ -145,6 +152,7 @@ public class FilesLoadingManager {
             processedFromFilter = WorkplaceFilter.ofLocalDate("processedFromFilter");
             processedToFilter = WorkplaceFilter.ofLocalDate("processedToFilter");
             dataTypeFilter = new WorkplaceFilter<>("dataTypeFilter", dataTypeFilterConverter);
+            eventStatusesFilter = new WorkplaceFilter<>("eventStatusesFilter", eventStatusesFilterConverter);
         }
 
         private void setFiltersValues() {
@@ -160,6 +168,8 @@ public class FilesLoadingManager {
                     .orElse(LocalDate.now());
             dataType = workplaceSettings.getFilterValue(dataTypeFilter)
                     .orElse(null);
+            eventStatuses = new ArrayList<>(workplaceSettings.getFilterValue(eventStatusesFilter)
+                    .orElseGet(ArrayList::new));
         }
 
         void save() {
@@ -169,6 +179,7 @@ public class FilesLoadingManager {
             workplaceSettings.setFilterValue(processedFromFilter, processedFrom);
             workplaceSettings.setFilterValue(processedToFilter, processedTo);
             workplaceSettings.setFilterValue(dataTypeFilter, dataType);
+            workplaceSettings.setFilterValue(eventStatusesFilter, eventStatuses);
             workplaceSettings.save();
         }
 
@@ -180,6 +191,7 @@ public class FilesLoadingManager {
                     .processedFrom(processedFrom)
                     .processedTo(processedTo)
                     .dataType(dataType)
+                    .eventStatuses(eventStatuses)
                     .build();
         }
     }

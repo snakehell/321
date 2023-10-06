@@ -116,6 +116,14 @@
                                                var="dataType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, dataType)}"/>
                             </i:selectOneMenu>
+
+                            <i:selectManyMenu value="#{filesLoadingManager.filters.eventStatuses}"
+                                              label="#{portalBundle['status']}"
+                                              styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{UploadDocumentEventStatus.values()}"
+                                               var="status"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
+                            </i:selectManyMenu>
                         </div>
                     </f:facet>
 

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.uploads;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventsQuery;
 import com.icicall.lukoil.superproject.common.uploads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.DataTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.UploadDocumentStatusConverter;
@@ -14,9 +15,11 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.tables.UploadDocumentEvents.UPLOAD_DOCUMENT_EVENTS;
 import static org.jooq.impl.DSL.noCondition;
@@ -94,6 +97,15 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
         }
         if (searchCriteria.getDataType() != null) {
             condition = condition.and(UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.eq(searchCriteria.getDataType().name()));
+        }
+
+        List<UploadDocumentEventStatus> eventStatusesCriteria = searchCriteria.getEventStatuses();
+        if (!CollectionUtils.isEmpty(eventStatusesCriteria)) {
+            List<String> eventStatuses = eventStatusesCriteria.stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(UPLOAD_DOCUMENT_EVENTS.STATUS.in(eventStatuses));
         }
 
         return condition;
