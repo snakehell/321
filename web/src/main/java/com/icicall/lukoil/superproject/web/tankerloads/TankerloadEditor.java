@@ -49,7 +49,6 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
@@ -266,14 +265,12 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .filter(LoadingInstructionDocumentTypeDto::isBinding)
                 .map(d -> LoadingInstructionDocumentDto.builder()
                         .id(UUID.randomUUID())
+                        .ordinalNumber(d.getDefaultOrdinalNumber())
                         .loadingInstructionDocumentType(d)
                         .originalsNumber(d.getDefaultOriginalsNumber())
                         .copiesNumber(d.getDefaultCopiesNumber())
                         .build())
                 .collect(Collectors.toCollection(ArrayList::new));
-
-        IntStream.range(0, documents.size())
-                .forEach(i -> documents.get(i).setOrdinalNumber((short) (i)));
         return documents;
     }
 

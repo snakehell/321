@@ -1,0 +1,10 @@
+update loading_instruction_document_types set default_ordinal_number = '0' where name = 'BILLS OF LADING';
+update loading_instruction_document_types set default_ordinal_number = '1' where name = 'CERTIFICATE OF QUALITY';
+update loading_instruction_document_types set default_ordinal_number = '2' where name = 'CERTIFICATE OF QUANTITY';
+update loading_instruction_document_types set default_ordinal_number = '3' where name = 'CERTIFICATE OF ORIGIN';
+update loading_instruction_document_types set default_ordinal_number = '4' where name = 'CARGO MANIFEST';
+update loading_instruction_document_types set default_ordinal_number = '5' where name = 'TIME SHEET';
+update loading_instruction_document_types set default_ordinal_number = '6' where name = 'ULLAGE REPORT';
+update loading_instruction_document_types set default_ordinal_number = '7' where name = 'MASTER''S RECEIPT FOR SAMPLES';
+update loading_instruction_document_types set default_ordinal_number = '8' where name = 'MASTER''S RECEIPT FOR DOCUMENTS';
+update loading_instruction_document_types set default_ordinal_number = '9' where name = 'MATERIAL SAFETY DATA SHEET';
