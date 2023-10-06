@@ -42,6 +42,13 @@ public class LoadingInstructionDocumentType {
     String name;
 
     /**
+     * Порядковый номер. <br>
+     * (Нужен для провильного порядка обязательных документов)
+     */
+    @Column(name = "default_ordinal_number")
+    Short defaultOrdinalNumber;
+
+    /**
      * Количество копий.
      */
     @Column(name = "default_copies_number", nullable = false)
