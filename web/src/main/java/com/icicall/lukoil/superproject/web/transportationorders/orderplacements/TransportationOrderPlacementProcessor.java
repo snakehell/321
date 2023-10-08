@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormBuilder;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormHolder;
+import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -27,18 +28,20 @@ public class TransportationOrderPlacementProcessor {
 
     public TransportationOrderPlacementHolder prepareToDownloadTransportationOrders(
             List<TransportationOrderDto> placedOrders,
-            TransportationOrderPlacementConfig placementConfig) {
-        return prepareToDownloadTransportationOrders(placedOrders, placementConfig, false);
+            TransportationOrderPlacementConfig placementConfig,
+            ConsigneeNamingHelper consigneeNamingHelper) {
+        return prepareToDownloadTransportationOrders(placedOrders, placementConfig, consigneeNamingHelper, false);
     }
 
     public TransportationOrderPlacementHolder prepareToDownloadTransportationOrders(
             List<TransportationOrderDto> placedOrders,
             TransportationOrderPlacementConfig placementConfig,
+            ConsigneeNamingHelper consigneeNamingHelper,
             boolean isDraft) {
         var holders = buildHolders(placedOrders);
 
         var transportationOrderPrintedFormBuilder = new TransportationOrderPrintedFormBuilder(
-                holders, placementConfig.getTransportationOrderPlacementBundle());
+                holders, placementConfig.getTransportationOrderPlacementBundle(), consigneeNamingHelper);
 
         var printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
 

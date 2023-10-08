@@ -144,8 +144,7 @@
                                        value="#{planBatch.customer}"
                                        label="#{applicationBundle['buyer']}"
                                        rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}"
                                        onChange="onCustomerChange()"
                                        styleClass="col s12 m6"/>
 
@@ -157,6 +156,7 @@
                                      mtrChooser
                                      incoterms1
                                      incoterms2
+                                     consignee
                                      temporaryCustomCargoDeclarationChooser
                                      temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
@@ -192,6 +192,7 @@
                                      incoterms1
                                      incoterms2
                                      customerChooser
+                                     consignee
                                      temporaryCustomCargoDeclarationChooser
                                      temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
@@ -328,11 +329,22 @@
                                        required="true"
                                        styleClass="col s12 m6"/>
 
-            <super:counterpartyChooser value="#{planBatch.consignee}"
+            <super:counterpartyChooser value="#{planBatch.subConsignee}"
                                        label="#{applicationBundle['consignee']}"
-                                       rendered="#{businessOperation.transportable}"
+                                       rendered="#{(planBatch.market eq Market.EXPORT and planBatchType eq PlanBatchType.OIL_PRODUCTS)
+                                                    or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                                    or planBatchType eq PlanBatchType.AGENT_OIL}"
                                        required="true"
-                                       styleClass="col s12 m6"/>
+                                       styleClass="col s12 m3"/>
+
+            <super:counterpartyChooser id="consignee"
+                                       value="#{planBatch.consignee}"
+                                       label="#{planBatchType eq PlanBatchType.OIL_PRODUCTS and planBatch.market eq Market.INTERNAL
+                                                    ? applicationBundle['consignee']
+                                                    : applicationBundle['forLowerCase']}"
+                                       rendered="#{businessOperation.transportable and not empty planBatch.market}"
+                                       required="true"
+                                       styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS and planBatch.market eq Market.INTERNAL ? 'm6' : 'm3'}"/>
 
             <super:counterpartyChooser value="#{planBatch.resourceOwner}"
                                        label="#{applicationBundle['resourceOwner']}"

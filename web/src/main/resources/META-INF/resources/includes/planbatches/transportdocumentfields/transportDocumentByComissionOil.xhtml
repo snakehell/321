@@ -66,7 +66,7 @@
                      styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['consignee']}"
-                     value="#{selectedOrder.consignee.name}"
+                     value="#{consigneeNamingHelper.getConsigneeFullName(selectedOrder)}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 

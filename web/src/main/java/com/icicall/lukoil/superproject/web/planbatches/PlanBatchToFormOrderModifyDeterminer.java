@@ -66,6 +66,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 extractField(planBatch.getSalesPlace(), SalesPlaceDto::getName),
                 extractField(planBatch.getProducer(), CounterpartyDto::getName),
                 extractField(planBatch.getConsignee(), CounterpartyDto::getName),
+                extractField(planBatch.getSubConsignee(), CounterpartyDto::getName),
                 extractField(planBatch.getConsignor(), CounterpartyDto::getName),
                 extractField(planBatch.getTransportationTariffPayer(), CounterpartyDto::getName),
                 extractField(planBatch.getExporter(), CounterpartyDto::getName),
@@ -91,6 +92,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 extractField(lastOrder.getSalesPlace(), SalesPlaceDto::getName),
                 extractField(lastOrder.getProducer(), CounterpartyDto::getName),
                 extractField(lastOrder.getConsignee(), CounterpartyDto::getName),
+                extractField(lastOrder.getSubConsignee(), CounterpartyDto::getName),
                 extractField(lastOrder.getConsignor(), CounterpartyDto::getName),
                 extractField(lastOrder.getTariffPayer(), CounterpartyDto::getName),
                 extractField(lastOrder.getExporter(), CounterpartyDto::getName),
@@ -116,6 +118,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
         String salesPlace;
         String producer;
         String consignee;
+        String subConsignee;
         String consignor;
         String tariffPayer;
         String exporter;

@@ -71,6 +71,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     CounterpartyDto consignor;
     CounterpartyDto producer;
     CounterpartyDto consignee;
+    CounterpartyDto subConsignee;
     CounterpartyDto customer;
     ShipmentConditionDto shipmentCondition;
     CountryDto destinationCountry;

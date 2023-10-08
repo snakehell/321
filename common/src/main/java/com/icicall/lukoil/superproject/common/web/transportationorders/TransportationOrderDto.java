@@ -57,6 +57,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID>,
     CounterpartyDto producer;
     CounterpartyDto consignor;
     CounterpartyDto consignee;
+    CounterpartyDto subConsignee;
     CounterpartyDto tariffPayer;
     CounterpartyDto exporter;
     String ccd;
