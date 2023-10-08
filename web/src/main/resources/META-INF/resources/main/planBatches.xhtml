@@ -301,7 +301,7 @@
                                                     value="#{filters.departurePoint}"
                                                     styleClass="col s12 m6 xl12"/>
 
-                            <super:salesPlaceChooser label="#{applicationBundle['supplyDirection']}"
+                            <super:salesPlaceChooser label="#{applicationBundle['salesPlace']}"
                                                           value="#{filters.salesPlace}"
                                                           styleClass="col s12 m6 xl12"/>
 
@@ -606,9 +606,9 @@
                             <h:outputText value="#{item.departurePointName}"/>
                         </p:column>
 
-                        <p:column id="supplyDirection"
-                                  headerText="#{applicationBundle['supplyDirection']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('supplyDirection')}"
+                        <p:column id="salesPlace"
+                                  headerText="#{applicationBundle['salesPlace']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('salesPlace')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.salesPlaceName}">
                             <h:outputText value="#{item.salesPlaceName}"/>
