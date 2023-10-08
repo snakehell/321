@@ -2,19 +2,28 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceContent;
+import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractContent;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
+import com.icicall.lukoil.superproject.common.web.enums.SubsoilLicenceType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.experimental.FieldNameConstants;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @Builder
@@ -52,5 +61,37 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
 
     public boolean isCompleteDocument() {
         return readinessStatus == ReadinessStatus.COMPLETE;
+    }
+
+    @Builder.Default
+    List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsVolumesWithLicence = new ArrayList<>();
+
+    @FieldNameConstants
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    @AllArgsConstructor
+    @EqualsAndHashCode
+    public static class SubsoilTractVolumeWithLicenceInfo implements SubsoilLicenceContent, SubsoilTractContent {
+        String subsoilTractName;
+        @Getter
+        BigDecimal subsoilTractVolume;
+        Integer subsoilTractLicenceNumber;
+        String subsoilTractLicenceSeries;
+        SubsoilLicenceType subsoilTractLicenceType;
+
+        public String getName() {
+            return subsoilTractName;
+        }
+
+        public Integer getNumber() {
+            return subsoilTractLicenceNumber;
+        }
+
+        public String getSeries() {
+            return subsoilTractLicenceSeries;
+        }
+
+        public SubsoilLicenceType getType() {
+            return subsoilTractLicenceType;
+        }
     }
 }

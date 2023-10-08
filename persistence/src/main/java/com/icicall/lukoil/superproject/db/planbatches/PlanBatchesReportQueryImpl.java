@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOpe
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -19,6 +20,7 @@ import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import com.icicall.lukoil.superproject.domain.main.enums.LicenceStatus;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.jooq.DatePart;
 import org.jooq.Field;
+import org.jooq.JSON;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.jooq.Table;
@@ -35,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
@@ -56,6 +60,8 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_LICENCES;
+import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_TRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -72,9 +78,14 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.firstValue;
+import static org.jooq.impl.DSL.jsonArray;
+import static org.jooq.impl.DSL.jsonArrayAgg;
+import static org.jooq.impl.DSL.jsonObject;
+import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.lastValue;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.noCondition;
@@ -118,6 +129,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
         var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
         val pipeTransportationValues = buildPipeTransportationValuesSelect(lastUnloadedOrdersTable.field(ID));
+        val subsoilTractsVolumesWithLicenceField = field("subsoil_tract_volume_with_licence_info", JSON.class);
+        val subsoilTractsVolumesWithLicence = buildSubsoilTractVolumeWithLicence(PLAN_BATCHES.ID,
+                subsoilTractsVolumesWithLicenceField);
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -165,7 +179,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         SALES_PLACES.NAME,
-                        PLAN_BATCHES.READINESS_STATUS)
+                        PLAN_BATCHES.READINESS_STATUS,
+                        subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -190,22 +205,29 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .outerApply(volumeAmount)
                 .outerApply(currentRequestStatus)
                 .outerApply(pipeTransportationValues)
+                .crossApply(subsoilTractsVolumesWithLicence)
                 .where(buildCondition(searchCriteria, availableMtrClasses,
                         lastUnloadedOrdersTable, currentRequestStatus.field(STATUS)));
 
-        return query.fetch(
-                r -> convert(r,
-                        availableMtrClasses,
-                        volumeAmount,
-                        currentRequestStatus,
-                        cargoTypeConverter,
-                        planBatchTypeConverter,
-                        transferStatusConverter,
-                        transportationOrderTypeConverter,
-                        readinessStatusConverter,
-                        lastUnloadedOrdersTable,
-                        pipeTransportationValues)
-        );
+        return query.fetch(r -> {
+            SubsoilTractVolumeWithLicenceInfo[] subsoilTractsVolumesWithLicenceByPlanBatchId = r.get(
+                    subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField),
+                    SubsoilTractVolumeWithLicenceInfo[].class);
+
+            return convert(r,
+                    availableMtrClasses,
+                    volumeAmount,
+                    currentRequestStatus,
+                    cargoTypeConverter,
+                    planBatchTypeConverter,
+                    transferStatusConverter,
+                    transportationOrderTypeConverter,
+                    readinessStatusConverter,
+                    lastUnloadedOrdersTable,
+                    pipeTransportationValues,
+                    List.of(subsoilTractsVolumesWithLicenceByPlanBatchId));
+        });
+
     }
 
     private PlanBatchReportDto convert(Record row,
@@ -218,7 +240,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        TransportationOrderTypeConverter transportationOrderTypeConverter,
                                        ReadinessStatusConverter readinessStatusConverter,
                                        Table<? extends Record> lastUnloadOrders,
-                                       Select<? extends Record> pipeTransportationValues) {
+                                       Select<? extends Record> pipeTransportationValues,
+                                       List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsVolumesWithLicence) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = row.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter);
         BigDecimal shippedVolume = row.get(volumeAmount.field(VALUE));
@@ -249,6 +272,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .transportable(row.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
                 .businessOperation(buildBusinessOperation(row, BUSINESS_OPERATIONS))
                 .readinessStatus(row.get(PLAN_BATCHES.READINESS_STATUS, readinessStatusConverter))
+                .subsoilTractsVolumesWithLicence(subsoilTractsVolumesWithLicence)
                 .build();
     }
 
@@ -392,6 +416,54 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .join(UOMS).on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
                 .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse());
+    }
+
+    private Select<? extends Record> buildSubsoilTractVolumeWithLicence(@NotNull Field<Integer> planBatchId,
+                                                                        @NotNull Field<JSON> subsoilTractsInfoField) {
+        val licenceSeries = field("licence_series", String.class);
+        val licenceNumber = field("licence_number", Integer.class);
+        val licenceType = field("licence_type", String.class);
+        val currentSubsoilTractsLicence = buildLastSubsoilLicence(SUBSOIL_TRACTS.ID,
+                licenceSeries,
+                licenceNumber,
+                licenceType);
+
+        return select(
+                coalesce(
+                        jsonArrayAgg(
+                                jsonObject(
+                                        key(SubsoilTractVolumeWithLicenceInfo.Fields.subsoilTractVolume)
+                                                .value(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.QUANTITY),
+                                        key(SubsoilTractVolumeWithLicenceInfo.Fields.subsoilTractName)
+                                                .value(SUBSOIL_TRACTS.NAME),
+                                        key(SubsoilTractVolumeWithLicenceInfo.Fields.subsoilTractLicenceSeries)
+                                                .value(currentSubsoilTractsLicence.field(licenceSeries)),
+                                        key(SubsoilTractVolumeWithLicenceInfo.Fields.subsoilTractLicenceNumber)
+                                                .value(currentSubsoilTractsLicence.field(licenceNumber)),
+                                        key(SubsoilTractVolumeWithLicenceInfo.Fields.subsoilTractLicenceType)
+                                                .value(currentSubsoilTractsLicence.field(licenceType)))
+                        ).orderBy(SUBSOIL_TRACTS.NAME),
+                        jsonArray()
+                ).as(subsoilTractsInfoField))
+                .from(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES)
+                .join(SUBSOIL_TRACTS).on(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.SUBSOIL_TRACT_ID.eq(SUBSOIL_TRACTS.ID))
+                .outerApply(currentSubsoilTractsLicence)
+                .where(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.PLAN_BATCH_ID.eq(planBatchId));
+    }
+
+    private Select<? extends Record> buildLastSubsoilLicence(Field<UUID> subsoilTractId,
+                                                             Field<String> licenceSeries,
+                                                             Field<Integer> licenceNumber,
+                                                             Field<String> licenceType) {
+        val statusPriority = when(SUBSOIL_LICENCES.STATUS.eq(LicenceStatus.ACTIVE.name()), 1).otherwise(0);
+
+        return select(SUBSOIL_LICENCES.SERIES.as(licenceSeries),
+                    SUBSOIL_LICENCES.NUMBER.as(licenceNumber),
+                    SUBSOIL_LICENCES.TYPE.as(licenceType))
+                .from(SUBSOIL_LICENCES)
+                .where(SUBSOIL_LICENCES.TRACT_ID.eq(subsoilTractId))
+                .orderBy(statusPriority.desc(), SUBSOIL_LICENCES.ADDITION_END_DATE.desc())
+                .limit(1);
     }
 
     private ContractDto buildContract(Record row, Contracts contracts) {

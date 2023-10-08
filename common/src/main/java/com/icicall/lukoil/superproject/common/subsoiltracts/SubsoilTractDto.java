@@ -17,7 +17,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class SubsoilTractDto implements Serializable, Identifiable<UUID> {
+public class SubsoilTractDto implements Serializable, Identifiable<UUID>, SubsoilTractContent {
     @EqualsAndHashCode.Include
     UUID id;
     String name;
