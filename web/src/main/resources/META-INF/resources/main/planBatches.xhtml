@@ -624,6 +624,17 @@
                             </h:outputText>
                         </p:column>
 
+                        <p:column id="subsoilTracts"
+                                  headerText="#{applicationBundle['licenseAreas']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('subsoilTracts')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.subsoilTractsVolumesWithLicence}"
+                                          rendered="#{not empty item.subsoilTractsVolumesWithLicence}"
+                                          escape="false">
+                                <f:converter binding="#{subsoilTractVolumesConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
                         <p:column id="cargo"
                                   headerText="#{applicationBundle['cargo']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('cargo')}"

@@ -19,7 +19,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class SubsoilLicenceDto implements Serializable, Identifiable<UUID> {
+public class SubsoilLicenceDto implements Serializable, Identifiable<UUID>, SubsoilLicenceContent {
     @EqualsAndHashCode.Include
     UUID id;
     Integer externalId;

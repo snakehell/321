@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.web.utils;
 
+import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceContent;
 import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceDto;
+import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractContent;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.web.enums.LicenceStatus;
 import lombok.AccessLevel;
@@ -10,6 +12,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.util.Optionals;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.util.Comparator;
@@ -33,15 +36,8 @@ public class SubsoilTractNamingHelper {
         }
 
         SubsoilLicenceDto lastActiveLicence = getLastActiveLicence(subsoilTract);
-        if (lastActiveLicence == null) {
-            return subsoilTract.getName();
-        }
 
-        return String.format("%s (%s%d%s)",
-                subsoilTract.getName(),
-                lastActiveLicence.getSeries(),
-                lastActiveLicence.getNumber(),
-                getEnumDescriptionFromBundle(enumsBundle, lastActiveLicence.getType()));
+        return formatSubsoilTractWithLicence(subsoilTract, lastActiveLicence);
     }
 
     private SubsoilLicenceDto getLastActiveLicence(@NonNull SubsoilTractDto subsoilTract) {
@@ -61,5 +57,16 @@ public class SubsoilTractNamingHelper {
         return subsoilLicences.stream()
                 .filter(statusFilter)
                 .max(Comparator.comparing(SubsoilLicenceDto::getAdditionEndDate));
+    }
+
+    public String formatSubsoilTractWithLicence(SubsoilTractContent subsoilTract,
+                                                 SubsoilLicenceContent subsoilLicence) {
+        return subsoilLicence == null || !StringUtils.hasText(subsoilLicence.getSeries())
+                ? subsoilTract.getName()
+                : String.format("%s (%s%d%s)",
+                    subsoilTract.getName(),
+                    subsoilLicence.getSeries(),
+                    subsoilLicence.getNumber(),
+                    getEnumDescriptionFromBundle(enumsBundle, subsoilLicence.getType()));
     }
 }
