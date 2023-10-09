@@ -22,6 +22,7 @@ import javax.persistence.EntityManager;
 import javax.validation.constraints.NotEmpty;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
@@ -29,8 +30,10 @@ import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POS
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectDistinct;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -143,5 +146,20 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                             .and(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE.eq(entityCodeType.name())))
                 .where(TRANSSHIPMENT_ACT_POSITION_CODES.VALUE.in(codes));
         return jooq.fetch(query, TransshipmentActPosition.class);
+    }
+
+    @Override
+    public Optional<TransshipmentAct> findTransshipmentActBy(@NonNull String positionCode,
+                                                             @NonNull EntityCodeType entityCodeType) {
+        val query = jooq.create()
+                .selectFrom(TRANSSHIPMENT_ACTS)
+                .where(exists(selectOne()
+                        .from(TRANSSHIPMENT_ACT_POSITIONS)
+                        .join(TRANSSHIPMENT_ACT_POSITION_CODES)
+                            .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID))
+                        .where(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE.eq(entityCodeType.name())
+                                .and(TRANSSHIPMENT_ACT_POSITION_CODES.VALUE.equalIgnoreCase(positionCode))
+                                .and(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)))));
+        return jooq.fetchOptional(query, TransshipmentAct.class);
     }
 }

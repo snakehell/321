@@ -16,7 +16,6 @@ import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderIntegrationRequestStatus;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import lombok.AccessLevel;
@@ -30,6 +29,8 @@ import org.springframework.validation.Validator;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 @Component
@@ -86,51 +87,69 @@ public class MessageImporter {
 
         switch (dataFlow) {
             case ACTS:
-                TransshipmentAct updatedAct = transshipmentActService.updateExternalCode(
-                        response.getEntityId(), response.getExternalCode());
-                addIntegrationRequestStatus(
-                        () -> new TransshipmentActIntegrationRequestStatus(integrationRequest, updatedAct),
-                        response);
+                process(response,
+                        (r) -> transshipmentActService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        transshipmentActService::updateExternalCode,
+                        () -> new TransshipmentActIntegrationRequestStatus(
+                                integrationRequest,
+                                transshipmentActService.getTransshipmentActFor(response.getEntityId())),
+                        status);
                 break;
             case PLAN_BATCHES:
-                planBatchService.updateExternalCode(
-                        Integer.parseInt(response.getEntityId()), response.getExternalCode());
-                addIntegrationRequestStatus(
+                process(response,
+                        (r) -> planBatchService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        (e, c) -> planBatchService.updateExternalCode(Integer.parseInt(e), c),
                         () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
-                        response);
+                        status);
                 break;
             case ROUTE_TELEGRAMS:
-                transportationOrderService.updateExternalCode(
-                        UUID.fromString(response.getEntityId()), response.getExternalCode());
-                addIntegrationRequestStatus(
+                process(response,
+                        (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(
+                                integrationRequest, r),
+                        (e, c) -> transportationOrderService.updateExternalCode(UUID.fromString(e), c),
                         () -> new TransportationOrderIntegrationRequestStatus(
                                 integrationRequest, response.getEntityId()),
-                        response);
+                        status);
                 break;
             case PAYMENT_ASSIGNMENTS:
-                servicePaymentService.updateExternalCode(
-                        UUID.fromString(response.getEntityId()), response.getExternalCode());
-                addIntegrationRequestStatus(
+                process(response,
+                        (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(
+                                integrationRequest, r),
+                        (e, c) -> servicePaymentService.updateExternalCode(UUID.fromString(e), c),
                         () -> new TransportationOrderIntegrationRequestStatus(
-                                integrationRequest, response.getEntityId()),
-                        response);
+                                integrationRequest,
+                                transportationOrderService.getTransportationOrderFor(response.getEntityId())),
+                        status);
                 break;
             case INVENTORY_ACTS:
-                inventoryService.updateExternalCode(
-                        UUID.fromString(response.getEntityId()), response.getExternalCode());
-                addIntegrationRequestStatus(
-                        () -> new InventoryIntegrationRequestStatus(integrationRequest, response.getEntityId()),
-                        response);
+                process(response,
+                        (r) -> inventoryService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        (e, c) -> inventoryService.updateExternalCode(UUID.fromString(e), c),
+                        () -> new InventoryIntegrationRequestStatus(
+                                integrationRequest, inventoryService.getInventoryFor(response.getEntityId())),
+                        status);
                 break;
             default:
         }
+    }
+
+    private void process(IntegrationRequestResponse response,
+                         Function<IntegrationRequestResponse, Boolean> integrationRequestResponseValidator,
+                         BiConsumer<String, String> entityUpdater,
+                         Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier,
+                         Status.Builder<IntegrationRequestResponse> status) {
+        if (integrationRequestResponseValidator.apply(response)) {
+            entityUpdater.accept(response.getEntityId(), response.getExternalCode());
+        }
+        addIntegrationRequestStatus(integrationRequestStatusSupplier, response);
     }
 
     private void addIntegrationRequestStatus(Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier,
                                              IntegrationRequestResponse integrationRequestResponse) {
         IntegrationRequestStatus integrationRequestStatus = integrationRequestStatusSupplier.get();
 
-        integrationRequestStatus.setAnsweredEntityId(integrationRequestStatus.getEntityId());
+        integrationRequestStatus.setAnsweredEntityId(integrationRequestResponse.getEntityId());
+        integrationRequestStatus.setAnsweredTimestamp(integrationRequestResponse.getMessageTimestamp());
         integrationRequestStatus.setExternalCode(integrationRequestResponse.getExternalCode());
         integrationRequestStatus.setStatus(resolveIntegrationRequestStatus(integrationRequestResponse.getStatus()));
         integrationRequestStatus.setMessage(integrationRequestResponse.getSerializedMessages());

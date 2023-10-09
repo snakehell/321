@@ -23,7 +23,9 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.SERVICE_PAYMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
@@ -154,5 +156,16 @@ public class TransportationOrdersImpl implements TransportationOrders {
         }
 
         return condition;
+    }
+
+    @Override
+    public Optional<TransportationOrder> findTransportationOrderBy(@NonNull String servicePaymentId) {
+        val query = jooq.create()
+                .select(TRANSPORTATION_ORDERS.asterisk())
+                .from(TRANSPORTATION_ORDERS)
+                .join(ORDER_SERVICES).on(TRANSPORTATION_ORDERS.ID.eq(ORDER_SERVICES.TRANSPORTATION_ORDER_ID))
+                .join(SERVICE_PAYMENTS).on(ORDER_SERVICES.ID.eq(SERVICE_PAYMENTS.SERVICE_ID))
+                .where(SERVICE_PAYMENTS.ID.cast(String.class).eq(servicePaymentId));
+        return jooq.fetchOptional(query, TransportationOrder.class);
     }
 }

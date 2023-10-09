@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.planbatches;
 
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
@@ -16,6 +17,8 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +44,7 @@ public class PlanBatchService {
     TankerloadPositionMapper tankerloadPositionMapper;
     PlanBatchesReportQuery planBatchesReportQuery;
     IntegrationRequestHistoryQuery<PlanBatch> integrationRequestHistoryQuery;
+    IntegrationResponseProcessableCheckQuery<PlanBatch> integrationResponseProcessableCheckQuery;
     IntegrationRequestService integrationRequestService;
     TankerloadService tankerloadService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
@@ -134,5 +138,11 @@ public class PlanBatchService {
         integrationRequestService.post(DataFlow.PLAN_BATCHES,
                 planBatches.getAsExportEntities(planBatchIds),
                 PlanBatchIntegrationRequestStatus::new);
+    }
+
+    public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
+                                                           IntegrationRequestResponse response) {
+        return integrationResponseProcessableCheckQuery.perform(
+                integrationRequest, response.getEntityId(), response.getMessageTimestamp());
     }
 }

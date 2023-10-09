@@ -57,6 +57,12 @@ public abstract class IntegrationRequestStatus {
     String answeredEntityId;
 
     /**
+     * Время ответа.
+     */
+    @Column(name = "answered_timestamp")
+    Instant answeredTimestamp;
+
+    /**
      * Номер документа.
      */
     @Column(name = "external_code")

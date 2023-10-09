@@ -52,7 +52,8 @@ public abstract class IntegrationRequestHistoryQueryImpl<T> implements Integrati
                     .on(INTEGRATION_REQUESTS.ID.eq(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID))
                     .and(statusTable.field(getEntityId()).eq(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID))
                 .where(statusTable.field(getEntityId()).eq(requestEntityId))
-                    .and(statusTable.field(getAnsweredEntityId()).in(responseEntityIds))
+                    .and(statusTable.field(getAnsweredEntityId()).isNull()
+                            .or(statusTable.field(getAnsweredEntityId()).in(responseEntityIds)))
                     .and(INTEGRATION_REQUESTS.DATA_FLOW.eq(dataFlow.name()));
 
         val requestTypeConverter = new RequestTypeConverter();

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
@@ -10,6 +11,8 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -38,6 +41,7 @@ public class TransshipmentActService {
     TransshipmentActs transshipmentActs;
     RequestedEntitiesFindQuery<TransshipmentActPosition> requestedPositionsFindQuery;
     RequestedEntitiesFindQuery<TransshipmentAct> requestedActsFindQuery;
+    IntegrationResponseProcessableCheckQuery<TransshipmentAct> integrationResponseProcessableCheckQuery;
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
@@ -121,7 +125,7 @@ public class TransshipmentActService {
                 })
                 .findFirst()
                 .map(TransshipmentActPosition::getTransshipmentAct)
-                .orElseThrow(() -> new NoSuchElementException("Unknown answered entity id"));
+                .orElseThrow(() -> new NoSuchElementException("Unknown answered entity id " + positionId));
     }
 
     @Transactional
@@ -139,5 +143,16 @@ public class TransshipmentActService {
                     }
                 },
                 TransshipmentActIntegrationRequestStatus::new);
+    }
+
+    public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
+                                                           IntegrationRequestResponse response) {
+        return integrationResponseProcessableCheckQuery.perform(
+                integrationRequest, response.getEntityId(), response.getMessageTimestamp());
+    }
+
+    public TransshipmentAct getTransshipmentActFor(@NonNull String positionCode) {
+        return transshipmentActs.findTransshipmentActBy(positionCode, EntityCodeType.OUTBOUND)
+                .orElseThrow(() -> new NoSuchElementException("Unknown position code " + positionCode));
     }
 }

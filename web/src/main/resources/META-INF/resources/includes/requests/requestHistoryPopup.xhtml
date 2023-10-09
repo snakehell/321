@@ -13,17 +13,30 @@
             <p:dataTable id="requestsTable"
                          value="#{requestHistoryPopup.items}"
                          var="requestItem"
-                         sortBy="#{historyItem.messageId}"
                          tableStyleClass="if-data-table highlight"
                          emptyMessage="#{dataTableBundle['noData']}">
                 <p:column headerText="#{applicationBundle['request']}"
                           styleClass="text"
                           groupRow="true">
-                    #{requestItem.messageId}
-                    <br/>
-                    #{not empty requestItem.username ? requestItem.username.concat(', ') : ''}
-                    #{not empty requestItem.systemReceiver ? requestItem.systemReceiver.concat(', ') : ''}
-                    #{if:formatDateTime(requestItem.timestamp, 'dd.MM.yyyy HH:mm')}
+                    <h:outputText value="#{requestItem.messageId}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['systemReceiver']}"
+                          styleClass="text"
+                          groupRow="true">
+                    <h:outputText value="#{requestItem.systemReceiver}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['user']}"
+                          styleClass="text"
+                          groupRow="true">
+                    <h:outputText value="#{requestItem.username}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['created']}"
+                          styleClass="date-time"
+                          groupRow="true">
+                    <h:outputText value="#{if:formatDateTime(requestItem.timestamp, 'dd.MM.yyyy HH:mm:ss')}"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['status']}"
@@ -33,7 +46,7 @@
 
                 <p:column headerText="#{applicationBundle['received']}"
                           styleClass="date-time">
-                    <h:outputText value="#{if:formatDateTime(requestItem.responseTimestamp, 'dd.MM.yyyy HH:mm')}"/>
+                    <h:outputText value="#{if:formatDateTime(requestItem.responseTimestamp, 'dd.MM.yyyy HH:mm:ss')}"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['externalCode']}"

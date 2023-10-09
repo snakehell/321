@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration
 import lombok.NonNull;
 
 import java.util.Collection;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface TransshipmentActs {
@@ -31,4 +32,7 @@ public interface TransshipmentActs {
 
     Collection<TransshipmentActPosition> getActPositions(@NonNull Collection<String> externalCodes,
                                                          @NonNull EntityCodeType entityCodeType);
+
+    Optional<TransshipmentAct> findTransshipmentActBy(@NonNull String positionCode,
+                                                      @NonNull EntityCodeType entityCodeType);
 }
