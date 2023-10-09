@@ -45,6 +45,7 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -77,6 +78,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<String> DEPARTURE_POINTS = field("departure_points", String.class);
     private static final Field<Boolean> ADDITIONAL_DOCUMENTS_EXIST =
             field("additional_documents_exist", Boolean.class);
+    private static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS =
+            field("pb_route_telegram_numbers", String.class);
 
     Jooq jooq;
 
@@ -120,7 +123,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         when(positionsInfo.field(PRODUCERS_COUNT).le(2), positionsInfo.field(PRODUCERS))
                                 .otherwise("...").as(PRODUCERS),
                         transshipmentInfo.field(VALUE),
-                        field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST))
+                        field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
+                        positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(SHIPMENT_CONDITIONS).on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -163,6 +167,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .destinationPoint(buildRouteNode(r, destinationPoint))
                             .manufacturerName(r.get(PRODUCERS))
                             .additionalDocumentsExist(r.get(ADDITIONAL_DOCUMENTS_EXIST))
+                            .routeTelegramNumbersFromLinkedPlanBatches(r.get(PB_ROUTE_TELEGRAM_NUMBERS))
                             .build();
                 });
     }
@@ -176,10 +181,15 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         return select(countDistinct(COUNTERPARTIES.ID).as(PRODUCERS_COUNT),
                     groupConcatDistinct(COUNTERPARTIES.NAME).separator(System.lineSeparator()).as(PRODUCERS),
                     countDistinct(ROUTE_NODES.ID).as(DEPARTURE_POINTS_COUNT),
-                    groupConcatDistinct(ROUTE_NODES.NAME).separator(System.lineSeparator()).as(DEPARTURE_POINTS))
+                    groupConcatDistinct(ROUTE_NODES.NAME).separator(System.lineSeparator()).as(DEPARTURE_POINTS),
+                    groupConcatDistinct(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
+                        .orderBy(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
+                        .separator("; ")
+                        .as(PB_ROUTE_TELEGRAM_NUMBERS))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .leftJoin(SHIPMENTS).on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(PLAN_BATCHES).on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
                 .leftJoin(COUNTERPARTIES)
                     .on(coalesce(PLAN_BATCHES.PRODUCER_ID, SHIPMENTS.REFINERY_ID).eq(COUNTERPARTIES.ID))
                 .leftJoin(previousAct).on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
@@ -285,7 +295,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         }
         if (StringUtils.hasText(searchCriteria.getRouteTelegram())) {
             val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getRouteTelegram().trim());
-            condition = condition.and(SHIPMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate));
+            condition = condition.and(PB_ROUTE_TELEGRAM_NUMBERS.likeIgnoreCase(routeTelegramTemplate));
         }
         if (searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(
