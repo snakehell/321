@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.domain.main.messages;
+package com.icicall.lukoil.superproject.domain.main.requests;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -20,13 +20,13 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "responses")
-@IdClass(Response.Id.class)
+@Table(name = "integration_request_responses")
+@IdClass(IntegrationRequestResponse.Id.class)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class Response {
+public class IntegrationRequestResponse {
     /**
      * GUID сообщения.
      */

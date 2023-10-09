@@ -56,6 +56,7 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
@@ -120,7 +121,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val volumeAmount = buildVolumeAmount();
         val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class),
-                PLAN_BATCHES.INTEGRATION_VERSION);
+                PLAN_BATCHES.INTEGRATION_VERSION,
+                PLAN_BATCH_INTEGRATION_REQUEST_STATUSES);
         val cargoTypeConverter = new CargoTypeConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();

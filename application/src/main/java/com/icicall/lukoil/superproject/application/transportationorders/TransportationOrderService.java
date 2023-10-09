@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.application.transportationorders;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
@@ -12,7 +13,10 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderIntegrationRequestStatus;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +29,7 @@ import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -36,6 +41,7 @@ import static java.util.stream.Collectors.toList;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderService {
     RequestedEntitiesFindQuery<TransportationOrder> requestedEntitiesFindQuery;
+    IntegrationResponseProcessableCheckQuery<TransportationOrder> integrationResponseProcessableCheckQuery;
     TransportationOrders transportationOrders;
     TransportationOrderMapper transportationOrderMapper;
     PlanBatchService planBatchService;
@@ -144,31 +150,46 @@ public class TransportationOrderService {
 
     @Transactional
     public void exportPaymentAssignment(@NotNull UUID transportationOrderId) {
-        integrationRequestService.post(DataFlow.PAYMENT_ASSIGNMENTS, new ExportEntity() {
-            @Override
-            public String getEntityId() {
-                return transportationOrderId.toString();
-            }
+        integrationRequestService.post(DataFlow.PAYMENT_ASSIGNMENTS,
+                new ExportEntity() {
+                    @Override
+                    public String getEntityId() {
+                        return transportationOrderId.toString();
+                    }
 
-            @Override
-            public Instant getEntityIntegrationVersion() {
-                return null;
-            }
-        });
+                    @Override
+                    public Instant getEntityIntegrationVersion() {
+                        return null;
+                    }
+                },
+                TransportationOrderIntegrationRequestStatus::new);
     }
 
     @Transactional
     public void exportRouteTelegram(@NotNull UUID transportationOrderId) {
-        integrationRequestService.post(DataFlow.ROUTE_TELEGRAMS, new ExportEntity() {
-            @Override
-            public String getEntityId() {
-                return transportationOrderId.toString();
-            }
+        integrationRequestService.post(DataFlow.ROUTE_TELEGRAMS,
+                new ExportEntity() {
+                    @Override
+                    public String getEntityId() {
+                        return transportationOrderId.toString();
+                    }
 
-            @Override
-            public Instant getEntityIntegrationVersion() {
-                return null;
-            }
-        });
+                    @Override
+                    public Instant getEntityIntegrationVersion() {
+                        return null;
+                    }
+                },
+                TransportationOrderIntegrationRequestStatus::new);
+    }
+
+    public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
+                                                           IntegrationRequestResponse response) {
+        return integrationResponseProcessableCheckQuery.perform(
+                integrationRequest, response.getEntityId(), response.getMessageTimestamp());
+    }
+
+    public TransportationOrder getTransportationOrderFor(@NonNull String servicePaymentId) {
+        return transportationOrders.findTransportationOrderBy(servicePaymentId)
+                .orElseThrow(() -> new NoSuchElementException("Unknown service payment id " + servicePaymentId));
     }
 }

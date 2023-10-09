@@ -26,4 +26,6 @@ public interface TransportationOrders {
     Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
 
     TransportationOrder getByChangeNumber(@NonNull Integer planBatchId, @NonNull Integer changeNumber);
+
+    Optional<TransportationOrder> findTransportationOrderBy(@NonNull String servicePaymentId);
 }

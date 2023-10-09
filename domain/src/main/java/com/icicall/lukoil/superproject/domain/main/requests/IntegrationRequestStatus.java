@@ -8,23 +8,22 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
 import javax.persistence.Column;
-import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.MappedSuperclass;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.UUID;
 
-@Entity
-@Table(name = "integration_request_statuses")
+@MappedSuperclass
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class IntegrationRequestStatus {
+public abstract class IntegrationRequestStatus {
     @Id
     @Column(columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
@@ -45,6 +44,31 @@ public class IntegrationRequestStatus {
     UUID integrationRequestId;
 
     /**
+     * Идентификатор документа.
+     */
+    @Column(name = "entity_id", nullable = false)
+    @NotNull
+    String entityId;
+
+    /**
+     * Возвращаемый идентификатор документа.
+     */
+    @Column(name = "answered_entity_id")
+    String answeredEntityId;
+
+    /**
+     * Время ответа.
+     */
+    @Column(name = "answered_timestamp")
+    Instant answeredTimestamp;
+
+    /**
+     * Номер документа.
+     */
+    @Column(name = "external_code")
+    String externalCode;
+
+    /**
      * Статус запроса.
      */
     @Column(name = "status", nullable = false)
@@ -58,6 +82,12 @@ public class IntegrationRequestStatus {
     @Column(name = "message")
     String message;
 
+    public IntegrationRequestStatus(@NotNull IntegrationRequest integrationRequest,
+                                    @NotBlank String entityId) {
+        this.integrationRequestId = integrationRequest.getId();
+        this.entityId = entityId;
+    }
+
     /**
      * Статус запроса.
      */
@@ -70,6 +100,10 @@ public class IntegrationRequestStatus {
          * Запрос обработан без передачи.
          */
         SKIPPED_TRANSFER,
+        /**
+         * Ошибка валидации.
+         */
+        NOT_VALID_TO_TRANSFER,
         /**
          * Произошла ошибка при передаче.
          */

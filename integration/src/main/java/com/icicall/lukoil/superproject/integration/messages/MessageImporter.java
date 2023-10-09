@@ -2,17 +2,21 @@ package com.icicall.lukoil.superproject.integration.messages;
 
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.ideal.integrator.importer.api.Importer;
+import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.ideal.integrator.importer.impl.DtoValidation;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
-import com.icicall.lukoil.superproject.application.outboundmessages.OutboundMessageService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.servicepayments.ServicePaymentService;
-import com.icicall.lukoil.superproject.application.transshipmentacts.StTransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.domain.main.messages.Response;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +29,9 @@ import org.springframework.validation.Validator;
 
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 @Component
 @Transactional
@@ -34,11 +41,9 @@ import java.util.UUID;
 public class MessageImporter {
 
     Validator validator;
-    OutboundMessageService service;
     @com.icicall.ideal.integrator.importer.impl.Transactional
     Importer importer;
     IntegrationRequestService integrationRequestService;
-    StTransshipmentActService stTransshipmentActService;
     TransshipmentActService transshipmentActService;
     InventoryService inventoryService;
     PlanBatchService planBatchService;
@@ -50,10 +55,10 @@ public class MessageImporter {
         importer.importData(dto, buildConfig(dto));
     }
 
-    private Config<ProcessingStatusMessageDto, Response> buildConfig(ProcessingStatusMessageDto dto) {
+    private Config<ProcessingStatusMessageDto, IntegrationRequestResponse> buildConfig(ProcessingStatusMessageDto dto) {
         return new Config<>(DtoValidation.jsr303(validator),
                 (e, b) -> null,
-                Response::new,
+                IntegrationRequestResponse::new,
                 (d, entity, status) -> {
                     entity.setMessageId(UUID.fromString(dto.getMessageGuid()));
                     entity.setMessageTimestamp(dto.getMessageTimestamp());
@@ -64,14 +69,9 @@ public class MessageImporter {
                     entity.setExternalCode(dto.getDocumentNumber());
                     entity.setSerializedMessages(dto.getSerializedErrorMessages());
 
-                    updateEntity(dto);
+                    updateEntity(dto.getDataFlow(), entity, status);
                 },
-                (entity, status) -> {
-                    integrationRequestService.addIntegrationStatus(entity.getMessageId(),
-                            resolveIntegrationRequestStatus(entity.getStatus()),
-                            entity.getSerializedMessages());
-                    return Optional.of(service.save(entity));
-                });
+                (entity, status) -> Optional.of(integrationRequestService.save(entity)));
     }
 
     private IntegrationRequestStatus.Status resolveIntegrationRequestStatus(int processingStatus) {
@@ -80,27 +80,80 @@ public class MessageImporter {
                 : IntegrationRequestStatus.Status.ERROR;
     }
 
-    private void updateEntity(ProcessingStatusMessageDto dto) {
-        switch (dto.getDataFlow()) {
+    private void updateEntity(ProcessingStatusMessageDto.DataFlow dataFlow,
+                              IntegrationRequestResponse response,
+                              Status.Builder<IntegrationRequestResponse> status) {
+        IntegrationRequest integrationRequest = integrationRequestService.get(response.getMessageId());
+
+        switch (dataFlow) {
             case ACTS:
-                stTransshipmentActService.updateExternalCode(UUID.fromString(dto.getDocumentId()),
-                        dto.getDocumentNumber());
-                transshipmentActService.updateExternalCode(dto.getDocumentId(), dto.getDocumentNumber());
+                process(response,
+                        (r) -> transshipmentActService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        transshipmentActService::updateExternalCode,
+                        () -> new TransshipmentActIntegrationRequestStatus(
+                                integrationRequest,
+                                transshipmentActService.getTransshipmentActFor(response.getEntityId())),
+                        status);
                 break;
             case PLAN_BATCHES:
-                planBatchService.updateExternalCode(Integer.parseInt(dto.getDocumentId()), dto.getDocumentNumber());
+                process(response,
+                        (r) -> planBatchService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        (e, c) -> planBatchService.updateExternalCode(Integer.parseInt(e), c),
+                        () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                        status);
                 break;
             case ROUTE_TELEGRAMS:
-                transportationOrderService.updateExternalCode(UUID.fromString(dto.getDocumentId()),
-                        dto.getDocumentNumber());
+                process(response,
+                        (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(
+                                integrationRequest, r),
+                        (e, c) -> transportationOrderService.updateExternalCode(UUID.fromString(e), c),
+                        () -> new TransportationOrderIntegrationRequestStatus(
+                                integrationRequest, response.getEntityId()),
+                        status);
                 break;
             case PAYMENT_ASSIGNMENTS:
-                servicePaymentService.updateExternalCode(UUID.fromString(dto.getDocumentId()), dto.getDocumentNumber());
+                process(response,
+                        (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(
+                                integrationRequest, r),
+                        (e, c) -> servicePaymentService.updateExternalCode(UUID.fromString(e), c),
+                        () -> new TransportationOrderIntegrationRequestStatus(
+                                integrationRequest,
+                                transportationOrderService.getTransportationOrderFor(response.getEntityId())),
+                        status);
                 break;
             case INVENTORY_ACTS:
-                inventoryService.updateExternalCode(UUID.fromString(dto.getDocumentId()), dto.getDocumentNumber());
+                process(response,
+                        (r) -> inventoryService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        (e, c) -> inventoryService.updateExternalCode(UUID.fromString(e), c),
+                        () -> new InventoryIntegrationRequestStatus(
+                                integrationRequest, inventoryService.getInventoryFor(response.getEntityId())),
+                        status);
                 break;
             default:
         }
+    }
+
+    private void process(IntegrationRequestResponse response,
+                         Function<IntegrationRequestResponse, Boolean> integrationRequestResponseValidator,
+                         BiConsumer<String, String> entityUpdater,
+                         Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier,
+                         Status.Builder<IntegrationRequestResponse> status) {
+        if (integrationRequestResponseValidator.apply(response)) {
+            entityUpdater.accept(response.getEntityId(), response.getExternalCode());
+        }
+        addIntegrationRequestStatus(integrationRequestStatusSupplier, response);
+    }
+
+    private void addIntegrationRequestStatus(Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier,
+                                             IntegrationRequestResponse integrationRequestResponse) {
+        IntegrationRequestStatus integrationRequestStatus = integrationRequestStatusSupplier.get();
+
+        integrationRequestStatus.setAnsweredEntityId(integrationRequestResponse.getEntityId());
+        integrationRequestStatus.setAnsweredTimestamp(integrationRequestResponse.getMessageTimestamp());
+        integrationRequestStatus.setExternalCode(integrationRequestResponse.getExternalCode());
+        integrationRequestStatus.setStatus(resolveIntegrationRequestStatus(integrationRequestResponse.getStatus()));
+        integrationRequestStatus.setMessage(integrationRequestResponse.getSerializedMessages());
+
+        integrationRequestService.save(integrationRequestStatus);
     }
 }

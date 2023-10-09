@@ -1,7 +1,8 @@
 package com.icicall.lukoil.superproject.application.inventories;
 
-import com.icicall.lukoil.superproject.application.planbatches.IntegrationRequestHistoryQuery;
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
@@ -11,7 +12,10 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCri
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +27,7 @@ import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -35,9 +40,10 @@ public class InventoryService {
     Inventories inventories;
     InventoriesReportQuery inventoriesReportQuery;
     RequestedEntitiesFindQuery<Inventory> requestedEntitiesFindQuery;
+    IntegrationResponseProcessableCheckQuery<Inventory> integrationResponseProcessableCheckQuery;
     InventoryMapper mapper;
     IntegrationRequestService integrationRequestService;
-    IntegrationRequestHistoryQuery integrationRequestHistoryQuery;
+    IntegrationRequestHistoryQuery<Inventory> integrationRequestHistoryQuery;
 
     public List<InventoryReportDto> getReports(@NonNull InventorySearchCriteria searchCriteria) {
         return inventoriesReportQuery.perform(searchCriteria);
@@ -64,7 +70,7 @@ public class InventoryService {
 
         if (inventoryDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.INVENTORY_ACTS, saved);
+            integrationRequestService.post(DataFlow.INVENTORY_ACTS, saved, InventoryIntegrationRequestStatus::new);
         }
     }
 
@@ -87,7 +93,7 @@ public class InventoryService {
                 .map(InventoryPosition::getId)
                 .map(UUID::toString)
                 .collect(Collectors.toList());
-        return integrationRequestHistoryQuery.perform(id.toString(), positionIds);
+        return integrationRequestHistoryQuery.perform(id.toString(), positionIds, DataFlow.INVENTORY_ACTS);
     }
 
     @Transactional
@@ -96,5 +102,16 @@ public class InventoryService {
         InventoryPosition position = inventories.getPosition(positionId);
         position.setExternalCode(externalCode);
         inventories.add(position);
+    }
+
+    public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
+                                                           IntegrationRequestResponse response) {
+        return integrationResponseProcessableCheckQuery.perform(
+                integrationRequest, response.getEntityId(), response.getMessageTimestamp());
+    }
+
+    public Inventory getInventoryFor(@NonNull String positionId) {
+        return inventories.findInventoryBy(positionId)
+                .orElseThrow(() -> new NoSuchElementException("Unknown inventory position id " + positionId));
     }
 }

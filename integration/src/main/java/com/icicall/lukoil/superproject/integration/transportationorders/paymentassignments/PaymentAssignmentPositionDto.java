@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.paymentassignments;
+package com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

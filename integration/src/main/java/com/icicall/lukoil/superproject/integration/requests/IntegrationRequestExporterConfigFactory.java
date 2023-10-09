@@ -8,24 +8,32 @@ import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
+import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.integration.common.TransferDto;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
+import com.icicall.lukoil.superproject.integration.exporter.EntityValidationStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportConfig;
+import com.icicall.lukoil.superproject.integration.exporter.ResponseHandleStrategy;
 import com.icicall.lukoil.superproject.integration.inventoryacts.ConvertInventoryToInventoryDtoStrategy;
 import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto;
-import com.icicall.lukoil.superproject.integration.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.integration.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
+import com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments.PaymentAssignmentDto;
+import com.icicall.lukoil.superproject.integration.transportationorders.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.TransshipmentActAdditionalInfo;
@@ -34,14 +42,20 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotEmpty;
 import java.util.Collection;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SENT;
 import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.EXPORT_DATA_ERROR;
 
 @Component
@@ -58,8 +72,12 @@ public class IntegrationRequestExporterConfigFactory {
     InventoryService inventoryService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
+    @Qualifier("transportationOrderToPaymentAssignment")
+    EntityValidationStrategy<TransportationOrder> asPaymentAssignmentValidationStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>>
             convertTransportationOrderToPaymentAssignmentDtoStrategy;
+    @Qualifier("transportationOrderToRouteTelegram")
+    EntityValidationStrategy<TransportationOrder> asRouteTelegramValidationStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<RouteTelegramDto>>
             convertTransportationOrderToRouteTelegramDtoStrategy;
     ResourceBundle messagesBundle;
@@ -71,7 +89,7 @@ public class IntegrationRequestExporterConfigFactory {
         return new ExportConfig<>(
                 (object, exportResult) -> tankerService.getRequestedEntities(object.getId()),
                 (entity, exportResult) -> {},
-                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         new ConvertTankerToTankerDtoStrategy()),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
@@ -80,11 +98,8 @@ public class IntegrationRequestExporterConfigFactory {
                     }
                     return sender.send(RabbitConfig.TANKERS_QUEUE, requestDto);
                 },
-                (entity, response, exportResult) -> {
-                    if (!response) {
-                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
-                    }
-                });
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new TankerIntegrationRequestStatus(integrationRequest, e)));
     }
 
     public ExportConfig<Collection<PlanBatch>, IntegrationRequest, TransferDto<Collection<PlanBatchDto>>, Boolean>
@@ -92,7 +107,7 @@ public class IntegrationRequestExporterConfigFactory {
         return new ExportConfig<>(
                 (object, exportResult) -> planBatchService.getRequestedEntities(object.getId()),
                 (entity, exportResult) -> {},
-                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         new ConvertPlanBatchToPlanBatchDtoStrategy()),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
@@ -101,11 +116,8 @@ public class IntegrationRequestExporterConfigFactory {
                     }
                     return sender.send(RabbitConfig.PLAN_BATCHES_QUEUE, requestDto);
                 },
-                (entity, response, exportResult) -> {
-                    if (!response) {
-                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
-                    }
-                });
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new PlanBatchIntegrationRequestStatus(integrationRequest, e)));
     }
 
     public ExportConfig<Collection<TransportationOrder>,
@@ -115,8 +127,10 @@ public class IntegrationRequestExporterConfigFactory {
             getPaymentAssignmentExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
                 (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
-                (entity, exportResult) -> {},
-                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                buildEntityValidationStrategy(asPaymentAssignmentValidationStrategy,
+                        Function.identity(),
+                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)),
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         convertTransportationOrderToPaymentAssignmentDtoStrategy),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
@@ -125,11 +139,8 @@ public class IntegrationRequestExporterConfigFactory {
                     }
                     return sender.send(RabbitConfig.PAYMENT_ASSIGNMENTS_QUEUE, requestDto);
                 },
-                (entity, response, exportResult) -> {
-                    if (!response) {
-                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
-                    }
-                });
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)));
     }
 
     public ExportConfig<Collection<TransportationOrder>,
@@ -139,8 +150,10 @@ public class IntegrationRequestExporterConfigFactory {
             getRouteTelegramExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
                 (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
-                (entity, exportResult) -> {},
-                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                buildEntityValidationStrategy(asRouteTelegramValidationStrategy,
+                        Function.identity(),
+                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)),
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         convertTransportationOrderToRouteTelegramDtoStrategy),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
@@ -149,11 +162,8 @@ public class IntegrationRequestExporterConfigFactory {
                     }
                     return sender.send(RabbitConfig.ROUTE_TELEGRAMS_QUEUE, requestDto);
                 },
-                (entity, response, exportResult) -> {
-                    if (!response) {
-                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
-                    }
-                });
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)));
     }
 
     public ExportConfig<Collection<TransshipmentActPosition>,
@@ -164,7 +174,7 @@ public class IntegrationRequestExporterConfigFactory {
         return new ExportConfig<>(
                 (object, exportResult) -> transshipmentActService.getRequestedEntities(object.getId()),
                 (entity, exportResult) -> {},
-                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         convertTransshipmentActPositionsToTransshipmentActDtoStrategy),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
@@ -173,11 +183,11 @@ public class IntegrationRequestExporterConfigFactory {
                     }
                     return sender.send(RabbitConfig.TRANSSHIPMENT_ACTS_QUEUE, requestDto);
                 },
-                (entity, response, exportResult) -> {
-                    if (!response) {
-                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
-                    }
-                });
+                buildResponseHandleStrategy(e -> e.stream()
+                                .map(TransshipmentActPosition::getTransshipmentAct)
+                                .distinct()
+                                .collect(Collectors.toList()),
+                        (e) -> new TransshipmentActIntegrationRequestStatus(integrationRequest, e)));
     }
 
     public ExportConfig<Inventory, IntegrationRequest, TransferDto<InventoryActDto>, Boolean>
@@ -189,7 +199,7 @@ public class IntegrationRequestExporterConfigFactory {
                             return null;
                         }),
                 (entity, exportResult) -> {},
-                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         new ConvertInventoryToInventoryDtoStrategy()),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject() == null) {
@@ -198,11 +208,8 @@ public class IntegrationRequestExporterConfigFactory {
                     }
                     return sender.send(RabbitConfig.INVENTORY_ACTS_QUEUE, requestDto);
                 },
-                (entity, response, exportResult) -> {
-                    if (!response) {
-                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
-                    }
-                });
+                (buildResponseHandleStrategy(List::of,
+                        (e) -> new InventoryIntegrationRequestStatus(integrationRequest, e))));
     }
 
     public ExportConfig<TransshipmentAct, IntegrationRequest, TransferDto<TransshipmentActAdditionalInfo>, Boolean>
@@ -215,7 +222,7 @@ public class IntegrationRequestExporterConfigFactory {
                             return null;
                         }),
                 (entity, exportResult) -> {},
-                getConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         new ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy()),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject() == null) {
@@ -224,19 +231,55 @@ public class IntegrationRequestExporterConfigFactory {
                     }
                     return sender.send(RabbitConfig.TRANSSHIPMENT_ACT_ADDITIONAL_INFO_QUEUE, requestDto);
                 },
-                (entity, response, exportResult) -> {
-                    if (!response) {
-                        exportResult.addError(messagesBundle.getString(EXPORT_DATA_ERROR));
-                    }
-                });
+                buildResponseHandleStrategy(List::of,
+                        (e) -> new TransshipmentActIntegrationRequestStatus(integrationRequest, e)));
     }
 
     private <E, R> ConvertEntityToRequestDtoStrategy<E, TransferDto<R>>
-            getConvertEntityToTransferDtoStrategyWrapper(IntegrationRequest integrationRequest,
-                                                         ConvertEntityToRequestDtoStrategy<E, R> convertStrategy) {
+            buildConvertEntityToTransferDtoStrategyWrapper(IntegrationRequest integrationRequest,
+                                                           ConvertEntityToRequestDtoStrategy<E, R> convertStrategy) {
         return new ConvertEntityToRequestDtoStrategyWrapper<>(integrationRequest,
                 integrationRequestService,
                 objectMapper,
                 convertStrategy);
+    }
+
+    private <E, T> EntityValidationStrategy<E> buildEntityValidationStrategy(
+            EntityValidationStrategy<T> validationStrategy,
+            Function<E, Collection<T>> entityCollectionMapper,
+            Function<T, IntegrationRequestStatus> integrationRequestStatusProducer) {
+        return new EntityValidationStrategyCollectionWrapper<>(integrationRequestService,
+                entityCollectionMapper,
+                validationStrategy,
+                integrationRequestStatusProducer);
+    }
+
+    private <E, T> ResponseHandleStrategy<E, Boolean> buildResponseHandleStrategy(
+            Function<E, Collection<T>> entityCollectionMapper,
+            Function<T, IntegrationRequestStatus> integrationRequestStatusProducer) {
+        return (entity, response, exportResult) -> {
+            if (response) {
+                entityCollectionMapper.apply(entity)
+                        .forEach(t -> {
+                            IntegrationRequestStatus integrationRequestStatus =
+                                    integrationRequestStatusProducer.apply(t);
+                            integrationRequestStatus.setStatus(SENT);
+
+                            integrationRequestService.save(integrationRequestStatus);
+                        });
+            } else {
+                String message = messagesBundle.getString(EXPORT_DATA_ERROR);
+                exportResult.addError(message);
+                entityCollectionMapper.apply(entity)
+                        .forEach(t -> {
+                            IntegrationRequestStatus integrationRequestStatus =
+                                    integrationRequestStatusProducer.apply(t);
+                            integrationRequestStatus.setStatus(FAILED_TRANSFER);
+                            integrationRequestStatus.setMessage(message);
+
+                            integrationRequestService.save(integrationRequestStatus);
+                        });
+            }
+        };
     }
 }

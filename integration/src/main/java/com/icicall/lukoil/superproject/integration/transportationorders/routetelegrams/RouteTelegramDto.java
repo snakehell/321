@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.routetelegrams;
+package com.icicall.lukoil.superproject.integration.transportationorders.routetelegrams;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

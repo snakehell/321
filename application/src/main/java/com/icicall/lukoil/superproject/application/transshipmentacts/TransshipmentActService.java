@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
@@ -10,7 +11,10 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -23,6 +27,7 @@ import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -36,6 +41,7 @@ public class TransshipmentActService {
     TransshipmentActs transshipmentActs;
     RequestedEntitiesFindQuery<TransshipmentActPosition> requestedPositionsFindQuery;
     RequestedEntitiesFindQuery<TransshipmentAct> requestedActsFindQuery;
+    IntegrationResponseProcessableCheckQuery<TransshipmentAct> integrationResponseProcessableCheckQuery;
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
@@ -79,7 +85,7 @@ public class TransshipmentActService {
 
         if (transshipmentActDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.ACTS, saved);
+            integrationRequestService.post(DataFlow.ACTS, saved, TransshipmentActIntegrationRequestStatus::new);
         }
     }
 
@@ -110,26 +116,43 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public void updateExternalCode(String positionId, String externalCode) {
-        getActPositions(List.of(positionId), EntityCodeType.OUTBOUND)
-                .forEach(p -> {
+    public TransshipmentAct updateExternalCode(String positionId, String externalCode) {
+        return getActPositions(List.of(positionId), EntityCodeType.OUTBOUND)
+                .stream()
+                .peek(p -> {
                     p.setExternalCode(EntityCodeType.EXTERNAL, externalCode);
                     transshipmentActs.add(p);
-                });
+                })
+                .findFirst()
+                .map(TransshipmentActPosition::getTransshipmentAct)
+                .orElseThrow(() -> new NoSuchElementException("Unknown answered entity id " + positionId));
     }
 
     @Transactional
     public void exportTransshipmentActAdditionalInfo(@NotNull UUID transshipmentActId) {
-        integrationRequestService.post(DataFlow.ACT_ADDITIONAL_DOCUMENTS, new ExportEntity() {
-            @Override
-            public String getEntityId() {
-                return transshipmentActId.toString();
-            }
+        integrationRequestService.post(DataFlow.ACT_ADDITIONAL_DOCUMENTS,
+                new ExportEntity() {
+                    @Override
+                    public String getEntityId() {
+                        return transshipmentActId.toString();
+                    }
 
-            @Override
-            public Instant getEntityIntegrationVersion() {
-                return null;
-            }
-        });
+                    @Override
+                    public Instant getEntityIntegrationVersion() {
+                        return null;
+                    }
+                },
+                TransshipmentActIntegrationRequestStatus::new);
+    }
+
+    public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
+                                                           IntegrationRequestResponse response) {
+        return integrationResponseProcessableCheckQuery.perform(
+                integrationRequest, response.getEntityId(), response.getMessageTimestamp());
+    }
+
+    public TransshipmentAct getTransshipmentActFor(@NonNull String positionCode) {
+        return transshipmentActs.findTransshipmentActBy(positionCode, EntityCodeType.OUTBOUND)
+                .orElseThrow(() -> new NoSuchElementException("Unknown position code " + positionCode));
     }
 }

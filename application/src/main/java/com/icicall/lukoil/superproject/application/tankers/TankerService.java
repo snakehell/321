@@ -1,9 +1,12 @@
 package com.icicall.lukoil.superproject.application.tankers;
 
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
+import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequestStatus;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,7 @@ import static java.util.stream.Collectors.toList;
 public class TankerService {
     Tankers tankers;
     TankerMapper mapper;
+    IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<Tanker> requestedEntitiesFindQuery;
 
     @Transactional
@@ -41,6 +45,10 @@ public class TankerService {
 
     public TankerDto get(Integer id) {
         return mapper.mapToDto(tankers.get(id));
+    }
+
+    public void export(Collection<TankerDto> tankers) {
+        integrationRequestService.post(DataFlow.TANKERS, tankers, TankerIntegrationRequestStatus::new);
     }
 
     public Collection<Tanker> getRequestedEntities(@NonNull UUID integrationRequestId) {
