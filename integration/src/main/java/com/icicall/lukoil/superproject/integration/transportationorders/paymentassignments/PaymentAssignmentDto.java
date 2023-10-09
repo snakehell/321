@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.paymentassignments;
+package com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -91,6 +91,16 @@ public class PaymentAssignmentDto {
      * true - компаундирование
      */
     Boolean compoundSign;
+
+    /**
+     * Узел места отправки.
+     */
+    String departurePointCode;
+
+    /**
+     * Узел места назначения.
+     */
+    String destinationPointCode;
 
     /**
      * Позиции задания на платеж.

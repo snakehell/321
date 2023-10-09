@@ -101,6 +101,10 @@ public abstract class IntegrationRequestStatus {
          */
         SKIPPED_TRANSFER,
         /**
+         * Ошибка валидации.
+         */
+        NOT_VALID_TO_TRANSFER,
+        /**
          * Произошла ошибка при передаче.
          */
         FAILED_TRANSFER,

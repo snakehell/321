@@ -23,16 +23,17 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.integration.common.TransferDto;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
+import com.icicall.lukoil.superproject.integration.exporter.EntityValidationStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportConfig;
 import com.icicall.lukoil.superproject.integration.exporter.ResponseHandleStrategy;
 import com.icicall.lukoil.superproject.integration.inventoryacts.ConvertInventoryToInventoryDtoStrategy;
 import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto;
-import com.icicall.lukoil.superproject.integration.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.integration.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
+import com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments.PaymentAssignmentDto;
+import com.icicall.lukoil.superproject.integration.transportationorders.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.TransshipmentActAdditionalInfo;
@@ -41,6 +42,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -70,8 +72,12 @@ public class IntegrationRequestExporterConfigFactory {
     InventoryService inventoryService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
+    @Qualifier("transportationOrderToPaymentAssignment")
+    EntityValidationStrategy<TransportationOrder> asPaymentAssignmentValidationStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>>
             convertTransportationOrderToPaymentAssignmentDtoStrategy;
+    @Qualifier("transportationOrderToRouteTelegram")
+    EntityValidationStrategy<TransportationOrder> asRouteTelegramValidationStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<RouteTelegramDto>>
             convertTransportationOrderToRouteTelegramDtoStrategy;
     ResourceBundle messagesBundle;
@@ -121,7 +127,9 @@ public class IntegrationRequestExporterConfigFactory {
             getPaymentAssignmentExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
                 (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
-                (entity, exportResult) -> {},
+                buildEntityValidationStrategy(asPaymentAssignmentValidationStrategy,
+                        Function.identity(),
+                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)),
                 buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         convertTransportationOrderToPaymentAssignmentDtoStrategy),
                 (requestDto, exportResult) -> {
@@ -142,7 +150,9 @@ public class IntegrationRequestExporterConfigFactory {
             getRouteTelegramExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
                 (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
-                (entity, exportResult) -> {},
+                buildEntityValidationStrategy(asRouteTelegramValidationStrategy,
+                        Function.identity(),
+                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)),
                 buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         convertTransportationOrderToRouteTelegramDtoStrategy),
                 (requestDto, exportResult) -> {
@@ -232,6 +242,16 @@ public class IntegrationRequestExporterConfigFactory {
                 integrationRequestService,
                 objectMapper,
                 convertStrategy);
+    }
+
+    private <E, T> EntityValidationStrategy<E> buildEntityValidationStrategy(
+            EntityValidationStrategy<T> validationStrategy,
+            Function<E, Collection<T>> entityCollectionMapper,
+            Function<T, IntegrationRequestStatus> integrationRequestStatusProducer) {
+        return new EntityValidationStrategyCollectionWrapper<>(integrationRequestService,
+                entityCollectionMapper,
+                validationStrategy,
+                integrationRequestStatusProducer);
     }
 
     private <E, T> ResponseHandleStrategy<E, Boolean> buildResponseHandleStrategy(

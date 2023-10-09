@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.paymentassignments;
+package com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments;
 
 import com.icicall.lukoil.superproject.application.transportationorders.transportationordercodes.TransportationOrderCodeService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.domain.main.transportationorders.Transpor
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderCode;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
+import com.icicall.lukoil.superproject.integration.transportationorders.TransportationOrderFieldMapper;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -22,7 +23,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>> {
     TransportationOrderCodeService transportationOrderCodeService;
+    TransportationOrderFieldMapper fieldMapper;
 
     @Override
     public Collection<PaymentAssignmentDto> convert(
@@ -70,15 +71,17 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         paymentAssignment.setDate(transportationOrder.getPaymentAssignmentDate());
         paymentAssignment.setPlanBatchCode(transportationOrder.getPlanBatch().getId().toString());
         paymentAssignment.setMaterialCode(transportationOrder.getMaterial().getCode());
-        paymentAssignment.setQuantityIn(getQuantityIn(transportationOrder));
-        paymentAssignment.setQuantityOut(getQuantityOut(transportationOrder));
+        paymentAssignment.setQuantityIn(fieldMapper.defineQuantityIn(transportationOrder).get());
+        paymentAssignment.setQuantityOut(fieldMapper.defineQuantityOut(transportationOrder).get());
         paymentAssignment.setUomCode(KsssCodeConstants.Uom.TON);
-        paymentAssignment.setRouteCode(transportationOrder.getRoute().getCode());
         paymentAssignment.setShippingPeriod(transportationOrder.getShippingPeriod().atEndOfMonth());
         paymentAssignment.setPurchaseContractRegistryNumber(
                 transportationOrder.getTransportationContract().getRegistryNumber());
         paymentAssignment.setTransportationOrderExternalCode(transportationOrder.getNumber());
         paymentAssignment.setCompoundSign(transportationOrder.getCompounding());
+        paymentAssignment.setDeparturePointCode(transportationOrder.getDeparturePoint().getCode());
+        paymentAssignment.setDestinationPointCode(
+                fieldMapper.defineDestinationPoint(transportationOrder).get().getCode());
 
         return paymentAssignment;
     }
@@ -151,24 +154,6 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                         Objects.equals(s.getTariffSection().getServiceProvider(), orderService.getServiceProvider()))
                 .map(s -> new TariffSectionDto(s.getTariffSection().getCode(), s.getOrdinal().toString()))
                 .collect(Collectors.toList());
-    }
-
-    private BigDecimal getQuantityIn(TransportationOrder transportationOrder) {
-        return transportationOrder.getServices()
-                .stream()
-                .min(Comparator.comparing(OrderService::getProviderSerialNumber)
-                        .thenComparing(OrderService::getServiceSerialNumber))
-                .map(OrderService::getQuantityIn)
-                .orElse(null);
-    }
-
-    private BigDecimal getQuantityOut(TransportationOrder transportationOrder) {
-        return transportationOrder.getServices()
-                .stream()
-                .max(Comparator.comparing(OrderService::getProviderSerialNumber)
-                        .thenComparing(OrderService::getServiceSerialNumber))
-                .map(OrderService::getQuantityOut)
-                .orElse(null);
     }
 
     private BigDecimal calcTariff(ServicePayment servicePayment) {

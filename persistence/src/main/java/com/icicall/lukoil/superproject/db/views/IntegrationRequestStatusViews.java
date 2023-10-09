@@ -14,6 +14,7 @@ import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUESTS;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.ERROR;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.NOT_VALID_TO_TRANSFER;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.POSTED;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SENT;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SKIPPED_TRANSFER;
@@ -57,7 +58,7 @@ public class IntegrationRequestStatusViews {
             Field<LocalDateTime> integrationVersionField,
             Table<? extends Record> integrationRequestStatuses) {
         List<String> errors =
-                List.of(ERROR.name(), FAILED_TRANSFER.name(), UNKNOWN.name());
+                List.of(ERROR.name(), NOT_VALID_TO_TRANSFER.name(), FAILED_TRANSFER.name(), UNKNOWN.name());
         List<String> sent = List.of(POSTED.name(), SENT.name());
         List<String> success = List.of(SKIPPED_TRANSFER.name(), SUCCESS.name());
 

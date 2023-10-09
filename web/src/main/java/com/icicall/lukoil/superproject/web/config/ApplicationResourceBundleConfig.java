@@ -60,14 +60,6 @@ public class ApplicationResourceBundleConfig {
 
     @Bean
     @ViewScoped
-    public ResourceBundle integrationRequestStatusEnumsBundle(LocaleController localeController) {
-        final String integrationRequestStatusEnumsName =
-                "com.icicall.lukoil.superproject.web.IntegrationRequestStatusEnums";
-        return ResourceBundle.getBundle(integrationRequestStatusEnumsName, localeController.getLocale());
-    }
-
-    @Bean
-    @ViewScoped
     public ResourceBundle loadingInstructionsBundle() {
         return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.LoadingInstructions");
     }

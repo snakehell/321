@@ -26,6 +26,6 @@ public class InventoryIntegrationRequestStatus extends IntegrationRequestStatus 
     }
 
     public InventoryIntegrationRequestStatus(IntegrationRequest integrationRequest, Inventory entity) {
-        this(integrationRequest, String.valueOf(entity));
+        this(integrationRequest, String.valueOf(entity.getId()));
     }
 }
