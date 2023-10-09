@@ -460,10 +460,12 @@
                                   styleClass="editor-block-title"/>
                 </div>
 
+                <!--@elvariable id="tankerloadPosition" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto"-->
                 <p:dataTable id="tankerloadPositionsTable"
                              value="#{planBatchEditor.planBatchTankerloadPositions}"
                              var="tankerloadPosition"
-                             tableStyleClass="if-data-table highlight"
+                             tableStyleClass="if-data-table highlight tankerload-positions-table"
+                             rowStyleClass="#{tankerloadPosition.initial ? 'initial-row' : ''}"
                              emptyMessage="#{dataTableBundle['noData']}">
 
                     <p:column styleClass="action">
@@ -490,8 +492,7 @@
                         </p:commandLink>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['tankerload']}"
-                              styleClass="long-text">
+                    <p:column headerText="#{applicationBundle['tankerload']}">
                         <i:selectOneMenu id="tankerload"
                                          hideNoSelectionOption="true"
                                          required="true"
@@ -514,7 +515,7 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['netShippedVolume']}, #{applicationBundle['tonnShort']}"
-                              styleClass="short-text">
+                        styleClass="long-text numeric">
                         <i:inputText id="netVolume"
                                      value="#{tankerloadPosition.netVolume}"
                                      required="true"
