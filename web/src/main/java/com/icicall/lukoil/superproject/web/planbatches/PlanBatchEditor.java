@@ -87,6 +87,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
@@ -1135,15 +1136,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatchTankerloadPositions.remove(positionToRemove);
 
         if (positionToRemove.isInitial()) {
-            planBatchTankerloadPositions.sort(Comparator
-                    .comparing((TankerloadPositionDto position) -> position.getTankerload().getShippingDateSince())
-                    .thenComparing(position -> position.getTankerload().getShippingDateTill())
-                    .thenComparing(TankerloadPositionDto::getNetVolume).reversed());
-
-            for (TankerloadPositionDto position : planBatchTankerloadPositions) {
-                position.setInitial(true);
-                break;
-            }
+            planBatchTankerloadPositions.stream()
+                    .max(Comparator.comparing((TankerloadPositionDto position) -> Optional.ofNullable(position)
+                                    .map(TankerloadPositionDto::getTankerload)
+                                    .map(TankerloadDto::getShippingDateSince)
+                                    .orElse(null), Comparator.nullsFirst(Comparator.naturalOrder()))
+                            .thenComparing(position -> Optional.ofNullable(position)
+                                    .map(TankerloadPositionDto::getTankerload)
+                                    .map(TankerloadDto::getShippingDateTill)
+                                    .orElse(null), Comparator.nullsFirst(Comparator.naturalOrder()))
+                            .thenComparing(TankerloadPositionDto::getNetVolume))
+                    .ifPresent(p -> p.setInitial(true));
         }
     }
 

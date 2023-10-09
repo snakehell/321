@@ -61,6 +61,14 @@ table.plan-batches {
     }
   }
 
+  table.tankerload-positions-table {
+    .initial-row {
+      td {
+        background-color: #c8fdc8;
+      }
+    }
+  }
+
   .ui-datatable tfoot tr td.total {
     font-size: 0.9rem;
     text-align: right;
