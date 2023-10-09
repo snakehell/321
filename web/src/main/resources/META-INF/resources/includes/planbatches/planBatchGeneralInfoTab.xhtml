@@ -238,17 +238,10 @@
                                                               value="#{planBatch.material}"
                                                               selectOnlyFinalProduct="true"
                                                               label="#{applicationBundle['cargo']}"
-                                                              onChange="onMtrChooserChange();"
                                                               cargoType="#{planBatch.cargoType}"
                                                               rendered="#{planBatch.cargoType ne CargoType.OIL}"
                                                               required="true"
                                                               styleClass="col s12 m6"/>
-
-            <p:remoteCommand name="onMtrChooserChange"
-                             process="@this mtrChooser"
-                             actionListener="#{planBatchEditor.updateTankerloads()}"
-                             update="planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
-                             partialSubmit="true"/>
 
             <i:selectOneMenu id="oilTypeSelectOneMenu"
                              value="#{planBatch.oilType}"
@@ -262,10 +255,8 @@
                                var="oilType"
                                itemLabel="#{oilType.name}"/>
                 <p:ajax event="change"
-                        listener="#{planBatchEditor.updateTankerloads()}"
                         process="@this"
-                        update="@this oilTypeSelectOneMenu
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                        update="oilTypeSelectOneMenu"
                         partialSubmit="true"/>
             </i:selectOneMenu>
 

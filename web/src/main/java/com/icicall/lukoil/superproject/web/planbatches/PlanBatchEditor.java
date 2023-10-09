@@ -192,10 +192,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     PlanBatchDto chosenPlanBatch;
 
     @Getter
-    final List<TankerloadDto> availableTankerloads = new ArrayList<>();
+    final List<TankerloadPositionDto> planBatchTankerloadPositions = new ArrayList<>();
 
     @Getter
-    final List<TankerloadPositionDto> planBatchTankerloadPositions = new ArrayList<>();
+    final List<TankerloadDto> availableTankerloads = new ArrayList<>();
 
     @Override
     public void prepare(PlanBatchDto planBatch) {
@@ -204,7 +204,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         this.placementConfig = placementProcessor.getPlacementConfig(
                 currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
 
-        updateTankerloads();
+        fillTankerloads();
         fillCargoTypes();
         fillBusinessOperationDependentFields();
         fillSalesContractData();
@@ -268,27 +268,47 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.getSubsoilTractVolumes().add(subsoilTractVolume);
     }
 
-    public void updateTankerloads() {
-        planBatchTankerloadPositions.clear();
+    private List<TankerloadPositionDto> getSavedTankerloadPositions() {
+        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                .planBatchId(planBatch.getId())
+                .build();
+        return tankerloadService.getAllTankerloadPositions(searchCriteria);
+    }
 
+    private void fillTankerloads() {
+        availableTankerloads.clear();
+        planBatchTankerloadPositions.clear();
         if (planBatch.getId() != null) {
-            TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
-                    .planBatchId(planBatch.getId())
-                    .build();
-            planBatchTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
+            planBatchTankerloadPositions.addAll(getSavedTankerloadPositions());
         }
 
-        availableTankerloads.clear();
         availableTankerloads.addAll(tankerloadService.getAvailableTankerloads(planBatch));
-
         planBatchTankerloadPositions
                 .stream()
                 .map(TankerloadPositionDto::getTankerload)
-                .forEach(s -> {
-                    if (!availableTankerloads.contains(s)) {
-                        availableTankerloads.add(s);
+                .forEach(p -> {
+                    if (!availableTankerloads.contains(p)) {
+                        availableTankerloads.add(p);
                     }
                 });
+    }
+
+    public void updateTankerloads() {
+        if (planBatchTankerloadPositions.size() > 0) {
+            Toasts.showInfo(messagesBundle.getString("tankerloadsWereClearedDueToChangingConditions"));
+        }
+
+        availableTankerloads.clear();
+        planBatchTankerloadPositions.clear();
+
+        availableTankerloads.addAll(tankerloadService.getAvailableTankerloads(planBatch));
+        if (planBatch.getId() != null) {
+            availableTankerloads.addAll(getSavedTankerloadPositions()
+                    .stream()
+                    .map(TankerloadPositionDto::getTankerload)
+                    .filter(t -> !availableTankerloads.contains(t))
+                    .collect(Collectors.toList()));
+        }
     }
 
     private void fillTransportationOrders() {
@@ -765,6 +785,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onCargoFlowChange() {
+        boolean tankerloadValidationFieldsChanged = false;
         if (planBatch.getCargoFlow() == null) {
             return;
         }
@@ -782,12 +803,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (planBatch.getPlanBatchType() != PlanBatchType.PURCHASING_BATCH) {
             planBatch.setDeparturePoint(planBatch.getCargoFlow().getDeparturePoint());
-            updateTankerloads();
+            tankerloadValidationFieldsChanged = true;
         }
 
         if (planBatch.getBusinessOperation().isDestinationPointRequired()) {
             planBatch.setDestinationPoint(planBatch.getCargoFlow().getDestinationPoint());
-            updateTankerloads();
+            tankerloadValidationFieldsChanged = true;
         }
 
         if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
@@ -816,6 +837,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 || planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
 
             planBatch.setCompoundType(planBatch.getCargoFlow().getCompoundType());
+        }
+
+        if (tankerloadValidationFieldsChanged) {
+            updateTankerloads();
         }
     }
 
