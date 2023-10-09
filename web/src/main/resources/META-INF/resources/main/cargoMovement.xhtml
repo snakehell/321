@@ -297,7 +297,6 @@
                             <div jsf:id="dependentFieldsOnShipmentCondition">
                                 <i:inputText label="#{applicationBundle['routeTelegram']}"
                                              value="#{filters.routeTelegram}"
-                                             rendered="#{cargoMovementManager.isShipmentConditionPipe()}"
                                              styleClass="col s12 m6 xl12"/>
 
                                 <super:tankerChooser label="#{applicationBundle['vehicleNumber']}"
@@ -581,6 +580,13 @@
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.manufacturerName}">
                             <h:outputText value="#{item.manufacturerName}"/>
+                        </p:column>
+
+                        <p:column id="routeTelegramNumber"
+                                  headerText="#{applicationBundle['routeTelegramNumber']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('routeTelegramNumber')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{item.routeTelegramNumbersFromLinkedPlanBatches}"/>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>

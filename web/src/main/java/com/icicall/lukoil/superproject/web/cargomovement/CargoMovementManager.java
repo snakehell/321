@@ -167,7 +167,6 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void onShipmentConditionChange() {
-        filters.setRouteTelegram(null);
         filters.setTanker(null);
         filters.setVehicleNumber(null);
     }
