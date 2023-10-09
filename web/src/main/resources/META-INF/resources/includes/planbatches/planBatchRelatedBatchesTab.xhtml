@@ -10,8 +10,6 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
                        var="PlanBatchType"/>
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.RelationType"
-                       var="RelationType"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
@@ -47,7 +45,7 @@
                 </f:facet>
 
                 <p:commandLink action="#{planBatchEditor.removeRelatedPlanBatch(relatedPlanBatch)}"
-                               rendered="#{accessLevels.canWrite() and relatedPlanBatch.relationType eq RelationType.CHILD}"
+                               rendered="#{accessLevels.canWrite() and relatedPlanBatch.removable}"
                                process="@this"
                                update="relatedPlanBatchesTable"
                                partialSubmit="true"
@@ -99,7 +97,7 @@
                                     ? applicationBundle['volumeNetTon']
                                     : applicationBundle['tailVolumeNetTon']}"
                       styleClass="numeric">
-                <h:outputText value="#{planBatchEditor.getRelatedPlanBatchQuantity(relatedPlanBatch)}">
+                <h:outputText value="#{relatedPlanBatch.quantity}">
                     <f:converter binding="#{bigDecimalCommaConverter}"/>
                 </h:outputText>
             </p:column>

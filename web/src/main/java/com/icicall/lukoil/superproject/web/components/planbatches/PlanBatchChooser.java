@@ -168,7 +168,7 @@ public class PlanBatchChooser extends UINamingContainer {
     }
 
     private boolean isParentless() {
-        return (boolean) getStateHelper().eval(PropertyKeys.parentless, false);
+        return (boolean) getAttributes().get("parentless");
     }
 
     private enum PropertyKeys {
@@ -183,7 +183,6 @@ public class PlanBatchChooser extends UINamingContainer {
         producerNameTemplate,
         salesPlace,
         salesPlaceNameTemplate,
-        planBatchType,
-        parentless
+        planBatchType
     }
 }
