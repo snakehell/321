@@ -4,7 +4,6 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
@@ -39,7 +38,6 @@ import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
-import com.icicall.lukoil.superproject.common.web.planbatches.RelationType;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
@@ -70,6 +68,7 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
@@ -124,7 +123,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final SupplyDirectionService supplyDirectionService;
     final CounterpartyService counterpartyService;
     final CustomCargoDeclarationService customCargoDeclarationService;
-    final CargoFlowService cargoFlowService;
     final TransportationOrderPlacementProcessor placementProcessor;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
@@ -604,22 +602,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private void fillRelatedPlanBatches() {
         relatedPlanBatches.clear();
 
-        relatedPlanBatches.addAll(planBatch.getParentPlanBatches()
-                .stream()
-                .map(p -> buildRelatedPlanBatch(p, RelationType.PARENT))
-                .collect(Collectors.toList()));
+        planBatch.getParentPlanBatches()
+                        .forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchDto(p, RelationType.PARENT)));
 
-        relatedPlanBatches.addAll(planBatch.getChildPlanBatches()
-                .stream()
-                .map(p -> buildRelatedPlanBatch(p, RelationType.CHILD))
-                .collect(Collectors.toList()));
-    }
-
-    private RelatedPlanBatchDto buildRelatedPlanBatch(@NonNull PlanBatchDto planBatch, RelationType relationType) {
-        return RelatedPlanBatchDto.builder()
-                .planBatch(planBatch)
-                .relationType(relationType)
-                .build();
+        planBatch.getChildPlanBatches()
+                        .forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchDto(p, RelationType.CHILD)));
     }
 
     private TransportationOrderDto getLastOrderExceptPreview() {
@@ -1161,17 +1148,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public BigDecimal getRelatedPlanBatchQuantity(@NonNull RelatedPlanBatchDto relatedPlanBatch) {
-        if (planBatch.getPlanBatchType() != PlanBatchType.AGENT_OIL
-                && relatedPlanBatch.planBatch.getTransportationOrder() != null
-                && relatedPlanBatch.planBatch.getTransportationOrder().getQuantityOut() != null) {
-
-            return relatedPlanBatch.planBatch.getTransportationOrder().getQuantityOut();
-        }
-
-        return AmountUtils.getVolumeByUomKsssCode(relatedPlanBatch.planBatch.getAmount(), KsssCodeConstants.Uom.TON);
-    }
-
     public void addChosenRelatedPlanBatch() {
         boolean alreadyAdded = relatedPlanBatches.stream()
                 .anyMatch(r -> r.getPlanBatch().equals(chosenPlanBatch));
@@ -1181,10 +1157,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        relatedPlanBatches.add(RelatedPlanBatchDto.builder()
-                .planBatch(chosenPlanBatch)
-                .relationType(RelationType.CHILD)
-                .build());
+        relatedPlanBatches.add(new RelatedPlanBatchDto(chosenPlanBatch, RelationType.CHILD));
     }
 
     public void removeRelatedPlanBatch(@NonNull RelatedPlanBatchDto relatedPlanBatch) {
@@ -1198,7 +1171,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         return relatedPlanBatches
                 .stream()
-                .map(this::getRelatedPlanBatchQuantity)
+                .map(RelatedPlanBatchDto::getQuantity)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -1245,11 +1218,30 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         BigDecimal volume;
     }
 
+    @Value
     @Getter
-    @Builder
-    @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class RelatedPlanBatchDto implements Serializable {
         PlanBatchDto planBatch;
         RelationType relationType;
+
+        public boolean isRemovable() {
+            return relationType == RelationType.CHILD;
+        }
+
+        public BigDecimal getQuantity() {
+            if (planBatch.getPlanBatchType() != PlanBatchType.AGENT_OIL
+                    && this.planBatch.getTransportationOrder() != null
+                    && this.planBatch.getTransportationOrder().getQuantityOut() != null) {
+
+                return this.planBatch.getTransportationOrder().getQuantityOut();
+            }
+
+            return AmountUtils.getVolumeByUomKsssCode(this.planBatch.getAmount(), KsssCodeConstants.Uom.TON);
+        }
+    }
+
+    public enum RelationType {
+        PARENT,
+        CHILD
     }
 }
