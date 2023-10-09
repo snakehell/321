@@ -28,6 +28,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Faces;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -106,11 +108,20 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Setter
     BigDecimal massFractionChlorineSaltsMg;
 
+    TransshipmentActPositionEditor positionEditor;
+
+    @Lazy
+    @Autowired
+    public void setPositionEditor(TransshipmentActPositionEditor positionEditor) {
+        this.positionEditor = positionEditor;
+    }
+
     @Override
     public void prepare(TransshipmentActDto transshipmentAct) {
         this.transshipmentAct = transshipmentAct;
         fillVolumes();
         fillVolumeWeightRecalculationParams();
+        positionEditor.close();
     }
 
     public void validate() {
