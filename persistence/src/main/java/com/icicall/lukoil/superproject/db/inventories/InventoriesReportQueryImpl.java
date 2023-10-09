@@ -22,6 +22,7 @@ import org.springframework.util.StringUtils;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -45,7 +46,8 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
     @Override
     public List<InventoryReportDto> perform(@NonNull InventorySearchCriteria searchCriteria) {
         val positionsInfo = buildPositionsInfo();
-        val currentRequestStatus = buildCurrentRequestStatus(INVENTORIES.ID.cast(String.class));
+        val currentRequestStatus = buildCurrentRequestStatus(INVENTORIES.ID.cast(String.class),
+                INVENTORY_INTEGRATION_REQUEST_STATUSES);
         val requestStatusConverter = new RequestStatusConverter();
 
         return jooq.create()

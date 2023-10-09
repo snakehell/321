@@ -1,0 +1,2 @@
+alter table responses rename to integration_request_responses;
+alter table integration_request_responses rename constraint responses_pk to integration_request_responses_pk;

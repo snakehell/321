@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestEntity;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.utils.UsernameThreadCache;
 import lombok.AccessLevel;
@@ -16,10 +17,10 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.constraints.NotNull;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Service
@@ -37,21 +38,31 @@ public class IntegrationRequestService {
     }
 
     @Transactional
-    public void post(DataFlow dataFlow, Collection<? extends ExportEntity> entities) {
+    public void post(DataFlow dataFlow,
+                     Collection<? extends ExportEntity> entities,
+                     Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier) {
         IntegrationRequest integrationRequest = save(buildRequest(dataFlow, entities));
-
         post(integrationRequest);
+
+        entities.forEach(e -> {
+            IntegrationRequestStatus integrationRequestStatus = integrationRequestStatusSupplier.get();
+            integrationRequestStatus.setIntegrationRequestId(integrationRequest.getId());
+            integrationRequestStatus.setStatus(IntegrationRequestStatus.Status.POSTED);
+            integrationRequestStatus.setEntityId(e.getEntityId());
+
+            save(integrationRequestStatus);
+        });
     }
 
     @Transactional
-    public void post(DataFlow dataFlow, ExportEntity entity) {
-        IntegrationRequest integrationRequest = save(buildRequest(dataFlow, List.of(entity)));
-        post(integrationRequest);
+    public void post(DataFlow dataFlow,
+                     ExportEntity entity,
+                     Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier) {
+        post(dataFlow, List.of(entity), integrationRequestStatusSupplier);
     }
 
     private void post(IntegrationRequest integrationRequest) {
         jobFactory.createJob(JobTypes.INTEGRATION_REQUEST, integrationRequest.getId());
-        addIntegrationStatus(integrationRequest, IntegrationRequestStatus.Status.POSTED);
     }
 
     private IntegrationRequest buildRequest(DataFlow dataFlow, Collection<? extends ExportEntity> entities) {
@@ -79,27 +90,12 @@ public class IntegrationRequestService {
     }
 
     @Transactional
-    public void addIntegrationStatus(@NotNull UUID integrationRequestId,
-                                     @NotNull IntegrationRequestStatus.Status status,
-                                     String message) {
-        IntegrationRequestStatus integrationRequestStatus = new IntegrationRequestStatus();
-
-        integrationRequestStatus.setIntegrationRequestId(integrationRequestId);
-        integrationRequestStatus.setStatus(status);
-        integrationRequestStatus.setMessage(message);
-        integrationRequests.add(integrationRequestStatus);
+    public IntegrationRequestStatus save(IntegrationRequestStatus integrationRequestStatus) {
+        return integrationRequests.add(integrationRequestStatus);
     }
 
     @Transactional
-    public void addIntegrationStatus(@NotNull IntegrationRequest integrationRequest,
-                                     @NotNull IntegrationRequestStatus.Status status,
-                                     String message) {
-        addIntegrationStatus(integrationRequest.getId(), status, message);
-    }
-
-    @Transactional
-    public void addIntegrationStatus(@NotNull IntegrationRequest integrationRequest,
-                                     @NotNull IntegrationRequestStatus.Status status) {
-        addIntegrationStatus(integrationRequest, status, null);
+    public IntegrationRequestResponse save(IntegrationRequestResponse response) {
+        return integrationRequests.add(response);
     }
 }

@@ -77,9 +77,8 @@ public class IntegrationRequestExporter {
                     .build();
         }
 
-        integrationRequestService.addIntegrationStatus(integrationRequest,
-                mapStatus(exportResult.getStatus()),
-                exportResult.getMessage());
+        //TODO: refactor
+        log.info("ExportResult.Status: {}, {}", exportResult.getStatus(), exportResult.getMessage());
 
         return exportResult;
     }

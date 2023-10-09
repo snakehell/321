@@ -1,9 +1,7 @@
 package com.icicall.lukoil.superproject.web.dictionaries.tankers;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
-import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
-import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import lombok.AccessLevel;
@@ -33,7 +31,6 @@ import static java.text.MessageFormat.format;
 public class TankersManager implements Serializable {
 
     final TankerService tankerService;
-    final IntegrationRequestService integrationRequestService;
     final ResourceBundle messagesBundle;
     @Getter
     final Filters filters;
@@ -70,7 +67,7 @@ public class TankersManager implements Serializable {
             return;
         }
 
-        integrationRequestService.post(DataFlow.TANKERS, selectedTankers);
+        tankerService.export(selectedTankers);
         update();
     }
 

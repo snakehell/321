@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -23,6 +24,7 @@ import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -79,7 +81,7 @@ public class TransshipmentActService {
 
         if (transshipmentActDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.ACTS, saved);
+            integrationRequestService.post(DataFlow.ACTS, saved, TransshipmentActIntegrationRequestStatus::new);
         }
     }
 
@@ -110,26 +112,32 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public void updateExternalCode(String positionId, String externalCode) {
-        getActPositions(List.of(positionId), EntityCodeType.OUTBOUND)
-                .forEach(p -> {
+    public TransshipmentAct updateExternalCode(String positionId, String externalCode) {
+        return getActPositions(List.of(positionId), EntityCodeType.OUTBOUND)
+                .stream()
+                .peek(p -> {
                     p.setExternalCode(EntityCodeType.EXTERNAL, externalCode);
                     transshipmentActs.add(p);
-                });
+                })
+                .findFirst()
+                .map(TransshipmentActPosition::getTransshipmentAct)
+                .orElseThrow(() -> new NoSuchElementException("Unknown answered entity id"));
     }
 
     @Transactional
     public void exportTransshipmentActAdditionalInfo(@NotNull UUID transshipmentActId) {
-        integrationRequestService.post(DataFlow.ACT_ADDITIONAL_DOCUMENTS, new ExportEntity() {
-            @Override
-            public String getEntityId() {
-                return transshipmentActId.toString();
-            }
+        integrationRequestService.post(DataFlow.ACT_ADDITIONAL_DOCUMENTS,
+                new ExportEntity() {
+                    @Override
+                    public String getEntityId() {
+                        return transshipmentActId.toString();
+                    }
 
-            @Override
-            public Instant getEntityIntegrationVersion() {
-                return null;
-            }
-        });
+                    @Override
+                    public Instant getEntityIntegrationVersion() {
+                        return null;
+                    }
+                },
+                TransshipmentActIntegrationRequestStatus::new);
     }
 }

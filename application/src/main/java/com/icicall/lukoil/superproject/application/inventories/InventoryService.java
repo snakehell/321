@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.inventories;
 
-import com.icicall.lukoil.superproject.application.planbatches.IntegrationRequestHistoryQuery;
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCri
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -37,7 +38,7 @@ public class InventoryService {
     RequestedEntitiesFindQuery<Inventory> requestedEntitiesFindQuery;
     InventoryMapper mapper;
     IntegrationRequestService integrationRequestService;
-    IntegrationRequestHistoryQuery integrationRequestHistoryQuery;
+    IntegrationRequestHistoryQuery<Inventory> integrationRequestHistoryQuery;
 
     public List<InventoryReportDto> getReports(@NonNull InventorySearchCriteria searchCriteria) {
         return inventoriesReportQuery.perform(searchCriteria);
@@ -64,7 +65,7 @@ public class InventoryService {
 
         if (inventoryDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.INVENTORY_ACTS, saved);
+            integrationRequestService.post(DataFlow.INVENTORY_ACTS, saved, InventoryIntegrationRequestStatus::new);
         }
     }
 
@@ -87,7 +88,7 @@ public class InventoryService {
                 .map(InventoryPosition::getId)
                 .map(UUID::toString)
                 .collect(Collectors.toList());
-        return integrationRequestHistoryQuery.perform(id.toString(), positionIds);
+        return integrationRequestHistoryQuery.perform(id.toString(), positionIds, DataFlow.INVENTORY_ACTS);
     }
 
     @Transactional

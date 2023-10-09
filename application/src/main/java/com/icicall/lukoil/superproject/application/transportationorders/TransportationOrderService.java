@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderIntegrationRequestStatus;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -144,31 +145,35 @@ public class TransportationOrderService {
 
     @Transactional
     public void exportPaymentAssignment(@NotNull UUID transportationOrderId) {
-        integrationRequestService.post(DataFlow.PAYMENT_ASSIGNMENTS, new ExportEntity() {
-            @Override
-            public String getEntityId() {
-                return transportationOrderId.toString();
-            }
+        integrationRequestService.post(DataFlow.PAYMENT_ASSIGNMENTS,
+                new ExportEntity() {
+                    @Override
+                    public String getEntityId() {
+                        return transportationOrderId.toString();
+                    }
 
-            @Override
-            public Instant getEntityIntegrationVersion() {
-                return null;
-            }
-        });
+                    @Override
+                    public Instant getEntityIntegrationVersion() {
+                        return null;
+                    }
+                },
+                TransportationOrderIntegrationRequestStatus::new);
     }
 
     @Transactional
     public void exportRouteTelegram(@NotNull UUID transportationOrderId) {
-        integrationRequestService.post(DataFlow.ROUTE_TELEGRAMS, new ExportEntity() {
-            @Override
-            public String getEntityId() {
-                return transportationOrderId.toString();
-            }
+        integrationRequestService.post(DataFlow.ROUTE_TELEGRAMS,
+                new ExportEntity() {
+                    @Override
+                    public String getEntityId() {
+                        return transportationOrderId.toString();
+                    }
 
-            @Override
-            public Instant getEntityIntegrationVersion() {
-                return null;
-            }
-        });
+                    @Override
+                    public Instant getEntityIntegrationVersion() {
+                        return null;
+                    }
+                },
+                TransportationOrderIntegrationRequestStatus::new);
     }
 }
