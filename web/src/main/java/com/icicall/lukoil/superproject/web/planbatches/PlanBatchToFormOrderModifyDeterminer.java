@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -25,7 +26,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.function.Function;
 
+import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Component
@@ -52,10 +55,11 @@ public class PlanBatchToFormOrderModifyDeterminer {
             return false;
         }
 
-        return !buildDeterminerDto(planBatch).equals(buildDeterminerDto(lastOrder));
+        return !buildDeterminerDto(planBatch).equals(buildDeterminerDto(lastOrder, planBatch.getCargoType()));
     }
 
     private OrderFieldsModifyDeterminer buildDeterminerDto(PlanBatchDto planBatch) {
+        CargoType cargoType = planBatch.getCargoType();
         TankerloadDto tankerload = tankerloadService.getTankerloadFromInitialPosition(planBatch.getId());
         return new OrderFieldsModifyDeterminer(
                 planBatch.getMarket(),
@@ -67,7 +71,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 extractField(planBatch.getProducer(), CounterpartyDto::getName),
                 extractField(planBatch.getConsignee(), CounterpartyDto::getName),
                 extractField(planBatch.getSubConsignee(), CounterpartyDto::getName),
-                extractField(planBatch.getConsignor(), CounterpartyDto::getName),
+                getComparedValueByCargoType(planBatch.getConsignor(), CounterpartyDto::getName, cargoType, OIL),
                 extractField(planBatch.getTransportationTariffPayer(), CounterpartyDto::getName),
                 extractField(planBatch.getExporter(), CounterpartyDto::getName),
                 planBatch.getScheduleOwnerName(),
@@ -82,7 +86,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
         );
     }
 
-    private OrderFieldsModifyDeterminer buildDeterminerDto(TransportationOrderDto lastOrder) {
+    private OrderFieldsModifyDeterminer buildDeterminerDto(TransportationOrderDto lastOrder, CargoType cargoType) {
         return new OrderFieldsModifyDeterminer(
                 lastOrder.getMarket(),
                 lastOrder.getQuantity().setScale(3, RoundingMode.HALF_UP),
@@ -93,7 +97,7 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 extractField(lastOrder.getProducer(), CounterpartyDto::getName),
                 extractField(lastOrder.getConsignee(), CounterpartyDto::getName),
                 extractField(lastOrder.getSubConsignee(), CounterpartyDto::getName),
-                extractField(lastOrder.getConsignor(), CounterpartyDto::getName),
+                getComparedValueByCargoType(lastOrder.getConsignor(), CounterpartyDto::getName, cargoType, OIL),
                 extractField(lastOrder.getTariffPayer(), CounterpartyDto::getName),
                 extractField(lastOrder.getExporter(), CounterpartyDto::getName),
                 lastOrder.getScheduleOwnerName(),
@@ -105,6 +109,17 @@ public class PlanBatchToFormOrderModifyDeterminer {
                 lastOrder.getNotes(),
                 extractField(lastOrder.getCompoundType(), Enum::name)
         );
+    }
+
+    private <T> String getComparedValueByCargoType(T data,
+                                                   Function<T, String> extract,
+                                                   CargoType cargoType,
+                                                   CargoType exlcudableByCargoType) {
+        if (data == null || cargoType == exlcudableByCargoType) {
+            return null;
+        }
+
+        return extract.apply(data);
     }
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
