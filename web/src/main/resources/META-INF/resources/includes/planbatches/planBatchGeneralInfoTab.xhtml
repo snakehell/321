@@ -296,11 +296,15 @@
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>
 
-            <i:switcher value="#{planBatch.headLossCalculated}"
-                        labelOff="#{applicationBundle['onTail']}"
-                        labelOn="#{applicationBundle['onHead']}"
-                        rendered="#{businessOperation.transportable}"
-                        styleClass="col s12 m3"/>
+            <i:selectOneRadioGroup id="lossCalculated"
+                                   items="#{[true, false]}"
+                                   valueFormatter="#{headLossValue -> headLossValue == true
+                                                                                    ? applicationBundle['onHead']
+                                                                                    : applicationBundle['onTail']}"
+                                   value="#{planBatch.headLossCalculated}"
+                                   rendered="#{businessOperation.transportable}"
+                                   styleClass="col s12 m3">
+            </i:selectOneRadioGroup>
 
             <super:countryChooser id="destinationCountryCountryChooser"
                                   value="#{planBatch.destinationCountry}"
