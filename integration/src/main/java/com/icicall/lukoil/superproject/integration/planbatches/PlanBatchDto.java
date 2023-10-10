@@ -132,6 +132,11 @@ public class PlanBatchDto {
     String oilTypeCode;
 
     /**
+     * Район сбыта (код справочника КССС «Районы сбыта»).
+     */
+    String salesPlaceCode;
+
+    /**
      * Массив лицензионных участков.
      */
     Collection<Integer> tractCodes;
