@@ -15,7 +15,7 @@ public class KsssCodeConstants {
         public static final String PIPE = "6";
         public static final String RIVER = "7";
         public static final String AIR = "8";
-        public static final String SEA = "9";
+        public static final String SEA = "11";
         public static final String MULTIMODAL = "10";
     }
 
