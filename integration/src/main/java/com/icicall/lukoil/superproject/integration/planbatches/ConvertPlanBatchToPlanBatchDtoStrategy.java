@@ -86,6 +86,10 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                         dto.setOilTypeCode(t.getOilType().getCode());
                     }
 
+                    if (t.getSalesPlace() != null) {
+                        dto.setSalesPlaceCode(t.getSalesPlace().getCode());
+                    }
+
                     if (!CollectionUtils.isEmpty(t.getSubsoilTractVolumes())) {
                         dto.setTractCodes(t.getSubsoilTractVolumes()
                                 .stream()
