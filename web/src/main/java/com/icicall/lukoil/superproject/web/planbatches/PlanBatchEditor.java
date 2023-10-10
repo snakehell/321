@@ -613,9 +613,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
             planBatch.setResourceOwner(getLukoilCounterparty());
-        }
-
-        if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL) {
             planBatch.setConsignee(getLukoilCounterparty());
         }
     }
