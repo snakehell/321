@@ -43,6 +43,7 @@ public class PlanBatchSearchCriteria {
     List<TransferStatus> transferStatuses;
     List<BusinessOperationDto> businessOperations;
     List<UUID> resourceOwnerIds;
+    CounterpartyDto resourceOwner;
     RouteNodeDto departurePoint;
     Boolean headLossCalculated;
     boolean parentless;

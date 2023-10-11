@@ -5,6 +5,7 @@
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:o="http://omnifaces.org/ui"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:if="http://icicall.com/idealfaces/functions">
 
@@ -15,6 +16,16 @@
            value="#{planBatchEditor.planBatch}"/>
 
     <div class="editor-block">
+        <div jsf:rendered="#{planBatch.planBatchType eq PlanBatchType.PURCHASING_BATCH}" class="row">
+            <p:commandLink id="linkAgentPlanBatchesButton"
+                           value="#{applicationBundle['linkAgentPlanBatches']}"
+                           action="#{planBatchEditor.linkAgentPlanBathes()}"
+                           process="@this"
+                           partialSubmit="true"
+                           styleClass="btn-flat btn-outlined-neutral"
+                           update="relatedPlanBatchesTable"/>
+        </div>
+
         <p:dataTable id="relatedPlanBatchesTable"
                      value="#{planBatchEditor.relatedPlanBatches}"
                      var="relatedPlanBatch"
