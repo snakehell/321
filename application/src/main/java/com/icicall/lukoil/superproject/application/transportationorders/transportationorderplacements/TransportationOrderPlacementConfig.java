@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements;
 
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 
@@ -9,6 +10,8 @@ public interface TransportationOrderPlacementConfig {
     LocalUserPresentation getUserPresentation();
 
     TransportationOrderType getOrderType();
+
+    TransportationOrderOperationType getOperationType();
 
     ResourceBundle getTransportationOrderPlacementBundle();
 }

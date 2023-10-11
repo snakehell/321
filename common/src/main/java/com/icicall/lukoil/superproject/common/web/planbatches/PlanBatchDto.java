@@ -49,6 +49,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     Integer id;
     String number;
     LocalDate creationDate;
+    Instant createdTimestamp;
     BusinessOperationDto businessOperation;
     Market market;
     CargoType cargoType;

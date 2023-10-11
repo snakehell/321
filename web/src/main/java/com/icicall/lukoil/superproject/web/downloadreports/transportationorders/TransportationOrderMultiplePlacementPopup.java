@@ -10,7 +10,6 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
@@ -22,6 +21,7 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
@@ -104,16 +104,21 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     public void placeOrders() {
-        var errorMessage = validateEqualityFields(getSelectedPlanBatches());
-        if (!StringUtils.isBlank(errorMessage)) {
-            Toasts.showError(errorMessage);
+        List<PlanBatchOrderPlacementDto> selectedPlanBatches = getSelectedPlanBatches();
+        if (CollectionUtils.isEmpty(selectedPlanBatches)) {
+            Toasts.showError(messagesBundle.getString("needChooseAtLeastOnePlanBatch"));
+            return;
+        }
+
+        if (isPresentInconsistentField(selectedPlanBatches)) {
+            Toasts.showError(messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups"));
             return;
         }
 
         var planBatches = planBatchService.getAll(buildSearchCriteria());
 
         var placementConfig = placementProcessor.getPlacementConfig(
-                currentUserId, TransportationOrderType.MULTIPLE, transportationOrderPlacementBundle);
+                currentUserId, TransportationOrderType.MULTIPLE, operationType, transportationOrderPlacementBundle);
 
         var placedOrders = orderPlacementService.placeOrders(planBatches, placementConfig);
 
@@ -124,14 +129,6 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         clickHiddenDownloadButton();
 
         closePopup();
-    }
-
-    private String validateEqualityFields(List<PlanBatchOrderPlacementDto> planBatches) {
-        if (isPresentInconsistentField(planBatches)) {
-            return messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups");
-        }
-
-        return null;
     }
 
     private boolean isPresentInconsistentField(List<PlanBatchOrderPlacementDto> planBatches) {

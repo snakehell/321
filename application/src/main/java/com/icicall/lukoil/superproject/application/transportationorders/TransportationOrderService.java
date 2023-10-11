@@ -5,13 +5,17 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
@@ -27,12 +31,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.YY;
 import static java.util.stream.Collectors.toList;
 
 @Service
@@ -83,7 +90,7 @@ public class TransportationOrderService {
     }
 
     @Transactional
-    public void save(TransportationOrderDto transportationOrder) {
+    public TransportationOrder save(TransportationOrderDto transportationOrder) {
         PlanBatchDto planBatch = transportationOrder.getPlanBatch();
 
         var transportationOrderEntity = transportationOrderMapper.mapToEntity(transportationOrder);
@@ -95,6 +102,38 @@ public class TransportationOrderService {
 
         planBatchEntity.setTransportationOrder(savedTransportationOrder);
         planBatchService.save(planBatchEntity);
+
+        return savedTransportationOrder;
+    }
+
+    @Transactional
+    public void save(List<TransportationOrderDto> transportationOrders,
+                     TransportationOrderPlacementConfig placementConfig) {
+        TransportationOrder saved = null;
+        LocalDate outgoingDate = LocalDate.now();
+
+        for (TransportationOrderDto transportationOrder : transportationOrders) {
+            PlanBatchDto planBatch = transportationOrder.getPlanBatch();
+
+            if (placementConfig.getOperationType() == TransportationOrderOperationType.CREATION) {
+                int serialNumber = saved != null
+                        ? saved.getSerialNumber() + 1
+                        : getNextSerialNumber(planBatch.getTransportationContract().getId());
+
+                transportationOrder.setSerialNumber(serialNumber);
+                transportationOrder.setNumber(generateNumber(planBatch, serialNumber,
+                        placementConfig.getTransportationOrderPlacementBundle()));
+
+                Integer outgoingNumber = saved != null
+                        ? saved.getOutgoingNumber()
+                        : getNextOutgoingNumber(planBatch.getCargoType());
+
+                transportationOrder.setOutgoingNumber(outgoingNumber);
+                transportationOrder.setOutgoingNumberDate(outgoingDate);
+            }
+
+            saved = save(transportationOrder);
+        }
     }
 
     @Transactional
@@ -102,11 +141,28 @@ public class TransportationOrderService {
         return transportationOrders.add(transportationOrder);
     }
 
-    public int getNextSerialNumber(UUID transportationContractId) {
+    private String generateNumber(PlanBatchDto planBatch,
+                                  int serialNumber,
+                                  ResourceBundle transportationOrderPlacementBundle) {
+        String cargoType = planBatch.getCargoType() == CargoType.OIL
+                ? transportationOrderPlacementBundle.getString("oilShort")
+                : transportationOrderPlacementBundle.getString("oilProductShort");
+
+        ContractDto transportationContract = planBatch.getTransportationContract();
+        String lastTwoDigitsOfYear = DateUtils.getDateFormatter(YY).format(transportationContract.getStartDate());
+        String registryNumber = transportationContract.getRegistryNumber();
+
+        String lastThreeDigitRegistryNumber = registryNumber.substring(
+                Math.max(0, registryNumber.length() - 3));
+
+        return String.format("%s%s%s-%05d", cargoType, lastTwoDigitsOfYear, lastThreeDigitRegistryNumber, serialNumber);
+    }
+
+    private int getNextSerialNumber(UUID transportationContractId) {
         return transportationOrders.getNextSerialNumber(transportationContractId);
     }
 
-    public int getNextOutgoingNumber(CargoType cargoType) {
+    private int getNextOutgoingNumber(CargoType cargoType) {
         return transportationOrders.getNextOutgoingNumber(cargoType);
     }
 

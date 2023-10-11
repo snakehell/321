@@ -26,12 +26,15 @@ import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import javax.persistence.AttributeOverride;
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
+import javax.persistence.EntityListeners;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
@@ -62,6 +65,7 @@ import java.util.List;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString(onlyExplicitlyIncluded = true)
+@EntityListeners(AuditingEntityListener.class)
 public class PlanBatch {
     /**
      * ID.
@@ -85,6 +89,13 @@ public class PlanBatch {
     @Column(name = "creation_date", nullable = false)
     @NotNull
     LocalDate creationDate;
+
+    /**
+     * Дата создания записи в БД.
+     */
+    @Column(name = "created_timestamp", updatable = false)
+    @CreatedDate
+    Instant createdTimestamp;
 
     /**
      * Хоз. операция.
