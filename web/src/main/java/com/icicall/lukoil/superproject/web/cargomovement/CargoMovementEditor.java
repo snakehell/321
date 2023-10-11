@@ -374,7 +374,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         massFractionChlorineSalts = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS);
         massFractionChlorineSaltsMg = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG);
 
-        UomDto uom = uomService.getByCode(Uom.KG_PER_CUBIC_METER);
+        UomDto uom = uomService.getByCode(Uom.GRAM_PER_CUBIC_CENTIMETER);
         density15Uom = findRecalculationParamUom(OilQualityIndicator.DENSITY_15, uom);
         density20Uom = findRecalculationParamUom(OilQualityIndicator.DENSITY_20, uom);
     }

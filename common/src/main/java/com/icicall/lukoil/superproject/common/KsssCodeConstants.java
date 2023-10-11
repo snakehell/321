@@ -28,6 +28,7 @@ public class KsssCodeConstants {
         public static final String KG_PER_CUBIC_METER = "35";
         public static final String CELSIUS = "212";
         public static final String KG = "117";
+        public static final String GRAM_PER_CUBIC_CENTIMETER = "41";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

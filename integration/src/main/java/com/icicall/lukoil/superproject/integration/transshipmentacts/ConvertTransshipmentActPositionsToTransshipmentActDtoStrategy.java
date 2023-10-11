@@ -258,8 +258,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
                         dto = new VolumeWeightRecalculationParamDto();
                         dto.setCode("TDICH");
-                        dto.setValue(df.format(i.getValue()));
-                        dto.setUomCode(i.getUom().getCode());
+                        dto.setValue(df.format(i.getValue().movePointRight(3)));
+                        dto.setUomCode(KsssCodeConstants.Uom.KG_PER_CUBIC_METER);
                         result.add(dto);
                     });
 

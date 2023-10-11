@@ -28,12 +28,12 @@ public class BigDecimalCommaConverter extends BigDecimalConverter {
         BigDecimal decimal = (BigDecimal) super.getAsObject(context, component, formattedValue);
 
         return Optional.ofNullable(decimal)
-                .map(d -> d.setScale(4, RoundingMode.HALF_UP))
+                .map(d -> d.setScale(5, RoundingMode.HALF_UP))
                 .orElse(null);
     }
 
     @Override
     public String getAsString(FacesContext context, UIComponent component, Object value) {
-        return formatDecimalValue("#,##0.####", (BigDecimal) value);
+        return formatDecimalValue("#,##0.#####", (BigDecimal) value);
     }
 }
