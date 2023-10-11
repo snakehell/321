@@ -5,8 +5,11 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import lombok.NonNull;
 
 import java.util.Collection;
+import java.util.Optional;
 
 public interface TransshipmentActTypes {
 
     Collection<TransshipmentActType> getAll(@NonNull TransshipmentActTypeSearchCriteria searchCriteria);
+
+    Optional<TransshipmentActType> findByName(@NonNull String actName);
 }

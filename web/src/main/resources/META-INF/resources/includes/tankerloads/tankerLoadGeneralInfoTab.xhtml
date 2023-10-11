@@ -11,12 +11,15 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus"
                        var="LoadingStatusEnum"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
 
     <c:set var="tankerload"
            value="#{tankerloadEditor.tankerload}"/>
 
     <div class="row">
-        <i:selectOneMenu value="#{tankerload.cargoType}"
+        <i:selectOneMenu id="cargoType"
+                         value="#{tankerload.cargoType}"
                          label="#{applicationBundle['cargoType']}"
                          required="true"
                          styleClass="col s12 m6">
@@ -24,6 +27,11 @@
             <f:selectItems value="#{availableCargoTypes.values}"
                            var="cargoType"
                            itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    update="cargoType
+                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                    partialSubmit="true"/>
         </i:selectOneMenu>
 
         <super:routeNodeChooser id="generalPortChooser"
@@ -36,7 +44,7 @@
 
         <p:remoteCommand name="onGeneralPortChange"
                          process="@this generalPortChooser"
-                         update="@this tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionPortChooser"
+                         update="@this generalPortChooser tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionPortChooser"
                          partialSubmit="true"/>
 
         <i:inputText id="generalPosition"
@@ -109,10 +117,15 @@
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
 
-        <i:inputText label="#{applicationBundle['plannedNetLoadingVolumeTon']}"
+        <i:inputText id="plannedNetLoadingVolumeTon"
+                     label="#{applicationBundle['plannedNetLoadingVolumeTon']}"
                      value="#{tankerloadEditor.plannedNetLoadingVolumeTon}"
                      styleClass="col s12 m6">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    update="plannedNetLoadingVolumeTon"
+                    partialSubmit="true"/>
         </i:inputText>
 
         <i:inputText label="#{applicationBundle['actualLoadingVolumeTon']}"
@@ -146,47 +159,203 @@
 
     <div class="editor-block">
         <div class="row">
-            <h:outputText value="#{applicationBundle['relatedBatches']}"
+            <h:outputText value="#{applicationBundle['relatedShipments']}"
                           styleClass="editor-block-title"/>
         </div>
 
-        <p:dataTable id="tankerloadPlanBatchesTable"
-                     value="#{tankerloadEditor.tankerloadPlanBatches}"
-                     var="tankerloadPlanBatch"
+        <p:dataTable id="relatedShipmentsTable"
+                     value="#{tankerloadEditor.relatedShipments}"
+                     var="relatedShipment"
                      tableStyleClass="if-data-table highlight"
                      emptyMessage="#{dataTableBundle['noData']}">
+
+            <p:column styleClass="action">
+                <f:facet name="header">
+                    <p:commandLink action="#{tankerloadEditor.createEmptyRelatedShipment()}"
+                                   process="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:cargoType
+                                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPortChooser
+                                            relatedShipmentsTable"
+                                   update="relatedShipmentsTable
+                                           tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:cargoType
+                                           tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPortChooser"
+                                   partialSubmit="true"
+                                   styleClass="btn-flat"
+                                   title="#{portalBundle['add']}">
+                        <i class="fa fa-plus-circle"/>
+                    </p:commandLink>
+                </f:facet>
+            </p:column>
 
             <p:column headerText="#{applicationBundle['batchNumber']}"
                       styleClass="short-text">
                 <h:outputText id="planBatch"
-                              value="#{tankerloadPlanBatch.planBatchFormattedValue}"/>
+                              value="#{relatedShipment.planBatchFormattedValue}"/>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['batchCargo']}"
-                      styleClass="long-text">
-                <h:outputText id="cargoName"
-                              value="#{tankerloadPlanBatch.cargoName}"/>
-            </p:column>
-
-            <p:column headerText="#{applicationBundle['netWeight']}"
-                      styleClass="numeric">
-                <h:outputText id="volumeNetTon"
-                              value="#{tankerloadPlanBatch.netVolume}">
-                    <f:converter binding="#{bigDecimalCommaConverter}"/>
-                </h:outputText>
-            </p:column>
-
-            <p:column headerText="#{applicationBundle['orderNumber']}"
-                      styleClass="short-text">
-                <h:outputText id="orderNumber"
-                              value="#{tankerloadPlanBatch.planBatch.transportationOrder.number}"/>
-            </p:column>
-
-            <p:column headerText="#{applicationBundle['routeTelegramNumber']}"
-                      styleClass="short-text">
+            <p:column headerText="#{applicationBundle['routeTelegramNumber']}">
                 <h:outputText id="routeTelegramNumber"
-                              value="#{tankerloadPlanBatch.planBatch.transportationOrder.routeTelegramNumber}"/>
+                              value="#{relatedShipment.routeTelegramNumber}"/>
             </p:column>
+
+            <p:column headerText="#{applicationBundle['producer']}">
+                <h:outputText id="producer"
+                              value="#{relatedShipment.producer}"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['cargo']}">
+                <h:outputText id="cargoName"
+                              rendered="#{tankerload.cargoType eq CargoType.OIL}"
+                              value="#{relatedShipment.cargoName}"/>
+                <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
+                                                                  value="#{relatedShipment.transshipmentAct.material}"
+                                                                  selectOnlyFinalProduct="true"
+                                                                  cargoType="#{tankerload.cargoType}"
+                                                                  rendered="#{tankerload.cargoType eq CargoType.OIL_PRODUCT}"
+                                                                  disabled="#{empty tankerload.cargoType or not relatedShipment.manualRow}"
+                                                                  onChange="onMtrChange();"
+                                                                  required="true"
+                                                                  styleClass="col s12 m6"/>
+
+                <p:remoteCommand name="onMtrChange"
+                                 process="@this mtrChooser"
+                                 update="mtrChooser"
+                                 partialSubmit="true"/>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['netWeightForShipment']}, #{applicationBundle['tonnShort']}"
+                      styleClass="numeric">
+                <i:inputText id="volumeNetTon"
+                             value="#{relatedShipment.tankerloadPosition.netVolume}"
+                             required="true"
+                             disabled="#{not relatedShipment.manualRow}">
+                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            partialSubmit="true"/>
+                </i:inputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['billOfLadingNumber']}">
+                <i:inputText id="billOfLadingNumber"
+                             value="#{relatedShipment.transshipmentAct.number}"
+                             required="true"
+                             disabled="#{not relatedShipment.manualRow}">
+                    <p:ajax event="change"
+                            process="@this"
+                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            partialSubmit="true"/>
+                </i:inputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['billOfLadingDate']}"
+                      styleClass="date">
+                <i:datepicker id="billOfLadingDate"
+                              label=""
+                              value="#{relatedShipment.transshipmentAct.date}"
+                              required="true"
+                              disabled="#{not relatedShipment.manualRow}">
+                    <p:ajax event="change"
+                            process="@this"
+                            update="billOfLadingDate tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            partialSubmit="true"/>
+                </i:datepicker>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['shippedGross']}, #{applicationBundle['tonnShort']}"
+                      styleClass="numeric">
+                <i:inputText id="shippedGross"
+                             value="#{relatedShipment.shippedGross}"
+                             disabled="#{not relatedShipment.manualRow}">
+                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            partialSubmit="true"/>
+                </i:inputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}"
+                      styleClass="numeric">
+                <i:inputText id="shippedNet"
+                             value="#{relatedShipment.shippedNet}"
+                             required="true"
+                             disabled="#{not relatedShipment.manualRow}">
+                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            partialSubmit="true"/>
+                </i:inputText>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['shippedBarrels']}"
+                      styleClass="numeric">
+                <i:inputText id="shippedBarrels"
+                             value="#{relatedShipment.shippedBarrels}"
+                             disabled="#{not relatedShipment.manualRow}">
+                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            partialSubmit="true"/>
+                </i:inputText>
+            </p:column>
+
+            <p:columnGroup type="footer">
+                <p:row>
+
+                    <p:column colspan="4"/>
+
+                    <p:column styleClass="total">
+                        <f:facet name="footer">
+                            <h:outputText value="#{applicationBundle['total']}:"/>
+                        </f:facet>
+                    </p:column>
+
+                    <p:column styleClass="total numeric">
+                        <f:facet name="footer">
+                            <h:outputText id="totalNetShippedVolume"
+                                          styleClass="value"
+                                          value="#{tankerloadEditor.totalNetShippedVolume}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </f:facet>
+                    </p:column>
+
+                    <p:column colspan="2"/>
+
+                    <p:column styleClass="total numeric">
+                        <f:facet name="footer">
+                            <h:outputText id="totalShippedGross"
+                                          styleClass="value"
+                                          value="#{tankerloadEditor.totalShippedGross}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </f:facet>
+                    </p:column>
+
+                    <p:column styleClass="total numeric">
+                        <f:facet name="footer">
+                            <h:outputText id="totalShippedNet"
+                                          styleClass="value"
+                                          value="#{tankerloadEditor.totalShippedNet}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </f:facet>
+                    </p:column>
+
+                    <p:column styleClass="total numeric">
+                        <f:facet name="footer">
+                            <h:outputText id="totalShippedBarrels"
+                                          styleClass="value"
+                                          value="#{tankerloadEditor.totalShippedBarrels}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </f:facet>
+                    </p:column>
+                </p:row>
+            </p:columnGroup>
         </p:dataTable>
     </div>
 </ui:composition>

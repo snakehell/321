@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 import static java.util.stream.Collectors.toList;
 
@@ -26,5 +27,10 @@ public class TransshipmentActTypeService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public Optional<TransshipmentActTypeDto> findByName(@NonNull String actName) {
+        return transshipmentActTypes.findByName(actName)
+                .map(mapper::mapToDto);
     }
 }

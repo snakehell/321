@@ -77,6 +77,14 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         if (searchCriteria.getInitial() != null) {
             condition = condition.and(TANKERLOAD_POSITIONS.INITIAL.eq(searchCriteria.getInitial()));
         }
+
+        if (searchCriteria.getTankerloadId() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(searchCriteria.getTankerloadId()));
+        }
+
+        if (searchCriteria.getCargoType() != null) {
+            condition = condition.and(TANKERLOADS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
         return condition;
     }
 }

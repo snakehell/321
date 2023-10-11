@@ -218,14 +218,15 @@ public class TransshipmentActPositionEditor {
     private void updateTankerloadPositions() {
         availableTankerloadPositions.clear();
 
-        if (position.getPlanBatch() == null) {
-            return;
-        }
+        Integer planBatchId = position.getPlanBatch() != null
+                ? position.getPlanBatch().getId()
+                : null;
 
         TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
                 .tanker(actTanker)
                 .transshipmentPoint(actTransshipmentPoint)
-                .planBatchId(position.getPlanBatch().getId())
+                .planBatchId(planBatchId)
+                .cargoType(position.getTransshipmentAct().getCargoType())
                 .build();
 
         availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
