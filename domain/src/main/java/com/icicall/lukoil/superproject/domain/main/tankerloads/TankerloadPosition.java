@@ -49,8 +49,7 @@ public class TankerloadPosition {
      * Плановая партия.
      */
     @ManyToOne
-    @JoinColumn(name = "plan_batch_id", nullable = false)
-    @NotNull
+    @JoinColumn(name = "plan_batch_id")
     PlanBatch planBatch;
 
     /**

@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.util.Collection;
+import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static org.jooq.impl.DSL.noCondition;
@@ -42,5 +43,14 @@ public class TransshipmentActTypesImpl implements TransshipmentActTypes {
         }
 
         return condition;
+    }
+
+    @Override
+    public Optional<TransshipmentActType> findByName(@NonNull String actName) {
+        val query = jooq.create()
+                .selectFrom(TRANSSHIPMENT_ACT_TYPES)
+                .where(TRANSSHIPMENT_ACT_TYPES.NAME.eq(actName));
+
+        return jooq.fetchOptional(query, TransshipmentActType.class);
     }
 }

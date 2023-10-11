@@ -89,6 +89,11 @@ public class TransshipmentActService {
         }
     }
 
+    @Transactional
+    public void saveOutsiteAct(TransshipmentActDto transshipmentActDto) {
+        transshipmentActs.add(mapper.mapToEntity(transshipmentActDto));
+    }
+
     //TODO: code duplication, refactor
     private boolean isStatusChanged(Approval.Status currentStatus, ApprovalStatus changed) {
         return (currentStatus == Approval.Status.DRAFT && changed != ApprovalStatus.DRAFT)
@@ -113,6 +118,11 @@ public class TransshipmentActService {
     public Optional<PreviousStageTransshipmentActData> findPreviousStageActData(
             @NonNull UUID transshipmentActPositionId) {
         return previousStageDispatchTransshipmentActFindQuery.perform(transshipmentActPositionId);
+    }
+
+    public Optional<TransshipmentActDto> findActByTankerloadPositionId(@NonNull UUID tankerloadPositionId) {
+        return transshipmentActs.findActByTankerloadPositionId(tankerloadPositionId)
+                .map(mapper::mapToDto);
     }
 
     @Transactional

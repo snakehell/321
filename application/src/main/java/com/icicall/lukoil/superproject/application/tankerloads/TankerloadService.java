@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -8,6 +9,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTyp
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.RelatedShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadActualLoadingDataDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -36,6 +38,7 @@ import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerloadService {
+    TransshipmentActService transshipmentActService;
     TankerloadsReportQuery reportQuery;
     TankerloadActualLoadingDataQuery actualLoadingDataQuery;
     Tankerloads tankerloads;
@@ -82,7 +85,7 @@ public class TankerloadService {
     }
 
     @Transactional
-    public void save(TankerloadDto tankerload) {
+    public void save(TankerloadDto tankerload, List<RelatedShipmentDto> relatedShipmentsToSave) {
         int emptyInstructionCounter = 0;
         List<LoadingInstructionDto> instructionsWithNullNumber = tankerload.getLoadingInstructions().stream()
                 .filter(i -> i.getNumber() == null)
@@ -97,6 +100,10 @@ public class TankerloadService {
         saveUnloadPoints(tankerload.getLoadingInstructions());
 
         tankerloads.add(tankerloadMapper.mapToEntity(tankerload));
+
+        relatedShipmentsToSave.stream()
+                .map(RelatedShipmentDto::getTransshipmentAct)
+                .forEach(transshipmentActService::saveOutsiteAct);
     }
 
     private void saveUnloadPoints(List<LoadingInstructionDto> loadingInstructions) {

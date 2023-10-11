@@ -162,4 +162,17 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                                 .and(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)))));
         return jooq.fetchOptional(query, TransshipmentAct.class);
     }
+
+    @Override
+    public Optional<TransshipmentAct> findActByTankerloadPositionId(@NonNull UUID tankerloadPositionId) {
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACTS.asterisk())
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(tankerloadPositionId)))
+                .limit(1);
+        return jooq.fetchOptional(query, TransshipmentAct.class);
+    }
 }

@@ -35,4 +35,6 @@ public interface TransshipmentActs {
 
     Optional<TransshipmentAct> findTransshipmentActBy(@NonNull String positionCode,
                                                       @NonNull EntityCodeType entityCodeType);
+
+    Optional<TransshipmentAct> findActByTankerloadPositionId(@NonNull UUID tankerloadPositionId);
 }
