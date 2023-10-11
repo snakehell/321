@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormBuilder;
@@ -67,6 +68,7 @@ public class TransportationOrderPlacementProcessor {
     public TransportationOrderPlacementConfig getPlacementConfig(
             String userId,
             TransportationOrderType type,
+            TransportationOrderOperationType operationType,
             ResourceBundle transportationOrderPlacementBundle) {
         User currentUser = userService.build(userId, true);
 
@@ -84,6 +86,11 @@ public class TransportationOrderPlacementProcessor {
             @Override
             public TransportationOrderType getOrderType() {
                 return type;
+            }
+
+            @Override
+            public TransportationOrderOperationType getOperationType() {
+                return operationType;
             }
 
             @Override

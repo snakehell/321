@@ -2,11 +2,8 @@ package com.icicall.lukoil.superproject.application.transportationorders.transpo
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
-import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -22,13 +19,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.YY;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 import static java.util.stream.Collectors.joining;
 
 @Service
@@ -41,20 +39,16 @@ public class TransportationOrderPlacementService {
 
     public List<TransportationOrderDto> placeOrders(List<PlanBatchDto> planBatches,
                                                     TransportationOrderPlacementConfig placementConfig) {
-        var transportationOrders = buildTransportationOrders(planBatches, placementConfig);
-
-        transportationOrders.forEach(transportationOrderService::save);
-
-        return transportationOrders;
-    }
-
-    private List<TransportationOrderDto> buildTransportationOrders(List<PlanBatchDto> planBatches,
-                                                                   TransportationOrderPlacementConfig placementConfig) {
-        return planBatches
+        List<TransportationOrderDto> placedOrders = planBatches
                 .stream()
+                .sorted(comparing(PlanBatchDto::getCreatedTimestamp, nullsLast(naturalOrder())))
                 .peek(pb -> pb.setExecutive(extractExecutiveInfo(placementConfig.getUserPresentation())))
                 .map(pb -> buildTransportationOrder(pb, placementConfig))
                 .collect(Collectors.toCollection(ArrayList::new));
+
+        transportationOrderService.save(placedOrders, placementConfig);
+
+        return placedOrders;
     }
 
     private TransportationOrderDto buildTransportationOrder(PlanBatchDto planBatch,
@@ -107,19 +101,6 @@ public class TransportationOrderPlacementService {
                     .number(linkedTransportationOrder.getNumber())
                     .outgoingNumber(linkedTransportationOrder.getOutgoingNumber())
                     .outgoingNumberDate(linkedTransportationOrder.getOutgoingNumberDate());
-        } else {
-            int serialNumber =
-                    transportationOrderService.getNextSerialNumber(planBatch.getTransportationContract().getId());
-            String generatedNumber =
-                    generateNumber(planBatch, serialNumber, placementConfig.getTransportationOrderPlacementBundle());
-
-            int outgoingNumber = transportationOrderService.getNextOutgoingNumber(planBatch.getCargoType());
-
-            builder.changeNumber(0)
-                    .serialNumber(serialNumber)
-                    .number(generatedNumber)
-                    .outgoingNumber(outgoingNumber)
-                    .outgoingNumberDate(LocalDate.now());
         }
 
         var newTransportationOrder = builder.build();
@@ -200,23 +181,6 @@ public class TransportationOrderPlacementService {
 
         return buildPreviewTransportationOrder(planBatch, PrototypeTransportationOrderPropertyHolder.of(
                 draftNumberName, null, placementConfig));
-    }
-
-    private String generateNumber(PlanBatchDto planBatch,
-                                  int serialNumber,
-                                  ResourceBundle transportationOrderPlacementBundle) {
-        String cargoType = planBatch.getCargoType() == CargoType.OIL
-                ? transportationOrderPlacementBundle.getString("oilShort")
-                : transportationOrderPlacementBundle.getString("oilProductShort");
-
-        ContractDto transportationContract = planBatch.getTransportationContract();
-        String lastTwoDigitsOfYear = DateUtils.getDateFormatter(YY).format(transportationContract.getStartDate());
-        String registryNumber = transportationContract.getRegistryNumber();
-
-        String lastThreeDigitRegistryNumber = registryNumber.substring(
-                Math.max(0, registryNumber.length() - 3));
-
-        return String.format("%s%s%s-%05d", cargoType, lastTwoDigitsOfYear, lastThreeDigitRegistryNumber, serialNumber);
     }
 
     private String extractExecutiveInfo(LocalUserPresentation currentUser) {

@@ -49,6 +49,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
@@ -203,8 +204,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
         previewMode = false;
-        this.placementConfig = placementProcessor.getPlacementConfig(
-                currentUser.getId(), TransportationOrderType.SINGLE, transportationOrderPlacementBundle);
 
         fillTankerloads();
         fillCargoTypes();
@@ -221,6 +220,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillTransportationContract();
         fillCounterparties();
         fillRelatedPlanBatches();
+        fillTransportationPlacementConfig();
     }
 
     @Override
@@ -630,6 +630,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         planBatch.getChildPlanBatches()
                         .forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchDto(p, RelationType.CHILD)));
+    }
+
+    private void fillTransportationPlacementConfig() {
+        TransportationOrderOperationType orderOperationType = CollectionUtils.isEmpty(transportationOrders)
+                ? TransportationOrderOperationType.CREATION
+                : TransportationOrderOperationType.CORRECTION;
+
+        this.placementConfig = placementProcessor.getPlacementConfig(
+                currentUser.getId(), TransportationOrderType.SINGLE,
+                orderOperationType, transportationOrderPlacementBundle);
     }
 
     private TransportationOrderDto getLastOrderExceptPreview() {
