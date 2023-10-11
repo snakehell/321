@@ -60,6 +60,12 @@
                                               styleClass="editor-block-title"/>
                             </div>
                             <div class="row">
+                                <i:switcher id="numerationSwitcher"
+                                            value="#{loadingInstructionEditor.enableRepeatNumeration}"
+                                            labelOff="#{loadingInstructionsBundle['incrementNumeration']}"
+                                            labelOn="#{loadingInstructionsBundle['repeatNumeration']}"/>
+                            </div>
+                            <div class="row">
                                 <!--@elvariable id="detail" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto"-->
                                 <p:dataTable id="detailsTable"
                                              value="#{loadingInstructionEditor.details}"
@@ -71,7 +77,8 @@
                                     <p:column styleClass="action">
                                         <f:facet name="header">
                                             <p:commandLink action="#{loadingInstructionEditor.createEmptyDetail()}"
-                                                           process="detailsTable"
+                                                           process="detailsTable
+                                                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:numerationSwitcher"
                                                            update="detailsTable"
                                                            partialSubmit="true"
                                                            styleClass="btn-flat"

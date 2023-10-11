@@ -74,6 +74,10 @@ public class LoadingInstructionEditor {
 
     @Getter
     @Setter
+    boolean enableRepeatNumeration;
+
+    @Getter
+    @Setter
     String unloadPointManually;
 
     @Getter
@@ -256,7 +260,7 @@ public class LoadingInstructionEditor {
                 .map(TankerloadPositionDto::getBillOfLadingPlanNumber)
                 .filter(Objects::nonNull)
                 .max(Integer::compareTo)
-                .map(n -> n + 1)
+                .map(n -> enableRepeatNumeration ? n : n + 1)
                 .orElse(1);
     }
 
