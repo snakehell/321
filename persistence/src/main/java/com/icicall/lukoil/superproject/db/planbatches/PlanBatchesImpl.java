@@ -181,6 +181,10 @@ public class PlanBatchesImpl implements PlanBatches {
                     .where(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID.eq(PLAN_BATCHES.ID))));
         }
 
+        if (searchCriteria.getResourceOwner() != null) {
+            condition = condition.and(PLAN_BATCHES.RESOURCE_OWNER_ID.eq(searchCriteria.getResourceOwner().getId()));
+        }
+
         return condition;
     }
 

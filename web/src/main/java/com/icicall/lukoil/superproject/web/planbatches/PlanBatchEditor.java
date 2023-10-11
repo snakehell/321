@@ -37,6 +37,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
@@ -257,6 +258,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (isTankerloadsRepeated()) {
             Toasts.showError(format(messagesBundle.getString("selectedTankerloadsShouldNotBeRepeated")));
             Faces.validationFailed();
+        }
+
+        if (!isSumChildPlanBatchesValid()) {
+            Toasts.showInfo(messagesBundle.getString("sumRelatedPlanBatchesVolumesIsNotEqualToNetVolume"));
         }
     }
 
@@ -1173,11 +1178,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public void addChosenRelatedPlanBatch() {
-        boolean alreadyAdded = relatedPlanBatches.stream()
-                .anyMatch(r -> r.getPlanBatch().equals(chosenPlanBatch));
+    private boolean isAlreadyAdded(@NonNull PlanBatchDto planBatch) {
+        return relatedPlanBatches.stream()
+                .anyMatch(r -> r.getPlanBatch().equals(planBatch));
+    }
 
-        if (alreadyAdded) {
+    public void addChosenRelatedPlanBatch() {
+        if (isAlreadyAdded(chosenPlanBatch)) {
             Toasts.showError(messagesBundle.getString("selectedPlanBatchAlreadyAdded"));
             return;
         }
@@ -1198,6 +1205,40 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .stream()
                 .map(RelatedPlanBatchDto::getQuantity)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public void linkAgentPlanBathes() {
+        List<PlanBatchDto> agentPlanBatches = planBatchService.getAll(PlanBatchSearchCriteria.builder()
+                        .username(currentUser.getUsername())
+                        .planBatchType(PlanBatchType.AGENT_OIL)
+                        .cargoType(planBatch.getCargoType())
+                        .shippingPeriod(planBatch.getShippingPeriod())
+                        .oilType(planBatch.getOilType())
+                        .producer(planBatch.getProducer())
+                        .salesPlace(planBatch.getSalesPlace())
+                        .resourceOwner(getLukoilCounterparty())
+                        .parentless(true)
+                    .build())
+                .stream()
+                .filter(p -> !isAlreadyAdded(p))
+                .collect(Collectors.toList());
+
+        if (CollectionUtils.isEmpty(agentPlanBatches)) {
+            Toasts.showInfo(messagesBundle.getString("noSuitablePlanBatches"));
+            return;
+        }
+
+        agentPlanBatches.forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchDto(p, RelationType.CHILD)));
+    }
+
+    private boolean isSumChildPlanBatchesValid() {
+        if (CollectionUtils.isEmpty(relatedPlanBatches)
+                || planBatch.getPlanBatchType() != PlanBatchType.PURCHASING_BATCH) {
+            return true;
+        }
+
+        BigDecimal sumChildPlanBatches = getTotalRelatedPlanBatches();
+        return sumChildPlanBatches != null && sumChildPlanBatches.compareTo(volumeTon) == 0;
     }
 
     @Getter
