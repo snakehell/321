@@ -17,7 +17,6 @@ import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -59,9 +58,6 @@ public class LoadingInstructionEditor {
     List<TankerloadPositionDto> details = new ArrayList<>();
 
     @Getter
-    List<String> unloadPointRadioElements = new ArrayList<>();
-
-    @Getter
     @Setter
     LoadingInstructionDto loadingInstruction;
     OilTypeDto oilTypeFromInitialPlanBatch;
@@ -78,7 +74,7 @@ public class LoadingInstructionEditor {
 
     @Getter
     @Setter
-    String unloadPointManual;
+    String unloadPointManually;
 
     @Getter
     @Setter
@@ -86,7 +82,7 @@ public class LoadingInstructionEditor {
 
     @Getter
     @Setter
-    String unloadPointRadioElement;
+    UnloadPointRadioElement unloadPointRadioElement;
 
     public void close() {
         opened = false;
@@ -97,6 +93,7 @@ public class LoadingInstructionEditor {
         this.loadingInstruction = copyStrategy.copy(row.getLoadingInstruction());
         this.allInstructionDocumentTypes = getAllDocumentTypes();
         this.allAvailablePlantBatches = getAllPlanBatches();
+        this.unloadPointRadioElement = UnloadPointRadioElement.FROM_DICTIONARY;
         opened = true;
         defaultCopiesNumber = null;
 
@@ -104,7 +101,6 @@ public class LoadingInstructionEditor {
         fillDetails();
         fillOilType();
         fillUnloadPoint();
-        fillUnloadPointRadioElements();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
@@ -180,8 +176,8 @@ public class LoadingInstructionEditor {
     }
 
     private boolean isDestinationDuplicate() {
-        if (!isUnloadPointFromDictionary() && StringUtils.hasText(unloadPointManual)) {
-            return unloadPointService.isExists(unloadPointManual);
+        if (isUnloadPointManually() && StringUtils.hasText(unloadPointManually)) {
+            return unloadPointService.isExists(unloadPointManually);
         }
 
         return false;
@@ -286,15 +282,15 @@ public class LoadingInstructionEditor {
     }
 
     private void fillUnloadPoint() {
-        this.unloadPointManual = null;
+        this.unloadPointManually = null;
         this.unloadPoint = row.getLoadingInstruction().getUnloadPoint();
     }
 
     private void saveUnloadPoint() {
-        if (!isUnloadPointFromDictionary() && StringUtils.hasText(unloadPointManual)) {
+        if (isUnloadPointManually() && StringUtils.hasText(unloadPointManually)) {
             this.unloadPoint = UnloadPointDto.builder()
                     .id(UUID.randomUUID())
-                    .destination(unloadPointManual)
+                    .destination(unloadPointManually)
                     .build();
         }
 
@@ -304,29 +300,18 @@ public class LoadingInstructionEditor {
     public void onUnloadPointManuallyChange() {
         if (isDestinationDuplicate()) {
             Toasts.showError(messagesBundle.getString("enteredDestinationAlreadyExists"));
-            unloadPointManual = null;
+            unloadPointManually = null;
         }
     }
 
     public void onUnloadPointRadioButtonClick() {
-        if (!isUnloadPointFromDictionary()) {
+        if (isUnloadPointManually()) {
             unloadPoint = null;
         }
     }
 
-    private void fillUnloadPointRadioElements() {
-        this.unloadPointRadioElement = DestinationRadioValues.FROM_DICTIONARY;
-        this.unloadPointRadioElements = List.of(DestinationRadioValues.FROM_DICTIONARY, DestinationRadioValues.MANUAL);
-    }
-
-    public boolean isUnloadPointFromDictionary() {
-        return unloadPointRadioElement.equals(DestinationRadioValues.FROM_DICTIONARY);
-    }
-
-    @NoArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class DestinationRadioValues {
-        private static final String FROM_DICTIONARY = "fromDictionary";
-        private static final String MANUAL = "manually";
+    private boolean isUnloadPointManually() {
+        return unloadPointRadioElement == UnloadPointRadioElement.MANUALLY;
     }
 
     public void onDefaultCopiesNumberChange() {
@@ -334,5 +319,10 @@ public class LoadingInstructionEditor {
             this.loadingInstruction.getDocuments()
                     .forEach(d -> d.setCopiesNumber(defaultCopiesNumber));
         }
+    }
+
+    public enum UnloadPointRadioElement {
+        FROM_DICTIONARY,
+        MANUALLY
     }
 }
