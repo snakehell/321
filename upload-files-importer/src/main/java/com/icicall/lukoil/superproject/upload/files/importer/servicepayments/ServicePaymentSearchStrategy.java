@@ -32,12 +32,13 @@ public class ServicePaymentSearchStrategy implements
     @Override
     public ServicePaymentsData findCorrespondingEntity(Collection<ServicePaymentDto> dto,
                                                        Status.Builder<ServicePaymentsData> status) {
-        Optional<TransportationOrder> transportationOrder = dto.stream()
+        Optional<String> orderId = dto.stream()
                 .findFirst()
                 .map(ServicePaymentDto::getOrderId)
                 .map(ConversionUtils::convertToExistInteger)
-                .map(String::valueOf)
-                .flatMap(transportationOrderService::findByCode);
+                .map(String::valueOf);
+
+        Optional<TransportationOrder> transportationOrder = orderId.flatMap(transportationOrderService::findByCode);
 
         Collection<OrderService> orderServices = transportationOrder.map(TransportationOrder::getServices)
                 .filter(c -> !c.isEmpty())
@@ -45,13 +46,8 @@ public class ServicePaymentSearchStrategy implements
 
         if (orderServices.isEmpty()) {
             if (transportationOrder.isEmpty()) {
-                String orderId = dto.stream()
-                        .findFirst()
-                        .map(ServicePaymentDto::getOrderId)
-                        .orElse(null);
-
                 status.addValidationError(ServicePaymentDto.Fields.orderId,
-                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId));
+                        format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.orElse(null)));
                 return null;
             }
             status.addValidationError(Status.Message.Scope.GLOBAL,

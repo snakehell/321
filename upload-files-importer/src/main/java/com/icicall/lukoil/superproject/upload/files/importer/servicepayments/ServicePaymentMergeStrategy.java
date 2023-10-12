@@ -111,21 +111,22 @@ public class ServicePaymentMergeStrategy
         }
 
         ServicePayment servicePayment = entity.find(service.get(), orderService);
-        fillServicePayment(servicePayment, dto, status, true);
+        fillServicePayment(servicePayment, dto, entity.getCargoVolumeMultiplier(), status, true);
 
         if (orderService.getServiceType().getAttendantService() != null) {
             ServicePayment relatedServicePayment = entity.findRelatedServicePayment(orderService, servicePayment);
-            fillServicePayment(relatedServicePayment, dto, status, false);
+            fillServicePayment(relatedServicePayment, dto, entity.getCargoVolumeMultiplier(), status, false);
         }
     }
 
     //TODO: refactor!
     private void fillServicePayment(ServicePayment servicePayment,
                                     ServicePaymentDto dto,
+                                    BigDecimal cargoVolumeMultiplier,
                                     Builder<ServicePaymentsData> status,
                                     boolean fixErrors) {
-        servicePayment.setQuantityIn(convertToVolume(dto.getInput(), ConversionUtils.THOUSAND));
-        servicePayment.setQuantityOut(convertToVolume(dto.getOutput(), ConversionUtils.THOUSAND));
+        servicePayment.setQuantityIn(convertToVolume(dto.getInput(), cargoVolumeMultiplier));
+        servicePayment.setQuantityOut(convertToVolume(dto.getOutput(), cargoVolumeMultiplier));
         servicePayment.setPaymentSum(convertToVolume(dto.getPaymentSum()));
         servicePayment.setTaxSum(convertToVolume(dto.getTax()));
         servicePayment.setTaxRate(ConversionUtils.convertToBigDecimal(dto.getTaxRate())
