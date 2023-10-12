@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.web.converters;
 import com.icicall.ideal.portal.spring.core.account.converters.WorkplaceFilterConverter;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
-import com.icicall.lukoil.superproject.common.web.transshipmentacttypes.TransshipmentActTypeSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

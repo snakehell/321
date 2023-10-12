@@ -278,6 +278,7 @@ public class TransshipmentActPositionEditor {
                 TankerDto tanker = tankerloadPositions.stream()
                         .map(TankerloadPositionDto::getTankerload)
                         .map(TankerloadDto::getTanker)
+                        .filter(Objects::nonNull)
                         .findFirst()
                         .orElse(null);
                 transshipmentAct.setTanker(tanker);

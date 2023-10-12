@@ -21,8 +21,7 @@ public class SelectItemsIdentifiableConverter extends SelectItemsConverter {
         return Optional.ofNullable(value)
                 .filter(v -> v instanceof Identifiable)
                 .map(v -> (Identifiable) v)
-                .map(Identifiable::getId)
-                .map(Object::toString)
+                .map(v -> String.valueOf(v.getId()))
                 .orElseGet(() -> super.getAsString(context, component, value));
     }
 }

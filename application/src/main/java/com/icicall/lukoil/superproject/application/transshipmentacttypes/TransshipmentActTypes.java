@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.transshipmentacttypes;
 
-import com.icicall.lukoil.superproject.common.web.transshipmentacttypes.TransshipmentActTypeSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActType;
 import lombok.NonNull;
 

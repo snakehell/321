@@ -31,6 +31,7 @@ import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POS
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectDistinct;
@@ -100,6 +101,8 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         val query = jooq.create()
                 .select()
                 .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, TransshipmentAct.class);
     }
@@ -127,6 +130,19 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
                     selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID).from(TRANSSHIPMENT_ACT_POSITIONS)
                             .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId())))
+            );
+        }
+
+        if (searchCriteria.getActionType() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(searchCriteria.getActionType().name()));
+
+        }
+
+        if (searchCriteria.getTankerloadPositionId() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
+                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID).from(TRANSSHIPMENT_ACT_POSITIONS)
+                            .where(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID
+                                    .eq(searchCriteria.getTankerloadPositionId())))
             );
         }
 

@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.db.transshipmentacttypes;
 
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypes;
-import com.icicall.lukoil.superproject.common.web.transshipmentacttypes.TransshipmentActTypeSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActType;
 import lombok.AccessLevel;
@@ -18,7 +18,10 @@ import java.util.Collection;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPE_SHIPMENT_CONDITIONS;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -40,6 +43,19 @@ public class TransshipmentActTypesImpl implements TransshipmentActTypes {
 
         if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
             condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ID.in(searchCriteria.getIds()));
+        }
+
+        if (searchCriteria.getActionType() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(searchCriteria.getActionType().name()));
+        }
+
+        if (searchCriteria.getShipmentCondition() != null) {
+            condition = condition.and(exists(selectOne()
+                    .from(TRANSSHIPMENT_ACT_TYPE_SHIPMENT_CONDITIONS)
+                    .where(TRANSSHIPMENT_ACT_TYPE_SHIPMENT_CONDITIONS.TRANSSHIPMENT_ACT_TYPE_ID
+                            .eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                    .and(TRANSSHIPMENT_ACT_TYPE_SHIPMENT_CONDITIONS.SHIPMENT_CONDITION_ID
+                            .eq(searchCriteria.getShipmentCondition().getId()))));
         }
 
         return condition;
