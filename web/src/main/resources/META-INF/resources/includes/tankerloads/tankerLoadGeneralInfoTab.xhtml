@@ -110,7 +110,7 @@
                      disabled="true"
                      styleClass="col s12 m6"/>
 
-        <i:inputText label="#{applicationBundle['plannedGrossLoadingVolumeTon']}"
+        <i:inputText label="#{applicationBundle['plannedGrossLoadingVolume']}, #{applicationBundle['tonnShort']}"
                      value="#{tankerloadEditor.plannedGrossLoadingVolumeTon}"
                      required="true"
                      styleClass="col s12 m6">
@@ -118,7 +118,7 @@
         </i:inputText>
 
         <i:inputText id="plannedNetLoadingVolumeTon"
-                     label="#{applicationBundle['plannedNetLoadingVolumeTon']}"
+                     label="#{applicationBundle['plannedNetLoadingVolume']}, #{applicationBundle['tonnShort']}"
                      value="#{tankerloadEditor.plannedNetLoadingVolumeTon}"
                      styleClass="col s12 m6">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
@@ -128,24 +128,33 @@
                     partialSubmit="true"/>
         </i:inputText>
 
-        <i:inputText label="#{applicationBundle['actualLoadingVolumeTon']}"
-                     value="#{tankerloadEditor.actualLoadingVolumeTon}"
+        <i:inputText id="actualGrossLoadingVolume"
+                     label="#{applicationBundle['actualGrossLoadingVolume']}, #{applicationBundle['tonnShort']}"
+                     value="#{tankerloadEditor.getTotalShippedGross()}"
+                     disabled="true"
+                     styleClass="col s12 m6">
+            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    update="plannedNetLoadingVolumeTon"
+                    partialSubmit="true"/>
+        </i:inputText>
+
+        <i:inputText id="actualNetLoadingVolume"
+                     label="#{applicationBundle['actualNetLoadingVolume']}, #{applicationBundle['tonnShort']}"
+                     value="#{tankerloadEditor.getTotalShippedNet()}"
                      disabled="true"
                      styleClass="col s12 m6">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
 
-        <i:inputText label="#{applicationBundle['actualLoadingVolumeBarrel']}"
-                     value="#{tankerloadEditor.actualLoadingVolumeBarrel}"
+        <i:inputText id="actualLoadingVolumeBarrel"
+                     label="#{applicationBundle['actualLoadingVolumeBarrel']}"
+                     value="#{tankerloadEditor.getTotalShippedBarrels()}"
                      disabled="true"
                      styleClass="col s12 m6">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
-
-        <super:routeNodeChooser label="#{applicationBundle['unloadingPort']}"
-                                value="#{tankerload.destinationPoint}"
-                                shipmentCondition="#{tankerloadsManager.seaShipmentCondition}"
-                                styleClass="col s12 m6"/>
 
         <i:selectOneMenu value="#{tankerloadEditor.loadingStatus}"
                          label="#{applicationBundle['loadingStatus']}"
@@ -155,6 +164,11 @@
                            var="loadingStatusEnum"
                            itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
         </i:selectOneMenu>
+
+        <super:routeNodeChooser label="#{applicationBundle['unloadingPoint']}"
+                                value="#{tankerload.destinationPoint}"
+                                shipmentCondition="#{tankerloadsManager.seaShipmentCondition}"
+                                styleClass="col s12 m6"/>
     </div>
 
     <div class="editor-block">
@@ -270,7 +284,8 @@
                     <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     <p:ajax event="change"
                             process="@this"
-                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
+                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualGrossLoadingVolume"
                             partialSubmit="true"/>
                 </i:inputText>
             </p:column>
@@ -284,7 +299,8 @@
                     <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     <p:ajax event="change"
                             process="@this"
-                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
+                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualNetLoadingVolume"
                             partialSubmit="true"/>
                 </i:inputText>
             </p:column>
@@ -297,7 +313,8 @@
                     <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     <p:ajax event="change"
                             process="@this"
-                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
+                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:actualLoadingVolumeBarrel"
                             partialSubmit="true"/>
                 </i:inputText>
             </p:column>
