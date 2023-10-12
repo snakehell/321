@@ -110,13 +110,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     BigDecimal plannedNetLoadingVolumeTon;
 
     @Getter
-    BigDecimal actualLoadingVolumeTon;
-
-    @Getter
-    @Setter
-    BigDecimal actualLoadingVolumeBarrel;
-
-    @Getter
     @Setter
     PlanBatchDto planBatch;
 
@@ -148,7 +141,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     private void fillActualLoadingData() {
         actualLoadingDate = null;
-        actualLoadingVolumeTon = null;
         loadingStatus = LoadingStatus.AWAITING;
 
         if (tankerload.getId() == null) {
@@ -158,7 +150,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         tankerloadService.getActualLoadingData(tankerload.getId())
                 .ifPresent(actualLoadingData -> {
                     actualLoadingDate = actualLoadingData.getActualLoadingDate();
-                    actualLoadingVolumeTon = actualLoadingData.getShippedVolume();
                     loadingStatus = actualLoadingData.getLoadingStatus();
                 });
     }
@@ -224,7 +215,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .filter(li -> !uniqueSortedBuyers.contains(li.getCustomer()))
                 .forEach(li -> loadingInstructionsRows.add(new LoadingInstructionRow(li.getCustomer(), li)));
     }
-
 
     private void saveVolumes() {
         UomDto uomTon = uomService.getByCode(KsssCodeConstants.Uom.TON);
@@ -442,22 +432,20 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public BigDecimal getTotalShippedGross() {
-        return relatedShipments.stream()
-                .map(RelatedShipment::getShippedGross)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return getTotal(RelatedShipment::getShippedGross);
     }
 
     public BigDecimal getTotalShippedNet() {
-        return relatedShipments.stream()
-                .map(RelatedShipment::getShippedNet)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return getTotal(RelatedShipment::getShippedNet);
     }
 
     public BigDecimal getTotalShippedBarrels() {
+        return getTotal(RelatedShipment::getShippedBarrels);
+    }
+
+    public BigDecimal getTotal(Function<RelatedShipment, BigDecimal> mapper) {
         return relatedShipments.stream()
-                .map(RelatedShipment::getShippedBarrels)
+                .map(mapper)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
