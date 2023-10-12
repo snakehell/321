@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
@@ -48,6 +49,7 @@ public class LoadingInstructionEditor {
     final LoadingInstructionCopyStrategy copyStrategy;
     final TankerloadService tankerloadService;
     final UnloadPointService unloadPointService;
+    final TransshipmentActService transshipmentActService;
     final ResourceBundle loadingInstructionsBundle;
     final ResourceBundle messagesBundle;
 
@@ -71,6 +73,8 @@ public class LoadingInstructionEditor {
     List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
     @Getter
     boolean opened;
+    @Getter
+    boolean canDeleteDetails;
 
     @Getter
     @Setter
@@ -132,6 +136,11 @@ public class LoadingInstructionEditor {
                 .collect(Collectors.toList()));
 
         alreadyExistingPositions.addAll(details);
+
+        canDeleteDetails = !transshipmentActService.hasLinkedTransshipmentActPositions(
+                details.stream()
+                        .map(TankerloadPositionDto::getId)
+                        .collect(Collectors.toList()));
     }
 
     private void fillOilType() {
@@ -188,7 +197,8 @@ public class LoadingInstructionEditor {
     }
 
     private void saveTankerloadPositions() {
-        this.loadingInstruction.getTankerload().getTankerloadPositions().removeIf(details::contains);
+        this.loadingInstruction.getTankerload().getTankerloadPositions()
+                .removeIf(alreadyExistingPositions::contains);
         this.loadingInstruction.getTankerload().getTankerloadPositions().addAll(details);
     }
 

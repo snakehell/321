@@ -165,4 +165,8 @@ public class TransshipmentActService {
         return transshipmentActs.findTransshipmentActBy(positionCode, EntityCodeType.OUTBOUND)
                 .orElseThrow(() -> new NoSuchElementException("Unknown position code " + positionCode));
     }
+
+    public boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds) {
+        return transshipmentActs.hasLinkedTransshipmentActPositions(tankerloadPositionIds);
+    }
 }
