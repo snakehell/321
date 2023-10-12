@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.utils;
+package com.icicall.lukoil.superproject.web.converters;
 
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 
@@ -17,6 +17,7 @@ public class BusinessOperationsConverter implements Converter {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public String getAsString(FacesContext context, UIComponent component, Object value) {
         List<BusinessOperationDto> businessOperations = (List<BusinessOperationDto>) value;
 

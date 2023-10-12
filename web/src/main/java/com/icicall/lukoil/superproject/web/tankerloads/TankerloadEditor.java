@@ -10,7 +10,6 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -373,18 +372,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                         .build())
                 .collect(Collectors.toCollection(ArrayList::new));
         return documents;
-    }
-
-    public String getInstructionPosition() {
-        if (tankerload == null
-                || StringUtils.isBlank(tankerload.getLoadingOrderPosition())
-                || tankerload.getShippingDateSince() == null
-                || tankerload.getShippingDateTill() == null) {
-            return null;
-        }
-        return tankerload.getLoadingOrderPosition() + "|"
-                + DateUtils.getDateFormatter().format(tankerload.getShippingDateSince())
-                + "-" + DateUtils.getDateFormatter().format(tankerload.getShippingDateTill());
     }
 
     private String getConsignee(LoadingInstructionRow row) {

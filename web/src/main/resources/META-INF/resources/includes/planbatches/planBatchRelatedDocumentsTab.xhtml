@@ -1,0 +1,217 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
+                       var="PlanBatchType"/>
+
+    <div class="editor-block">
+        <div class="row">
+            <div class="row">
+                <h:outputText value="#{applicationBundle['acceptance']}"
+                              styleClass="editor-block-title"/>
+            </div>
+            <p:dataTable id="acceptanceActsTable"
+                         value="#{planBatchEditor.acceptanceActs}"
+                         var="acceptanceAct"
+                         tableStyleClass="if-data-table highlight"
+                         emptyMessage="#{dataTableBundle['noData']}">
+
+                <p:column styleClass="action"
+                          rendered="#{accessLevels.canWrite()}">
+                    <f:facet name="header">
+                        <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                        object="#{planBatchEditor.createAcceptanceAct()}"
+                                        parentComponent="planBatchEditorFormContainer"
+                                        afterSave="#{planBatchEditor.addChosenAcceptanceAct()}"
+                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceActsTable"
+                                        icon="fa fa-plus-circle"
+                                        title="#{portalBundle['add']}"
+                                        styleClass="btn-flat"/>
+                    </f:facet>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['documentNumber']}"
+                          styleClass="extra-short">
+                    <h:outputText value="#{acceptanceAct.number}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['documentDate']}"
+                          styleClass="date">
+                    <h:outputText value="#{acceptanceAct.date}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['operationPoint']}"
+                          styleClass="short-text">
+                    <h:outputText value="#{acceptanceAct.operationPointName}"/>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['receipt']}, #{applicationBundle['tonnShort']}"
+                          styleClass="numeric">
+                    <h:outputText value="#{acceptanceAct.volume}"/>
+                </p:column>
+
+                <p:columnGroup type="footer">
+                    <p:column styleClass="total" colspan="4">
+                        <f:facet name="footer">
+                            <h:outputText value="#{applicationBundle['total']}:"/>
+                        </f:facet>
+                    </p:column>
+
+                    <p:column styleClass="total numeric">
+                        <f:facet name="footer">
+                            <h:outputText value="#{planBatchEditor.totalAcceptanceActs}"/>
+                        </f:facet>
+                    </p:column>
+                </p:columnGroup>
+            </p:dataTable>
+        </div>
+
+        <div jsf:rendered="#{planBatchEditor.planBatch.shipmentCondition.sea}">
+            <div class="row">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['shipments']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+                <p:dataTable id="tankerloadPositionActsTable"
+                             value="#{planBatchEditor.tankerloadPositionActs}"
+                             var="position"
+                             tableStyleClass="if-data-table highlight"
+                             emptyMessage="#{dataTableBundle['noData']}">
+
+                    <p:column styleClass="action">
+                        <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                        object="#{planBatchEditor.getActByTankerloadPosition(position)}"
+                                        parentComponent="planBatchEditorFormContainer"
+                                        inspectBeforeShow="#{planBatchEditor.validateBeforeTransshipmentActEditing(position)}"
+                                        afterSave="#{planBatchEditor.updateTankerloadPositionAct()}"
+                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable"
+                                        icon="fa #{(empty position.transshipmentAct ? 'fa-plus-circle' : 'fa-pencil')}"
+                                        title="#{portalBundle[empty position.transshipmentAct ? 'create' : 'edit']}"
+                                        styleClass="btn-flat"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['tanker']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.tankerloadPosition.tankerload.tanker.displayName}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['loadingInstructionPosition']}"
+                              styleClass="short-text">
+                        <h:outputText
+                                value="#{instructionPositionNamingHelper.getPositionName(position.tankerloadPosition.tankerload)}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['loadingInstruction']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.tankerloadPosition.loadingInstruction.number}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['ordinalNumberShort']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{position.tankerloadPosition.billOfLadingPlanNumber}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['documentNumber']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.transshipmentAct.number}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['documentDate']}"
+                              styleClass="date">
+                        <h:outputText value="#{position.transshipmentAct.date}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['operationPoint']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.transshipmentAct.transshipmentPoint.name}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['shippedVolume']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{position.volume}"
+                                      rendered="#{not empty position.transshipmentAct}"/>
+                    </p:column>
+
+                    <p:columnGroup type="footer">
+                        <p:column styleClass="total" colspan="8">
+                            <f:facet name="footer">
+                                <h:outputText value="#{applicationBundle['total']}:"/>
+                            </f:facet>
+                        </p:column>
+
+                        <p:column styleClass="total numeric">
+                            <f:facet name="footer">
+                                <h:outputText value="#{planBatchEditor.totalTankerloadPositionActs}"/>
+                            </f:facet>
+                        </p:column>
+                    </p:columnGroup>
+                </p:dataTable>
+            </div>
+        </div>
+
+        <div jsf:rendered="#{planBatchEditor.planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                or planBatchEditor.planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}">
+            <div class="row">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['acceptanceToCommission']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+                <p:dataTable id="acceptanceToCommissionActsTable"
+                             value="#{planBatchEditor.acceptanceToCommissionActs}"
+                             var="act"
+                             tableStyleClass="if-data-table highlight"
+                             emptyMessage="#{dataTableBundle['noData']}">
+
+                    <p:column styleClass="action"
+                              rendered="#{accessLevels.canWrite()}">
+                        <f:facet name="header">
+                            <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                            object="#{planBatchEditor.createAcceptanceToCommissionAct()}"
+                                            parentComponent="planBatchEditorFormContainer"
+                                            afterSave="#{planBatchEditor.addChosenAcceptanceToCommissionAct()}"
+                                            renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceToCommissionActsTable"
+                                            icon="fa fa-plus-circle"
+                                            title="#{portalBundle['add']}"
+                                            styleClass="btn-flat"/>
+                        </f:facet>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['documentNumber']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{act.number}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['documentDate']}"
+                              styleClass="date">
+                        <h:outputText value="#{act.date}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['volumeTon']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{act.volume}"/>
+                    </p:column>
+
+                    <p:columnGroup type="footer">
+                        <p:column styleClass="total" colspan="3">
+                            <f:facet name="footer">
+                                <h:outputText value="#{applicationBundle['total']}:"/>
+                            </f:facet>
+                        </p:column>
+
+                        <p:column styleClass="total numeric">
+                            <f:facet name="footer">
+                                <h:outputText value="#{planBatchEditor.totalAcceptanceToCommissionActs}"/>
+                            </f:facet>
+                        </p:column>
+                    </p:columnGroup>
+                </p:dataTable>
+            </div>
+        </div>
+    </div>
+</ui:composition>

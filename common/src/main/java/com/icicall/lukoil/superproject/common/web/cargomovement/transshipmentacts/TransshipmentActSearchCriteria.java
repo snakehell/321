@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import lombok.Builder;
@@ -16,4 +17,6 @@ public class TransshipmentActSearchCriteria {
     CargoType cargoType;
     Collection<UUID> ids;
     Integer planBatchId;
+    UUID tankerloadPositionId;
+    ActionType actionType;
 }

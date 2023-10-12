@@ -5,8 +5,12 @@
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
 
     <div jsf:id="transshipmentActPositionEditor"
          jsf:rendered="#{transshipmentActPositionEditor.opened}"
@@ -48,6 +52,7 @@
 
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
+                                                   cargoType="#{CargoType.OIL_PRODUCT}"
                                                    disabled="#{position.deleted}"
                                                    styleClass="col s12 m6"/>
 

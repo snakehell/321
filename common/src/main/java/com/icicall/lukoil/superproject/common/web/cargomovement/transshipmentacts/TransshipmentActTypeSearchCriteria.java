@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.transshipmentacttypes;
+package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;

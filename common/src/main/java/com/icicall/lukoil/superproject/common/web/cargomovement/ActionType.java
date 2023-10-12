@@ -15,7 +15,7 @@ public enum ActionType {
     DISPATCH,
 
     /**
-     * Отгрузка.
+     * Прием на комиссию.
      */
     COMMISSION_ACCEPTANCE
 }

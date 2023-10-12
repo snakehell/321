@@ -22,7 +22,8 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TransshipmentActPositionDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
-    UUID id;
+    @Builder.Default
+    UUID id = UUID.randomUUID();
     @ToString.Exclude
     TransshipmentActDto transshipmentAct;
     TransshipmentActDto previousTransshipmentAct;

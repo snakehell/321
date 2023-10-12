@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
@@ -9,6 +10,7 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartySe
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
@@ -16,6 +18,7 @@ import com.icicall.lukoil.superproject.application.transportationorders.Transpor
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
@@ -29,16 +32,23 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
@@ -98,7 +108,10 @@ import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.text.MessageFormat.format;
 import static java.util.Objects.requireNonNullElse;
@@ -126,6 +139,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final SupplyDirectionService supplyDirectionService;
     final CounterpartyService counterpartyService;
     final CustomCargoDeclarationService customCargoDeclarationService;
+    final TransshipmentActTypeService transshipmentActTypeService;
+    final ShipmentConditionService shipmentConditionService;
     final TransportationOrderPlacementProcessor placementProcessor;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
@@ -153,7 +168,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     List<TransportationOrderDto> transportationOrders = Collections.emptyList();
 
     @Getter
-    List<PlanBatchTransshipmentActDto> transshipmentActs = Collections.emptyList();
+    List<PlanBatchTransshipmentActDto> acceptanceActs = Collections.emptyList();
+
+    @Getter
+    List<TankerloadPositionTransshipmentActDto> tankerloadPositionActs = Collections.emptyList();
+
+    @Getter
+    List<PlanBatchTransshipmentActDto> acceptanceToCommissionActs = Collections.emptyList();
 
     @Getter
     List<RelatedPlanBatchDto> relatedPlanBatches = new ArrayList<>();
@@ -200,6 +221,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     final List<TankerloadDto> availableTankerloads = new ArrayList<>();
 
+    TransshipmentActDto chosenTransshipmentAct;
+
+    TankerloadPositionTransshipmentActDto chosenTankerloadPosition;
+
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
@@ -216,9 +241,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillVolumeTon();
         fillOilTypes();
         fillServicePayments();
-        fillTranshipmentActs();
         fillTransportationContract();
         fillCounterparties();
+        fillAcceptanceActs();
+        fillTankerloadPositionActs();
+        fillAcceptanceToCommissionActs();
         fillRelatedPlanBatches();
         fillTransportationPlacementConfig();
     }
@@ -494,9 +521,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .build();
     }
 
-    private <T> BigDecimal getTotal(@NonNull List<OrderServicePaymentDto> payments,
-                                    Function<OrderServicePaymentDto, BigDecimal> getter) {
-        return payments.stream()
+    private <T> BigDecimal getTotal(List<T> list, Function<T, BigDecimal> getter) {
+        if (CollectionUtils.isEmpty(list)) {
+            return null;
+        }
+
+        return list.stream()
                 .map(getter)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -528,36 +558,98 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return String.format("%s (%s)", servicePayment.getService().getName(), orderService.getServiceType().getName());
     }
 
-    private void fillTranshipmentActs() {
+    private void fillAcceptanceActs() {
         if (planBatch.getId() == null) {
-            transshipmentActs = Collections.emptyList();
+            acceptanceActs = Collections.emptyList();
             return;
         }
 
         TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                 .planBatchId(planBatch.getId())
+                .actionType(ActionType.RECEIPT)
                 .build();
 
-        transshipmentActs = transshipmentActService.getActs(searchCriteria)
+        acceptanceActs = transshipmentActService.getActs(searchCriteria)
                 .stream()
-                .map(act -> {
-                    BigDecimal volume = act.getPositions()
-                            .stream()
-                            .filter(p -> p.getPlanBatch() != null)
-                            .filter(p -> Objects.equals(p.getPlanBatch().getId(), planBatch.getId()))
-                            .map(TransshipmentActPositionDto::getAmount)
-                            .filter(Objects::nonNull)
-                            .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
-                            .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .map(this::buildPlanBatchTransshipmentAct)
+                .collect(Collectors.toList());
+    }
 
-                    return PlanBatchTransshipmentActDto.builder()
-                            .operation(act.getOperation())
-                            .number(act.getNumber())
-                            .date(act.getDate())
-                            .volume(volume)
+    private void fillTankerloadPositionActs() {
+        if (planBatch.getId() == null
+                || !planBatch.getShipmentCondition().isSea()
+                || CollectionUtils.isEmpty(planBatchTankerloadPositions)) {
+
+            tankerloadPositionActs = Collections.emptyList();
+            return;
+        }
+
+        tankerloadPositionActs = planBatchTankerloadPositions.stream()
+                .map(p -> {
+
+                    TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
+                            .planBatchId(planBatch.getId())
+                            .tankerloadPositionId(p.getId())
+                            .build();
+
+                    TransshipmentActDto transshipmentAct = transshipmentActService.getActs(searchCriteria)
+                            .stream()
+                            .findFirst()
+                            .orElse(null);
+
+                    return TankerloadPositionTransshipmentActDto.builder()
+                            .transshipmentAct(transshipmentAct)
+                            .tankerloadPosition(p)
+                            .volume(getPositionVolume(transshipmentAct))
                             .build();
                 })
                 .collect(Collectors.toList());
+    }
+
+    private void fillAcceptanceToCommissionActs() {
+        if (planBatch.getId() == null) {
+            acceptanceToCommissionActs = Collections.emptyList();
+            return;
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+
+            TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
+                    .planBatchId(planBatch.getId())
+                    .actionType(ActionType.COMMISSION_ACCEPTANCE)
+                    .build();
+
+            acceptanceToCommissionActs = transshipmentActService.getActs(searchCriteria)
+                    .stream()
+                    .map(this::buildPlanBatchTransshipmentAct)
+                    .collect(Collectors.toList());
+        }
+    }
+
+    private PlanBatchTransshipmentActDto buildPlanBatchTransshipmentAct(@NonNull TransshipmentActDto transshipmentAct) {
+        return PlanBatchTransshipmentActDto.builder()
+                .transshipmentAct(transshipmentAct)
+                .number(transshipmentAct.getNumber())
+                .date(transshipmentAct.getDate())
+                .operationPointName(transshipmentAct.getTransshipmentPoint().getName())
+                .volume(getPositionVolume(transshipmentAct))
+                .build();
+    }
+
+    private BigDecimal getPositionVolume(TransshipmentActDto transshipmentAct) {
+        if (transshipmentAct == null) {
+            return BigDecimal.ZERO;
+        }
+
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> p.getPlanBatch() != null)
+                .filter(p -> Objects.equals(p.getPlanBatch().getId(), planBatch.getId()))
+                .map(TransshipmentActPositionDto::getAmount)
+                .filter(Objects::nonNull)
+                .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private void fillTransportationContract() {
@@ -1251,15 +1343,256 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return sumChildPlanBatches != null && sumChildPlanBatches.compareTo(volumeTon) == 0;
     }
 
-    @Getter
-    @Builder
-    @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class ServicePaymentTotalSumDto implements Serializable {
-        BigDecimal serviceCostForOneTonTotal;
-        BigDecimal paymentSumTotal;
-        BigDecimal taxSumTotal;
-        BigDecimal totalSumTotal;
-        String currency;
+    private boolean commissionOilWithoutTransportationBySea() {
+        return planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                && planBatch.getBusinessOperation().getShipmentCondition().isSea();
+    }
+
+    private void fillChosenTransshipmentAct(TransshipmentActTypeDto actType,
+                                            Operation operation,
+                                            ShipmentConditionDto shipmentCondition,
+                                            RouteNodeDto transshipmentPoint,
+                                            TankerloadPositionDto tankerloadPosition) {
+
+        String conversionTableNumber = extractField(planBatch.getSalesContract(),
+                ContractDto::getQuantityConversionTable);
+
+        VolumeWeightRecalculationParamDto param = VolumeWeightRecalculationParamDto.builder()
+                .id(UUID.randomUUID())
+                .qualityIndicator(OilQualityIndicator.CONVERSION_TABLE_NUMBER)
+                .stringValue(conversionTableNumber)
+                .build();
+
+        chosenTransshipmentAct = TransshipmentActDto.builder()
+                .actType(actType)
+                .operation(operation)
+                .cargoType(planBatch.getCargoType())
+                .shipmentCondition(shipmentCondition)
+                .transshipmentPoint(transshipmentPoint)
+                .build();
+
+        chosenTransshipmentAct.getVolumeWeightRecalculationParams().add(param);
+
+        UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON);
+
+        if (actType.getActionType() != ActionType.DISPATCH || commissionOilWithoutTransportationBySea()) {
+            TransshipmentActPositionDto position = buildTransshipmentActPosition(tankerloadPosition,
+                    BigDecimal.ZERO,
+                    uom,
+                    null);
+
+            chosenTransshipmentAct.getPositions().add(position);
+            return;
+        }
+
+        List<TransshipmentActPositionDto> positions = acceptanceActs.stream()
+                .map(p ->
+                        buildTransshipmentActPosition(tankerloadPosition, p.getVolume(), uom, p.getTransshipmentAct()))
+                .collect(Collectors.toList());
+
+        BigDecimal positionsTotalAmount = positions.stream()
+                .map(TransshipmentActPositionDto::getAmount)
+                .filter(Objects::nonNull)
+                .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal amount = extractField(tankerloadPosition, TankerloadPositionDto::getNetVolume);
+
+        if (amount == null || amount.compareTo(positionsTotalAmount) >= 0) {
+            chosenTransshipmentAct.getPositions().addAll(positions);
+            return;
+        }
+
+        List<TransshipmentActPositionDto> positionsByFifo = new ArrayList<>();
+        BigDecimal positionsTotalAmountByFifo = BigDecimal.ZERO;
+
+        for (TransshipmentActPositionDto position : positions) {
+            BigDecimal nextIterationTotal = positionsTotalAmountByFifo.add(position.getAmount().getValue());
+
+            if (nextIterationTotal.compareTo(amount) > 0) {
+                position.setAmount(AmountDto.builder()
+                        .value(amount.subtract(positionsTotalAmountByFifo))
+                        .uom(position.getAmount().getUom())
+                        .build());
+                positionsByFifo.add(position);
+                break;
+            } else {
+                positionsTotalAmountByFifo = nextIterationTotal;
+                positionsByFifo.add(position);
+            }
+        }
+
+        chosenTransshipmentAct.getPositions().addAll(positionsByFifo);
+    }
+
+    private TransshipmentActPositionDto buildTransshipmentActPosition(TankerloadPositionDto tankerloadPosition,
+                                                                      BigDecimal volume,
+                                                                      UomDto uom,
+                                                                      TransshipmentActDto previousTransshipmentAct) {
+        return TransshipmentActPositionDto.builder()
+                .transshipmentAct(chosenTransshipmentAct)
+                .planBatch(planBatch)
+                .tankerloadPosition(tankerloadPosition)
+                .previousTransshipmentAct(previousTransshipmentAct)
+                .amount(AmountDto.builder()
+                        .value(volume)
+                        .uom(uom)
+                        .build())
+                .build();
+    }
+
+    public TransshipmentActDto createAcceptanceAct() {
+        ShipmentConditionDto pipeShipmentCondition = shipmentConditionService.getByCode(PIPE);
+
+        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
+                .actionType(ActionType.RECEIPT)
+                .shipmentCondition(pipeShipmentCondition)
+                .build();
+
+        TransshipmentActTypeDto acceptanceActType = transshipmentActTypeService.getAll(searchCriteria)
+                .stream()
+                .findFirst()
+                .orElseThrow();
+
+        fillChosenTransshipmentAct(acceptanceActType, Operation.RECEIPT, pipeShipmentCondition, null, null);
+        return chosenTransshipmentAct;
+    }
+
+    public void addChosenAcceptanceAct() {
+        if (chosenTransshipmentAct == null) {
+            return;
+        }
+
+        acceptanceActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
+    }
+
+    public InspectionResult validateBeforeTransshipmentActEditing(
+            @NonNull TankerloadPositionTransshipmentActDto position) {
+
+        InspectionResult result = InspectionResult.createEmpty();
+
+        if (commissionOilWithoutTransportationBySea()) {
+            return result;
+        }
+
+        if (position.getTransshipmentAct() == null && CollectionUtils.isEmpty(acceptanceActs)) {
+            result.addError(messagesBundle.getString("needAddAcceptanceActs"));
+        }
+
+        return result;
+    }
+
+    public TransshipmentActDto getActByTankerloadPosition(@NonNull TankerloadPositionTransshipmentActDto position) {
+        chosenTankerloadPosition = position;
+
+        if (chosenTankerloadPosition.getTransshipmentAct() != null) {
+            chosenTransshipmentAct = chosenTankerloadPosition.getTransshipmentAct();
+            return chosenTransshipmentAct;
+        }
+
+        ShipmentConditionDto seaShipmentCondition = shipmentConditionService.getByCode(SEA);
+
+        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
+                .actionType(ActionType.DISPATCH)
+                .shipmentCondition(seaShipmentCondition)
+                .build();
+
+        TransshipmentActTypeDto shipmentActType = transshipmentActTypeService.getAll(searchCriteria)
+                .stream()
+                .findFirst()
+                .orElseThrow();
+
+        RouteNodeDto transshipmentPoint = getTransshipmentPointForAct();
+
+        Operation operation = planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                && planBatch.getBusinessOperation().getShipmentCondition().isSea()
+                ? Operation.RECEIPT
+                : Operation.DISPATCH;
+
+        fillChosenTransshipmentAct(shipmentActType,
+                operation,
+                seaShipmentCondition,
+                transshipmentPoint,
+                position.getTankerloadPosition());
+
+        return chosenTransshipmentAct;
+    }
+
+    private RouteNodeDto getTransshipmentPointForAct() {
+        if (planBatch.getBusinessOperation().isTransportable()
+                && planBatch.getBusinessOperation().getShipmentCondition().isSea()) {
+
+            return planBatch.getDeparturePort();
+        }
+
+        if (!planBatch.getBusinessOperation().isTransportable()
+                && planBatch.getBusinessOperation().getShipmentCondition().isSea()) {
+
+            return planBatch.getDeparturePoint();
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH
+                && planBatch.getBusinessOperation().getShipmentCondition().isRiver()) {
+
+            return planBatch.getDestinationPoint();
+        }
+
+        return null;
+    }
+
+    public void updateTankerloadPositionAct() {
+        if (chosenTankerloadPosition == null || chosenTransshipmentAct == null) {
+            return;
+        }
+
+        chosenTankerloadPosition.setTransshipmentAct(chosenTransshipmentAct);
+        chosenTankerloadPosition.setVolume(getPositionVolume(chosenTransshipmentAct));
+    }
+
+    public TransshipmentActDto createAcceptanceToCommissionAct() {
+        ShipmentConditionDto pipeShipmentCondition = shipmentConditionService.getByCode(PIPE);
+
+        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
+                .actionType(ActionType.COMMISSION_ACCEPTANCE)
+                .shipmentCondition(pipeShipmentCondition)
+                .build();
+
+        TransshipmentActTypeDto acceptanceActToCommissionType = transshipmentActTypeService.getAll(searchCriteria)
+                .stream()
+                .findFirst()
+                .orElseThrow();
+
+        fillChosenTransshipmentAct(acceptanceActToCommissionType,
+                Operation.DISPATCH,
+                pipeShipmentCondition,
+                null,
+                null);
+
+        return chosenTransshipmentAct;
+    }
+
+    public void addChosenAcceptanceToCommissionAct() {
+        if (chosenTransshipmentAct == null) {
+            return;
+        }
+
+        acceptanceToCommissionActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
+    }
+
+    public BigDecimal getTotalAcceptanceActs() {
+        return getTotal(acceptanceActs, PlanBatchTransshipmentActDto::getVolume);
+    }
+
+    public BigDecimal getTotalTankerloadPositionActs() {
+        List<TankerloadPositionTransshipmentActDto> positionsWithActs = tankerloadPositionActs.stream()
+                .filter(t -> t.getTransshipmentAct() != null)
+                .collect(Collectors.toList());
+
+        return getTotal(positionsWithActs, TankerloadPositionTransshipmentActDto::getVolume);
+    }
+
+    public BigDecimal getTotalAcceptanceToCommissionActs() {
+        return getTotal(acceptanceToCommissionActs, PlanBatchTransshipmentActDto::getVolume);
     }
 
     @Getter
@@ -1287,10 +1620,33 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     @Builder
     @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class ServicePaymentTotalSumDto implements Serializable {
+        BigDecimal serviceCostForOneTonTotal;
+        BigDecimal paymentSumTotal;
+        BigDecimal taxSumTotal;
+        BigDecimal totalSumTotal;
+        String currency;
+    }
+
+    @Getter
+    @Builder
+    @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class PlanBatchTransshipmentActDto implements Serializable {
+        TransshipmentActDto transshipmentAct;
         Operation operation;
         String number;
         LocalDate date;
+        String operationPointName;
+        BigDecimal volume;
+    }
+
+    @Getter
+    @Setter
+    @Builder
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class TankerloadPositionTransshipmentActDto implements Serializable {
+        TankerloadPositionDto tankerloadPosition;
+        TransshipmentActDto transshipmentAct;
         BigDecimal volume;
     }
 
