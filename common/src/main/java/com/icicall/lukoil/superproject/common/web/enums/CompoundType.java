@@ -5,12 +5,12 @@ package com.icicall.lukoil.superproject.common.web.enums;
  */
 public enum CompoundType {
     /**
-     * Компанудирование по сере.
+     * Компаундирование серы.
      */
     SULPHUR,
 
     /**
-     * Компаундирование по парафинам.
+     * Компаундирование парафинов.
      */
     PARAFFIN
 }
