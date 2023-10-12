@@ -29,24 +29,20 @@ public class OrderServicesSearchStrategy implements
     @Override
     public OrderServicesData findCorrespondingEntity(Collection<ServiceDto> dto,
                                                      Status.Builder<OrderServicesData> status) {
-        Optional<TransportationOrder> found = dto.stream()
+        Optional<String> orderId = dto.stream()
                 .findFirst()
                 .map(ServiceDto::getOrderId)
                 .map(ConversionUtils::convertToExistInteger)
-                .map(String::valueOf)
-                .flatMap(transportationOrderService::findByCode);
+                .map(String::valueOf);
+
+        Optional<TransportationOrder> found = orderId.flatMap(transportationOrderService::findByCode);
 
         if (found.isPresent()) {
             return new OrderServicesData(found.get());
         }
 
-        String orderId = dto.stream()
-                .findFirst()
-                .map(ServiceDto::getOrderId)
-                .orElse(null);
-
         status.addValidationError(ServiceDto.Fields.orderId,
-                format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId));
+                format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.orElse(null)));
         return null;
     }
 }

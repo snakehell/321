@@ -1,15 +1,19 @@
 package com.icicall.lukoil.superproject.upload.files.importer.orderservices;
 
 import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.Value;
 
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Objects;
+
+import static com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils.THOUSAND;
 
 @Value
 public class OrderServicesData {
@@ -36,6 +40,12 @@ public class OrderServicesData {
                 .orElseGet(() -> create(serviceDto));
         updated.add(orderService);
         return orderService;
+    }
+
+    BigDecimal getCargoVolumeMultiplier() {
+        return transportationOrder.getPlanBatch().getCargoType() == CargoType.OIL
+                ? THOUSAND
+                : BigDecimal.ONE;
     }
 
     private OrderService create(ServiceDto serviceDto) {

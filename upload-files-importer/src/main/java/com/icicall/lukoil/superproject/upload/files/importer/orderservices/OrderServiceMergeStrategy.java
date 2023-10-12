@@ -40,11 +40,14 @@ public class OrderServiceMergeStrategy implements DtoMergeStrategy<Collection<Se
     public void merge(Collection<ServiceDto> dto, OrderServicesData entity, Builder<OrderServicesData> status) {
         dto.forEach(serviceDto -> {
             OrderService orderService = entity.find(serviceDto);
-            map(orderService, serviceDto, status);
+            map(orderService, serviceDto, status, entity.getCargoVolumeMultiplier());
         });
     }
 
-    private void map(OrderService orderService, ServiceDto dto, Builder<OrderServicesData> status) {
+    private void map(OrderService orderService,
+                     ServiceDto dto,
+                     Builder<OrderServicesData> status,
+                     BigDecimal cargoVolumeMultiplier) {
         if (StringUtils.hasText(dto.getPeriod())) {
             YearMonth shippingPeriod = YearMonth.from(
                     ConversionUtils.convertToExistLocalDate(dto.getPeriod(), dateFormatter));
@@ -76,11 +79,11 @@ public class OrderServiceMergeStrategy implements DtoMergeStrategy<Collection<Se
         orderService.setProviderSerialNumber(
                 ConversionUtils.convertToExistInteger(dto.getServiceProviderOrderNumber()));
         orderService.setServiceSerialNumber(ConversionUtils.convertToExistInteger(dto.getServiceOrderNumber()));
-        orderService.setQuantityIn(convertToVolume(dto.getInput(), ConversionUtils.THOUSAND));
-        orderService.setQuantityOut(convertToVolume(dto.getOutput(), ConversionUtils.THOUSAND));
+        orderService.setQuantityIn(convertToVolume(dto.getInput(), cargoVolumeMultiplier));
+        orderService.setQuantityOut(convertToVolume(dto.getOutput(), cargoVolumeMultiplier));
 
         if (StringUtils.hasText(dto.getServiceLoss())) {
-            orderService.setLosses(convertToVolume(dto.getServiceLoss(), ConversionUtils.THOUSAND));
+            orderService.setLosses(convertToVolume(dto.getServiceLoss(), cargoVolumeMultiplier));
         }
 
         if (StringUtils.hasText(dto.getServiceLossRate())) {
