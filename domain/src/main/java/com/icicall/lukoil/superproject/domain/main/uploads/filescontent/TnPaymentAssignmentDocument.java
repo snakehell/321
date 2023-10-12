@@ -90,4 +90,10 @@ public class TnPaymentAssignmentDocument extends UploadDocumentContent {
      */
     @Column(name = "ZPORDNUM")
     String paymentAssignmentOrderNumber;
+
+    /**
+     * Поле с текстом документа.
+     */
+    @Column(name = "document_text")
+    String text;
 }

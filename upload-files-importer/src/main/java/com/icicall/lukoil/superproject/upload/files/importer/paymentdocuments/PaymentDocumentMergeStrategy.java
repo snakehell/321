@@ -2,18 +2,25 @@ package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status.Builder;
+import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,6 +30,7 @@ import java.util.regex.Pattern;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PaymentDocumentMergeStrategy
         implements DtoMergeStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> {
+    ApplicationEventPublisher publisher;
     DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
     @Override
@@ -47,6 +55,12 @@ public class PaymentDocumentMergeStrategy
                     4,
                     dto.getText(),
                     paymentDocument::setDocumentPostfix);
+
+            UploadDocumentDto document = buildUploadDocument(dto.getText().getBytes(StandardCharsets.UTF_8),
+                    buildFileName(paymentDocument));
+            paymentDocument.setDocumentHeaderId(document.getHeader().getId());
+
+            publisher.publishEvent(new SaveUploadedFileEvent(document));
         } else {
             paymentDocument.setDocumentType(dto.getDocumentType());
 
@@ -67,6 +81,26 @@ public class PaymentDocumentMergeStrategy
 
             paymentDocument.setDocumentField(dto.getDocumentField());
         }
+    }
+
+    private String buildFileName(PaymentDocument paymentDocument) {
+        return String.format("%s_%s.txt",
+                paymentDocument.getPaymentAssignmentNumber(),
+                paymentDocument.getDocumentPostfix());
+    }
+
+    private UploadDocumentDto buildUploadDocument(byte[] content, String fileName) {
+        UploadDocumentHeaderDto uploadDocumentHeaderDto = UploadDocumentHeaderDto.builder()
+                .id(UUID.randomUUID())
+                .fileName(fileName)
+                .contentType("text/plain")
+                .state(UploadDocumentState.CREATED)
+                .build();
+
+        return UploadDocumentDto.builder()
+                .header(uploadDocumentHeaderDto)
+                .content(content)
+                .build();
     }
 
     private void extractText(String pattern, int group, String text, Consumer<String> setter) {
