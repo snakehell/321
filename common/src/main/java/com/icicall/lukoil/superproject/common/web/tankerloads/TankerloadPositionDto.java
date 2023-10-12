@@ -20,7 +20,8 @@ import java.util.UUID;
 public class TankerloadPositionDto implements Serializable, Identifiable<UUID> {
 
     @EqualsAndHashCode.Include
-    UUID id;
+    @Builder.Default
+    UUID id = UUID.randomUUID();
     Integer billOfLadingPlanNumber;
     @ToString.Exclude
     PlanBatchDto planBatch;

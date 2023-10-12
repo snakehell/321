@@ -22,6 +22,7 @@ import javax.persistence.EntityManager;
 import javax.validation.constraints.NotEmpty;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,6 +34,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITI
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectDistinct;
+import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.selectOne;
 
 @Repository
@@ -174,5 +176,12 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                         .and(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(tankerloadPositionId)))
                 .limit(1);
         return jooq.fetchOptional(query, TransshipmentAct.class);
+    }
+
+    @Override
+    public boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds) {
+        var query = selectFrom(TRANSSHIPMENT_ACT_POSITIONS)
+                .where(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.in(tankerloadPositionIds));
+        return jooq.create().fetchExists(query);
     }
 }

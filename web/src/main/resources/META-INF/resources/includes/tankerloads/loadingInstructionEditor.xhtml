@@ -158,6 +158,7 @@
                                                 action="#{loadingInstructionEditor.removeDetail(detail)}"
                                                 process="@this"
                                                 update="detailsTable"
+                                                rendered="#{loadingInstructionEditor.canDeleteDetails}"
                                                 partialSubmit="true"
                                                 styleClass="btn-flat">
                                             <p:confirm header="#{portalBundle['deleteRecord']}"

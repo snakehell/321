@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration
 import lombok.NonNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,4 +38,6 @@ public interface TransshipmentActs {
                                                       @NonNull EntityCodeType entityCodeType);
 
     Optional<TransshipmentAct> findActByTankerloadPositionId(@NonNull UUID tankerloadPositionId);
+
+    boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
 }
