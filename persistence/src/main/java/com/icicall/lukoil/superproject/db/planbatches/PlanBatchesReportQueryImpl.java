@@ -363,6 +363,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     PLAN_BATCHES.DEPARTURE_POINT_ID.eq(searchCriteria.getDeparturePoint().getId()));
         }
 
+        if (searchCriteria.getMarket() != null) {
+            condition = condition.and(PLAN_BATCHES.MARKET.eq(searchCriteria.getMarket().name()));
+        }
+
         return condition;
     }
 

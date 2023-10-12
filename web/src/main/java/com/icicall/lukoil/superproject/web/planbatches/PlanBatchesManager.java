@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -33,6 +34,7 @@ import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.MarketFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.PlanBatchTypeFilterConverter;
@@ -352,6 +354,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<Boolean> headLossCalculatedFilter;
         WorkplaceFilter<SubsoilTractDto> subsoilTractFilter;
         WorkplaceFilter<Boolean> subsoilTractsIncludedFilter;
+        WorkplaceFilter<Market> marketFilter;
 
         final String userId;
         final String userName;
@@ -373,6 +376,7 @@ public class PlanBatchesManager implements Serializable {
         Boolean headLossCalculated;
         SubsoilTractDto subsoilTract;
         Boolean subsoilTractsIncluded;
+        Market market;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -390,7 +394,8 @@ public class PlanBatchesManager implements Serializable {
                        BusinessOperationsFilterConverter businessOperationsFilterConverter,
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
-                       SubsoilTractFilterConverter subsoilTractFilterConverter) {
+                       SubsoilTractFilterConverter subsoilTractFilterConverter,
+                       MarketFilterConverter marketFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.userId = currentUser.getId();
@@ -409,7 +414,8 @@ public class PlanBatchesManager implements Serializable {
                     businessOperationsFilterConverter,
                     counterpartiesFilterConverter,
                     routeNodeFilterConverter,
-                    subsoilTractFilterConverter);
+                    subsoilTractFilterConverter,
+                    marketFilterConverter);
 
             setFiltersValues(availableCargoTypes);
         }
@@ -427,7 +433,8 @@ public class PlanBatchesManager implements Serializable {
                                    BusinessOperationsFilterConverter businessOperationsFilterConverter,
                                    CounterpartiesFilterConverter counterpartiesFilterConverter,
                                    RouteNodeFilterConverter routeNodeFilterConverter,
-                                   SubsoilTractFilterConverter subsoilTractFilterConverter) {
+                                   SubsoilTractFilterConverter subsoilTractFilterConverter,
+                                   MarketFilterConverter marketFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
@@ -449,6 +456,7 @@ public class PlanBatchesManager implements Serializable {
             headLossCalculatedFilter = WorkplaceFilter.ofBoolean("headLossCalculatedFilter");
             subsoilTractFilter = new WorkplaceFilter<>("subsoilTractFilter", subsoilTractFilterConverter);
             subsoilTractsIncludedFilter = WorkplaceFilter.ofBoolean("subsoilTractsIncludedFilter");
+            marketFilter = new WorkplaceFilter<>("marketFilter", marketFilterConverter);
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
@@ -494,6 +502,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             subsoilTractsIncluded = workplaceSettings.getFilterValue(subsoilTractsIncludedFilter)
                     .orElse(null);
+            market = workplaceSettings.getFilterValue(marketFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -515,6 +525,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(headLossCalculatedFilter, headLossCalculated);
             workplaceSettings.setFilterValue(subsoilTractFilter, subsoilTract);
             workplaceSettings.setFilterValue(subsoilTractsIncludedFilter, subsoilTractsIncluded);
+            workplaceSettings.setFilterValue(marketFilter, market);
             workplaceSettings.save();
         }
 
@@ -543,6 +554,7 @@ public class PlanBatchesManager implements Serializable {
                     .headLossCalculated(headLossCalculated)
                     .subsoilTract(subsoilTract)
                     .subsoilTractsIncluded(subsoilTractsIncluded)
+                    .market(market)
                     .build();
         }
 

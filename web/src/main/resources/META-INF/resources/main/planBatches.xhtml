@@ -24,6 +24,8 @@
                            var="CargoType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                            var="ContractType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Market"
+                           var="Market"/>
 
         <div id="planBatchesContainer" class="extra-wide-container">
             <h:form id="planBatchesForm">
@@ -42,6 +44,14 @@
                                               styleClass="value">
                                     <f:converter converterId="LocalizedYearMonthConverter"/>
                                 </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.market}">
+                                <h:outputText value="#{applicationBundle['market']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchesManager.filters.market)}"
+                                              styleClass="value"/>
                             </div>
 
                             <div class="col s12 m4"
@@ -227,6 +237,15 @@
                             <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
                                                 value="#{filters.shippingPeriod}"
                                                 styleClass="col s12 m6 xl12"/>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['market']}"
+                                             value="#{filters.market}">
+                                <f:selectItem/>
+                                <f:selectItems value="#{Market.values()}"
+                                               var="market"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
+                            </i:selectOneMenu>
 
                             <i:selectOneMenu value="#{filters.planBatchType}"
                                              label="#{applicationBundle['planBatchType']}"
