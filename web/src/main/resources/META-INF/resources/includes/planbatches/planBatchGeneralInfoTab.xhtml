@@ -339,6 +339,7 @@
                                                     : applicationBundle['forLowerCase']}"
                                        rendered="#{businessOperation.transportable and not empty planBatch.market}"
                                        required="true"
+                                       roles="#{planBatchType eq PlanBatchType.OIL_PRODUCTS and planBatch.market eq Market.INTERNAL ? [Role.LGO] : null}"
                                        styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS and planBatch.market eq Market.INTERNAL ? 'm6' : 'm3'}"/>
 
             <super:counterpartyChooser value="#{planBatch.resourceOwner}"
