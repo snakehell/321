@@ -117,8 +117,8 @@ public class ContractsImpl implements Contracts {
 
         if (searchCriteria.getStartDate() != null && searchCriteria.getEndDate() != null) {
             condition = condition.and(
-                    CONTRACTS.START_DATE.le(searchCriteria.getEndDate())
-                            .and(CONTRACTS.END_DATE.ge(searchCriteria.getStartDate())));
+                    (CONTRACTS.START_DATE.isNull().or(CONTRACTS.START_DATE.le(searchCriteria.getStartDate())))
+                            .and(CONTRACTS.END_DATE.isNull().or(CONTRACTS.END_DATE.ge(searchCriteria.getEndDate()))));
         }
 
         return condition;

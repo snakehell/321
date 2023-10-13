@@ -64,6 +64,9 @@
                                      temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
                                      fullCustomCargoDeclarationRegistrationDate
+                                     purchaseDataContract
+                                     salesDataContract
+                                     transportationContractChooser
                                      planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
                              partialSubmit="true"/>
 
@@ -126,6 +129,7 @@
                                        contractType="#{ContractType.MM}"
                                        cargoType="#{planBatch.cargoType}"
                                        customer="#{planBatch.producer}"
+                                       period="#{planBatch.shippingPeriod}"
                                        required="true"
                                        disabled="#{planBatchEditor.transportOrderDataReceived or empty planBatch.producer}"
                                        rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
@@ -176,6 +180,7 @@
                                        customer="#{planBatchType eq PlanBatchType.AGENT_OIL
                                                     ? planBatch.producer
                                                     : planBatch.customer}"
+                                       period="#{planBatch.shippingPeriod}"
                                        required="true"
                                        rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
@@ -357,6 +362,7 @@
                                    tradeDocumentTypes="#{[TradeDocumentType.SERVICES]}"
                                    division="#{planBatch.cargoType.division}"
                                    rendered="#{businessOperation.transportable}"
+                                   period="#{planBatch.shippingPeriod}"
                                    required="true"
                                    disabled="#{not empty planBatchEditor.transportationOrders}"
                                    styleClass="col s12 m6"/>
