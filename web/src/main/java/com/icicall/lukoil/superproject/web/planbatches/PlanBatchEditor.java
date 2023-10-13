@@ -401,7 +401,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getMarket() == null) {
             planBatch.setMarket(planBatch.getBusinessOperation().getMarket());
         }
-        updateTransportationTariffPayer();
+
+        if (planBatch.getTransportationTariffPayer() == null) {
+            updateTransportationTariffPayer();
+        }
 
         ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
         if (shipmentConditions.getVisibleValues().contains(shipmentCondition)) {
