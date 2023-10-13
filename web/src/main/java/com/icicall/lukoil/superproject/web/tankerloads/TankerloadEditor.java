@@ -443,7 +443,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         return getTotal(RelatedShipment::getShippedBarrels);
     }
 
-    public BigDecimal getTotal(Function<RelatedShipment, BigDecimal> mapper) {
+    private BigDecimal getTotal(Function<RelatedShipment, BigDecimal> mapper) {
         return relatedShipments.stream()
                 .map(mapper)
                 .filter(Objects::nonNull)
