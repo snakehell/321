@@ -48,4 +48,11 @@ public class OilType {
     @Column(name = "name", nullable = false)
     @NotBlank
     String name;
+
+    /**
+     * Наименование (англ).
+     */
+    @Column(name = "english_name", nullable = false)
+    @NotBlank
+    String englishName;
 }
