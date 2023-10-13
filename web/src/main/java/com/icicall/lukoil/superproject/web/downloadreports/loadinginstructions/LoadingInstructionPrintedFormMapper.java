@@ -131,7 +131,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
             return null;
         }
 
-        return extractField(loadingInstruction.getOilType(), OilTypeDto::getName);
+        return extractField(loadingInstruction.getOilType(), OilTypeDto::getEnglishName);
     }
 
     @Named(FORMAT_POSITION_INFO)
@@ -444,6 +444,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .map(pb -> extractField(pb.getTransportationOrder(),
                         TransportationOrderDto::getRouteTelegramNumber))
                 .filter(Objects::nonNull)
+                .map(number -> number.replaceAll("\\D+$", ""))
                 .sorted(String::compareTo)
                 .collect(Collectors.joining(", "));
 

@@ -20,4 +20,5 @@ public class OilTypeDto implements Serializable, Identifiable<UUID> {
     UUID id;
     String code;
     String name;
+    String englishName;
 }
