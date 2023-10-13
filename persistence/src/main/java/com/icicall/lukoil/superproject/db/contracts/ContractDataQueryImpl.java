@@ -135,6 +135,12 @@ public class ContractDataQueryImpl implements ContractDataQuery {
             condition = condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
         }
 
+        if (searchCriteria.getStartDate() != null && searchCriteria.getEndDate() != null) {
+            condition = condition.and(
+                    (CONTRACTS.START_DATE.isNull().or(CONTRACTS.START_DATE.le(searchCriteria.getStartDate())))
+                            .and(CONTRACTS.END_DATE.isNull().or(CONTRACTS.END_DATE.ge(searchCriteria.getEndDate()))));
+        }
+
         return condition;
     }
 }

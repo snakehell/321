@@ -9,6 +9,7 @@ import org.springframework.util.CollectionUtils;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import java.time.YearMonth;
 import java.util.List;
 
 @FacesComponent(ContractChooser.COMPONENT_TYPE)
@@ -18,7 +19,7 @@ public class ContractChooser extends UINamingContainer {
     public ContractSearchCriteria getSearchCriteria() {
         CounterpartyDto customer = getCustomer();
 
-        return ContractSearchCriteria.builder()
+        var contractSearchCriteriaBuilder = ContractSearchCriteria.builder()
                 .numberTemplate(getNumberTemplate())
                 .customerId(customer == null
                         ? null
@@ -28,8 +29,16 @@ public class ContractChooser extends UINamingContainer {
                         : null)
                 .contractType(getType())
                 .tradeDocumentTypes(getDocumentTypes())
-                .division(getDivision())
-                .build();
+                .division(getDivision());
+
+        YearMonth period = getPeriod();
+        if (period != null) {
+            contractSearchCriteriaBuilder
+                    .startDate(period.atDay(1))
+                    .endDate(period.atEndOfMonth());
+        }
+
+        return contractSearchCriteriaBuilder.build();
     }
 
     public String getNumberTemplate() {
@@ -106,6 +115,10 @@ public class ContractChooser extends UINamingContainer {
         return (Division) getStateHelper().eval(PropertyKeys.division);
     }
 
+    private YearMonth getPeriod() {
+        return (YearMonth) getStateHelper().eval(PropertyKeys.period);
+    }
+
     private enum PropertyKeys {
         numberTemplate,
         customer,
@@ -114,6 +127,7 @@ public class ContractChooser extends UINamingContainer {
         type,
         tradeDocumentTypes,
         documentTypes,
-        division
+        division,
+        period
     }
 }
