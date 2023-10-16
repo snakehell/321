@@ -41,7 +41,8 @@
 
                 <p:column headerText="#{applicationBundle['status']}"
                           styleClass="short-text">
-                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, requestItem.status)}"/>
+                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, requestItem.status)}"
+                                  rendered="#{not empty requestItem.status}"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['received']}"

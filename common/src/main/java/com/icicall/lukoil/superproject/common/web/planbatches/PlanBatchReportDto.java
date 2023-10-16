@@ -34,6 +34,8 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     @EqualsAndHashCode.Include
     Integer id;
     TransferStatus transferStatus;
+    TransferStatus paymentAssignmentTransferStatus;
+    TransferStatus routeTelegramTransferStatus;
     PlanBatchType planBatchType;
     String producerName;
     String supplyDirectionName;

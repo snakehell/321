@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesReportQuery;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
@@ -34,6 +35,7 @@ import org.jooq.JSON;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.jooq.Table;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -53,6 +55,7 @@ import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
@@ -66,6 +69,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_LICENCES;
 import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_TRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
@@ -140,11 +144,25 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val subsoilTractsVolumesWithLicenceField = field("subsoil_tract_volume_with_licence_info", JSON.class);
         val subsoilTractsVolumesWithLicence = buildSubsoilTractVolumeWithLicence(PLAN_BATCHES.ID,
                 subsoilTractsVolumesWithLicenceField);
+        val currentPaymentAssignmentRequestStatus =
+                buildCurrentRequestStatus(lastUnloadedOrdersTable.field(ID).cast(String.class),
+                        DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES,
+                        DataFlow.PAYMENT_ASSIGNMENTS)
+                .asTable("payment_assignment_transfer_status");
+        val currentRouteTelegramRequestStatus =
+                buildCurrentRequestStatus(lastUnloadedOrdersTable.field(ID).cast(String.class),
+                        DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES,
+                        DataFlow.ROUTE_TELEGRAMS)
+                .asTable("route_telegram_transfer_status");
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(PLAN_BATCHES.ID,
                         coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS),
+                        currentPaymentAssignmentRequestStatus.field(STATUS),
+                        currentRouteTelegramRequestStatus.field(STATUS),
                         PLAN_BATCHES.INTEGRATION_VERSION,
                         BUSINESS_OPERATIONS.CODE,
                         BUSINESS_OPERATIONS.NAME,
@@ -217,6 +235,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                             .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                     .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
                 .outerApply(currentRequestStatus)
+                .outerApply(currentPaymentAssignmentRequestStatus)
+                .outerApply(currentRouteTelegramRequestStatus)
                 .outerApply(pipeTransportationValues)
                 .crossApply(subsoilTractsVolumesWithLicence)
                 .where(buildCondition(searchCriteria,
@@ -239,10 +259,11 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     transportationOrderTypeConverter,
                     readinessStatusConverter,
                     lastUnloadedOrdersTable,
+                    currentPaymentAssignmentRequestStatus,
+                    currentRouteTelegramRequestStatus,
                     pipeTransportationValues,
                     List.of(subsoilTractsVolumesWithLicenceByPlanBatchId));
         });
-
     }
 
     private PlanBatchReportDto convert(Record row,
@@ -254,6 +275,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        TransportationOrderTypeConverter transportationOrderTypeConverter,
                                        ReadinessStatusConverter readinessStatusConverter,
                                        Table<? extends Record> lastUnloadOrders,
+                                       Table<? extends Record> currentPaymentAssignmentRequestStatus,
+                                       Table<? extends Record> currentRouteTelegramRequestStatus,
                                        Select<? extends Record> pipeTransportationValues,
                                        List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsVolumesWithLicence) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
@@ -263,6 +286,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         return PlanBatchReportDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
                 .transferStatus(row.get(STATUS, transferStatusConverter))
+                .paymentAssignmentTransferStatus(
+                        row.get(currentPaymentAssignmentRequestStatus.field(STATUS), transferStatusConverter))
+                .routeTelegramTransferStatus(
+                        row.get(currentRouteTelegramRequestStatus.field(STATUS), transferStatusConverter))
                 .planBatchType(planBatchType)
                 .producerName(row.get(COUNTERPARTIES.NAME))
                 .supplyDirectionName(row.get(SUPPLY_DIRECTIONS.NAME))

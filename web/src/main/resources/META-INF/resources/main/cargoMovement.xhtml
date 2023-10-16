@@ -13,7 +13,10 @@
 
     <ui:define name="prContent">
         <ui:include src="/dialogs/createTransshipmentActPopup.xhtml"/>
+        <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
 
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransferStatus"
+                           var="TransferStatus"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.Operation"
@@ -344,6 +347,14 @@
                             <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
                                                     value="#{filters.destinationPoint}"
                                                     styleClass="col s12 m6 xl12"/>
+
+                            <i:selectManyMenu value="#{filters.transferStatuses}"
+                                              label="#{applicationBundle['transferStatus']}"
+                                              styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{TransferStatus.values()}"
+                                               var="transferStatus"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
+                            </i:selectManyMenu>
                         </div>
                     </f:facet>
 
@@ -486,8 +497,24 @@
                         </p:column>
 
                         <p:column id="transferStatus"
-                                  headerText="#{portalBundle['status']}"
+                                  headerText="#{applicationBundle['primaryDocumentsShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                  styleClass="action #{columnVisibilityHelper.styleColumn}"
+                                  toggleable="false">
+                            <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
+                                           styleClass="btn-flat"
+                                           rendered="#{item.transferStatus != TransferStatus.UNAVAILABLE}"
+                                           listener="#{requestHistoryPopup.prepare(cargoMovementManager.getTransshipmentActRequestHistory(item.id))}"
+                                           render=":requestHistoryPopupForm:requestHistoryPopup:content">
+                                <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
+                            </i:popupHandle>
+                        </p:column>
+
+                        <p:column id="status"
+                                  headerText="#{portalBundle['status']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('status')}"
                                   styleClass="extra-short"
                                   toggleable="false"
                                   sortBy="#{item.cargoMovementStatus}">

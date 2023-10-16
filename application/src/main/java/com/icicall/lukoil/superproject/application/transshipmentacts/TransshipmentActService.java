@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
@@ -9,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
@@ -28,8 +30,10 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -42,6 +46,7 @@ public class TransshipmentActService {
     RequestedEntitiesFindQuery<TransshipmentActPosition> requestedPositionsFindQuery;
     RequestedEntitiesFindQuery<TransshipmentAct> requestedActsFindQuery;
     IntegrationResponseProcessableCheckQuery<TransshipmentAct> integrationResponseProcessableCheckQuery;
+    IntegrationRequestHistoryQuery<TransshipmentAct> integrationRequestHistoryQuery;
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
@@ -168,5 +173,15 @@ public class TransshipmentActService {
 
     public boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds) {
         return transshipmentActs.hasLinkedTransshipmentActPositions(tankerloadPositionIds);
+    }
+
+    public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID id) {
+        Collection<String> positionIds = transshipmentActs.get(id)
+                .getPositions()
+                .stream()
+                .map(p -> p.getExternalCode(EntityCodeType.OUTBOUND))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        return integrationRequestHistoryQuery.perform(String.valueOf(id), positionIds, DataFlow.ACTS);
     }
 }

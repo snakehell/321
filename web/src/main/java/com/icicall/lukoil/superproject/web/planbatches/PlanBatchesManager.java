@@ -200,6 +200,20 @@ public class PlanBatchesManager implements Serializable {
         return Collections.emptyList();
     }
 
+    public Collection<RequestHistory> getPaymentAssignmentRequestHistory(UUID transportationOrderId) {
+        if (transportationOrderId != null) {
+            return transportationOrderService.getPaymentAssignmentRequestHistory(transportationOrderId);
+        }
+        return Collections.emptyList();
+    }
+
+    public Collection<RequestHistory> getRouteTelegramRequestHistory(UUID transportationOrderId) {
+        if (transportationOrderId != null) {
+            return transportationOrderService.getRouteTelegramRequestHistory(transportationOrderId);
+        }
+        return Collections.emptyList();
+    }
+
     public String getLabelForTransportationOrderHyperlink(PlanBatchReportDto planBatch) {
         TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
 
