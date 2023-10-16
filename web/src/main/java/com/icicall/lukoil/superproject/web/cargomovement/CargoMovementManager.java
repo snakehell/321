@@ -16,7 +16,9 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
@@ -29,6 +31,7 @@ import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ShipmentConditionFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransshipmentActTypesFilterConverter;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
@@ -46,6 +49,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -187,6 +191,14 @@ public class CargoMovementManager implements Serializable {
         return transshipmentActTypesKeeper.getValues();
     }
 
+    public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID transshipmentActId) {
+        if (transshipmentActId != null) {
+            return transshipmentActService.getTransshipmentActRequestHistory(transshipmentActId);
+        }
+
+        return Collections.emptyList();
+    }
+
     @Component
     @ViewScoped
     @Getter
@@ -212,6 +224,7 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<RouteNodeDto> departurePointFilter;
         WorkplaceFilter<RouteNodeDto> destinationPointFilter;
         WorkplaceFilter<Collection<TransshipmentActTypeDto>> transshipmentActTypesFilter;
+        WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
 
         final User currentUser;
 
@@ -232,6 +245,7 @@ public class CargoMovementManager implements Serializable {
         RouteNodeDto departurePoint;
         RouteNodeDto destinationPoint;
         List<TransshipmentActTypeDto> transshipmentActTypes;
+        List<TransferStatus> transferStatuses;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -245,7 +259,8 @@ public class CargoMovementManager implements Serializable {
                        TankerFilterConverter tankerFilterConverter,
                        StringFilterConverter stringFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
-                       TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter) {
+                       TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
+                       TransferStatusesFilterConverter transferStatusesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.currentUser = currentUser;
@@ -260,7 +275,8 @@ public class CargoMovementManager implements Serializable {
                     tankerFilterConverter,
                     stringFilterConverter,
                     routeNodeFilterConverter,
-                    transshipmentActTypesFilterConverter);
+                    transshipmentActTypesFilterConverter,
+                    transferStatusesFilterConverter);
 
             setFiltersValues();
         }
@@ -275,7 +291,8 @@ public class CargoMovementManager implements Serializable {
                                    TankerFilterConverter tankerFilterConverter,
                                    StringFilterConverter stringFilterConverter,
                                    RouteNodeFilterConverter routeNodeFilterConverter,
-                                   TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter) {
+                                   TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
+                                   TransferStatusesFilterConverter transferStatusesFilterConverter) {
 
             reportDataTypeFilter = new WorkplaceFilter<>("reportDataTypeFilter", reportDataTypeFilterConverter);
             operationFilter = new WorkplaceFilter<>("operationFilter", operationFilterConverter);
@@ -296,7 +313,7 @@ public class CargoMovementManager implements Serializable {
             destinationPointFilter = new WorkplaceFilter<>("destinationPointFilter", routeNodeFilterConverter);
             transshipmentActTypesFilter = new WorkplaceFilter<>("transshipmentActTypesFilter",
                     transshipmentActTypesFilterConverter);
-
+            transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
         }
 
         private void setFiltersValues() {
@@ -334,6 +351,8 @@ public class CargoMovementManager implements Serializable {
                     .orElse(null);
             transshipmentActTypes = new ArrayList<>(workplaceSettings.getFilterValue(transshipmentActTypesFilter)
                     .orElse(new ArrayList<>()));
+            transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
+                    .orElse(new ArrayList<>()));
         }
 
         void save() {
@@ -354,6 +373,7 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(departurePointFilter, departurePoint);
             workplaceSettings.setFilterValue(destinationPointFilter, destinationPoint);
             workplaceSettings.setFilterValue(transshipmentActTypesFilter, transshipmentActTypes);
+            workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.save();
         }
 
@@ -377,6 +397,7 @@ public class CargoMovementManager implements Serializable {
                     .destinationPoint(destinationPoint)
                     .username(currentUser.getUsername())
                     .transshipmentActTypes(transshipmentActTypes)
+                    .transferStatuses(transferStatuses)
                     .build();
         }
     }

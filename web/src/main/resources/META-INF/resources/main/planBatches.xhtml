@@ -566,13 +566,11 @@
                             </i:dropdown>
                         </p:column>
 
-                        <p:column id="transferStatus"
-                                  displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
+                        <p:column id="planBatchTransferStatus"
+                                  displayPriority="#{columnOrderController.getColumnNumber('planBatchTransferStatus')}"
+                                  headerText="#{applicationBundle['planBatchShort']}"
                                   styleClass="action"
                                   toggleable="false">
-                            <f:facet name="header">
-                                <i class="fa fa-exchange"/>
-                            </f:facet>
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
@@ -580,6 +578,36 @@
                                            listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
+                            </i:popupHandle>
+                        </p:column>
+
+                        <p:column id="paymentAssignmentTransferStatus"
+                                  displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentTransferStatus')}"
+                                  headerText="#{applicationBundle['paymentAssignmentShort']}"
+                                  styleClass="action"
+                                  toggleable="false">
+                            <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.paymentAssignmentTransferStatus)}"
+                                           styleClass="btn-flat"
+                                           rendered="#{not empty item.paymentAssignmentTransferStatus}"
+                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getPaymentAssignmentRequestHistory(item.lastUnloadedOrder.id))}"
+                                           render=":requestHistoryPopupForm:requestHistoryPopup:content">
+                                <i class="fa fa-circle #{item.paymentAssignmentTransferStatus.styleClass}"/>
+                            </i:popupHandle>
+                        </p:column>
+
+                        <p:column id="routeTelegramTransferStatus"
+                                  displayPriority="#{columnOrderController.getColumnNumber('routeTelegramTransferStatus')}"
+                                  headerText="#{applicationBundle['routeTelegramShort']}"
+                                  styleClass="action"
+                                  toggleable="false">
+                            <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.routeTelegramTransferStatus)}"
+                                           styleClass="btn-flat"
+                                           rendered="#{not empty item.routeTelegramTransferStatus}"
+                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getRouteTelegramRequestHistory(item.lastUnloadedOrder.id))}"
+                                           render=":requestHistoryPopupForm:requestHistoryPopup:content">
+                                <i class="fa fa-circle #{item.routeTelegramTransferStatus.styleClass}"/>
                             </i:popupHandle>
                         </p:column>
 

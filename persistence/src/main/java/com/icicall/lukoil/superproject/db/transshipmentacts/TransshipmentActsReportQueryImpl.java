@@ -7,12 +7,15 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSta
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.ActionTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.OperationConverter;
+import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -48,10 +51,13 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static org.jooq.impl.DSL.coalesce;
@@ -60,9 +66,11 @@ import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
+import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -88,15 +96,23 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val transshipmentPoint = ROUTE_NODES.as("transshipment_point");
         val destinationPoint = ROUTE_NODES.as("destination_point");
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+        val currentRequestStatus = buildCurrentRequestStatus(TRANSSHIPMENT_ACTS.ID.cast(String.class),
+                TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP,
+                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES);
+        val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
+                row(TransferStatus.UNAVAILABLE.name()))
+                .as("defaultStatuses", STATUS.getName());
         val positionsInfo = buildPositionsInfo();
         val transshipmentInfo = buildTransshipmentInfo();
         val operationConverter = new OperationConverter();
         val cargoTypeConverter = new CargoTypeConverter();
         val actionTypeConverter = new ActionTypeConverter();
+        val transferStatusConverter = new TransferStatusConverter();
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(TRANSSHIPMENT_ACTS.ID,
+                        coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS),
                         SHIPMENT_CONDITIONS.ID,
                         SHIPMENT_CONDITIONS.CODE,
                         SHIPMENT_CONDITIONS.NAME,
@@ -139,7 +155,16 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .leftJoin(UOMS).on(TRANSSHIPMENT_ACTS.UOM_ID.eq(UOMS.ID))
                 .outerApply(positionsInfo)
                 .outerApply(transshipmentInfo)
-                .where(buildCondition(searchCriteria, availableMtrClasses))
+                .join(defaultStatusValues).on(
+                        (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
+                                .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name())))
+                                .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
+                                        .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
+                .outerApply(currentRequestStatus)
+                .where(buildCondition(searchCriteria,
+                        availableMtrClasses,
+                        defaultStatusValues.field(STATUS),
+                        currentRequestStatus.field(STATUS)))
                 .fetch(r -> {
                     String uomCode = r.get(UOMS.CODE);
                     BigDecimal volume = Optional.ofNullable(r.get(TRANSSHIPMENT_ACTS.VALUE))
@@ -151,6 +176,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
                             .actType(buildTransshipmentActType(r, actionTypeConverter))
+                            .transferStatus(r.get(STATUS, transferStatusConverter))
                             .dataType(ReportDataType.TRANSSHIPMENT)
                             .cargoMovementStatus(resolveStatus(volume, operation, transshipmentVolume))
                             .shipmentCondition(buildShipmentCondition(r))
@@ -220,7 +246,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     }
 
     private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
-                                     Table<? extends Record> availableMtrClasses) {
+                                     Table<? extends Record> availableMtrClasses,
+                                     Field<String> defaultStatus,
+                                     Field<String> currentRequestStatus) {
         Condition condition = noCondition();
 
         if (searchCriteria.getCargoType() != null) {
@@ -277,6 +305,15 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .collect(Collectors.toList());
 
             condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.in(transshipmentActTypes));
+        }
+
+        List<TransferStatus> transferStatusesCriteria = searchCriteria.getTransferStatuses();
+        if (!CollectionUtils.isEmpty(transferStatusesCriteria)) {
+            List<String> transferStatuses = transferStatusesCriteria.stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(coalesce(currentRequestStatus, defaultStatus).in(transferStatuses));
         }
 
         return condition;
