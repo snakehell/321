@@ -21,6 +21,7 @@ import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -30,6 +31,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.RelatedShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -171,7 +173,9 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         relatedShipments = tankerload.getTankerloadPositions().stream()
                 .map(p -> new RelatedShipment(p,
-                        transshipmentActService.findActByTankerloadPositionId(p.getId()).orElse(null)))
+                        transshipmentActService.findActByTankerloadPositionId(p.getId())
+                                .orElse(null),
+                        tankerload.getCargoType()))
                 .sorted(Comparator.comparing(RelatedShipment::isManualRow))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
@@ -458,15 +462,18 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     public static class RelatedShipment implements Serializable {
         TankerloadPositionDto tankerloadPosition;
         TransshipmentActDto transshipmentAct;
+        CargoType cargoType;
 
         BigDecimal shippedNet;
         BigDecimal shippedGross;
         BigDecimal shippedBarrels;
 
         public RelatedShipment(TankerloadPositionDto tankerloadPosition,
-                               TransshipmentActDto transshipmentAct) {
+                               TransshipmentActDto transshipmentAct,
+                               CargoType cargoType) {
             this.tankerloadPosition = tankerloadPosition;
             this.transshipmentAct = transshipmentAct;
+            this.cargoType = cargoType;
 
             fillVolumes();
         }
@@ -497,8 +504,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
 
         public String getPlanBatchFormattedValue() {
-            if (tankerloadPosition == null
-                    || tankerloadPosition.getPlanBatch() == null) {
+            if (tankerloadPosition.getPlanBatch() == null) {
                 return null;
             }
             return tankerloadPosition.getPlanBatch().getId() + ", "
@@ -506,27 +512,29 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
 
         public String getRouteTelegramNumber() {
-            if (tankerloadPosition == null
-                    || tankerloadPosition.getPlanBatch() == null
-                    || tankerloadPosition.getPlanBatch().getTransportationOrder() == null) {
-                return null;
+            PlanBatchDto planBatch = tankerloadPosition.getPlanBatch();
+            if (planBatch != null) {
+                return extractField(planBatch.getTransportationOrder(), TransportationOrderDto::getRouteTelegramNumber);
             }
-            return tankerloadPosition.getPlanBatch().getTransportationOrder().getRouteTelegramNumber();
+
+            if (cargoType == CargoType.OIL_PRODUCT
+                    && transshipmentAct != null
+                    && !transshipmentAct.getPositions().isEmpty()) {
+
+                ShipmentDto shipment = transshipmentAct.getPositions().get(0).getShipment();
+                return extractField(shipment, ShipmentDto::getWaybillNumber);
+            }
+            return null;
         }
 
         public String getProducer() {
-            if (tankerloadPosition == null
-                    || tankerloadPosition.getPlanBatch() == null) {
+            if (tankerloadPosition.getPlanBatch() == null) {
                 return null;
             }
             return tankerloadPosition.getPlanBatch().getProducer().getName();
         }
 
         public String getCargoName() {
-            if (tankerloadPosition == null) {
-                return null;
-            }
-
             if (tankerloadPosition.getPlanBatch() != null) {
                 if (tankerloadPosition.getPlanBatch().getCargoType() == CargoType.OIL
                         && tankerloadPosition.getPlanBatch().getOilType() != null) {
