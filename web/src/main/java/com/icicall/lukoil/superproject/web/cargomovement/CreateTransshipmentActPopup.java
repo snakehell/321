@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
@@ -91,7 +92,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         CargoMovementReportDto reportDto = selected.get(0);
 
         Operation currentOperation = reportDto.getOperation();
-        ActionType currentActionType = reportDto.getActType().getActionType();
+        ActionType currentActionType = extractActionType(reportDto);
         ShipmentConditionDto currentShipmentCondition = null;
         RouteNodeDto transshipmentPoint = null;
         RouteNodeDto destinationPoint = null;
@@ -138,6 +139,15 @@ public class CreateTransshipmentActPopup implements Serializable {
         return true;
     }
 
+    private ActionType extractActionType(CargoMovementReportDto reportDto) {
+        if (reportDto.getDataType() == ReportDataType.SHIPMENT) {
+            return ActionType.DISPATCH;
+        } else if (reportDto.getDataType() == ReportDataType.TRANSSHIPMENT) {
+            return reportDto.getActType().getActionType();
+        }
+        throw new IllegalArgumentException("Unknown report data type: " + reportDto.getDataType());
+    }
+
     private ActionType resolveActionType(Operation operation) {
         if (operation == Operation.RECEIPT) {
             return ActionType.RECEIPT;
@@ -149,7 +159,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     }
 
     private StringJoiner validateSelectedActs(Collection<CargoMovementReportDto> selected) {
-        StringJoiner messages = new StringJoiner(System.lineSeparator());
+        StringJoiner messages = new StringJoiner("<br/>");
 
         if (CollectionUtils.isEmpty(selected)) {
             messages.add(messagesBundle.getString("needToSelectPositionsItemsForTransshipmentActCreation"));
@@ -164,7 +174,7 @@ public class CreateTransshipmentActPopup implements Serializable {
             selected.forEach(i -> {
                 cargoTypes.add(i.getCargoType());
                 mtrIds.add(i.getMtrId());
-                actionTypes.add(i.getActType().getActionType());
+                actionTypes.add(extractActionType(i));
                 shipmentConditionIds.add(i.getShipmentCondition().getId());
                 transshipmentPointIds.add(i.getOperationPoint().getId());
 
