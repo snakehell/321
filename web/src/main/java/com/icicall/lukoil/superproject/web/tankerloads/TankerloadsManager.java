@@ -143,6 +143,12 @@ public class TankerloadsManager implements Serializable {
                 .build();
     }
 
+    public Long getItemsAmount() {
+        return items.stream()
+                .distinct()
+                .count();
+    }
+
     @Component
     @ViewScoped
     @Getter

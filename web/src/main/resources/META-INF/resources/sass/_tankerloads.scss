@@ -9,3 +9,9 @@
     }
   }
 }
+
+.ui-datatable {
+  .ui-sortable-column-badge {
+    display:none !important;
+  }
+}

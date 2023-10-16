@@ -64,7 +64,7 @@
                         <div class="row info-row">
                             <h:outputText value="#{portalBundle['numberOfRecords']}: "
                                           styleClass="label"/>
-                            <h:outputText value="#{tankerloadsManager.items.size()}"
+                            <h:outputText value="#{tankerloadsManager.getItemsAmount()}"
                                           styleClass="value"/>
                         </div>
                     </f:facet>
@@ -149,7 +149,8 @@
                                   draggable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('action')}"
                                   styleClass="action"
-                                  toggleable="false">
+                                  toggleable="false"
+                                  groupRow="true">
                             <f:facet name="header">
                                 <i:editorHandle
                                         editor="tankerloadEditorForm:tankerloadEditor"
@@ -172,14 +173,20 @@
                                     icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
                                     title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
                                     styleClass="btn-flat"/>
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
                         </p:column>
 
                         <p:column id="menu"
                                   draggable="false"
                                   displayPriority="#{columnOrderController.getColumnNumber('menu')}"
                                   styleClass="action"
-                                  toggleable="false">
-                            <i:dropdown id="dropdownMenu"
+                                  toggleable="false"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
+
+                            <super:dropdown id="dropdownMenu"
                                         icon="fa fa-ellipsis-v"
                                         title="#{portalBundle['menu']}"
                                         constrainWidth="false"
@@ -195,26 +202,18 @@
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
                                 </li>
-
-                                <!--@elvariable id="loadingInstruction" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto.LoadingInstructionInfo"-->
-                                <ui:repeat value="#{reportItem.loadingInstructions}"
-                                           rendered="#{accessLevels.canWrite()}"
-                                           var="loadingInstruction">
-                                    <li>
-                                        <h:commandLink value="#{of:format1(applicationBundle['unloadLoadingInstructionFor'], loadingInstruction.customerName)}"
-                                                       action="#{tankerloadsManager.downloadLoadingInstructionExcel(loadingInstruction.id)}">
-                                            <i class="fa fa-file-excel-o"/>
-                                        </h:commandLink>
-                                    </li>
-                                </ui:repeat>
-                            </i:dropdown>
+                            </super:dropdown>
                         </p:column>
 
                         <p:column id="port"
                                   headerText="#{applicationBundle['port']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('port')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.departurePointName}">
+                                  sortBy="#{reportItem.departurePointName}"
+                                  sortOrder="desc"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.departurePointName}"/>
                         </p:column>
 
@@ -223,7 +222,11 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingStatusField')}"
                                   styleClass="short-text"
                                   toggleable="false"
-                                  sortBy="#{reportItem.loadingStatus}">
+                                  sortBy="#{reportItem.loadingStatus}"
+                                  sortOrder="desc"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.loadingStatus)}"
                                           rendered="#{not empty reportItem.loadingStatus}"/>
                         </p:column>
@@ -232,17 +235,37 @@
                                   headerText="#{applicationBundle['tanker']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('tanker')}"
                                   styleClass="text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.tanker.displayName}">
+                                  sortBy="#{reportItem.tanker.displayName}"
+                                  sortOrder="desc"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.tanker.displayName}"/>
                         </p:column>
 
                         <p:column id="portLoadingOrderPosition"
-                                  headerText="#{applicationBundle['portLoadingOrderPosition']}"
+                                  headerText="#{applicationBundle['position']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('portLoadingOrderPosition')}"
-                                  styleClass="text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.shippingDateSince}">
-                            <h:outputText value="#{reportItem.loadingOrderPosition},"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.loadingOrderPosition}"
+                                  sortOrder="desc"
+                                  sortPriority="0"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
+                            <h:outputText value="#{reportItem.loadingOrderPosition}"
                                           rendered="#{not empty reportItem.loadingOrderPosition}"/>
+                        </p:column>
+
+                        <p:column id="portLoadingDateInterval"
+                                  headerText="#{applicationBundle['tankerloadDateInterval']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('portLoadingDateInterval')}"
+                                  styleClass="date-time #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{reportItem.shippingDateSince}"
+                                  sortOrder="desc"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{if:formatDateTime(reportItem.shippingDateSince, 'dd.MM.yyyy')} - #{if:formatDateTime(reportItem.shippingDateTill, 'dd.MM.yyyy')}"/>
                         </p:column>
 
@@ -250,7 +273,11 @@
                                   headerText="#{applicationBundle['cargoType']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('cargoType')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.cargoType}">
+                                  sortBy="#{reportItem.cargoType}"
+                                  sortOrder="desc"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.cargoType)}"/>
                         </p:column>
 
@@ -258,7 +285,11 @@
                                   headerText="#{applicationBundle['plannedVolume']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('plannedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.plannedVolume}">
+                                  sortBy="#{reportItem.plannedVolume}"
+                                  sortOrder="desc"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.plannedVolume}">
                                 <f:converter binding="#{bigDecimalCommaConverter}"/>
                             </h:outputText>
@@ -268,7 +299,11 @@
                                   headerText="#{applicationBundle['shippedVolume']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shippedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.shippedVolume}">
+                                  sortBy="#{reportItem.shippedVolume}"
+                                  sortOrder="desc"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.shippedVolume}">
                                 <f:converter binding="#{bigDecimalCommaConverter}"/>
                             </h:outputText>
@@ -278,10 +313,69 @@
                                   headerText="#{applicationBundle['actualLoadingDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('actualLoadingDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.actualLoadingDate}">
+                                  sortBy="#{reportItem.actualLoadingDate}"
+                                  sortOrder="desc"
+                                  groupRow="true">
+                            <h:outputText value="#{reportItem.id}"
+                                          styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{if:formatDateTime(reportItem.actualLoadingDate, 'dd.MM.yyyy')}"/>
                         </p:column>
+
+                        <p:column id="loadingInstructionsBuyer"
+                                  headerText="#{applicationBundle['buyer']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsBuyer')}"
+                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.loadingInstructionCustomerName}"/>
+                        </p:column>
+
+                        <p:column id="loadingInstructionsNumber"
+                                  headerText="#{applicationBundle['loadingInstructionNum']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsNumber')}"
+                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                            <h:commandLink rendered="#{accessLevels.canWrite()}"
+                                           value="#{reportItem.loadingInstructionNumber}"
+                                           action="#{tankerloadsManager.downloadLoadingInstructionExcel(reportItem.loadingInstructionId)}"
+                                           title="#{of:format1(applicationBundle['unloadLoadingInstructionFor'], reportItem.loadingInstructionCustomerName)}">
+                            </h:commandLink>
+                        </p:column>
+
+                        <p:column id="loadingInstructionsDate"
+                                  headerText="#{applicationBundle['instructionDate']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsDate')}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{if:formatDateTime(reportItem.loadingInstructionCreationDate, 'dd.MM.yyyy')}"/>
+                        </p:column>
+
+                        <p:column id="loadingInstructionsQuantity"
+                                  headerText="#{applicationBundle['instructionGrossVolumeInTons']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsQuantity')}"
+                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.loadingInstructionVolume}">
+                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="loadingInstructionsDestination"
+                                  headerText="#{applicationBundle['destinationPoint']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsDestination')}"
+                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.loadingInstructionDestination}"/>
+                        </p:column>
                     </p:dataTable>
+                    <script>
+                        $(document).ready(function () {
+                            const options = {
+                                container: document.body,
+                                coverTrigger: false,
+                                hover: false,
+                                constrainWidth: false,
+                            };
+
+                            $('.menu-dropdown-trigger').each(function () {
+                                M.Dropdown.init($(this), options);
+                            })
+                        });
+                    </script>
                 </i:dataComponentWrapper>
             </h:form>
         </div>
