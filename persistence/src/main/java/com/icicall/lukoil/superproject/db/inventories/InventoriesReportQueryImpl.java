@@ -1,10 +1,12 @@
 package com.icicall.lukoil.superproject.db.inventories;
 
 import com.icicall.lukoil.superproject.application.inventories.InventoriesReportQuery;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.db.converters.RequestStatusConverter;
+import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -27,12 +29,15 @@ import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.values;
 
 @Repository
 @Transactional(readOnly = true)
@@ -47,8 +52,12 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
     public List<InventoryReportDto> perform(@NonNull InventorySearchCriteria searchCriteria) {
         val positionsInfo = buildPositionsInfo();
         val currentRequestStatus = buildCurrentRequestStatus(INVENTORIES.ID.cast(String.class),
+                INVENTORIES.APPROVAL_STATUS_TIMESTAMP,
                 INVENTORY_INTEGRATION_REQUEST_STATUSES);
-        val requestStatusConverter = new RequestStatusConverter();
+        val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
+                row(TransferStatus.UNAVAILABLE.name()))
+                .as("defaultStatuses", STATUS.getName());
+        val transferStatusConverter = new TransferStatusConverter();
 
         return jooq.create()
                 .select(INVENTORIES.ID,
@@ -56,15 +65,20 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
                         INVENTORIES.DATE,
                         ROUTE_NODES.NAME,
                         positionsInfo.field(POSITIONS_COUNT),
-                        currentRequestStatus.field(STATUS))
+                        coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS))
                 .from(INVENTORIES)
                 .join(ROUTE_NODES).on(INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(ROUTE_NODES.ID))
                 .outerApply(positionsInfo)
+                .join(defaultStatusValues).on(
+                        (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
+                                .and(INVENTORIES.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name())))
+                                .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
+                                        .and(INVENTORIES.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
                 .outerApply(currentRequestStatus)
                 .where(buildCondition(searchCriteria))
                 .fetch(r -> InventoryReportDto.builder()
                         .id(r.get(INVENTORIES.ID))
-                        .transferStatus(r.get(currentRequestStatus.field(STATUS), requestStatusConverter))
+                        .transferStatus(r.get(STATUS, transferStatusConverter))
                         .number(r.get(INVENTORIES.NUMBER))
                         .date(r.get(INVENTORIES.DATE))
                         .transshipmentPointName(r.get(ROUTE_NODES.NAME))

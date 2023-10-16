@@ -19,6 +19,8 @@
                            var="CargoType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                            var="ContractType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransferStatus"
+                           var="TransferStatus"/>
 
         <div id="inventoriesContainer" class="container">
             <h:form id="inventoriesForm">
@@ -168,10 +170,10 @@
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
-                                           rendered="#{not empty item.transferStatus}"
+                                           rendered="#{item.transferStatus != TransferStatus.UNAVAILABLE}"
                                            listener="#{requestHistoryPopup.prepare(inventoriesManager.getInventoryRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
-                                <i class="fa fa-exchange"/>
+                                <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
                             </i:popupHandle>
                         </p:column>
 
