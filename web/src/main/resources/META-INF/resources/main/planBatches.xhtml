@@ -353,7 +353,7 @@
                             </i:selectManyMenu>
 
                             <i:selectManyMenu value="#{filters.transferStatuses}"
-                                              label="#{portalBundle['status']}"
+                                              label="#{applicationBundle['planBatchTransferStatus']}"
                                               styleClass="col s12 m6 xl12">
                                 <f:selectItems value="#{TransferStatus.values()}"
                                                var="status"
@@ -576,7 +576,7 @@
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
                                            styleClass="btn-flat"
-                                           rendered="#{not empty item.transferStatus}"
+                                           rendered="#{item.transferStatus != TransferStatus.UNAVAILABLE}"
                                            listener="#{requestHistoryPopup.prepare(planBatchesManager.getPlanBatchRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.transferStatus.styleClass}"/>

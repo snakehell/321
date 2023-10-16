@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesReport
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto.SubsoilTractVolumeWithLicenceInfo;
@@ -92,10 +93,12 @@ import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.partitionBy;
+import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.trunc;
+import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -123,6 +126,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class),
                 PLAN_BATCHES.INTEGRATION_VERSION,
                 PLAN_BATCH_INTEGRATION_REQUEST_STATUSES);
+        val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
+                    row(TransferStatus.UNAVAILABLE.name()))
+                .as("defaultStatuses", STATUS.getName());
         val cargoTypeConverter = new CargoTypeConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
@@ -138,7 +144,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(PLAN_BATCHES.ID,
-                        currentRequestStatus.field(STATUS),
+                        coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS),
                         PLAN_BATCHES.INTEGRATION_VERSION,
                         BUSINESS_OPERATIONS.CODE,
                         BUSINESS_OPERATIONS.NAME,
@@ -205,11 +211,19 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
                 .outerApply(volumeAmount)
+                .join(defaultStatusValues).on(
+                        (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
+                                .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
+                            .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
+                                    .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
                 .outerApply(currentRequestStatus)
                 .outerApply(pipeTransportationValues)
                 .crossApply(subsoilTractsVolumesWithLicence)
-                .where(buildCondition(searchCriteria, availableMtrClasses,
-                        lastUnloadedOrdersTable, currentRequestStatus.field(STATUS)));
+                .where(buildCondition(searchCriteria,
+                        availableMtrClasses,
+                        lastUnloadedOrdersTable,
+                        defaultStatusValues.field(STATUS),
+                        currentRequestStatus.field(STATUS)));
 
         return query.fetch(r -> {
             SubsoilTractVolumeWithLicenceInfo[] subsoilTractsVolumesWithLicenceByPlanBatchId = r.get(
@@ -219,7 +233,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
             return convert(r,
                     availableMtrClasses,
                     volumeAmount,
-                    currentRequestStatus,
                     cargoTypeConverter,
                     planBatchTypeConverter,
                     transferStatusConverter,
@@ -235,7 +248,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private PlanBatchReportDto convert(Record row,
                                        Table<? extends Record> availableMtrClasses,
                                        Select<? extends Record> volumeAmount,
-                                       Select<? extends Record> currentRequestStatus,
                                        CargoTypeConverter cargoTypeConverter,
                                        PlanBatchTypeConverter planBatchTypeConverter,
                                        TransferStatusConverter transferStatusConverter,
@@ -250,7 +262,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
         return PlanBatchReportDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
-                .transferStatus(row.get(currentRequestStatus.field(STATUS), transferStatusConverter))
+                .transferStatus(row.get(STATUS, transferStatusConverter))
                 .planBatchType(planBatchType)
                 .producerName(row.get(COUNTERPARTIES.NAME))
                 .supplyDirectionName(row.get(SUPPLY_DIRECTIONS.NAME))
@@ -281,6 +293,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private Condition buildCondition(PlanBatchSearchCriteria searchCriteria,
                                      Table<? extends Record> availableMtrClasses,
                                      Table<? extends Record> lastUnloadOrders,
+                                     Field<String> defaultStatus,
                                      Field<String> currentRequestStatus) {
         Condition condition = noCondition();
 
@@ -336,7 +349,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     .map(Enum::name)
                     .collect(Collectors.toList());
 
-            condition = condition.and(currentRequestStatus.in(transferStatuses));
+            condition = condition.and(coalesce(currentRequestStatus, defaultStatus).in(transferStatuses));
         }
 
         List<BusinessOperationDto> businessOperationsCriteria = searchCriteria.getBusinessOperations();

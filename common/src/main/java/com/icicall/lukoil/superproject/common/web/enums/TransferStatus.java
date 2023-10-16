@@ -12,6 +12,10 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum TransferStatus {
     /**
+     * Не подготовлена к отправке.
+     */
+    UNAVAILABLE(""),
+    /**
      * Актуальная версия требует отправки.
      */
     ACTUAL_VERSION_NOT_SENT("grey-text"),
