@@ -334,7 +334,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         LocalDate creationDate = LocalDate.now();
 
         LoadingInstructionDto loadingInstructionDto = LoadingInstructionDto.builder()
-                .id(UUID.randomUUID())
                 .creationDate(creationDate)
                 .customer(row.buyer)
                 .loadType(LoadType.UP_TO_FULL_CARGO)

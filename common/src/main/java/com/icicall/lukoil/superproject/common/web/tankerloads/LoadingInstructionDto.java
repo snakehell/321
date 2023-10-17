@@ -22,8 +22,9 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
+    @Builder.Default
     @EqualsAndHashCode.Include
-    UUID id;
+    UUID id = UUID.randomUUID();
     String number;
     LocalDate creationDate;
     OilTypeDto oilType;
