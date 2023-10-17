@@ -27,6 +27,7 @@ import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SERVICE_PAYMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.trunc;
@@ -114,13 +115,18 @@ public class TransportationOrdersImpl implements TransportationOrders {
     }
 
     @Override
-    public TransportationOrder getByChangeNumber(@NonNull Integer planBatchId, @NonNull Integer changeNumber) {
+    public Optional<Integer> getMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
+                                                                @NonNull LocalDate outgoingNumberDate) {
         val query = jooq.create()
-                .selectFrom(TRANSPORTATION_ORDERS)
-                .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(planBatchId)
-                        .and(TRANSPORTATION_ORDERS.CHANGE_NUMBER.eq(changeNumber)));
+                .select(max(TRANSPORTATION_ORDERS.CHANGE_NUMBER)
+                        .as("max_change_number"))
+                .from(TRANSPORTATION_ORDERS)
+                .where(TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.eq(MULTIPLE.name())
+                        .and(trunc(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE, DatePart.YEAR)
+                                .eq(trunc(outgoingNumberDate, DatePart.YEAR)))
+                        .and(TRANSPORTATION_ORDERS.OUTGOING_NUMBER.eq(outgoingNumber)));
 
-        return jooq.fetchSingle(query, TransportationOrder.class);
+        return query.fetchOptional("max_change_number", Integer.class);
     }
 
     private Condition buildCondition(TransportationOrderSearchCriteria searchCriteria) {

@@ -4,8 +4,10 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
@@ -197,5 +199,17 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 .shippingPeriod(shippingPeriod)
                 .operationType(operationType)
                 .build();
+    }
+
+    public String getOutgoingNumberDescription(PlanBatchOrderPlacementDto planBatchOrderPlacement) {
+        TransportationOrderDto lastUnloadedOrder = planBatchOrderPlacement.getLastUnloadedOrder();
+        if (lastUnloadedOrder == null) {
+            return null;
+        }
+
+        return String.format("%s-%s-%s",
+                transportationOrderPlacementBundle.getString("oilProductOutgoingNumber"),
+                DateUtils.getDateFormatter(DateUtils.DatePattern.MM).format(lastUnloadedOrder.getOutgoingNumberDate()),
+                lastUnloadedOrder.getOutgoingNumber());
     }
 }

@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.transportationorders.orderplacements
 
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
@@ -24,7 +23,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderPlacementProcessor {
-    TransportationOrderService transportationOrderService;
     UserService userService;
 
     public TransportationOrderPlacementHolder prepareToDownloadTransportationOrders(
@@ -52,17 +50,8 @@ public class TransportationOrderPlacementProcessor {
     private List<TransportationOrderPrintedFormHolder> buildHolders(List<TransportationOrderDto> placedOrders) {
         return placedOrders
                 .stream()
-                .map(this::buildHolder)
+                .map(TransportationOrderPrintedFormHolder::of)
                 .collect(Collectors.toList());
-    }
-
-    private TransportationOrderPrintedFormHolder buildHolder(TransportationOrderDto placedOrder) {
-        var previousTransportationOrder =
-                transportationOrderService.getByChangeNumber(
-                        placedOrder.getPlanBatch().getId(),
-                        placedOrder.getChangeNumber() - 1);
-
-        return TransportationOrderPrintedFormHolder.of(placedOrder, previousTransportationOrder);
     }
 
     public TransportationOrderPlacementConfig getPlacementConfig(

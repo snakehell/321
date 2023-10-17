@@ -25,6 +25,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -45,7 +46,7 @@ public class TransportationOrderPrintedFormBuilder {
     public TransportationOrderPrintedForm generatePrintedForm() {
         var builder = TransportationOrderPrintedForm.builder();
 
-        var holder = extractAny();
+        var holder = extractWithMaxChangeNumber();
         var transportationOrder = holder.getTransportationOrder();
 
         builder.headerInfo(buildHeaderInfo(holder));
@@ -80,8 +81,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .currentDate(DateUtils.getDateFormatter().format(LocalDate.now()))
-                .outgoingNumberFull(buildOutgoingNumberFull(cargoType,
-                        transportationOrder.getOutgoingNumber(), transportationOrder.getOutgoingNumberDate()))
+                .outgoingNumberFull(buildOutgoingNumberFull(cargoType, transportationOrder))
                 .build();
     }
 
@@ -97,19 +97,27 @@ public class TransportationOrderPrintedFormBuilder {
         return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, cargoType).toLowerCase();
     }
 
-    private String buildOutgoingNumberFull(CargoType cargoType, Integer outgoingNumber, LocalDate outgoingNumberDate) {
+    private String buildOutgoingNumberFull(CargoType cargoType, TransportationOrderDto transportationOrder) {
+        Integer outgoingNumber = transportationOrder.getOutgoingNumber();
+        LocalDate outgoingNumberDate = transportationOrder.getOutgoingNumberDate();
+
         if (outgoingNumber == null && outgoingNumberDate == null) {
             return "";
         }
 
         String cargoTypeShort = cargoType == CargoType.OIL
                 ? transportationOrderPlacementBundle.getString("oilShort")
-                : transportationOrderPlacementBundle.getString("oilProductShort");
+                : transportationOrderPlacementBundle.getString("oilProductOutgoingNumber");
 
-        return String.format("%s-%s-%s",
+        String orderChangeNumber = transportationOrder.getChangeNumber() > 0
+                ? String.format("/%s", transportationOrder.getChangeNumber())
+                : "";
+
+        return String.format("%s-%s-%s%s",
                 cargoTypeShort,
                 DateUtils.getDateFormatter(DatePattern.MM).format(outgoingNumberDate),
-                outgoingNumber);
+                outgoingNumber,
+                orderChangeNumber);
     }
 
     private TransportationOrderPrintedFormItem buildItem(TransportationOrderPrintedFormHolder holder) {
@@ -197,14 +205,13 @@ public class TransportationOrderPrintedFormBuilder {
     }
 
     /**
-     * Возвращает первый элемент коллекции (Элемент гарантированно будет существовать в коллекции).
-     * Для билда печатной формы нам не важно, какой это именно объект, если в листе их более 1.
-     * Поскольку у всех объектов множественной выгрузки всегда одинаковые поля в хедере печатной формы:
+     * Возвращает элемент с максимальным номером изменения (Элемент гарантированно будет существовать в коллекции).
+     * У всех объектов множественной выгрузки всегда одинаковые поля в хедере печатной формы:
      * Тип груза, Грузоотправитель, Плательщик тарифа, Расчет потерь.
      */
-    private TransportationOrderPrintedFormHolder extractAny() {
+    private TransportationOrderPrintedFormHolder extractWithMaxChangeNumber() {
         return this.holders.stream()
-                .findAny()
+                .max(Comparator.comparing(holder -> holder.getTransportationOrder().getChangeNumber()))
                 .orElseThrow(() -> new RuntimeException("No data for the order placement"));
     }
 }

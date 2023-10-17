@@ -101,7 +101,9 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
                         lastUnloadedOrdersTable.field(MAX_CHANGE_NUMBER),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE)
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)
                 )
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
