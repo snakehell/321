@@ -30,6 +30,7 @@ import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
@@ -127,13 +128,30 @@ public class LoadingInstructionEditor {
                 row.getLoadingInstruction().getTankerload().getTankerloadPositions()
                 .stream()
                 .filter(p -> p.getPlanBatch() != null
+                        && p.getPlanBatch().getCustomer() != null
                         && p.getPlanBatch().getCustomer().equals(row.getBuyer()))
-                .sorted(comparing(TankerloadPositionDto::getBillOfLadingPlanNumber, nullsLast(Integer::compareTo))
-                        .thenComparing(pos ->
+                .collect(Collectors.toList()));
+
+        if (loadingInstruction.getNumber() == null) {
+            List<List<TankerloadPositionDto>> groups = new ArrayList<>(details.stream()
+                    .collect(Collectors.groupingBy(dto -> Arrays.asList(
+                            dto.getPlanBatch().getProducer(),
+                            dto.getPlanBatch().getPurchaseContract(),
+                            dto.getPlanBatch().getSalesContract())))
+                    .values());
+
+            for (List<TankerloadPositionDto> group : groups) {
+                details.stream()
+                        .filter(group::contains)
+                        .forEach(d -> d.setBillOfLadingPlanNumber(groups.indexOf(group) + 1));
+            }
+        }
+
+        details.sort(comparing(TankerloadPositionDto::getBillOfLadingPlanNumber, nullsLast(Integer::compareTo))
+                .thenComparing(pos ->
                                 extractField(pos.getPlanBatch().getTransportationOrder(),
                                         TransportationOrderDto::getRouteTelegramNumber),
-                                nullsLast(naturalOrder())))
-                .collect(Collectors.toList()));
+                        nullsLast(naturalOrder())));
 
         alreadyExistingPositions.addAll(details);
 
