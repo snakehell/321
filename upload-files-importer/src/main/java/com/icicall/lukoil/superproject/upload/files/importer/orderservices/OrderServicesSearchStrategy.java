@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.orderservices;
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;

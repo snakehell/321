@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.upload.files.importer.orderservices;
 
-import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;

@@ -7,7 +7,7 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartySe
 import com.icicall.lukoil.superproject.application.currencies.CurrencyService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.transportationorders.servicetypes.ServiceTypeService;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.currencies.Currency;

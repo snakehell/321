@@ -4,7 +4,7 @@ import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.tariffsections.TariffSectionService;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;

@@ -1,14 +1,14 @@
 package com.icicall.lukoil.superproject.common.uploads;
 
-import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramDocumentDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramReceiptDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffCatalogItemDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffCatalogItemDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

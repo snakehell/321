@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.routes;
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;

@@ -16,13 +16,13 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramReceiptDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -314,7 +314,7 @@ public class UploadDocumentImporter {
             }
         } else if (dataType == TN_ROUTE_TELEGRAM_RECEIPTS) {
             Config<RouteTelegramReceiptDto, TransshipmentAct> config =
-                    importConfigFactory.transshipmentActImportConfiguration();
+                    importConfigFactory.tnTransshipmentActImportConfiguration();
 
             data.forEach(d -> {
                 Status<TransshipmentAct> status = importer.importData((RouteTelegramReceiptDto) d, config);
