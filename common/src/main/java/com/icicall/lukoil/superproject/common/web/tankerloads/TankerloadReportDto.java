@@ -31,7 +31,7 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     LocalDate actualLoadingDate;
     LoadingStatus loadingStatus;
 
-    BigDecimal plannedVolume;
+    BigDecimal plannedGrossVolume;
     BigDecimal shippedVolume;
 
     UUID loadingInstructionId;

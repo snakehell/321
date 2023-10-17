@@ -71,7 +71,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         TANKERS.IMO,
                         TANKERS.MMSI,
                         actualLoadingData.field(LOADING_DATE),
-                        TANKERLOADS.PLANNED_NET_LOADING_VOLUME,
+                        TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME,
                         actualLoadingData.field(SHIPPED_VOLUME),
                         LOADING_INSTRUCTIONS.ID,
                         COUNTERPARTIES.NAME,
@@ -112,7 +112,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .tanker(tanker)
                             .actualLoadingDate(actualLoadingDate)
                             .loadingStatus(loadingStatus)
-                            .plannedVolume(r.get(TANKERLOADS.PLANNED_NET_LOADING_VOLUME))
+                            .plannedGrossVolume(r.get(TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME))
                             .shippedVolume(r.get(actualLoadingData.field(SHIPPED_VOLUME)))
                             .loadingInstructionId(r.get(LOADING_INSTRUCTIONS.ID))
                             .loadingInstructionDestination(r.get(UNLOAD_POINTS.DESTINATION))
