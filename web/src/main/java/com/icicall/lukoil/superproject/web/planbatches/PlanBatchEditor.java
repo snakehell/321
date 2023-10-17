@@ -875,7 +875,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setMaterial(null);
         planBatch.setOilType(null);
         planBatch.setDestinationCountry(null);
-        planBatch.setExporter(null);
         planBatch.setCompoundType(null);
         planBatch.setCustomCargoDeclarationRegistrationTerm(null);
         planBatch.setCustomCargoDeclaration(null);
@@ -883,12 +882,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         updateTransportationTariffPayer();
         updateTankerloads();
 
-        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
-            if (planBatch.getMarket() == Market.EXPORT) {
-                planBatch.setSubConsignee(getLukoilCounterparty());
-            } else {
-                planBatch.setSubConsignee(null);
-            }
+        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS && planBatch.getMarket() == Market.EXPORT) {
+            planBatch.setSubConsignee(getLukoilCounterparty());
+            planBatch.setExporter(getLukoilCounterparty());
+        } else {
+            planBatch.setSubConsignee(null);
+            planBatch.setExporter(null);
         }
     }
 
@@ -900,9 +899,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (planBatch.getMarket() == null) {
             planBatch.setMarket(planBatch.getCargoFlow().getMarket());
-            planBatch.setCustomCargoDeclarationRegistrationTerm(null);
-            planBatch.setCustomCargoDeclaration(null);
-            planBatch.setTemporaryCustomCargoDeclaration(null);
+
+            if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS && planBatch.getMarket() == Market.EXPORT) {
+                planBatch.setSubConsignee(getLukoilCounterparty());
+                planBatch.setExporter(getLukoilCounterparty());
+            } else {
+                planBatch.setSubConsignee(null);
+                planBatch.setExporter(null);
+            }
         }
 
         planBatch.setProducer(planBatch.getCargoFlow().getProducer());
