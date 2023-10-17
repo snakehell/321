@@ -12,6 +12,8 @@ import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -31,11 +33,16 @@ public class PlanBatchOrderPlacementDto {
     String consignor;
     String tariffPayer;
     boolean headLossCalculated;
+    String outgoingNumber;
     TransportationOrderDto lastUnloadedOrder;
 
     boolean selected;
 
     public PlanBatchOrderPlacementGroupRow getGroupKey() {
-        return new PlanBatchOrderPlacementGroupRow(this.consignor, this.tariffPayer, this.headLossCalculated);
+        Integer transportationOrderOutgoingNumber =
+                extractField(lastUnloadedOrder, TransportationOrderDto::getOutgoingNumber);
+
+        return new PlanBatchOrderPlacementGroupRow(
+                this.consignor, this.tariffPayer, this.headLossCalculated, transportationOrderOutgoingNumber);
     }
 }

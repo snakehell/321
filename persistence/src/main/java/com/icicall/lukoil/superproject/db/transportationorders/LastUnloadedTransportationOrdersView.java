@@ -39,7 +39,9 @@ public class LastUnloadedTransportationOrdersView {
                 max(TRANSPORTATION_ORDERS.CHANGE_NUMBER).over()
                         .partitionBy(TRANSPORTATION_ORDERS.PLAN_BATCH_ID)
                         .as(MAX_CHANGE_NUMBER),
-                TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.as(TRANSPORTATION_ORDER_TYPE))
+                TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.as(TRANSPORTATION_ORDER_TYPE),
+                TRANSPORTATION_ORDERS.OUTGOING_NUMBER,
+                TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)
                 .from(TRANSPORTATION_ORDERS);
 
         return select(
@@ -52,7 +54,9 @@ public class LastUnloadedTransportationOrdersView {
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE),
-                lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE)
+                lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)
         )
                 .from(lastUnloadedOrders)
                 .where(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.SERIAL_NUMBER)
@@ -84,6 +88,8 @@ public class LastUnloadedTransportationOrdersView {
                 .routeTelegramDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE)))
                 .transportationOrderType(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE),
                         transportationOrderTypeConverter))
+                .outgoingNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER)))
+                .outgoingNumberDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)))
                 .build();
     }
 }

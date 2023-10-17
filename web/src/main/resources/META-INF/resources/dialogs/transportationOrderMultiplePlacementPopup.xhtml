@@ -63,6 +63,8 @@
                                     <h:outputText value="#{applicationBundle['consignor']}:" styleClass="label"/> #{item.consignor}
                                     <h:outputText value="#{applicationBundle['transportationTariffPayer']}:" styleClass="label"/> #{item.tariffPayer}
                                     <h:outputText value="#{applicationBundle['lossesCalculation']}:" styleClass="label"/> #{item.headLossCalculated ? applicationBundle['onHead'] : applicationBundle['onTail']}
+                                    <h:outputText rendered="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CORRECTION}"
+                                                  value="#{applicationBundle['outgoingNumberShort']}:" styleClass="label"/> #{transportationOrderMultiplePlacementPopup.operationType == OperationType.CORRECTION ? transportationOrderMultiplePlacementPopup.getOutgoingNumberDescription(item) : ''}
                                 </p:column>
                             </p:headerRow>
                             <p:column styleClass="action">

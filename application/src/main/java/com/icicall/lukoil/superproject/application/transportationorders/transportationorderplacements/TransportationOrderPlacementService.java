@@ -100,7 +100,8 @@ public class TransportationOrderPlacementService {
                     .serialNumber(linkedTransportationOrder.getSerialNumber())
                     .number(linkedTransportationOrder.getNumber())
                     .outgoingNumber(linkedTransportationOrder.getOutgoingNumber())
-                    .outgoingNumberDate(linkedTransportationOrder.getOutgoingNumberDate());
+                    .outgoingNumberDate(linkedTransportationOrder.getOutgoingNumberDate())
+                    .previousTransportationOrder(linkedTransportationOrder);
         }
 
         var newTransportationOrder = builder.build();

@@ -45,6 +45,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.YY;
+import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType.MULTIPLE;
 import static java.util.stream.Collectors.toList;
 
 @Service
@@ -136,6 +137,14 @@ public class TransportationOrderService {
 
                 transportationOrder.setOutgoingNumber(outgoingNumber);
                 transportationOrder.setOutgoingNumberDate(outgoingDate);
+            } else if (placementConfig.getOperationType() == TransportationOrderOperationType.CORRECTION) {
+                if (placementConfig.getOrderType() == MULTIPLE) {
+                    var incrementedChangeNumber = getMaxChangeNumberFromRelatedOrder(transportationOrders)
+                            .map(changeNumber -> changeNumber + 1)
+                            .orElseThrow();
+
+                    transportationOrder.setChangeNumber(incrementedChangeNumber);
+                }
             }
 
             saved = save(transportationOrder);
@@ -164,6 +173,20 @@ public class TransportationOrderService {
         return String.format("%s%s%s-%05d", cargoType, lastTwoDigitsOfYear, lastThreeDigitRegistryNumber, serialNumber);
     }
 
+    private Optional<Integer> getMaxChangeNumberFromRelatedOrder(List<TransportationOrderDto> orders) {
+        Integer outgoingNumber = orders.stream()
+                .map(TransportationOrderDto::getOutgoingNumber)
+                .findAny()
+                .orElseThrow();
+
+        LocalDate outgoingNumberDate = orders.stream()
+                .map(TransportationOrderDto::getOutgoingNumberDate)
+                .findAny()
+                .orElseThrow();
+
+        return transportationOrders.getMaxChangeNumberFromRelatedOrder(outgoingNumber, outgoingNumberDate);
+    }
+
     private int getNextSerialNumber(UUID transportationContractId) {
         return transportationOrders.getNextSerialNumber(transportationContractId);
     }
@@ -175,15 +198,6 @@ public class TransportationOrderService {
     public Optional<TransportationOrderDto> findLastLinkedTransportationOrder(@NonNull Integer planBatchId) {
         return transportationOrders.findLastLinkedTransportationOrder(planBatchId)
                 .map(transportationOrderMapper::mapToDto);
-    }
-
-    public TransportationOrderDto getByChangeNumber(@NonNull Integer planBatchId,
-                                                    @NonNull Integer changeNumber) {
-        if (changeNumber < 0) {
-            return null;
-        }
-
-        return transportationOrderMapper.mapToDto(transportationOrders.getByChangeNumber(planBatchId, changeNumber));
     }
 
     @Transactional

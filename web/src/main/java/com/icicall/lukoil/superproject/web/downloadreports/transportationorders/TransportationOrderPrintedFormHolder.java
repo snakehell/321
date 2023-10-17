@@ -15,12 +15,11 @@ public class TransportationOrderPrintedFormHolder {
     final TransportationOrderDto transportationOrder;
     final BigDecimal materialQuantityBefore;
 
-    public static TransportationOrderPrintedFormHolder of(TransportationOrderDto placedOrder,
-                                                          TransportationOrderDto lastTransportationOrder) {
-        boolean isCorrection = lastTransportationOrder != null;
+    public static TransportationOrderPrintedFormHolder of(TransportationOrderDto placedOrder) {
+        boolean isCorrection = placedOrder.getPreviousTransportationOrder() != null;
 
         BigDecimal materialQuantityBefore = isCorrection
-                ? lastTransportationOrder.getQuantity()
+                ? placedOrder.getPreviousTransportationOrder().getQuantity()
                 : BigDecimal.ZERO;
 
         return TransportationOrderPrintedFormHolder.builder()

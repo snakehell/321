@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.NonNull;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,7 +26,8 @@ public interface TransportationOrders {
 
     Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
 
-    TransportationOrder getByChangeNumber(@NonNull Integer planBatchId, @NonNull Integer changeNumber);
-
     Optional<TransportationOrder> findTransportationOrderBy(@NonNull String servicePaymentId);
+
+    Optional<Integer>  getMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
+                                                          @NonNull LocalDate outgoingNumberDate);
 }

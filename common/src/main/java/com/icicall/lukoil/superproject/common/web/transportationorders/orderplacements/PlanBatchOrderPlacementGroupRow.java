@@ -7,4 +7,5 @@ public class PlanBatchOrderPlacementGroupRow {
     String consignor;
     String tariffPayer;
     boolean headLossCalculated;
+    Integer transportationOrderChangeVersion;
 }
