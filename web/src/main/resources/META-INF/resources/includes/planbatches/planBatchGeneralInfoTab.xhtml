@@ -103,18 +103,7 @@
             <p:remoteCommand name="onCargoFlowChange"
                              process="@this cargoFlowChooser"
                              actionListener="#{planBatchEditor.onCargoFlowChange()}"
-                             update="marketSelectOneMenu
-                                     producer
-                                     departurePoint
-                                     destinationPoint
-                                     salesPlace
-                                     salesDataContract
-                                     purchaseDataContract
-                                     oilTypeSelectOneMenu
-                                     mtrChooser
-                                     transportationTariffPayerChooser
-                                     tankerloadPositionsTable
-                                     compoundTypeSelectOneMenu"
+                             update="planBatchEditorForm:planBatchEditor:content"
                              partialSubmit="true"/>
 
             <i:inputText id="producer"
@@ -160,7 +149,7 @@
                                      mtrChooser
                                      incoterms1
                                      incoterms2
-                                     consignee
+                                     consigneeChooser
                                      temporaryCustomCargoDeclarationChooser
                                      temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
@@ -197,7 +186,7 @@
                                      incoterms1
                                      incoterms2
                                      customerChooser
-                                     consignee
+                                     consigneeChooser
                                      temporaryCustomCargoDeclarationChooser
                                      temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
@@ -311,8 +300,7 @@
                                    styleClass="col s12 m3">
             </i:selectOneRadioGroup>
 
-            <super:countryChooser id="destinationCountryCountryChooser"
-                                  value="#{planBatch.destinationCountry}"
+            <super:countryChooser value="#{planBatch.destinationCountry}"
                                   label="#{applicationBundle['destinationCountry']}"
                                   rendered="#{planBatch.market eq Market.EXPORT}"
                                   styleClass="col s12 m6"/>
@@ -337,7 +325,7 @@
                                        required="true"
                                        styleClass="col s12 m3"/>
 
-            <super:counterpartyChooser id="consignee"
+            <super:counterpartyChooser id="consigneeChooser"
                                        value="#{planBatch.consignee}"
                                        label="#{planBatchType eq PlanBatchType.OIL_PRODUCTS and planBatch.market eq Market.INTERNAL
                                                     ? applicationBundle['consignee']
