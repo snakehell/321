@@ -16,6 +16,8 @@ public interface Routes {
 
     Optional<Route> findByCode(String code);
 
+    Optional<Route> findByTariffSectionCode(String tariffSectionCode);
+
     Route add(Route route);
 
     void remove(@NonNull UUID id);

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.dictionaries.routes;
 
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -19,7 +20,9 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.util.Comparator;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Component
 @ViewScoped
@@ -27,6 +30,7 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class RoutesManager implements Serializable {
     final RouteService routeService;
+    final ResourceBundle messagesBundle;
 
     @Getter
     final Filters filters;
@@ -54,6 +58,19 @@ public class RoutesManager implements Serializable {
         return RouteDto.builder()
                 .active(true)
                 .build();
+    }
+
+    public void export() {
+        List<RouteDto> selectedRoutes = items.stream()
+                .filter(RouteDto::isSelected)
+                .collect(Collectors.toList());
+        if (selectedRoutes.isEmpty()) {
+            Toasts.showError(messagesBundle.getString("selectEntitiesToExport"));
+            return;
+        }
+
+        routeService.export(selectedRoutes);
+        update();
     }
 
     @Component

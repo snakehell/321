@@ -71,6 +71,9 @@ public class IntegrationRequestExporter {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,
                     configFactory.getTransshipmentActAdditionalInfoConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.TARIFF_SECTIONS) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest, configFactory.getRouteExportConfig(integrationRequest));
         } else {
             exportResult = ExportResult.builder(integrationRequest)
                     .addError("Export configuration for data flow not found!")

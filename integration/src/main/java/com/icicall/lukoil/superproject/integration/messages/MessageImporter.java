@@ -7,6 +7,7 @@ import com.icicall.ideal.integrator.importer.impl.DtoValidation;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.servicepayments.ServicePaymentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -15,6 +16,7 @@ import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrat
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.routes.RouteIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
@@ -49,6 +51,7 @@ public class MessageImporter {
     PlanBatchService planBatchService;
     TransportationOrderService transportationOrderService;
     ServicePaymentService servicePaymentService;
+    RouteService routeService;
 
     @RabbitListener(queues = RabbitConfig.INCOMING_PROCESSING_STATUSES_QUEUE)
     public void doImport(ProcessingStatusMessageDto dto) {
@@ -127,6 +130,15 @@ public class MessageImporter {
                         (e, c) -> inventoryService.updateExternalCode(UUID.fromString(e), c),
                         () -> new InventoryIntegrationRequestStatus(
                                 integrationRequest, inventoryService.getInventoryFor(response.getEntityId())),
+                        status);
+                break;
+            case TARIFF_SECTIONS:
+                process(response,
+                        (r) -> routeService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        (e, c) -> {},
+                        () -> new RouteIntegrationRequestStatus(
+                                integrationRequest,
+                                routeService.getRouteByTariffSection(response.getEntityId())),
                         status);
                 break;
             default:
