@@ -132,13 +132,13 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             Faces.validationFailed();
         }
 
-        if (allPositionsDeleted()) {
+        if (isEmptyPositions()) {
             Toasts.showError(messagesBundle.getString("needAtLeastOnePositionInTransshipmentAct"));
             Faces.validationFailed();
         }
     }
 
-    private boolean allPositionsDeleted() {
+    private boolean isEmptyPositions() {
         return transshipmentAct.getPositions()
                 .stream()
                 .allMatch(TransshipmentActPositionDto::isDeleted);
