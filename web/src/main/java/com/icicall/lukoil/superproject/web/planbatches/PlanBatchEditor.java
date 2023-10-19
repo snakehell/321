@@ -270,12 +270,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void validate() {
-        if (!isSubsoilTractVolumesSpecifiedCorrectly()) {
-            Toasts.showError(messagesBundle.getString("needFillSubsoilTractsVolumes"));
-            Faces.validationFailed();
-            return;
-        }
-
         if (!isSubsoilTractVolumesSumValid()) {
             String volume = formatDecimalValue("#,##0.####", volumeTon);
             Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsSumVolume"), volume));
@@ -296,6 +290,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         SubsoilTractVolumeDto subsoilTractVolume = SubsoilTractVolumeDto.builder()
                 .id(UUID.randomUUID())
                 .subsoilTract(chosenSubsoilTract)
+                .value(volumeTon)
                 .build();
 
         planBatch.getSubsoilTractVolumes().add(subsoilTractVolume);
@@ -746,20 +741,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .orElse(null);
     }
 
-    private boolean isSubsoilTractVolumesSpecifiedCorrectly() {
-        if (CollectionUtils.isEmpty(planBatch.getSubsoilTractVolumes())) {
-            return true;
-        }
-
-        long volumesCount = planBatch.getSubsoilTractVolumes()
-                .stream()
-                .map(SubsoilTractVolumeDto::getValue)
-                .filter(Objects::nonNull)
-                .count();
-
-        return volumesCount == 0 || volumesCount == planBatch.getSubsoilTractVolumes().size();
-    }
-
     private boolean isSubsoilTractVolumesSumValid() {
         if (CollectionUtils.isEmpty(planBatch.getSubsoilTractVolumes())) {
             return true;
@@ -771,7 +752,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .filter(Objects::nonNull)
                 .reduce(volumeTon, BigDecimal::subtract);
 
-        return subtractVolume.compareTo(BigDecimal.ZERO) == 0 || subtractVolume.compareTo(volumeTon) == 0;
+        return subtractVolume.compareTo(BigDecimal.ZERO) == 0;
     }
 
     private void saveMaterialTechnicalResource() {
