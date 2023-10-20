@@ -362,20 +362,6 @@
                             <h:outputText value="#{reportItem.loadingInstructionDestination}"/>
                         </p:column>
                     </p:dataTable>
-                    <script>
-                        $(document).ready(function () {
-                            const options = {
-                                container: document.body,
-                                coverTrigger: false,
-                                hover: false,
-                                constrainWidth: false,
-                            };
-
-                            $('.menu-dropdown-trigger').each(function () {
-                                M.Dropdown.init($(this), options);
-                            })
-                        });
-                    </script>
                 </i:dataComponentWrapper>
             </h:form>
         </div>
