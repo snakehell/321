@@ -96,7 +96,7 @@
 
                             <div class="col s12 m4"
                                  jsf:rendered="#{not empty planBatchesManager.filters.salesContract}">
-                                <h:outputText value="#{applicationBundle['salesContract']}: "
+                                <h:outputText value="#{applicationBundle['salesAgencyContract']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{contractNamingHelper.getDocumentNumber(planBatchesManager.filters.salesContract)}"
                                               styleClass="value"/>
@@ -329,7 +329,7 @@
                                                    contractType="#{ContractType.MM}"
                                                    styleClass="col s12 m6 xl12"/>
 
-                            <super:contractChooser label="#{applicationBundle['salesContract']}"
+                            <super:contractChooser label="#{applicationBundle['salesAgencyContract']}"
                                                    value="#{filters.salesContract}"
                                                    contractType="#{ContractType.SD}"
                                                    styleClass="col s12 m6 xl12"/>
