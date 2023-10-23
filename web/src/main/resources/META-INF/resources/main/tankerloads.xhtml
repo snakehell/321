@@ -281,16 +281,16 @@
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, reportItem.cargoType)}"/>
                         </p:column>
 
-                        <p:column id="plannedVolume"
-                                  headerText="#{applicationBundle['plannedVolume']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('plannedVolume')}"
+                        <p:column id="plannedGrossVolume"
+                                  headerText="#{applicationBundle['plannedGrossVolume']}, #{applicationBundle['tonnShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('plannedGrossVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{reportItem.plannedVolume}"
+                                  sortBy="#{reportItem.plannedGrossVolume}"
                                   sortOrder="desc"
                                   groupRow="true">
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
-                            <h:outputText value="#{reportItem.plannedVolume}">
+                            <h:outputText value="#{reportItem.plannedGrossVolume}">
                                 <f:converter binding="#{bigDecimalCommaConverter}"/>
                             </h:outputText>
                         </p:column>
