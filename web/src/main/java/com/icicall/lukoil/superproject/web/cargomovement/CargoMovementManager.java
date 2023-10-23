@@ -25,7 +25,6 @@ import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.OperationFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ReportDataTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ShipmentConditionFilterConverter;
@@ -158,7 +157,6 @@ public class CargoMovementManager implements Serializable {
             filters.setOilType(null);
             filters.setTanker(null);
             filters.setRouteTelegram(null);
-            filters.setOperation(null);
             filters.setOperationPoint(null);
         }
         update();
@@ -229,7 +227,6 @@ public class CargoMovementManager implements Serializable {
         final User currentUser;
 
         ReportDataType reportDataType = ReportDataType.SHIPMENT;
-        Operation operation;
         CargoType cargoType;
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
@@ -250,7 +247,6 @@ public class CargoMovementManager implements Serializable {
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        ReportDataTypeFilterConverter reportDataTypeFilterConverter,
-                       OperationFilterConverter operationFilterConverter,
                        CargoTypeFilterConverter cargoTypeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
@@ -266,7 +262,6 @@ public class CargoMovementManager implements Serializable {
             this.currentUser = currentUser;
 
             createFilters(reportDataTypeFilterConverter,
-                    operationFilterConverter,
                     cargoTypeFilterConverter,
                     mtrNodeFilterConverter,
                     oilTypeFilterConverter,
@@ -282,7 +277,6 @@ public class CargoMovementManager implements Serializable {
         }
 
         private void createFilters(ReportDataTypeFilterConverter reportDataTypeFilterConverter,
-                                   OperationFilterConverter operationFilterConverter,
                                    CargoTypeFilterConverter cargoTypeFilterConverter,
                                    MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                                    OilTypeFilterConverter oilTypeFilterConverter,
@@ -295,7 +289,6 @@ public class CargoMovementManager implements Serializable {
                                    TransferStatusesFilterConverter transferStatusesFilterConverter) {
 
             reportDataTypeFilter = new WorkplaceFilter<>("reportDataTypeFilter", reportDataTypeFilterConverter);
-            operationFilter = new WorkplaceFilter<>("operationFilter", operationFilterConverter);
             cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
             mtrNodeFilter  = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter  = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
@@ -319,8 +312,6 @@ public class CargoMovementManager implements Serializable {
         private void setFiltersValues() {
             reportDataType = workplaceSettings.getFilterValue(reportDataTypeFilter)
                     .orElse(ReportDataType.SHIPMENT);
-            operation = workplaceSettings.getFilterValue(operationFilter)
-                    .orElse(null);
             cargoType = workplaceSettings.getFilterValue(cargoTypeFilter)
                     .orElse(null);
             mtrNode = workplaceSettings.getFilterValue(mtrNodeFilter)
@@ -357,7 +348,6 @@ public class CargoMovementManager implements Serializable {
 
         void save() {
             workplaceSettings.setFilterValue(reportDataTypeFilter, reportDataType);
-            workplaceSettings.setFilterValue(operationFilter, operation);
             workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
@@ -380,7 +370,6 @@ public class CargoMovementManager implements Serializable {
         public CargoMovementSearchCriteria toSearchCriteria() {
             return CargoMovementSearchCriteria.builder()
                     .reportDataType(reportDataType)
-                    .operation(operation)
                     .cargoType(cargoType)
                     .mtrNode(mtrNode)
                     .oilType(oilType)

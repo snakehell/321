@@ -1337,7 +1337,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillChosenTransshipmentAct(TransshipmentActTypeDto actType,
-                                            Operation operation,
                                             ShipmentConditionDto shipmentCondition,
                                             RouteNodeDto transshipmentPoint,
                                             TankerloadPositionDto tankerloadPosition) {
@@ -1353,7 +1352,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         chosenTransshipmentAct = TransshipmentActDto.builder()
                 .actType(actType)
-                .operation(operation)
                 .cargoType(planBatch.getCargoType())
                 .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(transshipmentPoint)
@@ -1442,7 +1440,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .findFirst()
                 .orElseThrow();
 
-        fillChosenTransshipmentAct(acceptanceActType, Operation.RECEIPT, pipeShipmentCondition, null, null);
+        fillChosenTransshipmentAct(acceptanceActType, pipeShipmentCondition, null, null);
         return chosenTransshipmentAct;
     }
 
@@ -1492,13 +1490,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         RouteNodeDto transshipmentPoint = getTransshipmentPointForAct();
 
-        Operation operation = planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                && planBatch.getBusinessOperation().getShipmentCondition().isSea()
-                ? Operation.RECEIPT
-                : Operation.DISPATCH;
-
         fillChosenTransshipmentAct(shipmentActType,
-                operation,
                 seaShipmentCondition,
                 transshipmentPoint,
                 position.getTankerloadPosition());
@@ -1550,12 +1542,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .findFirst()
                 .orElseThrow();
 
-        fillChosenTransshipmentAct(acceptanceActToCommissionType,
-                Operation.DISPATCH,
-                pipeShipmentCondition,
-                null,
-                null);
-
+        fillChosenTransshipmentAct(acceptanceActToCommissionType, pipeShipmentCondition, null, null);
         return chosenTransshipmentAct;
     }
 

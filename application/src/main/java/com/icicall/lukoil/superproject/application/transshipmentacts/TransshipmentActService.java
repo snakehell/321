@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
+import com.icicall.lukoil.superproject.application.operations.OperationService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
@@ -7,6 +8,7 @@ import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFin
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
@@ -50,6 +52,7 @@ public class TransshipmentActService {
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
+    OperationService operationService;
 
     public List<TransshipmentActDto> getActs(@NotNull TransshipmentActSearchCriteria searchCriteria) {
         return transshipmentActs.getActs(searchCriteria)
@@ -85,6 +88,23 @@ public class TransshipmentActService {
             Instant currentTimestamp = Instant.now();
             transshipmentActDto.setApprovalStatusTimestamp(currentTimestamp);
         }
+
+        List<Operation> operations = transshipmentActDto.getPositions()
+                .stream()
+                .map(p -> p.getPlanBatch() == null
+                        ? null
+                        : p.getPlanBatch().getBusinessOperation().getId())
+                .distinct()
+                .map(id ->
+                        operationService.getOperationByActionType(transshipmentActDto.getActType().getActionType(), id))
+                .distinct()
+                .collect(Collectors.toList());
+
+        if (operations.size() > 1) {
+            throw new IllegalArgumentException("Incompatible operations in transshipment acts");
+        }
+
+        transshipmentActDto.setOperation(operations.get(0));
 
         TransshipmentActDto saved = mapper.mapToDto(transshipmentActs.add(mapper.mapToEntity(transshipmentActDto)));
 
