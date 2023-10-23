@@ -138,12 +138,23 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             Toasts.showError(messagesBundle.getString("needAtLeastOnePositionInTransshipmentAct"));
             Faces.validationFailed();
         }
+
+        if (!allPositionsHaveVolume()) {
+            Toasts.showError(messagesBundle.getString("needToFillVolumeForAllPositionsInTransshipmentAct"));
+            Faces.validationFailed();
+        }
     }
 
     private boolean allPositionsDeleted() {
         return transshipmentAct.getPositions()
                 .stream()
                 .allMatch(TransshipmentActPositionDto::isDeleted);
+    }
+
+    private boolean allPositionsHaveVolume() {
+        return transshipmentAct.getPositions()
+                .stream()
+                .allMatch(t -> t.getAmount() != null);
     }
 
     private boolean isSameNominationPositions() {
@@ -170,19 +181,25 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                     .stream()
                     .filter(p -> !p.isDeleted())
                     .map(this::getPositionVolume)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal::add)
+                    .orElse(null);
 
             volumeTonGross = transshipmentAct.getPositions()
                     .stream()
                     .filter(p -> !p.isDeleted())
-                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_GROSS, BigDecimal.ZERO))
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_GROSS, null))
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal::add)
+                    .orElse(null);
 
             volumeTonAstm = transshipmentAct.getPositions()
                     .stream()
                     .filter(p -> !p.isDeleted())
-                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_ASTM, BigDecimal.ZERO))
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_ASTM, null))
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal::add)
+                    .orElse(null);
 
             onVolumeTonsChange();
         }
@@ -357,7 +374,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public BigDecimal getPositionVolume(TransshipmentActPositionDto position) {
         if (position.getAmount() == null) {
-            return BigDecimal.ZERO;
+            return null;
         }
         return position.getAmount()
                 .getValue()

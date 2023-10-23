@@ -1368,7 +1368,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (actType.getActionType() != ActionType.DISPATCH || commissionOilWithoutTransportationBySea()) {
             TransshipmentActPositionDto position = buildTransshipmentActPosition(tankerloadPosition,
-                    BigDecimal.ZERO,
+                    null,
                     uom,
                     null);
 
@@ -1420,15 +1420,19 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                                                                       BigDecimal volume,
                                                                       UomDto uom,
                                                                       TransshipmentActDto previousTransshipmentAct) {
+        AmountDto amount = volume == null
+                                ? null
+                                : AmountDto.builder()
+                                    .value(volume)
+                                    .uom(uom)
+                                    .build();
+
         return TransshipmentActPositionDto.builder()
                 .transshipmentAct(chosenTransshipmentAct)
                 .planBatch(planBatch)
                 .tankerloadPosition(tankerloadPosition)
                 .previousTransshipmentAct(previousTransshipmentAct)
-                .amount(AmountDto.builder()
-                        .value(volume)
-                        .uom(uom)
-                        .build())
+                .amount(amount)
                 .build();
     }
 
