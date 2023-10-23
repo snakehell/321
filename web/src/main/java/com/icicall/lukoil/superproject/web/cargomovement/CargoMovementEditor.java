@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
+import com.icicall.lukoil.superproject.application.operations.OperationService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -56,6 +57,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final UomService uomService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final OilDensityMassConversionTableService oilDensityMassConversionTableService;
+    final OperationService operationService;
     final ResourceBundle messagesBundle;
 
     @Getter

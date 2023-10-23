@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
-import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -12,9 +11,10 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +27,7 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -41,12 +42,9 @@ import java.util.UUID;
 public class CreateTransshipmentActPopup implements Serializable {
     final CargoMovementService cargoMovementService;
     final MaterialTechnicalResourceNodeService materialTechnicalResourceNodeService;
-    final TransshipmentActTypeService transshipmentActTypeService;
     final ResourceBundle messagesBundle;
-
-    @Getter
-    @Setter
-    Operation operation;
+    final ShipmentConditions shipmentConditionsKeeper;
+    final TransshipmentActTypes transshipmentActTypesKeeper;
 
     @Getter
     @Setter
@@ -66,16 +64,23 @@ public class CreateTransshipmentActPopup implements Serializable {
     @Getter
     boolean shipmentConditionPreset;
 
+    @Getter
+    List<ShipmentConditionDto> shipmentConditions;
+
+    @Getter
+    List<TransshipmentActTypeDto> actTypes;
+
     TransshipmentActDto draft;
 
     public boolean prepare() {
+        actTypes = transshipmentActTypesKeeper.getValues();
         cargoType = null;
         shipmentCondition = null;
         actType = null;
-        operation = null;
 
         preset = false;
         shipmentConditionPreset = false;
+        shipmentConditions = Collections.emptyList();
         return true;
     }
 
@@ -91,50 +96,49 @@ public class CreateTransshipmentActPopup implements Serializable {
 
         CargoMovementReportDto reportDto = selected.get(0);
 
-        Operation currentOperation = reportDto.getOperation();
         ActionType currentActionType = extractActionType(reportDto);
-        ShipmentConditionDto currentShipmentCondition = null;
         RouteNodeDto transshipmentPoint = null;
         RouteNodeDto destinationPoint = null;
 
+        ActionType actionType = resolveActionType(reportDto.getOperation().getNextOperation());
+        actTypes = transshipmentActTypesKeeper.getValuesByActionType(actionType);
+
         if (currentActionType == ActionType.DISPATCH) {
-            shipmentConditionPreset = true;
-            currentShipmentCondition = reportDto.getShipmentCondition();
             transshipmentPoint = reportDto.getDestinationPoint();
             destinationPoint = reportDto.getDestinationPoint();
-        }
-        if (currentActionType == ActionType.RECEIPT) {
-            shipmentConditionPreset = false;
-            transshipmentPoint = reportDto.getOperationPoint();
+
+            shipmentConditionPreset = true;
+            shipmentCondition = reportDto.getShipmentCondition();
+            shipmentConditions = List.of(shipmentCondition);
+
+            actType = actTypes.stream()
+                    .filter(t -> t.getShipmentConditions().contains(shipmentCondition))
+                    .findFirst()
+                    .orElseThrow();
         }
 
+        if (currentActionType == ActionType.RECEIPT) {
+            transshipmentPoint = reportDto.getOperationPoint();
+
+            shipmentConditionPreset = false;
+            shipmentCondition = null;
+            shipmentConditions = Collections.emptyList();
+            actType = null;
+        }
+
+        cargoType = reportDto.getCargoType();
         List<TransshipmentActPositionDto> positions = cargoMovementService.buildPositions(selected);
 
         draft = TransshipmentActDto.builder()
-                .operation(currentOperation.getNextOperation())
-                .cargoType(reportDto.getCargoType())
+                .cargoType(cargoType)
                 .material(materialTechnicalResourceNodeService.get(reportDto.getMtrId()))
-                .shipmentCondition(currentShipmentCondition)
+                .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(transshipmentPoint)
                 .destinationPoint(destinationPoint)
                 .positions(positions)
                 .build();
 
         positions.forEach(p -> p.setTransshipmentAct(draft));
-
-        operation = draft.getOperation();
-        cargoType = draft.getCargoType();
-        shipmentCondition = draft.getShipmentCondition();
-
-        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
-                .actionType(resolveActionType(draft.getOperation()))
-                .shipmentCondition(draft.getShipmentCondition())
-                .build();
-
-        actType = transshipmentActTypeService.getAll(searchCriteria)
-                .stream()
-                .findFirst()
-                .orElseThrow();
 
         return true;
     }
@@ -195,6 +199,10 @@ public class CreateTransshipmentActPopup implements Serializable {
             } else {
                 ActionType actionType = actionTypes.iterator().next();
 
+                if (actionType == ActionType.COMMISSION_ACCEPTANCE) {
+                    messages.add(messagesBundle.getString("unableToCreateTransshipmentActForSelectedPosition"));
+                }
+
                 if (actionType == ActionType.DISPATCH) {
                     if (destinationPointIds.size() > 1) {
                         messages.add(messagesBundle.getString("selectedPositionsWithDifferentDestinationPoints"));
@@ -213,6 +221,25 @@ public class CreateTransshipmentActPopup implements Serializable {
         return messages;
     }
 
+    public void onActTypeChange() {
+        if (shipmentConditionPreset) {
+            return;
+        }
+
+        if (actType == null) {
+            shipmentConditions = Collections.emptyList();
+            return;
+        }
+
+        shipmentConditions = shipmentConditionsKeeper.getValuesByTransshipmentActType(actType);
+
+        if (!CollectionUtils.isEmpty(shipmentConditions) && shipmentConditions.size() == 1) {
+            shipmentCondition = shipmentConditions.get(0);
+        } else {
+            shipmentCondition = null;
+        }
+    }
+
     public TransshipmentActDto createAct() {
         Ajax.oncomplete("M.Modal.getInstance(document.getElementById('createTransshipmentActPopup')).close();");
 
@@ -223,7 +250,6 @@ public class CreateTransshipmentActPopup implements Serializable {
         } else {
             return TransshipmentActDto.builder()
                     .actType(actType)
-                    .operation(operation)
                     .cargoType(cargoType)
                     .shipmentCondition(shipmentCondition)
                     .build();

@@ -19,8 +19,6 @@
                            var="TransferStatus"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
-        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.Operation"
-                           var="Operation"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType"
                            var="ReportDataType"/>
 
@@ -130,14 +128,6 @@
                                 <h:outputText value="#{applicationBundle['vehicleNumber']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{cargoMovementManager.filters.vehicleNumber}"
-                                              styleClass="value"/>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.operation}">
-                                <h:outputText value="#{applicationBundle['operation']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.operation)}"
                                               styleClass="value"/>
                             </div>
 
@@ -314,15 +304,6 @@
                                                          and not empty filters.shipmentCondition}"
                                              styleClass="col s12 m6 xl12"/>
                             </div>
-
-                            <i:selectOneMenu value="#{filters.operation}"
-                                             label="#{applicationBundle['operation']}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem/>
-                                <f:selectItems value="#{Operation.values()}"
-                                               var="operation"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, operation)}"/>
-                            </i:selectOneMenu>
 
                             <i:datepicker label="#{applicationBundle['since']}"
                                           value="#{filters.sinceDate}"

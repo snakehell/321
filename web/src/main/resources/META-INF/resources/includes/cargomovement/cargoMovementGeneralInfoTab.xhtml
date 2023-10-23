@@ -10,8 +10,6 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.Operation"
-                       var="Operation"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
                        var="ApprovalStatus"/>
 
@@ -25,42 +23,16 @@
                          disabled="true"
                          styleClass="col s12 m6"/>
 
-            <i:selectOneMenu value="#{transshipmentAct.operation}"
-                             label="#{applicationBundle['operation']}"
-                             styleClass="col s12 m6">
-                <f:selectItem/>
-                <f:selectItems value="#{Operation.values()}"
-                               var="operation"
-                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, operation)}"/>
-            </i:selectOneMenu>
+            <i:inputText label="#{applicationBundle['cargoType']}"
+                         value="#{if:getEnumDescriptionFromBundle(enumsBundle, transshipmentAct.cargoType)}"
+                         rendered="#{not empty transshipmentAct.cargoType}"
+                         disabled="true"
+                         styleClass="col s12 m6"/>
 
-            <i:selectOneMenu value="#{transshipmentAct.cargoType}"
-                             label="#{applicationBundle['cargoType']}"
-                             disabled="true"
-                             styleClass="col s12 m6">
-                <f:selectItem/>
-                <f:selectItems value="#{CargoType.values()}"
-                               var="cargoType"
-                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
-            </i:selectOneMenu>
-
-            <i:selectOneMenu value="#{transshipmentAct.shipmentCondition}"
-                             label="#{applicationBundle['shipmentCondition']}"
-                             converter="#{selectItemsIdentifiableConverter}"
-                             required="true"
-                             hideNoSelectionOption="true"
-                             styleClass="col s12 m6">
-                <f:selectItem itemLabel=""/>
-                <f:selectItems value="#{shipmentConditions.getVisibleValuesWithAddition(transshipmentAct.shipmentCondition)}"
-                               var="shipmentCondition"
-                               itemDisabled="#{not shipmentCondition.visible}"
-                               itemLabel="#{shipmentCondition.name}"/>
-                <p:ajax event="change"
-                        update=":cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil
-                                :cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct
-                                :cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate"
-                        partialSubmit="true"/>
-            </i:selectOneMenu>
+            <i:inputText label="#{applicationBundle['shipmentCondition']}"
+                         value="#{transshipmentAct.shipmentCondition.name}"
+                         disabled="true"
+                         styleClass="col s12 m6"/>
 
             <i:inputText label="#{applicationBundle['documentNumber']}"
                          value="#{transshipmentAct.number}"
