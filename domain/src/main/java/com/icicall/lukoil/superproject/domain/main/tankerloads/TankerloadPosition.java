@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.tankerloads;
 
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -73,6 +74,14 @@ public class TankerloadPosition {
     @Column(name = "net_volume", nullable = false)
     @NotNull
     BigDecimal netVolume;
+
+    /**
+     * Груз (справочник КССС «Продукты»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "material_id", nullable = false)
+    @NotNull
+    MaterialTechnicalResource material;
 
     /**
      * Начальная запись.

@@ -243,6 +243,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .filter(RelatedShipment::isManualRow)
                 .forEach(rs -> {
                     if (rs.transshipmentAct.getPositions().size() == 0) {
+                        rs.transshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
                         rs.transshipmentAct.getPositions().add(TransshipmentActPositionDto.builder()
                                 .transshipmentAct(rs.transshipmentAct)
                                 .tankerloadPosition(rs.tankerloadPosition)
@@ -398,17 +399,19 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private TankerloadPositionDto generateTankerloadPosition() {
+        MaterialTechnicalResourceNodeDto material = tankerload.getCargoType() == CargoType.OIL
+                ? mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL)
+                : null;
+
         return TankerloadPositionDto.builder()
                 .id(UUID.randomUUID())
                 .tankerload(tankerload)
                 .netVolume(plannedNetLoadingVolumeTon)
+                .material(material)
                 .build();
     }
 
     private TransshipmentActDto generateManualTransshipmentAct() {
-        MaterialTechnicalResourceNodeDto material = tankerload.getCargoType() == CargoType.OIL
-                ? mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL)
-                : null;
         TransshipmentActTypeDto actType =
                 transshipmentActTypeService.findByName(Constants.OUTSIDE_TRANSSHIPMENT_ACT_NAME)
                         .orElse(null);
@@ -417,7 +420,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .operation(Operation.DISPATCH)
                 .actType(actType)
                 .cargoType(tankerload.getCargoType())
-                .material(material)
                 .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(tankerload.getDeparturePoint())
                 .destinationPoint(tankerload.getDestinationPoint())
@@ -531,21 +533,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 return null;
             }
             return tankerloadPosition.getPlanBatch().getProducer().getName();
-        }
-
-        public String getCargoName() {
-            if (tankerloadPosition.getPlanBatch() != null) {
-                if (tankerloadPosition.getPlanBatch().getCargoType() == CargoType.OIL
-                        && tankerloadPosition.getPlanBatch().getOilType() != null) {
-                    return tankerloadPosition.getPlanBatch().getOilType().getName();
-                }
-                return tankerloadPosition.getPlanBatch().getMaterial().getName();
-            }
-
-            if (transshipmentAct == null) {
-                return null;
-            }
-            return transshipmentAct.getMaterial().getName();
         }
 
         public boolean isManualRow() {

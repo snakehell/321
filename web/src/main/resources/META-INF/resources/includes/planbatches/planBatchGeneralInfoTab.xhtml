@@ -469,8 +469,10 @@
                     <p:column styleClass="action">
                         <f:facet name="header">
                             <p:commandLink action="#{planBatchEditor.createEmptyTankerloadPosition()}"
-                                           process="tankerloadPositionsTable"
-                                           update="tankerloadPositionsTable"
+                                           process="tankerloadPositionsTable
+                                                    planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser"
+                                           update="tankerloadPositionsTable
+                                                   planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser"
                                            partialSubmit="true"
                                            styleClass="btn-flat"
                                            title="#{portalBundle['add']}">

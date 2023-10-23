@@ -1214,11 +1214,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void createEmptyTankerloadPosition() {
+        MaterialTechnicalResourceNodeDto material = planBatch.getCargoType() == CargoType.OIL
+                ? mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL)
+                : planBatch.getMaterial();
+
         TankerloadPositionDto tankerloadPosition = TankerloadPositionDto.builder()
                 .id(UUID.randomUUID())
                 .planBatch(planBatch)
                 .netVolume(volumeTon)
                 .initial(planBatchTankerloadPositions.isEmpty())
+                .material(material)
                 .build();
 
         planBatchTankerloadPositions.add(tankerloadPosition);

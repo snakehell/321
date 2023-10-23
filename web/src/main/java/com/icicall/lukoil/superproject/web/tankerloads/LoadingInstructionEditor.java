@@ -311,6 +311,7 @@ public class LoadingInstructionEditor {
 
     public void onPlanBatchChange(TankerloadPositionDto detail) {
         detail.setNetVolume(detail.getPlanBatch().getAmount().getValue());
+        detail.setMaterial(detail.getPlanBatch().getMaterial());
     }
 
     private void fillUnloadPoint() {
