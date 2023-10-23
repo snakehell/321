@@ -165,12 +165,12 @@ public class TransportationOrderService {
 
         ContractDto transportationContract = planBatch.getTransportationContract();
         String lastTwoDigitsOfYear = DateUtils.getDateFormatter(YY).format(transportationContract.getStartDate());
-        String registryNumber = transportationContract.getRegistryNumber();
+        String contractNumber = transportationContract.getFullNumber();
 
-        String lastThreeDigitRegistryNumber = registryNumber.substring(
-                Math.max(0, registryNumber.length() - 3));
+        String lastThreeDigitContractNumber = contractNumber.substring(
+                Math.max(0, contractNumber.length() - 3));
 
-        return String.format("%s%s%s-%05d", cargoType, lastTwoDigitsOfYear, lastThreeDigitRegistryNumber, serialNumber);
+        return String.format("%s%s%s-%05d", cargoType, lastTwoDigitsOfYear, lastThreeDigitContractNumber, serialNumber);
     }
 
     private Optional<Integer> getMaxChangeNumberFromRelatedOrder(List<TransportationOrderDto> orders) {
