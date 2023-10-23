@@ -217,15 +217,12 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['cargo']}">
-                <h:outputText id="cargoName"
-                              rendered="#{tankerload.cargoType eq CargoType.OIL}"
-                              value="#{relatedShipment.cargoName}"/>
                 <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
-                                                                  value="#{relatedShipment.transshipmentAct.material}"
+                                                                  value="#{relatedShipment.tankerloadPosition.material}"
                                                                   selectOnlyFinalProduct="true"
                                                                   cargoType="#{tankerload.cargoType}"
-                                                                  rendered="#{tankerload.cargoType eq CargoType.OIL_PRODUCT}"
-                                                                  disabled="#{empty tankerload.cargoType or not relatedShipment.manualRow}"
+                                                                  rendered="#{tankerload.cargoType ne CargoType.GAS_CONDENSATE}"
+                                                                  disabled="#{tankerload.cargoType eq CargoType.OIL or not relatedShipment.manualRow}"
                                                                   onChange="onMtrChange();"
                                                                   required="true"
                                                                   styleClass="col s12 m6"/>
