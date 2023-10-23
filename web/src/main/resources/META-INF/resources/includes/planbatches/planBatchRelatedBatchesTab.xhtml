@@ -82,7 +82,7 @@
                 <h:outputText value="#{relatedPlanBatch.planBatch.producer.name}"/>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['salesContract']}"
+            <p:column headerText="#{applicationBundle['salesAgencyContract']}"
                       rendered="#{planBatch.planBatchType != PlanBatchType.AGENT_OIL}"
                       styleClass="short-text">
                 <h:outputText value="#{contractNamingHelper.getDocumentNumber(relatedPlanBatch.planBatch.salesContract)}"/>
