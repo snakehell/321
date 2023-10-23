@@ -86,6 +86,7 @@
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['volumeTon']}"
                                  disabled="#{position.deleted}"
+                                 required="true"
                                  styleClass="col s12 m6 offset-m6">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     </i:inputText>

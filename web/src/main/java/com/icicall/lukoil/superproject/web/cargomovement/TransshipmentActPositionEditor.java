@@ -155,7 +155,7 @@ public class TransshipmentActPositionEditor {
         if (position.getAmount() != null) {
             volumeTon = position.getAmount().getValue();
         } else {
-            volumeTon = BigDecimal.ZERO;
+            volumeTon = null;
         }
         volumeTonGross = findAmount(KsssCodeConstants.Uom.TON_GROSS, null);
         volumeTonAstm = findAmount(KsssCodeConstants.Uom.TON_ASTM, null);
