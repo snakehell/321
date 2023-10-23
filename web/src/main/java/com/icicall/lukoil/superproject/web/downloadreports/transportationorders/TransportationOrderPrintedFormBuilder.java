@@ -137,7 +137,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .consignor(transportationOrder.getConsignor().getName())
                 .salesOrder(transportationOrder.getNumber())
                 .changeNumber(transportationOrder.getChangeNumber())
-                .contractNumber(transportationOrder.getTransportationContract().getRegistryNumber())
+                .contractNumber(transportationOrder.getTransportationContract().getFullNumber())
                 .material(transportationOrder.getMaterial().getName())
                 .materialQuantity(transportationOrder.getQuantity())
                 .materialQuantityFormatted(formatDecimalValue("#,###.###", ',', transportationOrder.getQuantity()))
