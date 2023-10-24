@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
@@ -127,8 +128,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public void validate() {
-        if (transshipmentAct.getCargoType() == CargoType.OIL
-                && transshipmentAct.getShipmentCondition().isSea()
+        if (isSeaShipment()
                 && !isSameNominationPositions()) {
             Toasts.showError(messagesBundle.getString("incompatibleNominationPositionsInBillOfLadingPosition"));
             Faces.validationFailed();
@@ -543,13 +543,16 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public boolean hasSeaShipmentConditionFilledFields() {
-        return transshipmentAct != null
-                && transshipmentAct.getCargoType() == CargoType.OIL
-                && transshipmentAct.getShipmentCondition() != null
-                && transshipmentAct.getShipmentCondition().isSea()
+        return isSeaShipment()
                 && transshipmentAct.getPositions()
                     .stream()
                     .anyMatch(p -> !p.isDeleted());
+    }
+
+    public boolean isSeaShipment() {
+        return transshipmentAct != null
+                && transshipmentAct.getActType().getActionType() == ActionType.DISPATCH
+                && transshipmentAct.getShipmentCondition().isSea();
     }
 
     @EqualsAndHashCode

@@ -55,18 +55,12 @@
                                      value="#{position.tankerloadPosition}"
                                      label="#{applicationBundle['nominationPosition']}"
                                      required="true"
-                                     rendered="#{position.transshipmentAct.shipmentCondition.isSea()}"
+                                     rendered="#{cargoMovementEditor.seaShipment}"
+                                     hideNoSelectionOption="true"
                                      converter="#{selectItemsIdentifiableConverter}"
                                      styleClass="col s12 m6">
-                        <f:selectItem itemLabel="#{transshipmentActPositionEditor.hasOnlyOneAvailablePosition()
-                                                 ? transshipmentActPositionEditor.getTankerloadPositionFormattedValue(transshipmentActPositionEditor.availableTankerloadPositions[0])
-                                                 : ''}"
-                                      itemValue="#{transshipmentActPositionEditor.hasOnlyOneAvailablePosition()
-                                                 ? transshipmentActPositionEditor.availableTankerloadPositions[0]
-                                                 : null}"/>
-                        <f:selectItems value="#{transshipmentActPositionEditor.hasOnlyOneAvailablePosition()
-                                                ? null
-                                                : transshipmentActPositionEditor.availableTankerloadPositions}"
+                        <f:selectItem itemLabel="" noSelectionOption="true"/>
+                        <f:selectItems value="#{transshipmentActPositionEditor.availableTankerloadPositions}"
                                        var="tankerloadPosition"
                                        itemLabel="#{transshipmentActPositionEditor.getTankerloadPositionFormattedValue(tankerloadPosition)}"/>
                     </i:selectOneMenu>

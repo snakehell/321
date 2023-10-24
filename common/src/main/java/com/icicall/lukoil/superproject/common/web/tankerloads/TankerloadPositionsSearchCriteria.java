@@ -2,10 +2,12 @@ package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.Builder;
 import lombok.Value;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Value
@@ -17,4 +19,7 @@ public class TankerloadPositionsSearchCriteria {
     Boolean initial;
     UUID tankerloadId;
     CargoType cargoType;
+    MaterialTechnicalResourceNodeDto material;
+    LocalDate dateTill;
+    LocalDate dateSince;
 }

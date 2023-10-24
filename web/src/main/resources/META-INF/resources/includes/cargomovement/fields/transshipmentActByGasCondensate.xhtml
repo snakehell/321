@@ -59,8 +59,10 @@
                             <p:commandLink styleClass="btn-flat"
                                            title="#{portalBundle['create']}"
                                            partialSubmit="true"
-                                           process="cargoMovementEditorForm:cargoMovementEditor:content"
-                                           update="cargoMovementEditorForm:cargoMovementEditor:content"
+                                           process="@this cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
+                                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
+                                           update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
+                                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                            action="#{transshipmentActPositionEditor.prepare(cargoMovementEditor.createPosition())}"
                                            rendered="#{accessLevels.canWrite()}">
                                 <i class="fa fa-plus-circle"/>
@@ -72,8 +74,10 @@
                                        title="#{portalBundle[(accessLevels.canWrite()
                                             and not position.deleted) ? 'edit' : 'view']}"
                                        partialSubmit="true"
-                                       process="cargoMovementEditorForm:cargoMovementEditor:content"
-                                       update="cargoMovementEditorForm:cargoMovementEditor:content"
+                                       process="@this cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
+                                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
+                                       update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
+                                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                        action="#{transshipmentActPositionEditor.prepare(position)}">
                             <i class="fa #{((accessLevels.canWrite() and not position.deleted) ? 'fa-pencil' : 'fa-info')}"/>
                             <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>

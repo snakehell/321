@@ -50,6 +50,20 @@
                                             disabled="#{position.deleted}"
                                             styleClass="col s12 m6"/>
 
+                    <i:selectOneMenu id="tankerloadPosition"
+                                     value="#{position.tankerloadPosition}"
+                                     label="#{applicationBundle['nominationPosition']}"
+                                     required="true"
+                                     rendered="#{cargoMovementEditor.seaShipment}"
+                                     hideNoSelectionOption="true"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel="" noSelectionOption="true"/>
+                        <f:selectItems value="#{transshipmentActPositionEditor.availableTankerloadPositions}"
+                                       var="tankerloadPosition"
+                                       itemLabel="#{transshipmentActPositionEditor.getTankerloadPositionFormattedValue(tankerloadPosition)}"/>
+                    </i:selectOneMenu>
+
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL_PRODUCT}"
@@ -106,7 +120,9 @@
                                rendered="#{accessLevels.canWrite() and not position.deleted}"
                                styleClass="btn waves-effect waves-light"
                                update="transshipmentActPositions
-                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon">
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint">
                 </p:commandLink>
             </div>
         </div>

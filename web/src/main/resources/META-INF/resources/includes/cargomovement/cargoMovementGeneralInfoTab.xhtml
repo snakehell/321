@@ -39,10 +39,20 @@
                          required="true"
                          styleClass="col s12 m6"/>
 
-            <i:datepicker label="#{applicationBundle['documentDate']}"
+            <i:datepicker id="documentDate"
+                          label="#{applicationBundle['documentDate']}"
                           value="#{transshipmentAct.date}"
                           required="true"
-                          styleClass="col s12 m6"/>
+                          styleClass="col s12 m6">
+                <p:ajax event="change"
+                        process="@this documentDate"
+                        ignoreComponentNotFound="true"
+                        listener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
+                        update="documentDate
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tankerloadPosition
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tankerloadPosition"
+                        partialSubmit="true"/>
+            </i:datepicker>
 
             <super:routeNodeChooser id="operationPoint"
                                     label="#{applicationBundle['operationPoint']}"
@@ -56,9 +66,11 @@
 
             <p:remoteCommand name="onOperationPointChange"
                              process="@this operationPoint"
-                             actionListener="#{transshipmentActPositionEditor.setActTransshipmentPoint(transshipmentAct.transshipmentPoint)}"
+                             actionListener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
                              ignoreComponentNotFound="true"
-                             update="operationPoint transshipmentActByOil:tankerloadPosition"
+                             update="operationPoint
+                                     transshipmentActByOil:tankerloadPosition
+                                     transshipmentActByOilProduct:tankerloadPosition"
                              partialSubmit="true"/>
 
             <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"

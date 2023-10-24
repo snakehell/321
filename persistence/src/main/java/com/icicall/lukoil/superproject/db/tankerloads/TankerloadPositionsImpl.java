@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -61,6 +62,20 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
 
     private Condition buildCondition(@NonNull TankerloadPositionsSearchCriteria searchCriteria) {
         Condition condition = noCondition();
+
+        LocalDate dateSince = searchCriteria.getDateSince();
+        if (dateSince != null) {
+            condition = condition.and(TANKERLOADS.SHIPPING_DATE_SINCE.ge(dateSince));
+        }
+
+        LocalDate dateTill = searchCriteria.getDateTill();
+        if (dateTill != null) {
+            condition = condition.and(TANKERLOADS.SHIPPING_DATE_SINCE.le(dateTill));
+        }
+
+        if (searchCriteria.getMaterial() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMaterial().getId()));
+        }
 
         if (searchCriteria.getPlanBatchId() != null) {
             condition = condition.and(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
