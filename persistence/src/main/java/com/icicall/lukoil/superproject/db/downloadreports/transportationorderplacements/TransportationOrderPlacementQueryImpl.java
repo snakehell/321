@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.downloadreports.transportationorderpl
 
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
@@ -9,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.orderplac
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.ReadinessStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
@@ -48,7 +50,6 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.domain.main.enums.Market.INTERNAL;
-import static com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus.COMPLETE;
 import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
 
 /**
@@ -75,11 +76,13 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         val cargoTypeConverter = new CargoTypeConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
+        val readinessStatusConverter = new ReadinessStatusConverter();
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(
                         PLAN_BATCHES.ID,
+                        PLAN_BATCHES.READINESS_STATUS,
                         BUSINESS_OPERATIONS.CODE,
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
                         OIL_TYPES.NAME,
@@ -126,6 +129,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 cargoTypeConverter,
                 planBatchTypeConverter,
                 transportationOrderTypeConverter,
+                readinessStatusConverter,
                 lastUnloadedOrdersTable)
         );
     }
@@ -135,13 +139,16 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                                                CargoTypeConverter cargoTypeConverter,
                                                PlanBatchTypeConverter planBatchTypeConverter,
                                                TransportationOrderTypeConverter transportationOrderTypeConverter,
+                                               ReadinessStatusConverter readinessStatusConverter,
                                                Table<? extends Record> lastUnloadOrders) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = row.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter);
+        ReadinessStatus readinessStatus = row.get(PLAN_BATCHES.READINESS_STATUS, readinessStatusConverter);
 
         return PlanBatchOrderPlacementDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
                 .planBatchType(planBatchType)
+                .readinessStatus(readinessStatus)
                 .volume(row.get(PLAN_BATCHES.QUANTITY_NET))
                 .cargoName(buildCargoName(row, cargoType))
                 .producer(row.get(PRODUCER.NAME))
@@ -166,9 +173,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
 
     private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria,
                                      Table<? extends Record> lastUnloadedOrders) {
-        Condition condition = PLAN_BATCHES.READINESS_STATUS.eq(COMPLETE.name());
-
-        condition = condition.and(PLAN_BATCHES.MARKET.eq(INTERNAL.name()));
+        Condition condition = PLAN_BATCHES.MARKET.eq(INTERNAL.name());
 
         condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(OIL_PRODUCT.name()));
 
@@ -178,8 +183,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
             condition = condition.and(lastUnloadedOrderId.isNull());
         } else if (CORRECTION == currentOperationType) {
             condition = condition.and(lastUnloadedOrderId.isNotNull())
-                    .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE)
-                            .eq(MULTIPLE.name()));
+                    .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE).eq(MULTIPLE.name()));
         }
 
         if (searchCriteria.getShippingPeriod() != null) {
