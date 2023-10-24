@@ -47,6 +47,7 @@ public class TankerService {
         return mapper.mapToDto(tankers.get(id));
     }
 
+    @Transactional
     public void export(Collection<TankerDto> tankers) {
         integrationRequestService.post(DataFlow.TANKERS, tankers, TankerIntegrationRequestStatus::new);
     }
