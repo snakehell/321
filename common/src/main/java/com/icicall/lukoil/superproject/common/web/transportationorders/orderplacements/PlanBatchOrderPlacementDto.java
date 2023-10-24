@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements;
 
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
@@ -24,6 +25,7 @@ public class PlanBatchOrderPlacementDto {
     @EqualsAndHashCode.Include
     Integer id;
     PlanBatchType planBatchType;
+    ReadinessStatus readinessStatus;
     BigDecimal volume;
     String cargoName;
     String producer;
@@ -44,5 +46,9 @@ public class PlanBatchOrderPlacementDto {
 
         return new PlanBatchOrderPlacementGroupRow(
                 this.consignor, this.tariffPayer, this.headLossCalculated, transportationOrderOutgoingNumber);
+    }
+
+    public boolean isDraft() {
+        return getReadinessStatus() == ReadinessStatus.DRAFT;
     }
 }

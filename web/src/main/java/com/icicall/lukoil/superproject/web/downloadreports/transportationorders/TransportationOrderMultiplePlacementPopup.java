@@ -65,7 +65,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     TransportationOrderOperationType operationType;
 
     @Getter
-    List<PlanBatchOrderPlacementDto> items;
+    List<PlanBatchOrderPlacementDto> items = new ArrayList<>();
 
     TransportationOrderPlacementHolder orderPlacementHolder;
 
@@ -88,10 +88,6 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     private void prepareItems() {
-        if (items == null) {
-            items = new ArrayList<>();
-        }
-
         var planBatches = orderPlacementQuery.perform(toSearchCriteria())
                 .stream()
                 .sorted(Comparator.comparing(PlanBatchOrderPlacementDto::getId, Comparator.naturalOrder()))
@@ -175,8 +171,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     private List<PlanBatchOrderPlacementDto> getSelectedPlanBatches() {
-        return items
-                .stream()
+        return items.stream()
                 .filter(PlanBatchOrderPlacementDto::isSelected)
                 .collect(Collectors.toList());
     }
@@ -203,7 +198,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
     public String getOutgoingNumberDescription(PlanBatchOrderPlacementDto planBatchOrderPlacement) {
         TransportationOrderDto lastUnloadedOrder = planBatchOrderPlacement.getLastUnloadedOrder();
-        if (lastUnloadedOrder == null) {
+        if (lastUnloadedOrder == null || lastUnloadedOrder.getOutgoingNumber() == null) {
             return null;
         }
 
@@ -211,5 +206,23 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 transportationOrderPlacementBundle.getString("oilProductOutgoingNumber"),
                 DateUtils.getDateFormatter(DateUtils.DatePattern.MM).format(lastUnloadedOrder.getOutgoingNumberDate()),
                 lastUnloadedOrder.getOutgoingNumber());
+    }
+
+    public boolean isConfirmationPopupDisabled() {
+        if (operationType == TransportationOrderOperationType.CORRECTION) {
+            return true;
+        }
+
+        List<PlanBatchOrderPlacementDto> selectedPlanBatches = getSelectedPlanBatches();
+
+        return selectedPlanBatches.isEmpty()
+                || isPresentInconsistentField(selectedPlanBatches)
+                || selectedPlanBatches.stream()
+                .map(PlanBatchOrderPlacementDto::getGroupKey)
+                .findAny()
+                .stream()
+                .flatMap(group -> items.stream()
+                        .filter(item -> item.getGroupKey().equals(group)))
+                .noneMatch(PlanBatchOrderPlacementDto::isDraft);
     }
 }

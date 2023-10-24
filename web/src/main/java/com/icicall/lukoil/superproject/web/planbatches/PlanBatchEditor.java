@@ -44,6 +44,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
@@ -1179,6 +1180,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {
         if (planBatch == null || planBatch.getId() == null) {
+            return false;
+        }
+
+        if (planBatch.getReadinessStatus() != ReadinessStatus.COMPLETE) {
             return false;
         }
 

@@ -10,7 +10,7 @@
 
     <i:popup id="transportationOrderMultiplePlacementPopup"
              title="#{applicationBundle[transportationOrderMultiplePlacementPopup.titleBundle]}"
-             styleClass="card">
+             styleClass="card multiple-placement-popup">
         <h:form id="transportationOrderMultiplePlacementPopupForm">
             <div class="card-content">
                 <div jsf:id="searchPanel">
@@ -64,14 +64,17 @@
                                     <h:outputText value="#{applicationBundle['transportationTariffPayer']}:" styleClass="label"/> #{item.tariffPayer}
                                     <h:outputText value="#{applicationBundle['lossesCalculation']}:" styleClass="label"/> #{item.headLossCalculated ? applicationBundle['onHead'] : applicationBundle['onTail']}
                                     <h:outputText rendered="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CORRECTION}"
-                                                  value="#{applicationBundle['outgoingNumberShort']}:" styleClass="label"/> #{transportationOrderMultiplePlacementPopup.operationType == OperationType.CORRECTION ? transportationOrderMultiplePlacementPopup.getOutgoingNumberDescription(item) : ''}
+                                                  value="#{applicationBundle['outgoingNumberShort']}: " styleClass="label"/>
+                                    <h:outputText rendered="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CORRECTION}"
+                                                  value="#{transportationOrderMultiplePlacementPopup.getOutgoingNumberDescription(item)}"/>
                                 </p:column>
                             </p:headerRow>
                             <p:column styleClass="action">
-                                <i:selectBooleanCheckbox value="#{item.selected}">
+                                <i:selectBooleanCheckbox value="#{item.selected}"
+                                                         rendered="#{not item.draft}">
                                     <p:ajax event="change"
                                             process="@this"
-                                            update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:planBatchReportCandidatesTable"
+                                            update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders"
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </p:column>
@@ -121,7 +124,11 @@
                     <p:commandLink id="unloadTransportationOrders"
                                    value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
                                    action="#{transportationOrderMultiplePlacementPopup.placeOrders()}"
-                                   styleClass="btn waves-effect waves-light"/>
+                                   styleClass="btn waves-effect waves-light">
+                        <p:confirm header="#{messagesBundle['planBatchesInDraftStatusCannotBeSelectedToFormMultipleTransportationOrder']}"
+                                   message="#{messagesBundle['areYouSureToContinueFormMultipleTransportationOrder']}"
+                                   disabled="#{transportationOrderMultiplePlacementPopup.confirmationPopupDisabled}"/>
+                    </p:commandLink>
                     <button id="hiddenDownloadMultiplePlacementOrder"
                             style="display: none"
                             jsf:immediate="true"
