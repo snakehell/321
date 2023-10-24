@@ -62,6 +62,11 @@
                             <h:outputText value="#{item.registryNumber}"/>
                         </p:column>
 
+                        <p:column headerText="#{applicationBundle['fullNumber']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.fullNumber}"/>
+                        </p:column>
+
                         <p:column headerText="#{applicationBundle['additionalAgreementNumber']}"
                                   styleClass="short-text">
                             <h:outputText value="#{item.additionalAgreementNumber}"/>
