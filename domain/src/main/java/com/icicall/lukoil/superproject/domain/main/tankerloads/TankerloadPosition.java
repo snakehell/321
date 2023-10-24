@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.tankerloads;
 
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import lombok.AccessLevel;
@@ -88,4 +89,11 @@ public class TankerloadPosition {
      */
     @Column(name = "initial", nullable = false)
     boolean initial;
+
+    /**
+     * Сбытовой контракт.
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_contract_id")
+    Contract salesContract;
 }

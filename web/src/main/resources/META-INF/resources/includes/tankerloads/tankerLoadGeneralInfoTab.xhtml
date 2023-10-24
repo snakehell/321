@@ -13,6 +13,8 @@
                        var="LoadingStatusEnum"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                       var="ContractType"/>
 
     <c:set var="tankerload"
            value="#{tankerloadEditor.tankerload}"/>
@@ -216,6 +218,21 @@
                               value="#{relatedShipment.producer}"/>
             </p:column>
 
+            <p:column headerText="#{applicationBundle['salesContract']}">
+                <super:contractChooser id="salesContract"
+                                       disabled="#{tankerload.cargoType eq CargoType.OIL}"
+                                       rendered="#{(relatedShipment.manualRow and tankerload.cargoType eq CargoType.OIL_PRODUCT)
+                                                    or (!relatedShipment.manualRow and tankerload.cargoType eq CargoType.OIL)}"
+                                       value="#{relatedShipment.tankerloadPosition.salesContract}"
+                                       onChange="onSalesContractChange()"
+                                       contractType="#{ContractType.SD}"/>
+
+                <p:remoteCommand name="onSalesContractChange"
+                                 process="@this salesContract"
+                                 update="salesContract"
+                                 partialSubmit="true"/>
+            </p:column>
+
             <p:column headerText="#{applicationBundle['cargo']}">
                 <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                                   value="#{relatedShipment.tankerloadPosition.material}"
@@ -319,7 +336,7 @@
             <p:columnGroup type="footer">
                 <p:row>
 
-                    <p:column colspan="4"/>
+                    <p:column colspan="5"/>
 
                     <p:column styleClass="total">
                         <f:facet name="footer">

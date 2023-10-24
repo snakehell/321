@@ -971,6 +971,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setSalesContractPosition(salesContractPosition);
         planBatch.setCustomCargoDeclaration(null);
         planBatch.setTemporaryCustomCargoDeclaration(null);
+
+        if (planBatch.getCargoType() == CargoType.OIL) {
+            planBatchTankerloadPositions.forEach(p -> p.setSalesContract(planBatch.getSalesContract()));
+        }
     }
 
     public void onCustomerChange() {
@@ -1214,9 +1218,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void createEmptyTankerloadPosition() {
-        MaterialTechnicalResourceNodeDto material = planBatch.getCargoType() == CargoType.OIL
-                ? mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL)
-                : planBatch.getMaterial();
+        MaterialTechnicalResourceNodeDto material;
+        ContractDto salesContract;
+
+        if (planBatch.getCargoType() == CargoType.OIL) {
+            material = mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL);
+            salesContract = planBatch.getSalesContract();
+        } else {
+            material = planBatch.getMaterial();
+            salesContract = null;
+        }
 
         TankerloadPositionDto tankerloadPosition = TankerloadPositionDto.builder()
                 .id(UUID.randomUUID())
@@ -1224,6 +1235,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .netVolume(volumeTon)
                 .initial(planBatchTankerloadPositions.isEmpty())
                 .material(material)
+                .salesContract(salesContract)
                 .build();
 
         planBatchTankerloadPositions.add(tankerloadPosition);

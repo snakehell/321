@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import lombok.AccessLevel;
@@ -32,4 +33,5 @@ public class TankerloadPositionDto implements Serializable, Identifiable<UUID> {
     BigDecimal netVolume;
     MaterialTechnicalResourceNodeDto material;
     boolean initial;
+    ContractDto salesContract;
 }

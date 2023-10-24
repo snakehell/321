@@ -312,6 +312,10 @@ public class LoadingInstructionEditor {
     public void onPlanBatchChange(TankerloadPositionDto detail) {
         detail.setNetVolume(detail.getPlanBatch().getAmount().getValue());
         detail.setMaterial(detail.getPlanBatch().getMaterial());
+
+        if (detail.getPlanBatch().getCargoType() == CargoType.OIL) {
+            detail.setSalesContract(detail.getPlanBatch().getSalesContract());
+        }
     }
 
     private void fillUnloadPoint() {
