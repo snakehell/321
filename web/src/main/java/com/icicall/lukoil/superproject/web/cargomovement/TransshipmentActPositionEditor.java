@@ -31,6 +31,7 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,9 +69,7 @@ public class TransshipmentActPositionEditor {
     @Getter
     List<TankerloadPositionDto> availableTankerloadPositions = new ArrayList<>();
 
-    @Getter
     RouteNodeDto actTransshipmentPoint;
-    @Getter
     TankerDto actTanker;
 
     @Getter
@@ -222,10 +221,15 @@ public class TransshipmentActPositionEditor {
                 ? position.getPlanBatch().getId()
                 : null;
 
+        LocalDate documentDate = position.getTransshipmentAct().getDate();
+
         TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
                 .tanker(actTanker)
                 .transshipmentPoint(actTransshipmentPoint)
                 .planBatchId(planBatchId)
+                .material(position.getTransshipmentAct().getMaterial())
+                .dateSince(documentDate.minusDays(5))
+                .dateTill(documentDate.plusDays(5))
                 .cargoType(position.getTransshipmentAct().getCargoType())
                 .build();
 
@@ -234,6 +238,10 @@ public class TransshipmentActPositionEditor {
         if (position.getTankerloadPosition() != null
                 && !availableTankerloadPositions.contains(position.getTankerloadPosition())) {
             availableTankerloadPositions.add(position.getTankerloadPosition());
+        }
+
+        if (availableTankerloadPositions.size() == 1) {
+            position.setTankerloadPosition(availableTankerloadPositions.get(0));
         }
     }
 
@@ -264,7 +272,9 @@ public class TransshipmentActPositionEditor {
                 .map(TransshipmentActPositionDto::getTankerloadPosition)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        if (transshipmentAct.getShipmentCondition().isSea() && !CollectionUtils.isEmpty(tankerloadPositions)) {
+
+        if (cargoMovementEditor.isSeaShipment() && !CollectionUtils.isEmpty(tankerloadPositions)) {
+            boolean isDependentFieldsChanged = false;
             if (actTransshipmentPoint == null) {
                 RouteNodeDto transshipmentPoint = tankerloadPositions.stream()
                         .map(TankerloadPositionDto::getTankerload)
@@ -272,8 +282,9 @@ public class TransshipmentActPositionEditor {
                         .findFirst()
                         .orElse(null);
                 transshipmentAct.setTransshipmentPoint(transshipmentPoint);
-                setActTransshipmentPoint(transshipmentPoint);
+                isDependentFieldsChanged = true;
             }
+
             if (actTanker == null) {
                 TankerDto tanker = tankerloadPositions.stream()
                         .map(TankerloadPositionDto::getTankerload)
@@ -282,26 +293,21 @@ public class TransshipmentActPositionEditor {
                         .findFirst()
                         .orElse(null);
                 transshipmentAct.setTanker(tanker);
-                setActTanker(tanker);
+                isDependentFieldsChanged = true;
+            }
+
+            if (isDependentFieldsChanged) {
+                updateValidationFields(transshipmentAct);
             }
         }
     }
 
-    public void setActTransshipmentPoint(RouteNodeDto actTransshipmentPoint) {
-        this.actTransshipmentPoint = actTransshipmentPoint;
+    public void updateValidationFields(TransshipmentActDto transshipmentAct) {
+        this.actTransshipmentPoint = transshipmentAct.getTransshipmentPoint();
+        this.actTanker = transshipmentAct.getTanker();
+
         if (position != null) {
             updateTankerloadPositions();
         }
-    }
-
-    public void setActTanker(TankerDto actTanker) {
-        this.actTanker = actTanker;
-        if (position != null) {
-            updateTankerloadPositions();
-        }
-    }
-
-    public boolean hasOnlyOneAvailablePosition() {
-        return availableTankerloadPositions.size() == 1;
     }
 }

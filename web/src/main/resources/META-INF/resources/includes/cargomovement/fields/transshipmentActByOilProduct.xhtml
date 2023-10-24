@@ -16,11 +16,20 @@
            value="#{cargoMovementEditor.transshipmentAct}"/>
 
     <div class="row">
-        <super:materialTechnicalResourceTreeSingleChooser label="#{applicationBundle['material']}"
+        <super:materialTechnicalResourceTreeSingleChooser id="material"
+                                                          label="#{applicationBundle['material']}"
                                                           value="#{transshipmentAct.material}"
                                                           required="true"
+                                                          onChange="onMaterialChange()"
                                                           cargoType="#{CargoType.OIL_PRODUCT}"
                                                           styleClass="col s12 m6"/>
+
+        <p:remoteCommand name="onMaterialChange"
+                         process="@this material"
+                         actionListener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
+                         ignoreComponentNotFound="true"
+                         update="material tankerloadPosition"
+                         partialSubmit="true"/>
 
         <i:inputText id="volumeTon"
                      value="#{cargoMovementEditor.volumeTon}"
@@ -38,11 +47,20 @@
                      value="#{transshipmentAct.customsCargoDeclaration}"
                      styleClass="col s12 m6"/>
 
-        <super:tankerChooser label="#{applicationBundle['tanker']}"
+        <super:tankerChooser id="tanker"
+                             label="#{applicationBundle['tanker']}"
                              value="#{transshipmentAct.tanker}"
+                             disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields()}"
                              rendered="#{transshipmentAct.shipmentCondition.isSea()}"
+                             onChange="onTankerChange()"
                              styleClass="col s12 m6"/>
 
+        <p:remoteCommand name="onTankerChange"
+                         process="@this tanker"
+                         actionListener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
+                         ignoreComponentNotFound="true"
+                         update="tanker tankerloadPosition"
+                         partialSubmit="true"/>
     </div>
 
     <div class="row">
@@ -68,8 +86,10 @@
                             <p:commandLink styleClass="btn-flat"
                                            title="#{portalBundle['create']}"
                                            partialSubmit="true"
-                                           process="cargoMovementEditorForm:cargoMovementEditor:content"
-                                           update="cargoMovementEditorForm:cargoMovementEditor:content"
+                                           process="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct
+                                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
+                                           update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct
+                                                   cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                            action="#{transshipmentActPositionEditor.prepare(cargoMovementEditor.createPosition())}"
                                            rendered="#{accessLevels.canWrite()}">
                                 <i class="fa fa-plus-circle"/>
@@ -81,12 +101,20 @@
                                        title="#{portalBundle[(accessLevels.canWrite()
                                             and not position.deleted) ? 'edit' : 'view']}"
                                        partialSubmit="true"
-                                       process="cargoMovementEditorForm:cargoMovementEditor:content"
-                                       update="cargoMovementEditorForm:cargoMovementEditor:content"
+                                       process="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct
+                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
+                                       update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                        action="#{transshipmentActPositionEditor.prepare(position)}">
                             <i class="fa #{((accessLevels.canWrite() and not position.deleted) ? 'fa-pencil' : 'fa-info')}"/>
                             <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                         </p:commandLink>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['nominationPosition']}"
+                              rendered="#{cargoMovementEditor.seaShipment}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{transshipmentActPositionEditor.getTankerloadPositionFormattedValue(position.tankerloadPosition)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['producer']}"
@@ -143,6 +171,8 @@
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
                                        process="@this"
                                        update="positionsTable
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
