@@ -304,6 +304,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
     }
 
+    public void removeRelatedShipment(RelatedShipment relatedShipment) {
+        relatedShipments.remove(relatedShipment);
+    }
+
     private AmountDto buildAmount(BigDecimal volume, UomDto uom) {
         if (volume == null) {
             return null;
