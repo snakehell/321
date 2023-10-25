@@ -62,6 +62,8 @@ public class IntegrationRequestStatusViews {
 
         Field<LocalDateTime> integrationRequestTimestamp = field("integrationRequestTimestamp", LocalDateTime.class);
         Field<String> answeredEntityId = field("ANSWERED_ENTITY_ID", String.class);
+        Field<LocalDateTime> answeredTimestamp = field("ANSWERED_TIMESTAMP", LocalDateTime.class);
+        Field<Boolean> answer = field("ANSWER", Boolean.class);
         Field<String> integrationRequestStatus = field("STATUS", String.class);
         Field<LocalDateTime> integrationRequestStatusTimestamp = field("TIMESTAMP", LocalDateTime.class);
 
@@ -69,7 +71,9 @@ public class IntegrationRequestStatusViews {
                     INTEGRATION_REQUESTS.ID.as(ID),
                     INTEGRATION_REQUESTS.TIMESTAMP.as(integrationRequestTimestamp),
                     INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.as(INTEGRATION_VERSION),
-                    integrationRequestStatuses.field(answeredEntityId).as(answeredEntityId),
+                    field(integrationRequestStatuses.field(answeredEntityId).isNotNull()
+                                .or(integrationRequestStatuses.field(answeredTimestamp).isNotNull()))
+                            .as(answer),
                     integrationRequestStatuses.field(integrationRequestStatus).as(integrationRequestStatus),
                     integrationRequestStatuses.field(integrationRequestStatusTimestamp)
                             .as(integrationRequestStatusTimestamp))
@@ -114,9 +118,11 @@ public class IntegrationRequestStatusViews {
                 .from(integrationRequestLastStatuses)
                 .groupBy(integrationRequestLastStatuses.field(ID),
                         integrationRequestLastStatuses.field(integrationRequestTimestamp),
-                        integrationRequestLastStatuses.field(INTEGRATION_VERSION))
+                        integrationRequestLastStatuses.field(INTEGRATION_VERSION),
+                        integrationRequestLastStatuses.field(answer))
                 .orderBy(integrationRequestLastStatuses.field(INTEGRATION_VERSION).desc(),
-                        integrationRequestLastStatuses.field(integrationRequestTimestamp).desc())
+                        integrationRequestLastStatuses.field(integrationRequestTimestamp).desc(),
+                        integrationRequestLastStatuses.field(answer).desc())
                 .limit(1);
     }
 }
