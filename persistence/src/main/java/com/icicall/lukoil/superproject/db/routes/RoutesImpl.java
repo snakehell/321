@@ -21,7 +21,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.ROUTES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_SECTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TARIFF_SECTIONS;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -84,5 +88,19 @@ public class RoutesImpl implements Routes {
         }
 
         return condition;
+    }
+
+    @Override
+    public Optional<Route> findByTariffSectionCode(String tariffSectionCode) {
+        val query = jooq.create()
+                .selectFrom(ROUTES)
+                .where(exists(selectOne()
+                        .from(TARIFF_SECTIONS)
+                        .join(ROUTE_SECTIONS).on(TARIFF_SECTIONS.ID.eq(ROUTE_SECTIONS.TARIFF_SECTION_ID))
+                        .where(ROUTE_SECTIONS.ROUTE_ID.eq(ROUTES.ID)
+                                .and(TARIFF_SECTIONS.CODE.eq(tariffSectionCode)))))
+                .limit(1);
+
+        return jooq.fetchOptional(query, Route.class);
     }
 }

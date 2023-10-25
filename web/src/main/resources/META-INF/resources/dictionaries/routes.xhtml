@@ -15,7 +15,8 @@
         <div id="routesContainer"
              class="wide-container">
             <h:form id="routesForm">
-                <i:dataComponentWrapper searchAction="#{routesManager.update}"
+                <i:dataComponentWrapper id="routesWrapper"
+                                        searchAction="#{routesManager.update}"
                                         styleClass="card">
                     <f:facet name="filters">
                         <c:set var="filters"
@@ -55,12 +56,37 @@
                         </div>
                     </f:facet>
 
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem id="exportActs">
+                            <div jsf:id="toolbarItem">
+                                <p:commandLink action="#{routesManager.export()}"
+                                               process="@this"
+                                               update=":routesForm:routesWrapper:routesTable"
+                                               partialSubmit="true"
+                                               styleClass="btn-flat waves-effect">
+                                    <p:confirm header="#{applicationBundle['confirmation']}"
+                                               message="#{applicationBundle['confirmExport']}"/>
+                                    <i class="fa fa-paper-plane-o"/>
+                                </p:commandLink>
+                            </div>
+                        </i:toolbarItem>
+                    </f:facet>
+
                     <i:stickyTableHeader for="routesTable"/>
                     <p:dataTable id="routesTable"
                                  value="#{routesManager.items}"
                                  var="item"
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage="#{dataTableBundle['noData']}">
+                        <p:column styleClass="action">
+                            <i:selectBooleanCheckbox value="#{item.selected}"
+                                                     rendered="#{not item.manual}">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="@this"
+                                        partialSubmit="true"/>
+                            </i:selectBooleanCheckbox>
+                        </p:column>
 
                         <p:column styleClass="action">
                             <f:facet name="header">
@@ -80,14 +106,19 @@
                                             parentComponent="routesContainer"
                                             afterSave="#{routesManager.update}"
                                             renderAfterSave="routesForm"
-                                            icon="fa #{accessLevels.canWrite() and empty item.code ? 'fa-pencil' : 'fa-info-circle'}"
-                                            title="#{portalBundle[accessLevels.canWrite() and empty item.code ? 'edit' : 'view']}"
+                                            icon="fa #{accessLevels.canWrite() and item.manual ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() and item.manual ? 'edit' : 'view']}"
                                             styleClass="btn-flat"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['route']}"
                                   styleClass="text">
                             <h:outputText value="#{item.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['code']}"
+                                  styleClass="code">
+                            <h:outputText value="#{item.code}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['active']}"
@@ -98,6 +129,7 @@
                         <p:column styleClass="action"
                                   rendered="#{accessLevels.canDelete()}">
                             <p:commandLink action="#{routesManager.remove(item)}"
+                                           rendered="#{item.manual}"
                                            process="@this"
                                            update="routesTable"
                                            styleClass="btn-flat">

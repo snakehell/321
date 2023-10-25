@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.routes;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -28,4 +29,10 @@ public class RouteDto implements Serializable, Identifiable<UUID> {
     Instant lastChangeTimestamp;
     @Builder.Default
     List<RouteSectionDto> routeSections = new ArrayList<>();
+    boolean selected;
+
+    //TODO: refactor or replace
+    public boolean isManual() {
+        return StringUtils.isBlank(code);
+    }
 }
