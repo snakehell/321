@@ -1,14 +1,17 @@
 package com.icicall.lukoil.superproject.common.uploads.mail;
 
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.Singular;
-import lombok.Value;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
 
 @Builder
-@Value
+@Getter
+@EqualsAndHashCode
 public class UploadMessageDto {
     String messageId;
     String from;
@@ -18,6 +21,7 @@ public class UploadMessageDto {
     String subject;
     String contentType;
     Integer size;
+    @Setter
     Status status;
 
     @Singular
