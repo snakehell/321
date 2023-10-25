@@ -45,6 +45,7 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         transportationOrders.forEach(t -> t.getServices()
                 .stream()
                 .flatMap(s -> s.getPayments().stream())
+                .filter(p -> Objects.requireNonNullElse(p.getPaymentSum(), BigDecimal.ZERO).signum() != 0)
                 .forEach(p -> paymentAssignments.computeIfAbsent(new Group(t, p), k -> new ArrayList<>()).add(p)));
 
         return paymentAssignments.entrySet()

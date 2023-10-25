@@ -170,7 +170,7 @@ public class TransportationOrdersImpl implements TransportationOrders {
                 .select(TRANSPORTATION_ORDERS.asterisk())
                 .from(TRANSPORTATION_ORDERS)
                 .join(ORDER_SERVICES).on(TRANSPORTATION_ORDERS.ID.eq(ORDER_SERVICES.TRANSPORTATION_ORDER_ID))
-                .join(SERVICE_PAYMENTS).on(ORDER_SERVICES.ID.eq(SERVICE_PAYMENTS.SERVICE_ID))
+                .join(SERVICE_PAYMENTS).on(ORDER_SERVICES.ID.eq(SERVICE_PAYMENTS.ORDER_SERVICE_ID))
                 .where(SERVICE_PAYMENTS.ID.cast(String.class).eq(servicePaymentId));
         return jooq.fetchOptional(query, TransportationOrder.class);
     }
