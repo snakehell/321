@@ -114,11 +114,6 @@ public class TransshipmentActService {
         }
     }
 
-    @Transactional
-    public void saveOutsiteAct(TransshipmentActDto transshipmentActDto) {
-        transshipmentActs.add(mapper.mapToEntity(transshipmentActDto));
-    }
-
     //TODO: code duplication, refactor
     private boolean isStatusChanged(Approval.Status currentStatus, ApprovalStatus changed) {
         return (currentStatus == Approval.Status.DRAFT && changed != ApprovalStatus.DRAFT)
@@ -161,6 +156,11 @@ public class TransshipmentActService {
                 .findFirst()
                 .map(TransshipmentActPosition::getTransshipmentAct)
                 .orElseThrow(() -> new NoSuchElementException("Unknown answered entity id " + positionId));
+    }
+
+    @Transactional
+    public void remove(@NonNull TransshipmentActDto transshipmentAct) {
+        transshipmentActs.remove(mapper.mapToEntity(transshipmentAct));
     }
 
     @Transactional

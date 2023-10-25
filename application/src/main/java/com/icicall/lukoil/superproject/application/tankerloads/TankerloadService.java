@@ -86,6 +86,15 @@ public class TankerloadService {
 
     @Transactional
     public void save(TankerloadDto tankerload, List<RelatedShipmentDto> relatedShipmentsToSave) {
+        processLoadingInstructions(tankerload);
+        processTankerloadPositions(tankerload, relatedShipmentsToSave);
+
+        saveUnloadPoints(tankerload.getLoadingInstructions());
+        saveTankerload(tankerload);
+        saveOutsideActs(relatedShipmentsToSave);
+    }
+
+    private void processLoadingInstructions(TankerloadDto tankerload) {
         int emptyInstructionCounter = 0;
         List<LoadingInstructionDto> instructionsWithNullNumber = tankerload.getLoadingInstructions().stream()
                 .filter(i -> i.getNumber() == null)
@@ -96,14 +105,12 @@ public class TankerloadService {
             instruction.setNumber(generateInstructionNumber(instruction.getCreationDate(),
                     emptyInstructionCounter));
         }
+    }
 
-        saveUnloadPoints(tankerload.getLoadingInstructions());
-
-        tankerloads.add(tankerloadMapper.mapToEntity(tankerload));
-
-        relatedShipmentsToSave.stream()
-                .map(RelatedShipmentDto::getTransshipmentAct)
-                .forEach(transshipmentActService::saveOutsiteAct);
+    private String generateInstructionNumber(LocalDate creationDate, Integer ordinalNumber) {
+        Integer nextNumber = ordinalNumber + loadingInstructions.getNextOrdinalNumberFor(creationDate);
+        return DateUtils.getDateFormatter(DEFAULT_WITHOUT_DOTS).format(creationDate)
+                + "/" + String.format("%02d", nextNumber);
     }
 
     private void saveUnloadPoints(List<LoadingInstructionDto> loadingInstructions) {
@@ -114,10 +121,33 @@ public class TankerloadService {
                 .forEach(unloadPointService::add);
     }
 
-    private String generateInstructionNumber(LocalDate creationDate, Integer ordinalNumber) {
-        Integer nextNumber = ordinalNumber + loadingInstructions.getNextOrdinalNumberFor(creationDate);
-        return DateUtils.getDateFormatter(DEFAULT_WITHOUT_DOTS).format(creationDate)
-                + "/" + String.format("%02d", nextNumber);
+    private void processTankerloadPositions(TankerloadDto tankerload, List<RelatedShipmentDto> relatedShipmentsToSave) {
+        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                .tankerloadId(tankerload.getId())
+                .build();
+        List<TankerloadPositionDto> savedPositions = getAllTankerloadPositions(searchCriteria);
+        List<TankerloadPositionDto> positionsToSave = relatedShipmentsToSave.stream()
+                .map(RelatedShipmentDto::getTankerloadPosition)
+                .collect(Collectors.toList());
+
+        savedPositions.forEach(sp -> {
+            if (!positionsToSave.contains(sp) && sp.getPlanBatch() == null) {
+                tankerload.getTankerloadPositions().remove(sp);
+
+                transshipmentActService.findActByTankerloadPositionId(sp.getId())
+                        .ifPresent(transshipmentActService::remove);
+            }
+        });
+    }
+
+    private void saveTankerload(TankerloadDto tankerload) {
+        tankerloads.add(tankerloadMapper.mapToEntity(tankerload));
+    }
+
+    private void saveOutsideActs(List<RelatedShipmentDto> relatedShipmentsToSave) {
+        relatedShipmentsToSave.stream()
+                .map(RelatedShipmentDto::getTransshipmentAct)
+                .forEach(transshipmentActService::save);
     }
 
     public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
