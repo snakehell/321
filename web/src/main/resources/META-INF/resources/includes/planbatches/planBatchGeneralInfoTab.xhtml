@@ -283,11 +283,16 @@
                          disabled="true"
                          styleClass="col s12 m6"/>
 
-            <i:inputText value="#{planBatchEditor.volumeTon}"
+            <i:inputText id="volumeTon"
+                         value="#{planBatchEditor.volumeTon}"
                          label="#{applicationBundle['netVolume']}, #{applicationBundle['tonnShort']}"
                          required="true"
                          styleClass="col s12 #{businessOperation.transportable ? 'm3' : 'm6'}">
                 <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="volumeTon"
+                        partialSubmit="true"/>
             </i:inputText>
 
             <i:selectOneRadioGroup id="lossCalculated"
