@@ -56,4 +56,8 @@ public class UploadDocumentEventDto {
 
         return joiner.toString();
     }
+
+    public boolean isReimportAvailable() {
+        return status == UploadDocumentEventStatus.PROCESSING_ERROR;
+    }
 }
