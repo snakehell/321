@@ -1,0 +1,146 @@
+package com.icicall.lukoil.superproject.upload.files.importer;
+
+import com.icicall.ideal.integrator.importer.api.Config;
+import com.icicall.ideal.integrator.importer.api.Importer;
+import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.common.uploads.DataType;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
+import com.icicall.lukoil.superproject.domain.main.routes.Route;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
+import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.util.Collection;
+import java.util.ResourceBundle;
+import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECEIPTS;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class UploadDocumentImportProcessor {
+    ResourceBundle filesImporterMessagesBundle;
+    UploadDocumentsImportConfig importConfigFactory;
+    @com.icicall.ideal.integrator.importer.impl.Transactional
+    Importer importer;
+
+    @Transactional
+    public Collection<UploadResult<UUID>> process(Collection<? extends UploadDocumentContentDto> data,
+                                                  DataType dataType) {
+        UploadResult.CollectionBuilder<UUID> importResultBuilder = UploadResult.collectionBuilder();
+
+        if (dataType == DataType.TN_ORDERS) {
+            Config<OrderDto, TransportationOrder> config = importConfigFactory.transportationOrderImportConfiguration();
+
+            data.forEach(d -> {
+                Status<TransportationOrder> status = importer.importData((OrderDto) d, config);
+                status.getMessages().forEach(m -> addImportMessage(m, (d).getId(), importResultBuilder));
+                if (status.hasErrors()) {
+                    importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, d.getId());
+                } else {
+                    importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, d.getId());
+                }
+            });
+        } else if (dataType == DataType.TN_TARIFF_SECTIONS) {
+            Config<Collection<TariffSectionDto>, Route> config = importConfigFactory.routeSectionImportConfiguration();
+
+            Status<Route> status = importer.importData((Collection<TariffSectionDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
+        } else if (dataType == DataType.TN_SERVICE) {
+            Config<Collection<ServiceDto>, OrderServicesData> config =
+                    importConfigFactory.orderServiceImportConfiguration();
+
+            Status<OrderServicesData> status = importer.importData((Collection<ServiceDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
+        } else if (dataType == DataType.TN_SERVICE_PAYMENTS) {
+            Config<Collection<ServicePaymentDto>, ServicePaymentsData> config =
+                    importConfigFactory.servicePaymentImportConfiguration();
+
+            Status<ServicePaymentsData> status = importer.importData((Collection<ServicePaymentDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
+        } else if (dataType == DataType.TN_PAYMENT_DOCUMENT) {
+            Config<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> config =
+                    importConfigFactory.paymentDocumentImportConfiguration();
+
+            Status<PaymentDocumentsData> status =
+                    importer.importData((Collection<PaymentAssignmentDocumentDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
+        } else if (dataType == TN_ROUTE_TELEGRAM_RECEIPTS) {
+            Config<RouteTelegramReceiptDto, TransshipmentAct> config =
+                    importConfigFactory.tnTransshipmentActImportConfiguration();
+
+            data.forEach(d -> {
+                Status<TransshipmentAct> status = importer.importData((RouteTelegramReceiptDto) d, config);
+                status.getMessages().forEach(m -> addImportMessage(m, (d).getId(), importResultBuilder));
+                if (status.hasErrors()) {
+                    importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, d.getId());
+                } else {
+                    importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, d.getId());
+                }
+            });
+        } else {
+            importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            importResultBuilder.addError(filesImporterMessagesBundle.getString("processingSequenceIsNotDefined"), null);
+        }
+
+        return importResultBuilder.build();
+    }
+
+    private void addImportMessage(Status.Message message,
+                                  UUID id,
+                                  UploadResult.CollectionBuilder<UUID> importResultBuilder) {
+        switch (message.getType()) {
+            case INFO:      importResultBuilder.addInfo(buildImportResultMessage(message), id);
+                break;
+            case WARNING:   importResultBuilder.addWarning(buildImportResultMessage(message), id);
+                break;
+            case ERROR:     importResultBuilder.addError(buildImportResultMessage(message), id);
+                break;
+            default:    throw new IllegalArgumentException("Unknown message type: " + message.getType());
+        }
+    }
+
+    private String buildImportResultMessage(Status.Message message) {
+        if (StringUtils.hasText(message.getMarker())) {
+            return message.getMarker() + ": " + message.getMessage();
+        }
+        return message.getMessage();
+    }
+}

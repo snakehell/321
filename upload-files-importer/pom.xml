@@ -17,7 +17,7 @@
         <!--Compile dependencies-->
         <dependency>
             <groupId>com.icicall.ideal</groupId>
-            <artifactId>ideal-integrator-api</artifactId>
+            <artifactId>ideal-integrator-spring-boot-starter</artifactId>
             <version>1.0.1</version>
         </dependency>
 
