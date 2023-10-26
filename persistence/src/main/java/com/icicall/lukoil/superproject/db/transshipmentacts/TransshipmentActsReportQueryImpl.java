@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementStatus;
@@ -98,7 +99,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val currentRequestStatus = buildCurrentRequestStatus(TRANSSHIPMENT_ACTS.ID.cast(String.class),
                 TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP,
-                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES);
+                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
+                DataFlow.ACTS);
         val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
                 row(TransferStatus.UNAVAILABLE.name()))
                 .as("defaultStatuses", STATUS.getName());

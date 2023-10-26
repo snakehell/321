@@ -129,7 +129,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val volumeAmount = buildVolumeAmount();
         val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class),
                 PLAN_BATCHES.INTEGRATION_VERSION,
-                PLAN_BATCH_INTEGRATION_REQUEST_STATUSES);
+                PLAN_BATCH_INTEGRATION_REQUEST_STATUSES,
+                DataFlow.PLAN_BATCHES);
         val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
                     row(TransferStatus.UNAVAILABLE.name()))
                 .as("defaultStatuses", STATUS.getName());

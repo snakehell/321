@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.inventories;
 
 import com.icicall.lukoil.superproject.application.inventories.InventoriesReportQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
@@ -53,7 +54,8 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
         val positionsInfo = buildPositionsInfo();
         val currentRequestStatus = buildCurrentRequestStatus(INVENTORIES.ID.cast(String.class),
                 INVENTORIES.APPROVAL_STATUS_TIMESTAMP,
-                INVENTORY_INTEGRATION_REQUEST_STATUSES);
+                INVENTORY_INTEGRATION_REQUEST_STATUSES,
+                DataFlow.INVENTORY_ACTS);
         val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
                 row(TransferStatus.UNAVAILABLE.name()))
                 .as("defaultStatuses", STATUS.getName());
