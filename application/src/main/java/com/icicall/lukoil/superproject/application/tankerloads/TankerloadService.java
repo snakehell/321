@@ -96,7 +96,8 @@ public class TankerloadService {
 
     private void processLoadingInstructions(TankerloadDto tankerload) {
         int emptyInstructionCounter = 0;
-        List<LoadingInstructionDto> instructionsWithNullNumber = tankerload.getLoadingInstructions().stream()
+        List<LoadingInstructionDto> instructionsWithNullNumber = tankerload.getLoadingInstructions()
+                .stream()
                 .filter(i -> i.getNumber() == null)
                 .collect(Collectors.toList());
 
@@ -108,7 +109,7 @@ public class TankerloadService {
     }
 
     private String generateInstructionNumber(LocalDate creationDate, Integer ordinalNumber) {
-        Integer nextNumber = ordinalNumber + loadingInstructions.getNextOrdinalNumberFor(creationDate);
+        Integer nextNumber = ordinalNumber + loadingInstructions.getMaxOrdinalNumberFor(creationDate);
         return DateUtils.getDateFormatter(DEFAULT_WITHOUT_DOTS).format(creationDate)
                 + "/" + String.format("%02d", nextNumber);
     }
