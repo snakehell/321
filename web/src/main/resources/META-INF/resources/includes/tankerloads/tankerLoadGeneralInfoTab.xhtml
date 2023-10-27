@@ -23,6 +23,7 @@
         <i:selectOneMenu id="cargoType"
                          value="#{tankerload.cargoType}"
                          label="#{applicationBundle['cargoType']}"
+                         disabled="#{not empty tankerload.id}"
                          required="true"
                          styleClass="col s12 m6">
             <f:selectItem/>
@@ -32,7 +33,7 @@
             <p:ajax event="change"
                     process="@this"
                     update="cargoType
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs"
                     partialSubmit="true"/>
         </i:selectOneMenu>
 

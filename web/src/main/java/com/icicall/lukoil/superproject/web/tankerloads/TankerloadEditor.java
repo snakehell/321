@@ -125,18 +125,23 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         fillActualLoadingData();
         fillVolumes();
         fillRelatedShipments();
-        fillLoadingInstructionsTable();
 
-        String elementId = "tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:closeInstructionEditorButton";
-        String request = "if(document.getElementById('" + elementId + "')){"
-                + "document.getElementById('" + elementId + "').click();}";
-        Ajax.oncomplete(request);
+        if (tankerload.getCargoType() == CargoType.OIL) {
+            fillLoadingInstructionsTable();
+
+            String elementId = "tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:closeInstructionEditorButton";
+            String request = "if(document.getElementById('" + elementId + "')){"
+                    + "document.getElementById('" + elementId + "').click();}";
+            Ajax.oncomplete(request);
+        }
     }
 
     @Override
     public void save() {
         saveVolumes();
-        saveLoadingInstructions();
+        if (tankerload.getCargoType() == CargoType.OIL) {
+            saveLoadingInstructions();
+        }
         saveRelatedShipments();
         tankerloadService.save(tankerload, relatedShipmentsToSave);
     }

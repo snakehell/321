@@ -2,7 +2,12 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:o="http://omnifaces.org/ui"
                 xmlns:h="http://xmlns.jcp.org/jsf/html">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
 
     <h:form id="tankerloadEditorForm">
         <i:editor id="tankerloadEditor"
@@ -10,6 +15,10 @@
                   controller="#{tankerloadEditor}"
                   editable="#{accessLevels.canWrite()}"
                   styleClass="wide-container tankerload-editor">
+
+            <c:set var="tankerload"
+                   value="#{tankerloadEditor.tankerload}"/>
+
             <p:tabView id="tankerLoadTabs"
                        styleClass="tabs">
                 <p:tab id="tankerLoadGeneralInfoTab"
@@ -20,7 +29,8 @@
 
                 <p:tab id="loadingInstructionTab"
                        title="#{applicationBundle['loadingInstructions']}"
-                       titleStyleClass="tab loadingInstructionTabLink">
+                       titleStyleClass="tab loadingInstructionTabLink"
+                       rendered="#{tankerload.cargoType eq CargoType.OIL}">
                     <ui:include src="loadingInstructionTab.xhtml"/>
                 </p:tab>
             </p:tabView>
