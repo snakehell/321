@@ -239,7 +239,7 @@
                                               label="#{applicationBundle['documentType']}"
                                               styleClass="col s12 m6 xl12"
                                               rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
-                                <f:selectItems value="#{cargoMovementManager.transshipmentActTypes}"
+                                <f:selectItems value="#{transshipmentActTypes.values}"
                                                var="actType"
                                                itemLabel="#{actType.name}"/>
                             </i:selectManyMenu>
