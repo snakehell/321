@@ -271,6 +271,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void validate() {
+        if (!isSubsoilTractVolumesSpecifiedCorrectly()) {
+            Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsVolume")));
+            Faces.validationFailed();
+        }
+
         if (!isSubsoilTractVolumesSumValid()) {
             String volume = formatDecimalValue("#,##0.####", volumeTon);
             Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsSumVolume"), volume));
@@ -740,6 +745,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .limit(1)
                 .findAny()
                 .orElse(null);
+    }
+
+    private boolean isSubsoilTractVolumesSpecifiedCorrectly() {
+        if (CollectionUtils.isEmpty(planBatch.getSubsoilTractVolumes())) {
+            return true;
+        }
+
+        return planBatch.getSubsoilTractVolumes()
+                .stream()
+                .map(SubsoilTractVolumeDto::getValue)
+                .filter(Objects::nonNull)
+                .allMatch(v -> v.signum() > 0);
     }
 
     private boolean isSubsoilTractVolumesSumValid() {
