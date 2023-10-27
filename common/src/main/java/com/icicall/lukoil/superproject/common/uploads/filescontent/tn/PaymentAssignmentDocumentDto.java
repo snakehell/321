@@ -1,9 +1,11 @@
-package com.icicall.lukoil.superproject.common.uploads.filescontent;
+package com.icicall.lukoil.superproject.common.uploads.filescontent.tn;
 
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.FieldNameConstants;
 
@@ -15,10 +17,11 @@ import java.util.UUID;
  * Содержит стоимость поставки и тариф по каждой транспортной услуге для каждого исполнителя (ОАО МН) на маршруте.
  */
 @Data
+@NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldNameConstants
-public class RouteTelegramDocumentDto implements UploadDocumentContentDto {
+public class PaymentAssignmentDocumentDto implements UploadDocumentContentDto {
     /**
      * ID.
      */
@@ -67,11 +70,11 @@ public class RouteTelegramDocumentDto implements UploadDocumentContentDto {
     String documentType;
 
     /**
-     * Текст документа.
+     * Поле с текстом документа.
      * Поле DOCUMENT.
      */
-    @TemplateField(Fields.text)
-    String text;
+    @TemplateField(Fields.documentField)
+    String documentField;
 
     /**
      * Дата создания.
@@ -86,4 +89,32 @@ public class RouteTelegramDocumentDto implements UploadDocumentContentDto {
      */
     @TemplateField(Fields.changeDate)
     String changeDate;
+
+    /**
+     * Код задания на платеж.
+     * Поле ZPCODE.
+     */
+    @TemplateField(Fields.paymentAssignmentCode)
+    String paymentAssignmentCode;
+
+    /**
+     * Номер задания на платеж.
+     * Поле ZPPAYNUM.
+     */
+    @TemplateField(Fields.paymentAssignmentNumber)
+    String paymentAssignmentNumber;
+
+    /**
+     * Порядковый номер ЗП.
+     * Поле ZPORDNUM.
+     */
+    @TemplateField(Fields.paymentAssignmentOrderNumber)
+    String paymentAssignmentOrderNumber;
+
+    @TemplateField(Fields.text)
+    String text;
+
+    public PaymentAssignmentDocumentDto(String orderId) {
+        this.orderId = orderId;
+    }
 }

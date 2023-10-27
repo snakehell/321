@@ -1,6 +1,7 @@
-package com.icicall.lukoil.superproject.common.uploads.filescontent;
+package com.icicall.lukoil.superproject.common.uploads.filescontent.tn;
 
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

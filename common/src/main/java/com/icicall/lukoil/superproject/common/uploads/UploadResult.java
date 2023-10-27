@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 @Value
 public class UploadResult<T> {
-    T objectId;
+    T object;
     UploadDocumentEventStatus status;
     List<Message> messages;
 
@@ -34,8 +34,8 @@ public class UploadResult<T> {
         return messages.stream().anyMatch(m -> m.getType() == Type.ERROR);
     }
 
-    public static Builder builder() {
-        return new Builder();
+    public static <T> Builder<T> builder() {
+        return new Builder<>();
     }
 
     public static <T> CollectionBuilder<T> collectionBuilder() {
@@ -69,42 +69,44 @@ public class UploadResult<T> {
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE)
-    public static class Builder {
+    public static class Builder<T> {
         final List<Message> messages = new ArrayList<>();
         UploadDocumentEventStatus status;
+        T object;
 
-        public Builder addInfo(String msg) {
+        public Builder<T> addInfo(String msg) {
             if (!StringUtils.isBlank(msg)) {
                 messages.add(Message.info(msg));
             }
             return this;
         }
 
-        public Builder addWarning(String msg) {
+        public Builder<T> addWarning(String msg) {
             if (!StringUtils.isBlank(msg)) {
                 messages.add(Message.warning(msg));
             }
             return this;
         }
 
-        public Builder addError(String msg) {
+        public Builder<T> addError(String msg) {
             if (!StringUtils.isBlank(msg)) {
                 messages.add(Message.error(msg));
             }
             return this;
         }
 
-        public boolean hasErrors() {
-            return UploadResult.hasErrors(messages);
-        }
-
-        public Builder withStatus(UploadDocumentEventStatus status) {
+        public Builder<T> withStatus(UploadDocumentEventStatus status) {
             this.status = status;
             return this;
         }
 
-        public <T> UploadResult<T> build() {
-            return new UploadResult<>(null, status, messages);
+        public Builder<T> withObject(T object) {
+            this.object = object;
+            return this;
+        }
+
+        public UploadResult<T> build() {
+            return new UploadResult<>(object, status, messages);
         }
     }
 
@@ -138,17 +140,6 @@ public class UploadResult<T> {
             return this;
         }
 
-        public boolean hasErrors(T id) {
-            ResultHolder resultHolder = results.get(id);
-            return resultHolder != null && resultHolder.hasErrors();
-        }
-
-        public boolean hasErrors() {
-            return results.values()
-                    .stream()
-                    .anyMatch(ResultHolder::hasErrors);
-        }
-
         public CollectionBuilder<T> withStatus(UploadDocumentEventStatus status, T id) {
             find(id).status = status;
             return this;
@@ -172,10 +163,6 @@ public class UploadResult<T> {
         private static class ResultHolder {
             final List<Message> messages = new ArrayList<>();
             UploadDocumentEventStatus status;
-
-            boolean hasErrors() {
-                return UploadResult.hasErrors(messages);
-            }
         }
     }
 }

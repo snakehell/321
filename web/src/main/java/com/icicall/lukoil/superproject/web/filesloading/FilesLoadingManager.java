@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import com.icicall.lukoil.superproject.web.converters.DataTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.UploadDocumentEventStatusesFilterConverter;
@@ -49,6 +50,7 @@ public class FilesLoadingManager {
     final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     final UploadDocumentEventService uploadDocumentEventService;
     final UploadDocumentService uploadDocumentService;
+    final UploadDocumentImporter uploadDocumentImporter;
     final ResourceBundle enumsBundle;
     final DataTableContextSorter<UploadDocumentEventDto> dataTableContextSorter;
 
@@ -104,6 +106,10 @@ public class FilesLoadingManager {
         }
 
         return joiner.toString();
+    }
+
+    public void reimport(UploadDocumentEventDto dto) {
+        uploadDocumentImporter.reimportData(dto);
     }
 
     @Component

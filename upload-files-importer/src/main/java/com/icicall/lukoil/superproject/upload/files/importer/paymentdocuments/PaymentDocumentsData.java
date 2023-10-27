@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
-import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;

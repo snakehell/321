@@ -5,7 +5,7 @@ import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.application.transportationorders.paymenttypes.PaymentTypeService;
 import com.icicall.lukoil.superproject.application.transportationorders.statuses.StatusService;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentType;

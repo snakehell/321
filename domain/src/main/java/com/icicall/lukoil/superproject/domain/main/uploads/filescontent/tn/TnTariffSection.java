@@ -1,5 +1,6 @@
-package com.icicall.lukoil.superproject.domain.main.uploads.filescontent;
+package com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn;
 
+import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.UploadDocumentContent;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

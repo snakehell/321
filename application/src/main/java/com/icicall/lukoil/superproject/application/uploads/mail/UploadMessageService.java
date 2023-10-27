@@ -24,7 +24,12 @@ public class UploadMessageService {
     }
 
     @Transactional
-    public UploadMessage save(UploadMessageDto uploadMessageDto) {
-        return uploadMessages.add(mapper.mapToEntity(uploadMessageDto));
+    public UploadMessage saveOrUpdate(UploadMessageDto uploadMessageDto) {
+        UploadMessage uploadMessage = mapper.mapToEntity(uploadMessageDto);
+
+        uploadMessages.findByMessageId(uploadMessageDto.getMessageId())
+                .ifPresent(m -> uploadMessage.setId(m.getId()));
+
+        return uploadMessages.add(uploadMessage);
     }
 }

@@ -73,13 +73,10 @@ public class MailUploaderImpl implements MailUploader {
                 handleMultipart((Multipart) message.getContent(), uploadMessageBuilder);
             }
 
-            uploadMessageBuilder.status(UploadMessageDto.Status.SUCCESS);
-
             messageProcessor.process(uploadMessageBuilder.build());
         } catch (IOException | MessagingException e) {
             e.printStackTrace();
-            uploadMessageBuilder.status(UploadMessageDto.Status.FAILURE);
-            messageProcessor.process(uploadMessageBuilder.build());
+            messageProcessor.processFailure(uploadMessageBuilder.build());
         }
     }
 

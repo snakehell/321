@@ -1,215 +1,198 @@
-package com.icicall.lukoil.superproject.common.uploads.filescontent;
+package com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn;
 
-import com.icicall.lukoil.superproject.common.uploads.TemplateField;
+import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.UploadDocumentContent;
 import lombok.AccessLevel;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.FieldDefaults;
-import lombok.experimental.FieldNameConstants;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
+import javax.persistence.Column;
+import javax.persistence.DiscriminatorValue;
+import javax.persistence.Entity;
+import javax.persistence.Table;
 
 /**
  * Платежи по сервисным участкам, плановая тарифная выручка.
  * Содержит стоимость поставки и тариф по каждой транспортной услуге для каждого исполнителя (ОАО МН) на маршруте.
  */
-@Data
+@Entity
+@Table(name = "tn_service_payments")
+@DiscriminatorValue(TnServicePayment.TYPE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@FieldNameConstants
-public class ServicePaymentDto implements UploadDocumentContentDto {
-    /**
-     * ID.
-     */
-    @EqualsAndHashCode.Include
-    UUID id = UUID.randomUUID();
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
+@ToString
+public class TnServicePayment extends UploadDocumentContent {
 
-    /**
-     * Номер строки в файле.
-     */
-    Integer lineNumber;
-
-    /**
-     * Статус обработки.
-     */
-    Status processingStatus;
-
-    /**
-     * Время обработки.
-     */
-    LocalDateTime processingTimestamp;
-
-    /**
-     * Описание результата обработки.
-     */
-    String processingDescription;
-
+    static final String TYPE = "TN_SERVICE_PAYMENTS";
     /**
      * ID заказа.
      * Поле ORDERID.
      */
-    @TemplateField(Fields.orderId)
+    @Column(name = "orderid")
     String orderId;
 
     /**
      * Период исполнения.
      * Поле DATEPER.
      */
-    @TemplateField(Fields.period)
+    @Column(name = "dateper")
     String period;
 
     /**
      * ID маршрута.
      * Поле SUPPLYID.
      */
-    @TemplateField(Fields.routeId)
+    @Column(name = "supplyid")
     String routeId;
 
     /**
      * ID исполнителя.
      * Поле AOMNID.
      */
-    @TemplateField(Fields.serviceProviderId)
+    @Column(name = "aomnid")
     String serviceProviderId;
 
     /**
      * Порядковый номер исполнителя.
      * Поле AOMNORD.
      */
-    @TemplateField(Fields.serviceProviderOrderNumber)
+    @Column(name = "aomnord")
     String serviceProviderOrderNumber;
 
     /**
      * Порядковый номер транспортной услуги.
      * Поле SERVORD.
      */
-    @TemplateField(Fields.serviceOrderNumber)
+    @Column(name = "servord")
     String serviceOrderNumber;
 
     /**
      * ID транспортной услуги.
      * Поле SERVID.
      */
-    @TemplateField(Fields.serviceId)
+    @Column(name = "servid")
     String serviceId;
 
     /**
      * ID финансовой услуги.
      * Поле FSERVID.
      */
-    @TemplateField(Fields.financialServiceId)
+    @Column(name = "fservid")
     String financialServiceId;
 
     /**
      * Финальная услуга.
      * Поле FINNAME.
      */
-    @TemplateField(Fields.financialService)
+    @Column(name = "finname")
     String financialService;
 
     /**
      * Принято, тыс.т..
      * Поле INPUT.
      */
-    @TemplateField(Fields.input)
+    @Column(name = "input")
     String input;
 
     /**
      * Сдано, тыс.т..
      * Поле OUTPUT.
      */
-    @TemplateField(Fields.output)
+    @Column(name = "output")
     String output;
 
     /**
      * Платеж по финансовой услуге, единицы в валюте TARCUR.
      * Поле TARIFSUM.
      */
-    @TemplateField(Fields.paymentSum)
+    @Column(name = "tariffsum")
     String paymentSum;
 
     /**
      * Из них налог.
      * Поле TAXSUM.
      */
-    @TemplateField(Fields.tax)
+    @Column(name = "taxsum")
     String tax;
 
     /**
      * Платеж + налог.
      * Поле WHOLESUM.
      */
-    @TemplateField(Fields.totalSum)
+    @Column(name = "wholesum")
     String totalSum;
 
     /**
      * Значение тарифа (единиц валюты ТARCUR за TARUNIТCOD) .
      * Поле TARIFFRATE.
      */
-    @TemplateField(Fields.tariffRate)
+    @Column(name = "tariffrate")
     String tariffRate;
 
     /**
      * Код ISO валюты.
      * Поле TARCUR.
      */
-    @TemplateField(Fields.tariffCurrency)
+    @Column(name = "tarcur")
     String tariffCurrency;
 
     /**
      * Налог (проценты).
      * Поле TAXSERV.
      */
-    @TemplateField(Fields.taxRate)
+    @Column(name = "taxserv")
     String taxRate;
 
     /**
      * Код единицы тарификации (доп. Таблица).
      * Поле TARUNITCOD.
      */
-    @TemplateField(Fields.unitCode)
+    @Column(name = "tarunitcod")
     String unitCode;
 
     /**
      * Длина транспортной услуги.
      * Поле SERVLEN.
      */
-    @TemplateField(Fields.serviceLength)
+    @Column(name = "servlen")
     String serviceLength;
 
     /**
      * Начисление от приема.
      * Поле CALCHEAD.
      */
-    @TemplateField(Fields.calcHead)
+    @Column(name = "calchead")
     String calcHead;
 
     /**
      * Дата начала действия тарифа.
      * Поле BEGINDATE.
      */
-    @TemplateField(Fields.startDate)
+    @Column(name = "begindate")
     String startDate;
 
     /**
      * ID типа документа.
      * Поле TYPEDOCID.
      */
-    @TemplateField(Fields.documentTypeId)
+    @Column(name = "typedocid")
     String documentTypeId;
 
     /**
      * Номер задания на платеж.
      * Поле ZPPAYNUM.
      */
-    @TemplateField(Fields.paymentAssignmentNumber)
+    @Column(name = "zppaynum")
     String paymentAssignmentNumber;
 
     /**
      * Порядковый номер ЗП.
      * Поле ZPORDNUM.
      */
-    @TemplateField(Fields.paymentAssignmentOrderNumber)
+    @Column(name = "zpordnum")
     String paymentAssignmentOrderNumber;
 }

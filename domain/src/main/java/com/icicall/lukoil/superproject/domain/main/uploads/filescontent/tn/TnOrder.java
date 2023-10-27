@@ -1,404 +1,387 @@
-package com.icicall.lukoil.superproject.common.uploads.filescontent;
+package com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn;
 
-import com.icicall.lukoil.superproject.common.uploads.TemplateField;
+import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.UploadDocumentContent;
 import lombok.AccessLevel;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 import lombok.experimental.FieldDefaults;
-import lombok.experimental.FieldNameConstants;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
+import javax.persistence.Column;
+import javax.persistence.DiscriminatorValue;
+import javax.persistence.Entity;
+import javax.persistence.Table;
 
 /**
  * Заказ на транспорт.
  * Содержит стоимость поставки и тариф по каждой транспортной услуге для каждого исполнителя (ОАО МН) на маршруте.
  */
-@Data
+@Entity
+@Table(name = "tn_orders")
+@DiscriminatorValue(TnOrder.TYPE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@FieldNameConstants
-public class OrderDto implements UploadDocumentContentDto {
-    /**
-     * ID.
-     */
-    @EqualsAndHashCode.Include
-    UUID id = UUID.randomUUID();
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
+@ToString
+public class TnOrder extends UploadDocumentContent {
 
-    /**
-     * Номер строки в файле.
-     */
-    Integer lineNumber;
-
-    /**
-     * Статус обработки.
-     */
-    Status processingStatus;
-
-    /**
-     * Время обработки.
-     */
-    LocalDateTime processingTimestamp;
-
-    /**
-     * Описание результата обработки.
-     */
-    String processingDescription;
-
+    static final String TYPE = "TN_ORDERS";
     /**
      * ID заказа.
      * Поле ORDERID.
      */
-    @TemplateField(Fields.orderId)
+    @Column(name = "ORDERID")
     String orderId;
 
     /**
      * Номер заказа.
      * Поле ORDERNUM.
      */
-    @TemplateField(Fields.orderNumber)
+    @Column(name = "ORDERNUM")
     String orderNumber;
 
     /**
      * Номер ЗП.
      * Поле PAYORDER.
      */
-    @TemplateField(Fields.paymentAssignmentNumber)
+    @Column(name = "PAYORDER")
     String paymentAssignmentNumber;
 
     /**
      * Номер договора.
      * Поле CONTRNO.
      */
-    @TemplateField(Fields.contractNumber)
+    @Column(name = "CONTRNO")
     String contractNumber;
 
     /**
      * Дата заказа.
      * Поле DATEORDER.
      */
-    @TemplateField(Fields.orderDate)
+    @Column(name = "DATEORDER")
     String orderDate;
 
     /**
      * Период транспортировки.
      * Поле DATEPERIOD.
      */
-    @TemplateField(Fields.transportationPeriod)
+    @Column(name = "DATEPERIOD")
     String transportationPeriod;
 
     /**
      * Номер МП.
      * Поле NUMMP.
      */
-    @TemplateField(Fields.routeTelegramNumber)
+    @Column(name = "NUMMP")
     String routeTelegramNumber;
 
     /**
      * Дата создания МП.
      * Поле CREATEMP.
      */
-    @TemplateField(Fields.routeTelegramCreationDate)
+    @Column(name = "CREATEMP")
     String routeTelegramCreationDate;
 
     /**
      * Идентификатор статуса.
      * Поле STATUSID.
      */
-    @TemplateField(Fields.statusId)
+    @Column(name = "STATUSID")
     String statusId;
 
     /**
      * Название статуса.
      * Поле STATUS.
      */
-    @TemplateField(Fields.status)
+    @Column(name = "STATUS")
     String status;
 
     /**
      * Объем заказа.
      * Поле VOIL.
      */
-    @TemplateField(Fields.volume)
+    @Column(name = "VOIL")
     String volume;
 
     /**
      * Расчет с головы/с конца.
      * Поле CALCHEAD.
      */
-    @TemplateField(Fields.calcHead)
+    @Column(name = "CALCHEAD")
     String calcHead;
 
     /**
      * ID грузоотправителя.
      * Поле GROID.
      */
-    @TemplateField(Fields.consignorId)
+    @Column(name = "GROID")
     String consignorId;
 
     /**
      * Грузоотправитель.
      * Поле GRONAME.
      */
-    @TemplateField(Fields.consignor)
+    @Column(name = "GRONAME")
     String consignor;
 
     /**
      * Идентификатор производителя.
      * Поле PRZID.
      */
-    @TemplateField(Fields.producerId)
+    @Column(name = "PRZID")
     String producerId;
 
     /**
      * Название производителя.
      * Поле PRZNAME.
      */
-    @TemplateField(Fields.producer)
+    @Column(name = "PRZNAME")
     String producer;
 
     /**
      * Идентификатор второго производителя.
      * Поле SECRZID.
      */
-    @TemplateField(Fields.secondProducerId)
+    @Column(name = "SECRZID")
     String secondProducerId;
 
     /**
      * Второй производитель.
      * Поле SECPRZNAME.
      */
-    @TemplateField(Fields.secondProducer)
+    @Column(name = "SECPRZNAME")
     String secondProducer;
 
     /**
      * ID грузополучателя.
      * Поле GRPID.
      */
-    @TemplateField(Fields.consigneeId)
+    @Column(name = "GRPID")
     String consigneeId;
 
     /**
      * Грузополучатель.
      * Поле GRPNAME.
      */
-    @TemplateField(Fields.consignee)
+    @Column(name = "GRPNAME")
     String consignee;
 
     /**
      * ID первого владельца.
      * Поле VLDID.
      */
-    @TemplateField(Fields.firstOwnerId)
+    @Column(name = "VLDID")
     String firstOwnerId;
 
     /**
      * Первый владелец.
      * Поле VLDNAME.
      */
-    @TemplateField(Fields.firstOwner)
+    @Column(name = "VLDNAME")
     String firstOwner;
 
     /**
      * ID пункта назначения.
      * Поле THEENDID.
      */
-    @TemplateField(Fields.destinationPointId)
+    @Column(name = "THEENDID")
     String destinationPointId;
 
     /**
      * Пункт назначения.
      * Поле THEENDNAME.
      */
-    @TemplateField(Fields.destinationPoint)
+    @Column(name = "THEENDNAME")
     String destinationPoint;
 
     /**
      * ID экспортера.
      * Поле EXPORTERID.
      */
-    @TemplateField(Fields.exporterId)
+    @Column(name = "EXPORTERID")
     String exporterId;
 
     /**
      * Экспортер.
      * Поле EXPORTNAME.
      */
-    @TemplateField(Fields.exporter)
+    @Column(name = "EXPORTNAME")
     String exporter;
 
     /**
      * Лицензия.
      * Поле LICENCE.
      */
-    @TemplateField(Fields.licence)
+    @Column(name = "LICENCE")
     String licence;
 
     /**
      * Декларация.
      * Поле DECLARE.
      */
-    @TemplateField(Fields.declaration)
+    @Column(name = "DECLARATION")
     String declaration;
 
     /**
      * ID страны.
      * Поле COUNTRYID.
      */
-    @TemplateField(Fields.countryId)
+    @Column(name = "COUNTRYID")
     String countryId;
 
     /**
      * Страна.
      * Поле COUNTRY.
      */
-    @TemplateField(Fields.country)
+    @Column(name = "COUNTRY")
     String country;
 
     /**
      * ID плательщика.
      * Поле PAYERID.
      */
-    @TemplateField(Fields.payerId)
+    @Column(name = "PAYERID")
     String payerId;
 
     /**
      * Плательщик.
      * Поле PAYERNAME.
      */
-    @TemplateField(Fields.payer)
+    @Column(name = "PAYERNAME")
     String payer;
 
     /**
      * ID типа оплаты.
      * Поле PAYCONDID.
      */
-    @TemplateField(Fields.paymentConditionId)
+    @Column(name = "PAYCONDID")
     String paymentConditionId;
 
     /**
      * Тип оплаты.
      * Поле PAYCOND.
      */
-    @TemplateField(Fields.paymentCondition)
+    @Column(name = "PAYCOND")
     String paymentCondition;
 
     /**
      * Плановая дата платежа.
      * Поле PLANPAYDAT.
      */
-    @TemplateField(Fields.paymentPlanDate)
+    @Column(name = "PLANPAYDAT")
     String paymentPlanDate;
 
     /**
      * ID категории поставки.
      * Поле SUPPLYCATI.
      */
-    @TemplateField(Fields.supplyCategoryId)
+    @Column(name = "SUPPLYCATI")
     String supplyCategoryId;
 
     /**
      * Категория поставки.
      * Поле SUPPLYCAT.
      */
-    @TemplateField(Fields.supplyCategory)
+    @Column(name = "SUPPLYCAT")
     String supplyCategory;
 
     /**
      * ID типа поставки.
      * Поле SUPPTYPEID.
      */
-    @TemplateField(Fields.supplyTypeId)
+    @Column(name = "SUPPTYPEID")
     String supplyTypeId;
 
     /**
      * Тип поставки.
      * Поле SUPPTYPE.
      */
-    @TemplateField(Fields.supplyType)
+    @Column(name = "SUPPTYPE")
     String supplyType;
 
     /**
      * ID специального условия поставки.
      * Поле SPECCONDID.
      */
-    @TemplateField(Fields.specialSupplyConditionId)
+    @Column(name = "SPECCONDID")
     String specialSupplyConditionId;
 
     /**
      * Специальное условие поставки.
      * Поле SPECCOND.
      */
-    @TemplateField(Fields.specialSupplyCondition)
+    @Column(name = "SPECCOND")
     String specialSupplyCondition;
 
     /**
      * ID дополнительного условия поставки.
      * Поле DOPCONDID.
      */
-    @TemplateField(Fields.additionalSupplyConditionId)
+    @Column(name = "DOPCONDID")
     String additionalSupplyConditionId;
 
     /**
      * Дополнительное условие поставки.
      * Поле DOPCOND.
      */
-    @TemplateField(Fields.additionalSupplyCondition)
+    @Column(name = "DOPCOND")
     String additionalSupplyCondition;
 
     /**
      * ID маршрута.
      * Поле SUPPLYID.
      */
-    @TemplateField(Fields.routeId)
+    @Column(name = "SUPPLYID")
     String routeId;
 
     /**
      * Маршрут.
      * Поле SUPPLYNAME.
      */
-    @TemplateField(Fields.route)
+    @Column(name = "SUPPLYNAME")
     String route;
 
     /**
      * ID последнего владельца.
      * Поле LASTVLID.
      */
-    @TemplateField(Fields.lastOwnerId)
+    @Column(name = "LASTVLID")
     String lastOwnerId;
 
     /**
      * Последний владелец.
      * Поле LASTVLNAME.
      */
-    @TemplateField(Fields.lastOwner)
+    @Column(name = "LASTVLNAME")
     String lastOwner;
 
     /**
      * ID ПСП приема.
      * Поле BEGID.
      */
-    @TemplateField(Fields.acceptancePointId)
+    @Column(name = "BEGID")
     String acceptancePointId;
 
     /**
      * ПСП приема.
      * Поле BEGNAME.
      */
-    @TemplateField(Fields.acceptancePoint)
+    @Column(name = "BEGNAME")
     String acceptancePoint;
 
     /**
      * ID продукта.
      * Поле CARGOID.
      */
-    @TemplateField(value = Fields.materialId, required = false)
+    @Column(name = "CARGOID")
     String materialId;
 
     /**
      * Продукт.
      * Поле CARGONAME.
      */
-    @TemplateField(value = Fields.material, required = false)
+    @Column(name = "CARGONAME")
     String material;
 }

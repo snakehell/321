@@ -53,7 +53,8 @@ public class MessageProcessor {
     @Transactional
     @Async("messageAttachmentUploadExecutor")
     public void process(UploadMessageDto message) {
-        uploadMessageService.save(message);
+        message.setStatus(UploadMessageDto.Status.SUCCESS);
+        uploadMessageService.saveOrUpdate(message);
 
         if (message.getAttachments() != null) {
             message.getAttachments()
@@ -61,6 +62,13 @@ public class MessageProcessor {
                     .sorted(Comparator.comparing(a -> resolveDataType(a.getFileName()), nullsLast(naturalOrder())))
                     .forEach(a -> uploadAttachment(a, message.getFrom(), message.getUploadTimestamp()));
         }
+    }
+
+    @Transactional
+    @Async("messageAttachmentUploadExecutor")
+    public void processFailure(UploadMessageDto message) {
+        message.setStatus(UploadMessageDto.Status.FAILURE);
+        uploadMessageService.saveOrUpdate(message);
     }
 
     private void uploadAttachment(AttachmentDto attachment,

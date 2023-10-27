@@ -3,12 +3,12 @@ package com.icicall.lukoil.superproject.upload.files.importer;
 import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.OrderDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.PaymentAssignmentDocumentDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.RouteTelegramReceiptDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.ServiceDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.ServicePaymentDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.TariffSectionDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -64,7 +64,6 @@ public class UploadDocumentsImportConfig {
     TransshipmentActMergeStrategy transshipmentActMergeStrategy;
     TransshipmentActService transshipmentActService;
 
-
     public Config<OrderDto, TransportationOrder> transportationOrderImportConfiguration() {
         return new Config<>((dto, status) -> {},
                 transportationOrderSearchStrategy,
@@ -105,7 +104,7 @@ public class UploadDocumentsImportConfig {
                 paymentDocumentSaveStrategy);
     }
 
-    public Config<RouteTelegramReceiptDto, TransshipmentAct> transshipmentActImportConfiguration() {
+    public Config<RouteTelegramReceiptDto, TransshipmentAct> tnTransshipmentActImportConfiguration() {
         return new Config<>((dto, status) -> {},
                 (dto, status) -> null,
                 TransshipmentAct::new,
