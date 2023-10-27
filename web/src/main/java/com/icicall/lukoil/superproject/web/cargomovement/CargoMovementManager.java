@@ -33,7 +33,6 @@ import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransshipmentActTypesFilterConverter;
-import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -71,7 +70,6 @@ public class CargoMovementManager implements Serializable {
     final TransshipmentActService transshipmentActService;
     final TransshipmentActCopyStrategy copyStrategy;
     final DataTableContextSorter<CargoMovementReportDto> dataTableContextSorter;
-    final TransshipmentActTypes transshipmentActTypesKeeper;
 
     @Getter
     final Filters filters;
@@ -185,10 +183,6 @@ public class CargoMovementManager implements Serializable {
 
     public void exportTransshipmentActAdditionalInfo(UUID transshipmentActId) {
         transshipmentActService.exportTransshipmentActAdditionalInfo(transshipmentActId);
-    }
-
-    public List<TransshipmentActTypeDto> getTransshipmentActTypes() {
-        return transshipmentActTypesKeeper.getValues();
     }
 
     public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID transshipmentActId) {
