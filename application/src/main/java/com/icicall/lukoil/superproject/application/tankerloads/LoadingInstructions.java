@@ -9,7 +9,7 @@ import java.util.UUID;
 public interface LoadingInstructions {
     LoadingInstruction add(@NonNull LoadingInstruction loadingInstruction);
 
-    Integer getNextOrdinalNumberFor(@NonNull LocalDate creationDate);
+    Integer getMaxOrdinalNumberFor(@NonNull LocalDate creationDate);
 
     LoadingInstruction get(@NonNull UUID id);
 }

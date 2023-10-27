@@ -32,12 +32,12 @@ public class LoadingInstructionsImpl implements LoadingInstructions {
     }
 
     @Override
-    public Integer getNextOrdinalNumberFor(@NonNull LocalDate creationDate) {
-        var query = jooq.create().selectCount()
+    public Integer getMaxOrdinalNumberFor(@NonNull LocalDate creationDate) {
+        return jooq.create().selectCount()
                 .from(LOADING_INSTRUCTIONS)
                 .where(LOADING_INSTRUCTIONS.CREATION_DATE.eq(creationDate))
-                .fetchOne();
-        return query.component1() + 1;
+                .fetchOne()
+                .component1();
     }
 
     @Override
