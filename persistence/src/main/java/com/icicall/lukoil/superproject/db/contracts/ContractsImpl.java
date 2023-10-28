@@ -12,6 +12,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
+import org.jooq.Record;
+import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -25,8 +28,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.not;
+import static org.jooq.impl.DSL.select;
 
 @Repository
 @Transactional(readOnly = true)
@@ -63,16 +70,20 @@ public class ContractsImpl implements Contracts {
 
     @Override
     public Collection<Contract> getAll(@NonNull ContractSearchCriteria searchCriteria) {
+        val allPositionDeletedQuery = buildDeletedPositionsStatus(CONTRACTS.ID);
+
         val query = jooq.create()
                 .select()
                 .from(CONTRACTS)
                 .join(COUNTERPARTIES)
                     .on(CONTRACTS.CUSTOMER_ID.eq(COUNTERPARTIES.ID))
-                .where(buildCondition(searchCriteria));
+                .outerApply(allPositionDeletedQuery)
+                .where(buildCondition(searchCriteria, allPositionDeletedQuery));
         return jooq.fetch(query, Contract.class);
     }
 
-    private Condition buildCondition(ContractSearchCriteria searchCriteria) {
+    private Condition buildCondition(ContractSearchCriteria searchCriteria,
+                                     Select<? extends Record> allPositionDeletedQuery) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getNumberTemplate())) {
@@ -117,10 +128,23 @@ public class ContractsImpl implements Contracts {
 
         if (searchCriteria.getStartDate() != null && searchCriteria.getEndDate() != null) {
             condition = condition.and(
-                    (CONTRACTS.START_DATE.isNull().or(CONTRACTS.START_DATE.le(searchCriteria.getStartDate())))
-                            .and(CONTRACTS.END_DATE.isNull().or(CONTRACTS.END_DATE.ge(searchCriteria.getEndDate()))));
+                    (CONTRACTS.START_DATE.isNull().and(CONTRACTS.END_DATE.isNull()))
+                            .or(CONTRACTS.START_DATE.le(searchCriteria.getStartDate()).and(CONTRACTS.END_DATE.isNull()))
+                            .or(CONTRACTS.START_DATE.isNull().and(CONTRACTS.END_DATE.ge(searchCriteria.getEndDate())))
+                            .or(CONTRACTS.START_DATE.le(searchCriteria.getEndDate())
+                                    .and(CONTRACTS.END_DATE.ge(searchCriteria.getStartDate()))));
+        }
+
+        if (searchCriteria.isSkipDeleted()) {
+            condition = condition.and(not(allPositionDeletedQuery.field("is_all_deleted", Boolean.class)));
         }
 
         return condition;
+    }
+
+    private Select<? extends Record> buildDeletedPositionsStatus(Field<UUID> contractId) {
+        return select(boolAnd(CONTRACT_POSITIONS.DELETED).as("is_all_deleted"))
+                .from(CONTRACT_POSITIONS)
+                .where(CONTRACT_POSITIONS.CONTRACT_ID.eq(contractId));
     }
 }

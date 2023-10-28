@@ -22,4 +22,5 @@ public class ContractSearchCriteria {
     Division division;
     LocalDate startDate;
     LocalDate endDate;
+    boolean skipDeleted;
 }

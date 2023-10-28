@@ -29,7 +29,8 @@ public class ContractChooser extends UINamingContainer {
                         : null)
                 .contractType(getType())
                 .tradeDocumentTypes(getDocumentTypes())
-                .division(getDivision());
+                .division(getDivision())
+                .skipDeleted(isSkipDeletedPositions());
 
         YearMonth period = getPeriod();
         if (period != null) {
@@ -117,6 +118,10 @@ public class ContractChooser extends UINamingContainer {
 
     private YearMonth getPeriod() {
         return (YearMonth) getStateHelper().eval(PropertyKeys.period);
+    }
+
+    private boolean isSkipDeletedPositions() {
+        return (boolean) getAttributes().get("skipDeletedPositions");
     }
 
     private enum PropertyKeys {
