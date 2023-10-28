@@ -10,11 +10,6 @@ public enum OilQualityIndicator {
     CONVERSION_TABLE_NUMBER,
 
     /**
-     * Температура материала.
-     */
-    MATERIAL_TEMPERATURE,
-
-    /**
      * Плотность нефти при 15 °C.
      */
     DENSITY_15,
