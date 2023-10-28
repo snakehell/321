@@ -2,10 +2,12 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
 import com.icicall.lukoil.superproject.application.operations.OperationService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom;
@@ -55,6 +57,7 @@ import java.util.function.Function;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CargoMovementEditor implements EditorController<TransshipmentActDto> {
     final TransshipmentActService transshipmentActService;
+    final TransshipmentActTypeService transshipmentActTypeService;
     final UomService uomService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final OilDensityMassConversionTableService oilDensityMassConversionTableService;
@@ -172,7 +175,17 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         saveVolumes();
         saveVolumeWeightRecalculationParams();
         ensureMaterialTechnicalResource();
-        transshipmentActService.save(transshipmentAct);
+
+        RequestResult<TransshipmentActDto> result = transshipmentActService.save(transshipmentAct);
+
+        if (!result.getMessages().isEmpty()) {
+            result.getMessages()
+                    .forEach(m -> Toasts.showInfo(messagesBundle.getString(m)));
+        }
+
+        if (result.isFailure()) {
+            Faces.validationFailed();
+        }
     }
 
     public void countVolumesFromPositions() {

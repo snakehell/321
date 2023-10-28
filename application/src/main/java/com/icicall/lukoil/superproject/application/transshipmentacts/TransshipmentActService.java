@@ -1,17 +1,25 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.operations.OperationService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
+import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
@@ -37,6 +45,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
 import static java.util.stream.Collectors.toList;
 
 @Service
@@ -53,6 +62,7 @@ public class TransshipmentActService {
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
     OperationService operationService;
+    TransshipmentActTypeService transshipmentActTypeService;
 
     public List<TransshipmentActDto> getActs(@NotNull TransshipmentActSearchCriteria searchCriteria) {
         return transshipmentActs.getActs(searchCriteria)
@@ -76,11 +86,8 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public void save(TransshipmentActDto transshipmentActDto) {
-        Approval currentApproval = Optional.ofNullable(transshipmentActDto.getId())
-                .map(transshipmentActs::get)
-                .map(TransshipmentAct::getApproval)
-                .orElse(null);
+    public RequestResult<TransshipmentActDto> save(TransshipmentActDto transshipmentActDto) {
+        Approval currentApproval = getCurrentApprovalStatus(transshipmentActDto);
 
         if (currentApproval == null
                 || currentApproval.getStatus() == null
@@ -89,6 +96,92 @@ public class TransshipmentActService {
             transshipmentActDto.setApprovalStatusTimestamp(currentTimestamp);
         }
 
+        transshipmentActDto.setOperation(getTransshipmentActOperation(transshipmentActDto));
+
+        TransshipmentActDto saved = mapper.mapToDto(transshipmentActs.add(mapper.mapToEntity(transshipmentActDto)));
+
+        if (transshipmentActDto.getApprovalStatus() == ApprovalStatus.APPROVED
+                && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
+            integrationRequestService.post(DataFlow.ACTS, saved, TransshipmentActIntegrationRequestStatus::new);
+
+            if ((transshipmentActDto.getShipmentCondition().isRailway()
+                    || transshipmentActDto.getShipmentCondition().isSea()
+                    || transshipmentActDto.getShipmentCondition().isPipe())
+                    && transshipmentActDto.getOperation() == Operation.RECEIPT
+                    && hasOnlyOnePositionWithCommissionOilExportPlanBatch(transshipmentActDto)) {
+
+                if (!hasEverBeenApproved(transshipmentActDto.getId())) {
+                    TransshipmentActDto acceptanceToCommissionDocument =
+                            createAcceptanceToCommissionDocument(transshipmentActDto);
+
+                    TransshipmentActDto savedAcceptanceDocument = mapper.mapToDto(transshipmentActs.add(
+                            mapper.mapToEntity(acceptanceToCommissionDocument)));
+
+                    integrationRequestService.post(DataFlow.ACTS, savedAcceptanceDocument,
+                            TransshipmentActIntegrationRequestStatus::new);
+
+                } else {
+                    return RequestResult.buildSuccessRequestResult(saved, "checkRelatedAcceptanceDocument");
+                }
+            }
+        }
+        return RequestResult.buildSuccessRequestResult(saved);
+    }
+
+    private boolean hasOnlyOnePositionWithCommissionOilExportPlanBatch(TransshipmentActDto transshipmentAct) {
+        List<TransshipmentActPositionDto> filtered = transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .collect(toList());
+
+        if (filtered.size() != 1) {
+            return false;
+        }
+
+        PlanBatchDto planBatch = filtered.get(0).getPlanBatch();
+        return planBatch != null
+                && planBatch.getBusinessOperation().getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION;
+    }
+
+    private TransshipmentActDto createAcceptanceToCommissionDocument(TransshipmentActDto transshipmentAct) {
+        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
+                .actionType(ActionType.COMMISSION_ACCEPTANCE)
+                .build();
+        TransshipmentActTypeDto transshipmentActType = transshipmentActTypeService.getAll(searchCriteria)
+                .stream()
+                .findAny()
+                .orElseThrow(() -> new NoSuchElementException("Transshipment act type not found by action type:"
+                        + ActionType.COMMISSION_ACCEPTANCE));
+
+        TransshipmentActPositionDto basePosition = transshipmentAct.getPositions().get(0);
+
+        TransshipmentActDto acceptanceToCommissionDocument = TransshipmentActDto.builder()
+                .actType(transshipmentActType)
+                .cargoType(transshipmentAct.getCargoType())
+                .material(transshipmentAct.getMaterial())
+                .shipmentCondition(transshipmentAct.getShipmentCondition())
+                .number(Constants.WITHOUT_NUMBER)
+                .date(transshipmentAct.getDate())
+                .transshipmentPoint(transshipmentAct.getTransshipmentPoint())
+                .approvalStatus(ApprovalStatus.APPROVED)
+                .approvalStatusTimestamp(Instant.now())
+                .amount(basePosition.getAmount())
+                .build();
+
+        TransshipmentActPositionDto acceptancePosition = TransshipmentActPositionDto.builder()
+                .transshipmentAct(acceptanceToCommissionDocument)
+                .planBatch(basePosition.getPlanBatch())
+                .amount(basePosition.getAmount())
+                .build();
+
+        acceptanceToCommissionDocument.getPositions().add(acceptancePosition);
+
+        acceptanceToCommissionDocument.setOperation(getTransshipmentActOperation(acceptanceToCommissionDocument));
+
+        return acceptanceToCommissionDocument;
+    }
+
+    private Operation getTransshipmentActOperation(TransshipmentActDto transshipmentActDto) {
         List<Operation> operations = transshipmentActDto.getPositions()
                 .stream()
                 .map(p -> p.getPlanBatch() == null
@@ -104,14 +197,18 @@ public class TransshipmentActService {
             throw new IllegalArgumentException("Incompatible operations in transshipment acts");
         }
 
-        transshipmentActDto.setOperation(operations.get(0));
+        return operations.get(0);
+    }
 
-        TransshipmentActDto saved = mapper.mapToDto(transshipmentActs.add(mapper.mapToEntity(transshipmentActDto)));
+    private Approval getCurrentApprovalStatus(TransshipmentActDto transshipmentAct) {
+        return Optional.ofNullable(transshipmentAct.getId())
+                .map(transshipmentActs::get)
+                .map(TransshipmentAct::getApproval)
+                .orElse(null);
+    }
 
-        if (transshipmentActDto.getApprovalStatus() == ApprovalStatus.APPROVED
-                && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.ACTS, saved, TransshipmentActIntegrationRequestStatus::new);
-        }
+    private boolean hasEverBeenApproved(UUID id) {
+        return transshipmentActs.hasEverBeenApproved(id);
     }
 
     //TODO: code duplication, refactor

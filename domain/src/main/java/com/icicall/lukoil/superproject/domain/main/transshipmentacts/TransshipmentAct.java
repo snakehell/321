@@ -86,7 +86,7 @@ public class TransshipmentAct {
      * RECEIPT (прием, код в WS S4HANA - 1)
      * DISPATCH (отгрузка, код в WS S4HANA - 2)
      */
-    @Column(name = "operation")
+    @Column(name = "operation", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
     Operation operation;

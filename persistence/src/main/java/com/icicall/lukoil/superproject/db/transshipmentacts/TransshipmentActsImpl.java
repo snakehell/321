@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -30,6 +31,7 @@ import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
@@ -238,5 +240,13 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     @Transactional
     public void remove(@NonNull TransshipmentAct transshipmentAct) {
         entityManager.remove(transshipmentAct);
+    }
+
+    @Override
+    public boolean hasEverBeenApproved(@NonNull UUID id) {
+        var query = selectFrom(TRANSSHIPMENT_ACTS_AUD)
+                .where(TRANSSHIPMENT_ACTS_AUD.ID.eq(id)
+                        .and(TRANSSHIPMENT_ACTS_AUD.APPROVAL_STATUS.eq(ApprovalStatus.APPROVED.name())));
+        return jooq.create().fetchExists(query);
     }
 }
