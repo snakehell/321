@@ -52,4 +52,9 @@ public class KsssCodeConstants {
     public static final class MaterialTechnicalResources {
         public static final String OIL = "2054";
     }
+
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    public static final class OilTypes {
+        public static final String OIL_GOST_TU = "5604";
+    }
 }
