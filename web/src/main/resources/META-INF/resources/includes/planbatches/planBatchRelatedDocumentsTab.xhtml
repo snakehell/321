@@ -72,7 +72,7 @@
             </p:dataTable>
         </div>
 
-        <div jsf:rendered="#{planBatchEditor.planBatch.shipmentCondition.sea}">
+        <div jsf:rendered="#{planBatchEditor.shipmentsTableVisible}">
             <div class="row">
                 <div class="row">
                     <h:outputText value="#{applicationBundle['shipments']}"
@@ -81,6 +81,7 @@
                 <p:dataTable id="tankerloadPositionActsTable"
                              value="#{planBatchEditor.tankerloadPositionActs}"
                              var="position"
+                             rendered="#{planBatchEditor.planBatch.shipmentCondition.sea}"
                              tableStyleClass="if-data-table highlight"
                              emptyMessage="#{dataTableBundle['noData']}">
 
@@ -148,6 +149,62 @@
                         <p:column styleClass="total numeric">
                             <f:facet name="footer">
                                 <h:outputText value="#{planBatchEditor.totalTankerloadPositionActs}"/>
+                            </f:facet>
+                        </p:column>
+                    </p:columnGroup>
+                </p:dataTable>
+
+                <p:dataTable id="shipmentActsTable"
+                             value="#{planBatchEditor.shipmentActs}"
+                             var="shipmentAct"
+                             rendered="#{not planBatchEditor.planBatch.shipmentCondition.sea}"
+                             tableStyleClass="if-data-table highlight"
+                             emptyMessage="#{dataTableBundle['noData']}">
+
+                    <p:column styleClass="action"
+                              rendered="#{accessLevels.canWrite()}">
+                        <f:facet name="header">
+                            <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                            object="#{planBatchEditor.createShipmentAct()}"
+                                            parentComponent="planBatchEditorFormContainer"
+                                            afterSave="#{planBatchEditor.addChosenShipmentAct()}"
+                                            renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:shipmentActsTable"
+                                            icon="fa fa-plus-circle"
+                                            title="#{portalBundle['add']}"
+                                            styleClass="btn-flat"/>
+                        </f:facet>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['documentNumber']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{shipmentAct.number}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['documentDate']}"
+                              styleClass="date">
+                        <h:outputText value="#{shipmentAct.date}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['operationPoint']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{shipmentAct.operationPointName}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['shippedVolume']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{shipmentAct.volume}"/>
+                    </p:column>
+
+                    <p:columnGroup type="footer">
+                        <p:column styleClass="total" colspan="4">
+                            <f:facet name="footer">
+                                <h:outputText value="#{applicationBundle['total']}:"/>
+                            </f:facet>
+                        </p:column>
+
+                        <p:column styleClass="total numeric">
+                            <f:facet name="footer">
+                                <h:outputText value="#{planBatchEditor.totalShipmentActs}"/>
                             </f:facet>
                         </p:column>
                     </p:columnGroup>
