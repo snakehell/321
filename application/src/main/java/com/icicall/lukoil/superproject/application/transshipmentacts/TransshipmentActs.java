@@ -42,4 +42,6 @@ public interface TransshipmentActs {
     boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
 
     void remove(@NonNull TransshipmentAct transshipmentAct);
+
+    boolean hasEverBeenApproved(@NonNull UUID id);
 }
