@@ -17,6 +17,9 @@ public class TransshipmentActSearchCriteria {
     CargoType cargoType;
     Collection<UUID> ids;
     Integer planBatchId;
+    UUID tankerloadId;
     UUID tankerloadPositionId;
+    UUID loadingInstructionId;
+    Integer billOfLadingPlanNumber;
     ActionType actionType;
 }

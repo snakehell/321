@@ -32,4 +32,8 @@ public class ShipmentConditionDto implements Serializable, Identifiable<UUID> {
     public boolean isRiver() {
         return KsssCodeConstants.ShipmentCondition.RIVER.equals(code);
     }
+
+    public boolean isRailway() {
+        return KsssCodeConstants.ShipmentCondition.RAILWAY.equals(code);
+    }
 }

@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.db.transporthubs;
 
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubs;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -13,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
@@ -26,9 +26,9 @@ public class TransportHubsImpl implements TransportHubs {
     Jooq jooq;
 
     @Override
-    public Optional<RouteNode> findTransshipmentUnitFor(@NonNull RouteNode arrivalPoint,
+    public Optional<RouteNode> findTransshipmentUnitFor(@NonNull UUID arrivalPointId,
                                                         @NonNull String transshipmentShipmentConditionCode,
-                                                        @NonNull CargoType cargoType) {
+                                                        @NonNull String cargoTypeName) {
         val arrivalTransportHubUnits = TRANSPORT_HUB_UNITS.as("arrival_transport_hub_units");
         val transshipmentTransportHubUnits = TRANSPORT_HUB_UNITS.as("transshipment_transport_hub_units");
 
@@ -41,9 +41,9 @@ public class TransportHubsImpl implements TransportHubs {
                     .on(SHIPMENT_CONDITIONS.ID.eq(transshipmentTransportHubUnits.SHIPMENT_CONDITION_ID))
                 .join(arrivalTransportHubUnits)
                     .on(arrivalTransportHubUnits.TRANSPORT_HUB_ID.eq(transshipmentTransportHubUnits.TRANSPORT_HUB_ID))
-                .where(arrivalTransportHubUnits.ROUTE_NODE_ID.eq(arrivalPoint.getId()))
+                .where(arrivalTransportHubUnits.ROUTE_NODE_ID.eq(arrivalPointId))
                     .and(SHIPMENT_CONDITIONS.CODE.eq(transshipmentShipmentConditionCode))
-                    .and(transshipmentTransportHubUnits.CARGO_TYPE.eq(cargoType.name())
+                    .and(transshipmentTransportHubUnits.CARGO_TYPE.eq(cargoTypeName)
                             .or(transshipmentTransportHubUnits.CARGO_TYPE.isNull()))
                 .orderBy(transshipmentTransportHubUnits.CARGO_TYPE.asc().nullsLast())
                 .limit(1);

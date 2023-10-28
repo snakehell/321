@@ -28,6 +28,7 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
@@ -143,6 +144,38 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                     selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID).from(TRANSSHIPMENT_ACT_POSITIONS)
                             .where(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID
                                     .eq(searchCriteria.getTankerloadPositionId())))
+            );
+        }
+
+        if (searchCriteria.getTankerloadId() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
+                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
+                            .from(TRANSSHIPMENT_ACT_POSITIONS)
+                            .join(TANKERLOAD_POSITIONS)
+                                .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                            .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(searchCriteria.getTankerloadId())))
+            );
+        }
+
+        if (searchCriteria.getLoadingInstructionId() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
+                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
+                            .from(TRANSSHIPMENT_ACT_POSITIONS)
+                            .join(TANKERLOAD_POSITIONS)
+                                .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                            .where(TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID
+                                        .eq(searchCriteria.getLoadingInstructionId())))
+            );
+        }
+
+        if (searchCriteria.getBillOfLadingPlanNumber() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
+                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
+                            .from(TRANSSHIPMENT_ACT_POSITIONS)
+                            .join(TANKERLOAD_POSITIONS)
+                                .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                            .where(TANKERLOAD_POSITIONS.BILL_OF_LADING_PLAN_NUMBER
+                                    .eq(searchCriteria.getBillOfLadingPlanNumber())))
             );
         }
 
