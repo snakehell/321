@@ -248,11 +248,19 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                             .filter(p -> p.getQualityIndicator() == OilQualityIndicator.DENSITY_15)
                             .findFirst())
                     .ifPresent(i -> {
-                        VolumeWeightRecalculationParamDto dto = new VolumeWeightRecalculationParamDto();
-                        dto.setCode("TSTMP");
-                        dto.setValue(i.getQualityIndicator() == OilQualityIndicator.DENSITY_20
+                        String temperatureValue = i.getQualityIndicator() == OilQualityIndicator.DENSITY_20
                                 ? "20"
-                                : "15");
+                                : "15";
+
+                        VolumeWeightRecalculationParamDto dto = new VolumeWeightRecalculationParamDto();
+                        dto.setCode("MTTMP");
+                        dto.setValue(temperatureValue);
+                        dto.setUomCode(KsssCodeConstants.Uom.CELSIUS);
+                        result.add(dto);
+
+                        dto = new VolumeWeightRecalculationParamDto();
+                        dto.setCode("TSTMP");
+                        dto.setValue(temperatureValue);
                         dto.setUomCode(KsssCodeConstants.Uom.CELSIUS);
                         result.add(dto);
 

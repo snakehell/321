@@ -13,17 +13,11 @@
             <i:inputText id="conversionTableNumber"
                          value="#{cargoMovementEditor.conversionTableNumber}"
                          label="#{applicationBundle['conversionTableNumber']}"
-                         styleClass="col s12 m6">
+                         styleClass="col s12">
                 <p:ajax event="change"
                         process="@this"
                         update="@this conversionTableNumber"
                         partialSubmit="true"/>
-            </i:inputText>
-
-            <i:inputText value="#{cargoMovementEditor.materialTemperature}"
-                         label="#{applicationBundle['materialTemperature']}"
-                         styleClass="col s12 m6">
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
             </i:inputText>
 
             <i:inputText id="density15"

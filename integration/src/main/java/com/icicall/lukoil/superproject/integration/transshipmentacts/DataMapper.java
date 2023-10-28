@@ -28,11 +28,10 @@ class DataMapper {
 
         switch (oilQualityIndicator) {
             case CONVERSION_TABLE_NUMBER:   return "CUSTPARCHAR1";
-            case MATERIAL_TEMPERATURE:      return "MTTMP";
             case MASS_FRACTION_WATER:       return "H2ORATIO";
             case MASS_FRACTION_SEDIMENTS:   return "BSWCN";
             case MASS_FRACTION_SULFUR:      return "ZZ_SULFUR";
-            case MASS_FRACTION_CHLORINE_SALTS:       return "CUSTPARFLOAT1";
+            case MASS_FRACTION_CHLORINE_SALTS:      return "CUSTPARFLOAT1";
             case MASS_FRACTION_CHLORINE_SALTS_MG:   return "ZZ_SALTCHLOR";
             default:                        return null;
         }

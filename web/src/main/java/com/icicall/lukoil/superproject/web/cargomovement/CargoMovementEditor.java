@@ -85,9 +85,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     String conversionTableNumber;
     @Getter
     @Setter
-    BigDecimal materialTemperature;
-    @Getter
-    @Setter
     BigDecimal density15;
     @Getter
     @Setter
@@ -268,15 +265,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                     recalculationParams);
         }
 
-        if (materialTemperature != null) {
-            UomDto uom = uomService.getByCode(Uom.CELSIUS);
-
-            saveRecalculationParam(materialTemperature,
-                    OilQualityIndicator.MATERIAL_TEMPERATURE,
-                    uom,
-                    recalculationParams);
-        }
-
         if (density15 != null) {
             saveRecalculationParam(density15,
                     OilQualityIndicator.DENSITY_15,
@@ -397,7 +385,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private void fillVolumeWeightRecalculationParams() {
         conversionTableNumber = findRecalculationParamValue(OilQualityIndicator.CONVERSION_TABLE_NUMBER,
                 VolumeWeightRecalculationParamDto::getStringValue);
-        materialTemperature = findRecalculationParamValue(OilQualityIndicator.MATERIAL_TEMPERATURE);
         density15 = findRecalculationParamValue(OilQualityIndicator.DENSITY_15);
         density20 = findRecalculationParamValue(OilQualityIndicator.DENSITY_20);
         massFractionWater = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_WATER);
