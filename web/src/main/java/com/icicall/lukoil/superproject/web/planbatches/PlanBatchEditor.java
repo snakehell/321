@@ -113,6 +113,7 @@ import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.OilTypes.OIL_GOST_TU;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -1155,8 +1156,22 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         fillOilTypesFromContract(contract);
 
+        if (CollectionUtils.isEmpty(contract.getOilTypes())) {
+            planBatch.setOilType(oilTypes.getByCode(OIL_GOST_TU));
+            return;
+        }
+
         if (filteredOilTypes.size() == 1) {
             planBatch.setOilType(filteredOilTypes.get(0));
+            return;
+        }
+
+        if (planBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL
+                || planBatch.getPlanBatchType() == PlanBatchType.PURCHASING_BATCH) {
+            filteredOilTypes.stream()
+                    .filter(ot -> ot.getCode().equals(OIL_GOST_TU))
+                    .findAny()
+                    .ifPresent(ot -> planBatch.setOilType(ot));
         }
     }
 
@@ -1400,7 +1415,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         .planBatchType(PlanBatchType.AGENT_OIL)
                         .cargoType(planBatch.getCargoType())
                         .shippingPeriod(planBatch.getShippingPeriod())
-                        .oilType(planBatch.getOilType())
                         .producer(planBatch.getProducer())
                         .salesPlace(planBatch.getSalesPlace())
                         .resourceOwner(getLukoilCounterparty())

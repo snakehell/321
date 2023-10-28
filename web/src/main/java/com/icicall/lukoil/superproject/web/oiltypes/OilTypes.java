@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import javax.faces.view.ViewScoped;
 import java.util.Collections;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Component
 @ViewScoped
@@ -23,5 +24,12 @@ public class OilTypes {
 
     public List<OilTypeDto> getValues() {
         return Collections.unmodifiableList(values);
+    }
+
+    public OilTypeDto getByCode(String code) {
+        return values.stream()
+                .filter(v -> v.getCode().equals(code))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("No oil type found with code" + code));
     }
 }
