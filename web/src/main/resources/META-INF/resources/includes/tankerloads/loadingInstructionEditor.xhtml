@@ -51,6 +51,14 @@
                                          process="instructionBuyer"
                                          update="instructionBuyer"
                                          partialSubmit="true"/>
+
+                        <div class="number-switcher">
+                            <i:switcher id="numerationSwitcher"
+                                        value="#{loadingInstructionEditor.enableRepeatNumeration}"
+                                        labelOff="#{loadingInstructionsBundle['incrementNumeration']}"
+                                        labelOn="#{loadingInstructionsBundle['repeatNumeration']}"
+                                        styleClass="col s12 m6"/>
+                        </div>
                     </div>
 
                     <div class="row">
@@ -58,12 +66,6 @@
                             <div class="row">
                                 <h:outputText value="#{loadingInstructionsBundle['details']}"
                                               styleClass="editor-block-title"/>
-                            </div>
-                            <div class="row">
-                                <i:switcher id="numerationSwitcher"
-                                            value="#{loadingInstructionEditor.enableRepeatNumeration}"
-                                            labelOff="#{loadingInstructionsBundle['incrementNumeration']}"
-                                            labelOn="#{loadingInstructionsBundle['repeatNumeration']}"/>
                             </div>
                             <div class="row">
                                 <!--@elvariable id="detail" type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto"-->

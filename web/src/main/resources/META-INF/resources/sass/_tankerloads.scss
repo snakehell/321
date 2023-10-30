@@ -7,6 +7,24 @@
         }
       }
     }
+
+    .number-switcher {
+      .switch label input[type=checkbox]:checked + .lever {
+        background-color: rgba(0, 0, 0, 0.38);
+      }
+
+      .switch label input[type=checkbox]:checked + .lever:after {
+        background-color: #F1F1F1;
+      }
+
+      .switch label .lever:before {
+        background-color: rgba(0, 0, 0, 0.08);
+      }
+
+      input[type=checkbox]:checked:not(:disabled).tabbed:focus ~ .lever::before {
+        background-color: rgba(0, 0, 0, 0.08);
+      }
+    }
   }
 }
 
