@@ -95,7 +95,7 @@ public class PlanBatchesManager implements Serializable {
     final Filters filters;
 
     @Getter
-    List<PlanBatchReportDto> items;
+    List<PlanBatchReportDto> items = Collections.emptyList();
 
     @Getter
     @Setter

@@ -74,7 +74,7 @@ public class CargoMovementManager implements Serializable {
     final Filters filters;
 
     @Getter
-    List<CargoMovementReportDto> items;
+    List<CargoMovementReportDto> items = Collections.emptyList();
 
     @Getter
     @Setter
