@@ -177,7 +177,7 @@ public class UploadDocumentImporter {
     private <T extends UploadDocumentContentDto> void addProcessingStatus(UploadResult<Collection<T>> parsingResult,
                                                                   UploadDocumentEvent uploadDocumentEvent,
                                                                   Collection<UploadResult<UUID>> importResults) {
-        addProcessingStatus(parsingResult.getObject(),
+        addProcessingStatus(Objects.requireNonNullElse(parsingResult.getObject(), Collections.emptyList()),
                 parsingResult.hasErrors(),
                 parsingResult.getMessagesText(),
                 uploadDocumentEvent,
