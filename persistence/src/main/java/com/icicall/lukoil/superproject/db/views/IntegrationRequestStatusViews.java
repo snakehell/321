@@ -8,6 +8,7 @@ import org.jooq.Record;
 import org.jooq.Select;
 import org.jooq.Table;
 
+import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -36,31 +37,22 @@ public class IntegrationRequestStatusViews {
     private static final Field<UUID> INTEGRATION_REQUEST_ID = field("INTEGRATION_REQUEST_ID", UUID.class);
     private static final Field<LocalDateTime> TIMESTAMP = field("TIMESTAMP", LocalDateTime.class);
 
-    /**
-     * Подзапрос, выдающий статус запроса на интеграцию для сущности. Статус вида {@link TransferStatus}.
-     */
-    public static Select<? extends Record> buildCurrentRequestStatus(
-            Field<String> entityIdField,
-            Field<LocalDateTime> integrationVersionField,
-            Table<? extends Record> integrationRequestStatuses) {
-        return buildCurrentRequestStatus(entityIdField, integrationVersionField, integrationRequestStatuses, null);
-    }
-
     //TODO: refactor
     /**
      * Подзапрос, выдающий статус запроса на интеграцию для сущности. Статус вида {@link TransferStatus}.
      */
     public static Select<? extends Record> buildCurrentRequestStatus(
-            Field<String> entityIdField,
-            Field<LocalDateTime> integrationVersionField,
-            Table<? extends Record> integrationRequestStatuses,
-            DataFlow dataFlow) {
+            @NotNull Field<String> entityIdField,
+            @NotNull Field<LocalDateTime> integrationVersionField,
+            @NotNull Table<? extends Record> integrationRequestStatuses,
+            @NotNull DataFlow dataFlow) {
         List<String> errors =
                 List.of(ERROR.name(), NOT_VALID_TO_TRANSFER.name(), FAILED_TRANSFER.name(), UNKNOWN.name());
         List<String> sent = List.of(POSTED.name(), SENT.name());
         List<String> success = List.of(SKIPPED_TRANSFER.name(), SUCCESS.name());
 
         Field<LocalDateTime> integrationRequestTimestamp = field("integrationRequestTimestamp", LocalDateTime.class);
+        Field<String> entityId = field("ENTITY_ID", String.class);
         Field<String> answeredEntityId = field("ANSWERED_ENTITY_ID", String.class);
         Field<LocalDateTime> answeredTimestamp = field("ANSWERED_TIMESTAMP", LocalDateTime.class);
         Field<Boolean> answer = field("ANSWER", Boolean.class);
@@ -84,7 +76,8 @@ public class IntegrationRequestStatusViews {
                 .join(INTEGRATION_REQUEST_ENTITIES)
                     .on(INTEGRATION_REQUESTS.ID.eq(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID))
                 .join(integrationRequestStatuses)
-                    .on(INTEGRATION_REQUESTS.ID.eq(integrationRequestStatuses.field(INTEGRATION_REQUEST_ID)))
+                    .on(INTEGRATION_REQUESTS.ID.eq(integrationRequestStatuses.field(INTEGRATION_REQUEST_ID))
+                            .and(integrationRequestStatuses.field(entityId).eq(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID)))
                 .where(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID.eq(entityIdField))
                     .and(dataFlow != null
                             ? INTEGRATION_REQUESTS.DATA_FLOW.eq(dataFlow.name())
