@@ -3,9 +3,11 @@ package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentac
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.Builder;
 import lombok.Value;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.UUID;
 
@@ -22,4 +24,8 @@ public class TransshipmentActSearchCriteria {
     UUID loadingInstructionId;
     Integer billOfLadingPlanNumber;
     ActionType actionType;
+    LocalDate dateSince;
+    LocalDate dateTill;
+    TransshipmentActTypeDto actType;
+    ShipmentConditionDto shipmentCondition;
 }

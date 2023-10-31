@@ -69,6 +69,9 @@
                                                    value="#{position.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL}"
                                                    disabled="#{position.deleted}"
+                                                   dateTill="#{position.transshipmentAct.date}"
+                                                   availableActTypes="#{transshipmentActTypes.getAvailableActTypes(position)}"
+                                                   shipmentCondition="#{cargoMovementEditor.shipmentCondition}"
                                                    styleClass="col s12 m6"/>
 
                     <super:shipmentChooser label="#{applicationBundle['shipment']}"

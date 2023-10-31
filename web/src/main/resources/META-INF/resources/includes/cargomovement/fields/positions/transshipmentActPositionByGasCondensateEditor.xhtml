@@ -54,6 +54,9 @@
                                                    value="#{position.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.GAS_CONDENSATE}"
                                                    disabled="#{position.deleted}"
+                                                   dateTill="#{position.transshipmentAct.date}"
+                                                   availableActTypes="#{transshipmentActTypes.getAvailableActTypes(position)}"
+                                                   shipmentCondition="#{cargoMovementEditor.shipmentCondition}"
                                                    styleClass="col s12 m6"/>
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"

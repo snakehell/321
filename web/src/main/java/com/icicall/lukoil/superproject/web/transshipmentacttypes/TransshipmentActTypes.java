@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.transshipmentacttypes;
 
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import lombok.AccessLevel;
@@ -38,5 +39,27 @@ public class TransshipmentActTypes {
         return values.stream()
                 .filter(v -> v.getActionType().equals(actionType))
                 .collect(Collectors.toUnmodifiableList());
+    }
+
+    /**
+     * Возвращает значение "Акт приема", если в типе базового документа
+     * проставлено значение отличное от "Акт приема". <br/>
+     * Если в документе указано значение "Акт приема", то возвращаются
+     * все значения, отличные от "Акт приема" с соответсвующими условиями отгрузки.
+     * @return список доступных типов.
+     */
+    public List<TransshipmentActTypeDto> getAvailableActTypes(TransshipmentActPositionDto position) {
+        TransshipmentActTypeDto baseActType = position.getTransshipmentAct().getActType();
+
+        if (baseActType.getActionType() == ActionType.RECEIPT) {
+            return getValues()
+                    .stream()
+                    .filter(t -> t.getActionType() != ActionType.RECEIPT)
+                    .filter(t -> t.getShipmentConditions().contains(
+                            position.getTransshipmentAct().getShipmentCondition()))
+                    .collect(Collectors.toList());
+        }
+
+        return getValuesByActionType(ActionType.RECEIPT);
     }
 }

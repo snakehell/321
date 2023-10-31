@@ -18,6 +18,10 @@
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
+        <cc:attribute name="dateSince" type="java.time.LocalDate"/>
+        <cc:attribute name="dateTill" type="java.time.LocalDate"/>
+        <cc:attribute name="availableActTypes" type="java.util.List"/>
+        <cc:attribute name="shipmentCondition" type="com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto"/>
     </cc:interface>
 
     <cc:implementation>
@@ -29,7 +33,7 @@
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
                        valueFormatter="#{transshipmentAct -> transshipmentAct.number}"
-                       renderOnSearch="number"
+                       renderOnSearch="searchPanel"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
                        styleClass="#{cc.attrs.styleClass} chooser-with-details">
@@ -46,11 +50,59 @@
                 </f:facet>
 
                 <div class="row">
-                    <div class="input-field col s12 m6">
+                    <div class="input-field col s12 m3">
                         <p:inputText id="number"
                                      value="#{cc.number}"
                                      placeholder="#{applicationBundle['number']}"/>
                     </div>
+                    <i:selectOneMenu value="#{cc.cargoType}"
+                                     label="#{applicationBundle['cargoType']}"
+                                     disabled="#{not empty cc.attrs.cargoType}"
+                                     styleClass="col s12 m3">
+                        <f:selectItem/>
+                        <f:selectItems value="#{availableCargoTypes.values}"
+                                       var="cargoType"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                    </i:selectOneMenu>
+
+                    <i:datepicker label="#{applicationBundle['since']}"
+                                  value="#{cc.chosenDateSince}"
+                                  styleClass="col s12 m3"/>
+
+                    <i:datepicker label="#{applicationBundle['till']}"
+                                  value="#{cc.chosenDateTill}"
+                                  styleClass="col s12 m3"/>
+
+                    <i:selectOneMenu value="#{cc.chosenActType}"
+                                     label="#{applicationBundle['documentType']}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     disabled="#{cc.attrs.availableActTypes.size() == 1}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{not empty cc.attrs.availableActTypes
+                                                    ? cc.attrs.availableActTypes
+                                                    : transshipmentActTypes.getValues()}"
+                                       var="actType"
+                                       itemLabel="#{actType.name}"/>
+                        <p:ajax event="change"
+                                process="@this"
+                                update="#{cc.clientId}:chooser:shipmentConditionSelectOneMenu"
+                                partialSubmit="true"/>
+                    </i:selectOneMenu>
+
+                    <i:selectOneMenu id="shipmentConditionSelectOneMenu"
+                                     value="#{cc.chosenShipmentCondition}"
+                                     label="#{applicationBundle['shipmentCondition']}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     disabled="#{not empty cc.attrs.shipmentCondition or empty cc.chosenActType}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{not empty cc.attrs.shipmentCondition
+                                                    ? [cc.attrs.shipmentCondition]
+                                                    : shipmentConditions.getValuesByTransshipmentActType(cc.chosenActType)}"
+                                       var="shipmentCondition"
+                                       itemLabel="#{shipmentCondition.name}"/>
+                    </i:selectOneMenu>
                 </div>
             </i:chooser>
         </div>

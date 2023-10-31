@@ -26,7 +26,13 @@ public class TransshipmentActChooserManager {
     ResourceBundle messagesBundle;
 
     public List<TransshipmentActDto> search(@NonNull TransshipmentActSearchCriteria searchCriteria) {
-        if (!StringUtils.hasText(searchCriteria.getNumber())) {
+        if (searchCriteria.getCargoType() == null
+                && searchCriteria.getDateSince() == null
+                && searchCriteria.getDateTill() == null
+                && searchCriteria.getActType() == null
+                && searchCriteria.getShipmentCondition() == null
+                && !StringUtils.hasText(searchCriteria.getNumber())) {
+
             Toasts.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
             return Collections.emptyList();
         }

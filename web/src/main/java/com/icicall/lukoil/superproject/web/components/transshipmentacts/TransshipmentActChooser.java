@@ -2,9 +2,13 @@ package com.icicall.lukoil.superproject.web.components.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import java.time.LocalDate;
+import java.util.List;
 
 @FacesComponent(TransshipmentActChooser.COMPONENT_TYPE)
 public class TransshipmentActChooser extends UINamingContainer {
@@ -15,6 +19,10 @@ public class TransshipmentActChooser extends UINamingContainer {
         return TransshipmentActSearchCriteria.builder()
                 .number(getNumber())
                 .cargoType(getCargoType())
+                .dateSince(getChosenDateSince())
+                .dateTill(getChosenDateTill())
+                .actType(getChosenActType())
+                .shipmentCondition(getChosenShipmentCondition())
                 .build();
     }
 
@@ -26,12 +34,89 @@ public class TransshipmentActChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.number, number);
     }
 
-    private CargoType getCargoType() {
+    public CargoType getCargoType() {
         return (CargoType) getStateHelper().eval(PropertyKeys.cargoType);
+    }
+
+    public void setCargoType(CargoType cargoType) {
+        getStateHelper().put(PropertyKeys.cargoType, cargoType);
+    }
+
+    public LocalDate getChosenDateSince() {
+        LocalDate dateSince = (LocalDate) getStateHelper().get(PropertyKeys.chosenDateSince);
+
+        return dateSince == null
+                ? getDateSince()
+                : dateSince;
+    }
+
+    public void setChosenDateSince(LocalDate dateSince) {
+        getStateHelper().put(PropertyKeys.chosenDateSince, dateSince);
+    }
+
+    private LocalDate getDateSince() {
+        return (LocalDate) getStateHelper().eval(PropertyKeys.dateSince);
+    }
+
+    public LocalDate getChosenDateTill() {
+        LocalDate dateTill = (LocalDate) getStateHelper().get(PropertyKeys.chosenDateTill);
+
+        return dateTill == null
+                ? getDateTill()
+                : dateTill;
+    }
+
+    public void setChosenDateTill(LocalDate dateTill) {
+        getStateHelper().put(PropertyKeys.chosenDateTill, dateTill);
+    }
+
+    private LocalDate getDateTill() {
+        return (LocalDate) getStateHelper().eval(PropertyKeys.dateTill);
+    }
+
+    public TransshipmentActTypeDto getChosenActType() {
+        if (getAvailableActTypes() != null && getAvailableActTypes().size() == 1) {
+            return getAvailableActTypes().get(0);
+        }
+        return (TransshipmentActTypeDto) getStateHelper().get(PropertyKeys.chosenActType);
+    }
+
+    public void setChosenActType(TransshipmentActTypeDto chosenActType) {
+        getStateHelper().put(PropertyKeys.chosenActType, chosenActType);
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<TransshipmentActTypeDto> getAvailableActTypes() {
+        return (List<TransshipmentActTypeDto>) getStateHelper().eval(PropertyKeys.availableActTypes);
+    }
+
+    public ShipmentConditionDto getChosenShipmentCondition() {
+        ShipmentConditionDto shipmentCondition = getShipmentCondition();
+
+        if (shipmentCondition != null) {
+            return shipmentCondition;
+        }
+        return (ShipmentConditionDto) getStateHelper().get(PropertyKeys.chosenShipmentCondition);
+    }
+
+    public void setChosenShipmentCondition(ShipmentConditionDto shipmentCondition) {
+        getStateHelper().put(PropertyKeys.chosenShipmentCondition, shipmentCondition);
+    }
+
+    private ShipmentConditionDto getShipmentCondition() {
+        return (ShipmentConditionDto) getStateHelper().eval(PropertyKeys.shipmentCondition);
     }
 
     private enum PropertyKeys {
         number,
-        cargoType
+        cargoType,
+        chosenDateSince,
+        dateSince,
+        chosenDateTill,
+        dateTill,
+        chosenActType,
+        availableActTypes,
+        chosenShipmentCondition,
+        shipmentCondition
     }
 }
