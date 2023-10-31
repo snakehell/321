@@ -38,15 +38,11 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
-
-import static java.util.Comparator.nullsLast;
-import static java.util.Comparator.reverseOrder;
 
 @Component
 @ViewScoped
@@ -63,6 +59,7 @@ public class TankerloadsManager implements Serializable {
     final ResourceBundle messagesBundle;
     final UomService uomService;
     final DataTableContextSorter<TankerloadReportDto> dataTableContextSorter;
+    final TankerloadOrderPositionSorter orderPositionSorter;
 
     @Getter
     final Filters filters;
@@ -86,7 +83,9 @@ public class TankerloadsManager implements Serializable {
 
     private void sortItems() {
         Consumer<List<TankerloadReportDto>> sorter = items ->
-                items.sort(Comparator.comparing(TankerloadReportDto::getShippingDateSince, nullsLast(reverseOrder())));
+                items.sort((TankerloadReportDto t1, TankerloadReportDto t2) ->
+                        orderPositionSorter.sortOrderPositions(t1.getLoadingOrderPosition(),
+                                t2.getLoadingOrderPosition()));
 
         dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.TANKERLOADS, sorter, items, viewIsCreated);
     }

@@ -248,6 +248,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('portLoadingOrderPosition')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.loadingOrderPosition}"
+                                  sortFunction="#{tankerloadOrderPositionSorter.sortOrderPositions}"
                                   sortOrder="desc"
                                   sortPriority="0"
                                   groupRow="true">
@@ -266,7 +267,7 @@
                                   groupRow="true">
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
-                            <h:outputText value="#{if:formatDateTime(reportItem.shippingDateSince, 'dd.MM.yyyy')} - #{if:formatDateTime(reportItem.shippingDateTill, 'dd.MM.yyyy')}"/>
+                            <h:outputText value="#{dateIntervalNamingHelper.getDateIntervalName(reportItem.shippingDateSince, reportItem.shippingDateTill)}"/>
                         </p:column>
 
                         <p:column id="cargoType"
