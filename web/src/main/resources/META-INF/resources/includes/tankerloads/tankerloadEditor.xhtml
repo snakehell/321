@@ -14,6 +14,7 @@
                   title="#{applicationBundle['tankerload']}"
                   controller="#{tankerloadEditor}"
                   editable="#{accessLevels.canWrite()}"
+                  validator="#{tankerloadEditor.validate()}"
                   styleClass="wide-container tankerload-editor">
 
             <c:set var="tankerload"

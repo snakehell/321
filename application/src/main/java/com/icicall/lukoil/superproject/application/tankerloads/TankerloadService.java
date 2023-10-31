@@ -148,6 +148,7 @@ public class TankerloadService {
     private void saveOutsideActs(List<RelatedShipmentDto> relatedShipmentsToSave) {
         relatedShipmentsToSave.stream()
                 .map(RelatedShipmentDto::getTransshipmentAct)
+                .filter(Objects::nonNull)
                 .forEach(transshipmentActService::save);
     }
 
