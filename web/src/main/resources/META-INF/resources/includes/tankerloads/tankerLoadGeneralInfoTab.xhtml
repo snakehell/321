@@ -20,6 +20,12 @@
            value="#{tankerloadEditor.tankerload}"/>
 
     <div class="row">
+        <i:inputText label="#{portalBundle['id']}"
+                     value="#{tankerload.id}"
+                     disabled="true"
+                     rendered="#{not empty tankerload.id}"
+                     styleClass="col s12"/>
+
         <i:selectOneMenu id="cargoType"
                          value="#{tankerload.cargoType}"
                          label="#{applicationBundle['cargoType']}"
