@@ -138,7 +138,6 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
         if (searchCriteria.getActionType() != null) {
             condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(searchCriteria.getActionType().name()));
-
         }
 
         if (searchCriteria.getTankerloadPositionId() != null) {
@@ -147,6 +146,24 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                             .where(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID
                                     .eq(searchCriteria.getTankerloadPositionId())))
             );
+        }
+
+        if (searchCriteria.getDateSince() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.ge(searchCriteria.getDateSince()));
+        }
+
+        if (searchCriteria.getDateTill() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getDateTill()));
+        }
+
+        if (searchCriteria.getActType() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(
+                    searchCriteria.getActType().getId()));
+        }
+
+        if (searchCriteria.getShipmentCondition() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(
+                    searchCriteria.getShipmentCondition().getId()));
         }
 
         if (searchCriteria.getTankerloadId() != null) {
