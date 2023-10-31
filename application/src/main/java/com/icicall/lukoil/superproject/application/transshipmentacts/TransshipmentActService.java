@@ -161,6 +161,7 @@ public class TransshipmentActService {
                 .material(transshipmentAct.getMaterial())
                 .shipmentCondition(transshipmentAct.getShipmentCondition())
                 .number(Constants.WITHOUT_NUMBER)
+                .tanker(transshipmentAct.getTanker())
                 .date(transshipmentAct.getDate())
                 .transshipmentPoint(transshipmentAct.getTransshipmentPoint())
                 .approvalStatus(ApprovalStatus.APPROVED)
