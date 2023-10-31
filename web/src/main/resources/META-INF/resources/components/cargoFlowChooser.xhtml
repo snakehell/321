@@ -19,6 +19,8 @@
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="cargoType" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"/>
         <cc:attribute name="market" type="com.icicall.lukoil.superproject.common.web.enums.Market"/>
+        <cc:attribute name="producer" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"/>
+        <cc:attribute name="salesPlace" type="com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto"/>
     </cc:interface>
 
     <cc:implementation>
@@ -53,6 +55,7 @@
                 <div class="row">
                     <i:inputText value="#{cc.producerNameTemplate}"
                                  label="#{applicationBundle['producer']}"
+                                 disabled="#{not empty cc.attrs.producer}"
                                  styleClass="col s12 m3"/>
 
                     <i:inputText value="#{cc.departurePointNameTemplate}"
@@ -65,6 +68,7 @@
 
                     <i:inputText value="#{cc.salesPlaceNameTemplate}"
                                  label="#{applicationBundle['salesPlace']}"
+                                 disabled="#{not empty cc.attrs.salesPlace}"
                                  styleClass="col s12 m3"/>
                 </div>
             </i:chooser>

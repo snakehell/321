@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartySe
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
@@ -52,6 +53,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
@@ -162,12 +164,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final ResourceBundle transportationOrderPlacementBundle;
     final ConsigneeNamingHelper consigneeNamingHelper;
     final User currentUser;
+    final SalesPlaceService salesPlaceService;
 
     @Getter
     PlanBatchDto planBatch;
 
     @Getter
     List<CargoType> cargoTypes = Collections.emptyList();
+
+    @Getter
+    List<SalesPlaceDto> availableSalesPlaces = Collections.emptyList();
 
     @Getter
     List<OilTypeDto> filteredOilTypes = Collections.emptyList();
@@ -257,6 +263,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillSelectedTransportationOrder();
         fillVolumeTon();
         fillOilTypes();
+        fillSalesPlaces();
         fillServicePayments();
         fillTransportationContract();
         fillCounterparties();
@@ -468,6 +475,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .fullNumber(planBatch.getPurchaseContract().getFullNumber())
                 .additionalAgreementNumber(planBatch.getPurchaseContract().getAdditionalAgreementNumber())
                 .build();
+    }
+
+    private void fillSalesPlaces() {
+        if (planBatch.getMarket() != null && planBatch.getProducer() != null) {
+            availableSalesPlaces = salesPlaceService.getAllSalesPlacesForAddingToPlanBatch(planBatch);
+        }
     }
 
     private void fillOilTypes() {
@@ -1014,6 +1027,28 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
+    public void onProducerChange() {
+        planBatch.setCargoFlow(null);
+        planBatch.setSalesPlace(null);
+
+
+        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PURCHASING_BATCH) {
+
+            purchaseContractData = null;
+            planBatch.setPurchaseContract(null);
+            planBatch.setPurchaseContractPosition(null);
+        }
+
+        if (planBatch.getPlanBatchType() == AGENT_OIL) {
+            salesContractData = null;
+            planBatch.setSalesContract(null);
+            planBatch.setSalesContractPosition(null);
+        }
+        fillSalesPlaces();
+    }
+
     public void onSelectedTransportationOrderChange() {
         fillServicePayments();
     }
@@ -1133,6 +1168,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         || o.getPaymentAssignmentDate() != null
                         || o.getRouteTelegramNumber() != null
                         || o.getRouteTelegramDate() != null);
+    }
+
+    public boolean isComplete() {
+        return planBatch != null
+                && planBatch.getReadinessStatus() == ReadinessStatus.COMPLETE;
     }
 
     private void fillOilTypesFromContract(ContractDto contract) {

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.salesplaces;
 
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SalesPlaceService {
     SalesPlaces salesPlaces;
+    SalesPlacesForAddingToPlanBatchQuery salesPlacesForAddingToPlanBatchQuery;
     SalesPlacesMapper mapper;
 
     public Optional<SalesPlace> findByCode(String code) {
@@ -38,6 +40,13 @@ public class SalesPlaceService {
 
     public List<SalesPlaceDto> getAll(@NonNull SalesPlaceSearchCriteria searchCriteria) {
         return salesPlaces.getAll(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<SalesPlaceDto> getAllSalesPlacesForAddingToPlanBatch(@NonNull PlanBatchDto planBatch) {
+        return salesPlacesForAddingToPlanBatchQuery.perform(planBatch)
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
