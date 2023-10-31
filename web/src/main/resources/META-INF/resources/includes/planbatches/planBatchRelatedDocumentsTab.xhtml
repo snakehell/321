@@ -4,11 +4,15 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
                        var="PlanBatchType"/>
+
+    <c:set var="planBatch"
+           value="#{planBatchEditor.planBatch}"/>
 
     <div class="editor-block">
         <div class="row">
@@ -81,7 +85,7 @@
                 <p:dataTable id="tankerloadPositionActsTable"
                              value="#{planBatchEditor.tankerloadPositionActs}"
                              var="position"
-                             rendered="#{planBatchEditor.planBatch.shipmentCondition.sea}"
+                             rendered="#{planBatch.shipmentCondition.sea}"
                              tableStyleClass="if-data-table highlight"
                              emptyMessage="#{dataTableBundle['noData']}">
 
@@ -133,14 +137,30 @@
                         <h:outputText value="#{position.transshipmentAct.transshipmentPoint.name}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['selectByFifo']}"
+                              styleClass="action">
+                        <i:selectBooleanCheckbox value="#{position.selectedByFifo}"
+                                                 disabled="#{not empty position.transshipmentAct}">
+                            <p:ajax event="change"
+                                    process="@this"
+                                    update=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable"
+                                    partialSubmit="true"/>
+                        </i:selectBooleanCheckbox>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['shippedVolume']}"
                               styleClass="numeric">
-                        <h:outputText value="#{position.volume}"
-                                      rendered="#{not empty position.transshipmentAct}"/>
+                        <i:inputText value="#{position.volume}"
+                                     disabled="#{not position.selectedByFifo or planBatchEditor.isPlanBatchContained(position.transshipmentAct)}">
+                            <p:ajax event="change"
+                                    process="@this"
+                                    update=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable"
+                                    partialSubmit="true"/>
+                        </i:inputText>
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="8">
+                        <p:column styleClass="total" colspan="9">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>
@@ -157,7 +177,7 @@
                 <p:dataTable id="shipmentActsTable"
                              value="#{planBatchEditor.shipmentActs}"
                              var="shipmentAct"
-                             rendered="#{not planBatchEditor.planBatch.shipmentCondition.sea}"
+                             rendered="#{not planBatch.shipmentCondition.sea}"
                              tableStyleClass="if-data-table highlight"
                              emptyMessage="#{dataTableBundle['noData']}">
 
@@ -212,8 +232,8 @@
             </div>
         </div>
 
-        <div jsf:rendered="#{planBatchEditor.planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                or planBatchEditor.planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}">
+        <div jsf:rendered="#{planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                                or planBatch.planBatchType == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION}">
             <div class="row">
                 <div class="row">
                     <h:outputText value="#{applicationBundle['acceptanceToCommission']}"
