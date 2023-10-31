@@ -9,6 +9,7 @@
                   title="#{applicationBundle['tankerload']}"
                   controller="#{tankerloadEditor}"
                   editable="#{accessLevels.canWrite()}"
+                  validator="#{tankerloadEditor.validate()}"
                   styleClass="wide-container tankerload-editor">
             <p:tabView id="tankerLoadTabs"
                        styleClass="tabs">

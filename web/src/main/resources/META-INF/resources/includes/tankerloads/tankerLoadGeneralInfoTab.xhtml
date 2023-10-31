@@ -280,8 +280,8 @@
             <p:column headerText="#{applicationBundle['billOfLadingNumber']}">
                 <i:inputText id="billOfLadingNumber"
                              value="#{relatedShipment.transshipmentAct.number}"
-                             required="true"
-                             disabled="#{not relatedShipment.manualRow}">
+                             disabled="#{not relatedShipment.manualRow
+                                         or relatedShipment.transshipmentAct.positions.size() > 0}">
                     <p:ajax event="change"
                             process="@this"
                             update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
@@ -294,11 +294,10 @@
                 <i:datepicker id="billOfLadingDate"
                               label=""
                               value="#{relatedShipment.transshipmentAct.date}"
-                              required="true"
                               disabled="#{not relatedShipment.manualRow}">
                     <p:ajax event="change"
                             process="@this"
-                            update="billOfLadingDate tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
+                            update="billOfLadingDate"
                             partialSubmit="true"/>
                 </i:datepicker>
             </p:column>
@@ -321,7 +320,6 @@
                       styleClass="numeric">
                 <i:inputText id="shippedNet"
                              value="#{relatedShipment.shippedNet}"
-                             required="true"
                              disabled="#{not relatedShipment.manualRow}">
                     <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
                     <p:ajax event="change"

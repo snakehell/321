@@ -48,6 +48,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
+import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -61,6 +62,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
@@ -174,7 +176,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         relatedShipments = tankerload.getTankerloadPositions().stream()
                 .map(p -> new RelatedShipment(p,
                         transshipmentActService.findActByTankerloadPositionId(p.getId())
-                                .orElse(null),
+                                .orElse(generateManualTransshipmentAct()),
                         tankerload.getCargoType()))
                 .sorted(Comparator.comparing(RelatedShipment::isManualRow))
                 .collect(Collectors.toCollection(ArrayList::new));
@@ -244,10 +246,9 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .forEach(rs -> {
                     if (rs.transshipmentAct.getPositions().size() == 0) {
                         rs.transshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
-                        rs.transshipmentAct.getPositions().add(TransshipmentActPositionDto.builder()
-                                .transshipmentAct(rs.transshipmentAct)
-                                .tankerloadPosition(rs.tankerloadPosition)
-                                .build());
+                        createTransshipmentActPosition(rs)
+                                .ifPresentOrElse(p -> rs.getTransshipmentAct().getPositions().add(p),
+                                        () -> rs.setTransshipmentAct(null));
                     }
                     saveShippedVolumes(rs);
 
@@ -263,44 +264,89 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .forEach(p -> tankerload.getTankerloadPositions().add(p));
     }
 
+    private Optional<TransshipmentActPositionDto> createTransshipmentActPosition(RelatedShipment relatedShipment) {
+        if (relatedShipment.transshipmentAct.getNumber() != null
+                && relatedShipment.transshipmentAct.getDate() != null
+                && relatedShipment.shippedNet != null) {
+
+            return Optional.of(TransshipmentActPositionDto.builder()
+                    .transshipmentAct(relatedShipment.transshipmentAct)
+                    .tankerloadPosition(relatedShipment.tankerloadPosition)
+                    .build());
+        }
+        return Optional.empty();
+    }
+
+    public void validate() {
+        List<RelatedShipment> manualShipments = relatedShipments.stream()
+                .filter(RelatedShipment::isManualRow)
+                .collect(Collectors.toList());
+
+        List<String> emptyFieldNames = new ArrayList<>();
+        for (RelatedShipment shipment : manualShipments) {
+            if (shipment.transshipmentAct.getNumber() == null) {
+                emptyFieldNames.add(applicationBundle.getString("billOfLadingNumber"));
+            }
+
+            if (shipment.transshipmentAct.getDate() == null) {
+                emptyFieldNames.add(applicationBundle.getString("billOfLadingDate"));
+            }
+
+            if (shipment.shippedNet == null) {
+                emptyFieldNames.add(applicationBundle.getString("shippedNet"));
+            }
+
+            // Проверка на то, что все поля заполнены, либо поля не заполнены
+            if (emptyFieldNames.size() > 0 && emptyFieldNames.size() < 3) {
+                String errorMessage = messagesBundle.getString("fillFieldsToEnterFact");
+                Toasts.showError(MessageFormat.format(errorMessage, String.join(", ", emptyFieldNames)));
+                Faces.validationFailed();
+                break;
+            }
+        }
+    }
+
     private void saveShippedVolumes(RelatedShipment relatedShipment) {
         TransshipmentActDto transshipmentAct = relatedShipment.getTransshipmentAct();
-        TransshipmentActPositionDto transshipmentActPosition = transshipmentAct.getPositions().get(0);
 
-        transshipmentAct.getAdditionalAmounts().clear();
-        transshipmentActPosition.getAdditionalAmounts().clear();
+        if (transshipmentAct != null) {
+            TransshipmentActPositionDto transshipmentActPosition = transshipmentAct.getPositions().get(0);
 
-        if (relatedShipment.shippedNet != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
-            AmountDto amount = AmountDto.builder()
-                    .value(relatedShipment.shippedNet)
-                    .uom(uom)
-                    .build();
+            transshipmentAct.getAdditionalAmounts().clear();
+            transshipmentActPosition.getAdditionalAmounts().clear();
 
-            transshipmentActPosition.setAmount(amount);
-            transshipmentAct.setAmount(amount);
-        }
+            if (relatedShipment.shippedNet != null) {
+                UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
+                AmountDto amount = AmountDto.builder()
+                        .value(relatedShipment.shippedNet)
+                        .uom(uom)
+                        .build();
 
-        if (relatedShipment.shippedGross != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON_GROSS);
-            AmountDto amount = AmountDto.builder()
-                    .value(relatedShipment.shippedGross)
-                    .uom(uom)
-                    .build();
+                transshipmentActPosition.setAmount(amount);
+                transshipmentAct.setAmount(amount);
+            }
 
-            transshipmentActPosition.getAdditionalAmounts().add(amount);
-            transshipmentAct.getAdditionalAmounts().add(amount);
-        }
+            if (relatedShipment.shippedGross != null) {
+                UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON_GROSS);
+                AmountDto amount = AmountDto.builder()
+                        .value(relatedShipment.shippedGross)
+                        .uom(uom)
+                        .build();
 
-        if (relatedShipment.shippedBarrels != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.BARREL);
-            AmountDto amount = AmountDto.builder()
-                    .value(relatedShipment.shippedBarrels)
-                    .uom(uom)
-                    .build();
+                transshipmentActPosition.getAdditionalAmounts().add(amount);
+                transshipmentAct.getAdditionalAmounts().add(amount);
+            }
 
-            transshipmentActPosition.getAdditionalAmounts().add(amount);
-            transshipmentAct.getAdditionalAmounts().add(amount);
+            if (relatedShipment.shippedBarrels != null) {
+                UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.BARREL);
+                AmountDto amount = AmountDto.builder()
+                        .value(relatedShipment.shippedBarrels)
+                        .uom(uom)
+                        .build();
+
+                transshipmentActPosition.getAdditionalAmounts().add(amount);
+                transshipmentAct.getAdditionalAmounts().add(amount);
+            }
         }
     }
 
