@@ -2,7 +2,9 @@ package com.icicall.lukoil.superproject.web.components.cargoflows;
 
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -23,11 +25,17 @@ public class CargoFlowChooser extends UINamingContainer {
     }
 
     public String getProducerNameTemplate() {
-        return (String) getStateHelper().get(PropertyKeys.producerNameTemplate);
+        return getProducer() != null
+                ? getProducer().getName()
+                : (String) getStateHelper().get(PropertyKeys.producerNameTemplate);
     }
 
     public void setProducerNameTemplate(String producerNameTemplate) {
         getStateHelper().put(PropertyKeys.producerNameTemplate, producerNameTemplate);
+    }
+
+    private CounterpartyDto getProducer() {
+        return (CounterpartyDto) getStateHelper().eval(PropertyKeys.producer);
     }
 
     public String getDeparturePointNameTemplate() {
@@ -47,11 +55,17 @@ public class CargoFlowChooser extends UINamingContainer {
     }
 
     public String getSalesPlaceNameTemplate() {
-        return (String) getStateHelper().get(PropertyKeys.salesPlaceNameTemplate);
+        return getSalesPlace() != null
+                ? getSalesPlace().getName()
+                : (String) getStateHelper().get(PropertyKeys.salesPlaceNameTemplate);
     }
 
     public void setSalesPlaceNameTemplate(String salesPlaceNameTemplate) {
         getStateHelper().put(PropertyKeys.salesPlaceNameTemplate, salesPlaceNameTemplate);
+    }
+
+    private SalesPlaceDto getSalesPlace() {
+        return (SalesPlaceDto) getStateHelper().eval(PropertyKeys.salesPlace);
     }
 
     private CargoType getCargoType() {
@@ -66,8 +80,10 @@ public class CargoFlowChooser extends UINamingContainer {
         cargoType,
         market,
         producerNameTemplate,
+        producer,
         departurePointNameTemplate,
         destinationPointNameTemplate,
-        salesPlaceNameTemplate
+        salesPlaceNameTemplate,
+        salesPlace
     }
 }
