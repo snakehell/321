@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
@@ -222,6 +223,15 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         if (searchCriteria.getTransshipmentPointId() != null) {
             condition = condition.and(
                     TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTransshipmentPointId()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getActionTypes())) {
+            List<String> actionTypeNames = searchCriteria.getActionTypes()
+                    .stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.in(actionTypeNames));
         }
 
         return condition;

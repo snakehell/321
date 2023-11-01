@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -22,10 +23,20 @@ public class StringUtils {
                 .toString();
     }
 
-    public static String join(CharSequence delimiter, CharSequence... elements) {
-        return Arrays.stream(elements)
+    public static String join(@NonNull CharSequence delimiter, @NonNull CharSequence... elements) {
+        return join(delimiter, List.of(elements));
+    }
+
+    public static <T> String join(@NonNull CharSequence delimiter, @NonNull List<T> list) {
+        return join(delimiter, list, Objects::toString);
+    }
+
+    public static <T> String join(@NonNull CharSequence delimiter,
+                                  @NonNull List<T> list,
+                                  @NonNull Function<T, String> mapper) {
+        return list.stream()
                 .filter(Objects::nonNull)
-                .map(CharSequence::toString)
+                .map(mapper)
                 .filter(e -> !e.isBlank())
                 .collect(Collectors.joining(delimiter));
     }
