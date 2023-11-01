@@ -96,14 +96,18 @@ public class TankerloadsManager implements Serializable {
     }
 
     public TankerloadDto get(UUID id) {
-        String request = "document.getElementsByClassName('tankerLoadGeneralInfoTabLink')[0].click();";
-        Ajax.oncomplete(request);
-
+        clickOnGeneralTab();
         return tankerloadService.get(id);
     }
 
     public TankerloadDto copy(UUID id) {
+        clickOnGeneralTab();
         return copyStrategy.copy(tankerloadService.get(id));
+    }
+
+    private void clickOnGeneralTab() {
+        String request = "document.getElementsByClassName('tankerLoadGeneralInfoTabLink')[0].click();";
+        Ajax.oncomplete(request);
     }
 
     public InspectionResult validateBeforeTankerloadEditing() {
