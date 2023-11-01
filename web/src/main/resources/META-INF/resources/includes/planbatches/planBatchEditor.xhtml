@@ -69,9 +69,10 @@
 
                     <p:tab id="planBatchTransportDocumentsTab"
                            title="#{applicationBundle['transportDocuments']}"
-                           rendered="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
+                           rendered="#{(planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
                                    or planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
-                                   or planBatch.planBatchType eq PlanBatchType.AGENT_OIL}"
+                                   or planBatch.planBatchType eq PlanBatchType.AGENT_OIL)
+                                   and not empty planBatch.id}"
                            titleStyleClass="tab transportDocumentsTabLink">
                         <ui:include src="planBatchTransportDocumentsTab.xhtml"/>
                     </p:tab>
