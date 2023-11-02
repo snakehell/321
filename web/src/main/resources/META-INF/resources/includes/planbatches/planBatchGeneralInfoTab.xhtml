@@ -104,7 +104,10 @@
                                      salesPlace
                                      cargoFlowChooser
                                      purchaseDataContract
-                                     salesDataContract"
+                                     salesDataContract
+                                     departurePoint
+                                     destinationPoint
+                                     compoundTypeSelectOneMenu"
                              partialSubmit="true"/>
 
             <super:contractDataChooser id="purchaseDataContract"
@@ -200,7 +203,11 @@
                                itemLabel="#{salesPlace.name}"/>
                 <p:ajax event="change"
                         process="@this"
-                        update="planBatchEditorForm:planBatchEditor:planBatchTabs:cargoFlowChooser"
+                        listener="#{planBatchEditor.onSalesPlaceChange()}"
+                        update="planBatchEditorForm:planBatchEditor:planBatchTabs:cargoFlowChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:departurePoint
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:destinationPoint
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:compoundTypeSelectOneMenu"
                         partialSubmit="true"/>
             </i:selectOneMenu>
 

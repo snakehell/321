@@ -963,9 +963,23 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
+    public void onSalesPlaceChange() {
+        planBatch.setCargoFlow(null);
+        planBatch.setDestinationPoint(null);
+        planBatch.setDeparturePoint(null);
+        planBatch.setCompoundType(null);
+
+        updateTankerloads();
+    }
+
     public void onCargoFlowChange() {
         boolean tankerloadValidationFieldsChanged = false;
         if (planBatch.getCargoFlow() == null) {
+            planBatch.setDestinationPoint(null);
+            planBatch.setDeparturePoint(null);
+            planBatch.setCompoundType(null);
+
+            updateTankerloads();
             return;
         }
 
@@ -1037,7 +1051,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void onProducerChange() {
         planBatch.setCargoFlow(null);
         planBatch.setSalesPlace(null);
-
+        planBatch.setDestinationPoint(null);
+        planBatch.setDeparturePoint(null);
+        planBatch.setCompoundType(null);
 
         if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
                 || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
@@ -1054,6 +1070,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setSalesContractPosition(null);
         }
         fillSalesPlaces();
+        updateTankerloads();
     }
 
     public void onSelectedTransportationOrderChange() {
