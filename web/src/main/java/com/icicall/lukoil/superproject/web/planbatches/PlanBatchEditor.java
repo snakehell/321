@@ -981,7 +981,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             }
         }
 
-        planBatch.setProducer(planBatch.getCargoFlow().getProducer());
+        boolean producerChanged = !Objects.equals(planBatch.getProducer(), planBatch.getCargoFlow().getProducer());
+
+        if (producerChanged) {
+            planBatch.setProducer(planBatch.getCargoFlow().getProducer());
+        }
+
         planBatch.setSalesPlace(planBatch.getCargoFlow().getSalesPlace());
         updateTransportationTariffPayer();
 
@@ -995,9 +1000,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             tankerloadValidationFieldsChanged = true;
         }
 
-        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
+        if ((planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
                 || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PURCHASING_BATCH) {
+                || planBatch.getPlanBatchType() == PURCHASING_BATCH)
+                && producerChanged) {
 
             purchaseContractData = null;
             planBatch.setPurchaseContract(null);
