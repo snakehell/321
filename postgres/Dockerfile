@@ -1,3 +1,3 @@
-FROM postgres:14.5-alpine
+FROM postgres:14.7
 
 COPY setup /docker-entrypoint-initdb.d
