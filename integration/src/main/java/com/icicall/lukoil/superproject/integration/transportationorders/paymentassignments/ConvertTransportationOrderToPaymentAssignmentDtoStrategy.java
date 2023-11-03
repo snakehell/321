@@ -76,8 +76,7 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         paymentAssignment.setQuantityOut(fieldMapper.defineQuantityOut(transportationOrder).get());
         paymentAssignment.setUomCode(KsssCodeConstants.Uom.TON);
         paymentAssignment.setShippingPeriod(transportationOrder.getShippingPeriod().atEndOfMonth());
-        paymentAssignment.setPurchaseContractRegistryNumber(
-                transportationOrder.getTransportationContract().getRegistryNumber());
+        paymentAssignment.setPurchaseContractRegistryNumber(transportationOrder.getTransportationContract().getCode());
         paymentAssignment.setTransportationOrderExternalCode(transportationOrder.getNumber());
         paymentAssignment.setCompoundSign(transportationOrder.getCompounding());
         paymentAssignment.setDeparturePointCode(transportationOrder.getDeparturePoint().getCode());
