@@ -195,6 +195,7 @@
                              value="#{planBatch.salesPlace}"
                              label="#{applicationBundle['salesPlace']}"
                              converter="#{selectItemsIdentifiableConverter}"
+                             required="#{planBatchEditor.complete}"
                              disabled="#{empty planBatch.producer}"
                              styleClass="col s12 m6">
                 <f:selectItem itemLabel=""/>
@@ -622,6 +623,7 @@
                         process="@this"
                         update="status
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:cargoFlowChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:departurePoint"
                         partialSubmit="true"/>
             </i:selectOneMenu>
