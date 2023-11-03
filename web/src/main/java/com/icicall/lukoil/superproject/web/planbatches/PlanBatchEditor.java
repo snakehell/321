@@ -248,10 +248,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     TankerloadPositionTransshipmentActDto chosenTankerloadPosition;
 
+    SalesPlaceDto previousSalesPlace;
+
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
         previewMode = false;
+        previousSalesPlace = planBatch.getSalesPlace();
 
         fillTankerloads();
         fillCargoTypes();
@@ -969,7 +972,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setDeparturePoint(null);
         planBatch.setCompoundType(null);
 
+        clearSubSubConsignee();
         updateTankerloads();
+    }
+
+    private void clearSubSubConsignee() {
+        if (planBatch.getSalesPlace() != null
+                && !Objects.equals(planBatch.getSalesPlace(), previousSalesPlace)
+                && planBatch.getPlanBatchType() == AGENT_OIL) {
+
+            planBatch.setSubConsignee(null);
+            previousSalesPlace = planBatch.getSalesPlace();
+        }
     }
 
     public void onCargoFlowChange() {
@@ -1002,6 +1016,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         planBatch.setSalesPlace(planBatch.getCargoFlow().getSalesPlace());
+        clearSubSubConsignee();
+
         updateTransportationTariffPayer();
 
         if (planBatch.getPlanBatchType() != PURCHASING_BATCH) {
