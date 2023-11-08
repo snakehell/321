@@ -46,6 +46,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -1111,6 +1112,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getCargoType() == CargoType.OIL) {
             planBatchTankerloadPositions.forEach(p -> p.setSalesContract(planBatch.getSalesContract()));
         }
+    }
+
+    public List<Role> getRolesForConsignee() {
+        if (planBatch.getPlanBatchType() == OIL_PRODUCTS && planBatch.getMarket() == INTERNAL) {
+            return List.of(Role.LGO);
+        }
+
+        return  planBatch.getCargoType() == CargoType.OIL
+                ? List.of(Role.CONSIGNEE)
+                : null;
     }
 
     public void onCustomerChange() {
