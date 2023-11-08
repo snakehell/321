@@ -4,5 +4,6 @@ public enum Role {
     NPZ,
     NGDO,
     RESOURCE_OWNER,
-    LGO
+    LGO,
+    CONSIGNEE
 }
