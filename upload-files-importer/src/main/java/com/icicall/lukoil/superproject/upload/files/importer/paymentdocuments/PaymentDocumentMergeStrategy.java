@@ -51,7 +51,7 @@ public class PaymentDocumentMergeStrategy
             extractText("(РАСЧ.*СЧ[ЕЁ]Т:|ACCOUNT №)([\\d|\\s]+)", 2, dto.getText(), paymentDocument::setBankAccount);
             extractText("(КОРР.*СЧ[ЕЁ]Т:)([\\d|\\s]+)", 2, dto.getText(), paymentDocument::setCorrespondentAccount);
             extractText("БИК:([\\d|\\s].*)", 1, dto.getText(), paymentDocument::setBic);
-            extractText("З А Д А Н И Е(.*)Н А(.*)П Л А Т Е Ж(.*)/([\\w].*) ОТ",
+            extractText("З А Д А Н И Е(.*)Н А(.*)П Л А Т Е Ж(.*)/(\\S+)",
                     4,
                     dto.getText(),
                     paymentDocument::setDocumentPostfix);
