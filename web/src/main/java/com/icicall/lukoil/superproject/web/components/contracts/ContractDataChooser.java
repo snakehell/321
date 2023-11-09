@@ -31,7 +31,8 @@ public class ContractDataChooser extends UINamingContainer {
                 .contractType(getType())
                 .tradeDocumentTypes(getDocumentTypes())
                 .cargoType(getCargoType())
-                .skipDeleted(isSkipDeletedPositions());
+                .skipDeleted(isSkipDeletedPositions())
+                .onlyActive(getOnlyActiveSign());
 
         YearMonth period = getPeriod();
         if (period != null) {
@@ -125,6 +126,14 @@ public class ContractDataChooser extends UINamingContainer {
         return (boolean) getAttributes().get("skipDeletedPositions");
     }
 
+    public boolean getOnlyActiveSign() {
+        return (boolean) getStateHelper().eval(PropertyKeys.onlyActive, true);
+    }
+
+    public void setOnlyActiveSign(boolean onlyActive) {
+        getStateHelper().put(PropertyKeys.onlyActive, onlyActive);
+    }
+
     private enum PropertyKeys {
         numberTemplate,
         customer,
@@ -134,6 +143,7 @@ public class ContractDataChooser extends UINamingContainer {
         tradeDocumentTypes,
         documentTypes,
         cargoType,
-        period
+        period,
+        onlyActive
     }
 }

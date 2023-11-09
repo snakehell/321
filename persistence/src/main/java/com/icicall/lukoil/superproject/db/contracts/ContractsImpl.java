@@ -126,7 +126,7 @@ public class ContractsImpl implements Contracts {
             condition = condition.and(CONTRACTS.DIVISION.eq(searchCriteria.getDivision().name()));
         }
 
-        if (searchCriteria.getStartDate() != null && searchCriteria.getEndDate() != null) {
+        if (searchCriteria.canBeCreatedConditionByDate()) {
             condition = condition.and(
                     (CONTRACTS.START_DATE.isNull().and(CONTRACTS.END_DATE.isNull()))
                             .or(CONTRACTS.START_DATE.le(searchCriteria.getStartDate()).and(CONTRACTS.END_DATE.isNull()))

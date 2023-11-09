@@ -22,5 +22,22 @@ public class ContractSearchCriteria {
     Division division;
     LocalDate startDate;
     LocalDate endDate;
+
+    /**
+     * Признак, который игнорирует удаленные позиции контрактов.
+     */
     boolean skipDeleted;
+
+    /**
+     * Поле влияет на построения условия по периодам действия контрактов,
+     * если это поле {@code true}, то запрос пропустит условие по периоду действия контрактов.
+     */
+    boolean onlyActive;
+
+    /**
+     * Метод проверяет, можно ли создавать условие по датам при выборке контрактов.
+     */
+    public boolean canBeCreatedConditionByDate() {
+        return onlyActive && startDate != null && endDate != null;
+    }
 }

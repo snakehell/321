@@ -139,7 +139,7 @@ public class ContractDataQueryImpl implements ContractDataQuery {
             condition = condition.and(CONTRACT_POSITIONS.DELETED.isFalse());
         }
 
-        if (searchCriteria.getStartDate() != null && searchCriteria.getEndDate() != null) {
+        if (searchCriteria.canBeCreatedConditionByDate()) {
             condition = condition.and(
                     (CONTRACTS.START_DATE.isNull().and(CONTRACTS.END_DATE.isNull()))
                             .or(CONTRACTS.START_DATE.le(searchCriteria.getStartDate()).and(CONTRACTS.END_DATE.isNull()))
