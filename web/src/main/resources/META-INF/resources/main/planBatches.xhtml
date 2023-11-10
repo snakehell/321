@@ -381,6 +381,15 @@
                                                        label="#{applicationBundle['licenseArea']}"
                                                        value="#{filters.subsoilTract}"
                                                        styleClass="col s12 m6 xl12"/>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['deletedRecords']}"
+                                             value="#{filters.showDeleted}">
+                                <f:selectItem itemLabel="#{applicationBundle['hide']}"
+                                               itemValue="false"/>
+                                <f:selectItem itemLabel="#{applicationBundle['show']}"
+                                              itemValue="true"/>
+                            </i:selectOneMenu>
                         </div>
                     </f:facet>
 
@@ -451,6 +460,7 @@
                                  pageLinks="5"
                                  rows="300"
                                  draggableColumns="true"
+                                 rowStyleClass="#{item.deleted ? 'deleted-row' : ''}"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
@@ -561,6 +571,15 @@
                                                    partialSubmit="true"
                                                    action="#{planBatchesManager.exportRouteTelegram(item.lastUnloadedOrder.id)}">
                                         <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canDelete() and item.canBeDeleted()}">
+                                    <p:commandLink action="#{planBatchesManager.delete(item.id)}"
+                                                   oncomplete="updatePlanBatches();"
+                                                   value="#{portalBundle['delete']}"
+                                                   process="@this">
+                                        <p:confirm header="#{applicationBundle['deleteRecord']}"
+                                                   message="#{applicationBundle['deleteConfirmation']}"/>
                                     </p:commandLink>
                                 </li>
                             </i:dropdown>
