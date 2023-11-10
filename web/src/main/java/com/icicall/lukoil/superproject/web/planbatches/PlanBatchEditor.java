@@ -11,7 +11,6 @@ import com.icicall.lukoil.superproject.application.customcargodeclarations.Custo
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
-import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
@@ -34,7 +33,6 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
-import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -156,7 +154,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final CounterpartyService counterpartyService;
     final CustomCargoDeclarationService customCargoDeclarationService;
     final TransshipmentActTypeService transshipmentActTypeService;
-    final ShipmentConditionService shipmentConditionService;
     final TransportHubService transportHubService;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementProcessor placementProcessor;
@@ -1646,6 +1643,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .build();
     }
 
+    private ShipmentConditionDto resolveFirstTransportLegShipmentCondition() {
+        return planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                ? planBatch.getBusinessOperation().getShipmentCondition()
+                : shipmentConditions.getByCode(PIPE);
+    }
+
     public TransshipmentActDto createAcceptanceAct() {
         RouteNodeDto transshipmentPoint = null;
         RouteNodeDto destinationPoint = null;
@@ -1675,10 +1678,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             destinationPoint = planBatch.getDeparturePoint();
         }
 
-        ShipmentConditionDto transshipmentActShipmentCondition =
-                planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                        ? planBatch.getBusinessOperation().getShipmentCondition()
-                        : shipmentConditionService.getByCode(PIPE);
+        ShipmentConditionDto transshipmentActShipmentCondition = resolveFirstTransportLegShipmentCondition();
 
         TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
                 .actionType(ActionType.RECEIPT)
@@ -1690,7 +1690,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .findFirst()
                 .orElseThrow(() -> new NoSuchElementException("No act type found with action type "
                         + ActionType.RECEIPT + " and shipment condition "
-                        + planBatch.getShipmentCondition().getCode()));
+                        + transshipmentActShipmentCondition.getCode()));
 
         fillChosenTransshipmentAct(acceptanceActType,
                 transshipmentActShipmentCondition,
@@ -1769,7 +1769,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return chosenTransshipmentAct;
         }
 
-        ShipmentConditionDto seaShipmentCondition = shipmentConditionService.getByCode(SEA);
+        ShipmentConditionDto seaShipmentCondition = shipmentConditions.getByCode(SEA);
 
         TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
                 .actionType(ActionType.DISPATCH)
@@ -1846,21 +1846,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public TransshipmentActDto createAcceptanceToCommissionAct() {
-        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
-                .actionType(ActionType.COMMISSION_ACCEPTANCE)
-                .shipmentCondition(planBatch.getShipmentCondition())
-                .build();
-
-        TransshipmentActTypeDto acceptanceActToCommissionType = transshipmentActTypeService.getAll(searchCriteria)
-                .stream()
-                .findFirst()
-                .orElseThrow(() -> new NoSuchElementException("No act type found with action type "
-                        + ActionType.COMMISSION_ACCEPTANCE + " and shipment condition "
-                        + planBatch.getShipmentCondition().getCode()));
-
+        ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
         RouteNodeDto destinationPoint = null;
-        BusinessOperationDto businessOperation = planBatch.getBusinessOperation();
-        ShipmentConditionDto shipmentCondition = businessOperation.getShipmentCondition();
 
         if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION && shipmentCondition.isPipe()) {
             destinationPoint = planBatch.getDestinationPoint();
@@ -1868,13 +1855,27 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION && shipmentCondition.isSea()) {
             destinationPoint = transportHubService.findTransshipmentUnitFor(planBatch.getDeparturePort(),
-                        PIPE,
-                        planBatch.getCargoType())
+                            PIPE,
+                            planBatch.getCargoType())
                     .orElse(planBatch.getDeparturePort());
         }
 
+        ShipmentConditionDto transshipmentActShipmentCondition = resolveFirstTransportLegShipmentCondition();
+
+        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
+                .actionType(ActionType.COMMISSION_ACCEPTANCE)
+                .shipmentCondition(transshipmentActShipmentCondition)
+                .build();
+
+        TransshipmentActTypeDto acceptanceActToCommissionType = transshipmentActTypeService.getAll(searchCriteria)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("No act type found with action type "
+                        + ActionType.COMMISSION_ACCEPTANCE + " and shipment condition "
+                        + transshipmentActShipmentCondition.getCode()));
+
         fillChosenTransshipmentAct(acceptanceActToCommissionType,
-                planBatch.getShipmentCondition(),
+                transshipmentActShipmentCondition,
                 planBatch.getDeparturePoint(),
                 destinationPoint,
                 null,
