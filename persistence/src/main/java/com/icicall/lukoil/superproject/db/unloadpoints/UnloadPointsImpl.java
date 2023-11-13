@@ -42,7 +42,7 @@ public class UnloadPointsImpl implements UnloadPoints {
 
         if (!StringUtils.isBlank(searchCriteria.getNameTemplate())) {
             var likePattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());
-            condition.and(UNLOAD_POINTS.DESTINATION.likeIgnoreCase(likePattern));
+            condition = condition.and(UNLOAD_POINTS.DESTINATION.likeIgnoreCase(likePattern));
         }
 
         return condition;
