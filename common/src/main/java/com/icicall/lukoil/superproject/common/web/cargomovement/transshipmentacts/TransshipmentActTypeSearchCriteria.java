@@ -13,5 +13,6 @@ import java.util.UUID;
 public class TransshipmentActTypeSearchCriteria {
     List<UUID> ids;
     ActionType actionType;
+    Boolean outside;
     ShipmentConditionDto shipmentCondition;
 }
