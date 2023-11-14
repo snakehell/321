@@ -74,7 +74,7 @@
                     <i:inputText id="numberTemplate"
                                  value="#{cc.numberTemplate}"
                                  label="#{applicationBundle['number']}"
-                                 styleClass="col s12 m3"/>
+                                 styleClass="col s12 m4"/>
 
                     <i:inputText value="#{cc.customerNameTemplate}"
                                  label="#{applicationBundle['counterparty']}"
@@ -94,18 +94,9 @@
                                        itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, contractType)}"/>
                     </i:selectOneMenu>
 
-                    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.TradeDocumentType"
-                                       var="TradeDocumentType"/>
-
-                    <i:selectManyMenu id="tradeDocumentTypes"
-                                      value="#{cc.documentTypes}"
-                                      label="#{applicationBundle['tradeDocumentType']}"
-                                      disabled="#{cc.attrs.tradeDocumentTypes != null}"
-                                      styleClass="col s12 m3">
-                        <f:selectItems value="#{TradeDocumentType.values()}"
-                                       var="tradeDocumentType"
-                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, tradeDocumentType)}"/>
-                    </i:selectManyMenu>
+                    <i:selectBooleanCheckbox value="#{cc.onlyActiveSign}"
+                                             label="#{applicationBundle['onlyActive']}"
+                                             styleClass="col s12 m2"/>
                 </div>
             </i:chooser>
         </div>
