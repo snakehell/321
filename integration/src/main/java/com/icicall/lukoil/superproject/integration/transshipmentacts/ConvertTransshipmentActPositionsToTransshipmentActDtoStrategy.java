@@ -162,6 +162,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     dto.setId(resolvedPositionId);
                     dto.setTicket(externalCode);
                     dto.setOrder(positionGroup.getOrder());
+                    dto.setOrderPosition(positionGroup.getOrderPosition());
                     dto.setMaterialCode(positionGroup.getMaterialCode());
                     dto.setPlanBatchNumber(positionGroup.getPlanBatch());
 
@@ -294,6 +295,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         private static final String PIPE_VEHICLE_NUMBER = "ТП";
 
         String order;
+        Integer orderPosition;
         UUID material;
         String materialCode;
         String planBatch;
@@ -333,10 +335,18 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 if ("EXPORT".equals(shipment.getSalesMarket())) {
                     builder.order(shipment.getOrderNumberLukoil())
                             .ccd(shipment.getCcd());
+                    if (StringUtils.hasText(shipment.getOrderPositionLukoil())) {
+                        Integer orderPosition;
+                        try {
+                            orderPosition = Integer.parseInt(shipment.getOrderPositionLukoil());
+                        } catch (NumberFormatException e) {
+                            orderPosition = null;
+                        }
+                        builder.orderPosition(orderPosition);
+                    }
                 } else {
                     builder.order(shipment.getShipmentRequest());
                 }
-
 
                 if (!pipeTransportation && position.getPreviousTransshipmentAct() == null) {
                     builder.vehicleNumber(shipment.getVehicleNumber());
