@@ -129,10 +129,16 @@
                                    message="#{messagesBundle['areYouSureToContinueFormMultipleTransportationOrder']}"
                                    disabled="#{transportationOrderMultiplePlacementPopup.confirmationPopupDisabled}"/>
                     </p:commandLink>
-                    <button id="hiddenDownloadMultiplePlacementOrder"
-                            style="display: none"
-                            jsf:immediate="true"
-                            jsf:action="#{transportationOrderMultiplePlacementPopup.downloadTransportationOrderPlacement()}"/>
+                    <p:commandLink id="transportationOrderDraftButton"
+                                   styleClass="btn-small btn-outlined"
+                                   value="#{applicationBundle['unloadTransportationOrderDraft']}"
+                                   action="#{transportationOrderMultiplePlacementPopup.unloadMultipleTransportationOrdersAsDraft()}"
+                                   partialSubmit="true"/>
+                    <p:commandLink id="hiddenDownloadMultiplePlacementOrder"
+                                   ajax="false"
+                                   immediate="true"
+                                   style="display: none"
+                                   action="#{transportationOrderMultiplePlacementPopup.downloadTransportationOrderPlacement()}"/>
                 </div>
             </div>
         </h:form>

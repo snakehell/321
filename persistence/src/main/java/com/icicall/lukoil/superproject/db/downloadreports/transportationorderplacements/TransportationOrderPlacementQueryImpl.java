@@ -97,6 +97,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         PLAN_BATCHES.HEAD_LOSS_CALCULATED,
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.QUANTITY),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE),
@@ -183,7 +184,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
             condition = condition.and(lastUnloadedOrderId.isNull());
         } else if (CORRECTION == currentOperationType) {
             condition = condition.and(lastUnloadedOrderId.isNotNull())
-                    .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE).eq(MULTIPLE.name()));
+                    .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE).eq(MULTIPLE.name()))
+                    .and(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.isNull());
         }
 
         if (searchCriteria.getShippingPeriod() != null) {

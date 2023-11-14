@@ -28,7 +28,6 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
 import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
@@ -219,11 +218,6 @@ public class PlanBatchesManager implements Serializable {
     public String getLabelForTransportationOrderHyperlink(PlanBatchReportDto planBatch) {
         TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
 
-        if (lastUnloadedOrder != null
-                && lastUnloadedOrder.getTransportationOrderType() == TransportationOrderType.MULTIPLE) {
-            return lastUnloadedOrder.getNumber();
-        }
-
         if (canBeOrderCreated(planBatch) || canBeOrderCorrected(planBatch)) {
             StringJoiner hyperlinkLabelJoiner = new StringJoiner(System.lineSeparator());
 
@@ -264,8 +258,7 @@ public class PlanBatchesManager implements Serializable {
             return false;
         }
 
-        return planBatchReport.isTransportable()
-                && TransportationOrderType.SINGLE.equals(lastPlacedOrder.getTransportationOrderType());
+        return planBatchReport.isTransportable();
     }
 
     public boolean shouldBeHighlighted(PlanBatchReportDto planBatch) {

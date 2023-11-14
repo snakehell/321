@@ -8,6 +8,8 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import lombok.AccessLevel;
@@ -75,9 +77,17 @@ public class TransportationOrderPlacementExcelExporter {
         TransportationOrderPrintedForm printedForm = placementHolder.getPrintedForm();
         String fileName;
 
+        var orderType = placementHolder.getTransportationOrders()
+                .stream()
+                .map(TransportationOrderDto::getTransportationOrderType)
+                .findAny()
+                .orElseThrow(() -> new IllegalStateException("Empty transportation orders"));
+
         if (placementHolder.isDraft()) {
-            fileName = "transportationOrderDraft";
-            return printedFormHelper.generateFileName(fileName, getParametersForFilename(placementHolder));
+            fileName = orderType == TransportationOrderType.SINGLE
+                    ? "transportationOrderDraft"
+                    : "transportationOrderMultipleDraft";
+            return printedFormHelper.generateFileName(fileName, getParametersForFilename(placementHolder, orderType));
         }
 
         boolean isCreation = printedForm.isCreation();
@@ -93,15 +103,18 @@ public class TransportationOrderPlacementExcelExporter {
                     : "transportationOrderCorrectionMultiple";
         }
 
-        return printedFormHelper.generateFileName(fileName, getParametersForFilename(placementHolder));
+        return printedFormHelper.generateFileName(fileName, getParametersForFilename(placementHolder, orderType));
     }
 
-    private List<String> getParametersForFilename(TransportationOrderPlacementHolder placementHolder) {
+    private List<String> getParametersForFilename(TransportationOrderPlacementHolder placementHolder,
+                                                  TransportationOrderType orderType) {
         TransportationOrderPrintedForm printedForm = placementHolder.getPrintedForm();
         var formattedDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
 
         if (placementHolder.isDraft()) {
-            return List.of(printedForm.getHeaderInfo().getPlanBatchNumber(), formattedDate);
+            return orderType == TransportationOrderType.SINGLE
+                    ? List.of(printedForm.getHeaderInfo().getPlanBatchNumber(), formattedDate)
+                    : List.of(formattedDate);
         }
 
         return printedForm.isSingle()
