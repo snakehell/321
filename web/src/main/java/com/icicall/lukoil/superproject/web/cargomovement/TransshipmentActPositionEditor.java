@@ -228,8 +228,8 @@ public class TransshipmentActPositionEditor {
                 .transshipmentPoint(actTransshipmentPoint)
                 .planBatchId(planBatchId)
                 .material(position.getTransshipmentAct().getMaterial())
-                .dateSince(documentDate.minusDays(5))
-                .dateTill(documentDate.plusDays(5))
+                .dateSince(documentDate.minusDays(10))
+                .dateTill(documentDate.plusDays(10))
                 .cargoType(position.getTransshipmentAct().getCargoType())
                 .build();
 
