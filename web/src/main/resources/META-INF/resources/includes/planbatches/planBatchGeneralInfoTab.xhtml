@@ -262,6 +262,9 @@
                                    value="#{planBatch.headLossCalculated}"
                                    rendered="#{businessOperation.transportable}"
                                    styleClass="col s12 m2">
+                <p:ajax event="click"
+                        process="@this lossCalculated"
+                        partialSubmit="true"/>
             </i:selectOneRadioGroup>
 
             <i:inputText id="incoterms1"
