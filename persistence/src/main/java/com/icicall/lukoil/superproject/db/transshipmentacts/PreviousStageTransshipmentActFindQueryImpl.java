@@ -49,7 +49,6 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
 
         return jooq.create()
                 .select(TRANSSHIPMENT_ACTS.OPERATION,
-                        SHIPMENT_CONDITIONS.CODE,
                         SHIPMENTS.WAYBILL_NUMBER,
                         SHIPMENTS.SHIPMENT_DATE,
                         shipmentShipmentConditions.CODE,
@@ -74,7 +73,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 .isNotDistinctFrom(previousActPositions.SHIPMENT_ID))
                         .and(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID
                                 .isNotDistinctFrom(previousActPositions.PLAN_BATCH_ID)))
-                .join(SHIPMENT_CONDITIONS).on(previousActs.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .leftJoin(SHIPMENT_CONDITIONS).on(previousActs.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .leftJoin(previousActTankers).on(previousActs.TANKER_ID.eq(previousActTankers.ID))
                 .leftJoin(previousStageDispatchActs)
                     .on(previousActPositions.PREVIOUS_ACT_ID.eq(previousStageDispatchActs.ID))
