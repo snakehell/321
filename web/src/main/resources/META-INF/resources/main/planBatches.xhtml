@@ -783,8 +783,13 @@
                                             parentComponent="planBatchesContainer"
                                             renderAfterSave="planBatchesForm"
                                             afterSave="#{planBatchesManager.update()}"
-                                            styleClass="#{item.lastUnloadedOrder.transportationOrderType eq 'MULTIPLE' ? 'disabled-hyperlink' : ''}"
+                                            rendered="#{item.lastUnloadedOrder eq null or item.lastUnloadedOrder.transportationOrderType eq 'SINGLE'}"
                                             label="#{planBatchesManager.getLabelForTransportationOrderHyperlink(item)}"/>
+                            <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
+                                           listener="#{transportationOrderMultiplePlacementPopup.prepare(planBatchesManager.filters, item.lastUnloadedOrder, item.id)}"
+                                           render=":transportationOrderMultiplePlacementPopup:content"
+                                           rendered="#{item.lastUnloadedOrder ne null and item.lastUnloadedOrder.transportationOrderType eq 'MULTIPLE'}"
+                                           label="#{planBatchesManager.getLabelForTransportationOrderHyperlink(item)}"/>
                         </p:column>
 
                         <p:column id="paymentAssignmentNumber"

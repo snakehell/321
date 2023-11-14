@@ -26,6 +26,7 @@ public class LastUnloadedTransportationOrdersView {
         val lastUnloadedOrders = select(
                 TRANSPORTATION_ORDERS.ID.as(ID),
                 TRANSPORTATION_ORDERS.PLAN_BATCH_ID.as(PLAN_BATCH_ID),
+                TRANSPORTATION_ORDERS.QUANTITY,
                 TRANSPORTATION_ORDERS.NUMBER,
                 TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER,
                 TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE,
@@ -47,6 +48,7 @@ public class LastUnloadedTransportationOrdersView {
         return select(
                 lastUnloadedOrders.field(ID),
                 lastUnloadedOrders.field(PLAN_BATCH_ID),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.QUANTITY),
                 lastUnloadedOrders.field(MAX_SERIAL_NUMBER),
                 lastUnloadedOrders.field(MAX_CHANGE_NUMBER),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.NUMBER),
@@ -79,6 +81,7 @@ public class LastUnloadedTransportationOrdersView {
         return TransportationOrderDto.builder()
                 .id(lastTransportationOrderId)
                 .number(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.NUMBER)))
+                .quantity(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.QUANTITY)))
                 .serialNumber(row.get(lastUnloadedOrders.field(MAX_SERIAL_NUMBER)))
                 .changeNumber(row.get(lastUnloadedOrders.field(MAX_CHANGE_NUMBER)))
                 .paymentAssignmentNumber(row.get(

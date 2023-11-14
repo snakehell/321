@@ -7,6 +7,8 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -178,10 +180,26 @@ public class TransportationOrderPlacementService {
 
     public TransportationOrderDto buildDraftTransportationOrder(PlanBatchDto planBatch,
                                                                 TransportationOrderPlacementConfig placementConfig) {
+        return buildDraftTransportationOrder(planBatch, null, placementConfig);
+    }
+
+    public TransportationOrderDto buildDraftTransportationOrder(PlanBatchDto planBatch,
+                                                                TransportationOrderDto lastOrder,
+                                                                TransportationOrderPlacementConfig placementConfig) {
         String draftNumberName = placementConfig.getTransportationOrderPlacementBundle().getString("draft");
 
-        return buildPreviewTransportationOrder(planBatch, PrototypeTransportationOrderPropertyHolder.of(
-                draftNumberName, null, placementConfig));
+        Integer changeNumber = placementConfig.getOrderType() == TransportationOrderType.MULTIPLE
+                && placementConfig.getOperationType() == TransportationOrderOperationType.CORRECTION
+                ? extractField(lastOrder, order -> order.getChangeNumber() + 1)
+                : extractField(lastOrder, TransportationOrderDto::getChangeNumber);
+
+        TransportationOrderDto builtOrder =
+                buildPreviewTransportationOrder(planBatch, PrototypeTransportationOrderPropertyHolder.of(
+                draftNumberName, changeNumber, placementConfig));
+
+        builtOrder.setPreviousTransportationOrder(lastOrder);
+
+        return builtOrder;
     }
 
     private String extractExecutiveInfo(LocalUserPresentation currentUser) {

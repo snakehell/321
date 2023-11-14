@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.downloadreports.transportationorders
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -33,6 +34,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
@@ -69,6 +71,22 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
     TransportationOrderPlacementHolder orderPlacementHolder;
 
+    public boolean prepare(PlanBatchesManager.Filters filters,
+                           TransportationOrderDto order,
+                           Integer planBatchId) {
+        if (order == null) {
+            prepareToCreate(filters);
+        } else {
+            prepareToCorrect(filters);
+        }
+
+        items.stream()
+                .filter(item -> item.getId().equals(planBatchId))
+                .forEach(item -> item.setSelected(true));
+
+        return true;
+    }
+
     public boolean prepareToCreate(PlanBatchesManager.Filters filters) {
         this.operationType = TransportationOrderOperationType.CREATION;
 
@@ -102,21 +120,15 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     public void placeOrders() {
-        List<PlanBatchOrderPlacementDto> selectedPlanBatches = getSelectedPlanBatches();
-        if (CollectionUtils.isEmpty(selectedPlanBatches)) {
-            Toasts.showError(messagesBundle.getString("needChooseAtLeastOnePlanBatch"));
-            return;
-        }
-
-        if (isPresentInconsistentField(selectedPlanBatches)) {
-            Toasts.showError(messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups"));
+        String validationMessage = getValidationMessage();
+        if (validationMessage != null) {
+            Toasts.showError(validationMessage);
             return;
         }
 
         var planBatches = planBatchService.getAll(buildSearchCriteria());
 
-        var placementConfig = placementProcessor.getPlacementConfig(
-                currentUserId, TransportationOrderType.MULTIPLE, operationType, transportationOrderPlacementBundle);
+        var placementConfig = getPlacementConfig(operationType);
 
         var placedOrders = orderPlacementService.placeOrders(planBatches, placementConfig);
 
@@ -127,6 +139,42 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         clickHiddenDownloadButton();
 
         closePopup();
+    }
+
+    public void unloadMultipleTransportationOrdersAsDraft() {
+        String validationMessage = getValidationMessage();
+        if (validationMessage != null) {
+            Toasts.showError(validationMessage);
+            return;
+        }
+
+        var placementConfig = getPlacementConfig(operationType);
+
+        var draftOrders = planBatchService.getAll(buildSearchCriteria())
+                .stream()
+                .map(planBatch -> orderPlacementService.buildDraftTransportationOrder(
+                        planBatch, getLastOrderFromSelectedPlanBatches(planBatch.getId()), placementConfig))
+                .collect(Collectors.toList());
+
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(
+                draftOrders, placementConfig, consigneeNamingHelper, true);
+
+        clickHiddenDownloadButton();
+    }
+
+    private String getValidationMessage() {
+        String result = null;
+
+        List<PlanBatchOrderPlacementDto> selectedPlanBatches = getSelectedPlanBatches();
+        if (CollectionUtils.isEmpty(selectedPlanBatches)) {
+            result = messagesBundle.getString("needChooseAtLeastOnePlanBatch");
+        }
+
+        if (isPresentInconsistentField(selectedPlanBatches)) {
+            result = messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups");
+        }
+
+        return result;
     }
 
     private boolean isPresentInconsistentField(List<PlanBatchOrderPlacementDto> planBatches) {
@@ -151,8 +199,10 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
     private void clickHiddenDownloadButton() {
         if (!FacesContext.getCurrentInstance().isValidationFailed()) {
-            String clickDownloadButtonScript =
-                    "document.getElementById('hiddenDownloadMultiplePlacementOrder').click()";
+            String clickDownloadButtonScript = "document.getElementById("
+                    + "'transportationOrderMultiplePlacementPopup"
+                    + ":transportationOrderMultiplePlacementPopupForm"
+                    + ":hiddenDownloadMultiplePlacementOrder').click()";
             Ajax.oncomplete(clickDownloadButtonScript);
 
             Ajax.oncomplete("updatePlanBatches()");
@@ -161,6 +211,16 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
     public void downloadTransportationOrderPlacement() throws IOException {
         orderPlacementExporter.downloadReport(orderPlacementHolder);
+    }
+
+    private TransportationOrderDto getLastOrderFromSelectedPlanBatches(Integer planBatchId) {
+        return getSelectedPlanBatches()
+                .stream()
+                .filter(selectedItem -> selectedItem.getId().equals(planBatchId))
+                .map(PlanBatchOrderPlacementDto::getLastUnloadedOrder)
+                .filter(Objects::nonNull)
+                .findAny()
+                .orElse(null);
     }
 
     private void prepareFilters(PlanBatchesManager.Filters filters) {
@@ -186,6 +246,11 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         return operationType == TransportationOrderOperationType.CREATION
                 ? "selectTransportationOrdersToCreateOrders"
                 : "selectTransportationOrdersToCorrectOrders";
+    }
+
+    private TransportationOrderPlacementConfig getPlacementConfig(TransportationOrderOperationType operationType) {
+        return placementProcessor.getPlacementConfig(
+                currentUserId, TransportationOrderType.MULTIPLE, operationType, transportationOrderPlacementBundle);
     }
 
     private OrderPlacementSearchCriteria toSearchCriteria() {
