@@ -224,7 +224,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         tankerload.getLoadingInstructions().stream()
                 .filter(li -> !uniqueSortedBuyers.contains(li.getCustomer()))
-                .forEach(li -> loadingInstructionsRows.add(new LoadingInstructionRow(li.getCustomer(), li)));
+                .forEach(li -> loadingInstructionsRows.add(
+                        new LoadingInstructionRow(li.getCustomer(), li)));
     }
 
     private void saveVolumes() {
@@ -603,12 +604,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     public static class LoadingInstructionRow implements Serializable {
         CounterpartyDto buyer;
         LoadingInstructionDto loadingInstruction;
-
-        public String getNumber() {
-            return loadingInstruction != null
-                    ? loadingInstruction.getNumber()
-                    : null;
-        }
 
         public String getDate() {
             return loadingInstruction != null
