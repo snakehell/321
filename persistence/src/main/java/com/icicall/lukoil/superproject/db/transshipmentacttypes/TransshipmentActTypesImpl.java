@@ -49,6 +49,10 @@ public class TransshipmentActTypesImpl implements TransshipmentActTypes {
             condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(searchCriteria.getActionType().name()));
         }
 
+        if (searchCriteria.getOutside() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.eq(searchCriteria.getOutside()));
+        }
+
         if (searchCriteria.getShipmentCondition() != null) {
             condition = condition.and(exists(selectOne()
                     .from(TRANSSHIPMENT_ACT_TYPE_SHIPMENT_CONDITIONS)

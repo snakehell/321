@@ -19,5 +19,6 @@ public class TransshipmentActTypeDto implements Serializable, Identifiable<UUID>
     UUID id;
     String name;
     ActionType actionType;
+    boolean outside;
     List<ShipmentConditionDto> shipmentConditions;
 }

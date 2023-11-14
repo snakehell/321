@@ -61,6 +61,13 @@ public class TransshipmentActType {
     ActionType actionType;
 
     /**
+     * Признак стороннего документа.
+     */
+    @Column(name = "outside", nullable = false)
+    @NotNull
+    boolean outside;
+
+    /**
      * Условия отгрузки.
      */
     @ManyToMany
