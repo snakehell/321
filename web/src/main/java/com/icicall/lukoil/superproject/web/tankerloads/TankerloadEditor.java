@@ -120,9 +120,14 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     LoadingStatus loadingStatus = LoadingStatus.AWAITING;
 
+    @Getter
+    @Setter
+    Integer activeTabIndex;
+
     @Override
     public void prepare(TankerloadDto tankerload) {
         this.tankerload = tankerload;
+        this.activeTabIndex = 0;
 
         fillActualLoadingData();
         fillVolumes();

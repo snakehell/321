@@ -59,6 +59,7 @@
         <i:inputText id="generalPosition"
                      label="#{applicationBundle['loadingOrderPosition']}"
                      value="#{tankerload.loadingOrderPosition}"
+                     disabled="#{tankerloadEditor.activeTabIndex eq 1}"
                      styleClass="col s12 m6">
             <p:ajax event="change"
                     process="@this"
