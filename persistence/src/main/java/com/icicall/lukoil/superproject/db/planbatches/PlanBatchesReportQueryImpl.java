@@ -72,9 +72,6 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
-import static com.icicall.lukoil.superproject.db.planbatches.LinkedPlanBatchesView.linkedPlanBatches;
-import static com.icicall.lukoil.superproject.db.planbatches.LinkedTankerloadPositionWithLoadingInstructionsView.linkedTankerloadPositionsWithLoadingInstructions;
-import static com.icicall.lukoil.superproject.db.planbatches.LinkedTransshipmentActsView.linkedTransshipmentActs;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
@@ -116,7 +113,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
     private static final Field<BigDecimal> HEAD_VALUE = field("head_value", BigDecimal.class);
     private static final Field<BigDecimal> TAIL_VALUE = field("tail_value", BigDecimal.class);
-    private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
@@ -161,11 +157,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.ROUTE_TELEGRAMS)
                 .asTable("route_telegram_transfer_status");
-
-        val linkedTankerloadPositionsWithLoadingInstructions =
-                linkedTankerloadPositionsWithLoadingInstructions(PLAN_BATCHES.ID);
-        val linkedTransshipmentActsView = linkedTransshipmentActs(PLAN_BATCHES.ID);
-        val linkedPlanBatchesView = linkedPlanBatches(PLAN_BATCHES.ID);
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -219,11 +210,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         SALES_PLACES.NAME,
                         PLAN_BATCHES.READINESS_STATUS,
-                        PLAN_BATCHES.DELETED,
-                        field(exists(linkedTankerloadPositionsWithLoadingInstructions)
-                                .or(exists(linkedTransshipmentActsView))
-                                .or(exists(linkedPlanBatchesView)))
-                                .as(HAS_LINKED_DOCUMENTS),
                         subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -331,8 +317,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .transportable(row.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
                 .businessOperation(buildBusinessOperation(row, BUSINESS_OPERATIONS))
                 .readinessStatus(row.get(PLAN_BATCHES.READINESS_STATUS, readinessStatusConverter))
-                .deleted(row.get(PLAN_BATCHES.DELETED))
-                .hasLinkedDocuments(row.get(HAS_LINKED_DOCUMENTS))
                 .subsoilTractsVolumesWithLicence(subsoilTractsVolumesWithLicence)
                 .build();
     }
@@ -425,10 +409,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
         if (searchCriteria.getMarket() != null) {
             condition = condition.and(PLAN_BATCHES.MARKET.eq(searchCriteria.getMarket().name()));
-        }
-
-        if (!searchCriteria.isShowDeleted()) {
-            condition = condition.and(PLAN_BATCHES.DELETED.eq(false));
         }
 
         return condition;

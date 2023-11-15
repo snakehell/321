@@ -56,12 +56,10 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     TransportationOrderDto lastUnloadedOrder;
     BusinessOperationDto businessOperation;
     ReadinessStatus readinessStatus;
-    boolean deleted;
     String departurePointName;
 
     boolean transportable;
     boolean selected;
-    boolean hasLinkedDocuments;
 
     public boolean isCompleteDocument() {
         return readinessStatus == ReadinessStatus.COMPLETE;
@@ -69,10 +67,6 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
 
     @Builder.Default
     List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsVolumesWithLicence = new ArrayList<>();
-
-    public boolean canBeDeleted() {
-        return !deleted && !hasLinkedDocuments;
-    }
 
     @FieldNameConstants
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)

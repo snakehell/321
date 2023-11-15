@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.application.planbatches;
 
-import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
@@ -11,11 +10,9 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchIntegrationRequestSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
-import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -52,8 +49,6 @@ public class PlanBatchService {
     TankerloadService tankerloadService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
     PlanBatchIntegrationChangesTracker planBatchIntegrationChangesTracker;
-    PlanBatchHasLinkedDocumentsQuery planBatchHasLinkedDocumentsQuery;
-    PlanBatchHasRequestStatusesQuery planBatchHasRequestStatusesQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatches.getAll(searchCriteria)
@@ -115,35 +110,6 @@ public class PlanBatchService {
                 });
     }
 
-    @Transactional
-    public RequestResult<PlanBatch> markDeleted(@NonNull Integer id) {
-        if (planBatchHasLinkedDocumentsQuery.perform(id)) {
-            return RequestResult.buildFailureRequestResult("unableToDeletePlanBatchThereAreRelatedDocuments");
-        }
-
-        PlanBatch planBatch = planBatches.get(id);
-        planBatch.setDeleted(true);
-
-        if (planBatch.getReadinessStatus() != com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus.DRAFT) {
-            planBatch.setIntegrationVersion(Instant.now());
-        }
-
-        save(planBatch);
-
-        if (hasSentRequestStatuses(id)) {
-            exportPlanBatch(id);
-        }
-        return RequestResult.buildSuccessRequestResult(planBatch);
-    }
-
-    private boolean hasSentRequestStatuses(Integer id) {
-        PlanBatchIntegrationRequestSearchCriteria searchCriteria = PlanBatchIntegrationRequestSearchCriteria.builder()
-                .planBatchId(id)
-                .requestStatuses(List.of(RequestStatus.SENT, RequestStatus.ERROR, RequestStatus.SUCCESS))
-                .build();
-        return planBatchHasRequestStatusesQuery.perform(searchCriteria);
-    }
-
     public Collection<PlanBatch> getRequestedEntities(@NonNull UUID integrationRequestId) {
         return requestedEntitiesFindQuery.perform(integrationRequestId);
     }
@@ -156,10 +122,6 @@ public class PlanBatchService {
             planBatch.setExternalCode(externalCode);
             planBatches.add(planBatch);
         }
-    }
-
-    public boolean hasLinkedDocuments(@NonNull Integer planBatchId) {
-        return planBatchHasLinkedDocumentsQuery.perform(planBatchId);
     }
 
     public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
