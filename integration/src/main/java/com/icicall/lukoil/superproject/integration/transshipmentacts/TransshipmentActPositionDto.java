@@ -32,6 +32,11 @@ public class TransshipmentActPositionDto {
     String order;
 
     /**
+     * Системный номер позиции сбытового заказа (заявка).
+     */
+    Integer orderPosition;
+
+    /**
      * Номер материала (код продукта справочника КССС «Продукты»).
      */
     String materialCode;
