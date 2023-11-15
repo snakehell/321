@@ -45,6 +45,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
         val previousStageDispatchActShipmentCondition =
                 SHIPMENT_CONDITIONS.as("previous_stage_dispatch_act_ship_conditions");
         val shipmentShipmentConditions = SHIPMENT_CONDITIONS.as("shipment_shipment_conditions");
+        val shipmentTankers = TANKERS.as("shipment_tankers");
         val operationConverter = new OperationConverter();
 
         return jooq.create()
@@ -53,6 +54,8 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                         SHIPMENTS.SHIPMENT_DATE,
                         shipmentShipmentConditions.CODE,
                         SHIPMENTS.VEHICLE_NUMBER,
+                        shipmentTankers.NAME_RU,
+                        shipmentTankers.ID,
                         previousActs.NUMBER,
                         previousActs.DATE,
                         SHIPMENT_CONDITIONS.CODE,
@@ -85,6 +88,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                 .leftJoin(SHIPMENTS).on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(shipmentShipmentConditions)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentShipmentConditions.ID))
+                .leftJoin(shipmentTankers).on(SHIPMENTS.TANKER_ID.eq(shipmentTankers.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(transshipmentActPositionId))
                 .limit(1)
                 .fetchOptional(r -> {
@@ -94,6 +98,8 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                     val shipmentShipmentDate = r.get(SHIPMENTS.SHIPMENT_DATE);
                     val shipmentShipmentConditionCode = r.get(shipmentShipmentConditions.CODE);
                     val shipmentVehicleNumber = r.get(SHIPMENTS.VEHICLE_NUMBER);
+                    val shipmentTankerName = r.get(shipmentTankers.NAME_RU);
+                    val shipmentTankerCode = r.get(shipmentTankers.ID);
 
                     val previousActNumber = r.get(previousActs.NUMBER);
                     val previousActDate = r.get(previousActs.DATE);
@@ -136,37 +142,46 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 previousActTankerCode);
                         fillActData(builder, actData);
                     } else if (receipt) {
-                        builder.actNumber(shipmentWaybillNumber)
-                                .actDate(shipmentShipmentDate)
-                                .shipmentConditionCode(shipmentShipmentConditionCode)
-                                .vehicleNumber(shipmentVehicleNumber);
+                        ActData actData = new ActData(
+                                shipmentWaybillNumber,
+                                shipmentShipmentDate,
+                                shipmentShipmentConditionCode,
+                                shipmentVehicleNumber,
+                                shipmentTankerName,
+                                shipmentTankerCode);
+                        fillActData(builder, actData);
                     }
 
                     return builder.build();
                 });
     }
 
+    private boolean isWaterTransportation(String shipmentConditionCode) {
+        return SEA.equals(shipmentConditionCode)
+                || RIVER.equals(shipmentConditionCode);
+    }
+
     private void fillActData(PreviousStageTransshipmentActData.PreviousStageTransshipmentActDataBuilder builder,
                              ActData actData) {
-        boolean previousActWaterTransportation = SEA.equals(actData.getShipmentConditionCode())
-                || RIVER.equals(actData.getShipmentConditionCode());
-        String vehicleNumberPrevious;
-        String vehicleCodePrevious = null;
+        boolean waterTransportation = isWaterTransportation(actData.getShipmentConditionCode());
 
-        if (previousActWaterTransportation) {
-            vehicleNumberPrevious = actData.getTankerName();
-            vehicleCodePrevious = actData.getTankerCode() == null
+        String vehicleNumber;
+        String vehicleCode = null;
+
+        if (waterTransportation) {
+            vehicleNumber = actData.getTankerName();
+            vehicleCode = actData.getTankerCode() == null
                     ? null
                     : actData.getTankerCode().toString();
         } else {
-            vehicleNumberPrevious = actData.getVehicleNumber();
+            vehicleNumber = actData.getVehicleNumber();
         }
 
         builder.actNumber(actData.getNumber())
                 .actDate(actData.getDate())
                 .shipmentConditionCode(actData.getShipmentConditionCode())
-                .vehicleNumber(vehicleNumberPrevious)
-                .vehicleCode(vehicleCodePrevious);
+                .vehicleNumber(vehicleNumber)
+                .vehicleCode(vehicleCode);
     }
 
     @Value

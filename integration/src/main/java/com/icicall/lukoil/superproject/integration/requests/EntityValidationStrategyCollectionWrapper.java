@@ -28,10 +28,13 @@ public class EntityValidationStrategyCollectionWrapper<E, T> implements EntityVa
                     ExportResult.Builder<T> singleEntityExportResult = ExportResult.builder(e);
                     wrappedExportStrategy.validate(e, singleEntityExportResult);
                     if (singleEntityExportResult.hasErrors()) {
+                        String message = singleEntityExportResult.build().getMessage();
                         IntegrationRequestStatus integrationRequestStatus = integrationRequestStatusProducer.apply(e);
                         integrationRequestStatus.setStatus(IntegrationRequestStatus.Status.NOT_VALID_TO_TRANSFER);
-                        integrationRequestStatus.setMessage(singleEntityExportResult.build().getMessage());
+                        integrationRequestStatus.setMessage(message);
                         integrationRequestService.save(integrationRequestStatus);
+
+                        exportResult.addError(message);
                     }
                 });
     }
