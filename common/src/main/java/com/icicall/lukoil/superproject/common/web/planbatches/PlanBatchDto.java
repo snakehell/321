@@ -112,6 +112,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     @Builder.Default
     ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
     Instant integrationVersion;
+    CounterpartyDto seller;
 
     @Override
     public String getEntityId() {

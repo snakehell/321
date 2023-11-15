@@ -453,6 +453,15 @@ public class PlanBatch {
     @Column(name = "schedule_owner_name")
     String scheduleOwnerName;
 
+    /**
+     * Продавец (код справочника КССС «Контрагенты»).
+     * Используется в плановых партиях с типами:
+     * Комиссионная нефть с транспортировкой, Комиссионная нефть без транспортировки, Закупочная партия.
+     */
+    @ManyToOne
+    @JoinColumn(name = "seller_id")
+    Counterparty seller;
+
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
 

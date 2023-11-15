@@ -42,4 +42,9 @@ public class CounterpartyDto implements Serializable, Identifiable<UUID> {
     List<Role> roles = new ArrayList<>();
     @Builder.Default
     List<RouteNodeDto> linkedRouteNodes = new ArrayList<>();
+
+    public boolean hasRole(Role role) {
+        return roles.stream()
+                .anyMatch(r -> r == role);
+    }
 }
