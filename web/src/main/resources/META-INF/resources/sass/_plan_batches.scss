@@ -8,15 +8,6 @@ table.plan-batches {
   tbody tr:not(td.modified:hover) td.modified {
     background-color: #faf1bd !important;
   }
-
-  tbody tr {
-    &.deleted-row,
-    &.deleted-row:hover {
-      td {
-        background-color: #ffe0e0 !important;
-      }
-    }
-  }
 }
 
 .plan-batch-editor {
