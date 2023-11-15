@@ -1,0 +1,28 @@
+create table if not exists transshipment_act_uploads (
+    id                          uuid    not null,
+    waybill_number              varchar,
+    vehicle_number              varchar,
+    shipment_amount             varchar,
+    shipment_date               varchar,
+    drain_act_number            varchar,
+    drain_amount                varchar,
+    drain_act_date              varchar,
+    drain_vehicle_type          varchar,
+    loading_vehicle_number      varchar,
+    loading_vehicle_type        varchar,
+    loading_act_number          varchar,
+    loading_amount              varchar,
+    loading_amount_total        varchar,
+    loading_act_date            varchar,
+    losses_exist                varchar,
+    loading_instruction         varchar,
+    loading_instruction_date    varchar,
+    customs_cargo_declaration   varchar,
+    inspector_report            varchar,
+    departure_port_code         varchar,
+    destination_port_code       varchar,
+    material_code               varchar,
+    resource_owner_code         varchar,
+
+    constraint transshipment_act_uploads_pk primary key (id)
+);

@@ -1,0 +1,169 @@
+package com.icicall.lukoil.superproject.domain.main.uploads.filescontent.transshipment;
+
+import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.UploadDocumentContent;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import lombok.experimental.FieldDefaults;
+
+import javax.persistence.Column;
+import javax.persistence.DiscriminatorValue;
+import javax.persistence.Entity;
+import javax.persistence.Table;
+
+/**
+ * Данные по актам слива/погрузки с пунктов перевалки/терминалов.
+ */
+@Entity
+@Table(name = "transshipment_act_uploads")
+@DiscriminatorValue(TransshipmentActUpload.TYPE)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
+@ToString
+public class TransshipmentActUpload extends UploadDocumentContent {
+
+    static final String TYPE = "TRANSSHIPMENT_ACT_UPLOADS";
+
+    /**
+     * Номер документа отгрузки.
+     */
+    @Column(name = "waybill_number")
+    String waybillNumber;
+
+    /**
+     * Номер ТС (RC) отгрузки.
+     */
+    @Column(name = "vehicle_number")
+    String vehicleNumber;
+
+    /**
+     * Отгружено, т.
+     */
+    @Column(name = "shipment_amount")
+    String shipmentAmount;
+
+    /**
+     * Дата отгрузки.
+     */
+    @Column(name = "shipment_date")
+    String shipmentDate;
+
+    /**
+     * Номер акта слива (приемного акта).
+     */
+    @Column(name = "drain_act_number")
+    String drainActNumber;
+
+    /**
+     * Слито, т.
+     */
+    @Column(name = "drain_amount")
+    String drainAmount;
+
+    /**
+     * Дата акта слива (приемного акта).
+     */
+    @Column(name = "drain_act_date")
+    String drainActDate;
+
+    /**
+     * Вид ТС слива.
+     */
+    @Column(name = "drain_vehicle_type")
+    String drainVehicleType;
+
+    /**
+     * Номер ТС погрузки / наименование танкера, в скобках номер коносамента.
+     */
+    @Column(name = "loading_vehicle_number")
+    String loadingVehicleNumber;
+
+    /**
+     * Вид ТС погрузки.
+     */
+    @Column(name = "loading_vehicle_type")
+    String loadingVehicleType;
+
+    /**
+     * Номер документа погрузки (коносамента).
+     */
+    @Column(name = "loading_act_number")
+    String loadingActNumber;
+
+    /**
+     * Погружено, т.
+     */
+    @Column(name = "loading_amount")
+    String loadingAmount;
+
+    /**
+     * Полный вес погрузки.
+     */
+    @Column(name = "loading_amount_total")
+    String loadingAmountTotal;
+
+    /**
+     * Дата акта погрузки (коносамета).
+     */
+    @Column(name = "loading_act_date")
+    String loadingActDate;
+
+    /**
+     * Распределять все погружаемое кол-во относительно слива.
+     * Если погружаемое кол-во меньше слива разница, уйдет в потери.
+     */
+    @Column(name = "losses_exist")
+    String lossesExist;
+
+    /**
+     * Номер погрузочной инструкции.
+     */
+    @Column(name = "loading_instruction")
+    String loadingInstruction;
+
+    /**
+     * Дата погрузочной инструкции.
+     */
+    @Column(name = "loading_instruction_date")
+    String loadingInstructionDate;
+
+    /**
+     * Номер грузовой таможенной декларации.
+     */
+    @Column(name = "customs_cargo_declaration")
+    String customsCargoDeclaration;
+
+    /**
+     * Отчет инспектора.
+     */
+    @Column(name = "inspector_report")
+    String inspectorReport;
+
+    /**
+     * Порт отправления.
+     */
+    @Column(name = "departure_port_code")
+    String departurePortCode;
+
+    /**
+     * Порт назначения.
+     */
+    @Column(name = "destination_port_code")
+    String destinationPortCode;
+
+    /**
+     * Код КССС материала.
+     */
+    @Column(name = "material_code")
+    String materialCode;
+
+    /**
+     * Код КССС владельца ресурса.
+     */
+    @Column(name = "resource_owner_code")
+    String resourceOwnerCode;
+}
