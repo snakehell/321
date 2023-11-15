@@ -13,7 +13,6 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -27,6 +26,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static org.springframework.util.StringUtils.hasText;
 
 @Repository
 @Transactional(readOnly = true)
@@ -123,7 +123,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                     boolean receipt = Operation.RECEIPT == actOperation;
                     boolean previousActPipeTransportation = PIPE.equals(previousActShipmentConditionCode);
 
-                    if (dispatch && !previousActPipeTransportation) {
+                    if (dispatch && !previousActPipeTransportation && hasText(previousStageDispatchActNumber)) {
                         ActData actData = new ActData(
                                 previousStageDispatchActNumber,
                                 previousStageDispatchActDate,
@@ -132,7 +132,8 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 previousStageDispatchActTankerName,
                                 previousStageDispatchActTankerCode);
                         fillActData(builder, actData);
-                    } else if (dispatch || (receipt && StringUtils.hasText(previousActNumber))) {
+                    } else if ((dispatch && previousActPipeTransportation)
+                            || (receipt && hasText(previousActNumber))) {
                         ActData actData = new ActData(
                                 previousActNumber,
                                 previousActDate,
@@ -141,7 +142,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 previousActTankerName,
                                 previousActTankerCode);
                         fillActData(builder, actData);
-                    } else if (receipt) {
+                    } else {
                         ActData actData = new ActData(
                                 shipmentWaybillNumber,
                                 shipmentShipmentDate,
