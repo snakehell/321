@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static java.util.stream.Collectors.toList;
@@ -54,5 +55,9 @@ public class TankerService {
 
     public Collection<Tanker> getRequestedEntities(@NonNull UUID integrationRequestId) {
         return requestedEntitiesFindQuery.perform(integrationRequestId);
+    }
+
+    public Optional<Tanker> find(SearchCriteria searchCriteria) {
+        return tankers.find(searchCriteria);
     }
 }

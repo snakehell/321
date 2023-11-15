@@ -7,4 +7,8 @@ import lombok.Value;
 @Builder
 public class SearchCriteria {
     String template;
+    String name;
+    String subSubType;
+    @Builder.Default
+    boolean onlyActive = true;
 }

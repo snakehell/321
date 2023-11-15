@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -129,6 +130,13 @@ public class Shipment {
      */
     @Column(name = "vehicle_number")
     String vehicleNumber;
+
+    /**
+     * Танкер (справочник «Танкеры»).
+     */
+    @ManyToOne
+    @JoinColumn(name = "tanker_id")
+    Tanker tanker;
 
     /**
      * Категория движения ТМЦ.

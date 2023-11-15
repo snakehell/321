@@ -17,9 +17,13 @@ import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.Collection;
+import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
+import static org.jooq.impl.DSL.count;
+import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
 
 @Repository
 @Transactional(readOnly = true)
@@ -41,6 +45,37 @@ public class TankersImpl implements Tankers {
     }
 
     @Override
+    public Optional<Tanker> find(@NonNull SearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getName())) {
+            condition = condition.and(TANKERS.NAME.equalIgnoreCase(searchCriteria.getName())
+                    .or(TANKERS.NAME_RU.equalIgnoreCase(searchCriteria.getName())));
+        }
+        if (StringUtils.hasText(searchCriteria.getSubSubType())) {
+            condition = condition.and(TANKERS.SUB_SUB_TYPE.equalIgnoreCase(searchCriteria.getSubSubType()));
+        }
+        if (searchCriteria.isOnlyActive()) {
+            condition = condition.and(TANKERS.DELETED.eq(false));
+        }
+
+        val tankerId = field("tanker_id", Integer.class);
+        val numberOfFound = field("number_of_found", Integer.class);
+        val filteredTankersByCondition = select(TANKERS.ID.as(tankerId),
+                    count().over().as(numberOfFound))
+                .from(TANKERS)
+                .where(condition);
+
+        val query = jooq.create()
+                .select(TANKERS.asterisk())
+                .from(TANKERS)
+                .join(filteredTankersByCondition).on(filteredTankersByCondition.field(tankerId).eq(TANKERS.ID))
+                .where(filteredTankersByCondition.field(numberOfFound).eq(1));
+
+        return jooq.fetchOptional(query, Tanker.class);
+    }
+
+    @Override
     public Collection<Tanker> getAll(@NonNull SearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
@@ -59,6 +94,10 @@ public class TankersImpl implements Tankers {
                     .or(TANKERS.NAME_RU.likeIgnoreCase(template))
                     .or(TANKERS.IMO.cast(String.class).like(template));
         }
+        if (searchCriteria.isOnlyActive()) {
+            condition = condition.and(TANKERS.DELETED.eq(false));
+        }
+
         return condition;
     }
 }
