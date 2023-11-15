@@ -7,21 +7,25 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.BlToBeMarkedBlockPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DetailItemPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DetailsGroupBy;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DistributionPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DocumentaryInstructionItemPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DocumentaryInstructionPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.ExecutivePrintedForm;
+import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.NotifyParty;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.val;
@@ -58,12 +62,14 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER_EMAIL;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_DESTINATION;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_DOCUMENTARY_INSTRUCTIONS;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_NOTIFY_PARTY;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_PRODUCT;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY_DESCRIPTION;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_CREATION_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_POSITION_INFO;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.BILLS_OF_LADING;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CARGO_MANIFEST;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CERTIFICATE_OF_ORIGIN;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CERTIFICATE_OF_QUALITY;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CERTIFICATE_OF_QUANTITY;
@@ -109,6 +115,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
             qualifiedByName = EXTRACT_DESTINATION)
     @Mapping(target = "blToBeMarkedBlocks", source = "loadingInstruction",
             qualifiedByName = EXTRACT_BL_TO_BE_MARKED_BLOCK)
+    @Mapping(target = "notifyParty", source = "loadingInstruction",
+            qualifiedByName = EXTRACT_NOTIFY_PARTY)
     @Mapping(target = "documentaryInstructions", source = "loadingInstruction.documents",
             qualifiedByName = EXTRACT_DOCUMENTARY_INSTRUCTIONS)
     @Mapping(target = "distribution", source = "loadingInstruction.documents",
@@ -190,21 +198,25 @@ public abstract class LoadingInstructionPrintedFormMapper {
     }
 
     @Named(EXTRACT_BL_TO_BE_MARKED_BLOCK)
-    List<String> extractBlToBeMarkedBlock(LoadingInstructionDto loadingInstruction) {
+    List<BlToBeMarkedBlockPrintedForm> extractBlToBeMarkedBlock(LoadingInstructionDto loadingInstruction) {
         if (loadingInstruction == null) {
             return Collections.emptyList();
         }
 
-        List<String> result = new ArrayList<>();
+        List<String> blMarks = new ArrayList<>();
 
         if (!StringUtils.isBlank(loadingInstruction.getFreightConditions())) {
-            result.add(String.format("%s", loadingInstruction.getFreightConditions().toUpperCase()));
+            blMarks.add(loadingInstruction.getFreightConditions().toUpperCase());
         }
 
-        result.add(loadingInstruction.getCargoAcceptanceType().getName().toUpperCase());
+        var cargoAcceptanceType = extractField(
+                loadingInstruction.getCargoAcceptanceType(), CargoAcceptanceTypeDto::getName);
+        if (!StringUtils.isBlank(cargoAcceptanceType)) {
+            blMarks.add(cargoAcceptanceType);
+        }
 
         if (!StringUtils.isBlank(loadingInstruction.getConsignee())) {
-            result.add(String.format("\"%s\"", loadingInstruction.getConsignee().toUpperCase()));
+            blMarks.add(String.format("\"%s\"", loadingInstruction.getConsignee().toUpperCase()));
         }
 
         String signingConditions = loadingInstruction.getSigningConditions();
@@ -213,22 +225,35 @@ public abstract class LoadingInstructionPrintedFormMapper {
                     && signingConditions.endsWith(SIGNING_CONDITION_SECOND_PART);
 
             if (defaultSigningConditions) {
-                result.add(SIGNING_CONDITION_FIRST_PART);
-                result.add(SIGNING_CONDITION_SECOND_PART);
+                blMarks.add(SIGNING_CONDITION_FIRST_PART);
+                blMarks.add(SIGNING_CONDITION_SECOND_PART);
             } else if (signingConditions.matches(".+(?i)signed by.+")) {
                 Matcher signMatcher = Pattern.compile("(?i)signed by")
                         .matcher(signingConditions);
 
                 if (signMatcher.find()) {
-                    result.add(signingConditions.substring(0, signMatcher.end()).toUpperCase());
-                    result.add(signingConditions.substring(signMatcher.end() + 1).toUpperCase());
+                    blMarks.add(signingConditions.substring(0, signMatcher.end()).toUpperCase());
+                    blMarks.add(signingConditions.substring(signMatcher.end() + 1).toUpperCase());
                 }
             } else {
-                result.add(signingConditions.toUpperCase());
+                blMarks.add(signingConditions.toUpperCase());
             }
         }
 
-        return result;
+        return List.of(new BlToBeMarkedBlockPrintedForm(blMarks));
+    }
+
+    @Named(EXTRACT_NOTIFY_PARTY)
+    NotifyParty extractNotifyParty(LoadingInstructionDto loadingInstruction) {
+        if (loadingInstruction == null) {
+            return null;
+        }
+
+        var notifyParty = extractField(loadingInstruction.getNotifyParty(), NotifyPartyDto::getName);
+
+        return notifyParty != null
+                ? new NotifyParty(notifyParty)
+                : null;
     }
 
     @Named(EXTRACT_DOCUMENTARY_INSTRUCTIONS)
@@ -240,6 +265,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         return DocumentaryInstructionPrintedForm.builder()
                 .billsOfLading(getBillOfLadingDocument(documents))
                 .certificates(getCertificateDocuments(documents))
+                .cargoManifest(getCargoManifestDocument(documents))
                 .others(getOtherDocuments(documents))
                 .build();
     }
@@ -265,10 +291,24 @@ public abstract class LoadingInstructionPrintedFormMapper {
         return getDocuments(loadingInstructionDocumentStream);
     }
 
+    private DocumentaryInstructionItemPrintedForm getCargoManifestDocument(
+            List<LoadingInstructionDocumentDto> documents) {
+        return documents.stream()
+                .filter(d -> CARGO_MANIFEST.equals(extractField(d.getLoadingInstructionDocumentType(),
+                        LoadingInstructionDocumentTypeDto::getName)))
+                .findAny()
+                .map(this::buildDocumentaryInstruction)
+                .orElse(null);
+    }
+
     private List<DocumentaryInstructionItemPrintedForm> getOtherDocuments(
             List<LoadingInstructionDocumentDto> documents) {
         var excludableForSecondPart = List.of(
-                BILLS_OF_LADING, CERTIFICATE_OF_QUALITY, CERTIFICATE_OF_QUANTITY, CERTIFICATE_OF_ORIGIN);
+                BILLS_OF_LADING,
+                CERTIFICATE_OF_QUALITY,
+                CERTIFICATE_OF_QUANTITY,
+                CERTIFICATE_OF_ORIGIN,
+                CARGO_MANIFEST);
 
         var loadingInstructionDocumentStream = documents.stream()
                 .filter(d -> !excludableForSecondPart.contains(extractField(d.getLoadingInstructionDocumentType(),
@@ -329,7 +369,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         int originalQuantity = Integer.parseInt(document.getOriginalsNumber());
 
         String originals = originalQuantity == 1
-                ? "ONE COPY OF ALL DOCS"
+                ? "ONE COPY OF ALL DOCUMENTS"
                 : "ONE ORIGINAL CERTIFICATE OF ORIGIN";
 
         String copies = originalQuantity == 1
@@ -489,6 +529,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String EXTRACT_QUANTITY = "extractQuantity";
         static final String EXTRACT_QUANTITY_DESCRIPTION = "extractQuantityDescription";
         static final String EXTRACT_BL_TO_BE_MARKED_BLOCK = "extractBlToBeMarkedBlock";
+        static final String EXTRACT_NOTIFY_PARTY = "extractNotifyParty";
         static final String EXTRACT_DOCUMENTARY_INSTRUCTIONS = "extractDocumentaryInstructions";
         static final String BUILD_DISTRIBUTION = "buildDistribution";
         static final String EXTRACT_BUYER = "extractBuyer";
@@ -504,6 +545,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String CERTIFICATE_OF_QUALITY = "CERTIFICATE OF QUALITY";
         static final String CERTIFICATE_OF_QUANTITY = "CERTIFICATE OF QUANTITY";
         static final String CERTIFICATE_OF_ORIGIN = "CERTIFICATE OF ORIGIN";
+        static final String CARGO_MANIFEST = "CARGO MANIFEST";
         static final String SIGNING_CONDITION_FIRST_PART = "EACH ORIGINAL TO BE ORIGINALLY SIGNED BY";
         static final String SIGNING_CONDITION_SECOND_PART = "MASTER OR AGENTS AND SHOWING VESSEL'S STAMP";
         static final String LITASCO_SA_EMAIL = "CRUDE@LITASCO.COM";
