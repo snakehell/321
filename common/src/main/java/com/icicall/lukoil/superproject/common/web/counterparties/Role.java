@@ -5,5 +5,7 @@ public enum Role {
     NGDO,
     RESOURCE_OWNER,
     LGO,
-    CONSIGNEE
+    CONSIGNEE,
+    THIRD_PARTY,
+    SELLER
 }

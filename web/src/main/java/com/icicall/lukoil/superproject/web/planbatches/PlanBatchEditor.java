@@ -44,6 +44,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
@@ -936,6 +937,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void onMarketChange() {
         planBatch.setCargoFlow(null);
         planBatch.setProducer(null);
+        planBatch.setSeller(null);
         planBatch.setDeparturePoint(null);
         planBatch.setDestinationPoint(null);
         planBatch.setSalesPlace(null);
@@ -1036,6 +1038,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             purchaseContractData = null;
             planBatch.setPurchaseContract(null);
             planBatch.setPurchaseContractPosition(null);
+
+            updateSeller();
         }
 
         if (planBatch.getPlanBatchType() == PURCHASING_BATCH) {
@@ -1068,6 +1072,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setDestinationPoint(null);
         planBatch.setDeparturePoint(null);
         planBatch.setCompoundType(null);
+        planBatch.setSeller(null);
 
         if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
                 || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
@@ -1076,6 +1081,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             purchaseContractData = null;
             planBatch.setPurchaseContract(null);
             planBatch.setPurchaseContractPosition(null);
+
+            updateSeller();
         }
 
         if (planBatch.getPlanBatchType() == AGENT_OIL) {
@@ -1085,6 +1092,22 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
         fillSalesPlaces();
         updateTankerloads();
+    }
+
+    private void updateSeller() {
+        CounterpartyDto producer = planBatch.getProducer();
+        if (producer != null && producer.hasRole(Role.THIRD_PARTY)) {
+            var counterpartiesWithSellerRole =
+                    counterpartyService.getAll(CounterpartySearchCriteria.builder()
+                            .role(Role.SELLER)
+                            .build());
+
+            var firstCounterparty = counterpartiesWithSellerRole.size() == 1
+                    ? counterpartiesWithSellerRole.get(0)
+                    : null;
+
+            planBatch.setSeller(firstCounterparty);
+        }
     }
 
     public void onSelectedTransportationOrderChange() {
@@ -1911,6 +1934,21 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public BigDecimal getTotalAcceptanceToCommissionActs() {
         return getTotal(acceptanceToCommissionActs, PlanBatchTransshipmentActDto::getVolume);
+    }
+
+    public void onSellerChange() {
+        purchaseContractData = null;
+        planBatch.setPurchaseContract(null);
+        planBatch.setPurchaseContractPosition(null);
+    }
+
+    public boolean isSellerFieldAvailable() {
+        return planBatch != null
+                && (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == PURCHASING_BATCH)
+                && planBatch.getProducer() != null
+                && planBatch.getProducer().hasRole(Role.THIRD_PARTY);
     }
 
     @Getter
