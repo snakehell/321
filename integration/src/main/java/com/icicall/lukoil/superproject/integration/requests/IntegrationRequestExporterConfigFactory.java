@@ -40,6 +40,7 @@ import com.icicall.lukoil.superproject.integration.tariffsections.TariffSectionD
 import com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.transportationorders.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActPositionValidationStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.TransshipmentActAdditionalInfo;
 import com.icicall.lukoil.superproject.integration.utils.RpcSender;
@@ -179,7 +180,10 @@ public class IntegrationRequestExporterConfigFactory {
             getTransshipmentActExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
                 (object, exportResult) -> transshipmentActService.getRequestedEntities(object.getId()),
-                (entity, exportResult) -> {},
+                buildEntityValidationStrategy(new TransshipmentActPositionValidationStrategy(),
+                        Function.identity(),
+                        (e) -> new TransshipmentActIntegrationRequestStatus(
+                                integrationRequest, e.getTransshipmentAct())),
                 buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         convertTransshipmentActPositionsToTransshipmentActDtoStrategy),
                 (requestDto, exportResult) -> {
