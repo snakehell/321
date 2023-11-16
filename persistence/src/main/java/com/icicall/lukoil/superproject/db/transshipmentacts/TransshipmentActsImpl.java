@@ -40,7 +40,10 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
@@ -279,6 +282,26 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .where(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE)
                         .and(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(tankerloadPositionId)))
                 .limit(1);
+        return jooq.fetchOptional(query, TransshipmentAct.class);
+    }
+
+    @Override
+    public Optional<TransshipmentAct> find(@NonNull TransshipmentActSearchCriteria searchCriteria) {
+        val numberOfFound = field("number_of_found", Integer.class);
+        val filteredActsByCondition = jooq.create()
+                .select(TRANSSHIPMENT_ACTS.ID.as(ID),
+                        count().over().as(numberOfFound))
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .where(buildCondition(searchCriteria));
+
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACTS.asterisk())
+                .from(TRANSSHIPMENT_ACTS)
+                .join(filteredActsByCondition).on(filteredActsByCondition.field(ID).eq(TRANSSHIPMENT_ACTS.ID))
+                .where(filteredActsByCondition.field(numberOfFound).eq(1));
+
         return jooq.fetchOptional(query, TransshipmentAct.class);
     }
 

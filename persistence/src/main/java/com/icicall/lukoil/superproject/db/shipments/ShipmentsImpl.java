@@ -35,8 +35,12 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 
 @Repository
@@ -52,6 +56,43 @@ public class ShipmentsImpl implements Shipments {
         val query = jooq.create()
                 .selectFrom(SHIPMENTS)
                 .where(SHIPMENTS.CODE.eq(code));
+
+        return jooq.fetchOptional(query, Shipment.class);
+    }
+
+    @Override
+    public Optional<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+        if (searchCriteria.getRefineryId() != null) {
+            condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getRefineryId()));
+        }
+        if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {
+            condition = condition.and(
+                    SHIPMENTS.VEHICLE_NUMBER.equalIgnoreCase(searchCriteria.getVehicleNumber().trim()));
+        }
+        if (StringUtils.hasText(searchCriteria.getShippingDocumentNumber())) {
+            condition = condition.and(SHIPMENTS.WAYBILL_NUMBER.equalIgnoreCase(
+                    searchCriteria.getShippingDocumentNumber().trim()));
+        }
+        if (searchCriteria.getShipmentCondition() != null) {
+            condition = condition.and(
+                    SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
+        }
+        if (searchCriteria.getShipmentDate() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.eq(searchCriteria.getShipmentDate()));
+        }
+
+        val numberOfFound = field("number_of_found", Integer.class);
+        val filteredShipmentsByCondition = select(SHIPMENTS.ID.as(ID),
+                    count().over().as(numberOfFound))
+                .from(SHIPMENTS)
+                .where(condition);
+
+        val query = jooq.create()
+                .select(SHIPMENTS.asterisk())
+                .from(SHIPMENTS)
+                .join(filteredShipmentsByCondition).on(filteredShipmentsByCondition.field(ID).eq(SHIPMENTS.ID))
+                .where(filteredShipmentsByCondition.field(numberOfFound).eq(1));
 
         return jooq.fetchOptional(query, Shipment.class);
     }

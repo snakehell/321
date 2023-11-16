@@ -40,6 +40,8 @@ public interface TransshipmentActs {
 
     Optional<TransshipmentAct> findActByTankerloadPositionId(@NonNull UUID tankerloadPositionId);
 
+    Optional<TransshipmentAct> find(@NonNull TransshipmentActSearchCriteria searchCriteria);
+
     boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
 
     void remove(@NonNull TransshipmentAct transshipmentAct);
