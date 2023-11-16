@@ -1,0 +1,67 @@
+package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts;
+
+import com.icicall.ideal.integrator.importer.api.Config;
+import com.icicall.ideal.integrator.importer.api.Importer;
+import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.Value;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Optional;
+
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toList;
+
+@Slf4j
+@Component
+@Transactional
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TransshipmentActUploadImporter {
+    TransshipmentActService transshipmentActService;
+    TransshipmentActDataMergeStrategy transshipmentActDataMergeStrategy;
+    @com.icicall.ideal.integrator.importer.impl.Transactional
+    Importer importer;
+
+    public Collection<Status<TransshipmentAct>> doImport(Collection<TransshipmentActUploadDto> dtos) {
+        Collection<Status<TransshipmentAct>> statuses = new ArrayList<>();
+
+        Config<Collection<TransshipmentActUploadDto>, TransshipmentAct> receiptConfig =
+                importConfiguration(Operation.RECEIPT);
+        dtos.stream()
+                .collect(groupingBy(d -> new ActGroupKey(d.getDrainActNumber(), d.getDrainActDate()), toList()))
+                .forEach((key, value) -> statuses.add(importer.importData(value, receiptConfig)));
+
+        Config<Collection<TransshipmentActUploadDto>, TransshipmentAct> dispatchConfig =
+                importConfiguration(Operation.DISPATCH);
+        dtos.stream()
+                .collect(groupingBy(d -> new ActGroupKey(d.getLoadingVehicleNumber(), d.getLoadingActDate()), toList()))
+                .forEach((key, value) -> statuses.add(importer.importData(value, dispatchConfig)));
+
+        return statuses;
+    }
+
+    private Config<Collection<TransshipmentActUploadDto>, TransshipmentAct> importConfiguration(Operation operation) {
+        return new Config<>((dto, status) -> {},
+                (dto, status) -> null,
+                () -> new TransshipmentAct(operation),
+                transshipmentActDataMergeStrategy,
+                (entity, status) -> Optional.of(transshipmentActService.save(entity)));
+    }
+
+    @Value
+    private static class ActGroupKey {
+        String number;
+        String date;
+    }
+}
