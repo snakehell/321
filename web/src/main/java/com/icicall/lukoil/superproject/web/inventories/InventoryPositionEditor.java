@@ -60,6 +60,9 @@ public class InventoryPositionEditor {
                 .getPositions()
                 .add(position);
 
+        position.getInventory()
+                .sortPositions();
+
         Ajax.oncomplete("closeInventoryPositionEditor()");
     }
 
