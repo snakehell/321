@@ -3,8 +3,8 @@ package com.icicall.lukoil.superproject.application.tankers;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequestStatus;
 import lombok.AccessLevel;
@@ -37,7 +37,7 @@ public class TankerService {
         return tankers.add(tanker);
     }
 
-    public List<TankerDto> getAll(@NonNull SearchCriteria searchCriteria) {
+    public List<TankerDto> getAll(@NonNull TankerSearchCriteria searchCriteria) {
         return tankers.getAll(searchCriteria)
                 .stream()
                 .map(mapper::mapToDto)
@@ -57,7 +57,7 @@ public class TankerService {
         return requestedEntitiesFindQuery.perform(integrationRequestId);
     }
 
-    public Optional<Tanker> find(SearchCriteria searchCriteria) {
+    public Optional<Tanker> find(TankerSearchCriteria searchCriteria) {
         return tankers.find(searchCriteria);
     }
 }

@@ -9,7 +9,7 @@ import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition;
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
@@ -146,7 +146,7 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
             //Если танкер не найден по параметрам, то останется то, что бьло указано ранее
             tanker = Optional.ofNullable(entity.getVehicleNumber())
                     .filter(StringUtils::hasText)
-                    .map(vehicleNumber -> SearchCriteria.builder()
+                    .map(vehicleNumber -> TankerSearchCriteria.builder()
                             .name(vehicleNumber.trim())
                             .subSubType(Constants.TANKER_COASTAL_SUB_SUB_TYPE)
                             .build())

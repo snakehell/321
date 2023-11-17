@@ -231,6 +231,7 @@ public class TransshipmentActPositionEditor {
                 .dateSince(documentDate.minusDays(5))
                 .dateTill(documentDate.plusDays(5))
                 .cargoType(position.getTransshipmentAct().getCargoType())
+                .draft(false)
                 .build();
 
         availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));

@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.db.tankers;
 
 import com.icicall.lukoil.superproject.application.tankers.Tankers;
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
@@ -45,7 +45,7 @@ public class TankersImpl implements Tankers {
     }
 
     @Override
-    public Optional<Tanker> find(@NonNull SearchCriteria searchCriteria) {
+    public Optional<Tanker> find(@NonNull TankerSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getName())) {
@@ -76,7 +76,7 @@ public class TankersImpl implements Tankers {
     }
 
     @Override
-    public Collection<Tanker> getAll(@NonNull SearchCriteria searchCriteria) {
+    public Collection<Tanker> getAll(@NonNull TankerSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
                 .from(TANKERS)
@@ -84,7 +84,7 @@ public class TankersImpl implements Tankers {
         return jooq.fetch(query, Tanker.class);
     }
 
-    private Condition buildCondition(SearchCriteria searchCriteria) {
+    private Condition buildCondition(TankerSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
@@ -94,10 +94,14 @@ public class TankersImpl implements Tankers {
                     .or(TANKERS.NAME_RU.likeIgnoreCase(template))
                     .or(TANKERS.IMO.cast(String.class).like(template));
         }
+
         if (searchCriteria.isOnlyActive()) {
             condition = condition.and(TANKERS.DELETED.eq(false));
         }
 
+        if (searchCriteria.getDraft() != null) {
+            condition = condition.and(TANKERS.DRAFT.eq(searchCriteria.getDraft()));
+        }
         return condition;
     }
 }

@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.tankers;
 
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -9,21 +9,27 @@ import javax.faces.component.UINamingContainer;
 public class TankerChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.tankers.TankerChooser";
 
-    public String getTemplate() {
-        return (String) getStateHelper().get(PropertyKeys.TEMPLATE);
-    }
-
-    public void setTemplate(String nameTemplate) {
-        getStateHelper().put(PropertyKeys.TEMPLATE, nameTemplate);
-    }
-
-    public SearchCriteria getSearchCriteria() {
-        return SearchCriteria.builder()
-                .template(getTemplate())
+    public TankerSearchCriteria getSearchCriteria() {
+        return TankerSearchCriteria.builder()
+                .template(getNameTemplate())
+                .draft(isDraft())
                 .build();
     }
 
+    public String getNameTemplate() {
+        return (String) getStateHelper().get(PropertyKeys.nameTemplate);
+    }
+
+    public void setNameTemplate(String nameTemplate) {
+        getStateHelper().put(PropertyKeys.nameTemplate, nameTemplate);
+    }
+
+    private Boolean isDraft() {
+        return (Boolean) getStateHelper().eval(PropertyKeys.draft);
+    }
+
     private enum PropertyKeys {
-        TEMPLATE
+        nameTemplate,
+        draft
     }
 }

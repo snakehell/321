@@ -158,8 +158,14 @@ public class Tanker {
     /**
      * Признак удаления.
      */
-    @Column(name = "deleted")
+    @Column(name = "deleted", nullable = false)
     boolean deleted = false;
+
+    /**
+     * Черновик.
+     */
+    @Column(name = "draft", nullable = false)
+    boolean draft = false;
 
     /**
      * Время последнего изменения задачи (время последнего сохранения в БД).

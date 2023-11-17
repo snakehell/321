@@ -22,4 +22,5 @@ public class TankerloadPositionsSearchCriteria {
     MaterialTechnicalResourceNodeDto material;
     LocalDate dateTill;
     LocalDate dateSince;
+    Boolean draft;
 }
