@@ -81,6 +81,9 @@ public class ShipmentsImpl implements Shipments {
         if (searchCriteria.getShipmentDate() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.eq(searchCriteria.getShipmentDate()));
         }
+        if (StringUtils.hasText(searchCriteria.getCode())) {
+            condition = condition.and(SHIPMENTS.CODE.equalIgnoreCase(searchCriteria.getCode().trim()));
+        }
 
         val numberOfFound = field("number_of_found", Integer.class);
         val filteredShipmentsByCondition = select(SHIPMENTS.ID.as(ID),

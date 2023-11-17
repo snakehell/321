@@ -49,14 +49,20 @@ public class TankersImpl implements Tankers {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getName())) {
-            condition = condition.and(TANKERS.NAME.equalIgnoreCase(searchCriteria.getName())
-                    .or(TANKERS.NAME_RU.equalIgnoreCase(searchCriteria.getName())));
+            condition = condition.and(TANKERS.NAME.equalIgnoreCase(searchCriteria.getName().trim())
+                    .or(TANKERS.NAME_RU.equalIgnoreCase(searchCriteria.getName().trim())));
         }
         if (StringUtils.hasText(searchCriteria.getSubSubType())) {
-            condition = condition.and(TANKERS.SUB_SUB_TYPE.equalIgnoreCase(searchCriteria.getSubSubType()));
+            condition = condition.and(TANKERS.SUB_SUB_TYPE.equalIgnoreCase(searchCriteria.getSubSubType().trim()));
         }
         if (searchCriteria.isOnlyActive()) {
             condition = condition.and(TANKERS.DELETED.eq(false));
+        }
+        if (searchCriteria.getImo() != null) {
+            condition = condition.and(TANKERS.IMO.eq(searchCriteria.getImo()));
+        }
+        if (searchCriteria.getId() != null) {
+            condition = condition.and(TANKERS.ID.eq(searchCriteria.getId()));
         }
 
         val tankerId = field("tanker_id", Integer.class);

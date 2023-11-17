@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * Данные по актам слива/погрузки из пунктов перевалки/терминалов.
+ * Данные по миграции актов слива/погрузки из пунктов перевалки/терминалов.
  */
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -183,4 +183,46 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
      */
     @TemplateField(value = Fields.resourceOwnerCode, required = false)
     String resourceOwnerCode;
+
+    /**
+     * Порядковый номер транспортного плеча.
+     */
+    @TemplateField(value = Fields.transportLeg, required = false)
+    String transportLeg;
+
+    /**
+     * Операция.
+     */
+    @TemplateField(value = Fields.operation, required = false)
+    String operation;
+
+    /**
+     * Идентификатор документа отгрузки (ИСУ Поставки).
+     */
+    @TemplateField(value = Fields.shipmentCode, required = false)
+    String shipmentCode;
+
+    /**
+     * Номер МП.
+     */
+    @TemplateField(value = Fields.routeTelegram, required = false)
+    String routeTelegram;
+
+    /**
+     * Узел перевалки.
+     */
+    @TemplateField(value = Fields.transshipmentPointCode, required = false)
+    String transshipmentPointCode;
+
+    /**
+     * Вид транспорта.
+     */
+    @TemplateField(value = Fields.shipmentConditionCode, required = false)
+    String shipmentConditionCode;
+
+    /**
+     * Единица измерения.
+     */
+    @TemplateField(value = Fields.uomCode, required = false)
+    String uomCode;
 }

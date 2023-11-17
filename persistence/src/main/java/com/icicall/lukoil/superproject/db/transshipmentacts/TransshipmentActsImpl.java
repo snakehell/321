@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
@@ -235,6 +236,21 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                     .collect(Collectors.toList());
 
             condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.in(actionTypeNames));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getShipmentCode())) {
+            val checkShipment = selectOne()
+                    .from(TRANSSHIPMENT_ACT_POSITIONS)
+                    .join(SHIPMENTS).on(SHIPMENTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
+                    .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false))
+                        .and(SHIPMENTS.CODE.equalIgnoreCase(searchCriteria.getShipmentCode()));
+            condition = condition.and(exists(checkShipment));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getDestinationPointIds())) {
+            condition = condition.and(
+                    TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.in(searchCriteria.getDestinationPointIds()));
         }
 
         return condition;

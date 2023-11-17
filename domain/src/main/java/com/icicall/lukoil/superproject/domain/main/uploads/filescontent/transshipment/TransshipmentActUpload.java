@@ -166,4 +166,45 @@ public class TransshipmentActUpload extends UploadDocumentContent {
      */
     @Column(name = "resource_owner_code")
     String resourceOwnerCode;
+
+    /**
+     * Порядковый номер транспортного плеча.
+     */
+    @Column(name = "transport_leg")
+    String transportLeg;
+
+    /**
+     * Операция.
+     */
+    @Column(name = "operation")
+    String operation;
+
+    /**
+     * Идентификатор документа отгрузки (ИСУ Поставки).
+     */
+    @Column(name = "shipment_code")
+    String shipmentCode;
+    /**
+     * Номер МП.
+     */
+    @Column(name = "route_telegram")
+    String routeTelegram;
+
+    /**
+     * Узел перевалки.
+     */
+    @Column(name = "transshipment_point_code")
+    String transshipmentPointCode;
+
+    /**
+     * Вид транспорта.
+     */
+    @Column(name = "shipment_condition_code")
+    String shipmentConditionCode;
+
+    /**
+     * Единица измерения.
+     */
+    @Column(name = "uom_code")
+    String uomCode;
 }

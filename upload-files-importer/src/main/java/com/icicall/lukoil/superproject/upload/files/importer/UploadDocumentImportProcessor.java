@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTeleg
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActMigrationDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -21,6 +22,7 @@ import com.icicall.lukoil.superproject.upload.files.importer.orderservices.Order
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActUploadImporter;
+import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.migration.TransshipmentActMigrationImporter;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -32,6 +34,7 @@ import java.util.Collection;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.uploads.DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECEIPTS;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TRANSSHIPMENT_ACT_UPLOADS;
 
@@ -44,6 +47,7 @@ public class UploadDocumentImportProcessor {
     @com.icicall.ideal.integrator.importer.impl.Transactional
     Importer importer;
     TransshipmentActUploadImporter transshipmentActUploadImporter;
+    TransshipmentActMigrationImporter transshipmentActMigrationImporter;
 
     @Transactional
     public Collection<UploadResult<UUID>> process(Collection<? extends UploadDocumentContentDto> data,
@@ -122,6 +126,21 @@ public class UploadDocumentImportProcessor {
         } else if (dataType == TRANSSHIPMENT_ACT_UPLOADS) {
             Collection<Status<TransshipmentAct>> statuses =
                     transshipmentActUploadImporter.doImport((Collection<TransshipmentActUploadDto>) data);
+
+            statuses.forEach(status -> {
+                UUID id = status.getResult()
+                        .map(TransshipmentAct::getId)
+                        .orElse(null);
+                status.getMessages().forEach(m -> addImportMessage(m, id, importResultBuilder));
+                if (status.hasErrors()) {
+                    importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, id);
+                } else {
+                    importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, id);
+                }
+            });
+        } else if (dataType == MIGRATION_TRANSSHIPMENT_ACT_UPLOADS) {
+            Collection<Status<TransshipmentAct>> statuses =
+                    transshipmentActMigrationImporter.doImport((Collection<TransshipmentActMigrationDto>) data);
 
             statuses.forEach(status -> {
                 UUID id = status.getResult()

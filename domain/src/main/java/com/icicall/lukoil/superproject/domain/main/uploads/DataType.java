@@ -52,5 +52,10 @@ public enum DataType {
     /**
      * Данные по актам слива/погрузки из пунктов перевалки/терминалов.
      */
-    TRANSSHIPMENT_ACT_UPLOADS
+    TRANSSHIPMENT_ACT_UPLOADS,
+
+    /**
+     * Данные по актам слива/погрузки из пунктов перевалки/терминалов (миграция).
+     */
+    MIGRATION_TRANSSHIPMENT_ACT_UPLOADS
 }
