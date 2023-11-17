@@ -20,6 +20,7 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -56,6 +57,8 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
                 .from(TANKERLOAD_POSITIONS)
                 .join(TANKERLOADS)
                 .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
+                .leftJoin(TANKERS)
+                .on(TANKERS.ID.eq(TANKERLOADS.TANKER_ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, TankerloadPosition.class);
     }
@@ -100,6 +103,11 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         if (searchCriteria.getCargoType() != null) {
             condition = condition.and(TANKERLOADS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
         }
+
+        if (searchCriteria.getDraft() != null) {
+            condition = condition.and(TANKERS.DRAFT.eq(searchCriteria.getDraft()));
+        }
+
         return condition;
     }
 }

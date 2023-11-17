@@ -5,10 +5,11 @@ import lombok.Value;
 
 @Value
 @Builder
-public class SearchCriteria {
+public class TankerSearchCriteria {
     String template;
     String name;
     String subSubType;
     @Builder.Default
     boolean onlyActive = true;
+    Boolean draft;
 }

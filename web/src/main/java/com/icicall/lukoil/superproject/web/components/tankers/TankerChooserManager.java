@@ -2,8 +2,8 @@ package com.icicall.lukoil.superproject.web.components.tankers;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ public class TankerChooserManager {
     TankerService service;
     ResourceBundle messagesBundle;
 
-    public List<TankerDto> search(@NonNull SearchCriteria searchCriteria) {
+    public List<TankerDto> search(@NonNull TankerSearchCriteria searchCriteria) {
         String searchTemplate = searchCriteria.getTemplate();
 
         if (!StringUtils.hasText(searchTemplate) || searchTemplate.length() < 3) {
