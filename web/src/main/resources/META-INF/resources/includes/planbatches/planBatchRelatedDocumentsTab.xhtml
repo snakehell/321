@@ -38,6 +38,15 @@
                                         title="#{portalBundle['add']}"
                                         styleClass="btn-flat"/>
                     </f:facet>
+
+                    <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                    object="#{planBatchEditor.getTransshipmentAct(acceptanceAct.transshipmentAct.id)}"
+                                    parentComponent="planBatchEditorFormContainer"
+                                    afterSave="#{planBatchEditor.updateAcceptanceActs()}"
+                                    renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceActsTable"
+                                    icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                    title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                    styleClass="btn-flat"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['documentNumber']}"
@@ -257,6 +266,15 @@
                                             title="#{portalBundle['add']}"
                                             styleClass="btn-flat"/>
                         </f:facet>
+
+                        <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                        object="#{planBatchEditor.getTransshipmentAct(act.transshipmentAct.id)}"
+                                        parentComponent="planBatchEditorFormContainer"
+                                        afterSave="#{planBatchEditor.updateAcceptanceToCommissionActs()}"
+                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceToCommissionActsTable"
+                                        icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                        title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                        styleClass="btn-flat"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['documentNumber']}"
