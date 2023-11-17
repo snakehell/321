@@ -31,6 +31,7 @@ public class InventoryEditor implements EditorController<InventoryDto> {
 
     @Override
     public void prepare(InventoryDto inventory) {
+        inventory.sortPositions();
         this.inventory = inventory;
     }
 

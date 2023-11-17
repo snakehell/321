@@ -27,4 +27,21 @@ public class StringUtils {
                 .filter(e -> !e.isBlank())
                 .collect(Collectors.joining(delimiter));
     }
+
+    /**
+     * Данный метод возвращает true, если все символы являются цифрами. В случае, если содержатся иные
+     * знаки ('-', '.', ',') или если строка не содержит ни одного символа(в том числе == null), вернется false.
+     */
+    public static boolean isNumeric(String value) {
+        if (isBlank(value)) {
+            return false;
+        }
+        final int size = value.length();
+        for (int i = 0; i < size; i++) {
+            if (!Character.isDigit(value.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
 }
