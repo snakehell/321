@@ -19,11 +19,13 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
+import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -31,17 +33,22 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Faces;
+import org.omnifaces.util.Messages;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -49,6 +56,11 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 
 @ViewScoped
 @Component
@@ -121,24 +133,56 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         this.transshipmentAct = transshipmentAct;
         fillVolumes();
         fillVolumeWeightRecalculationParams();
+        sortPositions();
         positionEditor.close();
     }
 
     public void validate() {
+        if (isEmptyPositions()) {
+            Toasts.showError(messagesBundle.getString("needAtLeastOnePositionInTransshipmentAct"));
+            Faces.validationFailed();
+            return;
+        }
+
         if (isSeaShipment()
                 && !isSameNominationPositions()) {
             Toasts.showError(messagesBundle.getString("incompatibleNominationPositionsInBillOfLadingPosition"));
             Faces.validationFailed();
-        }
-
-        if (isEmptyPositions()) {
-            Toasts.showError(messagesBundle.getString("needAtLeastOnePositionInTransshipmentAct"));
-            Faces.validationFailed();
+            return;
         }
 
         if (!allPositionsHaveVolume()) {
             Toasts.showError(messagesBundle.getString("needToFillVolumeForAllPositionsInTransshipmentAct"));
             Faces.validationFailed();
+            return;
+        }
+
+        boolean isOutside = transshipmentAct.getActType().isOutside();
+        if (!isOutside && transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+            if (!isAllPositionsHaveUniqueShipments()) {
+                Toasts.showError(messagesBundle.getString("allPositionsMustHaveUniqueShipments"));
+                Faces.validationFailed();
+                return;
+            }
+
+            if (!isAllPositionsHaveShipmentFieldCorrespondingWithPreviousAct()) {
+                Faces.validationFailed();
+                return;
+            }
+        }
+
+        if (!isOutside && transshipmentAct.getCargoType() == CargoType.OIL) {
+            if (!isAllPlanBatchesFromPositionsHaveSameBusinessOperation()) {
+                Toasts.showError(messagesBundle.getString("thereAreDifferentBusinessOperationsInPlanBatches"));
+                Faces.validationFailed();
+                return;
+            }
+
+            if (!isAllPositionsHaveUniquePlanBatches()) {
+                Toasts.showError(messagesBundle.getString("allPositionsMustHaveUniquePlanBatches"));
+                Faces.validationFailed();
+                return;
+            }
         }
     }
 
@@ -154,14 +198,100 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .allMatch(t -> t.getAmount() != null);
     }
 
+    /**
+     * Метод проверяет соответствие поля {@code shipment} в {@link TransshipmentActPositionDto}
+     * с позициями Первичного документа предыдущего плеча {@code previousTransshipmentAct}.
+     *
+     * @return true - если у позиций Первичного документа поле
+     *         {@code previousTransshipmentAct} == null в {@link TransshipmentActPositionDto}
+     *         или у всех позиций указанная отгрузка
+     *         присутствует в позициях первичного документа предыдущего плеча<br>
+     *         иначе false
+     */
+    private boolean isAllPositionsHaveShipmentFieldCorrespondingWithPreviousAct() {
+        //TODO investigate approach to improve performance within getting positions data from previous act
+        var previousTransshipmentActs = activePositionsStream()
+                .map(TransshipmentActPositionDto::getPreviousTransshipmentAct)
+                .filter(Objects::nonNull)
+                .map(TransshipmentActDto::getId)
+                .map(transshipmentActService::get)
+                .collect(Collectors.toList());
+
+        for (TransshipmentActPositionDto pos : getActivePositions()) {
+            if (pos.getPreviousTransshipmentAct() == null) {
+                continue;
+            }
+
+            boolean isPresentShipmentInPreviousAct = previousTransshipmentActs.stream()
+                    .filter(prevAct -> prevAct.equals(pos.getPreviousTransshipmentAct()))
+                    .flatMap(prevAct -> prevAct.getPositions().stream())
+                    .map(TransshipmentActPositionDto::getShipment)
+                    .collect(Collectors.toSet())
+                    .contains(pos.getShipment());
+
+            if (!isPresentShipmentInPreviousAct) {
+                String errorMsg = MessageFormat.format(
+                        messagesBundle.getString("shipmentInActsPositionDoesNotExistInPreviousTransshipmentAct"),
+                        pos.getPreviousTransshipmentAct().getNumber());
+                Toasts.showError(errorMsg);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private boolean isAllPlanBatchesFromPositionsHaveSameBusinessOperation() {
+        return activePositionsStream()
+                .map(TransshipmentActPositionDto::getPlanBatch)
+                .filter(Objects::nonNull)
+                .map(PlanBatchDto::getBusinessOperation)
+                .collect(Collectors.toSet())
+                .size() == 1;
+    }
+
+    private boolean isAllPositionsHaveUniquePlanBatches() {
+        var activePositions = getActivePositions();
+
+        var planBatches = ObjectUtils.extractElementFieldsToCollection(
+                activePositions,
+                TransshipmentActPositionDto::getPlanBatch,
+                HashSet::new);
+
+        if (CollectionUtils.isEmpty(planBatches)) {
+            return true;
+        }
+
+        return planBatches.size() == activePositions.size();
+    }
+
+    private boolean isAllPositionsHaveUniqueShipments() {
+        var activePositions = getActivePositions();
+
+        var shipments = ObjectUtils.extractElementFieldsToCollection(
+                activePositions,
+                TransshipmentActPositionDto::getShipment,
+                HashSet::new);
+
+        if (CollectionUtils.isEmpty(shipments)) {
+            return true;
+        }
+
+        return shipments.size() == activePositions.size();
+    }
+
     private boolean isSameNominationPositions() {
-        return transshipmentAct.getPositions()
-                .stream()
-                .filter(p -> !p.isDeleted())
+        return activePositionsStream()
                 .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .filter(Objects::nonNull)
                 .map(ActPosition::new)
                 .distinct()
                 .count() < 2;
+    }
+
+    public boolean isMaterialFieldDisabled() {
+        return activePositionsStream()
+                .anyMatch(pos -> pos.getShipment() != null || pos.getPreviousTransshipmentAct() != null);
     }
 
     @Override
@@ -172,37 +302,46 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
         RequestResult<TransshipmentActDto> result = transshipmentActService.save(transshipmentAct);
 
-        if (!result.getMessages().isEmpty()) {
-            result.getMessages()
-                    .forEach(m -> Toasts.showInfo(messagesBundle.getString(m)));
+        List<String> messages = result.getMessages();
+        if (!messages.isEmpty()) {
+            printMessages(messages, result.isFailure());
         }
 
         if (result.isFailure()) {
+            if (!messages.isEmpty()) {
+                Messages.addGlobalError(messages.get(0));
+            }
             Faces.validationFailed();
+        }
+    }
+
+    private void printMessages(List<String> messages, boolean isFailure) {
+        if (messages.isEmpty()) {
+            return;
+        }
+
+        if (!isFailure) {
+            messages.forEach(m -> Toasts.showInfo(messagesBundle.getString(m)));
+        } else {
+            messages.forEach(m -> Toasts.showError(messagesBundle.getString(m)));
         }
     }
 
     public void countVolumesFromPositions() {
         if (!transshipmentAct.getPositions().isEmpty()) {
-            volumeTon = transshipmentAct.getPositions()
-                    .stream()
-                    .filter(p -> !p.isDeleted())
+            volumeTon = activePositionsStream()
                     .map(this::getPositionVolume)
                     .filter(Objects::nonNull)
                     .reduce(BigDecimal::add)
                     .orElse(null);
 
-            volumeTonGross = transshipmentAct.getPositions()
-                    .stream()
-                    .filter(p -> !p.isDeleted())
+            volumeTonGross = activePositionsStream()
                     .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_GROSS, null))
                     .filter(Objects::nonNull)
                     .reduce(BigDecimal::add)
                     .orElse(null);
 
-            volumeTonAstm = transshipmentAct.getPositions()
-                    .stream()
-                    .filter(p -> !p.isDeleted())
+            volumeTonAstm = activePositionsStream()
                     .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_ASTM, null))
                     .filter(Objects::nonNull)
                     .reduce(BigDecimal::add)
@@ -395,6 +534,23 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         density20Uom = findRecalculationParamUom(OilQualityIndicator.DENSITY_20, uom);
     }
 
+    private void sortPositions() {
+        transshipmentAct.getPositions()
+                .sort(getPositionsComparator());
+    }
+
+    private Comparator<TransshipmentActPositionDto> getPositionsComparator() {
+        return Comparator.<TransshipmentActPositionDto, String>comparing(pos -> pos.getShipment() != null
+                        ? pos.getShipment().getWaybillNumber()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(pos -> pos.getPreviousTransshipmentAct() != null
+                        ? pos.getPreviousTransshipmentAct().getNumber()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(pos -> pos.getPlanBatch() != null
+                        ? pos.getPlanBatch().getId()
+                        : null, nullsLast(naturalOrder()));
+    }
+
     private BigDecimal findRecalculationParamValue(OilQualityIndicator oilQualityIndicator) {
         return findRecalculationParamValue(oilQualityIndicator, VolumeWeightRecalculationParamDto::getValue);
     }
@@ -557,6 +713,20 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             return transshipmentAct.getShipmentCondition();
         }
         return null;
+    }
+
+    private List<TransshipmentActPositionDto> getActivePositions() {
+        return activePositionsStream().collect(Collectors.toList());
+    }
+
+    private Stream<TransshipmentActPositionDto> activePositionsStream() {
+        return activePositionsStream(transshipmentAct);
+    }
+
+    private Stream<TransshipmentActPositionDto> activePositionsStream(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(pos -> !pos.isDeleted());
     }
 
     @EqualsAndHashCode

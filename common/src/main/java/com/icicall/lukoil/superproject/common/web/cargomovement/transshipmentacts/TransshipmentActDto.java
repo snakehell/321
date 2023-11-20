@@ -66,4 +66,8 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     public Instant getEntityIntegrationVersion() {
         return approvalStatusTimestamp;
     }
+
+    public boolean isApproved() {
+        return approvalStatus == ApprovalStatus.APPROVED;
+    }
 }

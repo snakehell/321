@@ -17,6 +17,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
@@ -37,6 +38,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITI
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
 import static org.jooq.impl.DSL.selectFrom;
 import static org.jooq.impl.DSL.selectOne;
@@ -196,6 +198,13 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                             .where(TANKERLOAD_POSITIONS.BILL_OF_LADING_PLAN_NUMBER
                                     .eq(searchCriteria.getBillOfLadingPlanNumber())))
             );
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getShipmentIds())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
+                    select(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
+                            .from(TRANSSHIPMENT_ACT_POSITIONS)
+                            .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(searchCriteria.getShipmentIds()))));
         }
 
         return condition;
