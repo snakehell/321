@@ -22,6 +22,7 @@
                                                           required="true"
                                                           onChange="onMaterialChange()"
                                                           cargoType="#{CargoType.OIL_PRODUCT}"
+                                                          disabled="#{cargoMovementEditor.materialFieldDisabled or transshipmentAct.approved}"
                                                           styleClass="col s12 m6"/>
 
         <p:remoteCommand name="onMaterialChange"
@@ -41,16 +42,18 @@
 
         <i:inputText label="#{applicationBundle['vehicleNumber']}"
                      value="#{transshipmentAct.vehicleNumber}"
+                     disabled="#{transshipmentAct.approved}"
                      styleClass="col s12 m3"/>
 
         <i:inputText label="#{applicationBundle['gtd']}"
                      value="#{transshipmentAct.customsCargoDeclaration}"
+                     disabled="#{transshipmentAct.approved}"
                      styleClass="col s12 m6"/>
 
         <super:tankerChooser id="tanker"
                              label="#{applicationBundle['tanker']}"
                              value="#{transshipmentAct.tanker}"
-                             disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields()}"
+                             disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields() or transshipmentAct.approved}"
                              rendered="#{transshipmentAct.shipmentCondition.isSea()}"
                              draft="#{false}"
                              onChange="onTankerChange()"
@@ -92,7 +95,7 @@
                                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct
                                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                            action="#{transshipmentActPositionEditor.prepare(cargoMovementEditor.createPosition())}"
-                                           rendered="#{accessLevels.canWrite()}">
+                                           rendered="#{accessLevels.canWrite() and not transshipmentAct.approved}">
                                 <i class="fa fa-plus-circle"/>
                                 <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                             </p:commandLink>
@@ -107,7 +110,7 @@
                                        update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                        action="#{transshipmentActPositionEditor.prepare(position)}">
-                            <i class="fa #{((accessLevels.canWrite() and not position.deleted) ? 'fa-pencil' : 'fa-info')}"/>
+                            <i class="fa #{((accessLevels.canWrite() and not position.deleted and not transshipmentAct.approved) ? 'fa-pencil' : 'fa-info')}"/>
                             <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                         </p:commandLink>
                     </p:column>
@@ -145,14 +148,16 @@
                         <h:outputText value="#{position.containerNumber}"/>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['volumeTon']}"
-                              styleClass="numeric">
-                        <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}"/>
-                    </p:column>
-
                     <p:column headerText="#{applicationBundle['actNumberPrevious']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.previousTransshipmentAct.number}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['volumeTon']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}">
+                            <f:converter binding="#{bigDecimalCommaConverter}"/>
+                        </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['shipmentRequest']}"
@@ -168,10 +173,12 @@
                         <i class="fa fa-check" jsf:rendered="#{position.routeChangeIndicator}"/>
                     </p:column>
 
-                    <p:column styleClass="action" rendered="#{accessLevels.canWrite()}">
+                    <p:column styleClass="action"
+                              rendered="#{accessLevels.canWrite() and not transshipmentAct.approved}">
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
                                        process="@this"
                                        update="positionsTable
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:material
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon"

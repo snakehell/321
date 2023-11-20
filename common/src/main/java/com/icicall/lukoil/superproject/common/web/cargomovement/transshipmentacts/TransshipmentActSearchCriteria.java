@@ -28,4 +28,5 @@ public class TransshipmentActSearchCriteria {
     LocalDate dateTill;
     TransshipmentActTypeDto actType;
     ShipmentConditionDto shipmentCondition;
+    Collection<UUID> shipmentIds;
 }

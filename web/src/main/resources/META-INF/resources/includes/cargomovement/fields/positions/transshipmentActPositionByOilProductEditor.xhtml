@@ -47,16 +47,17 @@
                                             cargoType="#{position.transshipmentAct.cargoType}"
                                             shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
                                             onChange="onPlanBatchChanged();"
-                                            disabled="#{position.deleted}"
+                                            disabled="#{position.deleted or position.transshipmentAct.approved or position.transshipmentAct.actType.outside}"
                                             styleClass="col s12 m6"/>
 
                     <i:selectOneMenu id="tankerloadPosition"
                                      value="#{position.tankerloadPosition}"
                                      label="#{applicationBundle['nominationPosition']}"
-                                     required="true"
+                                     required="#{not position.transshipmentAct.actType.outside}"
                                      rendered="#{cargoMovementEditor.seaShipment}"
                                      hideNoSelectionOption="true"
                                      converter="#{selectItemsIdentifiableConverter}"
+                                     disabled="#{position.deleted or position.transshipmentAct.approved}"
                                      styleClass="col s12 m6">
                         <f:selectItem itemLabel="" noSelectionOption="true"/>
                         <f:selectItems value="#{transshipmentActPositionEditor.availableTankerloadPositions}"
@@ -64,28 +65,33 @@
                                        itemLabel="#{transshipmentActPositionEditor.getTankerloadPositionFormattedValue(tankerloadPosition)}"/>
                     </i:selectOneMenu>
 
+                    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ActionType"
+                                       var="ActionType"/>
+
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL_PRODUCT}"
-                                                   disabled="#{position.deleted}"
+                                                   disabled="#{position.deleted or position.transshipmentAct.approved or position.transshipmentAct.actType.outside}"
                                                    dateTill="#{position.transshipmentAct.date}"
                                                    availableActTypes="#{transshipmentActTypes.getAvailableActTypes(position)}"
                                                    shipmentCondition="#{cargoMovementEditor.shipmentCondition}"
+                                                   required="#{position.transshipmentAct.actType.actionType == ActionType.DISPATCH and not position.transshipmentAct.actType.outside}"
                                                    styleClass="col s12 m6"/>
 
                     <super:shipmentChooser label="#{applicationBundle['shipment']}"
                                            value="#{position.shipment}"
-                                           disabled="#{position.deleted}"
+                                           disabled="#{position.deleted or position.transshipmentAct.approved or position.transshipmentAct.actType.outside}"
+                                           required="#{not position.transshipmentAct.actType.outside}"
                                            styleClass="col s12 m3"/>
 
                     <i:inputText label="#{applicationBundle['containerNumber']}"
                                  value="#{position.containerNumber}"
-                                 disabled="#{position.deleted}"
+                                 disabled="#{position.deleted or position.transshipmentAct.approved}"
                                  styleClass="col s12 m3"/>
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
                                            value="#{position.salesOrder}"
-                                           disabled="#{position.deleted}"
+                                           disabled="#{position.deleted or position.transshipmentAct.approved}"
                                            styleClass="col s12 m6"/>
 
                     <i:inputText label="#{applicationBundle['producer']}"
@@ -102,7 +108,7 @@
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['volumeTon']}"
-                                 disabled="#{position.deleted}"
+                                 disabled="#{position.deleted or position.transshipmentAct.approved}"
                                  required="true"
                                  styleClass="col s12 m6 offset-m6">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
@@ -120,9 +126,10 @@
                                partialSubmit="true"
                                process="@this transshipmentActPositions"
                                action="#{transshipmentActPositionEditor.save()}"
-                               rendered="#{accessLevels.canWrite() and not position.deleted}"
+                               rendered="#{accessLevels.canWrite() and not position.deleted and not position.transshipmentAct.approved}"
                                styleClass="btn waves-effect waves-light"
                                update="transshipmentActPositions
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:material
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint">

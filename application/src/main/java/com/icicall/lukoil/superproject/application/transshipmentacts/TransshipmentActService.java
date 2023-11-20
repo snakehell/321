@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
@@ -21,6 +22,8 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
@@ -34,6 +37,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
@@ -87,6 +91,12 @@ public class TransshipmentActService {
 
     @Transactional
     public RequestResult<TransshipmentActDto> save(TransshipmentActDto transshipmentActDto) {
+        String validationMessage = validate(transshipmentActDto);
+
+        if (!StringUtils.isBlank(validationMessage)) {
+            return RequestResult.buildFailureRequestResult(validationMessage);
+        }
+
         Approval currentApproval = getCurrentApprovalStatus(transshipmentActDto);
 
         if (currentApproval == null
@@ -126,6 +136,71 @@ public class TransshipmentActService {
             }
         }
         return RequestResult.buildSuccessRequestResult(saved);
+    }
+
+    private String validate(TransshipmentActDto transshipmentAct) {
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
+                && transshipmentAct.getActType().getActionType() == ActionType.RECEIPT) {
+            if (!transshipmentAct.getActType().isOutside()
+                    && isAllPositionsMustFillPreviousAct(transshipmentAct)
+                    && isThereAnyPositionWithEmptyPreviousAct(transshipmentAct)) {
+                return "allPositionsMustHaveFilledPreviousTransshipmentAct";
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Метод определяет, должны ли все позиции Первичного документа иметь заполненное поле
+     * отгрузки в {@link TransshipmentActPositionDto}.
+     *
+     * @return true - если был найден существующий Первичный документ с типом Акт-приема
+     *         у которого позиция хранит отгрузку из коллекции {@code shipmentIds}
+     *         и где поле {@code previousTransshipmentAct} == null в найденном документе <br>
+     *         иначе false
+     */
+    private boolean isAllPositionsMustFillPreviousAct(TransshipmentActDto transshipmentAct) {
+        var shipmentIds = transshipmentAct.getPositions()
+                .stream()
+                .filter(pos -> !pos.isDeleted())
+                .map(TransshipmentActPositionDto::getShipment)
+                .filter(Objects::nonNull)
+                .map(ShipmentDto::getId)
+                .collect(Collectors.toSet());
+
+        if (CollectionUtils.isEmpty(shipmentIds)) {
+            return false;
+        }
+
+        var searchCriteria = TransshipmentActSearchCriteria.builder()
+                .actionType(ActionType.RECEIPT)
+                .cargoType(CargoType.OIL_PRODUCT)
+                .shipmentIds(shipmentIds)
+                .build();
+
+        var receiptActs = getActs(searchCriteria);
+
+        if (CollectionUtils.isEmpty(receiptActs)) {
+            return false;
+        }
+
+        return receiptActs.stream()
+                .anyMatch(this::isAllPositionsWithEmptyPreviousTransshipmentAct);
+    }
+
+    private boolean isAllPositionsWithEmptyPreviousTransshipmentAct(TransshipmentActDto act) {
+        return act.getPositions()
+                .stream()
+                .filter(pos -> !pos.isDeleted())
+                .allMatch(pos -> pos.getPreviousTransshipmentAct() == null);
+    }
+
+    private boolean isThereAnyPositionWithEmptyPreviousAct(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(pos -> !pos.isDeleted())
+                .anyMatch(pos -> pos.getPreviousTransshipmentAct() == null);
     }
 
     private boolean hasOnlyOnePositionWithCommissionOilExportPlanBatch(TransshipmentActDto transshipmentAct) {

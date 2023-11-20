@@ -37,12 +37,14 @@
             <i:inputText label="#{applicationBundle['documentNumber']}"
                          value="#{transshipmentAct.number}"
                          required="true"
+                         disabled="#{transshipmentAct.approved}"
                          styleClass="col s12 m6"/>
 
             <i:datepicker id="documentDate"
                           label="#{applicationBundle['documentDate']}"
                           value="#{transshipmentAct.date}"
                           required="true"
+                          disabled="#{transshipmentAct.approved}"
                           styleClass="col s12 m6">
                 <p:ajax event="change"
                         process="@this documentDate"
@@ -58,7 +60,7 @@
                                     label="#{applicationBundle['operationPoint']}"
                                     value="#{transshipmentAct.transshipmentPoint}"
                                     required="true"
-                                    disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields()}"
+                                    disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields() or transshipmentAct.approved}"
                                     onChange="onOperationPointChange()"
                                     shipmentCondition="#{transshipmentAct.shipmentCondition}"
                                     cargoType="#{transshipmentAct.cargoType}"
@@ -77,6 +79,7 @@
                                     value="#{transshipmentAct.destinationPoint}"
                                     shipmentCondition="#{transshipmentAct.shipmentCondition}"
                                     cargoType="#{transshipmentAct.cargoType}"
+                                    disabled="#{transshipmentAct.approved}"
                                     styleClass="col s12 m6"/>
 
             <super:wrapper id="transshipmentActByOil" rendered="#{transshipmentAct.cargoType == CargoType.OIL}">

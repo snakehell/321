@@ -16,10 +16,12 @@
            value="#{cargoMovementEditor.transshipmentAct}"/>
 
     <div class="row">
-        <super:materialTechnicalResourceTreeSingleChooser label="#{applicationBundle['material']}"
+        <super:materialTechnicalResourceTreeSingleChooser id="material"
+                                                          label="#{applicationBundle['material']}"
                                                           value="#{transshipmentAct.material}"
                                                           required="true"
                                                           cargoType="#{CargoType.GAS_CONDENSATE}"
+                                                          disabled="#{cargoMovementEditor.materialFieldDisabled or transshipmentAct.approved}"
                                                           styleClass="col s12 m6"/>
 
         <i:inputText id="volumeTon"
@@ -32,6 +34,7 @@
 
         <i:inputText label="#{applicationBundle['vehicleNumber']}"
                      value="#{transshipmentAct.vehicleNumber}"
+                     disabled="#{transshipmentAct.approved}"
                      styleClass="col s12 m3"/>
 
     </div>
@@ -64,7 +67,7 @@
                                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
                                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                            action="#{transshipmentActPositionEditor.prepare(cargoMovementEditor.createPosition())}"
-                                           rendered="#{accessLevels.canWrite()}">
+                                           rendered="#{accessLevels.canWrite() and not transshipmentAct.approved}">
                                 <i class="fa fa-plus-circle"/>
                                 <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                             </p:commandLink>
@@ -79,12 +82,12 @@
                                        update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
                                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                        action="#{transshipmentActPositionEditor.prepare(position)}">
-                            <i class="fa #{((accessLevels.canWrite() and not position.deleted) ? 'fa-pencil' : 'fa-info')}"/>
+                            <i class="fa #{((accessLevels.canWrite() and not position.deleted and not transshipmentAct.approved) ? 'fa-pencil' : 'fa-info')}"/>
                             <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                         </p:commandLink>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['batchNumber']}"
+                    <p:column headerText="#{applicationBundle['planBatch']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.planBatch.id}"/>
                     </p:column>
@@ -99,14 +102,16 @@
                         <h:outputText value="#{position.planBatch.shippingPeriod}"/>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['volumeTon']}"
-                              styleClass="numeric">
-                        <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}"/>
-                    </p:column>
-
                     <p:column headerText="#{applicationBundle['actNumberPrevious']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.previousTransshipmentAct.number}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['volumeTon']}"
+                              styleClass="numeric">
+                        <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}">
+                            <f:converter binding="#{bigDecimalCommaConverter}"/>
+                        </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['shipmentRequest']}"
@@ -119,10 +124,12 @@
                         <i class="fa fa-check" jsf:rendered="#{position.routeChangeIndicator}"/>
                     </p:column>
 
-                    <p:column styleClass="action" rendered="#{accessLevels.canWrite()}">
+                    <p:column styleClass="action"
+                              rendered="#{accessLevels.canWrite() and not transshipmentAct.approved}">
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
                                        process="@this"
                                        update="positionsTable
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:material
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
