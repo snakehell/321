@@ -1557,6 +1557,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && planBatch.getBusinessOperation().getShipmentCondition().isSea();
     }
 
+    public boolean commissionOilWithTransportationBySea() {
+        return planBatch != null
+                && planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
+                && planBatch.getBusinessOperation().getShipmentCondition().isSea();
+    }
+
     private void fillChosenTransshipmentAct(TransshipmentActTypeDto actType,
                                             ShipmentConditionDto shipmentCondition,
                                             RouteNodeDto transshipmentPoint,
@@ -1750,6 +1756,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         InspectionResult result = InspectionResult.createEmpty();
 
         if (commissionOilWithoutTransportationBySea()) {
+            return result;
+        }
+
+        if (commissionOilWithTransportationBySea()) {
             return result;
         }
 

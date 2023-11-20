@@ -138,6 +138,7 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['selectByFifo']}"
+                              rendered="#{not planBatchEditor.commissionOilWithTransportationBySea()}"
                               styleClass="action">
                         <i:selectBooleanCheckbox value="#{position.selectedByFifo}"
                                                  disabled="#{not empty position.transshipmentAct}">
@@ -151,7 +152,9 @@
                     <p:column headerText="#{applicationBundle['shippedVolume']}"
                               styleClass="numeric">
                         <i:inputText value="#{position.volume}"
-                                     disabled="#{not position.selectedByFifo or planBatchEditor.isPlanBatchContained(position.transshipmentAct)}">
+                                     disabled="#{not position.selectedByFifo
+                                                 or planBatchEditor.isPlanBatchContained(position.transshipmentAct)
+                                                 or planBatchEditor.commissionOilWithTransportationBySea()}">
                             <p:ajax event="change"
                                     process="@this"
                                     update=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable"
@@ -160,7 +163,7 @@
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="9">
+                        <p:column styleClass="total" colspan="#{not planBatchEditor.commissionOilWithTransportationBySea() ? '9' : '8'}">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>
