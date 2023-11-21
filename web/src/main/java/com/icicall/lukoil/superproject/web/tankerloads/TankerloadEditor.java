@@ -593,7 +593,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             if (tankerloadPosition.getPlanBatch() == null) {
                 return null;
             }
-            return tankerloadPosition.getPlanBatch().getProducer().getName();
+
+            return extractField(tankerloadPosition.getPlanBatch().getProducer(), CounterpartyDto::getName);
         }
 
         public boolean isManualRow() {
