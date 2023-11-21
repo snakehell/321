@@ -54,6 +54,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCri
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
@@ -481,7 +482,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     private void fillSalesPlaces() {
         if (planBatch.getMarket() != null && planBatch.getProducer() != null) {
-            availableSalesPlaces = salesPlaceService.getAllSalesPlacesForAddingToPlanBatch(planBatch);
+            SalesPlaceSearchCriteria searchCriteria = SalesPlaceSearchCriteria.builder()
+                    .market(planBatch.getMarket())
+                    .producer(planBatch.getProducer())
+                    .cargoType(planBatch.getCargoType())
+                    .build();
+            availableSalesPlaces = salesPlaceService.getAllSalesPlacesForAddingToPlanBatch(searchCriteria);
         }
     }
 

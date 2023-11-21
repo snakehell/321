@@ -1,13 +1,14 @@
 package com.icicall.lukoil.superproject.db.salesplaces;
 
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlacesForAddingToPlanBatchQuery;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import java.util.List;
 
 import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
+import static org.jooq.impl.DSL.noCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -25,15 +27,30 @@ public class SalesPlacesForAddingToPlanBatchQueryImpl implements SalesPlacesForA
     Jooq jooq;
 
     @Override
-    public List<SalesPlace> perform(@NonNull PlanBatchDto planBatch) {
+    public List<SalesPlace> perform(@NonNull SalesPlaceSearchCriteria searchCriteria) {
         var query = jooq.create()
                 .selectDistinct(SALES_PLACES.asterisk())
                 .from(CARGO_FLOWS)
                 .join(SALES_PLACES)
                 .on(SALES_PLACES.ID.eq(CARGO_FLOWS.SALES_PLACES_ID))
-                .where(CARGO_FLOWS.MARKET.eq(planBatch.getMarket().name())
-                        .and(CARGO_FLOWS.PRODUCER_ID.eq(planBatch.getProducer().getId()))
-                        .and(CARGO_FLOWS.CARGO_TYPE.eq(planBatch.getCargoType().name())));
+                .where(buildCondition(searchCriteria));
         return jooq.fetch(query, SalesPlace.class);
+    }
+
+    private Condition buildCondition(@NonNull SalesPlaceSearchCriteria searchCriteria) {
+        Condition condition = noCondition();
+
+        if (searchCriteria.getMarket() != null) {
+            condition = condition.and(CARGO_FLOWS.MARKET.eq(searchCriteria.getMarket().name()));
+        }
+
+        if (searchCriteria.getProducer() != null) {
+            condition = condition.and(CARGO_FLOWS.PRODUCER_ID.eq(searchCriteria.getProducer().getId()));
+        }
+
+        if (searchCriteria.getCargoType() != null) {
+            condition = condition.and(CARGO_FLOWS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+        return condition;
     }
 }
