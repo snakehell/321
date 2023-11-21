@@ -87,6 +87,14 @@
                             </div>
 
                             <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.salesPlace.name}">
+                                <h:outputText value="#{applicationBundle['salesPlace']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.filters.salesPlace.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
                                  jsf:rendered="#{not empty planBatchesManager.filters.purchaseContract}">
                                 <h:outputText value="#{applicationBundle['purchaseContract']}: "
                                               styleClass="label"/>
@@ -100,6 +108,34 @@
                                               styleClass="label"/>
                                 <h:outputText value="#{contractNamingHelper.getDocumentNumber(planBatchesManager.filters.salesContract)}"
                                               styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.shipmentCondition}">
+                                <h:outputText value="#{applicationBundle['shipmentCondition']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.filters.shipmentCondition.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.resourceOwners}">
+                                <h:outputText value="#{applicationBundle['resourceOwner']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.filters.resourceOwners}"
+                                              styleClass="value">
+                                    <f:converter converterId="CounterpartiesConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.transferStatuses}">
+                                <h:outputText value="#{applicationBundle['planBatchTransferStatus']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.filters.transferStatuses}"
+                                              styleClass="value">
+                                    <f:converter binding="#{transferStatusesConverter}"/>
+                                </h:outputText>
                             </div>
 
                             <div class="col s12 m4"
