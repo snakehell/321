@@ -184,6 +184,7 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public PlanBatchDto copy(Integer id) {
+        clickHiddenRedirectOnGeneralInfoTabButton();
         return copyStrategy.copy(planBatchService.get(id));
     }
 
