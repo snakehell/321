@@ -152,14 +152,17 @@
                     <p:column headerText="#{applicationBundle['shippedVolume']}"
                               styleClass="numeric">
                         <i:inputText value="#{position.volume}"
+                                     rendered="#{not planBatchEditor.commissionOilWithTransportationBySea()}"
                                      disabled="#{not position.selectedByFifo
-                                                 or planBatchEditor.isPlanBatchContained(position.transshipmentAct)
-                                                 or planBatchEditor.commissionOilWithTransportationBySea()}">
+                                                 or planBatchEditor.isPlanBatchContained(position.transshipmentAct)}">
                             <p:ajax event="change"
                                     process="@this"
                                     update=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable"
                                     partialSubmit="true"/>
                         </i:inputText>
+                        <h:outputText value="#{position.volume}"
+                                      rendered="#{planBatchEditor.commissionOilWithTransportationBySea()}"
+                                      styleClass="value"/>
                     </p:column>
 
                     <p:columnGroup type="footer">
