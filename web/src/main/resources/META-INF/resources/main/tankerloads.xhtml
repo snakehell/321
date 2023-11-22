@@ -17,7 +17,7 @@
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus"
                            var="LoadingStatusEnum"/>
 
-        <div id="tankerloadsContainer" class="wide-container">
+        <div id="tankerloadsContainer" class="extra-wide-container">
             <h:form id="tankerloadsForm">
                 <i:dataComponentWrapper id="tankerloadsWrapper"
                                         settingsHolder="#{workplaceSettingsHolder}"
@@ -134,7 +134,7 @@
                                  var="reportItem"
                                  paginator="true"
                                  pageLinks="5"
-                                 rows="20"
+                                 rows="100"
                                  draggableColumns="true"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
