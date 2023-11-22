@@ -58,6 +58,8 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     BusinessOperationDto businessOperation;
     ReadinessStatus readinessStatus;
     String departurePointName;
+    String consigneeName;
+    String subConsigneeName;
 
     boolean transportable;
     boolean selected;

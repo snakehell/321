@@ -870,6 +870,14 @@
                                 <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
                             </h:outputText>
                         </p:column>
+
+                        <p:column id="consignee"
+                                  headerText="#{applicationBundle['consignee']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('consignee')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{consigneeNamingHelper.getConsigneeFullName(item.subConsigneeName, item.consigneeName)}">
+                            <h:outputText value="#{consigneeNamingHelper.getConsigneeFullName(item.subConsigneeName, item.consigneeName)}"/>
+                        </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>
             </h:form>

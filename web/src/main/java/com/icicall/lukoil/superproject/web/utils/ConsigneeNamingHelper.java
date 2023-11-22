@@ -30,8 +30,16 @@ public class ConsigneeNamingHelper {
             return consigneeName;
         }
 
+        return getConsigneeFullName(transportationOrder.getSubConsignee().getName(), consigneeName);
+    }
+
+    public String getConsigneeFullName(String subConsigneeName, String consigneeName) {
+        if (subConsigneeName == null) {
+            return consigneeName;
+        }
+
         return String.format("%s %s %s",
-                transportationOrder.getSubConsignee().getName(),
+                subConsigneeName,
                 applicationBundle.getString("forLowerCase"),
                 consigneeName);
     }

@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
+import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
@@ -120,6 +121,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
             = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
     private static final RouteNodes DEPARTURE_POINT = ROUTE_NODES.as("departure_point");
     private static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
+    private static final Counterparties CONSIGNEE = COUNTERPARTIES.as("consignee");
+    private static final Counterparties SUB_CONSIGNEE = COUNTERPARTIES.as("sub_consignee");
 
     Jooq jooq;
 
@@ -210,7 +213,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         SALES_PLACES.NAME,
                         PLAN_BATCHES.READINESS_STATUS,
-                        subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField))
+                        subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField),
+                        CONSIGNEE.NAME,
+                        SUB_CONSIGNEE.NAME)
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -238,6 +243,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                 .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
                             .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                     .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
+                .leftJoin(CONSIGNEE).on(PLAN_BATCHES.CONSIGNEE_ID.eq(CONSIGNEE.ID))
+                .leftJoin(SUB_CONSIGNEE).on(PLAN_BATCHES.SUB_CONSIGNEE_ID.eq(SUB_CONSIGNEE.ID))
                 .outerApply(currentRequestStatus)
                 .outerApply(currentPaymentAssignmentRequestStatus)
                 .outerApply(currentRouteTelegramRequestStatus)
@@ -318,6 +325,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .businessOperation(buildBusinessOperation(row, BUSINESS_OPERATIONS))
                 .readinessStatus(row.get(PLAN_BATCHES.READINESS_STATUS, readinessStatusConverter))
                 .subsoilTractsVolumesWithLicence(subsoilTractsVolumesWithLicence)
+                .consigneeName(row.get(CONSIGNEE.NAME))
+                .subConsigneeName(row.get(SUB_CONSIGNEE.NAME))
                 .build();
     }
 
