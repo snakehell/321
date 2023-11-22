@@ -677,7 +677,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public boolean isShipmentsTableVisible() {
         ShipmentConditionDto shipmentCondition = planBatch.getBusinessOperation().getShipmentCondition();
 
-        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION && shipmentCondition.isPipe()) {
+        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION && shipmentCondition.isPipe()
+                || planBatch.getPlanBatchType() == PURCHASING_BATCH) {
+
             return false;
         }
 
@@ -1668,8 +1670,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     private ShipmentConditionDto resolveFirstTransportLegShipmentCondition() {
         return planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                ? planBatch.getBusinessOperation().getShipmentCondition()
-                : shipmentConditions.getByCode(PIPE);
+                || planBatch.getPlanBatchType() == PURCHASING_BATCH
+                    ? planBatch.getBusinessOperation().getShipmentCondition()
+                    : shipmentConditions.getByCode(PIPE);
     }
 
     public TransshipmentActDto createAcceptanceAct() {
@@ -1688,7 +1691,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         if ((planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION && shipmentCondition.isPipe())
-                || (planBatch.getPlanBatchType() == AGENT_OIL && market == INTERNAL)) {
+                || (planBatch.getPlanBatchType() == AGENT_OIL && market == INTERNAL)
+                || (planBatch.getPlanBatchType() == PURCHASING_BATCH)) {
 
             transshipmentPoint = planBatch.getDestinationPoint();
             destinationPoint = planBatch.getDestinationPoint();
