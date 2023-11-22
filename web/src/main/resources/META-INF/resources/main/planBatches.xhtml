@@ -757,7 +757,7 @@
                                   headerText="#{applicationBundle['order']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('order')}"
                                   styleClass="short-text preformatted #{planBatchesManager.shouldBeHighlighted(item) ? 'modified' : ''} #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.lastUnloadedOrder.number}">
+                                  sortBy="#{item.transportationOrderHyperLinkLabel}">
                             <i:editorHandle id="transportDocumentTabId"
                                             editor="planBatchEditorForm:planBatchEditor"
                                             object="#{planBatchesManager.getAndOpenTransportDocumentsTab(item.id)}"
@@ -765,12 +765,12 @@
                                             renderAfterSave="planBatchesForm"
                                             afterSave="#{planBatchesManager.update()}"
                                             rendered="#{item.lastUnloadedOrder eq null or item.lastUnloadedOrder.transportationOrderType eq 'SINGLE'}"
-                                            label="#{planBatchesManager.getLabelForTransportationOrderHyperlink(item)}"/>
+                                            label="#{item.transportationOrderHyperLinkLabel}"/>
                             <i:popupHandle popup=":transportationOrderMultiplePlacementPopup"
                                            listener="#{transportationOrderMultiplePlacementPopup.prepare(planBatchesManager.filters, item.lastUnloadedOrder, item.id)}"
                                            render=":transportationOrderMultiplePlacementPopup:content"
                                            rendered="#{item.lastUnloadedOrder ne null and item.lastUnloadedOrder.transportationOrderType eq 'MULTIPLE'}"
-                                           label="#{planBatchesManager.getLabelForTransportationOrderHyperlink(item)}"/>
+                                           label="#{item.transportationOrderHyperLinkLabel}"/>
                         </p:column>
 
                         <p:column id="paymentAssignmentNumber"

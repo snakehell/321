@@ -54,6 +54,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     String customCargoDeclaration;
     String temporaryCustomCargoDeclaration;
     TransportationOrderDto lastUnloadedOrder;
+    String transportationOrderHyperLinkLabel;
     BusinessOperationDto businessOperation;
     ReadinessStatus readinessStatus;
     String departurePointName;
