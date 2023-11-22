@@ -94,6 +94,9 @@
             <super:counterpartyChooser id="producer"
                                        value="#{planBatch.producer}"
                                        label="#{applicationBundle['producer']}"
+                                       roles="#{planBatch.cargoType eq CargoType.OIL_PRODUCT
+                                                    ? [Role.NPZ]
+                                                    : [Role.NGDO]}"
                                        onChange="onProducerChange()"
                                        required="#{planBatchType ne PlanBatchType.OIL_PRODUCTS}"
                                        styleClass="col s12 m6"/>
