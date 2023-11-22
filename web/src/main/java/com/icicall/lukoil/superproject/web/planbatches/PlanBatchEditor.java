@@ -653,11 +653,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                                 .orElse(null);
                     }
 
+                    boolean selectedByFifo = extractField(transshipmentAct,
+                            TransshipmentActDto::isSelectedByFifo,
+                            !commissionOilWithTransportationBySea());
+
                     return TankerloadPositionTransshipmentActDto.builder()
                             .transshipmentAct(transshipmentAct)
                             .tankerloadPosition(p)
                             .volume(getPositionVolume(transshipmentAct))
-                            .selectedByFifo(extractField(transshipmentAct, TransshipmentActDto::isSelectedByFifo, true))
+                            .selectedByFifo(selectedByFifo)
                             .build();
                 })
                 .collect(Collectors.toList());
