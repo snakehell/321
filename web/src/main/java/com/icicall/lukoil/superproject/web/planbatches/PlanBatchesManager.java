@@ -114,6 +114,7 @@ public class PlanBatchesManager implements Serializable {
         if (filters.isFilledCorrectly()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
             fillModifiedPlanBatches();
+            fillLabelsForTransportationOrders();
             sortItems(items);
         }
     }
@@ -131,6 +132,7 @@ public class PlanBatchesManager implements Serializable {
         allSelected = false;
         items = planBatchService.getReports(filters.toSearchCriteria());
         fillModifiedPlanBatches();
+        fillLabelsForTransportationOrders();
         sortItems();
         filters.save();
     }
@@ -161,6 +163,13 @@ public class PlanBatchesManager implements Serializable {
         modifiedPlanBatches = items.stream()
                 .filter(modifyDeterminer::isModified)
                 .collect(Collectors.toUnmodifiableList());
+    }
+
+    private void fillLabelsForTransportationOrders() {
+        for (PlanBatchReportDto planBatch : items) {
+            planBatch.setTransportationOrderHyperLinkLabel(
+                    getLabelForTransportationOrderHyperlink(planBatch));
+        }
     }
 
     public PlanBatchDto getAndOpenTransportDocumentsTab(Integer id) {
@@ -214,7 +223,7 @@ public class PlanBatchesManager implements Serializable {
         return Collections.emptyList();
     }
 
-    public String getLabelForTransportationOrderHyperlink(PlanBatchReportDto planBatch) {
+    private String getLabelForTransportationOrderHyperlink(PlanBatchReportDto planBatch) {
         TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
 
         if (canBeOrderCreated(planBatch) || canBeOrderCorrected(planBatch)) {
