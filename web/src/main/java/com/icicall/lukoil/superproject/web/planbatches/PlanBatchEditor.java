@@ -1980,14 +1980,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         public BigDecimal getQuantity() {
-            if (planBatch.getPlanBatchType() != PlanBatchType.AGENT_OIL
-                    && this.planBatch.getTransportationOrder() != null
-                    && this.planBatch.getTransportationOrder().getQuantityOut() != null) {
+            if (planBatch.getPlanBatchType() == AGENT_OIL
+                    && planBatch.getTransportationOrder() != null
+                    && planBatch.getTransportationOrder().getQuantityOut() != null) {
 
-                return this.planBatch.getTransportationOrder().getQuantityOut();
+                return planBatch.getTransportationOrder().getQuantityOut();
             }
 
-            return AmountUtils.getVolumeByUomKsssCode(this.planBatch.getAmount(), KsssCodeConstants.Uom.TON);
+            return AmountUtils.getVolumeByUomKsssCode(planBatch.getAmount(), TON);
         }
     }
 
