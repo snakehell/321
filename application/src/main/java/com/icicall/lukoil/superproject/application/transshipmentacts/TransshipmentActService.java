@@ -123,8 +123,7 @@ public class TransshipmentActService {
 
         transshipmentActDto.setOperation(getTransshipmentActOperation(transshipmentActDto));
 
-        if (statusChangedToApproval && !everBeenApproved) {
-
+        if (statusChangedToApproval) {
             if (transshipmentActDto.getCargoType() == CargoType.OIL
                     && isNeedToCreatePipeAcceptanceAct(transshipmentActDto)) {
 
@@ -238,7 +237,8 @@ public class TransshipmentActService {
 
     private boolean isNeedToCreatePipeAcceptanceAct(TransshipmentActDto transshipmentAct) {
         return isBillOfLandingDocumentType(transshipmentAct)
-                && isSameCommissionOilWithTransportationBySeaPositions(transshipmentAct);
+                && isSameCommissionOilWithTransportationBySeaPositions(transshipmentAct)
+                && isAllPositionsWithEmptyPreviousTransshipmentAct(transshipmentAct);
     }
 
     private boolean isStatusChangedToApproval(TransshipmentActDto transshipmentAct, Approval currentApproval) {
