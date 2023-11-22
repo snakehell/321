@@ -49,10 +49,15 @@ public class CreatePlanBatchPopup implements Serializable {
     List<CargoType> cargoTypes = Collections.emptyList();
 
     public boolean prepare() {
-        planBatchType = null;
-        businessOperation = null;
-        businessOperations = Collections.emptyList();
-        cargoTypes = Collections.emptyList();
+        if (availableCargoTypes.isAvailable(CargoType.OIL_PRODUCT)
+                && availableCargoTypes.getValues().size() == 1) {
+
+            planBatchType = PlanBatchType.OIL_PRODUCTS;
+        } else {
+            planBatchType = null;
+        }
+
+        onPlanBatchTypeChange();
         return true;
     }
 
