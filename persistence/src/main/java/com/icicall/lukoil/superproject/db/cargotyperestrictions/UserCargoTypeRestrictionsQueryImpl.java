@@ -29,7 +29,7 @@ public class UserCargoTypeRestrictionsQueryImpl implements UserCargoTypeRestrict
         val userCargoTypeRestrictions = buildUserCargoTypeRestrictions(username);
 
         return jooq.create()
-                .select(userCargoTypeRestrictions.field(CARGO_TYPE))
+                .selectDistinct(userCargoTypeRestrictions.field(CARGO_TYPE))
                 .from(userCargoTypeRestrictions)
                 .fetch(r -> r.get(userCargoTypeRestrictions.field(CARGO_TYPE), cargoTypeConverter));
     }
