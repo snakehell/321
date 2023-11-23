@@ -38,7 +38,9 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
@@ -362,6 +364,11 @@ public class CargoMovementManager implements Serializable {
         }
 
         public CargoMovementSearchCriteria toSearchCriteria() {
+            //TODO: replace with faces converter
+            val vehicleNumbers = StringUtils.hasText(vehicleNumber)
+                    ? List.of(vehicleNumber.trim().split("\\s+"))
+                    : null;
+
             return CargoMovementSearchCriteria.builder()
                     .reportDataType(reportDataType)
                     .cargoType(cargoType)
@@ -371,7 +378,7 @@ public class CargoMovementManager implements Serializable {
                     .shipmentCondition(shipmentCondition)
                     .tanker(tanker)
                     .routeTelegram(routeTelegram)
-                    .vehicleNumber(vehicleNumber)
+                    .vehicleNumbers(vehicleNumbers)
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
                     .documentNumber(documentNumber)

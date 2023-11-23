@@ -66,6 +66,7 @@ import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
+import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
@@ -267,9 +268,16 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         if (searchCriteria.getTanker() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
         }
-        if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())) {
+            val vehicleNumbers = searchCriteria.getVehicleNumbers()
+                    .stream()
+                    .filter(StringUtils::hasText)
+                    .map(s -> s.trim().toLowerCase())
+                    .distinct()
+                    .collect(Collectors.toList());
+
             condition = condition.and(
-                    TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.equalIgnoreCase(searchCriteria.getVehicleNumber().trim()));
+                    lower(TRANSSHIPMENT_ACTS.VEHICLE_NUMBER).in(vehicleNumbers));
         }
         if (searchCriteria.getOperation() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.OPERATION.eq(searchCriteria.getOperation().name()));
