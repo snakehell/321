@@ -24,10 +24,12 @@ import org.jooq.Select;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -44,6 +46,7 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
@@ -153,9 +156,16 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
             val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getRouteTelegram().trim());
             condition = condition.and(SHIPMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate));
         }
-        if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {
+        if (!CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())) {
+            val vehicleNumbers = searchCriteria.getVehicleNumbers()
+                    .stream()
+                    .filter(StringUtils::hasText)
+                    .map(s -> s.trim().toLowerCase())
+                    .distinct()
+                    .collect(Collectors.toList());
+
             condition =
-                    condition.and(SHIPMENTS.VEHICLE_NUMBER.equalIgnoreCase(searchCriteria.getVehicleNumber().trim()));
+                    condition.and(lower(SHIPMENTS.VEHICLE_NUMBER).in(vehicleNumbers));
         }
         if (searchCriteria.getSinceDate() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getSinceDate()));

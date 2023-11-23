@@ -25,7 +25,7 @@ public class CargoMovementSearchCriteria {
     ShipmentConditionDto shipmentCondition;
     TankerDto tanker;
     String routeTelegram;
-    String vehicleNumber;
+    List<String> vehicleNumbers;
     Operation operation;
     LocalDate sinceDate;
     LocalDate tillDate;

@@ -124,14 +124,6 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.vehicleNumber}">
-                                <h:outputText value="#{applicationBundle['vehicleNumber']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.vehicleNumber}"
-                                              styleClass="value"/>
-                            </div>
-
-                            <div class="col s12 m4"
                                  jsf:rendered="#{not empty cargoMovementManager.filters.documentNumber}">
                                 <h:outputText value="#{applicationBundle['documentNumber']}: "
                                               styleClass="label"/>
