@@ -1769,6 +1769,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         InspectionResult result = InspectionResult.createEmpty();
 
+        TankerloadDto tankerload = position.getTankerloadPosition().getTankerload();
+        if (tankerload.getTanker() != null && tankerload.getTanker().isDraft()) {
+            result.addError(messagesBundle.getString("needToSelectTankerWithoutDraftAttribute"));
+        }
+
         if (commissionOilWithoutTransportationBySea()) {
             return result;
         }
