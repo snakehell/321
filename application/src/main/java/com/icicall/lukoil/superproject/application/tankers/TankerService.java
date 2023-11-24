@@ -1,10 +1,13 @@
 package com.icicall.lukoil.superproject.application.tankers;
 
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequestStatus;
 import lombok.AccessLevel;
@@ -30,6 +33,7 @@ public class TankerService {
     TankerMapper mapper;
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<Tanker> requestedEntitiesFindQuery;
+    IntegrationResponseProcessableCheckQuery<Tanker> integrationResponseProcessableCheckQuery;
 
     @Transactional
     public Tanker save(TankerDto dto) {
@@ -59,5 +63,11 @@ public class TankerService {
 
     public Optional<Tanker> find(TankerSearchCriteria searchCriteria) {
         return tankers.find(searchCriteria);
+    }
+
+    public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
+                                                           IntegrationRequestResponse response) {
+        return integrationResponseProcessableCheckQuery.perform(
+                integrationRequest, response.getEntityId(), response.getMessageTimestamp());
     }
 }
