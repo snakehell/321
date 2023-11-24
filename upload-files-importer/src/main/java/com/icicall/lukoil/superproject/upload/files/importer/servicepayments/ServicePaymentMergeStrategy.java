@@ -131,7 +131,7 @@ public class ServicePaymentMergeStrategy
         servicePayment.setTaxSum(convertToVolume(dto.getTax()));
         servicePayment.setTaxRate(ConversionUtils.convertToBigDecimal(dto.getTaxRate())
                 .map(p -> p.movePointRight(2))
-                .orElse(null));
+                .orElse(BigDecimal.ZERO));
         servicePayment.setTotalSum(convertToVolume(dto.getTotalSum()));
         servicePayment.setTariffRate(convertToVolume(dto.getTariffRate()));
 

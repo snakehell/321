@@ -11,6 +11,7 @@ import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -34,6 +35,13 @@ public class IntegrationRequestBody {
     @Column(name = "integration_request_id", columnDefinition = "uuid", nullable = false)
     @NotNull
     UUID integrationRequestId;
+
+    /**
+     * Метка времени создания запроса.
+     */
+    @Column(name = "timestamp", nullable = false)
+    @NotNull
+    Instant timestamp = Instant.now();
 
     /**
      * Содержимое сообщения в сериализованном виде (JSON).
