@@ -4,9 +4,10 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderIntegrationService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
@@ -27,6 +28,7 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
 import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
@@ -85,7 +87,7 @@ public class PlanBatchesManager implements Serializable {
     final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
-    final TransportationOrderService transportationOrderService;
+    final TransportationOrderIntegrationService transportationOrderIntegrationService;
     final BusinessOperations businessOperationsKeeper;
     final DataTableContextSorter<PlanBatchReportDto> dataTableContextSorter;
     final CounterpartyService counterpartyService;
@@ -211,14 +213,14 @@ public class PlanBatchesManager implements Serializable {
 
     public Collection<RequestHistory> getPaymentAssignmentRequestHistory(UUID transportationOrderId) {
         if (transportationOrderId != null) {
-            return transportationOrderService.getPaymentAssignmentRequestHistory(transportationOrderId);
+            return transportationOrderIntegrationService.getPaymentAssignmentRequestHistory(transportationOrderId);
         }
         return Collections.emptyList();
     }
 
     public Collection<RequestHistory> getRouteTelegramRequestHistory(UUID transportationOrderId) {
         if (transportationOrderId != null) {
-            return transportationOrderService.getRouteTelegramRequestHistory(transportationOrderId);
+            return transportationOrderIntegrationService.getRouteTelegramRequestHistory(transportationOrderId);
         }
         return Collections.emptyList();
     }
@@ -332,11 +334,20 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void exportPaymentAssignment(UUID transportationOrderId) {
-        transportationOrderService.exportPaymentAssignment(transportationOrderId);
+        transportationOrderIntegrationService.exportPaymentAssignment(transportationOrderId);
     }
 
     public void exportRouteTelegram(UUID transportationOrderId) {
-        transportationOrderService.exportRouteTelegram(transportationOrderId);
+        transportationOrderIntegrationService.exportRouteTelegram(transportationOrderId);
+    }
+
+    public void delete(Integer planBatchId) {
+        RequestResult<PlanBatch> result = planBatchService.markDeleted(planBatchId);
+
+        if (result.isFailure() && !result.getMessages().isEmpty()) {
+            result.getMessages()
+                    .forEach(m -> Toasts.showError(messagesBundle.getString(m)));
+        }
     }
 
     public void onSubsoilTractIncludedChange() {
@@ -372,6 +383,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<SubsoilTractDto> subsoilTractFilter;
         WorkplaceFilter<Boolean> subsoilTractsIncludedFilter;
         WorkplaceFilter<Market> marketFilter;
+        WorkplaceFilter<Boolean> showDeletedFilter;
 
         final String userId;
         final String userName;
@@ -394,6 +406,7 @@ public class PlanBatchesManager implements Serializable {
         SubsoilTractDto subsoilTract;
         Boolean subsoilTractsIncluded;
         Market market;
+        boolean showDeleted;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -474,6 +487,7 @@ public class PlanBatchesManager implements Serializable {
             subsoilTractFilter = new WorkplaceFilter<>("subsoilTractFilter", subsoilTractFilterConverter);
             subsoilTractsIncludedFilter = WorkplaceFilter.ofBoolean("subsoilTractsIncludedFilter");
             marketFilter = new WorkplaceFilter<>("marketFilter", marketFilterConverter);
+            showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
@@ -521,6 +535,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             market = workplaceSettings.getFilterValue(marketFilter)
                     .orElse(null);
+            showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
+                    .orElse(false);
         }
 
         void save() {
@@ -543,6 +559,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(subsoilTractFilter, subsoilTract);
             workplaceSettings.setFilterValue(subsoilTractsIncludedFilter, subsoilTractsIncluded);
             workplaceSettings.setFilterValue(marketFilter, market);
+            workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.save();
         }
 
@@ -572,6 +589,7 @@ public class PlanBatchesManager implements Serializable {
                     .subsoilTract(subsoilTract)
                     .subsoilTractsIncluded(subsoilTractsIncluded)
                     .market(market)
+                    .showDeleted(showDeleted)
                     .build();
         }
 

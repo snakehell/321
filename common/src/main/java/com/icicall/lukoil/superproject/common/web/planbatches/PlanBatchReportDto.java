@@ -57,12 +57,14 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     String transportationOrderHyperLinkLabel;
     BusinessOperationDto businessOperation;
     ReadinessStatus readinessStatus;
+    boolean deleted;
     String departurePointName;
     String consigneeName;
     String subConsigneeName;
 
     boolean transportable;
     boolean selected;
+    boolean hasLinkedDocuments;
 
     public boolean isCompleteDocument() {
         return readinessStatus == ReadinessStatus.COMPLETE;
@@ -70,6 +72,10 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
 
     @Builder.Default
     List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsVolumesWithLicence = new ArrayList<>();
+
+    public boolean canBeDeleted() {
+        return !deleted && !hasLinkedDocuments;
+    }
 
     @FieldNameConstants
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
