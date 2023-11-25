@@ -383,6 +383,10 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 builder.ccd(position.getTransshipmentAct().getCustomsCargoDeclaration());
             }
 
+            if (StringUtils.hasText(position.getTransshipmentAct().getVehicleNumber())) {
+                builder.vehicleNumber(position.getTransshipmentAct().getVehicleNumber());
+            }
+
             builder.routeChangeIndicator(position.getRouteChangeIndicator())
                     .uom(position.getAmount().getUom().getId())
                     .uomCode(position.getAmount().getUom().getCode())
