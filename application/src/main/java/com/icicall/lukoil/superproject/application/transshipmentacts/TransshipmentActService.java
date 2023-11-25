@@ -209,6 +209,7 @@ public class TransshipmentActService {
                 .actionType(ActionType.RECEIPT)
                 .cargoType(CargoType.OIL_PRODUCT)
                 .shipmentIds(shipmentIds)
+                .excludedTransshipmentActId(transshipmentAct.getId())
                 .build();
 
         var receiptActs = getActs(searchCriteria);
