@@ -32,6 +32,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Faces;
 import org.omnifaces.util.Messages;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -302,16 +303,16 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
         RequestResult<TransshipmentActDto> result = transshipmentActService.save(transshipmentAct);
 
-        List<String> messages = result.getMessages();
-        if (!messages.isEmpty()) {
-            printMessages(messages, result.isFailure());
+        if (!CollectionUtils.isEmpty(result.getMessages())) {
+            printMessages(result.getMessages(), result.isFailure());
         }
 
         if (result.isFailure()) {
-            if (!messages.isEmpty()) {
-                Messages.addGlobalError(messages.get(0));
-            }
-            Faces.validationFailed();
+            val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
+                    .stream()
+                    .filter(StringUtils::hasText)
+                    .collect(Collectors.joining(System.lineSeparator()));
+            Messages.addGlobalError(messages);
         }
     }
 

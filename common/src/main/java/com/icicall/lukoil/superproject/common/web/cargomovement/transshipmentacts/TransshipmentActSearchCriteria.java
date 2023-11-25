@@ -29,4 +29,5 @@ public class TransshipmentActSearchCriteria {
     TransshipmentActTypeDto actType;
     ShipmentConditionDto shipmentCondition;
     Collection<UUID> shipmentIds;
+    UUID excludedTransshipmentActId;
 }
