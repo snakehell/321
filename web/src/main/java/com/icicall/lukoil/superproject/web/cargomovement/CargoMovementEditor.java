@@ -37,6 +37,7 @@ import org.omnifaces.util.Faces;
 import org.omnifaces.util.Messages;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -60,6 +61,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 
@@ -269,16 +271,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private boolean isAllPositionsHaveUniqueShipments() {
         var activePositions = getActivePositions();
 
-        var shipments = ObjectUtils.extractElementFieldsToCollection(
-                activePositions,
-                TransshipmentActPositionDto::getShipment,
-                HashSet::new);
+        var uniqueShipmentsWithContainerNumbers = activePositions.stream()
+                .map(pos -> Pair.of(pos.getShipment(), extractField(pos.getContainerNumber(), Function.identity(), "")))
+                .distinct()
+                .count();
 
-        if (CollectionUtils.isEmpty(shipments)) {
-            return true;
-        }
-
-        return shipments.size() == activePositions.size();
+        return uniqueShipmentsWithContainerNumbers == activePositions.size();
     }
 
     private boolean isSameNominationPositions() {
