@@ -11,6 +11,8 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransportationType"
+                       var="TransportationType"/>
 
     <c:set var="transshipmentAct"
            value="#{cargoMovementEditor.transshipmentAct}"/>
@@ -24,6 +26,20 @@
                                                           disabled="#{cargoMovementEditor.materialFieldDisabled or transshipmentAct.approved}"
                                                           styleClass="col s12 m6"/>
 
+        <super:tankerChooser id="tanker"
+                             label="#{applicationBundle['tanker']}"
+                             value="#{transshipmentAct.tanker}"
+                             disabled="#{transshipmentAct.approved}"
+                             rendered="#{transshipmentAct.shipmentCondition.transportationType eq TransportationType.WATER}"
+                             draft="#{false}"
+                             styleClass="col s12 m6"/>
+
+        <i:inputText label="#{applicationBundle['vehicleNumber']}"
+                     value="#{transshipmentAct.vehicleNumber}"
+                     disabled="#{transshipmentAct.approved}"
+                     rendered="#{transshipmentAct.shipmentCondition.transportationType ne TransportationType.WATER}"
+                     styleClass="col s12 m6"/>
+
         <i:inputText id="volumeTon"
                      value="#{cargoMovementEditor.volumeTon}"
                      label="#{applicationBundle['volumeTon']}"
@@ -31,11 +47,6 @@
                      styleClass="col s12 m3">
             <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
         </i:inputText>
-
-        <i:inputText label="#{applicationBundle['vehicleNumber']}"
-                     value="#{transshipmentAct.vehicleNumber}"
-                     disabled="#{transshipmentAct.approved}"
-                     styleClass="col s12 m3"/>
 
     </div>
 
