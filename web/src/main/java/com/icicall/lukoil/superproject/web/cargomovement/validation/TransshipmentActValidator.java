@@ -1,0 +1,199 @@
+package com.icicall.lukoil.superproject.web.cargomovement.validation;
+
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.data.util.Pair;
+import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+
+import java.io.Serializable;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
+
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TransshipmentActValidator {
+    TransshipmentActService transshipmentActService;
+
+    public TransshipmentActValidatorMessage validateTransshipmentAct(TransshipmentActDto transshipmentAct) {
+        if (isEmptyPositions(transshipmentAct)) {
+            return buildErrorMessage("needAtLeastOnePositionInTransshipmentAct");
+        }
+
+        if (!allPositionsHaveVolume(transshipmentAct)) {
+            return buildErrorMessage("needToFillVolumeForAllPositionsInTransshipmentAct");
+        }
+
+        var activePositions = transshipmentAct.getPositions()
+                .stream()
+                .filter(pos -> !pos.isDeleted())
+                .collect(Collectors.toList());
+
+        if (isSeaShipment(transshipmentAct) && !isSameNominationPositions(activePositions)) {
+            return buildErrorMessage("incompatibleNominationPositionsInBillOfLadingPosition");
+        }
+
+        boolean isOutside = transshipmentAct.getActType().isOutside();
+
+        if (isOutside) {
+            return TransshipmentActValidatorMessage.empty();
+        }
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+            if (!isAllPositionsHaveUniqueShipments(activePositions)) {
+                return buildErrorMessage("allPositionsMustHaveUniqueShipments");
+            }
+
+            var errorMessage = isAllPositionsHaveShipmentFieldCorrespondingWithPreviousAct(activePositions);
+            if (!errorMessage.isEmpty()) {
+                return errorMessage;
+            }
+        }
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL) {
+            if (!isAllPlanBatchesFromPositionsHaveSameBusinessOperation(activePositions)) {
+                return buildErrorMessage("thereAreDifferentBusinessOperationsInPlanBatches");
+            }
+
+            if (!isAllPositionsHaveUniquePlanBatches(activePositions)) {
+                return buildErrorMessage("allPositionsMustHaveUniquePlanBatches");
+            }
+        }
+
+        return TransshipmentActValidatorMessage.empty();
+    }
+
+    private boolean isEmptyPositions(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .allMatch(TransshipmentActPositionDto::isDeleted);
+    }
+
+    private boolean allPositionsHaveVolume(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .allMatch(t -> t.getAmount() != null);
+    }
+
+    private boolean isSameNominationPositions(List<TransshipmentActPositionDto> activePositions) {
+        return activePositions.stream()
+                .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .filter(Objects::nonNull)
+                .map(ActPosition::new)
+                .distinct()
+                .count() < 2;
+    }
+
+    private boolean isSeaShipment(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct != null
+                && transshipmentAct.getActType().getActionType() == ActionType.DISPATCH
+                && transshipmentAct.getShipmentCondition().isSea();
+    }
+
+    private boolean isAllPositionsHaveUniqueShipments(List<TransshipmentActPositionDto> activePositions) {
+        var uniqueShipmentsWithContainerNumbers = activePositions.stream()
+                .map(pos -> Pair.of(pos.getShipment(), extractField(pos.getContainerNumber(), Function.identity(), "")))
+                .distinct()
+                .count();
+
+        return uniqueShipmentsWithContainerNumbers == activePositions.size();
+    }
+
+    /**
+     * Метод проверяет соответствие поля {@code shipment} в {@link TransshipmentActPositionDto}
+     * с позициями Первичного документа предыдущего плеча {@code previousTransshipmentAct}.
+     *
+     * @return true - если у позиций Первичного документа поле
+     *         {@code previousTransshipmentAct} == null в {@link TransshipmentActPositionDto}
+     *         или у всех позиций указанная отгрузка
+     *         присутствует в позициях первичного документа предыдущего плеча<br>
+     *         иначе false
+     */
+    private TransshipmentActValidatorMessage isAllPositionsHaveShipmentFieldCorrespondingWithPreviousAct(
+            List<TransshipmentActPositionDto> activePositions) {
+        //TODO investigate approach to improve performance within getting positions data from previous act
+        var previousTransshipmentActs = activePositions.stream()
+                .map(TransshipmentActPositionDto::getPreviousTransshipmentAct)
+                .filter(Objects::nonNull)
+                .map(TransshipmentActDto::getId)
+                .map(transshipmentActService::get)
+                .collect(Collectors.toList());
+
+        for (TransshipmentActPositionDto pos : activePositions) {
+            if (pos.getPreviousTransshipmentAct() == null) {
+                continue;
+            }
+
+            boolean isPresentShipmentInPreviousAct = previousTransshipmentActs.stream()
+                    .filter(prevAct -> prevAct.equals(pos.getPreviousTransshipmentAct()))
+                    .flatMap(prevAct -> prevAct.getPositions().stream())
+                    .map(TransshipmentActPositionDto::getShipment)
+                    .collect(Collectors.toSet())
+                    .contains(pos.getShipment());
+
+            if (!isPresentShipmentInPreviousAct) {
+                return buildErrorMessage("shipmentInActsPositionDoesNotExistInPreviousTransshipmentAct",
+                        List.of(pos.getPreviousTransshipmentAct().getNumber()));
+            }
+        }
+
+        return TransshipmentActValidatorMessage.empty();
+    }
+
+    private boolean isAllPlanBatchesFromPositionsHaveSameBusinessOperation(
+            List<TransshipmentActPositionDto> activePositions) {
+        return activePositions.stream()
+                .map(TransshipmentActPositionDto::getPlanBatch)
+                .filter(Objects::nonNull)
+                .map(PlanBatchDto::getBusinessOperation)
+                .distinct()
+                .count() == 1;
+    }
+
+    private boolean isAllPositionsHaveUniquePlanBatches(
+            List<TransshipmentActPositionDto> activePositions) {
+        var planBatches = ObjectUtils.extractElementFieldsToCollection(
+                activePositions,
+                TransshipmentActPositionDto::getPlanBatch,
+                HashSet::new);
+
+        if (CollectionUtils.isEmpty(planBatches)) {
+            return true;
+        }
+
+        return planBatches.size() == activePositions.size();
+    }
+
+    @EqualsAndHashCode
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    private static class ActPosition implements Serializable {
+        LoadingInstructionDto loadingInstruction;
+        TankerloadDto tankerload;
+        Integer billOfLadingPlanNumber;
+
+        private ActPosition(TankerloadPositionDto tankerloadPosition) {
+            this.loadingInstruction = tankerloadPosition.getLoadingInstruction();
+            this.tankerload = tankerloadPosition.getTankerload();
+            this.billOfLadingPlanNumber = tankerloadPosition.getBillOfLadingPlanNumber();
+        }
+    }
+}

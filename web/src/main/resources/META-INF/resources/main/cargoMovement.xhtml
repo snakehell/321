@@ -352,6 +352,17 @@
                                 <i class="fa fa-exchange"/>
                             </i:popupHandle>
                         </i:toolbarItem>
+
+                        <i:toolbarItem>
+                            <p:commandLink action="#{cargoMovementManager.approveSelectedDocuments()}"
+                                           process="@this"
+                                           title="#{applicationBundle['approveAllSelectedRows']}"
+                                           styleClass="btn-flat waves-effect"
+                                           update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                           partialSubmit="true">
+                                <i class="fa fa-check-square-o"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
                     </f:facet>
 
                     <p:columnToggler datasource="cargoMovementTable"

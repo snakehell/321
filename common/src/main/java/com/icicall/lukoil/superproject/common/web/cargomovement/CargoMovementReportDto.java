@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.cargomovement;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -24,6 +25,7 @@ import java.util.UUID;
 public class CargoMovementReportDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
+    ApprovalStatus approvalStatus;
     TransshipmentActTypeDto actType;
     TransferStatus transferStatus;
     ReportDataType dataType;

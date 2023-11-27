@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.ActionTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.OperationConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
@@ -107,6 +108,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .as("defaultStatuses", STATUS.getName());
         val positionsInfo = buildPositionsInfo();
         val transshipmentInfo = buildTransshipmentInfo();
+        val approvalStatus = new ApprovalStatusConverter();
         val operationConverter = new OperationConverter();
         val cargoTypeConverter = new CargoTypeConverter();
         val actionTypeConverter = new ActionTypeConverter();
@@ -115,6 +117,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         return jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(TRANSSHIPMENT_ACTS.ID,
+                        TRANSSHIPMENT_ACTS.APPROVAL_STATUS,
                         coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS),
                         SHIPMENT_CONDITIONS.ID,
                         SHIPMENT_CONDITIONS.CODE,
@@ -178,6 +181,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
+                            .approvalStatus(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatus))
                             .actType(buildTransshipmentActType(r, actionTypeConverter))
                             .transferStatus(r.get(STATUS, transferStatusConverter))
                             .dataType(ReportDataType.TRANSSHIPMENT)
