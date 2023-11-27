@@ -210,7 +210,8 @@
                                         listener="#{cargoMovementManager.onReportTypeChange()}"
                                         update="cargoMovementForm:cargoMovementWrapper:filtersBlock
                                                 cargoMovementForm:cargoMovementWrapper:componentDiv
-                                                cargoMovementForm:cargoMovementWrapper:info"
+                                                cargoMovementForm:cargoMovementWrapper:info
+                                                cargoMovementForm:cargoMovementWrapper:toolbarItems"
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
 
@@ -353,7 +354,7 @@
                             </i:popupHandle>
                         </i:toolbarItem>
 
-                        <i:toolbarItem>
+                        <i:toolbarItem rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
                             <p:commandLink action="#{cargoMovementManager.approveSelectedDocuments()}"
                                            process="@this"
                                            title="#{applicationBundle['approveAllSelectedRows']}"
