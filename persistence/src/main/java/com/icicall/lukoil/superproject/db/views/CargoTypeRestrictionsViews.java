@@ -2,8 +2,10 @@ package com.icicall.lukoil.superproject.db.views;
 
 import com.icicall.lukoil.superproject.domain.main.settings.ProjectSetting;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
+import lombok.val;
 import org.jooq.CommonTableExpression;
 import org.jooq.Record;
+import org.jooq.Record1;
 import org.jooq.Record2;
 import org.jooq.Select;
 
@@ -22,6 +24,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.NAME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.PARENT_CLASS;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectDistinct;
 
 /**
  * Подзапрос, выдающий ограничения по типам грузов для пользователя,
@@ -68,5 +71,12 @@ public class CargoTypeRestrictionsViews {
                     .and(PROJECT_SETTINGS.TYPE.eq(ProjectSetting.Type.CARGO_TYPE.name()))
                 .where(USER_RESTRICTION_ELEMENTS.USERNAME.eq(username))
                     .and(USER_RESTRICTION_ELEMENTS.TYPE.eq(UserRestrictionType.CARGO_TYPE.name()));
+    }
+
+    public static Select<Record1<String>> buildUniqueUserCargoTypeRestrictions(@NotBlank String username) {
+        val userCargoTypeRestrictions = buildUserCargoTypeRestrictions(username);
+
+        return selectDistinct(CARGO_TYPE)
+                .from(userCargoTypeRestrictions);
     }
 }
