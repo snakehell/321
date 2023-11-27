@@ -106,7 +106,7 @@ public class TransshipmentActService {
         String validationMessage = validate(transshipmentActDto);
 
         if (!StringUtils.isBlank(validationMessage)) {
-            return RequestResult.buildFailureRequestResult(validationMessage);
+            return RequestResult.buildFailureRequestResult(transshipmentActDto, validationMessage);
         }
 
         Approval currentApproval = getCurrentApprovalStatus(transshipmentActDto);
@@ -176,7 +176,7 @@ public class TransshipmentActService {
             if (!transshipmentAct.getActType().isOutside()
                     && isAllPositionsMustFillPreviousAct(transshipmentAct)
                     && isThereAnyPositionWithEmptyPreviousAct(transshipmentAct)) {
-                return "allPositionsMustHaveFilledPreviousTransshipmentAct";
+                return "allPositionsDocumentMustHaveFilledPreviousTransshipmentAct";
             }
         }
 

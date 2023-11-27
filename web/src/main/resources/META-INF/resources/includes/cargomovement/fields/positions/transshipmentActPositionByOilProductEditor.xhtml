@@ -47,7 +47,7 @@
                                             cargoType="#{position.transshipmentAct.cargoType}"
                                             shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
                                             onChange="onPlanBatchChanged();"
-                                            disabled="#{position.deleted or position.transshipmentAct.approved or position.transshipmentAct.actType.outside}"
+                                            disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                             styleClass="col s12 m6"/>
 
                     <i:selectOneMenu id="tankerloadPosition"
@@ -57,7 +57,7 @@
                                      rendered="#{cargoMovementEditor.seaShipment}"
                                      hideNoSelectionOption="true"
                                      converter="#{selectItemsIdentifiableConverter}"
-                                     disabled="#{position.deleted or position.transshipmentAct.approved}"
+                                     disabled="#{position.deleted or cargoMovementEditor.approved}"
                                      styleClass="col s12 m6">
                         <f:selectItem itemLabel="" noSelectionOption="true"/>
                         <f:selectItems value="#{transshipmentActPositionEditor.availableTankerloadPositions}"
@@ -71,7 +71,7 @@
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL_PRODUCT}"
-                                                   disabled="#{position.deleted or position.transshipmentAct.approved or position.transshipmentAct.actType.outside}"
+                                                   disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                                    dateTill="#{position.transshipmentAct.date}"
                                                    availableActTypes="#{transshipmentActTypes.getAvailableActTypes(position)}"
                                                    shipmentCondition="#{cargoMovementEditor.shipmentCondition}"
@@ -80,18 +80,18 @@
 
                     <super:shipmentChooser label="#{applicationBundle['shipment']}"
                                            value="#{position.shipment}"
-                                           disabled="#{position.deleted or position.transshipmentAct.approved or position.transshipmentAct.actType.outside}"
+                                           disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                            required="#{not position.transshipmentAct.actType.outside}"
                                            styleClass="col s12 m3"/>
 
                     <i:inputText label="#{applicationBundle['containerNumber']}"
                                  value="#{position.containerNumber}"
-                                 disabled="#{position.deleted or position.transshipmentAct.approved}"
+                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  styleClass="col s12 m3"/>
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
                                            value="#{position.salesOrder}"
-                                           disabled="#{position.deleted or position.transshipmentAct.approved}"
+                                           disabled="#{position.deleted or cargoMovementEditor.approved}"
                                            styleClass="col s12 m6"/>
 
                     <i:inputText label="#{applicationBundle['producer']}"
@@ -108,7 +108,7 @@
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['volumeTon']}"
-                                 disabled="#{position.deleted or position.transshipmentAct.approved}"
+                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  required="true"
                                  styleClass="col s12 m6 offset-m6">
                         <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
@@ -126,7 +126,7 @@
                                partialSubmit="true"
                                process="@this transshipmentActPositions"
                                action="#{transshipmentActPositionEditor.save()}"
-                               rendered="#{accessLevels.canWrite() and not position.deleted and not position.transshipmentAct.approved}"
+                               rendered="#{accessLevels.canWrite() and not position.deleted and not cargoMovementEditor.approved}"
                                styleClass="btn waves-effect waves-light"
                                update="transshipmentActPositions
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:material

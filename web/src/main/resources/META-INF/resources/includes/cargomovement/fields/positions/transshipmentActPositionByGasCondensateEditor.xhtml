@@ -47,13 +47,13 @@
                                             cargoType="#{position.transshipmentAct.cargoType}"
                                             shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
                                             onChange="onPlanBatchChanged();"
-                                            disabled="#{position.deleted or position.transshipmentAct.approved or position.transshipmentAct.actType.outside}"
+                                            disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                             styleClass="col s12 m6"/>
 
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.GAS_CONDENSATE}"
-                                                   disabled="#{position.deleted or position.transshipmentAct.approved or position.transshipmentAct.actType.outside}"
+                                                   disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                                    dateTill="#{position.transshipmentAct.date}"
                                                    availableActTypes="#{transshipmentActTypes.getAvailableActTypes(position)}"
                                                    shipmentCondition="#{cargoMovementEditor.shipmentCondition}"
@@ -61,7 +61,7 @@
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
                                            value="#{position.salesOrder}"
-                                           disabled="#{position.deleted or position.transshipmentAct.approved}"
+                                           disabled="#{position.deleted or cargoMovementEditor.approved}"
                                            styleClass="col s12 m6"/>
 
                     <i:inputText label="#{applicationBundle['producer']}"
@@ -94,7 +94,7 @@
                                partialSubmit="true"
                                process="@this transshipmentActPositions"
                                action="#{transshipmentActPositionEditor.save()}"
-                               rendered="#{accessLevels.canWrite() and not position.deleted and not position.transshipmentAct.approved}"
+                               rendered="#{accessLevels.canWrite() and not position.deleted and not cargoMovementEditor.approved}"
                                styleClass="btn waves-effect waves-light"
                                update="transshipmentActPositions
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:material

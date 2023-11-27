@@ -23,7 +23,7 @@
                                                           value="#{transshipmentAct.material}"
                                                           required="true"
                                                           cargoType="#{CargoType.GAS_CONDENSATE}"
-                                                          disabled="#{cargoMovementEditor.materialFieldDisabled or transshipmentAct.approved}"
+                                                          disabled="#{cargoMovementEditor.materialFieldDisabled or cargoMovementEditor.approved}"
                                                           styleClass="col s12 m6"/>
 
         <super:tankerChooser id="tanker"
@@ -36,7 +36,7 @@
 
         <i:inputText label="#{applicationBundle['vehicleNumber']}"
                      value="#{transshipmentAct.vehicleNumber}"
-                     disabled="#{transshipmentAct.approved}"
+                     disabled="#{cargoMovementEditor.approved}"
                      rendered="#{transshipmentAct.shipmentCondition.transportationType ne TransportationType.WATER}"
                      styleClass="col s12 m6"/>
 
@@ -78,7 +78,7 @@
                                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
                                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                            action="#{transshipmentActPositionEditor.prepare(cargoMovementEditor.createPosition())}"
-                                           rendered="#{accessLevels.canWrite() and not transshipmentAct.approved}">
+                                           rendered="#{accessLevels.canWrite() and not cargoMovementEditor.approved}">
                                 <i class="fa fa-plus-circle"/>
                                 <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                             </p:commandLink>
@@ -93,7 +93,7 @@
                                        update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
                                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                        action="#{transshipmentActPositionEditor.prepare(position)}">
-                            <i class="fa #{((accessLevels.canWrite() and not position.deleted and not transshipmentAct.approved) ? 'fa-pencil' : 'fa-info')}"/>
+                            <i class="fa #{((accessLevels.canWrite() and not position.deleted and not cargoMovementEditor.approved) ? 'fa-pencil' : 'fa-info')}"/>
                             <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                         </p:commandLink>
                     </p:column>
@@ -136,7 +136,7 @@
                     </p:column>
 
                     <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite() and not transshipmentAct.approved}">
+                              rendered="#{accessLevels.canWrite() and not cargoMovementEditor.approved}">
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
                                        process="@this"
                                        update="positionsTable
