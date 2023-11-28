@@ -16,6 +16,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.util.Collection;
 import java.util.Optional;
@@ -76,13 +77,26 @@ public class CustomCargoDeclarationMergeStrategy
                 entity::setSupplyCondition,
                 status,
                 messageBundle);
-        EntityUtils.setFieldValue(CustomCargoDeclarationDto.Fields.inco2,
-                dto.getInco2(),
-                supplyDirectionService::findByCode,
-                true,
-                entity::setSupplyDirection,
-                status,
-                messageBundle);
+
+        if (!StringUtils.hasText(dto.getInco2())) {
+            EntityUtils.setFieldValue(CustomCargoDeclarationDto.Fields.inco2Text,
+                    dto.getInco2Text(),
+                    Optional::ofNullable,
+                    true,
+                    entity::setSupplyDirectionText,
+                    status,
+                    messageBundle);
+        } else {
+            EntityUtils.setFieldValue(CustomCargoDeclarationDto.Fields.inco2,
+                    dto.getInco2(),
+                    supplyDirectionService::findByCode,
+                    false,
+                    entity::setSupplyDirection,
+                    status,
+                    messageBundle);
+
+            entity.setSupplyDirectionText(dto.getInco2Text());
+        }
 
         entity.setExternalNumber(dto.getExternalCustomCargoDeclarationNumber());
 

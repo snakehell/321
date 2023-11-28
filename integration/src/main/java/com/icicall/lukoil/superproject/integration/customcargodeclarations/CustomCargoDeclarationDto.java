@@ -86,8 +86,12 @@ public class CustomCargoDeclarationDto implements Identifiable {
     /**
      * Инкотермс, часть 2 (справочник КССС «Направления поставок»).
      */
-    @NotBlank(message = "Инкотермс часть 2 не указана")
     String inco2;
+
+    /**
+     * Инкотермс, часть 2 Текст.
+     */
+    String inco2Text;
 
     /**
      * Внешний номер декларации.
