@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
@@ -14,7 +15,6 @@ import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -22,7 +22,7 @@ import java.io.Serializable;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Function;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -110,12 +110,25 @@ public class TransshipmentActValidator {
     }
 
     private boolean isAllPositionsHaveUniqueShipments(List<TransshipmentActPositionDto> activePositions) {
-        var uniqueShipmentsWithContainerNumbers = activePositions.stream()
-                .map(pos -> Pair.of(pos.getShipment(), extractField(pos.getContainerNumber(), Function.identity(), "")))
-                .distinct()
-                .count();
 
-        return uniqueShipmentsWithContainerNumbers == activePositions.size();
+        @EqualsAndHashCode
+        @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+        class UniqueGroup {
+            UUID shipmentId;
+            String containerNumber;
+            UUID previousActId;
+
+            UniqueGroup(TransshipmentActPositionDto position) {
+                this.shipmentId = extractField(position.getShipment(), ShipmentDto::getId);
+                this.containerNumber = position.getContainerNumber();
+                this.previousActId = extractField(position.getPreviousTransshipmentAct(), TransshipmentActDto::getId);
+            }
+        }
+
+        return activePositions.stream()
+                .map(UniqueGroup::new)
+                .distinct()
+                .count() == activePositions.size();
     }
 
     /**
