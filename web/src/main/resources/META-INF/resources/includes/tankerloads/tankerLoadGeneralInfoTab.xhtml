@@ -124,14 +124,14 @@
                      value="#{tankerloadEditor.plannedGrossLoadingVolumeTon}"
                      required="true"
                      styleClass="col s12 m6">
-            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
         <i:inputText id="plannedNetLoadingVolumeTon"
                      label="#{applicationBundle['plannedNetLoadingVolume']}, #{applicationBundle['tonnShort']}"
                      value="#{tankerloadEditor.plannedNetLoadingVolumeTon}"
                      styleClass="col s12 m6">
-            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <f:converter for="input" converterId="super.amountConverter"/>
             <p:ajax event="change"
                     process="@this"
                     update="plannedNetLoadingVolumeTon"
@@ -143,7 +143,7 @@
                      value="#{tankerloadEditor.getTotalShippedGross()}"
                      disabled="true"
                      styleClass="col s12 m6">
-            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <f:converter for="input" converterId="super.amountConverter"/>
             <p:ajax event="change"
                     process="@this"
                     update="plannedNetLoadingVolumeTon"
@@ -155,7 +155,7 @@
                      value="#{tankerloadEditor.getTotalShippedNet()}"
                      disabled="true"
                      styleClass="col s12 m6">
-            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
         <i:inputText id="actualLoadingVolumeBarrel"
@@ -163,7 +163,7 @@
                      value="#{tankerloadEditor.getTotalShippedBarrels()}"
                      disabled="true"
                      styleClass="col s12 m6">
-            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
         <i:selectOneMenu value="#{tankerloadEditor.loadingStatus}"
@@ -277,7 +277,7 @@
                              value="#{relatedShipment.tankerloadPosition.netVolume}"
                              required="true"
                              disabled="#{not relatedShipment.manualRow}">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <f:converter for="input" converterId="super.amountConverter"/>
                     <p:ajax event="change"
                             process="@this"
                             update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
@@ -315,7 +315,7 @@
                 <i:inputText id="shippedGross"
                              value="#{relatedShipment.shippedGross}"
                              disabled="#{not relatedShipment.manualRow}">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <f:converter for="input" converterId="super.amountConverter"/>
                     <p:ajax event="change"
                             process="@this"
                             update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
@@ -329,7 +329,7 @@
                 <i:inputText id="shippedNet"
                              value="#{relatedShipment.shippedNet}"
                              disabled="#{not relatedShipment.manualRow}">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <f:converter for="input" converterId="super.amountConverter"/>
                     <p:ajax event="change"
                             process="@this"
                             update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
@@ -343,7 +343,7 @@
                 <i:inputText id="shippedBarrels"
                              value="#{relatedShipment.shippedBarrels}"
                              disabled="#{not relatedShipment.manualRow}">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <f:converter for="input" converterId="super.amountConverter"/>
                     <p:ajax event="change"
                             process="@this"
                             update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable
@@ -368,7 +368,7 @@
                             <h:outputText id="totalNetShippedVolume"
                                           styleClass="value"
                                           value="#{tankerloadEditor.totalNetShippedVolume}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </f:facet>
                     </p:column>
@@ -380,7 +380,7 @@
                             <h:outputText id="totalShippedGross"
                                           styleClass="value"
                                           value="#{tankerloadEditor.totalShippedGross}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </f:facet>
                     </p:column>
@@ -390,7 +390,7 @@
                             <h:outputText id="totalShippedNet"
                                           styleClass="value"
                                           value="#{tankerloadEditor.totalShippedNet}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </f:facet>
                     </p:column>
@@ -400,7 +400,7 @@
                             <h:outputText id="totalShippedBarrels"
                                           styleClass="value"
                                           value="#{tankerloadEditor.totalShippedBarrels}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </f:facet>
                     </p:column>

@@ -48,7 +48,7 @@
                      label="#{applicationBundle['volumeTon']}"
                      disabled="true"
                      styleClass="col s12 m3">
-            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
         <i:inputText id="volumeTonGross"
@@ -56,7 +56,7 @@
                      label="#{applicationBundle['volumeTonGross']}"
                      disabled="true"
                      styleClass="col s12 m3">
-            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
         <i:inputText id="volumeTonAstm"
@@ -64,7 +64,7 @@
                      label="#{applicationBundle['volumeTonAstm']}"
                      disabled="true"
                      styleClass="col s12 m3">
-            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
         <i:inputText id="volumeBarrels"
@@ -72,7 +72,7 @@
                      label="#{applicationBundle['volumeBarrels']}"
                      disabled="#{cargoMovementEditor.approved}"
                      styleClass="col s12 m3">
-            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+            <f:converter for="input" converterId="super.barrelConverter"/>
         </i:inputText>
     </div>
 
@@ -163,7 +163,7 @@
                     <p:column headerText="#{applicationBundle['volumeTon']}"
                               styleClass="numeric">
                         <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}">
-                            <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            <f:converter converterId="super.amountConverter"/>
                         </h:outputText>
                     </p:column>
 

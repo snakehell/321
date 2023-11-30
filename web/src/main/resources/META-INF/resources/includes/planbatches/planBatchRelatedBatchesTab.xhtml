@@ -109,7 +109,7 @@
                                     : applicationBundle['tailVolumeNetTon']}"
                       styleClass="numeric">
                 <h:outputText value="#{relatedPlanBatch.quantity}">
-                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                    <f:converter converterId="super.amountConverter"/>
                 </h:outputText>
             </p:column>
 
@@ -123,7 +123,7 @@
                 <p:column styleClass="total numeric">
                     <f:facet name="footer">
                         <h:outputText value="#{planBatchEditor.totalRelatedPlanBatches}">
-                            <f:converter binding="#{bigDecimalCommaConverter}"/>
+                            <f:converter converterId="super.amountConverter"/>
                         </h:outputText>
                     </f:facet>
                 </p:column>

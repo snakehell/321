@@ -292,7 +292,7 @@
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.plannedGrossVolume}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -306,7 +306,7 @@
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.shippedVolume}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -352,7 +352,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsQuantity')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.loadingInstructionVolume}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
