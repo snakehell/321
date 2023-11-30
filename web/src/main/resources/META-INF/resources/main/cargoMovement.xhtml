@@ -179,7 +179,7 @@
                                               styleClass="label"/>
                                 <h:outputText value="#{cargoMovementManager.summaryVolume}"
                                               styleClass="value">
-                                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                    <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </div>
 
@@ -188,7 +188,7 @@
                                               styleClass="label"/>
                                 <h:outputText value="#{cargoMovementManager.summaryVolumeBySelectedItems}"
                                               styleClass="value">
-                                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                    <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </div>
                         </div>
@@ -553,7 +553,9 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('volumeInTons')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.volume}">
-                            <h:outputText value="#{item.volume}"/>
+                            <h:outputText value="#{item.volume}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
                         </p:column>
 
                         <p:column id="vehicleNumber"

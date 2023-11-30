@@ -220,7 +220,7 @@
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.summaryVolume}"
                                               styleClass="value">
-                                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                    <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </div>
 
@@ -229,7 +229,7 @@
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.summaryVolumeBySelectedItems}"
                                               styleClass="value">
-                                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                    <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </div>
                         </div>
@@ -240,7 +240,7 @@
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.summaryShippedVolume}"
                                               styleClass="value">
-                                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                    <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </div>
 
@@ -249,7 +249,7 @@
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.summaryShippedVolumeBySelectedItems}"
                                               styleClass="value">
-                                    <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                    <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </div>
                         </div>
@@ -752,7 +752,7 @@
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.volume}">
                             <h:outputText value="#{item.volume}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -762,7 +762,7 @@
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.shippedVolume}">
                             <h:outputText value="#{item.shippedVolume}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -867,7 +867,7 @@
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.quantityIn}">
                             <h:outputText value="#{item.quantityIn}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -877,7 +877,7 @@
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.quantityOut}">
                             <h:outputText value="#{item.quantityOut}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 

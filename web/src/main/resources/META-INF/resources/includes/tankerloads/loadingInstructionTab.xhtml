@@ -142,7 +142,9 @@
 
                     <p:column headerText="#{applicationBundle['loadingInstructionVolumeInTons']}"
                               styleClass="numeric">
-                        <h:outputText value="#{row.volume}"/>
+                        <h:outputText value="#{row.volume}">
+                            <f:converter converterId="super.amountConverter"/>
+                        </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['cargo']}"

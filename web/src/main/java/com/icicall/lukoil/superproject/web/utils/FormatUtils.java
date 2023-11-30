@@ -18,7 +18,7 @@ public class FormatUtils {
     }
 
     public static String formatDecimalValue(String pattern, BigDecimal value) {
-        char defaultDecimalSeparator = '.';
+        char defaultDecimalSeparator = ',';
         return formatDecimalValue(pattern, defaultDecimalSeparator, value);
     }
 

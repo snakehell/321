@@ -51,7 +51,7 @@
             <p:column headerText="#{applicationBundle['volumeByArea']}, #{applicationBundle['tonnShort']}">
                 <i:inputText value="#{subsoilTractVolume.value}"
                              required="true">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <f:converter for="input" converterId="super.amountConverter"/>
                 </i:inputText>
             </p:column>
         </p:dataTable>

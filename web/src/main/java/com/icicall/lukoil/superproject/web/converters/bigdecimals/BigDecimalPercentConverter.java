@@ -1,20 +1,17 @@
-package com.icicall.lukoil.superproject.web.converters;
-
-import org.springframework.stereotype.Component;
-import org.springframework.web.context.annotation.SessionScope;
+package com.icicall.lukoil.superproject.web.converters.bigdecimals;
 
 import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.convert.BigDecimalConverter;
+import javax.faces.convert.FacesConverter;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 
-@Component
-@SessionScope
-public class BigDecimalCommaConverter extends BigDecimalConverter {
+@FacesConverter("super.percentConverter")
+public class BigDecimalPercentConverter extends BigDecimalConverter {
 
     @Override
     public Object getAsObject(FacesContext context, UIComponent component, String value) {
@@ -28,12 +25,12 @@ public class BigDecimalCommaConverter extends BigDecimalConverter {
         BigDecimal decimal = (BigDecimal) super.getAsObject(context, component, formattedValue);
 
         return Optional.ofNullable(decimal)
-                .map(d -> d.setScale(5, RoundingMode.HALF_UP))
+                .map(d -> d.setScale(2, RoundingMode.HALF_UP))
                 .orElse(null);
     }
 
     @Override
     public String getAsString(FacesContext context, UIComponent component, Object value) {
-        return formatDecimalValue("#,##0.#####", (BigDecimal) value);
+        return formatDecimalValue("#,##0.00", (BigDecimal) value);
     }
 }
