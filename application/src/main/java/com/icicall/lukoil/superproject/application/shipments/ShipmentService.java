@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -54,4 +56,9 @@ public class ShipmentService {
         getAllByTicketCode(ticketCode)
                 .forEach(shipments::remove);
     }
+
+    public Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds) {
+        return shipments.checkIfShipmentsWereReceived(actIds);
+    }
+
 }

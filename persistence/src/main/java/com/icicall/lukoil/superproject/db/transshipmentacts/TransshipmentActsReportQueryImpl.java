@@ -132,6 +132,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE,
                         TRANSSHIPMENT_ACTS.OPERATION,
                         TRANSSHIPMENT_ACTS.VALUE,
+                        TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION,
                         UOMS.CODE,
                         coalesce(TANKERS.NAME, TRANSSHIPMENT_ACTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
                         transshipmentPoint.ID,
@@ -201,6 +202,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .manufacturerName(r.get(PRODUCERS))
                             .additionalDocumentsExist(r.get(ADDITIONAL_DOCUMENTS_EXIST))
                             .routeTelegramNumbersFromLinkedPlanBatches(r.get(PB_ROUTE_TELEGRAM_NUMBERS))
+                            .customsCargoDeclaration(r.get(TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION))
                             .build();
                 });
     }

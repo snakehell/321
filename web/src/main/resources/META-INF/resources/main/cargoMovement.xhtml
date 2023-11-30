@@ -225,7 +225,8 @@
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{cargoMovementManager.onCargoTypeChange()}"
-                                        update="cargoMovementForm:cargoMovementWrapper:dependentFieldsOnCargoType"
+                                        update="cargoMovementForm:cargoMovementWrapper:dependentFieldsOnCargoType
+                                                cargoMovementForm:cargoMovementWrapper:toolbarItems"
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
 
@@ -344,13 +345,14 @@
                         </i:toolbarItem>
 
                         <i:toolbarItem>
-                            <i:popupHandle popup=":createTransshipmentActPopup"
-                                           rendered="#{accessLevels.canWrite()}"
+                            <i:popupHandle id="transshipmentActCreationButton"
+                                           popup=":createTransshipmentActPopup"
+                                           rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}"
                                            styleClass="btn-flat"
                                            listener="#{createTransshipmentActPopup.preparePreset(cargoMovementManager.selectedItems)}"
                                            render="createTransshipmentActPopup:content"
                                            title="#{applicationBundle['createTransshipmentAct']}">
-                                <i class="fa fa-exchange"/>
+                                <i class="fa fa-plus-circle"/>
                             </i:popupHandle>
                         </i:toolbarItem>
 

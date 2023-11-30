@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -17,7 +16,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -30,15 +28,15 @@ import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
-import java.text.MessageFormat;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
-import java.util.StringJoiner;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 
 @Component
 @ViewScoped
@@ -48,7 +46,6 @@ public class TransshipmentActPositionEditor {
     final TransshipmentActPositionCopyStrategy copyStrategy;
     final CargoMovementEditor cargoMovementEditor;
     final UomService uomService;
-    final ResourceBundle applicationBundle;
     final ResourceBundle messagesBundle;
     final TankerloadService tankerloadService;
 
@@ -228,8 +225,8 @@ public class TransshipmentActPositionEditor {
                 .transshipmentPoint(actTransshipmentPoint)
                 .planBatchId(planBatchId)
                 .material(position.getTransshipmentAct().getMaterial())
-                .dateSince(documentDate.minusDays(10))
-                .dateTill(documentDate.plusDays(10))
+                .dateSince(documentDate.minusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
+                .dateTill(documentDate.plusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
                 .cargoType(position.getTransshipmentAct().getCargoType())
                 .draft(false)
                 .build();
@@ -244,26 +241,6 @@ public class TransshipmentActPositionEditor {
         if (availableTankerloadPositions.size() == 1) {
             position.setTankerloadPosition(availableTankerloadPositions.get(0));
         }
-    }
-
-    public String getTankerloadPositionFormattedValue(TankerloadPositionDto position) {
-        if (position == null) {
-            return null;
-        }
-
-        StringJoiner joiner = new StringJoiner(", ");
-        joiner.add(MessageFormat.format(applicationBundle.getString("tankerloadLabel"),
-                FormatUtils.formatDecimalValue("#,##0.####", position.getNetVolume()),
-                DateUtils.getDateFormatter().format(position.getTankerload().getShippingDateSince()),
-                DateUtils.getDateFormatter().format(position.getTankerload().getShippingDateTill())));
-
-        if (position.getTankerload() != null && position.getTankerload().getTanker() != null) {
-            joiner.add(position.getTankerload().getTanker().getEnglishName());
-        }
-        if (position.getBillOfLadingPlanNumber() != null) {
-            joiner.add(position.getBillOfLadingPlanNumber().toString());
-        }
-        return joiner.toString();
     }
 
     private void updateTankerAndTransshipmentPoint(TransshipmentActDto transshipmentAct) {

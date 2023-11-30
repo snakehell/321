@@ -121,7 +121,7 @@
                     <p:column headerText="#{applicationBundle['nominationPosition']}"
                               rendered="#{cargoMovementEditor.seaShipment}"
                               styleClass="extra-short">
-                        <h:outputText value="#{transshipmentActPositionEditor.getTankerloadPositionFormattedValue(position.tankerloadPosition)}"/>
+                        <h:outputText value="#{tankerloadPositionNamingHelper.getPositionName(position.tankerloadPosition)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['producer']}"

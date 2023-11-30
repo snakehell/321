@@ -50,9 +50,11 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -79,6 +81,8 @@ public class TransshipmentActService {
     TransshipmentActTypeService transshipmentActTypeService;
     TransportHubService transportHubService;
     ShipmentConditionService shipmentConditionService;
+
+    TransshipmentActPositionMapper positionMapper;
 
     public List<TransshipmentActDto> getActs(@NotNull TransshipmentActSearchCriteria searchCriteria) {
         return transshipmentActs.getActs(searchCriteria)
@@ -538,5 +542,17 @@ public class TransshipmentActService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
         return integrationRequestHistoryQuery.perform(String.valueOf(id), positionIds, DataFlow.ACTS);
+    }
+
+    /**
+     * Данный метод используется для поиска позиций документов отгрузки по id актов приема, которые являются предыдущим
+     * плечом в позициях. Далее данная информация используется для расчета объемов позиций создаваемых документов
+     * отгрузки на основе позиций актов приема и найденных позиций.
+     */
+    public Map<TransshipmentActDto, List<TransshipmentActPositionDto>> getPositionVolumes(Set<UUID> actsIds) {
+        Collection<TransshipmentActPosition> positions = transshipmentActs.getActPositionsForVolumes(actsIds);
+        return positions.stream()
+                .map(positionMapper::mapToDto)
+                .collect(Collectors.groupingBy(TransshipmentActPositionDto::getPreviousTransshipmentAct, toList()));
     }
 }

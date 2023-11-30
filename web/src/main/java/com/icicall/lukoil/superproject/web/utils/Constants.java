@@ -9,4 +9,5 @@ public class Constants {
 
     public static final int CUSTOM_DECLARATION_DEADLINE_IN_MONTHS = 8;
     public static final String OUTSIDE_TRANSSHIPMENT_ACT_NAME = "Сторонний коносамент";
+    public static final int TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS = 10;
 }
