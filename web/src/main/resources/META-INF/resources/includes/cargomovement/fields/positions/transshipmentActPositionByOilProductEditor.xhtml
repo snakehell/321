@@ -62,7 +62,7 @@
                         <f:selectItem itemLabel="" noSelectionOption="true"/>
                         <f:selectItems value="#{transshipmentActPositionEditor.availableTankerloadPositions}"
                                        var="tankerloadPosition"
-                                       itemLabel="#{transshipmentActPositionEditor.getTankerloadPositionFormattedValue(tankerloadPosition)}"/>
+                                       itemLabel="#{tankerloadPositionNamingHelper.getPositionName(tankerloadPosition)}"/>
                     </i:selectOneMenu>
 
                     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ActionType"

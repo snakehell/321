@@ -11,6 +11,7 @@ import lombok.NonNull;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface TransshipmentActs {
@@ -44,4 +45,6 @@ public interface TransshipmentActs {
     void remove(@NonNull TransshipmentAct transshipmentAct);
 
     boolean hasEverBeenApproved(@NonNull UUID id);
+
+    Collection<TransshipmentActPosition> getActPositionsForVolumes(Set<UUID> actsIds);
 }

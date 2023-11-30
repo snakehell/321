@@ -80,6 +80,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         SHIPMENTS.WEIGHT,
                         SHIPMENTS.VEHICLE_NUMBER,
+                        SHIPMENTS.CCD,
                         destinationPoint.ID,
                         destinationPoint.CODE,
                         destinationPoint.NAME,
@@ -113,6 +114,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         .shipmentPointName(r.get(departurePoint.NAME))
                         .destinationPoint(buildRouteNode(r, destinationPoint))
                         .manufacturerName(r.get(COUNTERPARTIES.NAME))
+                        .customsCargoDeclaration(r.get(SHIPMENTS.CCD))
                         .build());
     }
 

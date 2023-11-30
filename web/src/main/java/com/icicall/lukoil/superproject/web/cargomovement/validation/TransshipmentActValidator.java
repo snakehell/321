@@ -59,6 +59,10 @@ public class TransshipmentActValidator {
         }
 
         if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+            if (!productOilPositionsHaveShipments(activePositions)) {
+                return buildErrorMessage("needToFillShipmentForAllPositionsInTransshipmentAct");
+            }
+
             if (!isAllPositionsHaveUniqueShipments(activePositions)) {
                 return buildErrorMessage("allPositionsMustHaveUniqueShipments");
             }
@@ -80,6 +84,12 @@ public class TransshipmentActValidator {
         }
 
         return TransshipmentActValidatorMessage.empty();
+    }
+
+    private boolean productOilPositionsHaveShipments(List<TransshipmentActPositionDto> activePositions) {
+        return activePositions
+                .stream()
+                .allMatch(t -> t.getShipment() != null);
     }
 
     private boolean isEmptyPositions(TransshipmentActDto transshipmentAct) {

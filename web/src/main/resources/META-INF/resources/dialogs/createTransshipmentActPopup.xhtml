@@ -5,10 +5,11 @@
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:p="http://primefaces.org/ui"
-                xmlns:if="http://icicall.com/idealfaces/functions">
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:jsf="http://xmlns.jcp.org/jsf">
 
-    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
-                       var="CargoType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ActionType"
+                       var="ActionType"/>
 
     <i:popup id="createTransshipmentActPopup"
              title="#{applicationBundle['registerAct']}"
@@ -31,7 +32,8 @@
                             process="@this"
                             listener="#{createTransshipmentActPopup.onActTypeChange()}"
                             update="createTransshipmentActPopup:createTransshipmentActPopupForm:shipmentConditionSelectOneMenu
-                                    actTypeSelectOneMenu"
+                                    actTypeSelectOneMenu
+                                    createTransshipmentActPopup:createTransshipmentActPopupForm:additionalPresetFields"
                             partialSubmit="true"/>
                 </i:selectOneMenu>
 
@@ -41,9 +43,15 @@
                                  required="true"
                                  styleClass="col s12">
                     <f:selectItem/>
-                    <f:selectItems value="#{CargoType.values()}"
+                    <f:selectItems value="#{availableCargoTypes.values}"
                                    var="cargoType"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            listener="#{createTransshipmentActPopup.onTankerLoadPositionInfluencingFieldsChange()}"
+                            update="createTransshipmentActPopup:createTransshipmentActPopupForm:tankerloadPosition"
+                            ignoreComponentNotFound="true"
+                            partialSubmit="true"/>
                 </i:selectOneMenu>
 
                 <i:selectOneMenu id="shipmentConditionSelectOneMenu"
@@ -59,6 +67,69 @@
                                    var="shipmentCondition"
                                    itemLabel="#{shipmentCondition.name}"/>
                 </i:selectOneMenu>
+
+                <div jsf:id="additionalPresetFields">
+                    <i:datepicker id="dateChooser"
+                                  label="#{applicationBundle['documentDate']}"
+                                  value="#{createTransshipmentActPopup.date}"
+                                  rendered="#{createTransshipmentActPopup.isAdditionalPresetFieldsAvailable()}"
+                                  required="true"
+                                  styleClass="col s12">
+                        <p:ajax event="change"
+                                process="@this"
+                                listener="#{createTransshipmentActPopup.onTankerLoadPositionInfluencingFieldsChange()}"
+                                update="createTransshipmentActPopup:createTransshipmentActPopupForm:tankerloadPosition"
+                                partialSubmit="true"/>
+                    </i:datepicker>
+
+                    <i:inputText id="productChooser"
+                                 label="#{applicationBundle['material']}"
+                                 value="#{createTransshipmentActPopup.mtr.name}"
+                                 disabled="true"
+                                 rendered="#{createTransshipmentActPopup.isAdditionalPresetFieldsAvailable()}"
+                                 styleClass="col s12">
+                        <p:ajax event="change"
+                                process="@this"
+                                listener="#{createTransshipmentActPopup.onTankerLoadPositionInfluencingFieldsChange()}"
+                                update="createTransshipmentActPopup:createTransshipmentActPopupForm:tankerloadPosition"
+                                partialSubmit="true"/>
+                    </i:inputText>
+
+                    <i:selectOneMenu id="operationPoint"
+                                     label="#{applicationBundle['operationPoint']}"
+                                     value="#{createTransshipmentActPopup.operationPoint}"
+                                     rendered="#{createTransshipmentActPopup.isAdditionalPresetFieldsAvailable()}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     disabled="#{createTransshipmentActPopup.operationPoints.size() le 1}"
+                                     styleClass="col s12">
+                        <f:selectItems value="#{createTransshipmentActPopup.operationPoints}"
+                                       var="operationPoint"
+                                       itemLabel="#{operationPoint.name}"/>
+                        <p:ajax event="change"
+                                process="@this"
+                                listener="#{createTransshipmentActPopup.onTankerLoadPositionInfluencingFieldsChange()}"
+                                update="createTransshipmentActPopup:createTransshipmentActPopupForm:tankerloadPosition"
+                                partialSubmit="true"/>
+                    </i:selectOneMenu>
+
+                    <i:selectOneMenu id="tankerloadPosition"
+                                     value="#{createTransshipmentActPopup.tankerLoadPosition}"
+                                     label="#{applicationBundle['nominationPosition']}"
+                                     rendered="#{createTransshipmentActPopup.isAdditionalPresetFieldsAvailable()}"
+                                     disabled="#{empty createTransshipmentActPopup.cargoType
+                                            or empty createTransshipmentActPopup.operationPoints
+                                            or empty createTransshipmentActPopup.mtr
+                                            or empty createTransshipmentActPopup.date}"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     required="true"
+                                     hideNoSelectionOption="true"
+                                     styleClass="col s12">
+                        <f:selectItem itemLabel="" noSelectionOption="true"/>
+                        <f:selectItems value="#{createTransshipmentActPopup.availableTankerloadPositions}"
+                                       var="tankerloadPosition"
+                                       itemLabel="#{tankerloadPositionNamingHelper.getPositionName(tankerloadPosition)}"/>
+                    </i:selectOneMenu>
+                </div>
             </div>
 
             <div class="card-action">

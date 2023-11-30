@@ -1,9 +1,11 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.tables.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -26,6 +28,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
@@ -278,5 +281,32 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .where(TRANSSHIPMENT_ACTS_AUD.ID.eq(id)
                         .and(TRANSSHIPMENT_ACTS_AUD.APPROVAL_STATUS.eq(ApprovalStatus.APPROVED.name())));
         return jooq.create().fetchExists(query);
+    }
+
+    @Override
+    public Collection<TransshipmentActPosition> getActPositionsForVolumes(Set<UUID> actsIds) {
+        com.icicall.lukoil.superproject.db.tables.TransshipmentActs previousActs = TRANSSHIPMENT_ACTS
+                .as("previous_acts");
+        com.icicall.lukoil.superproject.db.tables.TransshipmentActs currentActs = TRANSSHIPMENT_ACTS
+                .as("current_acts");
+
+        TransshipmentActTypes previousActsTypes = TRANSSHIPMENT_ACT_TYPES.as("previous_acts_types");
+        TransshipmentActTypes currentActsTypes = TRANSSHIPMENT_ACT_TYPES.as("current_acts_types");
+
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(currentActs).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(currentActs.ID))
+                .join(currentActsTypes).on(currentActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(currentActsTypes.ID))
+                .join(previousActs).on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousActs.ID))
+                .join(previousActsTypes).on(previousActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(previousActsTypes.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.in(actsIds)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE))
+                        .and(currentActsTypes.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
+                        .and(currentActsTypes.OUTSIDE.isFalse())
+                        .and(previousActsTypes.ACTION_TYPE.eq(ActionType.RECEIPT.name()))
+                        .and(previousActsTypes.OUTSIDE.isFalse()));
+
+        return jooq.fetch(query, TransshipmentActPosition.class);
     }
 }
