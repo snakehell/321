@@ -32,7 +32,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     CargoMovementStatus cargoMovementStatus;
     ShipmentConditionDto shipmentCondition;
     String shipmentConditionName;
-    String routeTelegramNumbersFromLinkedPlanBatches;
+    String routeTelegramNumbers;
     String number;
     LocalDate date;
     CargoType cargoType;
