@@ -47,7 +47,6 @@ import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -56,7 +55,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
@@ -138,9 +140,7 @@ public class TransshipmentActService {
                 integrationRequestService.post(DataFlow.ACTS, savedPipeAcceptanceAct,
                         TransshipmentActIntegrationRequestStatus::new);
 
-                transshipmentActDto.getPositions()
-                        .stream()
-                        .filter(p -> !p.isDeleted())
+                getActUndeletedPositions(transshipmentActDto)
                         .forEach(p -> p.setPreviousTransshipmentAct(pipeAcceptanceAct));
             }
         }
@@ -154,7 +154,9 @@ public class TransshipmentActService {
                     || transshipmentActDto.getShipmentCondition().isSea()
                     || transshipmentActDto.getShipmentCondition().isPipe())
                     && transshipmentActDto.getOperation() == Operation.RECEIPT
-                    && hasOnlyOnePositionWithCommissionOilExportPlanBatch(transshipmentActDto)) {
+                    && isAllPositionsMatchPredicate(transshipmentActDto,
+                                                    TransshipmentActPositionDto::getPlanBatch,
+                                                    this::isCommissionOilWithoutTransportation)) {
 
                 if (!everBeenApproved) {
                     TransshipmentActDto acceptanceToCommissionDocument =
@@ -197,9 +199,7 @@ public class TransshipmentActService {
      *         иначе false
      */
     private boolean isAllPositionsMustFillPreviousAct(TransshipmentActDto transshipmentAct) {
-        var shipmentIds = transshipmentAct.getPositions()
-                .stream()
-                .filter(pos -> !pos.isDeleted())
+        var shipmentIds = getActUndeletedPositions(transshipmentAct)
                 .map(TransshipmentActPositionDto::getShipment)
                 .filter(Objects::nonNull)
                 .map(ShipmentDto::getId)
@@ -223,27 +223,28 @@ public class TransshipmentActService {
         }
 
         return receiptActs.stream()
-                .anyMatch(this::isAllPositionsWithEmptyPreviousTransshipmentAct);
+                .anyMatch(ra -> isAllPositionsMatchPredicate(ra,
+                        Function.identity(),
+                        this::isEmptyPreviousTransshipmentAct));
     }
 
-    private boolean isAllPositionsWithEmptyPreviousTransshipmentAct(TransshipmentActDto act) {
-        return act.getPositions()
-                .stream()
-                .filter(pos -> !pos.isDeleted())
-                .allMatch(pos -> pos.getPreviousTransshipmentAct() == null);
+    private boolean isEmptyPreviousTransshipmentAct(TransshipmentActPositionDto position) {
+        return position.getPreviousTransshipmentAct() == null;
     }
 
     private boolean isThereAnyPositionWithEmptyPreviousAct(TransshipmentActDto transshipmentAct) {
-        return transshipmentAct.getPositions()
-                .stream()
-                .filter(pos -> !pos.isDeleted())
-                .anyMatch(pos -> pos.getPreviousTransshipmentAct() == null);
+        return getActUndeletedPositions(transshipmentAct)
+                .anyMatch(this::isEmptyPreviousTransshipmentAct);
     }
 
     private boolean isNeedToCreatePipeAcceptanceAct(TransshipmentActDto transshipmentAct) {
         return isBillOfLandingDocumentType(transshipmentAct)
-                && isSameCommissionOilWithTransportationBySeaPositions(transshipmentAct)
-                && isAllPositionsWithEmptyPreviousTransshipmentAct(transshipmentAct);
+                && isAllPositionsMatchPredicate(transshipmentAct,
+                                                TransshipmentActPositionDto::getPlanBatch,
+                                                this::isCommissionOilWithTransportationBySea)
+                && isAllPositionsMatchPredicate(transshipmentAct,
+                                                Function.identity(),
+                                                this::isEmptyPreviousTransshipmentAct);
     }
 
     private boolean isStatusChangedToApproval(TransshipmentActDto transshipmentAct, Approval currentApproval) {
@@ -251,18 +252,23 @@ public class TransshipmentActService {
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT);
     }
 
-    private boolean isSameCommissionOilWithTransportationBySeaPositions(TransshipmentActDto transshipmentAct) {
-        return transshipmentAct.getPositions()
-                .stream()
-                .filter(p -> !p.isDeleted())
-                .map(TransshipmentActPositionDto::getPlanBatch)
-                .allMatch(this::isCommissionOilWithTransportationBySea);
+    private <T> boolean isAllPositionsMatchPredicate(TransshipmentActDto transshipmentAct,
+                                                     Function<TransshipmentActPositionDto, T> mapper,
+                                                     Predicate<T> predicate) {
+        return getActUndeletedPositions(transshipmentAct)
+                .map(mapper)
+                .allMatch(predicate);
     }
 
     private boolean isCommissionOilWithTransportationBySea(PlanBatchDto planBatch) {
         return planBatch != null
                 && planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
                 && planBatch.getBusinessOperation().getShipmentCondition().isSea();
+    }
+
+    private boolean isCommissionOilWithoutTransportation(PlanBatchDto planBatch) {
+        return planBatch != null
+                && planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION;
     }
 
     private boolean isBillOfLandingDocumentType(TransshipmentActDto transshipmentAct) {
@@ -285,12 +291,10 @@ public class TransshipmentActService {
                 .orElseThrow(() -> new NoSuchElementException("Transshipment act type not found by action type:"
                         + ActionType.RECEIPT));
 
-        List<TransshipmentActPositionDto> transshipmentActPositions = transshipmentAct.getPositions()
-                .stream()
-                .filter(p -> !p.isDeleted())
-                .collect(toList());
-
-        PlanBatchDto planBatch = transshipmentActPositions.get(0).getPlanBatch();
+        PlanBatchDto planBatch = getActUndeletedPositions(transshipmentAct)
+                .findFirst()
+                .map(TransshipmentActPositionDto::getPlanBatch)
+                .get();
 
         String documentNumber = extractField(planBatch.getTransportationOrder(),
                 TransportationOrderDto::getRouteTelegramNumber);
@@ -320,7 +324,7 @@ public class TransshipmentActService {
                 .build();
 
         List<TransshipmentActPositionDto> pipeAcceptanceActPositions =
-                createPipeAcceptanceActPositions(pipeAcceptanceAct, transshipmentActPositions);
+                createActPositions(pipeAcceptanceAct, transshipmentAct);
 
         pipeAcceptanceAct.setPositions(pipeAcceptanceActPositions);
         pipeAcceptanceAct.setVolumeWeightRecalculationParams(
@@ -331,57 +335,35 @@ public class TransshipmentActService {
         return pipeAcceptanceAct;
     }
 
-    private List<TransshipmentActPositionDto> createPipeAcceptanceActPositions(
-            TransshipmentActDto pipeAcceptanceAct,
-            List<TransshipmentActPositionDto> basePositions) {
+    private List<TransshipmentActPositionDto> createActPositions(TransshipmentActDto act,
+                                                                 TransshipmentActDto baseAct) {
+        return getActUndeletedPositions(baseAct)
+                .map(p -> TransshipmentActPositionDto.builder()
+                        .transshipmentAct(act)
+                        .planBatch(p.getPlanBatch())
+                        .amount(p.getAmount())
+                        .additionalAmounts(p.getAdditionalAmounts())
+                        .build())
+                .collect(Collectors.toList());
+    }
 
-        List<TransshipmentActPositionDto> pipeAcceptanceActPositions = new ArrayList<>();
-
-        for (TransshipmentActPositionDto basePosition : basePositions) {
-            TransshipmentActPositionDto position = TransshipmentActPositionDto.builder()
-                    .transshipmentAct(pipeAcceptanceAct)
-                    .planBatch(basePosition.getPlanBatch())
-                    .amount(basePosition.getAmount())
-                    .additionalAmounts(basePosition.getAdditionalAmounts())
-                    .build();
-
-            pipeAcceptanceActPositions.add(position);
-        }
-        return pipeAcceptanceActPositions;
+    private Stream<TransshipmentActPositionDto> getActUndeletedPositions(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted());
     }
 
     private List<VolumeWeightRecalculationParamDto> createVolumeWeightRecalculationParams(
             List<VolumeWeightRecalculationParamDto> volumeWeightRecalculationParams) {
-
-        List<VolumeWeightRecalculationParamDto> pipeAcceptanceParams = new ArrayList<>();
-
-        for (VolumeWeightRecalculationParamDto baseParam : volumeWeightRecalculationParams) {
-            VolumeWeightRecalculationParamDto param = VolumeWeightRecalculationParamDto.builder()
-                    .id(UUID.randomUUID())
-                    .qualityIndicator(baseParam.getQualityIndicator())
-                    .stringValue(baseParam.getStringValue())
-                    .value(baseParam.getValue())
-                    .uom(baseParam.getUom())
-                    .build();
-
-            pipeAcceptanceParams.add(param);
-        }
-        return pipeAcceptanceParams;
-    }
-
-    private boolean hasOnlyOnePositionWithCommissionOilExportPlanBatch(TransshipmentActDto transshipmentAct) {
-        List<TransshipmentActPositionDto> filtered = transshipmentAct.getPositions()
-                .stream()
-                .filter(p -> !p.isDeleted())
-                .collect(toList());
-
-        if (filtered.size() != 1) {
-            return false;
-        }
-
-        PlanBatchDto planBatch = filtered.get(0).getPlanBatch();
-        return planBatch != null
-                && planBatch.getBusinessOperation().getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION;
+        return volumeWeightRecalculationParams.stream()
+                .map(baseParam -> VolumeWeightRecalculationParamDto.builder()
+                        .id(UUID.randomUUID())
+                        .qualityIndicator(baseParam.getQualityIndicator())
+                        .stringValue(baseParam.getStringValue())
+                        .value(baseParam.getValue())
+                        .uom(baseParam.getUom())
+                        .build())
+                .collect(Collectors.toList());
     }
 
     private TransshipmentActDto createAcceptanceToCommissionDocument(TransshipmentActDto transshipmentAct) {
@@ -394,8 +376,6 @@ public class TransshipmentActService {
                 .orElseThrow(() -> new NoSuchElementException("Transshipment act type not found by action type:"
                         + ActionType.COMMISSION_ACCEPTANCE));
 
-        TransshipmentActPositionDto basePosition = transshipmentAct.getPositions().get(0);
-
         TransshipmentActDto acceptanceToCommissionDocument = TransshipmentActDto.builder()
                 .actType(transshipmentActType)
                 .cargoType(transshipmentAct.getCargoType())
@@ -407,16 +387,14 @@ public class TransshipmentActService {
                 .transshipmentPoint(transshipmentAct.getTransshipmentPoint())
                 .approvalStatus(ApprovalStatus.APPROVED)
                 .approvalStatusTimestamp(Instant.now())
-                .amount(basePosition.getAmount())
+                .amount(transshipmentAct.getAmount())
+                .additionalAmounts(transshipmentAct.getAdditionalAmounts())
                 .build();
 
-        TransshipmentActPositionDto acceptancePosition = TransshipmentActPositionDto.builder()
-                .transshipmentAct(acceptanceToCommissionDocument)
-                .planBatch(basePosition.getPlanBatch())
-                .amount(basePosition.getAmount())
-                .build();
+        List<TransshipmentActPositionDto> acceptanceToCommissionPositions =
+                createActPositions(acceptanceToCommissionDocument, transshipmentAct);
 
-        acceptanceToCommissionDocument.getPositions().add(acceptancePosition);
+        acceptanceToCommissionDocument.setPositions(acceptanceToCommissionPositions);
 
         acceptanceToCommissionDocument.setOperation(getTransshipmentActOperation(acceptanceToCommissionDocument));
 
