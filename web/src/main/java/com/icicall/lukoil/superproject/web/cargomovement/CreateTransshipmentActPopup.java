@@ -328,6 +328,19 @@ public class CreateTransshipmentActPopup implements Serializable {
                     }
                     if (shipmentConditionIds.size() > 1) {
                         messages.add(messagesBundle.getString("selectedPositionsWithDifferentShipmentConditions"));
+                    } else {
+                        selected.stream()
+                                .findFirst()
+                                .map(CargoMovementReportDto::getShipmentCondition)
+                                .map(ShipmentConditionDto::getTransportationType)
+                                .filter(t -> t == TransportationType.WATER)
+                                .ifPresent(t -> {
+                                    boolean selectedPositionsWithEmptyTanker = selected.stream()
+                                            .anyMatch(s -> s.getTankerId() == null);
+                                    if (selectedPositionsWithEmptyTanker) {
+                                        messages.add(messagesBundle.getString("selectedPositionsWithEmptyTanker"));
+                                    }
+                                });
                     }
                 }
 
