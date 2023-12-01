@@ -18,6 +18,7 @@ import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.OperationConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
+import com.icicall.lukoil.superproject.db.converters.TransportationTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -113,6 +114,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val cargoTypeConverter = new CargoTypeConverter();
         val actionTypeConverter = new ActionTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
+        val transportationTypeConverter = new TransportationTypeConverter();
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -122,6 +124,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         SHIPMENT_CONDITIONS.ID,
                         SHIPMENT_CONDITIONS.CODE,
                         SHIPMENT_CONDITIONS.NAME,
+                        SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE,
+                        TANKERS.ID,
                         TRANSSHIPMENT_ACTS.NUMBER,
                         TRANSSHIPMENT_ACTS.DATE,
                         availableMtrClasses.field(CARGO_TYPE),
@@ -187,7 +191,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .transferStatus(r.get(STATUS, transferStatusConverter))
                             .dataType(ReportDataType.TRANSSHIPMENT)
                             .cargoMovementStatus(resolveStatus(volume, operation, transshipmentVolume))
-                            .shipmentCondition(buildShipmentCondition(r))
+                            .shipmentCondition(buildShipmentCondition(r, transportationTypeConverter))
+                            .tankerId(r.get(TANKERS.ID))
                             .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
                             .date(r.get(TRANSSHIPMENT_ACTS.DATE))
                             .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
@@ -371,11 +376,12 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .build();
     }
 
-    private ShipmentConditionDto buildShipmentCondition(Record record) {
+    private ShipmentConditionDto buildShipmentCondition(Record record, TransportationTypeConverter converter) {
         return ShipmentConditionDto.builder()
                 .id(record.get(SHIPMENT_CONDITIONS.ID))
                 .code(record.get(SHIPMENT_CONDITIONS.CODE))
                 .name(record.get(SHIPMENT_CONDITIONS.NAME))
+                .transportationType(record.get(SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE, converter))
                 .build();
     }
 

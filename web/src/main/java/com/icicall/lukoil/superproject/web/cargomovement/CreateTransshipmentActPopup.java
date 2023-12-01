@@ -4,8 +4,10 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
+import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionsResultDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -16,6 +18,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -46,6 +49,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.UUID;
+import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static java.text.MessageFormat.format;
@@ -62,6 +66,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     final TransshipmentActTypes transshipmentActTypesKeeper;
     final TankerloadService tankerloadService;
     final TransportHubService transportHubService;
+    final TankerService tankerService;
 
     @Getter
     @Setter
@@ -151,6 +156,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         ActionType currentActionType = extractActionType(reportDto);
         RouteNodeDto transshipmentPoint = null;
         RouteNodeDto destinationPoint = null;
+        TankerDto tanker = null;
 
         ActionType actionType = resolveActionType(reportDto.getOperation().getNextOperation());
         actTypes = transshipmentActTypesKeeper.getValuesByActionType(actionType);
@@ -162,6 +168,12 @@ public class CreateTransshipmentActPopup implements Serializable {
             shipmentConditionPreset = true;
             shipmentCondition = reportDto.getShipmentCondition();
             shipmentConditions = List.of(shipmentCondition);
+
+            if (shipmentCondition.getTransportationType() == TransportationType.WATER
+                    && hasUniqueFields(selected, CargoMovementReportDto::getTankerId)) {
+
+                tanker = tankerService.get(reportDto.getTankerId());
+            }
 
             actType = actTypes.stream()
                     .filter(t -> t.getShipmentConditions().contains(shipmentCondition))
@@ -181,16 +193,29 @@ public class CreateTransshipmentActPopup implements Serializable {
         cargoType = reportDto.getCargoType();
         mtr = materialTechnicalResourceNodeService.get(reportDto.getMtrId());
 
+        String customsCargoDeclaration = hasUniqueFields(selected, CargoMovementReportDto::getCustomsCargoDeclaration)
+                ? reportDto.getCustomsCargoDeclaration()
+                : null;
+
         draft = TransshipmentActDto.builder()
                 .cargoType(cargoType)
                 .material(mtr)
                 .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(transshipmentPoint)
                 .destinationPoint(destinationPoint)
-                .customsCargoDeclaration(reportDto.getCustomsCargoDeclaration())
+                .customsCargoDeclaration(customsCargoDeclaration)
+                .tanker(tanker)
                 .build();
 
         return true;
+    }
+
+    private <T> boolean hasUniqueFields(Collection<CargoMovementReportDto> selected,
+                                        Function<CargoMovementReportDto, T> mapper) {
+        return selected.stream()
+                .map(mapper)
+                .distinct()
+                .count() == 1;
     }
 
     private void setOperationPointValues(CargoMovementReportDto reportDto) {
@@ -255,7 +280,6 @@ public class CreateTransshipmentActPopup implements Serializable {
             Set<UUID> shipmentConditionIds = new HashSet<>();
             Set<UUID> transshipmentPointIds = new HashSet<>();
             Set<UUID> destinationPointIds = new HashSet<>();
-            Set<String> customCargoDeclarations = new HashSet<>();
             ReportDataType reportDataType = selected.iterator().next().getDataType();
             Set<UUID> actIds = new HashSet<>();
 
@@ -265,7 +289,6 @@ public class CreateTransshipmentActPopup implements Serializable {
                 actionTypes.add(extractActionType(i));
                 shipmentConditionIds.add(i.getShipmentCondition().getId());
                 transshipmentPointIds.add(i.getOperationPoint().getId());
-                customCargoDeclarations.add(i.getCustomsCargoDeclaration());
 
                 if (i.getDestinationPoint() != null) {
                     destinationPointIds.add(i.getDestinationPoint().getId());
@@ -288,9 +311,6 @@ public class CreateTransshipmentActPopup implements Serializable {
             }
             if (mtrIds.size() > 1) {
                 messages.add(messagesBundle.getString("selectedPositionsWithDifferentProducts"));
-            }
-            if (customCargoDeclarations.size() > 1) {
-                messages.add(messagesBundle.getString("selectedPositionsWithDifferentCCDs"));
             }
 
             if (actionTypes.size() > 1) {
