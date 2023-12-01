@@ -42,28 +42,46 @@
                      value="#{transshipmentAct.customsCargoDeclaration}"
                      disabled="#{cargoMovementEditor.approved}"
                      styleClass="col s12 m6"/>
+    </div>
 
+    <div class="row">
         <i:inputText id="volumeTon"
                      value="#{cargoMovementEditor.volumeTon}"
-                     label="#{applicationBundle['volumeTon']}"
+                     label="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
                      disabled="true"
-                     styleClass="col s12 m3">
+                     styleClass="col s12 volume-component-equal-width">
             <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
+        <i:selectOneMenu value="#{cargoMovementEditor.volumeTonUom}"
+                         label="#{applicationBundle['measurementSystem']}"
+                         converter="#{selectItemsIdentifiableConverter}"
+                         required="true"
+                         styleClass="col s12 volume-component-equal-width">
+            <f:selectItems value="#{cargoMovementEditor.availableUoms}"
+                           var="uom"
+                           itemLabel="#{uomLabelNamingHelper.getUomLabel(uom)}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    listener="#{cargoMovementEditor.changePositionsVolumeTonWithUom()}"
+                    update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:transshipmentActPositions
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm"
+                    partialSubmit="true"/>
+        </i:selectOneMenu>
+
         <i:inputText id="volumeTonGross"
                      value="#{cargoMovementEditor.volumeTonGross}"
-                     label="#{applicationBundle['volumeTonGross']}"
+                     label="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
                      disabled="true"
-                     styleClass="col s12 m3">
+                     styleClass="col s12 volume-component-equal-width">
             <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
         <i:inputText id="volumeTonAstm"
-                     value="#{cargoMovementEditor.volumeTonAstm}"
-                     label="#{applicationBundle['volumeTonAstm']}"
+                     value="#{cargoMovementEditor.volumeTonGost}"
+                     label="#{applicationBundle['massTonGost']}, #{applicationBundle['tonnShort']}"
                      disabled="true"
-                     styleClass="col s12 m3">
+                     styleClass="col s12 volume-component-equal-width">
             <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
@@ -71,7 +89,7 @@
                      value="#{cargoMovementEditor.volumeBarrels}"
                      label="#{applicationBundle['volumeBarrels']}"
                      disabled="#{cargoMovementEditor.approved}"
-                     styleClass="col s12 m3">
+                     styleClass="col s12 volume-component-equal-width">
             <f:converter for="input" converterId="super.barrelConverter"/>
         </i:inputText>
     </div>
@@ -160,7 +178,7 @@
                         <h:outputText value="#{position.previousTransshipmentAct.number}"/>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['volumeTon']}"
+                    <p:column headerText="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
                               styleClass="numeric">
                         <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}">
                             <f:converter converterId="super.amountConverter"/>
