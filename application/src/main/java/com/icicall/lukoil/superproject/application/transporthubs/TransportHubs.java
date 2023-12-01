@@ -17,7 +17,7 @@ public interface TransportHubs {
                                                  @NonNull String cargoTypeName);
 
     List<RouteNode> findTransshipmentUnitsFor(@NonNull UUID arrivalPointId,
-                                              @NonNull String transshipmentShipmentConditionCode,
+                                              String transshipmentShipmentConditionCode,
                                               @NonNull String cargoTypeName);
 
     Set<TransportationRouteNodeData> findTransportRouteNodes(@NonNull Collection<UUID> routeNodesIds);

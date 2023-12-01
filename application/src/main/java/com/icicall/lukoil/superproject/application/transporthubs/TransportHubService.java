@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -46,11 +47,21 @@ public class TransportHubService {
                 .map(routeNodeMapper::mapToDto);
     }
 
-    public List<RouteNode> findTransshipmentUnitsFor(
+    public List<RouteNodeDto> findTransshipmentUnitsFor(
             @NonNull RouteNodeDto arrivalPoint,
-            @NonNull String transshipmentShipmentConditionCode,
+            String transshipmentShipmentConditionCode,
             @NonNull com.icicall.lukoil.superproject.common.web.cargomovement.CargoType cargoType) {
+        return transportHubs.findTransshipmentUnitsFor(arrivalPoint.getId(),
+                        transshipmentShipmentConditionCode,
+                        cargoType.name())
+                .stream()
+                .map(routeNodeMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
 
+    public List<RouteNode> findTransshipmentUnitsFor(@NonNull RouteNode arrivalPoint,
+                                                     String transshipmentShipmentConditionCode,
+                                                     @NonNull CargoType cargoType) {
         return transportHubs.findTransshipmentUnitsFor(arrivalPoint.getId(),
                 transshipmentShipmentConditionCode,
                 cargoType.name());
