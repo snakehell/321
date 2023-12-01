@@ -117,7 +117,7 @@
 
                 <div class="row" jsf:id="transshipmentActPositionVolumeEditor">
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
-                                 label="#{applicationBundle['volumeTon']}"
+                                 label="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  required="true"
                                  styleClass="col s12 volume-component-equal-width">
