@@ -56,10 +56,13 @@ public class TransshipmentActPositionEditor {
     BigDecimal volumeTon;
     @Getter
     @Setter
+    UomDto volumeTonUom;
+    @Getter
+    @Setter
     BigDecimal volumeTonGross;
     @Getter
     @Setter
-    BigDecimal volumeTonAstm;
+    BigDecimal volumeTonGost;
     @Getter
     @Setter
     BigDecimal volumeBarrels;
@@ -112,10 +115,9 @@ public class TransshipmentActPositionEditor {
         position.getAdditionalAmounts().clear();
 
         if (volumeTon != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
             position.setAmount(AmountDto.builder()
                     .value(volumeTon)
-                    .uom(uom)
+                    .uom(volumeTonUom)
                     .build());
         }
 
@@ -128,11 +130,11 @@ public class TransshipmentActPositionEditor {
                             .build());
         }
 
-        if (volumeTonAstm != null) {
-            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON_ASTM);
+        if (volumeTonGost != null) {
+            UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
             position.getAdditionalAmounts()
                     .add(AmountDto.builder()
-                            .value(volumeTonAstm)
+                            .value(volumeTonGost)
                             .uom(uom)
                             .build());
         }
@@ -147,14 +149,26 @@ public class TransshipmentActPositionEditor {
         }
     }
 
+    public boolean isVolumeTonUomGost() {
+        return volumeTonUom != null && KsssCodeConstants.Uom.TON.equals(volumeTonUom.getCode());
+    }
+
+    public void onVolumeTonChange() {
+        if (KsssCodeConstants.Uom.TON.equals(volumeTonUom.getCode())) {
+            volumeTonGost = volumeTon;
+        }
+    }
+
     private void fillVolumes() {
         if (position.getAmount() != null) {
             volumeTon = position.getAmount().getValue();
+            volumeTonUom = position.getAmount().getUom();
         } else {
             volumeTon = null;
+            volumeTonUom = cargoMovementEditor.getVolumeTonUom();
         }
         volumeTonGross = findAmount(KsssCodeConstants.Uom.TON_GROSS, null);
-        volumeTonAstm = findAmount(KsssCodeConstants.Uom.TON_ASTM, null);
+        volumeTonGost = findAmount(KsssCodeConstants.Uom.TON, null);
         volumeBarrels = findAmount(KsssCodeConstants.Uom.BARREL, null);
     }
 

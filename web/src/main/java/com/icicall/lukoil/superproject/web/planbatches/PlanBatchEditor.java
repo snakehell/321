@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.application.transportationorders.transpor
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
+import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
@@ -144,6 +145,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final UploadDocuments uploadDocuments;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final Uoms uoms;
+    final UomService uomService;
     final OilTypes oilTypes;
     final AvailableCargoTypes availableCargoTypes;
     final TransshipmentActService transshipmentActService;
@@ -1603,7 +1605,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         chosenTransshipmentAct.getVolumeWeightRecalculationParams().add(param);
 
-        UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON);
+        UomDto uom = uomService.getUomBy(chosenTransshipmentAct.getShipmentCondition(),
+                chosenTransshipmentAct.getCargoType());
 
         if (actType.getActionType() != ActionType.DISPATCH
                 || !planBatch.getShipmentCondition().isSea()
@@ -1626,7 +1629,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private List<TransshipmentActPositionDto> createTransshipmentActPositionsByFifo(
             TankerloadPositionDto tankerloadPosition, BigDecimal amount) {
 
-        UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON);
+        UomDto uom = uomService.getUomBy(chosenTransshipmentAct.getShipmentCondition(),
+                chosenTransshipmentAct.getCargoType());
         List<TransshipmentActPositionDto> positions = acceptanceActs.stream()
                 .map(p ->
                         buildTransshipmentActPosition(tankerloadPosition, p.getVolume(), uom, p.getTransshipmentAct()))
@@ -1808,7 +1812,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     transshipmentActPositions = createTransshipmentActPositionsByFifo(position.getTankerloadPosition(),
                                                                                       position.getVolume());
                 } else {
-                    UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON);
+                    UomDto uom = uomService.getUomBy(chosenTransshipmentAct.getShipmentCondition(),
+                            chosenTransshipmentAct.getCargoType());
                     TransshipmentActPositionDto transshipmentActPosition =
                             buildTransshipmentActPosition(position.getTankerloadPosition(), null, uom, null);
 

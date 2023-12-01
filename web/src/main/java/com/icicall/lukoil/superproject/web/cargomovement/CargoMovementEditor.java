@@ -83,10 +83,15 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     BigDecimal volumeTon;
     @Getter
     @Setter
+    UomDto volumeTonUom;
+    @Getter
+    List<UomDto> availableUoms = new ArrayList<>();
+    @Getter
+    @Setter
     BigDecimal volumeTonGross;
     @Getter
     @Setter
-    BigDecimal volumeTonAstm;
+    BigDecimal volumeTonGost;
     @Getter
     @Setter
     BigDecimal volumeBarrels;
@@ -139,6 +144,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         fillVolumes();
         fillVolumeWeightRecalculationParams();
         sortPositions();
+        fillAvailableUoms();
         positionEditor.close();
     }
 
@@ -152,6 +158,73 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 Faces.validationFailed();
             }
         }
+    }
+
+    private void fillAvailableUoms() {
+        if (!availableUoms.isEmpty()) {
+            return;
+        }
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL) {
+            availableUoms = List.of(uomService.getByCode(Uom.TON), uomService.getByCode(Uom.TON_ASTM));
+        }
+    }
+
+    private void updateVolumeTonUom() {
+        if (transshipmentAct.getAmount() != null && transshipmentAct.getAmount().getUom() != null) {
+            volumeTonUom = transshipmentAct.getAmount().getUom();
+            return;
+        }
+        volumeTonUom = uomService.getUomBy(transshipmentAct.getShipmentCondition(), transshipmentAct.getCargoType());
+    }
+
+    public void changePositionsVolumeTonWithUom() {
+        if (!transshipmentAct.getPositions().isEmpty()) {
+            for (TransshipmentActPositionDto position : transshipmentAct.getPositions()) {
+                if (position.getAmount() != null && !position.isDeleted()) {
+
+                    updatePositionVolumeUom(position);
+                }
+            }
+            volumeTonGost = activePositionsStream()
+                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON, null))
+                    .filter(Objects::nonNull)
+                    .reduce(BigDecimal::add)
+                    .orElse(null);
+        }
+    }
+
+    private void updatePositionVolumeUom(TransshipmentActPositionDto position) {
+        position.setAmount(
+                AmountDto.builder()
+                        .uom(volumeTonUom)
+                        .value(position.getAmount().getValue())
+                        .build());
+
+        if (Uom.TON.equals(volumeTonUom.getCode())) {
+            BigDecimal newAmount = position.getAmount().getValue();
+            updatePositionAdditionalTonAmount(position, newAmount);
+        }
+    }
+
+    private void updatePositionAdditionalTonAmount(TransshipmentActPositionDto position,
+                                                               BigDecimal newAmount) {
+        List<AmountDto> existingAmounts = position.getAdditionalAmounts();
+
+        findAmount(existingAmounts, Uom.TON).ifPresent(gostAmount ->
+                addNewGostAmountToAdditionalAmounts(existingAmounts, gostAmount, newAmount));
+    }
+
+    private void addNewGostAmountToAdditionalAmounts(List<AmountDto> existingAmounts,
+                                                                AmountDto oldGostAmount,
+                                                                BigDecimal newAmount) {
+        existingAmounts.remove(oldGostAmount);
+        AmountDto newGostAmount = AmountDto.builder()
+                .value(newAmount)
+                .uom(oldGostAmount.getUom())
+                .build();
+
+        existingAmounts.add(newGostAmount);
     }
 
     public boolean isMaterialFieldDisabled() {
@@ -196,8 +269,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                     .reduce(BigDecimal::add)
                     .orElse(null);
 
-            volumeTonAstm = activePositionsStream()
-                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON_ASTM, null))
+            volumeTonGost = activePositionsStream()
+                    .map(t -> findAmount(t.getAdditionalAmounts(), Uom.TON, null))
                     .filter(Objects::nonNull)
                     .reduce(BigDecimal::add)
                     .orElse(null);
@@ -210,10 +283,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         transshipmentAct.getAdditionalAmounts().clear();
 
         if (volumeTon != null) {
-            UomDto uom = uomService.getByCode(Uom.TON);
+            if (transshipmentAct.getCargoType() != CargoType.OIL) {
+                volumeTonUom = uomService.getByCode(Uom.TON);
+            }
             transshipmentAct.setAmount(AmountDto.builder()
                     .value(volumeTon)
-                    .uom(uom)
+                    .uom(volumeTonUom)
                     .build());
         }
 
@@ -226,11 +301,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                             .build());
         }
 
-        if (volumeTonAstm != null) {
-            UomDto uom = uomService.getByCode(Uom.TON_ASTM);
+        if (volumeTonGost != null) {
+            UomDto uom = uomService.getByCode(Uom.TON);
             transshipmentAct.getAdditionalAmounts()
                     .add(AmountDto.builder()
-                            .value(volumeTonAstm)
+                            .value(volumeTonGost)
                             .uom(uom)
                             .build());
         }
@@ -346,9 +421,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         } else {
             volumeTon = null;
         }
-
+        updateVolumeTonUom();
         volumeTonGross = findAmount(transshipmentAct.getAdditionalAmounts(), Uom.TON_GROSS, null);
-        volumeTonAstm = findAmount(transshipmentAct.getAdditionalAmounts(), Uom.TON_ASTM, null);
+        volumeTonGost = findAmount(transshipmentAct.getAdditionalAmounts(), Uom.TON, null);
         volumeBarrels = findAmount(transshipmentAct.getAdditionalAmounts(), Uom.BARREL, null);
     }
 

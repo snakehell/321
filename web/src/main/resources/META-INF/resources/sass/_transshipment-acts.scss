@@ -1,0 +1,10 @@
+.cargo-movement-editor {
+  @media #{$medium-and-up} {
+    .row .col.volume-component-equal-width {
+      width: 20%;
+      margin-left: auto;
+      left: auto;
+      right: auto;
+    }
+  }
+}
