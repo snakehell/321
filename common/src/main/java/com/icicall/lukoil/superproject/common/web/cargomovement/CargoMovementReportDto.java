@@ -47,6 +47,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     String manufacturerName;
     boolean additionalDocumentsExist;
     String customsCargoDeclaration;
+    Integer tankerId;
 
     boolean selected;
 }

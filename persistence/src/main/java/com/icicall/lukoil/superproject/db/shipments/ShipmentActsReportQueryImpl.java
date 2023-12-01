@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.db.Constants;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.TransportationTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -39,6 +40,7 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
@@ -66,6 +68,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val receiptInfo = buildReceiptInfo();
         val cargoTypeConverter = new CargoTypeConverter();
+        val transportationTypeConverter = new TransportationTypeConverter();
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -73,6 +76,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         SHIPMENT_CONDITIONS.ID,
                         SHIPMENT_CONDITIONS.CODE,
                         SHIPMENT_CONDITIONS.NAME,
+                        SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE,
+                        TANKERS.ID,
                         SHIPMENTS.WAYBILL_NUMBER,
                         SHIPMENTS.SHIPMENT_DATE,
                         availableMtrClasses.field(CARGO_TYPE),
@@ -89,6 +94,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         receiptInfo.field(RECEIPT_VALUE).as(RECEIPT_VALUE))
                 .from(SHIPMENTS)
                 .join(SHIPMENT_CONDITIONS).on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .leftJoin(TANKERS).on(SHIPMENTS.TANKER_ID.eq(TANKERS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES).on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
@@ -101,7 +107,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         .id(r.get(SHIPMENTS.ID))
                         .dataType(ReportDataType.SHIPMENT)
                         .cargoMovementStatus(resolveStatus(r))
-                        .shipmentCondition(buildShipmentCondition(r))
+                        .shipmentCondition(buildShipmentCondition(r, transportationTypeConverter))
+                        .tankerId(r.get(TANKERS.ID))
                         .number(r.get(SHIPMENTS.WAYBILL_NUMBER))
                         .date(r.get(SHIPMENTS.SHIPMENT_DATE))
                         .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
@@ -191,11 +198,12 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         return condition;
     }
 
-    private ShipmentConditionDto buildShipmentCondition(Record record) {
+    private ShipmentConditionDto buildShipmentCondition(Record record, TransportationTypeConverter converter) {
         return ShipmentConditionDto.builder()
                 .id(record.get(SHIPMENT_CONDITIONS.ID))
                 .code(record.get(SHIPMENT_CONDITIONS.CODE))
                 .name(record.get(SHIPMENT_CONDITIONS.NAME))
+                .transportationType(record.get(SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE, converter))
                 .build();
     }
 
