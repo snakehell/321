@@ -207,7 +207,8 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
                     select(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
                             .from(TRANSSHIPMENT_ACT_POSITIONS)
-                            .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(searchCriteria.getShipmentIds()))));
+                            .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(searchCriteria.getShipmentIds())
+                                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)))));
         }
 
         if (searchCriteria.getExcludedTransshipmentActId() != null) {
