@@ -178,7 +178,9 @@ public class TransshipmentActService {
 
     private String validate(TransshipmentActDto transshipmentAct) {
         if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
-                && transshipmentAct.getActType().getActionType() == ActionType.RECEIPT) {
+                && transshipmentAct.getActType().getActionType() == ActionType.RECEIPT
+                && !transshipmentAct.getShipmentCondition().isPipe()) {
+
             if (!transshipmentAct.getActType().isOutside()
                     && isAllPositionsMustFillPreviousAct(transshipmentAct)
                     && isThereAnyPositionWithEmptyPreviousAct(transshipmentAct)) {

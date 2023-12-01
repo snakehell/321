@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.shipments;
 
 import com.icicall.lukoil.superproject.application.shipments.Shipments;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
@@ -164,7 +165,10 @@ public class ShipmentsImpl implements Shipments {
                         SHIPMENTS.WAYBILL_NUMBER,
                         SHIPMENTS.VEHICLE_NUMBER)
                 .from(SHIPMENTS)
+                .join(SHIPMENT_CONDITIONS)
+                .on(SHIPMENT_CONDITIONS.ID.eq(SHIPMENTS.SHIPMENT_CONDITION_ID))
                 .where(SHIPMENTS.ID.in(actIds)
+                        .andNot(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.PIPE))
                         .and(exists(shipmentReceived())));
 
         List<ShipmentDto> shipmentReceiptResults = query.fetch(
