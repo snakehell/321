@@ -9,11 +9,13 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.Collection;
 import java.util.List;
@@ -26,8 +28,11 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORT_HUBS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORT_HUB_UNITS;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.denseRank;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.partitionBy;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 
 @Repository
@@ -63,26 +68,42 @@ public class TransportHubsImpl implements TransportHubs {
     }
 
     @Override
-    public List<RouteNode> findTransshipmentUnitsFor(@NonNull UUID arrivalPointId,
-                                                     @NonNull String transshipmentShipmentConditionCode,
+    public List<RouteNode> findTransshipmentUnitsFor(@NonNull UUID routeNodeId,
+                                                     String transshipmentShipmentConditionCode,
                                                      @NonNull String cargoTypeName) {
-        val arrivalTransportHubUnits = TRANSPORT_HUB_UNITS.as("arrival_transport_hub_units");
+        val routeNodeTransportHubUnits = TRANSPORT_HUB_UNITS.as("route_node_transport_hub_units");
         val transshipmentTransportHubUnits = TRANSPORT_HUB_UNITS.as("transshipment_transport_hub_units");
+        val routeNode = field("route_node", UUID.class);
+        val rankRouteNode = field("rank_route_node", Integer.class);
+
+        Condition filterRouteNodesCondition = routeNodeTransportHubUnits.ROUTE_NODE_ID.eq(routeNodeId)
+                .and(transshipmentTransportHubUnits.CARGO_TYPE.eq(cargoTypeName)
+                        .or(transshipmentTransportHubUnits.CARGO_TYPE.isNull()));
+
+        if (StringUtils.hasText(transshipmentShipmentConditionCode)) {
+            filterRouteNodesCondition = filterRouteNodesCondition.and(
+                    SHIPMENT_CONDITIONS.CODE.eq(transshipmentShipmentConditionCode.trim()));
+        }
+
+        val filterRouteNodes = select(transshipmentTransportHubUnits.ROUTE_NODE_ID.as(routeNode),
+                denseRank()
+                        .over(partitionBy(transshipmentTransportHubUnits.TRANSPORT_HUB_ID,
+                                transshipmentTransportHubUnits.SHIPMENT_CONDITION_ID)
+                                .orderBy(transshipmentTransportHubUnits.CARGO_TYPE.asc().nullsLast()))
+                        .as(rankRouteNode))
+                .from(transshipmentTransportHubUnits)
+                .join(routeNodeTransportHubUnits)
+                    .on(routeNodeTransportHubUnits.TRANSPORT_HUB_ID.eq(transshipmentTransportHubUnits.TRANSPORT_HUB_ID))
+                .join(SHIPMENT_CONDITIONS)
+                    .on(SHIPMENT_CONDITIONS.ID.eq(transshipmentTransportHubUnits.SHIPMENT_CONDITION_ID))
+                .where(filterRouteNodesCondition);
 
         val query = jooq.create()
-                .select(ROUTE_NODES.asterisk())
-                .from(ROUTE_NODES)
-                .join(transshipmentTransportHubUnits)
-                .on(transshipmentTransportHubUnits.ROUTE_NODE_ID.eq(ROUTE_NODES.ID))
-                .join(SHIPMENT_CONDITIONS)
-                .on(SHIPMENT_CONDITIONS.ID.eq(transshipmentTransportHubUnits.SHIPMENT_CONDITION_ID))
-                .join(arrivalTransportHubUnits)
-                .on(arrivalTransportHubUnits.TRANSPORT_HUB_ID.eq(transshipmentTransportHubUnits.TRANSPORT_HUB_ID))
-                .where(arrivalTransportHubUnits.ROUTE_NODE_ID.eq(arrivalPointId))
-                .and(SHIPMENT_CONDITIONS.CODE.eq(transshipmentShipmentConditionCode))
-                .and(transshipmentTransportHubUnits.CARGO_TYPE.eq(cargoTypeName)
-                        .or(transshipmentTransportHubUnits.CARGO_TYPE.isNull()))
-                .orderBy(transshipmentTransportHubUnits.CARGO_TYPE.asc().nullsLast());
+                .selectFrom(ROUTE_NODES)
+                .where(ROUTE_NODES.ID.in(
+                        select(filterRouteNodes.field(routeNode))
+                                .from(filterRouteNodes)
+                                .where(filterRouteNodes.field(rankRouteNode).eq(1))));
         return jooq.fetch(query, RouteNode.class);
     }
 

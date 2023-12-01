@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
-import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -47,7 +46,6 @@ import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static java.text.MessageFormat.format;
@@ -64,7 +62,6 @@ public class CreateTransshipmentActPopup implements Serializable {
     final TransshipmentActTypes transshipmentActTypesKeeper;
     final TankerloadService tankerloadService;
     final TransportHubService transportHubService;
-    final RouteNodeMapper routeNodeMapper;
 
     @Getter
     @Setter
@@ -199,9 +196,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     private void setOperationPointValues(CargoMovementReportDto reportDto) {
         operationPoints = transportHubService.findTransshipmentUnitsFor(reportDto.getOperationPoint(),
                 shipmentCondition.getCode(),
-                reportDto.getCargoType()).stream()
-                    .map(routeNodeMapper::mapToDto)
-                    .collect(Collectors.toList());
+                reportDto.getCargoType());
 
         if (operationPoints.size() == 1) {
             operationPoint = operationPoints.get(0);
