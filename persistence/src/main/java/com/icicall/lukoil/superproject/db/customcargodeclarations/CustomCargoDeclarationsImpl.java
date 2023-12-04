@@ -79,8 +79,8 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
                 .select()
                 .from(CUSTOM_CARGO_DECLARATIONS)
                 .join(COUNTERPARTIES).on(CUSTOM_CARGO_DECLARATIONS.RECIPIENT_ID.eq(COUNTERPARTIES.ID))
-                .join(SUPPLY_DIRECTIONS).on(CUSTOM_CARGO_DECLARATIONS.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .join(SUPPLY_CONDITIONS).on(CUSTOM_CARGO_DECLARATIONS.SUPPLY_CONDITION_ID.eq(SUPPLY_CONDITIONS.ID))
+                .leftJoin(SUPPLY_DIRECTIONS).on(CUSTOM_CARGO_DECLARATIONS.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .leftJoin(CUSTOM_DECLARATION_TYPES)
                     .on(CUSTOM_CARGO_DECLARATIONS.TYPE_ID.eq(CUSTOM_DECLARATION_TYPES.ID))
                 .where(buildCondition(searchCriteria));

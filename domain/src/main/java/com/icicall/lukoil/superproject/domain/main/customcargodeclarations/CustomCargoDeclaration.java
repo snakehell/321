@@ -98,9 +98,14 @@ public class CustomCargoDeclaration {
      * Инкотермс, часть 2 (справочник КССС «Направления поставок»).
      */
     @ManyToOne
-    @JoinColumn(name = "supply_direction_id", nullable = false)
-    @NotNull
+    @JoinColumn(name = "supply_direction_id")
     SupplyDirection supplyDirection;
+
+    /**
+     * Инкотермс, часть 2 Текст.
+     */
+    @Column(name = "supply_direction_text")
+    String supplyDirectionText;
 
     /**
      * Внешний номер декларации.
