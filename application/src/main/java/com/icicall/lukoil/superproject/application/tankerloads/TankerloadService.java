@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -126,7 +127,9 @@ public class TankerloadService {
         TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
                 .tankerloadId(tankerload.getId())
                 .build();
-        List<TankerloadPositionDto> savedPositions = getAllTankerloadPositions(searchCriteria);
+        List<TankerloadPositionDto> savedPositions = tankerload.getId() != null
+                ? getAllTankerloadPositions(searchCriteria)
+                : new ArrayList<>();
         List<TankerloadPositionDto> positionsToSave = relatedShipmentsToSave.stream()
                 .map(RelatedShipmentDto::getTankerloadPosition)
                 .collect(Collectors.toList());
