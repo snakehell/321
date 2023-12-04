@@ -24,12 +24,14 @@ public class CargoMovementSearchCriteria {
     CounterpartyDto manufacturer;
     ShipmentConditionDto shipmentCondition;
     TankerDto tanker;
-    String routeTelegram;
+    List<String> routeTelegrams;
     List<String> vehicleNumbers;
+    List<String> documentNumbers;
+    List<String> shipmentVehicleNumbers;
+    List<String> shipmentDocumentNumbers;
     Operation operation;
     LocalDate sinceDate;
     LocalDate tillDate;
-    String documentNumber;
     RouteNodeDto operationPoint;
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;

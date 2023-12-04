@@ -26,7 +26,6 @@ import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -162,20 +161,28 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
             condition =
                     condition.and(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
         }
-        if (StringUtils.hasText(searchCriteria.getRouteTelegram())) {
-            val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getRouteTelegram().trim());
-            condition = condition.and(SHIPMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate));
+        if (!CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())) {
+            val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
+
+            if (routeTelegramsFilter.size() == 1) {
+                val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(routeTelegramsFilter.get(0).trim());
+                condition = condition.and(SHIPMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate));
+            } else {
+                val routeTelegrams = routeTelegramsFilter.stream()
+                        .map(s -> s.trim().toLowerCase())
+                        .distinct()
+                        .collect(Collectors.toList());
+                condition = condition.and(lower(SHIPMENTS.ROUTE_TELEGRAM_NUMBER).in(routeTelegrams));
+            }
         }
         if (!CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())) {
             val vehicleNumbers = searchCriteria.getVehicleNumbers()
                     .stream()
-                    .filter(StringUtils::hasText)
                     .map(s -> s.trim().toLowerCase())
                     .distinct()
                     .collect(Collectors.toList());
 
-            condition =
-                    condition.and(lower(SHIPMENTS.VEHICLE_NUMBER).in(vehicleNumbers));
+            condition = condition.and(lower(SHIPMENTS.VEHICLE_NUMBER).in(vehicleNumbers));
         }
         if (searchCriteria.getSinceDate() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getSinceDate()));
@@ -183,10 +190,19 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         if (searchCriteria.getTillDate() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.le(searchCriteria.getTillDate()));
         }
-        if (StringUtils.hasText(searchCriteria.getDocumentNumber())) {
-            val documentNumberTemplate =
-                    QueryUtils.getPatternToLikeCondition(searchCriteria.getDocumentNumber().trim());
-            condition = condition.and(SHIPMENTS.WAYBILL_NUMBER.likeIgnoreCase(documentNumberTemplate));
+        if (!CollectionUtils.isEmpty(searchCriteria.getDocumentNumbers())) {
+            val documentNumbersFilter = searchCriteria.getDocumentNumbers();
+
+            if (documentNumbersFilter.size() == 1) {
+                val documentNumberTemplate = QueryUtils.getPatternToLikeCondition(documentNumbersFilter.get(0).trim());
+                condition = condition.and(SHIPMENTS.WAYBILL_NUMBER.likeIgnoreCase(documentNumberTemplate));
+            } else {
+                val documentNumbers = documentNumbersFilter.stream()
+                        .map(s -> s.trim().toLowerCase())
+                        .distinct()
+                        .collect(Collectors.toList());
+                condition = condition.and(lower(SHIPMENTS.WAYBILL_NUMBER).in(documentNumbers));
+            }
         }
         if (searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.eq(searchCriteria.getDeparturePoint().getId()));

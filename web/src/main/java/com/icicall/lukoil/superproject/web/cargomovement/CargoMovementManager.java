@@ -24,6 +24,7 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActManagerValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
@@ -39,6 +40,7 @@ import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransshipmentActTypesFilterConverter;
+import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -49,7 +51,6 @@ import lombok.val;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
@@ -289,6 +290,8 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<RouteNodeDto> destinationPointFilter;
         WorkplaceFilter<Collection<TransshipmentActTypeDto>> transshipmentActTypesFilter;
         WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
+        WorkplaceFilter<String> shipmentVehicleNumberFilter;
+        WorkplaceFilter<String> shipmentDocumentNumberFilter;
 
         final User currentUser;
 
@@ -309,6 +312,8 @@ public class CargoMovementManager implements Serializable {
         RouteNodeDto destinationPoint;
         List<TransshipmentActTypeDto> transshipmentActTypes;
         List<TransferStatus> transferStatuses;
+        String shipmentVehicleNumber;
+        String shipmentDocumentNumber;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -373,6 +378,8 @@ public class CargoMovementManager implements Serializable {
             transshipmentActTypesFilter = new WorkplaceFilter<>("transshipmentActTypesFilter",
                     transshipmentActTypesFilterConverter);
             transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
+            shipmentVehicleNumberFilter = new WorkplaceFilter<>("shipmentVehicleNumberFilter", stringFilterConverter);
+            shipmentDocumentNumberFilter = new WorkplaceFilter<>("shipmentDocumentNumberFilter", stringFilterConverter);
         }
 
         private void setFiltersValues() {
@@ -410,6 +417,10 @@ public class CargoMovementManager implements Serializable {
                     .orElse(new ArrayList<>()));
             transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
                     .orElse(new ArrayList<>()));
+            shipmentVehicleNumber = workplaceSettings.getFilterValue(shipmentVehicleNumberFilter)
+                    .orElse(null);
+            shipmentDocumentNumber = workplaceSettings.getFilterValue(shipmentDocumentNumberFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -430,14 +441,23 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(destinationPointFilter, destinationPoint);
             workplaceSettings.setFilterValue(transshipmentActTypesFilter, transshipmentActTypes);
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
+            workplaceSettings.setFilterValue(shipmentVehicleNumberFilter, shipmentVehicleNumber);
+            workplaceSettings.setFilterValue(shipmentDocumentNumberFilter, shipmentDocumentNumber);
             workplaceSettings.save();
         }
 
         public CargoMovementSearchCriteria toSearchCriteria() {
             //TODO: replace with faces converter
-            val vehicleNumbers = StringUtils.hasText(vehicleNumber)
-                    ? List.of(vehicleNumber.trim().split("\\s+"))
-                    : null;
+            val vehicleNumbers = StringUtils.split(vehicleNumber,
+                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val documentNumbers = StringUtils.split(documentNumber,
+                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val routeTelegrams = StringUtils.split(routeTelegram,
+                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val shipmentVehicleNumbers = StringUtils.split(shipmentVehicleNumber,
+                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val shipmentDocumentNumbers = StringUtils.split(shipmentDocumentNumber,
+                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
 
             return CargoMovementSearchCriteria.builder()
                     .reportDataType(reportDataType)
@@ -447,11 +467,13 @@ public class CargoMovementManager implements Serializable {
                     .manufacturer(manufacturer)
                     .shipmentCondition(shipmentCondition)
                     .tanker(tanker)
-                    .routeTelegram(routeTelegram)
+                    .routeTelegrams(routeTelegrams)
                     .vehicleNumbers(vehicleNumbers)
+                    .documentNumbers(documentNumbers)
+                    .shipmentVehicleNumbers(shipmentVehicleNumbers)
+                    .shipmentDocumentNumbers(shipmentDocumentNumbers)
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
-                    .documentNumber(documentNumber)
                     .operationPoint(operationPoint)
                     .departurePoint(departurePoint)
                     .destinationPoint(destinationPoint)
