@@ -145,7 +145,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 Constants.MoveCategories.FOR_OWN_NEEDS,
                 Constants.MoveCategories.FOR_FURTHER_TRANSPORTATION);
 
-        Condition condition = SHIPMENTS.MOVE_CATEGORY.notIn(moveCategoriesForSkip);
+        Condition condition = SHIPMENTS.MOVE_CATEGORY.notIn(moveCategoriesForSkip)
+                .or(SHIPMENTS.MOVE_CATEGORY.isNull());
 
         if (searchCriteria.getCargoType() != null) {
             condition =
