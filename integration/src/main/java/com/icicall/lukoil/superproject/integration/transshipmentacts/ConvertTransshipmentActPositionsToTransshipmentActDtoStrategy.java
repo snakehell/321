@@ -361,7 +361,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             }
 
             if (position.getPlanBatch() != null) {
-                if (position.getPlanBatch().getCargoType() == CargoType.OIL) {
+                if (position.getPlanBatch().getCargoType() == CargoType.OIL
+                        || position.getPlanBatch().getCargoType() == CargoType.GAS_CONDENSATE) {
                     builder.planBatch(position.getPlanBatch().getId().toString());
                 }
 
