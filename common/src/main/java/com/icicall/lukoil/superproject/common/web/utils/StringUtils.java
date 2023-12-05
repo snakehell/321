@@ -2,8 +2,10 @@ package com.icicall.lukoil.superproject.common.web.utils;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
@@ -43,5 +45,15 @@ public class StringUtils {
             }
         }
         return true;
+    }
+
+    public static List<String> split(String value, @NonNull String regex) {
+        if (isBlank(value)) {
+            return null;
+        }
+        return Arrays.stream(value.trim().split(regex))
+                .filter(s -> !isBlank(s))
+                .map(String::trim)
+                .collect(Collectors.toList());
     }
 }

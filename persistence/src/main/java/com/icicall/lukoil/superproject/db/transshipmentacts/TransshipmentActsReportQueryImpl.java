@@ -33,7 +33,6 @@ import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -282,7 +281,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         if (!CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())) {
             val vehicleNumbers = searchCriteria.getVehicleNumbers()
                     .stream()
-                    .filter(StringUtils::hasText)
                     .map(s -> s.trim().toLowerCase())
                     .distinct()
                     .collect(Collectors.toList());
@@ -299,10 +297,19 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         if (searchCriteria.getTillDate() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getTillDate()));
         }
-        if (StringUtils.hasText(searchCriteria.getDocumentNumber())) {
-            val documentNumberTemplate =
-                    QueryUtils.getPatternToLikeCondition(searchCriteria.getDocumentNumber().trim());
-            condition = condition.and(TRANSSHIPMENT_ACTS.NUMBER.likeIgnoreCase(documentNumberTemplate));
+        if (!CollectionUtils.isEmpty(searchCriteria.getDocumentNumbers())) {
+            val documentNumbersFilter = searchCriteria.getDocumentNumbers();
+
+            if (documentNumbersFilter.size() == 1) {
+                val documentNumberTemplate = QueryUtils.getPatternToLikeCondition(documentNumbersFilter.get(0).trim());
+                condition = condition.and(TRANSSHIPMENT_ACTS.NUMBER.likeIgnoreCase(documentNumberTemplate));
+            } else {
+                val documentNumbers = documentNumbersFilter.stream()
+                        .map(s -> s.trim().toLowerCase())
+                        .distinct()
+                        .collect(Collectors.toList());
+                condition = condition.and(lower(TRANSSHIPMENT_ACTS.NUMBER).in(documentNumbers));
+            }
         }
         if (searchCriteria.getOperationPoint() != null) {
             condition = condition.and(
@@ -314,7 +321,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         }
         if (searchCriteria.getOilType() != null
                 || searchCriteria.getManufacturer() != null
-                || StringUtils.hasText(searchCriteria.getRouteTelegram())
+                || !CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())
+                || !CollectionUtils.isEmpty(searchCriteria.getShipmentVehicleNumbers())
+                || !CollectionUtils.isEmpty(searchCriteria.getShipmentDocumentNumbers())
                 || searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(addPositionCondition(searchCriteria));
         }
@@ -351,9 +360,42 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID)
                             .eq(searchCriteria.getManufacturer().getId()));
         }
-        if (StringUtils.hasText(searchCriteria.getRouteTelegram())) {
-            val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getRouteTelegram().trim());
-            condition = condition.and(PB_ROUTE_TELEGRAM_NUMBERS.likeIgnoreCase(routeTelegramTemplate));
+        if (!CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())) {
+            val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
+            if (routeTelegramsFilter.size() == 1) {
+                val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(routeTelegramsFilter.get(0).trim());
+                condition = condition.and(PB_ROUTE_TELEGRAM_NUMBERS.likeIgnoreCase(routeTelegramTemplate));
+            } else {
+                val routeTelegrams = routeTelegramsFilter.stream()
+                        .map(s -> s.trim().toLowerCase())
+                        .distinct()
+                        .collect(Collectors.toList());
+                condition = condition.and(lower(PB_ROUTE_TELEGRAM_NUMBERS).in(routeTelegrams));
+            }
+        }
+        if (!CollectionUtils.isEmpty(searchCriteria.getShipmentDocumentNumbers())) {
+            val shipmentDocumentNumbersFilter = searchCriteria.getShipmentDocumentNumbers();
+
+            if (shipmentDocumentNumbersFilter.size() == 1) {
+                val shipmentDocumentNumberTemplate =
+                        QueryUtils.getPatternToLikeCondition(shipmentDocumentNumbersFilter.get(0).trim());
+                condition = condition.and(SHIPMENTS.WAYBILL_NUMBER.likeIgnoreCase(shipmentDocumentNumberTemplate));
+            } else {
+                val shipmentDocumentNumbers = shipmentDocumentNumbersFilter.stream()
+                        .map(s -> s.trim().toLowerCase())
+                        .distinct()
+                        .collect(Collectors.toList());
+                condition = condition.and(lower(SHIPMENTS.WAYBILL_NUMBER).in(shipmentDocumentNumbers));
+            }
+        }
+        if (!CollectionUtils.isEmpty(searchCriteria.getShipmentVehicleNumbers())) {
+            val shipmentVehicleNumbers = searchCriteria.getShipmentVehicleNumbers()
+                    .stream()
+                    .map(s -> s.trim().toLowerCase())
+                    .distinct()
+                    .collect(Collectors.toList());
+
+            condition = condition.and(lower(SHIPMENTS.VEHICLE_NUMBER).in(shipmentVehicleNumbers));
         }
         if (searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(

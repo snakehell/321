@@ -109,26 +109,10 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.routeTelegram}">
-                                <h:outputText value="#{applicationBundle['routeTelegram']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.routeTelegram}"
-                                              styleClass="value"/>
-                            </div>
-
-                            <div class="col s12 m4"
                                  jsf:rendered="#{not empty cargoMovementManager.filters.tanker}">
                                 <h:outputText value="#{applicationBundle['vehicleNumber']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{cargoMovementManager.filters.tanker.name}"
-                                              styleClass="value"/>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.documentNumber}">
-                                <h:outputText value="#{applicationBundle['documentNumber']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.documentNumber}"
                                               styleClass="value"/>
                             </div>
 
@@ -310,6 +294,16 @@
 
                             <i:inputText label="#{applicationBundle['documentNumber']}"
                                          value="#{filters.documentNumber}"
+                                         styleClass="col s12 m6 xl12"/>
+
+                            <i:inputText label="#{applicationBundle['shipmentVehicleNumber']}"
+                                         value="#{filters.shipmentVehicleNumber}"
+                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                         styleClass="col s12 m6 xl12"/>
+
+                            <i:inputText label="#{applicationBundle['shipmentDocumentNumber']}"
+                                         value="#{filters.shipmentDocumentNumber}"
+                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
                                          styleClass="col s12 m6 xl12"/>
 
                             <super:routeNodeChooser label="#{applicationBundle['operationPoint']}"
