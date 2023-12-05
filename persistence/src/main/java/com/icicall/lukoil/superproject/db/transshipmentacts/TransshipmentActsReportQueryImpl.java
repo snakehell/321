@@ -205,7 +205,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .destinationPoint(buildRouteNode(r, destinationPoint))
                             .manufacturerName(r.get(PRODUCERS))
                             .additionalDocumentsExist(r.get(ADDITIONAL_DOCUMENTS_EXIST))
-                            .routeTelegramNumbersFromLinkedPlanBatches(r.get(PB_ROUTE_TELEGRAM_NUMBERS))
+                            .routeTelegramNumbers(r.get(PB_ROUTE_TELEGRAM_NUMBERS))
                             .customsCargoDeclaration(r.get(TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION))
                             .build();
                 });
