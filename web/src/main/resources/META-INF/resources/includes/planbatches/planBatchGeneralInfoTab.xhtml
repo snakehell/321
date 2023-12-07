@@ -354,8 +354,14 @@
                                                               label="#{applicationBundle['cargo']}"
                                                               cargoType="#{planBatch.cargoType}"
                                                               rendered="#{planBatch.cargoType ne CargoType.OIL}"
+                                                              onChange="onMtrChooserChange();"
                                                               required="true"
                                                               styleClass="col s12 m6"/>
+
+            <p:remoteCommand name="onMtrChooserChange"
+                             process="@this mtrChooser"
+                             update="mtrChooser"
+                             partialSubmit="true"/>
 
             <i:inputText id="destinationPoint"
                          label="#{applicationBundle['destinationPoint']}"
