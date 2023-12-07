@@ -1588,12 +1588,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         String conversionTableNumber = extractField(planBatch.getSalesContract(),
                 ContractDto::getQuantityConversionTable);
 
-        VolumeWeightRecalculationParamDto param = VolumeWeightRecalculationParamDto.builder()
-                .id(UUID.randomUUID())
-                .qualityIndicator(OilQualityIndicator.CONVERSION_TABLE_NUMBER)
-                .stringValue(conversionTableNumber)
-                .build();
-
         chosenTransshipmentAct = TransshipmentActDto.builder()
                 .actType(actType)
                 .cargoType(planBatch.getCargoType())
@@ -1603,7 +1597,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .selectedByFifo(selectedByFifo)
                 .build();
 
-        chosenTransshipmentAct.getVolumeWeightRecalculationParams().add(param);
+        if (actType.getActionType() != ActionType.COMMISSION_ACCEPTANCE) {
+            VolumeWeightRecalculationParamDto param = VolumeWeightRecalculationParamDto.builder()
+                    .id(UUID.randomUUID())
+                    .qualityIndicator(OilQualityIndicator.CONVERSION_TABLE_NUMBER)
+                    .stringValue(conversionTableNumber)
+                    .build();
+
+            chosenTransshipmentAct.getVolumeWeightRecalculationParams().add(param);
+        }
 
         UomDto uom = uomService.getUomBy(chosenTransshipmentAct.getShipmentCondition(),
                 chosenTransshipmentAct.getCargoType());
