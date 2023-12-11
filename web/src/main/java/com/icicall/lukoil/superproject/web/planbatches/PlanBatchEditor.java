@@ -1751,11 +1751,21 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return chosenTransshipmentAct;
     }
 
+    public TransshipmentActDto getTransshipmentAct(UUID transshipmentActId) {
+        chosenTransshipmentAct = transshipmentActService.get(transshipmentActId);
+        return chosenTransshipmentAct;
+    }
+
     public void addChosenAcceptanceAct() {
         if (chosenTransshipmentAct == null) {
             return;
         }
 
+        acceptanceActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
+    }
+
+    public void updateAcceptanceActs() {
+        acceptanceActs.removeIf(act -> act.transshipmentAct.equals(chosenTransshipmentAct));
         acceptanceActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
     }
 
@@ -1948,6 +1958,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
+        acceptanceToCommissionActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
+    }
+
+    public void updateAcceptanceToCommissionActs() {
+        acceptanceToCommissionActs.removeIf(act -> act.transshipmentAct.equals(chosenTransshipmentAct));
         acceptanceToCommissionActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
     }
 
