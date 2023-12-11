@@ -398,7 +398,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
         VolumeWeightRecalculationParamDto param = findRecalculationParam(indicator)
                 .orElseGet(() -> VolumeWeightRecalculationParamDto.builder()
-                        .id(UUID.randomUUID())
                         .qualityIndicator(indicator)
                         .build());
 

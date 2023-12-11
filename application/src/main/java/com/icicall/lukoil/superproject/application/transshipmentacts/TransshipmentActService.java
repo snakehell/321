@@ -359,7 +359,6 @@ public class TransshipmentActService {
             List<VolumeWeightRecalculationParamDto> volumeWeightRecalculationParams) {
         return volumeWeightRecalculationParams.stream()
                 .map(baseParam -> VolumeWeightRecalculationParamDto.builder()
-                        .id(UUID.randomUUID())
                         .qualityIndicator(baseParam.getQualityIndicator())
                         .stringValue(baseParam.getStringValue())
                         .value(baseParam.getValue())

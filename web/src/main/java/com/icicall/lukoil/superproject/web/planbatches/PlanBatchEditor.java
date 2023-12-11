@@ -1599,7 +1599,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (actType.getActionType() != ActionType.COMMISSION_ACCEPTANCE) {
             VolumeWeightRecalculationParamDto param = VolumeWeightRecalculationParamDto.builder()
-                    .id(UUID.randomUUID())
                     .qualityIndicator(OilQualityIndicator.CONVERSION_TABLE_NUMBER)
                     .stringValue(conversionTableNumber)
                     .build();
