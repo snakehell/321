@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
@@ -41,16 +42,45 @@ public class TransportationOrderPlacementService {
 
     public List<TransportationOrderDto> placeOrders(List<PlanBatchDto> planBatches,
                                                     TransportationOrderPlacementConfig placementConfig) {
-        List<TransportationOrderDto> placedOrders = planBatches
+        List<TransportationOrderDto> placedOrders = buildTransportationOrders(planBatches, placementConfig);
+
+        transportationOrderService.save(placedOrders, placementConfig);
+
+        return placedOrders;
+    }
+
+    private List<TransportationOrderDto> buildTransportationOrders(List<PlanBatchDto> planBatches,
+                                                                  TransportationOrderPlacementConfig placementConfig) {
+        return planBatches
                 .stream()
                 .sorted(comparing(PlanBatchDto::getCreatedTimestamp, nullsLast(naturalOrder())))
                 .peek(pb -> pb.setExecutive(extractExecutiveInfo(placementConfig.getUserPresentation())))
                 .map(pb -> buildTransportationOrder(pb, placementConfig))
                 .collect(Collectors.toCollection(ArrayList::new));
+    }
 
-        transportationOrderService.save(placedOrders, placementConfig);
+    public TransportationOrderDto placeOrderWithLastVersion(@NonNull PlanBatchDto planBatch,
+                                                            TransportationOrderDto lastVersion,
+                                                            TransportationOrderPlacementConfig placementConfig) {
+        var updateLastVersion = buildTransportationOrderToUpdateLastVersion(planBatch, lastVersion, placementConfig);
 
-        return placedOrders;
+        transportationOrderService.save(updateLastVersion);
+
+        return updateLastVersion;
+    }
+
+    private TransportationOrderDto buildTransportationOrderToUpdateLastVersion(
+            PlanBatchDto planBatch,
+            TransportationOrderDto lastVersion,
+            TransportationOrderPlacementConfig placementConfig) {
+        planBatch.setExecutive(extractExecutiveInfo(placementConfig.getUserPresentation()));
+
+        var updatedTransportationOrderWithLastVersion = buildTransportationOrder(planBatch, placementConfig);
+
+        updatedTransportationOrderWithLastVersion.setId(lastVersion.getId());
+        updatedTransportationOrderWithLastVersion.setChangeNumber(lastVersion.getChangeNumber());
+
+        return updatedTransportationOrderWithLastVersion;
     }
 
     private TransportationOrderDto buildTransportationOrder(PlanBatchDto planBatch,

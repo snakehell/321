@@ -150,6 +150,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final AvailableCargoTypes availableCargoTypes;
     final TransshipmentActService transshipmentActService;
     final ResourceBundle messagesBundle;
+    final ResourceBundle applicationBundle;
     final TransportationOrderService transportationOrderService;
     final ShipmentConditions shipmentConditions;
     final ContractService contractService;
@@ -1314,21 +1315,39 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void placeOrder(PlanBatchDto planBatch) {
+        if (selectedTransportationOrder.equals(getLastOrderExceptPreview())) {
+            updateSelectedOrderWithLastVersion(planBatch);
+            return;
+        }
+
         var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
 
-        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder,
-                placementConfig,
-                consigneeNamingHelper);
+        performOrderDownloading(placedOrder);
+    }
 
-        clickHiddenDownloadButton();
+    private void updateSelectedOrderWithLastVersion(PlanBatchDto planBatch) {
+        var placedOrder = orderPlacementService.placeOrderWithLastVersion(
+                planBatch, selectedTransportationOrder, placementConfig);
+
+        performOrderDownloading(List.of(placedOrder));
     }
 
     public void unloadTransportationOrderDraft() {
         TransportationOrderDto transportationOrderDto =
                 orderPlacementService.buildDraftTransportationOrder(planBatch, placementConfig);
 
-        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(
-                List.of(transportationOrderDto), placementConfig, consigneeNamingHelper, true);
+        performOrderDownloading(List.of(transportationOrderDto), true);
+    }
+
+    private void performOrderDownloading(List<TransportationOrderDto> placedOrder) {
+        performOrderDownloading(placedOrder, false);
+    }
+
+    private void performOrderDownloading(List<TransportationOrderDto> placedOrder, boolean isDraft) {
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder,
+                placementConfig,
+                consigneeNamingHelper,
+                isDraft);
 
         clickHiddenDownloadButton();
     }
@@ -1393,27 +1412,51 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 : transportationOrderPlacementBundle.getString("willBeProvidedAdditionally");
     }
 
-    public boolean canBeRenderedSecondaryButtonForTransportationOrderAction() {
-        if (planBatch == null || planBatch.getId() == null) {
+    public String getTransportationOrderVersionLabel() {
+        if (selectedTransportationOrder == null) {
+            return null;
+        }
+
+        if (selectedTransportationOrder.getId() == null) {
+            return applicationBundle.getString("previewOrder");
+        }
+
+        return selectedTransportationOrder.equals(getLastOrderExceptPreview())
+                ? applicationBundle.getString("currentVersion")
+                : applicationBundle.getString("legacyVersion");
+    }
+
+    public boolean isCanPlaceOrder() {
+        if (planBatch == null
+                || planBatch.getId() == null
+                || planBatch.getReadinessStatus() != ReadinessStatus.COMPLETE) {
             return false;
         }
 
-        if (planBatch.getReadinessStatus() != ReadinessStatus.COMPLETE) {
+        if (transportationOrders.size() == 0) {
+            return true;
+        }
+
+        TransportationOrderDto lastOrderExceptPreview = getLastOrderExceptPreview();
+
+        if (lastOrderExceptPreview.getTransportationOrderType() == TransportationOrderType.MULTIPLE) {
             return false;
         }
 
-        boolean isNewTransportationOrder = transportationOrders.size() == 0;
+        return previewMode && selectedTransportationOrder.equals(lastOrderExceptPreview)
+                || (modifyDeterminer.isModified(planBatch, lastOrderExceptPreview)
+                && selectedTransportationOrder.getChangeNumber() > lastOrderExceptPreview.getChangeNumber());
+    }
 
-        TransportationOrderDto lastOrderExceptPreview = null;
-        if (transportationOrders.size() > 0) {
-            lastOrderExceptPreview = getLastOrderExceptPreview();
-        }
+    public boolean shouldBeDisabledConfirmationToPlaceOrder() {
+        return placementConfig.getOperationType() == TransportationOrderOperationType.CREATION;
+    }
 
-        boolean planBatchEdited = lastOrderExceptPreview != null
-                && modifyDeterminer.isModified(planBatch, lastOrderExceptPreview)
-                && selectedTransportationOrder.getChangeNumber() > lastOrderExceptPreview.getChangeNumber();
-
-        return isNewTransportationOrder || planBatchEdited;
+    public String getFormattedConfirmationLabelForOrderCorrection() {
+        return selectedTransportationOrder.equals(getLastOrderExceptPreview())
+                ? messagesBundle.getString("areYouSureYouWantToCorrectCurrentVersion")
+                : MessageFormat.format(messagesBundle.getString("areYouSureYouWantToGenerateChangeWithNumber"),
+                selectedTransportationOrder.getChangeNumber());
     }
 
     public boolean isRenderedTankerloadInfo() {
@@ -1421,14 +1464,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && planBatch.getShipmentCondition().isSea()
                 && planBatchTankerloadPositions.stream()
                 .anyMatch(TankerloadPositionDto::isInitial);
-    }
-
-    public boolean isModified(PlanBatchDto planBatch) {
-        if (CollectionUtils.isEmpty(transportationOrders)) {
-            return false;
-        }
-
-        return modifyDeterminer.isModified(planBatch, selectedTransportationOrder);
     }
 
     public String getTransportationOrderHeaderInfo() {
