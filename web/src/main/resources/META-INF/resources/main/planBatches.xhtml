@@ -898,6 +898,15 @@
                                   sortBy="#{consigneeNamingHelper.getConsigneeFullName(item.subConsigneeName, item.consigneeName)}">
                             <h:outputText value="#{consigneeNamingHelper.getConsigneeFullName(item.subConsigneeName, item.consigneeName)}"/>
                         </p:column>
+
+                        <p:column id="numberOfAcceptanceToCommissionActs"
+                                  headerText="#{applicationBundle['numberOfAcceptanceToCommissionActs']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('numberOfAcceptanceToCommissionActs')}"
+                                  styleClass="center-align #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.numberOfAcceptanceToCommissionActs}">
+                            <h:outputText value="#{item.numberOfAcceptanceToCommissionActs}"
+                                          rendered="#{item.numberOfAcceptanceToCommissionActs ne 0}"/>
+                        </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>
             </h:form>
