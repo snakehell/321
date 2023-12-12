@@ -46,9 +46,8 @@
             </i:selectOneMenu>
 
             <div jsf:id="legacyVersionMessage" class="col s12 m3">
-                <h:outputText value="#{planBatchEditor.previewMode and selectedOrder.id eq null ? applicationBundle['previewOrder'] : messagesBundle['legacyVersion']}"
-                              rendered="#{planBatchEditor.previewMode or planBatchEditor.isModified(planBatch)}"
-                              styleClass="section-header #{planBatchEditor.previewMode and selectedOrder.id eq null ? 'previewed' : 'rejected'}"/>
+                <h:outputText value="#{planBatchEditor.transportationOrderVersionLabel}"
+                              styleClass="section-header #{selectedOrder.id eq null ? 'previewed' : 'rejected'}"/>
             </div>
         </div>
     </div>
@@ -97,15 +96,19 @@
                        styleClass="btn-small btn-outlined btn-draft-order"
                        value="#{applicationBundle['unloadTransportationOrderDraft']}"
                        action="#{planBatchEditor.unloadTransportationOrderDraft()}"
-                       rendered="#{empty planBatchEditor.transportationOrders or (planBatchEditor.previewMode and selectedOrder.id eq null)}"
+                       rendered="#{planBatchEditor.canPlaceOrder}"
                        partialSubmit="true"/>
         <p:commandLink id="transportationOrderButton"
                        styleClass="btn-small btn-outlined"
                        value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formOrderForSignature'] : applicationBundle['correctTransportationOrder']}"
                        action="#{planBatchEditor.placeOrder(planBatch)}"
-                       rendered="#{planBatchEditor.canBeRenderedSecondaryButtonForTransportationOrderAction()}"
+                       rendered="#{planBatchEditor.canPlaceOrder}"
                        partialSubmit="true"
-                       oncomplete="updateTransportDocumentsTab();"/>
+                       oncomplete="updateTransportDocumentsTab();">
+            <p:confirm header="#{applicationBundle['correctOrder']}"
+                       message="#{planBatchEditor.formattedConfirmationLabelForOrderCorrection}"
+                       disabled="#{planBatchEditor.shouldBeDisabledConfirmationToPlaceOrder()}"/>
+        </p:commandLink>
         <p:commandLink id="hiddenDownloadPlaceOrder"
                        ajax="false"
                        immediate="true"
