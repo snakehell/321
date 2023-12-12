@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
@@ -35,6 +36,7 @@ import org.omnifaces.util.Messages;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
@@ -54,6 +56,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
+import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildMessageByStatus;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -396,7 +399,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                                             UomDto uom,
                                             List<VolumeWeightRecalculationParamDto> recalculationParams) {
 
-        VolumeWeightRecalculationParamDto param = findRecalculationParam(indicator)
+        VolumeWeightRecalculationParamDto param = findRecalculationParam(
+                transshipmentAct.getVolumeWeightRecalculationParams(), indicator)
                 .orElseGet(() -> VolumeWeightRecalculationParamDto.builder()
                         .qualityIndicator(indicator)
                         .build());
@@ -448,60 +452,66 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void fillVolumeWeightRecalculationParams() {
-        conversionTableNumber = findRecalculationParamValue(OilQualityIndicator.CONVERSION_TABLE_NUMBER,
-                VolumeWeightRecalculationParamDto::getStringValue);
-        density15 = findRecalculationParamValue(OilQualityIndicator.DENSITY_15);
-        density20 = findRecalculationParamValue(OilQualityIndicator.DENSITY_20);
-        massFractionWater = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_WATER);
-        massFractionSediments = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_SEDIMENTS);
-        massFractionSulfur = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_SULFUR);
-        massFractionChlorineSalts = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS);
-        massFractionChlorineSaltsMg = findRecalculationParamValue(OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG);
+        fillVolumeWeightRecalculationParams(transshipmentAct.getVolumeWeightRecalculationParams(), true);
+    }
+
+    private void fillVolumeWeightRecalculationParams(List<VolumeWeightRecalculationParamDto> recalculationParams,
+                                                    boolean updateConversionTableNumber) {
+        if (updateConversionTableNumber) {
+            conversionTableNumber = findRecalculationParamValue(recalculationParams,
+                    OilQualityIndicator.CONVERSION_TABLE_NUMBER,
+                    VolumeWeightRecalculationParamDto::getStringValue);
+        }
+
+        density15 = findRecalculationParamValue(recalculationParams,
+                OilQualityIndicator.DENSITY_15);
+        density20 = findRecalculationParamValue(recalculationParams,
+                OilQualityIndicator.DENSITY_20);
+        massFractionWater = findRecalculationParamValue(recalculationParams,
+                OilQualityIndicator.MASS_FRACTION_WATER);
+        massFractionSediments = findRecalculationParamValue(recalculationParams,
+                OilQualityIndicator.MASS_FRACTION_SEDIMENTS);
+        massFractionSulfur = findRecalculationParamValue(recalculationParams,
+                OilQualityIndicator.MASS_FRACTION_SULFUR);
+        massFractionChlorineSalts = findRecalculationParamValue(recalculationParams,
+                OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS);
+        massFractionChlorineSaltsMg = findRecalculationParamValue(recalculationParams,
+                OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG);
 
         UomDto uom = uomService.getByCode(Uom.GRAM_PER_CUBIC_CENTIMETER);
-        density15Uom = findRecalculationParamUom(OilQualityIndicator.DENSITY_15, uom);
-        density20Uom = findRecalculationParamUom(OilQualityIndicator.DENSITY_20, uom);
+        density15Uom = findRecalculationParamUom(recalculationParams, OilQualityIndicator.DENSITY_15, uom);
+        density20Uom = findRecalculationParamUom(recalculationParams, OilQualityIndicator.DENSITY_20, uom);
     }
 
-    private void sortPositions() {
-        transshipmentAct.getPositions()
-                .sort(getPositionsComparator());
+    private BigDecimal findRecalculationParamValue(List<VolumeWeightRecalculationParamDto> recalculationParams,
+                                                   OilQualityIndicator oilQualityIndicator) {
+        return findRecalculationParamValue(
+                recalculationParams,
+                oilQualityIndicator,
+                VolumeWeightRecalculationParamDto::getValue);
     }
 
-    private Comparator<TransshipmentActPositionDto> getPositionsComparator() {
-        return Comparator.<TransshipmentActPositionDto, String>comparing(pos -> pos.getShipment() != null
-                        ? pos.getShipment().getWaybillNumber()
-                        : null, nullsLast(naturalOrder()))
-                .thenComparing(pos -> pos.getPreviousTransshipmentAct() != null
-                        ? pos.getPreviousTransshipmentAct().getNumber()
-                        : null, nullsLast(naturalOrder()))
-                .thenComparing(pos -> pos.getPlanBatch() != null
-                        ? pos.getPlanBatch().getId()
-                        : null, nullsLast(naturalOrder()));
-    }
-
-    private BigDecimal findRecalculationParamValue(OilQualityIndicator oilQualityIndicator) {
-        return findRecalculationParamValue(oilQualityIndicator, VolumeWeightRecalculationParamDto::getValue);
-    }
-
-    private <T> T findRecalculationParamValue(OilQualityIndicator oilQualityIndicator,
-                                              Function<VolumeWeightRecalculationParamDto, T> fieldExtractor) {
-        return findRecalculationParam(oilQualityIndicator)
+    private <T> T findRecalculationParamValue(List<VolumeWeightRecalculationParamDto> recalculationParams,
+                                             OilQualityIndicator oilQualityIndicator,
+                                             Function<VolumeWeightRecalculationParamDto, T> fieldExtractor) {
+        return findRecalculationParam(recalculationParams, oilQualityIndicator)
                 .map(fieldExtractor)
                 .orElse(null);
     }
 
-    private UomDto findRecalculationParamUom(OilQualityIndicator oilQualityIndicator, UomDto defaultUom) {
-        return findRecalculationParam(oilQualityIndicator)
+    private UomDto findRecalculationParamUom(List<VolumeWeightRecalculationParamDto> recalculationParams,
+                                            OilQualityIndicator oilQualityIndicator,
+                                            UomDto defaultUom) {
+        return findRecalculationParam(recalculationParams, oilQualityIndicator)
                 .map(VolumeWeightRecalculationParamDto::getUom)
                 .orElse(defaultUom);
     }
 
     private Optional<VolumeWeightRecalculationParamDto> findRecalculationParam(
+            List<VolumeWeightRecalculationParamDto> recalculationParams,
             OilQualityIndicator oilQualityIndicator) {
 
-        return transshipmentAct.getVolumeWeightRecalculationParams()
-                .stream()
+        return recalculationParams.stream()
                 .filter(param -> Objects.equals(oilQualityIndicator, param.getQualityIndicator()))
                 .findFirst();
     }
@@ -656,5 +666,75 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public boolean isApproved() {
         return previousStatus == ApprovalStatus.APPROVED;
+    }
+
+    /**
+     * Метод позволяет обновить данные во вкладке "Качественные характеристики".
+     * @param additionalDocument Дополнительный документ с типом "Сертификат качества" на основе которого будет
+     *                           производиться поиск Первичного документа с идентичными данными полей
+     *                           {@code number} и {@code date} у {@link AdditionalDocumentDto}
+     */
+    public void updateQualityParamsByTransshipmentAct(
+            AdditionalDocumentDto additionalDocument) {
+        if (transshipmentAct.getApprovalStatus() == ApprovalStatus.APPROVED
+                || transshipmentAct.getCargoType() != CargoType.OIL) {
+            return;
+        }
+
+        if (additionalDocument.getType() != AdditionalDocumentType.QUALITY_CERTIFICATE
+                || !StringUtils.hasText(additionalDocument.getNumber())
+                || additionalDocument.getDate() == null) {
+            return;
+        }
+
+        var volumeWeightRecalculationParams = transshipmentActService.findVolumeWeightRecalcParamsByAdditionalDocument(
+                transshipmentAct.getId(), additionalDocument);
+
+        if (CollectionUtils.isEmpty(volumeWeightRecalculationParams)) {
+            toastResolver.show(buildInfoMessage("unableToFindCorrespondingTransshipmentAct"));
+            return;
+        }
+
+        var density20Local = density20;
+
+        fillVolumeWeightRecalculationParams(volumeWeightRecalculationParams, false);
+
+        if (density20 == null || density20.compareTo(density20Local) != 0) {
+            onDensity20Change();
+        }
+
+        toastResolver.show(buildInfoMessage("dataInQualitativeCharacteristicsTabHaveBeenChanged"));
+    }
+
+    /**
+     * Метод позволяет проверить, есть ли у {@code transshipmentAct} тип "Сертификат качества"
+     * в коллекции Дополнительных документов.
+     *
+     * @return true, если хотя бы у одного элемента коллекции Дополнительных документов
+     *         поле {@code type} равно {@link AdditionalDocumentType#QUALITY_CERTIFICATE}, иначе false.
+     */
+    public boolean isPresentQualityCertificate() {
+        return transshipmentAct != null
+                && transshipmentAct.getAdditionalDocuments()
+                    .stream()
+                    .map(AdditionalDocumentDto::getType)
+                    .anyMatch(t -> t == AdditionalDocumentType.QUALITY_CERTIFICATE);
+    }
+
+    private void sortPositions() {
+        transshipmentAct.getPositions()
+                .sort(getPositionsComparator());
+    }
+
+    private Comparator<TransshipmentActPositionDto> getPositionsComparator() {
+        return Comparator.<TransshipmentActPositionDto, String>comparing(pos -> pos.getShipment() != null
+                        ? pos.getShipment().getWaybillNumber()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(pos -> pos.getPreviousTransshipmentAct() != null
+                        ? pos.getPreviousTransshipmentAct().getNumber()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(pos -> pos.getPlanBatch() != null
+                        ? pos.getPlanBatch().getId()
+                        : null, nullsLast(naturalOrder()));
     }
 }

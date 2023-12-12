@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -48,6 +49,7 @@ import org.springframework.util.CollectionUtils;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -77,6 +79,7 @@ public class TransshipmentActService {
     IntegrationResponseProcessableCheckQuery<TransshipmentAct> integrationResponseProcessableCheckQuery;
     IntegrationRequestHistoryQuery<TransshipmentAct> integrationRequestHistoryQuery;
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
+    VolumeWeightRecalcParamFindByAdditionalDocumentQuery volumeWeightRecalcParamFindByAdditionalDocumentQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
     OperationService operationService;
@@ -533,5 +536,19 @@ public class TransshipmentActService {
         return positions.stream()
                 .map(positionMapper::mapToDto)
                 .collect(Collectors.groupingBy(TransshipmentActPositionDto::getPreviousTransshipmentAct, toList()));
+    }
+
+    public List<VolumeWeightRecalculationParamDto> findVolumeWeightRecalcParamsByAdditionalDocument(
+            UUID excludedActId,
+            AdditionalDocumentDto additionalDocument) {
+        if (additionalDocument == null) {
+            return Collections.emptyList();
+        }
+
+        return volumeWeightRecalcParamFindByAdditionalDocumentQuery.perform(
+                        excludedActId,
+                        additionalDocument.getType().name(),
+                        additionalDocument.getNumber(),
+                        additionalDocument.getDate());
     }
 }
