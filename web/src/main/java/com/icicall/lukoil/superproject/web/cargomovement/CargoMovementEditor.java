@@ -550,7 +550,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
 
         if (oilDensityMassConversionTablePosition.isEmpty()) {
-            toastResolver.show(buildErrorMessage("enteredDensityAt20DegreeNotFound"));
+            toastResolver.show(buildErrorMessage("densityAt20DegreeNotFound"));
             density15 = null;
             volumeBarrels = null;
             return;
@@ -674,8 +674,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
      *                           производиться поиск Первичного документа с идентичными данными полей
      *                           {@code number} и {@code date} у {@link AdditionalDocumentDto}
      */
-    public void updateQualityParamsByTransshipmentAct(
-            AdditionalDocumentDto additionalDocument) {
+    public void updateQualityParamsByTransshipmentAct(AdditionalDocumentDto additionalDocument) {
         if (transshipmentAct.getApprovalStatus() == ApprovalStatus.APPROVED
                 || transshipmentAct.getCargoType() != CargoType.OIL) {
             return;
@@ -695,13 +694,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             return;
         }
 
-        var density20Local = density20;
-
         fillVolumeWeightRecalculationParams(volumeWeightRecalculationParams, false);
 
-        if (density20 == null || density20.compareTo(density20Local) != 0) {
-            onDensity20Change();
-        }
+        //TODO Clarify requirements to zero out position volumes
+        onDensity20Change();
 
         toastResolver.show(buildInfoMessage("dataInQualitativeCharacteristicsTabHaveBeenChanged"));
     }

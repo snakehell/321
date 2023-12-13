@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.application.utils.Constants;
+import com.icicall.lukoil.superproject.application.volumeweightrecalculationparams.VolumeWeightRecalculationParamMapper;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
@@ -88,6 +89,7 @@ public class TransshipmentActService {
     ShipmentConditionService shipmentConditionService;
 
     TransshipmentActPositionMapper positionMapper;
+    VolumeWeightRecalculationParamMapper volumeWeightRecalculationParamMapper;
 
     public List<TransshipmentActDto> getActs(@NotNull TransshipmentActSearchCriteria searchCriteria) {
         return transshipmentActs.getActs(searchCriteria)
@@ -533,8 +535,9 @@ public class TransshipmentActService {
                 .collect(Collectors.groupingBy(TransshipmentActPositionDto::getPreviousTransshipmentAct, toList()));
     }
 
+    //TODO Refactor this logic to be able to work with search only by additional document
     public List<VolumeWeightRecalculationParamDto> findVolumeWeightRecalcParamsByAdditionalDocument(
-            UUID excludedActId,
+            @NonNull UUID excludedActId,
             AdditionalDocumentDto additionalDocument) {
         if (additionalDocument == null) {
             return Collections.emptyList();
@@ -544,6 +547,9 @@ public class TransshipmentActService {
                         excludedActId,
                         additionalDocument.getType().name(),
                         additionalDocument.getNumber(),
-                        additionalDocument.getDate());
+                        additionalDocument.getDate())
+                .stream()
+                .map(volumeWeightRecalculationParamMapper::mapToDto)
+                .collect(toList());
     }
 }

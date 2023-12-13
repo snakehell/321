@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.VolumeWeightRecalculationParam;
 import lombok.NonNull;
 
 import java.time.LocalDate;
@@ -20,8 +20,8 @@ public interface VolumeWeightRecalcParamFindByAdditionalDocumentQuery {
      * @param date          Дата дополнительного документа
      * @return              Коллекцию параметров объемно-массового пересчета.
      */
-    List<VolumeWeightRecalculationParamDto> perform(@NonNull UUID excludedActId,
-                                                    @NonNull String type,
-                                                    @NonNull String number,
-                                                    @NonNull LocalDate date);
+    List<VolumeWeightRecalculationParam> perform(@NonNull UUID excludedActId,
+                                                 @NonNull String type,
+                                                 @NonNull String number,
+                                                 @NonNull LocalDate date);
 }
