@@ -552,7 +552,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         if (oilDensityMassConversionTablePosition.isEmpty()) {
             toastResolver.show(buildErrorMessage("densityAt20DegreeNotFound"));
             density15 = null;
-            volumeBarrels = null;
+            clearVolumeBarrels();
             return;
         }
 
@@ -563,7 +563,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
 
         if (oilDensityMassConversionTablePosition.isEmpty() || volumeTon == null) {
-            volumeBarrels = null;
+            clearVolumeBarrels();
             return;
         }
 
@@ -587,6 +587,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
             if (volumeTon == null) {
                 toastResolver.show(buildErrorMessage("thereIsNoVolumeTonToCalculateVolumeBarrels"));
+                clearVolumeBarrels();
                 return;
             }
 
@@ -696,7 +697,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
         fillVolumeWeightRecalculationParams(volumeWeightRecalculationParams, false);
 
-        //TODO Clarify requirements to zero out position volumes
         onDensity20Change();
 
         toastResolver.show(buildInfoMessage("dataInQualitativeCharacteristicsTabHaveBeenChanged"));
@@ -732,5 +732,17 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .thenComparing(pos -> pos.getPlanBatch() != null
                         ? pos.getPlanBatch().getId()
                         : null, nullsLast(naturalOrder()));
+    }
+
+    private void clearVolumeBarrels() {
+        volumeBarrels = null;
+
+        if (!CollectionUtils.isEmpty(transshipmentAct.getPositions())) {
+            UomDto barrel = uomService.getByCode(Uom.BARREL);
+
+            transshipmentAct.getPositions()
+                    .forEach(pos -> pos.getAdditionalAmounts()
+                            .removeIf(additionalAmount -> additionalAmount.getUom().equals(barrel)));
+        }
     }
 }
