@@ -208,12 +208,13 @@
                         <i class="fa fa-plus-circle"/>
                     </p:commandLink>
                 </f:facet>
-                <p:column styleClass="action">
+                <p:column styleClass="action"
+                          rendered="#{accessLevels.canDelete()}">
                     <p:commandLink
                             action="#{tankerloadEditor.removeRelatedShipment(relatedShipment)}"
                             process="@this"
                             update="relatedShipmentsTable"
-                            rendered="#{relatedShipment.manualRow}"
+                            rendered="#{relatedShipment.manualRow and not relatedShipment.hasLinkedTransshipmentAct()}"
                             partialSubmit="true"
                             styleClass="btn-flat">
                         <p:confirm header="#{portalBundle['deleteRecord']}"

@@ -480,11 +480,6 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public void remove(@NonNull TransshipmentActDto transshipmentAct) {
-        transshipmentActs.remove(mapper.mapToEntity(transshipmentAct));
-    }
-
-    @Transactional
     public void exportTransshipmentActAdditionalInfo(@NotNull UUID transshipmentActId) {
         integrationRequestService.post(DataFlow.ACT_ADDITIONAL_DOCUMENTS,
                 new ExportEntity() {

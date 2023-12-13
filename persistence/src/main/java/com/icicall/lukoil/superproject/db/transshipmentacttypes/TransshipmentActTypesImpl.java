@@ -66,11 +66,16 @@ public class TransshipmentActTypesImpl implements TransshipmentActTypes {
     }
 
     @Override
-    public Optional<TransshipmentActType> findByName(@NonNull String actName) {
+    public Optional<TransshipmentActType> find(@NonNull TransshipmentActTypeSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .selectFrom(TRANSSHIPMENT_ACT_TYPES)
-                .where(TRANSSHIPMENT_ACT_TYPES.NAME.eq(actName));
+                .where(buildCondition(searchCriteria));
 
-        return jooq.fetchOptional(query, TransshipmentActType.class);
+        val result = jooq.fetch(query, TransshipmentActType.class);
+
+        if (result.size() == 1) {
+            return Optional.of(result.get(0));
+        }
+        return Optional.empty();
     }
 }

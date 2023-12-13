@@ -11,11 +11,13 @@ import com.icicall.lukoil.superproject.application.transshipmentacttypes.Transsh
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -37,7 +39,6 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
-import com.icicall.lukoil.superproject.web.utils.Constants;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -61,6 +62,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -473,10 +475,19 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private TransshipmentActDto generateManualTransshipmentAct() {
-        TransshipmentActTypeDto actType =
-                transshipmentActTypeService.findByName(Constants.OUTSIDE_TRANSSHIPMENT_ACT_NAME)
-                        .orElse(null);
         ShipmentConditionDto shipmentCondition = shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA);
+
+        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
+                .actionType(ActionType.DISPATCH)
+                .outside(true)
+                .shipmentCondition(shipmentCondition)
+                .build();
+
+        TransshipmentActTypeDto actType = transshipmentActTypeService.find(searchCriteria)
+                .orElseThrow(() ->
+                        new NoSuchElementException("Outside bill of lading act type not found by action type "
+                                + ActionType.DISPATCH));
+
         return TransshipmentActDto.builder()
                 .operation(Operation.DISPATCH)
                 .actType(actType)
@@ -599,6 +610,11 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         public boolean isManualRow() {
             return this.tankerloadPosition.getPlanBatch() == null;
+        }
+
+        public boolean hasLinkedTransshipmentAct() {
+            return transshipmentAct != null
+                    && !CollectionUtils.isEmpty(transshipmentAct.getPositions());
         }
     }
 

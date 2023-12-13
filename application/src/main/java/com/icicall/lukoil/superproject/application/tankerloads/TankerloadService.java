@@ -137,9 +137,6 @@ public class TankerloadService {
         savedPositions.forEach(sp -> {
             if (!positionsToSave.contains(sp) && sp.getPlanBatch() == null) {
                 tankerload.getTankerloadPositions().remove(sp);
-
-                transshipmentActService.findActByTankerloadPositionId(sp.getId())
-                        .ifPresent(transshipmentActService::remove);
             }
         });
     }
