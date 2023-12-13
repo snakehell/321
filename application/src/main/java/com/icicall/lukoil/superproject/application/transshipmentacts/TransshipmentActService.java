@@ -469,16 +469,12 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public TransshipmentAct updateExternalCode(String positionId, String externalCode) {
-        return getActPositions(List.of(positionId), EntityCodeType.OUTBOUND)
-                .stream()
-                .peek(p -> {
+    public void updateExternalCode(String positionId, String externalCode) {
+        getActPositions(List.of(positionId), EntityCodeType.OUTBOUND)
+                .forEach(p -> {
                     p.setExternalCode(EntityCodeType.EXTERNAL, externalCode);
                     transshipmentActs.add(p);
-                })
-                .findFirst()
-                .map(TransshipmentActPosition::getTransshipmentAct)
-                .orElseThrow(() -> new NoSuchElementException("Unknown answered entity id " + positionId));
+                });
     }
 
     @Transactional
