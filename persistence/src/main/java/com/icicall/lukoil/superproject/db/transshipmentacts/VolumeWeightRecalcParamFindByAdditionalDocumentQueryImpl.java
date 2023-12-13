@@ -1,15 +1,12 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.VolumeWeightRecalcParamFindByAdditionalDocumentQuery;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
-import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.db.Jooq;
-import com.icicall.lukoil.superproject.db.converters.OilQualityIndicatorConverter;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.VolumeWeightRecalculationParam;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.val;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
@@ -36,41 +33,22 @@ public class VolumeWeightRecalcParamFindByAdditionalDocumentQueryImpl
     Jooq jooq;
 
     @Override
-    public List<VolumeWeightRecalculationParamDto> perform(@NonNull UUID excludedActId,
+    public List<VolumeWeightRecalculationParam> perform(@NonNull UUID excludedActId,
                                                            @NonNull String type,
                                                            @NonNull String number,
                                                            @NonNull LocalDate date) {
-        val oilQualityIndicatorConverter = new OilQualityIndicatorConverter();
-
         var transshipmentActByAdditionalDocument =
                 selectTransshipmentActByAdditionalDocument(excludedActId, type, number, date);
 
         var query = jooq.create()
-                .select(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.ID,
-                        TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE,
-                        TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.VALUE,
-                        UOMS.ID,
-                        UOMS.CODE,
-                        UOMS.NAME,
-                        TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.STRING_VALUE)
+                .select()
                 .from(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS)
                 .join(transshipmentActByAdditionalDocument)
                 .on(transshipmentActByAdditionalDocument.field(ID)
                         .eq(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.ACT_ID))
                 .leftJoin(UOMS).on(UOMS.ID.eq(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.UOM_ID));
 
-        return query.fetch(r -> VolumeWeightRecalculationParamDto.builder()
-                .id(r.get(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.ID))
-                .qualityIndicator(
-                        r.get(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE, oilQualityIndicatorConverter))
-                .stringValue(r.get(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.STRING_VALUE))
-                .value(r.get(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.VALUE))
-                .uom(UomDto.builder()
-                        .id(r.get(UOMS.ID))
-                        .code(r.get(UOMS.CODE))
-                        .name(r.get(UOMS.NAME))
-                        .build())
-                .build());
+        return jooq.fetch(query, VolumeWeightRecalculationParam.class);
     }
 
     private Select<? extends Record> selectTransshipmentActByAdditionalDocument(@NonNull UUID excludedActId,
