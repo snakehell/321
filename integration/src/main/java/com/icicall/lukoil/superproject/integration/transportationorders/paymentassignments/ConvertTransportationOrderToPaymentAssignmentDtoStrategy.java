@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments;
 
 import com.icicall.lukoil.superproject.application.transportationorders.transportationordercodes.TransportationOrderCodeService;
+import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.currencies.Currency;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
@@ -17,18 +19,24 @@ import lombok.AllArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static java.text.MessageFormat.format;
 
 @Component
 @AllArgsConstructor
@@ -36,7 +44,9 @@ import java.util.stream.Collectors;
 public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>> {
     TransportationOrderCodeService transportationOrderCodeService;
+    UploadDocumentService uploadDocumentService;
     TransportationOrderFieldMapper fieldMapper;
+    ResourceBundle messagesBundle;
 
     @Override
     public Collection<PaymentAssignmentDto> convert(
@@ -53,7 +63,7 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                 .map(e -> {
                     TransportationOrder transportationOrder = e.getKey().getTransportationOrder();
                     PaymentAssignmentDto paymentAssignmentDto =
-                            buildPaymentAssignment(transportationOrder, e.getKey().getCurrency());
+                            buildPaymentAssignment(transportationOrder, e.getKey().getCurrency(), exportResult);
                     paymentAssignmentDto.setPositions(e.getValue()
                             .stream()
                             .map(p -> buildPosition(p, transportationOrder.getPaymentDocuments()))
@@ -64,7 +74,9 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                 .collect(Collectors.toList());
     }
 
-    private PaymentAssignmentDto buildPaymentAssignment(TransportationOrder transportationOrder, Currency currency) {
+    private PaymentAssignmentDto buildPaymentAssignment(TransportationOrder transportationOrder,
+                                                        Currency currency,
+                                                        ExportResult.Builder exportResult) {
         PaymentAssignmentDto paymentAssignment = new PaymentAssignmentDto();
 
         paymentAssignment.setId(findPaymentAssignmentCode(transportationOrder, currency));
@@ -82,6 +94,9 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         paymentAssignment.setDeparturePointCode(transportationOrder.getDeparturePoint().getCode());
         paymentAssignment.setDestinationPointCode(
                 fieldMapper.defineDestinationPoint(transportationOrder).get().getCode());
+
+        paymentAssignment.setPaymentDocuments(
+                buildPaymentDocuments(transportationOrder.getPaymentDocuments(), exportResult));
 
         return paymentAssignment;
     }
@@ -101,6 +116,42 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                     return transportationOrderCodeService.save(code);
                 })
                 .getValue();
+    }
+
+    private Collection<PaymentDocumentDto> buildPaymentDocuments(Collection<PaymentDocument> paymentDocuments,
+                                                                 ExportResult.Builder exportResult) {
+        if (CollectionUtils.isEmpty(paymentDocuments)) {
+            exportResult.addError(messagesBundle.getString("emptyPaymentDocuments"));
+            return Collections.emptyList();
+        }
+
+        return paymentDocuments.stream()
+                .map(paymentDocument -> {
+                    if (paymentDocument.getDocumentHeaderId() == null) {
+                        exportResult.addError(
+                                format(messagesBundle.getString("unknownUploadDocumentForPaymentDocument"),
+                                        paymentDocument.getDocumentPostfix()));
+                        return null;
+                    }
+                    try {
+                        UploadDocumentDto uploadDocument =
+                                uploadDocumentService.getDocumentDtoByHeaderId(paymentDocument.getDocumentHeaderId());
+
+                        PaymentDocumentDto dto = new PaymentDocumentDto();
+                        dto.setDocumentPostfix(paymentDocument.getDocumentPostfix());
+                        dto.setText(new String(uploadDocument.getContent(), StandardCharsets.UTF_8));
+
+                        return dto;
+                    } catch (Exception e) {
+                        exportResult.addError(
+                                format(messagesBundle.getString("unknownUploadDocumentIdForPaymentDocument"),
+                                        paymentDocument.getDocumentHeaderId(),
+                                        paymentDocument.getDocumentPostfix()));
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     private PaymentAssignmentPositionDto buildPosition(ServicePayment servicePayment,
