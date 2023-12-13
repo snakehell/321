@@ -29,8 +29,8 @@ public class TransshipmentActTypeService {
                 .collect(toList());
     }
 
-    public Optional<TransshipmentActTypeDto> findByName(@NonNull String actName) {
-        return transshipmentActTypes.findByName(actName)
+    public Optional<TransshipmentActTypeDto> find(@NonNull TransshipmentActTypeSearchCriteria searchCriteria) {
+        return transshipmentActTypes.find(searchCriteria)
                 .map(mapper::mapToDto);
     }
 }

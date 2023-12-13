@@ -11,5 +11,5 @@ public interface TransshipmentActTypes {
 
     Collection<TransshipmentActType> getAll(@NonNull TransshipmentActTypeSearchCriteria searchCriteria);
 
-    Optional<TransshipmentActType> findByName(@NonNull String actName);
+    Optional<TransshipmentActType> find(@NonNull TransshipmentActTypeSearchCriteria searchCriteria);
 }
