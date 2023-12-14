@@ -33,11 +33,15 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 
 @Service
 @Transactional(readOnly = true)
@@ -62,7 +66,8 @@ public class CargoMovementService {
 
     public TransshipmentActPositionsResultDto buildPositions(@NotEmpty List<CargoMovementReportDto> dtos,
                                                              TankerloadPositionDto tankerloadPositionDto,
-                                                             TransshipmentActTypeDto actType) {
+                                                             TransshipmentActTypeDto actType,
+                                                             BigDecimal totalMass) {
         ReportDataType dataType = dtos.get(0).getDataType();
         Collection<UUID> ids = dtos.stream()
                 .map(CargoMovementReportDto::getId)
@@ -71,7 +76,7 @@ public class CargoMovementService {
             return new TransshipmentActPositionsResultDto(buildActPositionsFromShipments(ids));
         }
         if (dataType == ReportDataType.TRANSSHIPMENT) {
-            return buildActPositionsFromActs(ids, tankerloadPositionDto, actType);
+            return buildActPositionsFromActs(ids, tankerloadPositionDto, actType, totalMass);
         }
         return new TransshipmentActPositionsResultDto(Collections.emptyList());
     }
@@ -97,38 +102,79 @@ public class CargoMovementService {
 
     private TransshipmentActPositionsResultDto buildActPositionsFromActs(Collection<UUID> ids,
                                                                          TankerloadPositionDto tankerloadPositionDto,
-                                                                         TransshipmentActTypeDto actType) {
+                                                                         TransshipmentActTypeDto actType,
+                                                                         BigDecimal totalMass) {
         TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                 .ids(ids)
                 .build();
         List<TransshipmentActDto> acts = transshipmentActService.getActs(searchCriteria);
 
-        return !actType.getActionType().equals(ActionType.RECEIPT)
-                && !actType.getActionType().equals(ActionType.COMMISSION_ACCEPTANCE)
-                ? buildPositionsWithVolumes(acts, tankerloadPositionDto)
+        return actType.getActionType().equals(ActionType.DISPATCH)
+                ? buildPositionsWithVolumes(acts, tankerloadPositionDto, totalMass)
                 : new TransshipmentActPositionsResultDto(buildPositionsWithInitialVolumes(acts, tankerloadPositionDto));
     }
 
     private TransshipmentActPositionsResultDto buildPositionsWithVolumes(List<TransshipmentActDto> acts,
-                                                                         TankerloadPositionDto tankerloadPosition) {
+                                                                         TankerloadPositionDto tankerloadPosition,
+                                                                         BigDecimal totalMass) {
         Set<UUID> actsIds = acts.stream()
                 .map(TransshipmentActDto::getId)
                 .collect(Collectors.toSet());
 
-        Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData = transshipmentActService
-                .getPositionVolumes(actsIds);
+        Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData =
+                transshipmentActService.getPositionVolumes(actsIds);
 
         List<TransshipmentActPositionDto> positions = buildPositionsWithInitialVolumes(acts, tankerloadPosition);
 
         positions = countPositionsVolumes(positions, volumeData);
+
+        if (totalMass != null) {
+            positions.sort(Comparator
+                    .comparing((TransshipmentActPositionDto p) -> p.getPreviousTransshipmentAct().getNumber())
+                    .thenComparing((TransshipmentActPositionDto p) -> p.getPreviousTransshipmentAct().getDate())
+                    .thenComparing(Comparator.nullsLast(Comparator.comparing((TransshipmentActPositionDto p)
+                            -> p.getPreviousTransshipmentAct().getVehicleNumber()))));
+
+            BigDecimal positionsTotalAmount = positions.stream()
+                    .map(TransshipmentActPositionDto::getAmount)
+                    .filter(Objects::nonNull)
+                    .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            if (totalMass.compareTo(positionsTotalAmount) > 0) {
+                return new TransshipmentActPositionsResultDto("NotEnoughAvailableMassForFifoSelection");
+            }
+
+            List<TransshipmentActPositionDto> positionsByFifo = new ArrayList<>();
+            BigDecimal positionsTotalAmountByFifo = BigDecimal.ZERO;
+
+            for (TransshipmentActPositionDto position : positions) {
+                BigDecimal nextIterationTotal = positionsTotalAmountByFifo.add(position.getAmount().getValue());
+
+                if (nextIterationTotal.compareTo(totalMass) >= 0) {
+                    position.setAmount(AmountDto.builder()
+                            .value(totalMass.subtract(positionsTotalAmountByFifo))
+                            .uom(position.getAmount().getUom())
+                            .build());
+                    positionsByFifo.add(position);
+                    break;
+                } else {
+                    positionsTotalAmountByFifo = nextIterationTotal;
+                    positionsByFifo.add(position);
+                }
+            }
+            return new TransshipmentActPositionsResultDto(positionsByFifo);
+        }
 
         List<TransshipmentActDto> leftActs = findLeftTransshipmentActs(positions, acts);
 
         return new TransshipmentActPositionsResultDto(positions, leftActs);
     }
 
-    private List<TransshipmentActPositionDto> buildPositionsWithInitialVolumes(List<TransshipmentActDto> acts,
-                                                                             TankerloadPositionDto tankerloadPosition) {
+    private List<TransshipmentActPositionDto> buildPositionsWithInitialVolumes(
+            List<TransshipmentActDto> acts,
+            TankerloadPositionDto tankerloadPosition) {
+
         return acts.stream()
                 .flatMap(act -> act.getPositions().stream()
                         .filter(position -> !position.isDeleted())
