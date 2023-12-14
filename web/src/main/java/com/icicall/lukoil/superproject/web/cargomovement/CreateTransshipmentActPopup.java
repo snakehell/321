@@ -13,7 +13,6 @@ import com.icicall.lukoil.superproject.common.transshipmentactpositions.Transshi
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
@@ -25,6 +24,7 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import lombok.AccessLevel;
@@ -32,12 +32,14 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -67,6 +69,14 @@ public class CreateTransshipmentActPopup implements Serializable {
     final TankerloadService tankerloadService;
     final TransportHubService transportHubService;
     final TankerService tankerService;
+
+    @Getter
+    @Setter
+    boolean selectedByFifo;
+
+    @Getter
+    @Setter
+    BigDecimal totalMass;
 
     @Getter
     @Setter
@@ -120,6 +130,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     List<CargoMovementReportDto> selectedItems;
 
     TransshipmentActDto draft;
+    TransshipmentActPositionsResultDto transshipmentActResult;
 
     public boolean prepare() {
         actTypes = transshipmentActTypesKeeper.getValues();
@@ -135,6 +146,8 @@ public class CreateTransshipmentActPopup implements Serializable {
         availableTankerloadPositions.clear();
 
         preset = false;
+        selectedByFifo = false;
+        totalMass = null;
         shipmentConditionPreset = false;
         shipmentConditions = Collections.emptyList();
         return true;
@@ -150,6 +163,8 @@ public class CreateTransshipmentActPopup implements Serializable {
         }
 
         preset = true;
+        selectedByFifo = false;
+        totalMass = null;
 
         CargoMovementReportDto reportDto = selectedItems.get(0);
 
@@ -158,7 +173,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         RouteNodeDto destinationPoint = null;
         TankerDto tanker = null;
 
-        ActionType actionType = resolveActionType(reportDto.getOperation().getNextOperation());
+        ActionType actionType = resolveActionType(currentActionType);
         actTypes = transshipmentActTypesKeeper.getValuesByActionType(actionType);
 
         if (currentActionType == ActionType.DISPATCH) {
@@ -258,12 +273,12 @@ public class CreateTransshipmentActPopup implements Serializable {
         throw new IllegalArgumentException("Unknown report data type: " + reportDto.getDataType());
     }
 
-    private ActionType resolveActionType(Operation operation) {
-        if (operation == Operation.RECEIPT) {
-            return ActionType.RECEIPT;
-        }
-        if (operation == Operation.DISPATCH) {
+    private ActionType resolveActionType(ActionType currentActionType) {
+        if (currentActionType == ActionType.RECEIPT) {
             return ActionType.DISPATCH;
+        }
+        if (currentActionType == ActionType.DISPATCH) {
+            return ActionType.RECEIPT;
         }
         return null;
     }
@@ -432,8 +447,8 @@ public class CreateTransshipmentActPopup implements Serializable {
                 draft.setDate(date);
             }
 
-            TransshipmentActPositionsResultDto transshipmentActResult = cargoMovementService.buildPositions(
-                    selectedItems, tankerLoadPosition, actType);
+            transshipmentActResult = cargoMovementService.buildPositions(
+                    selectedItems, tankerLoadPosition, actType, totalMass);
 
             positions = transshipmentActResult.getPositions();
 
@@ -442,6 +457,11 @@ public class CreateTransshipmentActPopup implements Serializable {
             draft.setPositions(positions);
 
             positions.forEach(p -> p.setTransshipmentAct(draft));
+
+            val message = transshipmentActResult.getErrorMessage();
+            if (!StringUtils.isBlank(message)) {
+                Toasts.showError(messagesBundle.getString(message));
+            }
 
             if (transshipmentActResult.getFormattedActsLeft() != null) {
                 Toasts.showInfo(format(messagesBundle.getString("transshipmentActWasCompletelyShipped"),
