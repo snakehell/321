@@ -31,6 +31,10 @@
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m3">
                 <f:converter for="input" converterId="super.densityConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="density15"
+                        partialSubmit="true"/>
             </i:inputText>
 
             <i:selectOneMenu id="density15Uom"
@@ -77,6 +81,10 @@
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
                 <f:converter for="input" converterId="super.percentConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionWater"
+                        partialSubmit="true"/>
             </i:inputText>
 
             <i:inputText id="massFractionSediments"
@@ -85,6 +93,10 @@
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
                 <f:converter for="input" converterId="super.densityConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionSediments"
+                        partialSubmit="true"/>
             </i:inputText>
 
             <i:inputText id="massFractionSulfur"
@@ -93,6 +105,10 @@
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
                 <f:converter for="input" converterId="super.amountConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionSulfur"
+                        partialSubmit="true"/>
             </i:inputText>
 
             <i:inputText id="massFractionChlorineSalts"
@@ -101,6 +117,10 @@
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
                 <f:converter for="input" converterId="super.densityConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionChlorineSalts"
+                        partialSubmit="true"/>
             </i:inputText>
 
             <i:inputText id="massFractionChlorineSaltsMg"
@@ -109,6 +129,10 @@
                          disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
                 <f:converter for="input" converterId="super.percentConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionChlorineSaltsMg"
+                        partialSubmit="true"/>
             </i:inputText>
         </div>
     </div>
