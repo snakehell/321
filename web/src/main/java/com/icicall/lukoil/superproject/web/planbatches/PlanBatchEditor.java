@@ -616,8 +616,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         acceptanceActs = transshipmentActService.getActs(searchCriteria)
                 .stream()
+                .filter(this::hasUndeletedPositions)
                 .map(this::buildPlanBatchTransshipmentAct)
                 .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    private boolean hasUndeletedPositions(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> Objects.equals(p.getPlanBatch(), planBatch))
+                .anyMatch(p -> !p.isDeleted());
     }
 
     private void fillTankerloadPositionActs() {
@@ -683,6 +691,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         shipmentActs = transshipmentActService.getActs(searchCriteria)
                 .stream()
+                .filter(this::hasUndeletedPositions)
                 .map(this::buildPlanBatchTransshipmentAct)
                 .collect(Collectors.toCollection(ArrayList::new));
     }
@@ -716,6 +725,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             acceptanceToCommissionActs = transshipmentActService.getActs(searchCriteria)
                     .stream()
+                    .filter(this::hasUndeletedPositions)
                     .map(this::buildPlanBatchTransshipmentAct)
                     .collect(Collectors.toCollection(ArrayList::new));
         }
@@ -739,6 +749,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return transshipmentAct.getPositions()
                 .stream()
                 .filter(p -> Objects.equals(p.getPlanBatch(), planBatch))
+                .filter(p -> !p.isDeleted())
                 .map(TransshipmentActPositionDto::getAmount)
                 .filter(Objects::nonNull)
                 .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
