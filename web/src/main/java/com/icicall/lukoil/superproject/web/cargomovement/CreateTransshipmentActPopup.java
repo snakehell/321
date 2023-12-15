@@ -9,7 +9,6 @@ import com.icicall.lukoil.superproject.application.transporthubs.TransportHubSer
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
-import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionsResultDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -130,7 +129,6 @@ public class CreateTransshipmentActPopup implements Serializable {
     List<CargoMovementReportDto> selectedItems;
 
     TransshipmentActDto draft;
-    TransshipmentActPositionsResultDto transshipmentActResult;
 
     public boolean prepare() {
         actTypes = transshipmentActTypesKeeper.getValues();
@@ -447,7 +445,7 @@ public class CreateTransshipmentActPopup implements Serializable {
                 draft.setDate(date);
             }
 
-            transshipmentActResult = cargoMovementService.buildPositions(
+            val transshipmentActResult = cargoMovementService.buildPositions(
                     selectedItems, tankerLoadPosition, actType, totalMass);
 
             positions = transshipmentActResult.getPositions();
