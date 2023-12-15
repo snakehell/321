@@ -619,6 +619,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .filter(this::hasUndeletedPositions)
                 .map(this::buildPlanBatchTransshipmentAct)
                 .collect(Collectors.toCollection(ArrayList::new));
+
+        acceptanceActs.sort(Comparator.comparing(PlanBatchTransshipmentActDto::getDate)
+                .thenComparing(PlanBatchTransshipmentActDto::getNumber));
     }
 
     private boolean hasUndeletedPositions(TransshipmentActDto transshipmentAct) {
@@ -676,6 +679,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                             .build();
                 })
                 .collect(Collectors.toList());
+
+        tankerloadPositionActs.sort(Comparator.comparing((TankerloadPositionTransshipmentActDto positionAct)
+                -> positionAct.getTransshipmentAct().getDate())
+                .thenComparing(positionAct -> positionAct.getTransshipmentAct().getNumber()));
     }
 
     private void fillShipmentActs() {
@@ -694,6 +701,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .filter(this::hasUndeletedPositions)
                 .map(this::buildPlanBatchTransshipmentAct)
                 .collect(Collectors.toCollection(ArrayList::new));
+
+        shipmentActs.sort(Comparator.comparing(PlanBatchTransshipmentActDto::getDate)
+                .thenComparing(PlanBatchTransshipmentActDto::getNumber));
     }
 
     public boolean isShipmentsTableVisible() {
@@ -728,6 +738,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .filter(this::hasUndeletedPositions)
                     .map(this::buildPlanBatchTransshipmentAct)
                     .collect(Collectors.toCollection(ArrayList::new));
+
+            acceptanceToCommissionActs.sort(Comparator.comparing(PlanBatchTransshipmentActDto::getDate)
+                    .thenComparing(PlanBatchTransshipmentActDto::getNumber));
         }
     }
 
