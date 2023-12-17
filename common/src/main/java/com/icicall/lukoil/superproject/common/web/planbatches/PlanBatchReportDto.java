@@ -44,7 +44,8 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     YearMonth shippingPeriod;
     String cargoName;
     BigDecimal volume;
-    BigDecimal shippedVolume;
+    VolumeInfo shippedVolume;
+    VolumeInfo acceptedVolume;
     BigDecimal quantityIn;
     BigDecimal quantityOut;
     ContractDto purchaseContract;
@@ -104,6 +105,37 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
 
         public SubsoilLicenceType getType() {
             return subsoilTractLicenceType;
+        }
+    }
+
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+    @Getter
+    public static class VolumeInfo {
+        BigDecimal netVolume;
+        BigDecimal gostVolume;
+        BigDecimal grossVolume;
+        BigDecimal barrelVolume;
+        BigDecimal netLeftVolume;
+
+        public VolumeInfo(BigDecimal planBatchVolume, BigDecimal netVolume, BigDecimal gostVolume,
+                          BigDecimal grossVolume, BigDecimal barrelVolume) {
+            this.netVolume = netVolume;
+            this.gostVolume = gostVolume;
+            this.grossVolume = grossVolume;
+            this.barrelVolume = barrelVolume;
+            this.netLeftVolume = buildNetLeftVolume(planBatchVolume, netVolume);
+        }
+
+        private BigDecimal buildNetLeftVolume(BigDecimal planBatchVolume, BigDecimal netVolume) {
+            if (netVolume == null) {
+                return planBatchVolume;
+            }
+
+            BigDecimal netLeftVolume = planBatchVolume.subtract(netVolume);
+
+            return netLeftVolume.signum() < 0
+                    ? BigDecimal.ZERO
+                    : netLeftVolume;
         }
     }
 }

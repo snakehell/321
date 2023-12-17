@@ -50,8 +50,10 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
@@ -74,6 +76,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.planbatches.LinkedPlanBatchesView.linkedPlanBatches;
@@ -101,6 +104,7 @@ import static org.jooq.impl.DSL.jsonArrayAgg;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
 import static org.jooq.impl.DSL.lastValue;
+import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
@@ -119,9 +123,13 @@ import static org.jooq.impl.DSL.when;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
-    private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
     private static final Field<Integer> ACCEPTANCE_TO_COMMISSION_COUNT
             = field("acceptance_to_commission_count", Integer.class);
+    private static final Field<UUID> POSITION_ID = field("position_id", UUID.class);
+    private static final Field<BigDecimal> NET_VOLUME = field("net_volume", BigDecimal.class);
+    private static final Field<BigDecimal> GOST_VOLUME = field("gost_volume", BigDecimal.class);
+    private static final Field<BigDecimal> GROSS_VOLUME = field("gross_volume", BigDecimal.class);
+    private static final Field<BigDecimal> BARREL_VOLUME = field("barrel_volume", BigDecimal.class);
     private static final Field<BigDecimal> HEAD_VALUE = field("head_value", BigDecimal.class);
     private static final Field<BigDecimal> TAIL_VALUE = field("tail_value", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
@@ -140,8 +148,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     @Override
     public List<PlanBatchReportDto> perform(PlanBatchSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
-        val volumeAmount = buildVolumeAmount();
         val acceptanceToCommissionActsInfo = buildAcceptanceToCommissionActsInfo();
+        val acceptedVolume = buildVolumeQuery(ActionType.RECEIPT).asTable("accepted_volume_table");
+        val shippedVolume = buildVolumeQuery(ActionType.DISPATCH).asTable("shipped_volume_table");
         val currentRequestStatus = buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class),
                 PLAN_BATCHES.INTEGRATION_VERSION,
                 PLAN_BATCH_INTEGRATION_REQUEST_STATUSES,
@@ -197,8 +206,15 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         OIL_TYPES.NAME,
                         PLAN_BATCHES.QUANTITY_NET,
-                        volumeAmount.field(VALUE),
                         acceptanceToCommissionActsInfo.field(ACCEPTANCE_TO_COMMISSION_COUNT),
+                        acceptedVolume.field(NET_VOLUME),
+                        acceptedVolume.field(GOST_VOLUME),
+                        acceptedVolume.field(GROSS_VOLUME),
+                        acceptedVolume.field(BARREL_VOLUME),
+                        shippedVolume.field(NET_VOLUME),
+                        shippedVolume.field(GOST_VOLUME),
+                        shippedVolume.field(GROSS_VOLUME),
+                        shippedVolume.field(BARREL_VOLUME),
                         pipeTransportationValues.field(HEAD_VALUE),
                         pipeTransportationValues.field(TAIL_VALUE),
                         PURCHASE_CONTRACTS.ID,
@@ -260,7 +276,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS)
                     .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
-                .outerApply(volumeAmount)
+                .outerApply(acceptedVolume)
+                .outerApply(shippedVolume)
                 .join(defaultStatusValues).on(
                         (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
                                 .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
@@ -287,7 +304,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
             return convert(r,
                     availableMtrClasses,
-                    volumeAmount,
+                    acceptedVolume,
+                    shippedVolume,
                     acceptanceToCommissionActsInfo,
                     cargoTypeConverter,
                     planBatchTypeConverter,
@@ -304,7 +322,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
 
     private PlanBatchReportDto convert(Record row,
                                        Table<? extends Record> availableMtrClasses,
-                                       Select<? extends Record> volumeAmount,
+                                       Table<? extends Record> acceptedAmount,
+                                       Table<? extends Record> shippedAmount,
                                        Select<? extends Record> acceptanceToCommissionActsInfo,
                                        CargoTypeConverter cargoTypeConverter,
                                        PlanBatchTypeConverter planBatchTypeConverter,
@@ -318,9 +337,11 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsVolumesWithLicence) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = row.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter);
-        BigDecimal shippedVolume = row.get(volumeAmount.field(VALUE));
+        PlanBatchReportDto.VolumeInfo acceptedVolume = buildVolumeInfo(row, acceptedAmount);
+        PlanBatchReportDto.VolumeInfo shippedVolume = buildVolumeInfo(row, shippedAmount);
         Integer acceptanceToCommissionActs
                 = row.get(acceptanceToCommissionActsInfo.field(ACCEPTANCE_TO_COMMISSION_COUNT));
+
 
         return PlanBatchReportDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
@@ -338,6 +359,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .shippingPeriod(YearMonth.from(row.get(PLAN_BATCHES.SHIPPING_PERIOD)))
                 .cargoName(buildCargoName(row, cargoType))
                 .volume(row.get(PLAN_BATCHES.QUANTITY_NET))
+                .acceptedVolume(acceptedVolume)
                 .shippedVolume(shippedVolume)
                 .quantityIn(row.get(pipeTransportationValues.field(HEAD_VALUE)))
                 .quantityOut(row.get(pipeTransportationValues.field(TAIL_VALUE)))
@@ -500,16 +522,39 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     }
 
     //TODO: refactor by plan batch types
-    private Select<? extends Record> buildVolumeAmount() {
-        val convertedPositionAmount =
+    private Select<? extends Record> buildVolumeQuery(ActionType actionType) {
+        val convertedNetAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+        val additionalVolumes = buildAdditionalVolumes().asTable();
 
-        return select(sum(convertedPositionAmount).as(VALUE))
+        return select(sum(convertedNetAmount).as(NET_VOLUME),
+                sum(additionalVolumes.field(GOST_VOLUME)).as(GOST_VOLUME),
+                sum(additionalVolumes.field(GROSS_VOLUME)).as(GROSS_VOLUME),
+                sum(additionalVolumes.field(BARREL_VOLUME)).as(BARREL_VOLUME))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(UOMS).on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
+                .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .leftJoin(additionalVolumes)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(additionalVolumes.field(POSITION_ID)))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse());
+                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(actionType.name()));
+    }
+
+    private Select<? extends Record> buildAdditionalVolumes() {
+        return select(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.POSITION_ID.as(POSITION_ID),
+                (max(when(UOMS.CODE.eq(TON),
+                        TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE))).as(GOST_VOLUME),
+                (max(when(UOMS.CODE.eq(TON_GROSS),
+                        TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE))).as(GROSS_VOLUME),
+                (max(when(UOMS.CODE.eq(BARREL),
+                        TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE))).as(BARREL_VOLUME))
+                .from(TRANSSHIPMENT_ACT_POSITION_AMOUNTS)
+                .join(UOMS).on(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.UOM_ID.eq(UOMS.ID))
+                .groupBy(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.POSITION_ID);
     }
 
     private Select<? extends Record> buildAcceptanceToCommissionActsInfo() {
@@ -596,6 +641,15 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         }
 
         return row.get(MATERIAL_TECHNICAL_RESOURCES.NAME);
+    }
+
+    private PlanBatchReportDto.VolumeInfo buildVolumeInfo(Record row, Table<? extends Record> volume) {
+        return new PlanBatchReportDto.VolumeInfo(
+                row.get(PLAN_BATCHES.QUANTITY_NET),
+                row.get(volume.field(NET_VOLUME)),
+                row.get(volume.field(GOST_VOLUME)),
+                row.get(volume.field(GROSS_VOLUME)),
+                row.get(volume.field(BARREL_VOLUME)));
     }
 
     //TODO: move to DB
