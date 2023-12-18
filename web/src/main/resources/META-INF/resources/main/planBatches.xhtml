@@ -319,11 +319,8 @@
                         <div class="row info-row"
                              jsf:rendered="#{planBatchesManager.filters.cargoType ne CargoType.OIL_PRODUCT
                                 and planBatchesManager.filters.cargoType ne CargoType.GAS_CONDENSATE}">
-                            <div class="col s12 m4">
-                                <h:outputText value=""/>
-                            </div>
 
-                            <div class="col s12 m4">
+                            <div class="col s12 m4 offset-m4">
                                 <h:outputText value="#{applicationBundle['acceptedBarrel']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.acceptedBarrelVolumeSummary}"
@@ -990,8 +987,8 @@
                                   headerText="#{applicationBundle['acceptedNet']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('acceptedNetVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{planBatchesManager.getAcceptedNetVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getAcceptedNetVolume(item)}">
+                                  sortBy="#{item.acceptedNetVolume}">
+                            <h:outputText value="#{item.acceptedNetVolume}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -1000,8 +997,8 @@
                                   headerText="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('leftNetVolumeToAccept')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{planBatchesManager.getAcceptedNetLeftVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getAcceptedNetLeftVolume(item)}">
+                                  sortBy="#{item.acceptedNetLeftVolume}">
+                            <h:outputText value="#{item.acceptedNetLeftVolume}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -1011,8 +1008,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('gostAcceptedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
-                                  sortBy="#{planBatchesManager.getAcceptedGostVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getAcceptedGostVolume(item)}">
+                                  sortBy="#{item.acceptedGostVolume}">
+                            <h:outputText value="#{item.acceptedGostVolume}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -1022,8 +1019,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('grossAcceptedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
-                                  sortBy="#{planBatchesManager.getAcceptedGrossVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getAcceptedGrossVolume(item)}">
+                                  sortBy="#{item.acceptedGrossVolume}">
+                            <h:outputText value="#{item.acceptedGrossVolume}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -1033,8 +1030,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('barrelAcceptedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
-                                  sortBy="#{planBatchesManager.getAcceptedBarrelVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getAcceptedBarrelVolume(item)}">
+                                  sortBy="#{item.acceptedBarrelVolume}">
+                            <h:outputText value="#{item.acceptedBarrelVolume}">
                                 <f:converter converterId="super.barrelConverter"/>
                             </h:outputText>
                         </p:column>
@@ -1043,8 +1040,8 @@
                                   headerText="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shippedNetVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{planBatchesManager.getShippedNetVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getShippedNetVolume(item)}">
+                                  sortBy="#{item.shippedNetVolume}">
+                            <h:outputText value="#{item.shippedNetVolume}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -1053,8 +1050,8 @@
                                   headerText="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('leftNetVolumeToShip')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{planBatchesManager.getShippedNetLeftVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getShippedNetLeftVolume(item)}">
+                                  sortBy="#{item.shippedNetLeftVolume}">
+                            <h:outputText value="#{item.shippedNetLeftVolume}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -1064,8 +1061,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('gostShippedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
-                                  sortBy="#{planBatchesManager.getShippedGostVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getShippedGostVolume(item)}">
+                                  sortBy="#{item.shippedGostVolume}">
+                            <h:outputText value="#{item.shippedGostVolume}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -1075,8 +1072,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('grossShippedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
-                                  sortBy="#{planBatchesManager.getShippedGrossVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getShippedGrossVolume(item)}">
+                                  sortBy="#{item.shippedGrossVolume}">
+                            <h:outputText value="#{item.shippedGrossVolume}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -1086,8 +1083,8 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('barrelShippedVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
-                                  sortBy="#{planBatchesManager.getShippedBarrelVolume(item)}">
-                            <h:outputText value="#{planBatchesManager.getShippedBarrelVolume(item)}">
+                                  sortBy="#{item.shippedBarrelVolume}">
+                            <h:outputText value="#{item.shippedBarrelVolume}">
                                 <f:converter converterId="super.barrelConverter"/>
                             </h:outputText>
                         </p:column>
