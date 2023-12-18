@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -129,11 +130,10 @@ public class CargoMovementService {
         positions = countPositionsVolumes(positions, volumeData);
 
         if (totalMass != null) {
-            positions.sort(Comparator
-                    .comparing((TransshipmentActPositionDto p) -> p.getPreviousTransshipmentAct().getNumber())
-                    .thenComparing((TransshipmentActPositionDto p) -> p.getPreviousTransshipmentAct().getDate())
-                    .thenComparing((TransshipmentActPositionDto p)
-                            -> p.getPreviousTransshipmentAct().getVehicleNumber(),
+            positions.sort(Comparator.<TransshipmentActPositionDto, LocalDate>comparing(
+                    p -> p.getPreviousTransshipmentAct().getDate())
+                    .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
+                    .thenComparing(p -> p.getPreviousTransshipmentAct().getVehicleNumber(),
                             Comparator.nullsLast(Comparator.naturalOrder())));
 
             BigDecimal positionsTotalAmount = positions.stream()
