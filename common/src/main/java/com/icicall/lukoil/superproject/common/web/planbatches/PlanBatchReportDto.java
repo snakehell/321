@@ -79,6 +79,66 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
         return !deleted && !hasLinkedDocuments;
     }
 
+    public BigDecimal getShippedNetVolume() {
+        return shippedVolume == null
+                ? null
+                : shippedVolume.getNetVolume();
+    }
+
+    public BigDecimal getShippedNetLeftVolume() {
+        return shippedVolume == null
+                ? null
+                : shippedVolume.getNetLeftVolume();
+    }
+
+    public BigDecimal getShippedGostVolume() {
+        return shippedVolume == null
+                ? null
+                : shippedVolume.getGostVolume();
+    }
+
+    public BigDecimal getShippedGrossVolume() {
+        return shippedVolume == null
+                ? null
+                : shippedVolume.getGrossVolume();
+    }
+
+    public BigDecimal getShippedBarrelVolume() {
+        return shippedVolume == null
+                ? null
+                : shippedVolume.getBarrelVolume();
+    }
+
+    public BigDecimal getAcceptedNetVolume() {
+        return acceptedVolume == null
+                ? null
+                : acceptedVolume.getNetVolume();
+    }
+
+    public BigDecimal getAcceptedNetLeftVolume() {
+        return acceptedVolume == null
+                ? null
+                : acceptedVolume.getNetLeftVolume();
+    }
+
+    public BigDecimal getAcceptedGostVolume() {
+        return acceptedVolume == null
+                ? null
+                : acceptedVolume.getGostVolume();
+    }
+
+    public BigDecimal getAcceptedGrossVolume() {
+        return acceptedVolume == null
+                ? null
+                : acceptedVolume.getGrossVolume();
+    }
+
+    public BigDecimal getAcceptedBarrelVolume() {
+        return acceptedVolume == null
+                ? null
+                : acceptedVolume.getBarrelVolume();
+    }
+
     @FieldNameConstants
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
     @AllArgsConstructor

@@ -289,16 +289,16 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public BigDecimal getSummaryVolume() {
-        return getVolume(items.stream());
+        return getVolumeSummary(items.stream(), PlanBatchReportDto::getVolume);
     }
 
     public BigDecimal getSummaryVolumeBySelectedItems() {
-        return getVolume(items.stream().filter(PlanBatchReportDto::isSelected));
+        return getVolumeSummary(items.stream().filter(PlanBatchReportDto::isSelected), PlanBatchReportDto::getVolume);
     }
 
-    private BigDecimal getVolume(Stream<PlanBatchReportDto> stream) {
-        return stream
-                .map(PlanBatchReportDto::getVolume)
+    private <T> BigDecimal getVolumeSummary(Stream<T> volumesStream, Function<T, BigDecimal> mappingFunction) {
+        return volumesStream
+                .map(mappingFunction)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -320,25 +320,18 @@ public class PlanBatchesManager implements Serializable {
 
     private BigDecimal getShippedVolumeSummaryOf(Function<PlanBatchReportDto.VolumeInfo, BigDecimal> mappingFunction) {
         Stream<PlanBatchReportDto.VolumeInfo> volumesStream = items.stream()
-                .map(PlanBatchReportDto::getShippedVolume);
+                .map(PlanBatchReportDto::getShippedVolume)
+                .filter(Objects::nonNull);
 
         return getVolumeSummary(volumesStream, mappingFunction);
     }
 
     private BigDecimal getAcceptedVolumeSummaryOf(Function<PlanBatchReportDto.VolumeInfo, BigDecimal> mappingFunction) {
         Stream<PlanBatchReportDto.VolumeInfo> volumesStream = items.stream()
-                .map(PlanBatchReportDto::getAcceptedVolume);
+                .map(PlanBatchReportDto::getAcceptedVolume)
+                .filter(Objects::nonNull);
 
         return getVolumeSummary(volumesStream, mappingFunction);
-    }
-
-    private BigDecimal getVolumeSummary(Stream<PlanBatchReportDto.VolumeInfo> volumesStream,
-                                        Function<PlanBatchReportDto.VolumeInfo, BigDecimal> mappingFunction) {
-        return volumesStream
-                .filter(Objects::nonNull)
-                .map(mappingFunction)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public BigDecimal getShippedNetVolumeSummary() {
@@ -379,66 +372,6 @@ public class PlanBatchesManager implements Serializable {
 
     public BigDecimal getAcceptedBarrelVolumeSummary() {
         return getAcceptedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getBarrelVolume);
-    }
-
-    public BigDecimal getShippedNetVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getShippedVolume().getNetVolume();
-    }
-
-    public BigDecimal getShippedNetLeftVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getShippedVolume().getNetLeftVolume();
-    }
-
-    public BigDecimal getShippedGostVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getShippedVolume().getGostVolume();
-    }
-
-    public BigDecimal getShippedGrossVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getShippedVolume().getGrossVolume();
-    }
-
-    public BigDecimal getShippedBarrelVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getShippedVolume().getBarrelVolume();
-    }
-
-    public BigDecimal getAcceptedNetVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getAcceptedVolume().getNetVolume();
-    }
-
-    public BigDecimal getAcceptedNetLeftVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getAcceptedVolume().getNetLeftVolume();
-    }
-
-    public BigDecimal getAcceptedGostVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getAcceptedVolume().getGostVolume();
-    }
-
-    public BigDecimal getAcceptedGrossVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getAcceptedVolume().getGrossVolume();
-    }
-
-    public BigDecimal getAcceptedBarrelVolume(PlanBatchReportDto planBatchReport) {
-        return planBatchReport.getShippedVolume() == null
-                ? null
-                : planBatchReport.getAcceptedVolume().getBarrelVolume();
     }
 
     public void exportPlanBatch(Integer planBatchId) {
