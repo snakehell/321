@@ -132,8 +132,9 @@ public class CargoMovementService {
             positions.sort(Comparator
                     .comparing((TransshipmentActPositionDto p) -> p.getPreviousTransshipmentAct().getNumber())
                     .thenComparing((TransshipmentActPositionDto p) -> p.getPreviousTransshipmentAct().getDate())
-                    .thenComparing(Comparator.nullsLast(Comparator.comparing((TransshipmentActPositionDto p)
-                            -> p.getPreviousTransshipmentAct().getVehicleNumber()))));
+                    .thenComparing((TransshipmentActPositionDto p)
+                            -> p.getPreviousTransshipmentAct().getVehicleNumber(),
+                            Comparator.nullsLast(Comparator.naturalOrder())));
 
             BigDecimal positionsTotalAmount = positions.stream()
                     .map(TransshipmentActPositionDto::getAmount)
