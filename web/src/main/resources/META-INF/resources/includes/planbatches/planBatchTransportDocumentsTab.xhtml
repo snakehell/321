@@ -155,6 +155,7 @@
                      value="#{selectedOrder.getLossCoefficient()}"
                      disabled="true"
                      styleClass="col s12 m6">
+            <f:convertNumber for="input" minFractionDigits="4" maxFractionDigits="4"/>
         </i:inputText>
 
         <i:inputText label="#{applicationBundle['route']}"
