@@ -242,7 +242,10 @@ public class CreateTransshipmentActPopup implements Serializable {
             operationPoints = List.of(reportDto.getOperationPoint());
             operationPoint = operationPoints.get(0);
         }
-        updateTankerloadPositions();
+
+        if (KsssCodeConstants.ShipmentCondition.SEA.equals(shipmentCondition.getCode())) {
+            updateTankerloadPositions();
+        }
     }
 
     private void updateTankerloadPositions() {
@@ -408,7 +411,7 @@ public class CreateTransshipmentActPopup implements Serializable {
 
         if (!CollectionUtils.isEmpty(shipmentConditions) && shipmentConditions.size() == 1) {
             shipmentCondition = shipmentConditions.get(0);
-            if ((KsssCodeConstants.ShipmentCondition.SEA.equals(shipmentCondition.getCode()) && preset)) {
+            if (preset) {
                 setOperationPointValues(selectedItems.get(0));
             }
 
@@ -438,11 +441,14 @@ public class CreateTransshipmentActPopup implements Serializable {
         if (preset) {
             List<TransshipmentActPositionDto> positions;
 
-            if (actType.getActionType().equals(ActionType.DISPATCH) && shipmentCondition.isSea()) {
-                draft.setMaterial(mtr);
+            if (actType.getActionType().equals(ActionType.DISPATCH)) {
+                if (shipmentCondition.isSea()) {
+                    draft.setMaterial(mtr);
+                    draft.setTanker(tankerLoadPosition.getTankerload().getTanker());
+                    draft.setDate(date);
+                }
+
                 draft.setTransshipmentPoint(operationPoint);
-                draft.setTanker(tankerLoadPosition.getTankerload().getTanker());
-                draft.setDate(date);
             }
 
             val transshipmentActResult = cargoMovementService.buildPositions(
