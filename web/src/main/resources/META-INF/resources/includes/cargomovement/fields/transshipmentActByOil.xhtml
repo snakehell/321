@@ -144,7 +144,7 @@
 
                     <p:column headerText="#{applicationBundle['planBatch']}"
                               styleClass="extra-short">
-                        <h:outputText value="#{position.planBatch.id}"/>
+                        <h:outputText value="#{planBatchNamingHelper.getPlanBatchName(position.planBatch)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['nominationPosition']}"

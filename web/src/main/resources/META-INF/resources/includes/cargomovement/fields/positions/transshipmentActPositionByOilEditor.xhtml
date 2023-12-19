@@ -47,7 +47,7 @@
                                             label="#{applicationBundle['planBatch']}"
                                             value="#{position.planBatch}"
                                             cargoType="#{position.transshipmentAct.cargoType}"
-                                            shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
+                                            shippingPeriod="#{cargoMovementEditor.shippingPeriod}"
                                             onChange="onPlanBatchChanged();"
                                             disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                             required="#{not position.transshipmentAct.actType.outside}"

@@ -45,7 +45,7 @@
                                             label="#{applicationBundle['planBatch']}"
                                             value="#{position.planBatch}"
                                             cargoType="#{position.transshipmentAct.cargoType}"
-                                            shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
+                                            shippingPeriod="#{cargoMovementEditor.shippingPeriod}"
                                             onChange="onPlanBatchChanged();"
                                             disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                             styleClass="col s12 m6"/>
@@ -98,7 +98,8 @@
                                styleClass="btn waves-effect waves-light"
                                update="transshipmentActPositions
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:material
-                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon">
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalPlanBatchChooser">
                 </p:commandLink>
             </div>
         </div>
