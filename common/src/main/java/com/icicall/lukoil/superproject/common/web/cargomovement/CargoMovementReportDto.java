@@ -48,6 +48,14 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     boolean additionalDocumentsExist;
     String customsCargoDeclaration;
     Integer tankerId;
+    boolean deleted;
+    boolean hasLinkedDocuments;
 
     boolean selected;
+
+    public boolean canBeDeleted() {
+        return !deleted
+                && !hasLinkedDocuments
+                && approvalStatus == ApprovalStatus.DRAFT;
+    }
 }

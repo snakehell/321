@@ -39,6 +39,13 @@ public class TransshipmentActValidator {
             return buildErrorMessage("needAtLeastOnePositionInTransshipmentAct");
         }
 
+        if (isAllPositionsDeleted(transshipmentAct)) {
+            if (transshipmentActService.hasLinkedDocuments(transshipmentAct.getId())) {
+                return buildErrorMessage("unableToDeleteRecordThereAreRelatedDocuments");
+            }
+            return TransshipmentActValidatorMessage.empty();
+        }
+
         if (!allPositionsHaveVolume(transshipmentAct)) {
             return buildErrorMessage("needToFillVolumeForAllPositionsInTransshipmentAct");
         }
@@ -92,10 +99,14 @@ public class TransshipmentActValidator {
                 .allMatch(t -> t.getShipment() != null);
     }
 
-    private boolean isEmptyPositions(TransshipmentActDto transshipmentAct) {
+    private boolean isAllPositionsDeleted(TransshipmentActDto transshipmentAct) {
         return transshipmentAct.getPositions()
                 .stream()
                 .allMatch(TransshipmentActPositionDto::isDeleted);
+    }
+
+    private boolean isEmptyPositions(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions().isEmpty();
     }
 
     private boolean allPositionsHaveVolume(TransshipmentActDto transshipmentAct) {
