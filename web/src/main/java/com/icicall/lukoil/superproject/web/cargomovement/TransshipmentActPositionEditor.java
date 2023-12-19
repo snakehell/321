@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
@@ -29,7 +30,6 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -106,7 +106,7 @@ public class TransshipmentActPositionEditor {
 
         updateTankerAndTransshipmentPoint(position.getTransshipmentAct());
 
-        cargoMovementEditor.countVolumesFromPositions();
+        cargoMovementEditor.updateActFields();
 
         Ajax.oncomplete("closeTransshipmentActPositionEditor()");
     }
@@ -179,15 +179,6 @@ public class TransshipmentActPositionEditor {
                 .findFirst()
                 .map(AmountDto::getValue)
                 .orElse(defaultValue);
-    }
-
-    public YearMonth getShippingPeriod() {
-        if (position == null
-                || position.getTransshipmentAct() == null
-                || position.getTransshipmentAct().getDate() == null) {
-            return null;
-        }
-        return YearMonth.from(position.getTransshipmentAct().getDate());
     }
 
     public void onPlanBatchChange() {
@@ -301,5 +292,9 @@ public class TransshipmentActPositionEditor {
         if (position != null) {
             updateTankerloadPositions();
         }
+    }
+
+    public void resetPositionPlanBatch(PlanBatchDto planBatch) {
+        this.position.setPlanBatch(planBatch);
     }
 }

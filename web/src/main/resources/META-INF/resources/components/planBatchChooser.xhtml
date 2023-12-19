@@ -41,9 +41,7 @@
                        clearSearchResultBeforePopupOpen="true"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{planBatch -> of:format2('&#123;0&#125;, &#123;1&#125;',
-                                                                   of:formatNumber(planBatch.id, '#'),
-                                                                   planBatch.shippingPeriod)}"
+                       valueFormatter="#{planBatch -> planBatchNamingHelper.getPlanBatchName(planBatch)}"
                        renderOnSearch="template"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"

@@ -51,8 +51,12 @@
                         ignoreComponentNotFound="true"
                         listener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
                         update="documentDate
+                                generalPlanBatchChooser
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tankerloadPosition
-                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tankerloadPosition"
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tankerloadPosition
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionPlanBatchChooser
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionPlanBatchChooser
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:positionPlanBatchChooser"
                         partialSubmit="true"/>
             </i:datepicker>
 

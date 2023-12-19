@@ -34,6 +34,22 @@
                          update="material tankerloadPosition"
                          partialSubmit="true"/>
 
+        <super:planBatchChooser id="generalPlanBatchChooser"
+                                label="#{applicationBundle['planBatch']}"
+                                value="#{cargoMovementEditor.planBatch}"
+                                cargoType="#{transshipmentAct.cargoType}"
+                                shippingPeriod="#{cargoMovementEditor.shippingPeriod}"
+                                onChange="onGeneralPlanBatchChanged();"
+                                disabled="#{cargoMovementEditor.planBatchDisabled}"
+                                styleClass="col s12 m6"/>
+
+        <p:remoteCommand name="onGeneralPlanBatchChanged"
+                         process="@this generalPlanBatchChooser"
+                         actionListener="#{cargoMovementEditor.onGeneralPlanBatchChange()}"
+                         ignoreComponentNotFound="true"
+                         update="generalPlanBatchChooser positionPlanBatchChooser positionsTable"
+                         partialSubmit="true"/>
+
         <super:tankerChooser id="tanker"
                              label="#{applicationBundle['tanker']}"
                              value="#{transshipmentAct.tanker}"
@@ -118,6 +134,11 @@
                         </p:commandLink>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['planBatch']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{planBatchNamingHelper.getPlanBatchName(position.planBatch)}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['nominationPosition']}"
                               rendered="#{cargoMovementEditor.seaShipment}"
                               styleClass="extra-short">
@@ -185,7 +206,8 @@
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:material
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
-                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon"
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalPlanBatchChooser"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
                                        message="#{portalBundle['deleteConfirmation']}"/>
