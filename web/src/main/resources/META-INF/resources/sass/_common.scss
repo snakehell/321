@@ -115,9 +115,10 @@ table {
     }
   }
 
-  .deleted {
+  .deleted,
+  .deleted:hover{
     td {
-      background-color: #ffe0e0;
+      background-color: #ffe0e0 !important;
     }
   }
 
@@ -126,8 +127,13 @@ table {
   }
 }
 
-.table-with-sticky-elements.highlight tbody tr:hover td {
-  background-color: #f9f9f9 !important;
+.table-with-sticky-elements.highlight tbody {
+  tr:hover td {
+    background-color: #f9f9f9 !important;
+  }
+  tr.deleted:hover td {
+    background-color: #ffe0e0 !important;
+  }
 }
 
 .info-row {

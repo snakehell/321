@@ -207,10 +207,6 @@ public class PlanBatchService {
         }
     }
 
-    public boolean hasLinkedDocuments(@NonNull Integer planBatchId) {
-        return planBatchHasLinkedDocumentsQuery.perform(planBatchId);
-    }
-
     public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
         return integrationRequestHistoryQuery.perform(String.valueOf(id), DataFlow.PLAN_BATCHES);
     }

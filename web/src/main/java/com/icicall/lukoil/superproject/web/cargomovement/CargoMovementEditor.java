@@ -81,6 +81,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
      */
     ApprovalStatus previousStatus;
 
+    /**
+     * Поле показывает указан ли текущий документ в поле "Номер предыдущего плеча".
+     */
+    @Getter
+    boolean hasLinkedDocuments;
+
     @Getter
     @Setter
     BigDecimal volumeTon;
@@ -144,6 +150,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         this.transshipmentAct = transshipmentAct;
         this.previousStatus = transshipmentAct.getApprovalStatus();
         this.toastResolver = new TransshipmentActEditorValidatorToastResolver(messagesBundle);
+        this.hasLinkedDocuments = transshipmentActService.hasLinkedDocuments(transshipmentAct.getId());
         fillVolumes();
         fillVolumeWeightRecalculationParams();
         sortPositions();

@@ -325,6 +325,15 @@
                                                var="transferStatus"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
                             </i:selectManyMenu>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['deletedRecords']}"
+                                             value="#{filters.showDeleted}">
+                                <f:selectItem itemLabel="#{applicationBundle['hide']}"
+                                              itemValue="false"/>
+                                <f:selectItem itemLabel="#{applicationBundle['show']}"
+                                              itemValue="true"/>
+                            </i:selectOneMenu>
                         </div>
                     </f:facet>
 
@@ -370,6 +379,12 @@
                                 oncomplete="updateCargoMovementTable();"/>
                     </p:columnToggler>
 
+                    <p:remoteCommand name="updateCargoMovements"
+                                     process="@this"
+                                     update="cargoMovementForm"
+                                     actionListener="#{cargoMovementManager.update}"
+                                     partialSubmit="true"/>
+
                     <p:remoteCommand name="updateCargoMovementTable"
                                      process="@this"
                                      update="cargoMovementTable"
@@ -388,6 +403,7 @@
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight"
+                                 rowStyleClass="#{item.deleted ? 'deleted' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
@@ -473,6 +489,16 @@
                                                    partialSubmit="true"
                                                    action="#{cargoMovementManager.exportTransshipmentActAdditionalInfo(item.id)}">
                                         <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canDelete() and item.canBeDeleted()}">
+                                    <p:commandLink action="#{cargoMovementManager.delete(item.id)}"
+                                                   oncomplete="updateCargoMovements();"
+                                                   value="#{portalBundle['delete']}"
+                                                   process="@this">
+                                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                   message="#{portalBundle['deleteConfirmation']}"/>
+                                        <i class="fa fa-trash-o"/>
                                     </p:commandLink>
                                 </li>
                             </i:dropdown>

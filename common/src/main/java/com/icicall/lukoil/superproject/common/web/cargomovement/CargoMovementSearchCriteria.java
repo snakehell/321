@@ -38,4 +38,5 @@ public class CargoMovementSearchCriteria {
     String username;
     List<TransshipmentActTypeDto> transshipmentActTypes;
     List<TransferStatus> transferStatuses;
+    boolean showDeleted;
 }

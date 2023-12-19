@@ -507,7 +507,7 @@
                                              label="#{applicationBundle['deletedRecords']}"
                                              value="#{filters.showDeleted}">
                                 <f:selectItem itemLabel="#{applicationBundle['hide']}"
-                                               itemValue="false"/>
+                                              itemValue="false"/>
                                 <f:selectItem itemLabel="#{applicationBundle['show']}"
                                               itemValue="true"/>
                             </i:selectOneMenu>
@@ -581,7 +581,7 @@
                                  pageLinks="5"
                                  rows="300"
                                  draggableColumns="true"
-                                 rowStyleClass="#{item.deleted ? 'deleted-row' : ''}"
+                                 rowStyleClass="#{item.deleted ? 'deleted' : ''}"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"

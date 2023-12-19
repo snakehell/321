@@ -34,6 +34,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -57,11 +58,13 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGR
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.exists;
@@ -91,6 +94,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
             field("additional_documents_exist", Boolean.class);
     private static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS =
             field("pb_route_telegram_numbers", String.class);
+    private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
+    private static final Field<Boolean> DELETED = field("deleted", Boolean.class);
 
     Jooq jooq;
 
@@ -114,6 +119,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val actionTypeConverter = new ActionTypeConverter();
         val transferStatusConverter = new TransferStatusConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
+        val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(TRANSSHIPMENT_ACTS.ID);
+        val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -150,7 +157,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                                 .otherwise("...").as(PRODUCERS),
                         transshipmentInfo.field(VALUE),
                         field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
-                        positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS))
+                        positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS),
+                        field(exists(linkedNextTransshipmentActPositions)).as(HAS_LINKED_DOCUMENTS),
+                        deletionInfo.field(DELETED))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(SHIPMENT_CONDITIONS).on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -165,6 +174,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .leftJoin(UOMS).on(TRANSSHIPMENT_ACTS.UOM_ID.eq(UOMS.ID))
                 .outerApply(positionsInfo)
                 .outerApply(transshipmentInfo)
+                .crossApply(deletionInfo)
                 .join(defaultStatusValues).on(
                         (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
                                 .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name())))
@@ -174,7 +184,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
-                        currentRequestStatus.field(STATUS)))
+                        currentRequestStatus.field(STATUS),
+                        deletionInfo.field(DELETED)))
                 .fetch(r -> {
                     String uomCode = r.get(UOMS.CODE);
                     BigDecimal volume = Optional.ofNullable(r.get(TRANSSHIPMENT_ACTS.VALUE))
@@ -207,6 +218,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .additionalDocumentsExist(r.get(ADDITIONAL_DOCUMENTS_EXIST))
                             .routeTelegramNumbers(r.get(PB_ROUTE_TELEGRAM_NUMBERS))
                             .customsCargoDeclaration(r.get(TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION))
+                            .hasLinkedDocuments(r.get(HAS_LINKED_DOCUMENTS))
+                            .deleted(r.get(DELETED))
                             .build();
                 });
     }
@@ -258,10 +271,17 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .where(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
     }
 
+    private static Select<? extends Record> buildDeletionInfo(@NotNull Field<UUID> actId) {
+        return select(boolAnd(TRANSSHIPMENT_ACT_POSITIONS.DELETED).as(DELETED))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
+    }
+
     private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
                                      Table<? extends Record> availableMtrClasses,
                                      Field<String> defaultStatus,
-                                     Field<String> currentRequestStatus) {
+                                     Field<String> currentRequestStatus,
+                                     Field<Boolean> deleted) {
         Condition condition = noCondition();
 
         if (searchCriteria.getCargoType() != null) {
@@ -344,6 +364,10 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .collect(Collectors.toList());
 
             condition = condition.and(coalesce(currentRequestStatus, defaultStatus).in(transferStatuses));
+        }
+
+        if (!searchCriteria.isShowDeleted()) {
+            condition = condition.and(deleted.eq(false));
         }
 
         return condition;

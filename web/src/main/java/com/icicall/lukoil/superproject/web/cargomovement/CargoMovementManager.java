@@ -25,6 +25,7 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActManagerValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
@@ -202,6 +203,15 @@ public class CargoMovementManager implements Serializable {
         transshipmentActService.exportTransshipmentActAdditionalInfo(transshipmentActId);
     }
 
+    public void delete(UUID transshipmentActId) {
+        RequestResult<TransshipmentAct> result = transshipmentActService.markDeleted(transshipmentActId);
+
+        if (result.isFailure() && !result.getMessages().isEmpty()) {
+            result.getMessages()
+                    .forEach(m -> Toasts.showError(messagesBundle.getString(m)));
+        }
+    }
+
     public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID transshipmentActId) {
         if (transshipmentActId != null) {
             return transshipmentActService.getTransshipmentActRequestHistory(transshipmentActId);
@@ -292,6 +302,7 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
         WorkplaceFilter<String> shipmentVehicleNumberFilter;
         WorkplaceFilter<String> shipmentDocumentNumberFilter;
+        WorkplaceFilter<Boolean> showDeletedFilter;
 
         final User currentUser;
 
@@ -314,6 +325,7 @@ public class CargoMovementManager implements Serializable {
         List<TransferStatus> transferStatuses;
         String shipmentVehicleNumber;
         String shipmentDocumentNumber;
+        boolean showDeleted;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -380,6 +392,7 @@ public class CargoMovementManager implements Serializable {
             transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
             shipmentVehicleNumberFilter = new WorkplaceFilter<>("shipmentVehicleNumberFilter", stringFilterConverter);
             shipmentDocumentNumberFilter = new WorkplaceFilter<>("shipmentDocumentNumberFilter", stringFilterConverter);
+            showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
         }
 
         private void setFiltersValues() {
@@ -421,6 +434,8 @@ public class CargoMovementManager implements Serializable {
                     .orElse(null);
             shipmentDocumentNumber = workplaceSettings.getFilterValue(shipmentDocumentNumberFilter)
                     .orElse(null);
+            showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
+                    .orElse(false);
         }
 
         void save() {
@@ -443,6 +458,7 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.setFilterValue(shipmentVehicleNumberFilter, shipmentVehicleNumber);
             workplaceSettings.setFilterValue(shipmentDocumentNumberFilter, shipmentDocumentNumber);
+            workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.save();
         }
 
@@ -480,6 +496,7 @@ public class CargoMovementManager implements Serializable {
                     .username(currentUser.getUsername())
                     .transshipmentActTypes(transshipmentActTypes)
                     .transferStatuses(transferStatuses)
+                    .showDeleted(showDeleted)
                     .build();
         }
     }
