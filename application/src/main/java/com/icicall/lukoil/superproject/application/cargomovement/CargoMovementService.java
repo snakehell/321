@@ -43,6 +43,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 
 @Service
 @Transactional(readOnly = true)
@@ -133,8 +135,9 @@ public class CargoMovementService {
             positions.sort(Comparator.<TransshipmentActPositionDto, LocalDate>comparing(
                     p -> p.getPreviousTransshipmentAct().getDate())
                     .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
-                    .thenComparing(p -> p.getPreviousTransshipmentAct().getVehicleNumber(),
-                            Comparator.nullsLast(Comparator.naturalOrder())));
+                    .thenComparing(p -> p.getShipment() != null
+                            ? p.getShipment().getVehicleNumber()
+                            : null, nullsLast(naturalOrder())));
 
             BigDecimal positionsTotalAmount = positions.stream()
                     .map(TransshipmentActPositionDto::getAmount)
