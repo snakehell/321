@@ -47,4 +47,6 @@ public interface TransshipmentActs {
     boolean hasEverBeenApproved(@NonNull UUID id);
 
     Collection<TransshipmentActPosition> getActPositionsForVolumes(Set<UUID> actsIds);
+
+    boolean isExists(TransshipmentActSearchCriteria searchCriteria);
 }
