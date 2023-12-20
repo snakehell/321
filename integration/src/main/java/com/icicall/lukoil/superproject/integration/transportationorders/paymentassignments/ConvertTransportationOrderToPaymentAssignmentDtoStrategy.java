@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments;
 
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderFieldMapper;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationordercodes.TransportationOrderCodeService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -12,7 +13,6 @@ import com.icicall.lukoil.superproject.domain.main.transportationorders.Transpor
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderCode;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
-import com.icicall.lukoil.superproject.integration.transportationorders.TransportationOrderFieldMapper;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

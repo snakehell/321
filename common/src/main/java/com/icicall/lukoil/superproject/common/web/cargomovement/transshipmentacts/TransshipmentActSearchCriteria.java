@@ -30,4 +30,6 @@ public class TransshipmentActSearchCriteria {
     ShipmentConditionDto shipmentCondition;
     Collection<UUID> shipmentIds;
     UUID excludedTransshipmentActId;
+    LocalDate actDate;
+    UUID transshipmentPointId;
 }

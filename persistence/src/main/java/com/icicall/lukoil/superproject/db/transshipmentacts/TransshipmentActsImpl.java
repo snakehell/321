@@ -215,6 +215,15 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.ID.notEqual(searchCriteria.getExcludedTransshipmentActId()));
         }
 
+        if (searchCriteria.getActDate() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.eq(searchCriteria.getActDate()));
+        }
+
+        if (searchCriteria.getTransshipmentPointId() != null) {
+            condition = condition.and(
+                    TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTransshipmentPointId()));
+        }
+
         return condition;
     }
 
@@ -309,5 +318,16 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                         .and(previousActsTypes.OUTSIDE.isFalse()));
 
         return jooq.fetch(query, TransshipmentActPosition.class);
+    }
+
+    @Override
+    public boolean isExists(TransshipmentActSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .where(buildCondition(searchCriteria));
+        return jooq.create().fetchExists(query);
     }
 }

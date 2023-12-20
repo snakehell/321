@@ -590,4 +590,8 @@ public class TransshipmentActService {
     public boolean hasLinkedDocuments(UUID id) {
         return transshipmentActHasLinkedDocumentsQuery.perform(id);
     }
+
+    public boolean isExists(TransshipmentActSearchCriteria searchCriteria) {
+        return transshipmentActs.isExists(searchCriteria);
+    }
 }
