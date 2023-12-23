@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.planbatches;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchesReportQuery;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -12,6 +13,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
@@ -72,6 +74,9 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_LICENCES;
 import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_TRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
@@ -223,6 +228,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         PURCHASE_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
                         SALES_CONTRACTS.ID,
                         SALES_CONTRACTS.REGISTRY_NUMBER,
+                        TANKERLOADS.LOADING_ORDER_POSITION,
+                        TANKERLOADS.SHIPPING_DATE_SINCE,
+                        TANKERLOADS.SHIPPING_DATE_TILL,
+                        TANKERS.NAME,
                         SALES_CONTRACTS.FULL_NUMBER,
                         SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
                         SHIPMENT_CONDITIONS.NAME,
@@ -276,6 +285,13 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS)
                     .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
+                .leftJoin(TANKERLOAD_POSITIONS)
+                    .on(PLAN_BATCHES.ID.eq(TANKERLOAD_POSITIONS.PLAN_BATCH_ID))
+                        .and(TANKERLOAD_POSITIONS.INITIAL)
+                .leftJoin(TANKERLOADS)
+                    .on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                .leftJoin(TANKERS)
+                    .on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
                 .outerApply(acceptedVolume)
                 .outerApply(shippedVolume)
                 .join(defaultStatusValues).on(
@@ -302,6 +318,17 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField),
                     SubsoilTractVolumeWithLicenceInfo[].class);
 
+            TankerDto tanker = TankerDto.builder()
+                    .englishName(r.get(TANKERS.NAME))
+                    .build();
+
+            TankerloadDto initialTankerload = TankerloadDto.builder()
+                    .shippingDateSince(r.get(TANKERLOADS.SHIPPING_DATE_SINCE))
+                    .shippingDateTill(r.get(TANKERLOADS.SHIPPING_DATE_TILL))
+                    .loadingOrderPosition(r.get(TANKERLOADS.LOADING_ORDER_POSITION))
+                    .tanker(tanker)
+                    .build();
+
             return convert(r,
                     availableMtrClasses,
                     acceptedVolume,
@@ -316,6 +343,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     currentPaymentAssignmentRequestStatus,
                     currentRouteTelegramRequestStatus,
                     pipeTransportationValues,
+                    initialTankerload,
                     List.of(subsoilTractsVolumesWithLicenceByPlanBatchId));
         });
     }
@@ -334,6 +362,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                        Table<? extends Record> currentPaymentAssignmentRequestStatus,
                                        Table<? extends Record> currentRouteTelegramRequestStatus,
                                        Select<? extends Record> pipeTransportationValues,
+                                       TankerloadDto initialTankerload,
                                        List<SubsoilTractVolumeWithLicenceInfo> subsoilTractsVolumesWithLicence) {
         CargoType cargoType = row.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
         PlanBatchType planBatchType = row.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter);
@@ -380,6 +409,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .consigneeName(row.get(CONSIGNEE.NAME))
                 .subConsigneeName(row.get(SUB_CONSIGNEE.NAME))
                 .numberOfAcceptanceToCommissionActs(acceptanceToCommissionActs)
+                .initialTankerload(initialTankerload)
                 .build();
     }
 
