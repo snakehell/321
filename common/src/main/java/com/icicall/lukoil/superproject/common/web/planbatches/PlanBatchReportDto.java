@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOpe
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.SubsoilLicenceType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -63,6 +64,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     String departurePointName;
     String consigneeName;
     String subConsigneeName;
+    TankerloadDto initialTankerload;
 
     boolean transportable;
     boolean selected;
