@@ -142,6 +142,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE,
                         TRANSSHIPMENT_ACTS.OPERATION,
                         TRANSSHIPMENT_ACTS.VALUE,
+                        TRANSSHIPMENT_ACTS.DOCUMENT_VALUE,
                         TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION,
                         UOMS.CODE,
                         coalesce(TANKERS.NAME, TRANSSHIPMENT_ACTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
@@ -210,6 +211,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
                             .operation(operation)
                             .volume(volume)
+                            .documentValue(r.get(TRANSSHIPMENT_ACTS.DOCUMENT_VALUE))
                             .vehicleNumber(r.get(VEHICLE_NUMBER))
                             .operationPoint(buildRouteNode(r, transshipmentPoint))
                             .shipmentPointName(r.get(DEPARTURE_POINTS))

@@ -84,6 +84,18 @@
                      styleClass="col s12 m3">
             <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
+
+        <i:inputText id="volumeTonDocument"
+                     value="#{transshipmentAct.documentValue}"
+                     label="#{applicationBundle['documentMassNet']}, #{applicationBundle['tonnShort']}"
+                     disabled="#{cargoMovementEditor.approved}"
+                     styleClass="col s12 m3">
+            <f:converter for="input" converterId="super.amountConverter"/>
+            <p:ajax event="change"
+                    process="@this"
+                    update="volumeTonDocument"
+                    partialSubmit="true"/>
+        </i:inputText>
     </div>
 
     <div class="row">
