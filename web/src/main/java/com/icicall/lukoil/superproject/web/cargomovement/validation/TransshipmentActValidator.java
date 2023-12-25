@@ -55,38 +55,43 @@ public class TransshipmentActValidator {
                 .filter(pos -> !pos.isDeleted())
                 .collect(Collectors.toList());
 
-        if (isSeaShipment(transshipmentAct) && !isSameNominationPositions(activePositions)) {
+        boolean isOutside = transshipmentAct.getActType().isOutside();
+
+        if (isSeaShipment(transshipmentAct)
+                && !isSameNominationPositions(activePositions)
+                && (transshipmentAct.isApproved() || isOutside)) {
+
             return buildErrorMessage("incompatibleNominationPositionsInBillOfLadingPosition");
         }
-
-        boolean isOutside = transshipmentAct.getActType().isOutside();
 
         if (isOutside) {
             return TransshipmentActValidatorMessage.empty();
         }
 
-        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
-            if (!productOilPositionsHaveShipments(activePositions)) {
-                return buildErrorMessage("needToFillShipmentForAllPositionsInTransshipmentAct");
+        if (transshipmentAct.isApproved()) {
+            if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+                if (!productOilPositionsHaveShipments(activePositions)) {
+                    return buildErrorMessage("needToFillShipmentForAllPositionsInTransshipmentAct");
+                }
+
+                if (!isAllPositionsHaveUniqueShipments(activePositions)) {
+                    return buildErrorMessage("allPositionsMustHaveUniqueShipments");
+                }
+
+                var errorMessage = isAllPositionsHaveShipmentFieldCorrespondingWithPreviousAct(activePositions);
+                if (!errorMessage.isEmpty()) {
+                    return errorMessage;
+                }
             }
 
-            if (!isAllPositionsHaveUniqueShipments(activePositions)) {
-                return buildErrorMessage("allPositionsMustHaveUniqueShipments");
-            }
+            if (transshipmentAct.getCargoType() == CargoType.OIL) {
+                if (!isAllPlanBatchesFromPositionsHaveSameBusinessOperation(activePositions)) {
+                    return buildErrorMessage("thereAreDifferentBusinessOperationsInPlanBatches");
+                }
 
-            var errorMessage = isAllPositionsHaveShipmentFieldCorrespondingWithPreviousAct(activePositions);
-            if (!errorMessage.isEmpty()) {
-                return errorMessage;
-            }
-        }
-
-        if (transshipmentAct.getCargoType() == CargoType.OIL) {
-            if (!isAllPlanBatchesFromPositionsHaveSameBusinessOperation(activePositions)) {
-                return buildErrorMessage("thereAreDifferentBusinessOperationsInPlanBatches");
-            }
-
-            if (!isAllPositionsHaveUniquePlanBatches(activePositions)) {
-                return buildErrorMessage("allPositionsMustHaveUniquePlanBatches");
+                if (!isAllPositionsHaveUniquePlanBatches(activePositions)) {
+                    return buildErrorMessage("allPositionsMustHaveUniquePlanBatches");
+                }
             }
         }
 
