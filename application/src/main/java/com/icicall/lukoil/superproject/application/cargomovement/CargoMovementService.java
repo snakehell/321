@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
@@ -70,7 +71,8 @@ public class CargoMovementService {
     public TransshipmentActPositionsResultDto buildPositions(@NotEmpty List<CargoMovementReportDto> dtos,
                                                              TankerloadPositionDto tankerloadPositionDto,
                                                              TransshipmentActTypeDto actType,
-                                                             BigDecimal totalMass) {
+                                                             BigDecimal totalMass,
+                                                             ShipmentConditionDto shipmentCondition) {
         ReportDataType dataType = dtos.get(0).getDataType();
         Collection<UUID> ids = dtos.stream()
                 .map(CargoMovementReportDto::getId)
@@ -79,7 +81,7 @@ public class CargoMovementService {
             return new TransshipmentActPositionsResultDto(buildActPositionsFromShipments(ids));
         }
         if (dataType == ReportDataType.TRANSSHIPMENT) {
-            return buildActPositionsFromActs(ids, tankerloadPositionDto, actType, totalMass);
+            return buildActPositionsFromActs(ids, tankerloadPositionDto, actType, totalMass, shipmentCondition);
         }
         return new TransshipmentActPositionsResultDto(Collections.emptyList());
     }
@@ -106,20 +108,24 @@ public class CargoMovementService {
     private TransshipmentActPositionsResultDto buildActPositionsFromActs(Collection<UUID> ids,
                                                                          TankerloadPositionDto tankerloadPositionDto,
                                                                          TransshipmentActTypeDto actType,
-                                                                         BigDecimal totalMass) {
+                                                                         BigDecimal totalMass,
+                                                                         ShipmentConditionDto shipmentCondition) {
         TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                 .ids(ids)
                 .build();
         List<TransshipmentActDto> acts = transshipmentActService.getActs(searchCriteria);
 
         return actType.getActionType().equals(ActionType.DISPATCH)
-                ? buildPositionsWithVolumes(acts, tankerloadPositionDto, totalMass)
-                : new TransshipmentActPositionsResultDto(buildPositionsWithInitialVolumes(acts, tankerloadPositionDto));
+                ? buildPositionsWithVolumes(acts, tankerloadPositionDto, actType, totalMass, shipmentCondition)
+                : new TransshipmentActPositionsResultDto(
+                        buildPositionsWithInitialVolumes(acts, tankerloadPositionDto, actType, shipmentCondition));
     }
 
     private TransshipmentActPositionsResultDto buildPositionsWithVolumes(List<TransshipmentActDto> acts,
                                                                          TankerloadPositionDto tankerloadPosition,
-                                                                         BigDecimal totalMass) {
+                                                                         TransshipmentActTypeDto actType,
+                                                                         BigDecimal totalMass,
+                                                                         ShipmentConditionDto shipmentCondition) {
         Set<UUID> actsIds = acts.stream()
                 .map(TransshipmentActDto::getId)
                 .collect(Collectors.toSet());
@@ -127,7 +133,8 @@ public class CargoMovementService {
         Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData =
                 transshipmentActService.getPositionVolumes(actsIds);
 
-        List<TransshipmentActPositionDto> positions = buildPositionsWithInitialVolumes(acts, tankerloadPosition);
+        List<TransshipmentActPositionDto> positions =
+                buildPositionsWithInitialVolumes(acts, tankerloadPosition, actType, shipmentCondition);
 
         positions = countPositionsVolumes(positions, volumeData);
 
@@ -175,9 +182,21 @@ public class CargoMovementService {
         return new TransshipmentActPositionsResultDto(positions, leftActs);
     }
 
+    /**
+     * Метод создает позиции акта для типа груза Нефтепродукты.
+     * Используется в попапе создания акта.
+     *
+     * @param acts                      Список актов, на основе которых создается новый ПД
+     * @param tankerloadPosition        Позиция номинации
+     * @param actType                   Тип создаваемого акта
+     * @param shipmentCondition         Условие отгрузки создаваемого акта
+     * @return список созданных позиций нового акта
+     */
     private List<TransshipmentActPositionDto> buildPositionsWithInitialVolumes(
             List<TransshipmentActDto> acts,
-            TankerloadPositionDto tankerloadPosition) {
+            TankerloadPositionDto tankerloadPosition,
+            TransshipmentActTypeDto actType,
+            ShipmentConditionDto shipmentCondition) {
 
         return acts.stream()
                 .flatMap(act -> act.getPositions().stream()
@@ -186,7 +205,9 @@ public class CargoMovementService {
                                 .id(UUID.randomUUID())
                                 .previousTransshipmentAct(act)
                                 .shipment(position.getShipment())
-                                .planBatch(position.getPlanBatch())
+                                .planBatch(shipmentCondition.isPipe() && actType.getActionType() == ActionType.DISPATCH
+                                        ? null
+                                        : position.getPlanBatch())
                                 .salesOrder(position.getSalesOrder())
                                 .salesOrderPosition(position.getSalesOrderPosition())
                                 .tankerloadPosition(tankerloadPosition)

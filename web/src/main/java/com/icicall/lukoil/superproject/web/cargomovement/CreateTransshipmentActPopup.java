@@ -452,7 +452,7 @@ public class CreateTransshipmentActPopup implements Serializable {
             }
 
             val transshipmentActResult = cargoMovementService.buildPositions(
-                    selectedItems, tankerLoadPosition, actType, totalMass);
+                    selectedItems, tankerLoadPosition, actType, totalMass, shipmentCondition);
 
             positions = transshipmentActResult.getPositions();
 
