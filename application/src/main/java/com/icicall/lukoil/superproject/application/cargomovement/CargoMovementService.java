@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionsResultDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -41,6 +42,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -77,13 +79,42 @@ public class CargoMovementService {
         Collection<UUID> ids = dtos.stream()
                 .map(CargoMovementReportDto::getId)
                 .collect(Collectors.toList());
+
         if (dataType == ReportDataType.SHIPMENT) {
-            return new TransshipmentActPositionsResultDto(buildActPositionsFromShipments(ids));
+            var result = new TransshipmentActPositionsResultDto(buildActPositionsFromShipments(ids));
+            result.setPositions(positionsUnification(result));
+            return result;
         }
+
         if (dataType == ReportDataType.TRANSSHIPMENT) {
-            return buildActPositionsFromActs(ids, tankerloadPositionDto, actType, totalMass, shipmentCondition);
+            var result = buildActPositionsFromActs(ids, tankerloadPositionDto, actType, totalMass, shipmentCondition);
+            result.setPositions(positionsUnification(result));
+            return result;
         }
         return new TransshipmentActPositionsResultDto(Collections.emptyList());
+    }
+
+    private List<TransshipmentActPositionDto> positionsUnification(TransshipmentActPositionsResultDto result) {
+        return new ArrayList<>(result.getPositions()
+                .stream()
+                .collect(Collectors.toMap(
+                        TransshipmentActPositionGroup::new,
+                        Function.identity(),
+                        this::createCombinedPosition
+                ))
+                .values());
+    }
+
+    private TransshipmentActPositionDto createCombinedPosition(TransshipmentActPositionDto existingPosition,
+                                                               TransshipmentActPositionDto newPosition) {
+        BigDecimal totalAmount = existingPosition.getAmount().getValue().add(newPosition.getAmount().getValue());
+
+        existingPosition.setAmount(AmountDto.builder()
+                .value(totalAmount)
+                .uom(existingPosition.getAmount().getUom())
+                .build());
+
+        return existingPosition;
     }
 
     private List<TransshipmentActPositionDto> buildActPositionsFromShipments(Collection<UUID> ids) {
