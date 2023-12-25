@@ -297,6 +297,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         List<String> emptyFieldNames = new ArrayList<>();
         for (RelatedShipment shipment : manualShipments) {
+
             if (shipment.transshipmentAct.getNumber() == null) {
                 emptyFieldNames.add(applicationBundle.getString("billOfLadingNumber"));
             }
@@ -316,6 +317,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 Faces.validationFailed();
                 break;
             }
+            emptyFieldNames.clear();
         }
     }
 
@@ -553,11 +555,13 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         private void fillVolumes() {
             if (transshipmentAct != null) {
-                shippedNet = transshipmentAct.getPositions()
-                        .stream()
-                        .filter(p -> Objects.equals(p.getTankerloadPosition(), tankerloadPosition))
-                        .map(p -> p.getAmount().getValue())
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                shippedNet = !transshipmentAct.getPositions().isEmpty()
+                        ? transshipmentAct.getPositions()
+                            .stream()
+                            .filter(p -> Objects.equals(p.getTankerloadPosition(), tankerloadPosition))
+                            .map(p -> p.getAmount().getValue())
+                            .reduce(BigDecimal.ZERO, BigDecimal::add)
+                        : null;
 
                 shippedGross = findShippedValue(KsssCodeConstants.Uom.TON_GROSS);
 
@@ -573,7 +577,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                     .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
                     .findFirst()
                     .map(AmountDto::getValue)
-                    .orElse(BigDecimal.ZERO);
+                    .orElse(null);
         }
 
         public String getPlanBatchFormattedValue() {
