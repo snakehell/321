@@ -2,12 +2,12 @@ package com.icicall.lukoil.superproject.web.cargomovement.validation;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
@@ -24,10 +24,8 @@ import java.io.Serializable;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
 
@@ -157,23 +155,8 @@ public class TransshipmentActValidator {
     }
 
     private boolean isAllPositionsHaveUniqueShipments(List<TransshipmentActPositionDto> activePositions) {
-
-        @EqualsAndHashCode
-        @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-        class UniqueGroup {
-            UUID shipmentId;
-            String containerNumber;
-            UUID previousActId;
-
-            UniqueGroup(TransshipmentActPositionDto position) {
-                this.shipmentId = extractField(position.getShipment(), ShipmentDto::getId);
-                this.containerNumber = position.getContainerNumber();
-                this.previousActId = extractField(position.getPreviousTransshipmentAct(), TransshipmentActDto::getId);
-            }
-        }
-
         return activePositions.stream()
-                .map(UniqueGroup::new)
+                .map(TransshipmentActPositionGroup::new)
                 .distinct()
                 .count() == activePositions.size();
     }
