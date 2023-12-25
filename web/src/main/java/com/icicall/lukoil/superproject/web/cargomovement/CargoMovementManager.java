@@ -233,8 +233,8 @@ public class CargoMovementManager implements Serializable {
                 .sorted(Comparator.comparing(CargoMovementReportDto::getNumber, naturalOrder()))
                 .map(CargoMovementReportDto::getId)
                 .map(transshipmentActService::get)
-                .filter(this::isPassedValidation)
                 .peek(act -> act.setApprovalStatus(ApprovalStatus.APPROVED))
+                .filter(this::isPassedValidation)
                 .map(transshipmentActService::save)
                 .filter(requestResult -> !CollectionUtils.isEmpty(requestResult.getMessages()))
                 .forEach(this::processValidationMessage);
