@@ -34,6 +34,7 @@ import javax.persistence.Table;
 import javax.persistence.Version;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -151,6 +152,12 @@ public class TransshipmentAct {
      */
     @Column(name = "customs_cargo_declaration")
     String customsCargoDeclaration;
+
+    /**
+     * Масса нетто по документу, т.
+     */
+    @Column(name = "document_value")
+    BigDecimal documentValue;
 
     /**
      * Время последнего изменения задачи (время последнего сохранения в БД).

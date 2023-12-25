@@ -50,6 +50,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     Integer tankerId;
     boolean deleted;
     boolean hasLinkedDocuments;
+    BigDecimal documentValue;
 
     boolean selected;
 

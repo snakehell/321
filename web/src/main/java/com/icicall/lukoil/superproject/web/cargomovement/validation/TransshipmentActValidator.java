@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.cargomovement.validation;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -11,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
+import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
+import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
 
 @Component
 @RequiredArgsConstructor
@@ -74,6 +77,10 @@ public class TransshipmentActValidator {
                     return buildErrorMessage("needToFillShipmentForAllPositionsInTransshipmentAct");
                 }
 
+                if (isAmountValueNotEqualDocumentValue(transshipmentAct)) {
+                    return buildErrorMessage("massNetNotEqualToValueDocumentMassNet");
+                }
+
                 if (!isAllPositionsHaveUniqueShipments(activePositions)) {
                     return buildErrorMessage("allPositionsMustHaveUniqueShipments");
                 }
@@ -92,6 +99,14 @@ public class TransshipmentActValidator {
                 if (!isAllPositionsHaveUniquePlanBatches(activePositions)) {
                     return buildErrorMessage("allPositionsMustHaveUniquePlanBatches");
                 }
+            }
+        }
+
+        if (!transshipmentAct.isApproved()) {
+            if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
+                    && isAmountValueNotEqualDocumentValue(transshipmentAct)) {
+
+                return buildInfoMessage("massNetNotEqualToValueDocumentMassNet");
             }
         }
 
@@ -133,6 +148,12 @@ public class TransshipmentActValidator {
         return transshipmentAct != null
                 && transshipmentAct.getActType().getActionType() == ActionType.DISPATCH
                 && transshipmentAct.getShipmentCondition().isSea();
+    }
+
+    private boolean isAmountValueNotEqualDocumentValue(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getDocumentValue() != null
+                && AmountUtils.getVolumeByUomKsssCode(transshipmentAct.getAmount(), KsssCodeConstants.Uom.TON)
+                    .compareTo(transshipmentAct.getDocumentValue()) != 0;
     }
 
     private boolean isAllPositionsHaveUniqueShipments(List<TransshipmentActPositionDto> activePositions) {
