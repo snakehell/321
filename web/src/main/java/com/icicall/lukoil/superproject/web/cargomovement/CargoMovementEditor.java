@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -22,6 +23,9 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
@@ -58,9 +62,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildMessageByStatus;
+import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 
@@ -74,6 +80,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final UomService uomService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final OilDensityMassConversionTableService oilDensityMassConversionTableService;
+    final TankerloadService tankerloadService;
     final ResourceBundle messagesBundle;
     final ResourceBundle transshipmentActsBundle;
 
@@ -814,13 +821,84 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         activePositionsStream()
                 .forEach(p -> p.setPlanBatch(planBatch));
 
-        if (positionEditor != null && positionEditor.isOpened()) {
+        if (isPositionEditorOpened()) {
             positionEditor.resetPositionPlanBatch(planBatch);
         }
     }
 
+    public void onMaterialChange() {
+        if (isSeaShipment()) {
+            activePositionsStream()
+                    .forEach(p -> p.setTankerloadPosition(getSuitablePosition(p)));
+
+            if (isPositionEditorOpened()) {
+                positionEditor.updateTankerloadPositions();
+            }
+        }
+    }
+
+    private boolean isPositionEditorOpened() {
+        return positionEditor != null && positionEditor.isOpened();
+    }
+
     public void updateActFields() {
         updatePlanBatch();
+        updateTankerAndTransshipmentPoint();
         countVolumesFromPositions();
+    }
+
+    private void updateTankerAndTransshipmentPoint() {
+        List<TankerloadPositionDto> tankerloadPositions = activePositionsStream()
+                .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        if (isSeaShipment() && !CollectionUtils.isEmpty(tankerloadPositions)) {
+            if (transshipmentAct.getTransshipmentPoint() == null) {
+                transshipmentAct.setTransshipmentPoint(
+                        tankerloadPositions.stream()
+                                .map(TankerloadPositionDto::getTankerload)
+                                .map(TankerloadDto::getDeparturePoint)
+                                .findFirst()
+                                .orElse(null));
+            }
+
+            if (transshipmentAct.getTanker() == null) {
+                transshipmentAct.setTanker(
+                        tankerloadPositions.stream()
+                                .map(TankerloadPositionDto::getTankerload)
+                                .map(TankerloadDto::getTanker)
+                                .filter(Objects::nonNull)
+                                .findFirst()
+                                .orElse(null));
+            }
+        }
+    }
+
+    private TankerloadPositionDto getSuitablePosition(TransshipmentActPositionDto transshipmentActPosition) {
+        Integer planBatchId = extractField(transshipmentActPosition.getPlanBatch(), PlanBatchDto::getId);
+        UUID currentTankerloadPositionId = extractField(transshipmentActPosition.getTankerloadPosition(),
+                TankerloadPositionDto::getId);
+
+        TankerloadPositionsSearchCriteria searchCriteria =
+                buildTankerloadPositionSearchCriteria(planBatchId, currentTankerloadPositionId);
+
+        return tankerloadService.getSuitableTankerloadPosition(searchCriteria)
+                .orElse(null);
+    }
+
+    private TankerloadPositionsSearchCriteria buildTankerloadPositionSearchCriteria(Integer planBatchId,
+                                                                                    UUID currentTankerloadPositionId) {
+        return TankerloadPositionsSearchCriteria.builder()
+                .tanker(transshipmentAct.getTanker())
+                .transshipmentPoint(transshipmentAct.getTransshipmentPoint())
+                .planBatchId(planBatchId)
+                .material(transshipmentAct.getMaterial())
+                .dateSince(transshipmentAct.getDate().minusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
+                .dateTill(transshipmentAct.getDate().plusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
+                .cargoType(transshipmentAct.getCargoType())
+                .currentTankerloadPositionId(currentTankerloadPositionId)
+                .draft(false)
+                .build();
     }
 }
