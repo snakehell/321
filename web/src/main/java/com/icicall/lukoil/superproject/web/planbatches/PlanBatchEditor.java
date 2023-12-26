@@ -131,6 +131,8 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.text.MessageFormat.format;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 import static java.util.Objects.requireNonNullElse;
 import static java.util.stream.Collectors.groupingBy;
 import static org.springframework.util.ObjectUtils.getDisplayString;
@@ -680,9 +682,33 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 })
                 .collect(Collectors.toList());
 
-        tankerloadPositionActs.sort(Comparator.comparing((TankerloadPositionTransshipmentActDto positionAct)
-                -> positionAct.getTransshipmentAct().getDate())
-                .thenComparing(positionAct -> positionAct.getTransshipmentAct().getNumber()));
+        tankerloadPositionActs.sort(getTankerloadPositionComparator());
+    }
+
+    private Comparator<TankerloadPositionTransshipmentActDto> getTankerloadPositionComparator() {
+        return Comparator.<TankerloadPositionTransshipmentActDto, LocalDate>comparing(
+                positionAct -> positionAct.getTransshipmentAct() != null
+                        ? positionAct.getTransshipmentAct().getDate()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(positionAct -> positionAct.getTransshipmentAct() != null
+                        ? positionAct.getTransshipmentAct().getNumber()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(positionAct -> checkIfTankerIsNotNull(positionAct)
+                        ? positionAct.getTankerloadPosition().getTankerload().getTanker().getDisplayName()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(positionAct -> checkIfTankerLoadIsNotNull(positionAct)
+                        ? positionAct.getTankerloadPosition().getTankerload().getShippingDateSince()
+                        : null, nullsLast(naturalOrder()));
+    }
+
+    private boolean checkIfTankerLoadIsNotNull(TankerloadPositionTransshipmentActDto positionAct) {
+        return positionAct.getTankerloadPosition() != null
+                && positionAct.getTankerloadPosition().getTankerload() != null;
+    }
+
+    private boolean checkIfTankerIsNotNull(TankerloadPositionTransshipmentActDto positionAct) {
+        return checkIfTankerLoadIsNotNull(positionAct)
+                && positionAct.getTankerloadPosition().getTankerload().getTanker() != null;
     }
 
     private void fillShipmentActs() {
