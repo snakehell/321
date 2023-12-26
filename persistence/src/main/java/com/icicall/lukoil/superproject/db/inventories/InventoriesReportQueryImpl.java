@@ -20,9 +20,11 @@ import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_INTEGRATION_REQUEST_STATUSES;
@@ -77,7 +79,9 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
                                 .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                         .and(INVENTORIES.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
                 .outerApply(currentRequestStatus)
-                .where(buildCondition(searchCriteria))
+                .where(buildCondition(searchCriteria,
+                        defaultStatusValues.field(STATUS),
+                        currentRequestStatus.field(STATUS)))
                 .fetch(r -> InventoryReportDto.builder()
                         .id(r.get(INVENTORIES.ID))
                         .transferStatus(r.get(STATUS, transferStatusConverter))
@@ -95,7 +99,9 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
                     .and(INVENTORY_POSITIONS.DELETED.isFalse());
     }
 
-    private Condition buildCondition(@NonNull InventorySearchCriteria searchCriteria) {
+    private Condition buildCondition(@NonNull InventorySearchCriteria searchCriteria,
+                                     Field<String> defaultStatus,
+                                     Field<String> currentRequestStatus) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getNumberTemplate())) {
@@ -118,6 +124,15 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
 
         if (searchCriteria.getMtrNode() != null || searchCriteria.getSalesContract() != null) {
             condition = condition.and(buildPositionCondition(searchCriteria));
+        }
+
+        List<TransferStatus> transferStatusesCriteria = searchCriteria.getTransferStatuses();
+        if (!CollectionUtils.isEmpty(transferStatusesCriteria)) {
+            List<String> transferStatuses = transferStatusesCriteria.stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(coalesce(currentRequestStatus, defaultStatus).in(transferStatuses));
         }
 
         return condition;

@@ -5,6 +5,7 @@ import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSe
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
@@ -15,6 +16,7 @@ import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -28,6 +30,7 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -53,12 +56,16 @@ public class InventoriesManager implements Serializable {
     @Getter
     List<InventoryReportDto> items;
 
+    @Getter
+    List<TransferStatus> actualTransferStatuses = Collections.emptyList();
+
     boolean viewIsCreated = false;
 
     @PostConstruct
     public void init() {
         update();
         viewIsCreated = true;
+        actualTransferStatuses = TransferStatus.getActualTransferStatuses();
     }
 
     public void update() {
@@ -107,6 +114,7 @@ public class InventoriesManager implements Serializable {
         WorkplaceFilter<RouteNodeDto> transshipmentPointFilter;
         WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         WorkplaceFilter<ContractDto> salesContractFilter;
+        WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
 
         LocalDate sinceDate;
         LocalDate tillDate;
@@ -114,19 +122,22 @@ public class InventoriesManager implements Serializable {
         RouteNodeDto transshipmentPoint;
         MaterialTechnicalResourceNodeDto mtrNode;
         ContractDto salesContract;
+        List<TransferStatus> transferStatuses;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        StringFilterConverter stringFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                       ContractFilterConverter contractFilterConverter) {
+                       ContractFilterConverter contractFilterConverter,
+                       TransferStatusesFilterConverter transferStatusesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
 
             createFilters(stringFilterConverter,
                     routeNodeFilterConverter,
                     mtrNodeFilterConverter,
-                    contractFilterConverter);
+                    contractFilterConverter,
+                    transferStatusesFilterConverter);
 
             setFiltersValues();
         }
@@ -134,7 +145,8 @@ public class InventoriesManager implements Serializable {
         private void createFilters(StringFilterConverter stringFilterConverter,
                                    RouteNodeFilterConverter routeNodeFilterConverter,
                                    MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
-                                   ContractFilterConverter contractFilterConverter) {
+                                   ContractFilterConverter contractFilterConverter,
+                                   TransferStatusesFilterConverter transferStatusesFilterConverter) {
 
             sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
@@ -142,7 +154,7 @@ public class InventoriesManager implements Serializable {
             transshipmentPointFilter = new WorkplaceFilter<>("transshipmentPointFilter", routeNodeFilterConverter);
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             salesContractFilter = new WorkplaceFilter<>("salesContractFilter", contractFilterConverter);
-
+            transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
         }
 
         private void setFiltersValues() {
@@ -158,6 +170,8 @@ public class InventoriesManager implements Serializable {
                     .orElse(null);
             salesContract = workplaceSettings.getFilterValue(salesContractFilter)
                     .orElse(null);
+            transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
+                    .orElse(new ArrayList<>()));
         }
 
         void save() {
@@ -167,6 +181,7 @@ public class InventoriesManager implements Serializable {
             workplaceSettings.setFilterValue(transshipmentPointFilter, transshipmentPoint);
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
             workplaceSettings.setFilterValue(salesContractFilter, salesContract);
+            workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.save();
         }
 
@@ -178,6 +193,7 @@ public class InventoriesManager implements Serializable {
                     .transshipmentPoint(transshipmentPoint)
                     .mtrNode(mtrNode)
                     .salesContract(salesContract)
+                    .transferStatuses(transferStatuses)
                     .build();
         }
     }
