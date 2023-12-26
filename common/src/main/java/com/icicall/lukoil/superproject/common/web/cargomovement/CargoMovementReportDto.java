@@ -29,7 +29,6 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     TransshipmentActTypeDto actType;
     TransferStatus transferStatus;
     ReportDataType dataType;
-    CargoMovementStatus cargoMovementStatus;
     ShipmentConditionDto shipmentCondition;
     String shipmentConditionName;
     String routeTelegramNumbers;
@@ -50,6 +49,8 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     Integer tankerId;
     boolean deleted;
     boolean hasLinkedDocuments;
+    String childDocument;
+    BigDecimal remains;
     BigDecimal documentValue;
 
     boolean selected;

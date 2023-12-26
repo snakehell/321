@@ -78,6 +78,10 @@ table {
       word-wrap: break-word;
     }
 
+    &.icon {
+      text-align: center;
+    }
+
     &.text {
       width: 200px;
       word-wrap: break-word;
@@ -145,7 +149,7 @@ table {
 }
 
 .icon {
-  font-size: 1.3rem;
+  font-size: $icon-size;
 }
 
 .rejected {
