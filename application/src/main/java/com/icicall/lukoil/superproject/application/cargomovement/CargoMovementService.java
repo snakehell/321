@@ -236,7 +236,7 @@ public class CargoMovementService {
                                 .id(UUID.randomUUID())
                                 .previousTransshipmentAct(act)
                                 .shipment(position.getShipment())
-                                .planBatch(shipmentCondition.isPipe() && actType.getActionType() == ActionType.DISPATCH
+                                .planBatch(!shipmentCondition.isPipe() && actType.getActionType() == ActionType.DISPATCH
                                         ? null
                                         : position.getPlanBatch())
                                 .salesOrder(position.getSalesOrder())
