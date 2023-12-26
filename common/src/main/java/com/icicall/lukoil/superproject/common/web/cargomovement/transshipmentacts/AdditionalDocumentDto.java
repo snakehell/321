@@ -18,4 +18,5 @@ public class AdditionalDocumentDto implements Serializable, Identifiable<UUID> {
     AdditionalDocumentType type;
     String number;
     LocalDate date;
+    LocalDate stampDate;
 }
