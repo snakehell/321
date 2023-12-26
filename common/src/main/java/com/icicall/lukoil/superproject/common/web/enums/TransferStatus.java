@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 
+import java.util.List;
+
 /**
  * Статус передачи документов в ИСУ ЛУКОЙЛ.
  */
@@ -34,4 +36,8 @@ public enum TransferStatus {
 
     @Getter
     String styleClass;
+
+    public static List<TransferStatus> getActualTransferStatuses() {
+        return List.of(ACTUAL_VERSION_NOT_SENT, SENT, ERROR, SUCCESS);
+    }
 }

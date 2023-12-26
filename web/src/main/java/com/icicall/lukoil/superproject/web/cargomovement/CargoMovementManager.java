@@ -97,6 +97,9 @@ public class CargoMovementManager implements Serializable {
     List<CargoMovementReportDto> items = Collections.emptyList();
 
     @Getter
+    List<TransferStatus> actualTransferStatuses = Collections.emptyList();
+
+    @Getter
     @Setter
     boolean allSelected;
 
@@ -107,6 +110,7 @@ public class CargoMovementManager implements Serializable {
         update();
         viewIsCreated = true;
         toastResolver = new TransshipmentActManagerValidatorToastResolver(messagesBundle);
+        actualTransferStatuses = TransferStatus.getActualTransferStatuses();
     }
 
     public void update() {

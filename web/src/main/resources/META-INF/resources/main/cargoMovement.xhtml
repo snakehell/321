@@ -342,7 +342,7 @@
                             <i:selectManyMenu value="#{filters.transferStatuses}"
                                               label="#{applicationBundle['transferStatus']}"
                                               styleClass="col s12 m6 xl12">
-                                <f:selectItems value="#{TransferStatus.values()}"
+                                <f:selectItems value="#{cargoMovementManager.actualTransferStatuses}"
                                                var="transferStatus"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
                             </i:selectManyMenu>
@@ -541,11 +541,11 @@
                                jsf:rendered="#{item.approvalStatus == ApprovalStatus.APPROVED}"/>
                         </p:column>
 
-                        <p:column id="imsLukoil"
+                        <p:column id="transferStatus"
                                   headerText="#{applicationBundle['imsLukoil']}"
-                                  displayPriority="#{columnOrderController.getColumnNumber('imsLukoil')}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
-                                  styleClass="action extra-short #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="transfer-status #{columnVisibilityHelper.styleColumn}"
                                   toggleable="false">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
