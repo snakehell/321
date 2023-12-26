@@ -39,6 +39,7 @@
                     <p:remoteCommand name="onPlanBatchChanged"
                                      process="@this positionPlanBatchChooser"
                                      update="transshipmentActPositionEditorBlock"
+                                     actionListener="#{transshipmentActPositionEditor.onPlanBatchChange()}"
                                      partialSubmit="true"/>
 
                     <super:planBatchChooser id="positionPlanBatchChooser"
@@ -46,6 +47,7 @@
                                             value="#{position.planBatch}"
                                             cargoType="#{position.transshipmentAct.cargoType}"
                                             shippingPeriod="#{cargoMovementEditor.shippingPeriod}"
+                                            rendered="#{position.transshipmentAct.shipmentCondition.pipe}"
                                             onChange="onPlanBatchChanged();"
                                             disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                             styleClass="col s12 m6"/>

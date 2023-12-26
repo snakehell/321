@@ -172,6 +172,12 @@ public class TankerloadService {
                 .collect(Collectors.toList());
     }
 
+    public Optional<TankerloadPositionDto> getSuitableTankerloadPosition(
+            @NonNull TankerloadPositionsSearchCriteria searchCriteria) {
+        return tankerloadPositions.getSuitableTankerloadPosition(searchCriteria)
+                .map(tankerloadPositionMapper::mapToDto);
+    }
+
     public List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {
         return tankerloadsForAddingToPlanBatchQuery.perform(planBatch)
                 .stream()

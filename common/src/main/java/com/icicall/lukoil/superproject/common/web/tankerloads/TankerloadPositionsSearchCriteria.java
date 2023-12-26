@@ -23,4 +23,5 @@ public class TankerloadPositionsSearchCriteria {
     LocalDate dateTill;
     LocalDate dateSince;
     Boolean draft;
+    UUID currentTankerloadPositionId;
 }

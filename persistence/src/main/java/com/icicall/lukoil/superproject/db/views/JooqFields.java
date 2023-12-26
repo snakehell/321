@@ -15,4 +15,5 @@ public class JooqFields {
     public static final Field<String> CARGO_TYPE = field("cargo_type", String.class);
     public static final Field<String> CARGO_TYPE_MTR_CLASS = field("cargo_type_mtr_class", String.class);
     public static final Field<String> CHILD_DOCUMENTS = field("child_documents", String.class);
+    public static final Field<Integer> COUNT = field("count", Integer.class);
 }

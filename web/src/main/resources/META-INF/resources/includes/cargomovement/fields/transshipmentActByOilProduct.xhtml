@@ -29,9 +29,9 @@
 
         <p:remoteCommand name="onMaterialChange"
                          process="@this material"
-                         actionListener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
+                         actionListener="#{cargoMovementEditor.onMaterialChange()}"
                          ignoreComponentNotFound="true"
-                         update="material tankerloadPosition"
+                         update="material positionsTable tankerloadPosition"
                          partialSubmit="true"/>
 
         <super:planBatchChooser id="generalPlanBatchChooser"
@@ -40,6 +40,7 @@
                                 cargoType="#{transshipmentAct.cargoType}"
                                 shippingPeriod="#{cargoMovementEditor.shippingPeriod}"
                                 onChange="onGeneralPlanBatchChanged();"
+                                rendered="#{transshipmentAct.shipmentCondition.pipe}"
                                 disabled="#{cargoMovementEditor.planBatchDisabled}"
                                 styleClass="col s12 m6"/>
 
@@ -47,7 +48,7 @@
                          process="@this generalPlanBatchChooser"
                          actionListener="#{cargoMovementEditor.onGeneralPlanBatchChange()}"
                          ignoreComponentNotFound="true"
-                         update="generalPlanBatchChooser positionPlanBatchChooser positionsTable"
+                         update="generalPlanBatchChooser positionPlanBatchChooser positionsTable tankerloadPosition"
                          partialSubmit="true"/>
 
         <super:tankerChooser id="tanker"
@@ -147,6 +148,7 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['planBatch']}"
+                              rendered="#{transshipmentAct.shipmentCondition.pipe}"
                               styleClass="extra-short">
                         <h:outputText value="#{planBatchNamingHelper.getPlanBatchName(position.planBatch)}"/>
                     </p:column>
