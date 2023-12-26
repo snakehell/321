@@ -158,7 +158,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                             .allMatch(TransshipmentActPosition::isDeleted);
                     final String resolvedPositionId = positionIdResolveHelper.getPositionId(changed);
 
-                    if (allDeleted && !changed) {
+                    if ((allDeleted && !StringUtils.hasText(positionId))
+                            && !changed) {
                         return null;
                     }
 
@@ -178,7 +179,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     dto.setRouteChangeIndicator(positionGroup.getRouteChangeIndicator());
 
                     dto.setQuantityNet(actPositions.stream()
-                            .filter(p -> !p.isDeleted() || changedPositions.contains(p))
+                            .filter(p -> !p.isDeleted() || (allDeleted && StringUtils.hasText(positionId)))
                             .map(TransshipmentActPosition::getAmount)
                             .map(Amount::getValue)
                             .reduce(BigDecimal.ZERO, BigDecimal::add));
@@ -195,6 +196,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     dto.setInventoryBatchPrev(positionGroup.getInventoryCode());
 
                     dto.setAdditionalUoms(actPositions.stream()
+                            .filter(p -> !p.isDeleted() || (allDeleted && StringUtils.hasText(positionId)))
                             .flatMap(p -> p.getAdditionalAmounts().stream())
                             .collect(groupingBy(Amount::getUom,
                                     reducing(BigDecimal.ZERO, Amount::getValue, BigDecimal::add)))
