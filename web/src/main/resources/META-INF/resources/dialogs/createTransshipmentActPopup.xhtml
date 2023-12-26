@@ -3,7 +3,6 @@
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
-                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions"
@@ -13,7 +12,9 @@
                        var="ActionType"/>
 
     <i:popup id="createTransshipmentActPopup"
-             title="#{applicationBundle['registerAct']}"
+             title="#{createTransshipmentActPopup.preset
+                        ? applicationBundle['createPrimaryDocumentBasedOnChosenRecords']
+                        : applicationBundle['createPrimaryDocument']}"
              styleClass="selection-popup">
 
         <h:form id="createTransshipmentActPopupForm">
@@ -84,7 +85,7 @@
                     </i:datepicker>
 
                     <i:inputText id="productChooser"
-                                 label="#{applicationBundle['material']}"
+                                 label="#{applicationBundle['product']}"
                                  value="#{createTransshipmentActPopup.mtr.name}"
                                  disabled="true"
                                  rendered="#{createTransshipmentActPopup.isAdditionalPresetFieldsAvailable()}"

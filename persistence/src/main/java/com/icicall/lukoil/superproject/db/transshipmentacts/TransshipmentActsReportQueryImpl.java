@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
@@ -33,6 +32,7 @@ import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
@@ -44,6 +44,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
+import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -63,13 +64,16 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.row;
@@ -113,7 +117,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .as("defaultStatuses", STATUS.getName());
         val positionsInfo = buildPositionsInfo();
         val transshipmentInfo = buildTransshipmentInfo();
-        val approvalStatus = new ApprovalStatusConverter();
+        val approvalStatusConverter = new ApprovalStatusConverter();
         val operationConverter = new OperationConverter();
         val cargoTypeConverter = new CargoTypeConverter();
         val actionTypeConverter = new ActionTypeConverter();
@@ -157,6 +161,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         when(positionsInfo.field(PRODUCERS_COUNT).le(2), positionsInfo.field(PRODUCERS))
                                 .otherwise("...").as(PRODUCERS),
                         transshipmentInfo.field(VALUE),
+                        transshipmentInfo.field(CHILD_DOCUMENTS),
                         field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
                         positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS),
                         field(exists(linkedNextTransshipmentActPositions)).as(HAS_LINKED_DOCUMENTS),
@@ -192,16 +197,18 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     BigDecimal volume = Optional.ofNullable(r.get(TRANSSHIPMENT_ACTS.VALUE))
                             .map(v -> v.multiply(getConversionRate(uomCode, TON)))
                             .orElse(BigDecimal.ZERO);
-                    BigDecimal transshipmentVolume = r.get(transshipmentInfo.field(VALUE));
+                    BigDecimal transshipmentVolume = Optional.ofNullable(r.get(transshipmentInfo.field(VALUE)))
+                            .orElse(BigDecimal.ZERO);
+                    String childDocuments = r.get(transshipmentInfo.field(CHILD_DOCUMENTS));
+                    BigDecimal remains = volume.subtract(transshipmentVolume);
                     Operation operation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
 
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
-                            .approvalStatus(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatus))
+                            .approvalStatus(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatusConverter))
                             .actType(buildTransshipmentActType(r, actionTypeConverter))
                             .transferStatus(r.get(STATUS, transferStatusConverter))
                             .dataType(ReportDataType.TRANSSHIPMENT)
-                            .cargoMovementStatus(resolveStatus(volume, operation, transshipmentVolume))
                             .shipmentCondition(buildShipmentCondition(r, transportationTypeConverter))
                             .tankerId(r.get(TANKERS.ID))
                             .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
@@ -222,6 +229,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .customsCargoDeclaration(r.get(TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION))
                             .hasLinkedDocuments(r.get(HAS_LINKED_DOCUMENTS))
                             .deleted(r.get(DELETED))
+                            .childDocument(childDocuments)
+                            .remains(remains)
                             .build();
                 });
     }
@@ -254,17 +263,29 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private Select<? extends Record> buildTransshipmentInfo() {
         val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
         val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
+        val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), nextActPositions.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(nextActPositions.VALUE);
 
-        return select(sum(convertedPositionAmount).as(VALUE))
+        return select(sum(convertedPositionAmount).as(VALUE),
+                groupConcatDistinct(concat(
+                        nextActs.NUMBER,
+                        inline(" от "),
+                        field("to_char({0}, 'DD.MM.YYYY')", nextActs.DATE)))
+                        .separator("; ").as(CHILD_DOCUMENTS))
                 .from(nextActPositions)
-                .join(nextActs).on(nextActPositions.ACT_ID.eq(nextActs.ID))
-                .join(UOMS).on(nextActPositions.UOM_ID.eq(UOMS.ID))
+                .join(nextActs)
+                    .on(nextActPositions.ACT_ID.eq(nextActs.ID))
+                .join(nextActTypes)
+                    .on(nextActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(nextActTypes.ID))
+                .join(UOMS)
+                    .on(nextActPositions.UOM_ID.eq(UOMS.ID))
                 .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                    .and(nextActs.OPERATION.notEqual(TRANSSHIPMENT_ACTS.OPERATION))
-                    .and(nextActPositions.DELETED.isFalse());
+                    .and(nextActPositions.DELETED.isFalse())
+                    .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
+                    .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
+                    .and(nextActTypes.OUTSIDE.isFalse());
     }
 
     private Select<? extends Record> checkAdditionalDocumentsExist() {
@@ -333,6 +354,12 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 condition = condition.and(lower(TRANSSHIPMENT_ACTS.NUMBER).in(documentNumbers));
             }
         }
+        if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
+            val customsCargoDeclarationTemplate =
+                    QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomsCargoDeclaration().trim());
+            condition = condition.and(TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION
+                    .likeIgnoreCase(customsCargoDeclarationTemplate));
+        }
         if (searchCriteria.getOperationPoint() != null) {
             condition = condition.and(
                     TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getOperationPoint().getId()));
@@ -370,6 +397,11 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
         if (!searchCriteria.isShowDeleted()) {
             condition = condition.and(deleted.eq(false));
+        }
+
+        if (searchCriteria.getApprovalStatus() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS
+                    .eq(searchCriteria.getApprovalStatus().name()));
         }
 
         return condition;
@@ -463,30 +495,5 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .build();
         }
         return null;
-    }
-
-    private CargoMovementStatus resolveStatus(BigDecimal actVolume,
-                                              Operation actOperation,
-                                              BigDecimal transshipmentVolume) {
-        if (transshipmentVolume == null) {
-            if (actOperation == Operation.RECEIPT) {
-                return CargoMovementStatus.RECEIPT;
-            } else {
-                return CargoMovementStatus.SHIPPED;
-            }
-        }
-
-        if (actVolume != null && transshipmentVolume.compareTo(actVolume) < 0) {
-            if (actOperation == Operation.RECEIPT) {
-                return CargoMovementStatus.PARTIALLY_SHIPPED;
-            } else {
-                return CargoMovementStatus.PARTIALLY_RECEIPT;
-            }
-        }
-        if (actOperation == Operation.RECEIPT) {
-            return CargoMovementStatus.SHIPPED;
-        } else {
-            return CargoMovementStatus.RECEIPT;
-        }
     }
 }
