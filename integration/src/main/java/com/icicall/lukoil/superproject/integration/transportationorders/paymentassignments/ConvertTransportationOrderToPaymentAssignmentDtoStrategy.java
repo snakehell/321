@@ -211,8 +211,13 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         if (servicePayment.getPaymentSum() == null) {
             return null;
         }
+
+        BigDecimal quantity = servicePayment.isHeadLossCalculated()
+                ? servicePayment.getQuantityIn()
+                : servicePayment.getQuantityOut();
+
         return servicePayment.getPaymentSum()
-                .divide(servicePayment.getQuantityIn(), 2, RoundingMode.HALF_UP);
+                .divide(quantity, 2, RoundingMode.HALF_UP);
     }
 
     private Optional<PaymentDocument> findPaymentDocument(Collection<PaymentDocument> paymentDocuments,
