@@ -17,5 +17,10 @@ public enum AdditionalDocumentType {
     /**
      * Сертификат качества.
      */
-    QUALITY_CERTIFICATE
+    QUALITY_CERTIFICATE,
+
+    /**
+     * Дата штампа для погрузочного поручения.
+     */
+    CARGO_MANIFEST_STAMP_DATE
 }

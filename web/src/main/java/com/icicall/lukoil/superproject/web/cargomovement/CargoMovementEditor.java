@@ -45,6 +45,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -74,6 +75,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final OilDensityMassConversionTableService oilDensityMassConversionTableService;
     final ResourceBundle messagesBundle;
+    final ResourceBundle transshipmentActsBundle;
 
     @Getter
     TransshipmentActDto transshipmentAct;
@@ -141,6 +143,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Getter
     @Setter
     BigDecimal massFractionChlorineSaltsMg;
+    @Getter
+    List<AdditionalDocumentType> availableAdditionalDocumentTypes;
 
     TransshipmentActPositionEditor positionEditor;
     TransshipmentActValidatorToastResolver toastResolver;
@@ -162,6 +166,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         sortPositions();
         fillAvailableUoms();
         updatePlanBatch();
+        fillAvailableAdditionalDocumentTypes();
         positionEditor.close();
     }
 
@@ -703,6 +708,29 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 || activePositionsStream()
                     .findAny()
                     .isEmpty();
+    }
+
+    public void onAdditionalDocumentTypeChange(AdditionalDocumentDto additionalDocument) {
+        if (additionalDocument.getType() == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE) {
+            additionalDocument.setNumber(transshipmentActsBundle.getString("withoutNumber"));
+            additionalDocument.setDate(additionalDocument.getStampDate());
+        }
+    }
+
+    public void onStampDateChange(AdditionalDocumentDto additionalDocument) {
+        if (additionalDocument.getType() == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE) {
+            additionalDocument.setDate(additionalDocument.getStampDate());
+        }
+    }
+
+    private void fillAvailableAdditionalDocumentTypes() {
+        if (isSeaShipment()) {
+            availableAdditionalDocumentTypes = Arrays.asList(AdditionalDocumentType.values());
+        } else {
+            availableAdditionalDocumentTypes = Arrays.stream(AdditionalDocumentType.values())
+                    .filter(type -> type != AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE)
+                    .collect(Collectors.toList());
+        }
     }
 
     public boolean isApproved() {
