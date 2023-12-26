@@ -5,6 +5,7 @@ import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -78,6 +79,7 @@ public class TransshipmentActDataMergeStrategy
     TransshipmentActService transshipmentActService;
     TransshipmentActTypes transshipmentActTypes;
     TransportHubService transportHubService;
+    TankerloadService tankerloadService;
 
     @Override
     public void merge(Collection<TransshipmentActUploadDto> dtos,
@@ -208,15 +210,17 @@ public class TransshipmentActDataMergeStrategy
             return;
         }
 
-        entity.setPositions(positions);
-
-        BigDecimal amount = entity.getPositions()
+        BigDecimal amount = positions
                 .stream()
                 .map(TransshipmentActPosition::getAmount)
                 .map(Amount::getValue)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-
         entity.setAmount(new Amount(amount, uom));
+
+        tankerloadService.findTankerloadPosition(entity)
+                .ifPresent(tp -> positions.forEach(pos -> pos.setTankerloadPosition(tp)));
+
+        entity.setPositions(positions);
         entity.setApproval(new Approval());
         checkExistedAct(entity, status);
     }

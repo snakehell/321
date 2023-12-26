@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositio
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Record;
 import org.jooq.Select;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,12 +23,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.COUNT;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static org.jooq.impl.DSL.count;
+import static org.jooq.impl.DSL.localDate;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 
@@ -147,6 +151,7 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
             condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(
                     searchCriteria.getTransshipmentPoint().getId()));
         }
+
         if (searchCriteria.getInitial() != null) {
             condition = condition.and(TANKERLOAD_POSITIONS.INITIAL.eq(searchCriteria.getInitial()));
         }
@@ -164,5 +169,55 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         }
 
         return condition;
+    }
+
+    private Condition buildCondition(@NonNull TransshipmentAct transshipmentAct) {
+        Condition condition = noCondition();
+
+        if (transshipmentAct.getCargoType() != null) {
+            condition = condition.and(TANKERLOADS.CARGO_TYPE.eq(transshipmentAct.getCargoType().name()));
+        }
+
+        if (transshipmentAct.getMaterial() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(transshipmentAct.getMaterial().getId()));
+        }
+
+        if (transshipmentAct.getDate() != null) {
+            LocalDate dateSince = transshipmentAct.getDate().minusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS);
+            LocalDate dateTill = transshipmentAct.getDate().plusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS);
+
+            condition = condition.and(TANKERLOADS.SHIPPING_DATE_SINCE.ge(dateSince))
+                    .and(TANKERLOADS.SHIPPING_DATE_SINCE.le(dateTill));
+        }
+
+        if (transshipmentAct.getTransshipmentPoint() != null) {
+            condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(
+                    transshipmentAct.getTransshipmentPoint().getId()));
+        }
+
+        if (transshipmentAct.getTanker() != null) {
+            condition = condition.and(TANKERLOADS.TANKER_ID.eq(transshipmentAct.getTanker().getId()));
+        }
+
+        return condition;
+    }
+
+    @Override
+    public Optional<TankerloadPosition> findTankerloadPosition(@NonNull TransshipmentAct transshipmentAct) {
+        val query = jooq.create()
+                .select()
+                .from(TANKERLOAD_POSITIONS)
+                .join(TANKERLOADS)
+                    .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
+                .leftJoin(TANKERS)
+                    .on(TANKERS.ID.eq(TANKERLOADS.TANKER_ID))
+                .where(buildCondition(transshipmentAct))
+                .orderBy(
+                        DSL.abs(TANKERLOADS.SHIPPING_DATE_SINCE.subtract(localDate(transshipmentAct.getDate()))
+                                .cast(Integer.class)),
+                        DSL.abs(TANKERLOAD_POSITIONS.NET_VOLUME.subtract(transshipmentAct.getAmount().getValue()))
+                )
+                .limit(1);
+        return jooq.fetchOptional(query, TankerloadPosition.class);
     }
 }
