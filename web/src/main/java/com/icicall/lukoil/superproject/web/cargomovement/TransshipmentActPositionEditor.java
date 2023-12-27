@@ -88,10 +88,12 @@ public class TransshipmentActPositionEditor {
 
         fillVolumes();
 
-        if (isNewPosition() && position.getTransshipmentAct().getCargoType() == CargoType.OIL_PRODUCT) {
-            updateTankerloadPositions();
-        } else {
-            fillAvailableTankerloadPositions();
+        if (cargoMovementEditor.isSeaShipment()) {
+            if (isNewPosition() && position.getTransshipmentAct().getCargoType() == CargoType.OIL_PRODUCT) {
+                updateTankerloadPositions();
+            } else {
+                fillAvailableTankerloadPositions();
+            }
         }
     }
 
