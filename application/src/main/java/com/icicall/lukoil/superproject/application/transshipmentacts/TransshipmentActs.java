@@ -49,4 +49,6 @@ public interface TransshipmentActs {
     Collection<TransshipmentActPosition> getActPositionsForVolumes(Set<UUID> actsIds);
 
     boolean isExists(TransshipmentActSearchCriteria searchCriteria);
+
+    Collection<TransshipmentActPosition> getNextActPositions(Collection<UUID> shipmentIds);
 }
