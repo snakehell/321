@@ -66,6 +66,7 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -99,6 +100,7 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode.EntityCodeType.PLAN_BATCH_LINK_OUTBOUND;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
@@ -138,6 +140,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> HEAD_VALUE = field("head_value", BigDecimal.class);
     private static final Field<BigDecimal> TAIL_VALUE = field("tail_value", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
+    private static final Field<Boolean> HAS_LINKED_PLAN_BATCHES = field("has_linked_plan_batches", Boolean.class);
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
     private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     private static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
@@ -260,9 +263,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         CONSIGNEE.NAME,
                         SUB_CONSIGNEE.NAME,
                         PLAN_BATCHES.DELETED,
+                        PLAN_BATCH_CODES.VALUE,
+                        field(exists(linkedPlanBatchesView)).as(HAS_LINKED_PLAN_BATCHES),
                         field(exists(linkedTankerloadPositionsWithLoadingInstructions)
-                                .or(exists(linkedTransshipmentActsView))
-                                .or(exists(linkedPlanBatchesView)))
+                                .or(exists(linkedTransshipmentActsView)))
                                 .as(HAS_LINKED_DOCUMENTS))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -301,6 +305,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                     .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
                 .leftJoin(CONSIGNEE).on(PLAN_BATCHES.CONSIGNEE_ID.eq(CONSIGNEE.ID))
                 .leftJoin(SUB_CONSIGNEE).on(PLAN_BATCHES.SUB_CONSIGNEE_ID.eq(SUB_CONSIGNEE.ID))
+                .leftJoin(PLAN_BATCH_CODES)
+                    .on(PLAN_BATCH_CODES.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                            .and(PLAN_BATCH_CODES.CODE_TYPE.eq(PLAN_BATCH_LINK_OUTBOUND.name()))
                 .outerApply(currentRequestStatus)
                 .outerApply(currentPaymentAssignmentRequestStatus)
                 .outerApply(currentRouteTelegramRequestStatus)
@@ -370,7 +377,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         PlanBatchReportDto.VolumeInfo shippedVolume = buildVolumeInfo(row, shippedAmount);
         Integer acceptanceToCommissionActs
                 = row.get(acceptanceToCommissionActsInfo.field(ACCEPTANCE_TO_COMMISSION_COUNT));
-
+        String planBatchLinkOutboundCode = row.get(PLAN_BATCH_CODES.VALUE);
+        boolean hasLinkedPlanBatches = row.get(HAS_LINKED_PLAN_BATCHES);
+        boolean hasLinkedOtherDocuments = row.get(HAS_LINKED_DOCUMENTS);
 
         return PlanBatchReportDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
@@ -404,7 +413,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .businessOperation(buildBusinessOperation(row, BUSINESS_OPERATIONS))
                 .readinessStatus(row.get(PLAN_BATCHES.READINESS_STATUS, readinessStatusConverter))
                 .deleted(row.get(PLAN_BATCHES.DELETED))
-                .hasLinkedDocuments(row.get(HAS_LINKED_DOCUMENTS))
+                .hasLinkedDocuments(hasLinkedOtherDocuments || hasLinkedPlanBatches)
+                .possibleToSendPlanBatchLinks(hasLinkedPlanBatches || StringUtils.hasText(planBatchLinkOutboundCode))
                 .subsoilTractsVolumesWithLicence(subsoilTractsVolumesWithLicence)
                 .consigneeName(row.get(CONSIGNEE.NAME))
                 .subConsigneeName(row.get(SUB_CONSIGNEE.NAME))

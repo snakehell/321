@@ -698,6 +698,17 @@
                                     </p:commandLink>
                                 </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()
+                                                        and item.completeDocument
+                                                        and item.possibleToSendPlanBatchLinks}">
+                                    <p:commandLink value="#{applicationBundle['planBatchLinks']} - #{applicationBundle['sendToLukoil']}"
+                                                   process="@this"
+                                                   partialSubmit="true"
+                                                   action="#{planBatchesManager.exportPlanBatchLinks(item.id)}"
+                                                   oncomplete="updatePlanBatches();">
+                                        <i class="fa fa-paper-plane-o"/>
+                                    </p:commandLink>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canWrite()
                                                         and not empty item.lastUnloadedOrder
                                                         and not empty item.lastUnloadedOrder.paymentAssignmentNumber}">
                                     <p:commandLink value="#{applicationBundle['paymentAssignment']} - #{applicationBundle['sendToLukoil']}"

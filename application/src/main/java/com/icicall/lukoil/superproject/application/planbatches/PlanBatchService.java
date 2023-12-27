@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.planbatches;
 
+import com.icicall.lukoil.superproject.application.Entities;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
@@ -22,6 +23,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
@@ -48,6 +50,7 @@ public class PlanBatchService {
     PlanBatches planBatches;
     TankerloadPositions tankerloadPositions;
     TransportationOrders transportationOrders;
+    Entities entities;
     PlanBatchMapper mapper;
     TankerloadPositionMapper tankerloadPositionMapper;
     PlanBatchesReportQuery planBatchesReportQuery;
@@ -208,6 +211,25 @@ public class PlanBatchService {
         }
     }
 
+    @Transactional
+    public void updatePlanBatchLinksExternalCode(Integer id, String externalCode) {
+        PlanBatch planBatch = planBatches.get(id);
+
+        PlanBatchCode planBatchCode = planBatch.getCodes()
+                .stream()
+                .filter(c -> c.getCodeType() == PlanBatchCode.EntityCodeType.PLAN_BATCH_LINK_EXTERNAL)
+                .findFirst()
+                .orElseGet(() -> {
+                    PlanBatchCode code = new PlanBatchCode();
+                    code.setPlanBatch(planBatch);
+                    code.setCodeType(PlanBatchCode.EntityCodeType.PLAN_BATCH_LINK_EXTERNAL);
+                    return code;
+                });
+
+        planBatchCode.setValue(externalCode);
+        entities.save(planBatchCode);
+    }
+
     public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
         return integrationRequestHistoryQuery.perform(String.valueOf(id), DataFlow.PLAN_BATCHES);
     }
@@ -215,6 +237,13 @@ public class PlanBatchService {
     @Transactional
     public void exportPlanBatch(@NotNull Integer planBatchId) {
         integrationRequestService.post(DataFlow.PLAN_BATCHES, get(planBatchId), PlanBatchIntegrationRequestStatus::new);
+    }
+
+    @Transactional
+    public void exportPlanBatchLinks(@NotNull Integer planBatchId) {
+        integrationRequestService.post(DataFlow.PLAN_BATCHES_LINKS,
+                get(planBatchId),
+                PlanBatchIntegrationRequestStatus::new);
     }
 
     @Transactional

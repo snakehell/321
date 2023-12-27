@@ -51,7 +51,9 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Плановые партии.
@@ -450,6 +452,12 @@ public class PlanBatch {
     @ManyToOne
     @JoinColumn(name = "seller_id")
     Counterparty seller;
+
+    /**
+     * Список внешних кодов документов для плановой партии.
+     */
+    @OneToMany(mappedBy = "planBatch")
+    Set<PlanBatchCode> codes = new HashSet<>();
 
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
