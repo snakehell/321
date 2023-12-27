@@ -318,8 +318,12 @@ public class CargoMovementService {
     private BigDecimal calcVolumeToSubtractBasedOnShipment(
             TransshipmentActPositionDto position,
             Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData) {
+        if (position.getShipment() == null) {
+            return BigDecimal.ZERO;
+        }
 
-        return volumeData.getOrDefault(position.getPreviousTransshipmentAct(), Collections.emptyList()).stream()
+        return volumeData.getOrDefault(position.getPreviousTransshipmentAct(), Collections.emptyList())
+                .stream()
                 .filter(d -> position.getShipment().equals(d.getShipment()) && !d.isDeleted())
                 .map(d -> d.getAmount().getValue())
                 .reduce(BigDecimal::add)
