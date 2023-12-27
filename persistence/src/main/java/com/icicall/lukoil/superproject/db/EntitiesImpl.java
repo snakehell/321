@@ -23,4 +23,10 @@ public class EntitiesImpl implements Entities {
         }
         return em.find(clazz, id);
     }
+
+    @Override
+    @Transactional
+    public <E> E save(E entity) {
+        return em.merge(entity);
+    }
 }
