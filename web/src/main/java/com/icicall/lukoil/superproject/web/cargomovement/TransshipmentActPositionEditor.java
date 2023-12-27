@@ -296,6 +296,10 @@ public class TransshipmentActPositionEditor {
                 .build();
 
         availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
+
+        if (availableTankerloadPositions.isEmpty()) {
+            position.setTankerloadPosition(null);
+        }
     }
 
     public void updateValidationFields(TransshipmentActDto transshipmentAct) {
