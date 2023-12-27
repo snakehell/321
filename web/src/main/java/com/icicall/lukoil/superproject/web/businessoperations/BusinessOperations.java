@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOpe
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +13,9 @@ import javax.faces.view.ViewScoped;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -33,5 +37,16 @@ public class BusinessOperations {
         return allValues.stream()
                 .filter(t -> (t.getPlanBatchType()).equals(planBatchType))
                 .collect(Collectors.toUnmodifiableList());
+    }
+
+    public Optional<BusinessOperationDto> findByCode(@NonNull String code) {
+        return allValues.stream()
+                .filter(o -> Objects.equals(o.getCode(), code))
+                .findFirst();
+    }
+
+    public BusinessOperationDto getByCode(@NonNull String code) {
+        return findByCode(code)
+                .orElseThrow(() -> new NoSuchElementException("Unknown business operation code " + code));
     }
 }

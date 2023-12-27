@@ -9,6 +9,7 @@ import lombok.Value;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 @Value
@@ -32,4 +33,5 @@ public class TransshipmentActSearchCriteria {
     UUID excludedTransshipmentActId;
     LocalDate actDate;
     UUID transshipmentPointId;
+    List<ActionType> actionTypes;
 }

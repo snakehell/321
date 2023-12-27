@@ -557,6 +557,19 @@
                                                label="#{applicationBundle['correctTransportationOrders']}"/>
                             </li>
                         </i:dropdown>
+
+                        <div jsf:id="createAgentActsItem">
+                            <p:commandLink action="#{planBatchesManager.createAgentTransshipmentActs()}"
+                                           rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL}"
+                                           process="@this"
+                                           partialSubmit="true"
+                                           styleClass="btn-flat waves-effect"
+                                           oncomplete="updatePlanBatches();">
+                                <p:confirm header="#{applicationBundle['confirmation']}"
+                                           message="#{applicationBundle['confirmCreateAgentTransshipmentActs']}"/>
+                                <i class="fa fa-plus-square-o"/>
+                            </p:commandLink>
+                        </div>
                     </f:facet>
 
                     <p:columnToggler datasource="planBatchesTable"

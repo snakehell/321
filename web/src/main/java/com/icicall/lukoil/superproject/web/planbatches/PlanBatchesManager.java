@@ -8,6 +8,8 @@ import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderIntegrationService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPlacementResult;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPlacementService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
@@ -28,6 +30,7 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
 import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
@@ -54,6 +57,7 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
@@ -75,6 +79,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static java.text.MessageFormat.format;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
 
@@ -92,6 +97,7 @@ public class PlanBatchesManager implements Serializable {
     final BusinessOperations businessOperationsKeeper;
     final DataTableContextSorter<PlanBatchReportDto> dataTableContextSorter;
     final CounterpartyService counterpartyService;
+    final TransshipmentActPlacementService transshipmentActPlacementService;
 
     @Getter
     final Filters filters;
@@ -398,6 +404,77 @@ public class PlanBatchesManager implements Serializable {
     public void onSubsoilTractIncludedChange() {
         if (Boolean.FALSE.equals(filters.subsoilTractsIncluded)) {
             filters.setSubsoilTract(null);
+        }
+    }
+
+    private StringJoiner validateSelectedPlanBatches(Collection<PlanBatchReportDto> selected) {
+        StringJoiner messages = new StringJoiner("<br/>");
+
+        if (CollectionUtils.isEmpty(selected)) {
+            messages.add(messagesBundle.getString("selectEntitiesToCreateTransshipmentActs"));
+        }
+
+        boolean planBatchTypesValid = selected.stream()
+                .allMatch(p -> p.getPlanBatchType() == PlanBatchType.AGENT_OIL);
+
+        if (!planBatchTypesValid) {
+            messages.add(messagesBundle.getString("selectedPlanBatchesWithDifferentTypes"));
+        }
+
+        boolean businessOperationsValid = selected.stream()
+                .map(PlanBatchReportDto::getBusinessOperation)
+                .distinct()
+                .count() < 2;
+
+        if (!businessOperationsValid) {
+            messages.add(messagesBundle.getString("selectedPlanBatchesWithDifferentBusinessOperations"));
+        }
+
+        List<Integer> planBatchWithIncorrectBusinessOperationIds = selected.stream()
+                .filter(p -> !businessOperationsKeeper.getByCode(p.getBusinessOperation().getCode())
+                        .getShipmentCondition()
+                        .isPipe())
+                .map(PlanBatchReportDto::getId)
+                .collect(Collectors.toUnmodifiableList());
+
+        if (!CollectionUtils.isEmpty(planBatchWithIncorrectBusinessOperationIds)) {
+            String ids = StringUtils.join(", ", planBatchWithIncorrectBusinessOperationIds);
+            messages.add(format(messagesBundle.getString("invalidBusinessOperationForPlanBatches"), ids));
+        }
+
+        return messages;
+    }
+
+    public void createAgentTransshipmentActs() {
+        List<PlanBatchReportDto> selectedPlanBatchReports = items.stream()
+                .filter(PlanBatchReportDto::isSelected)
+                .filter(PlanBatchReportDto::isCompleteDocument)
+                .filter(p -> !p.isDeleted())
+                .collect(Collectors.toList());
+
+        StringJoiner errorMessages = validateSelectedPlanBatches(selectedPlanBatchReports);
+        if (errorMessages.length() > 0) {
+            Toasts.showError(errorMessages.toString());
+            return;
+        }
+
+        List<Integer> selectedPlanBatches = selectedPlanBatchReports.stream()
+                .map(PlanBatchReportDto::getId)
+                .collect(Collectors.toUnmodifiableList());
+
+        TransshipmentActPlacementResult transshipmentActPlacementResult =
+                transshipmentActPlacementService.createAgentTransshipmentActs(selectedPlanBatches,
+                        messagesBundle,
+                        filters.getUserName());
+
+        String info = StringUtils.join("<br/>", transshipmentActPlacementResult.getInfo());
+        if (info.length() > 0) {
+            Toasts.showInfo(info);
+        }
+
+        String errors = StringUtils.join("<br/>", transshipmentActPlacementResult.getErrors());
+        if (errors.length() > 0) {
+            Toasts.showError(errors);
         }
     }
 
