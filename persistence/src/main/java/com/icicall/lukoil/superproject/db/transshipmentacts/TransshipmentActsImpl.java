@@ -340,4 +340,20 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .where(buildCondition(searchCriteria));
         return jooq.create().fetchExists(query);
     }
+
+    @Override
+    public Collection<TransshipmentActPosition> getNextActPositions(Collection<UUID> shipmentIds) {
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(shipmentIds))
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name()));
+        return jooq.fetch(query, TransshipmentActPosition.class);
+    }
 }

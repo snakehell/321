@@ -26,8 +26,10 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
@@ -119,6 +121,7 @@ public class CargoMovementService {
 
     private List<TransshipmentActPositionDto> buildActPositionsFromShipments(Collection<UUID> ids) {
         UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
+        val shipmentsWithNextActPositions = shipmentService.getNextActPositions(ids);
         ShipmentSearchCriteria searchCriteria = ShipmentSearchCriteria.builder()
                 .ids(ids)
                 .build();
@@ -130,10 +133,24 @@ public class CargoMovementService {
                         .shipment(shipment)
                         .amount(AmountDto.builder()
                                 .uom(uom)
-                                .value(shipment.getWeight())
+                                .value(calculatePositionVolume(shipment, shipmentsWithNextActPositions.get(shipment)))
                                 .build())
                         .build())
+                .filter(p -> p.getAmount().getValue().compareTo(BigDecimal.ZERO) > 0)
                 .collect(Collectors.toList());
+    }
+
+    private BigDecimal calculatePositionVolume(ShipmentDto shipment, List<TransshipmentActPositionDto> nextPositions) {
+        if (CollectionUtils.isEmpty(nextPositions)) {
+            return shipment.getWeight();
+        }
+
+        return shipment.getWeight().subtract(
+                nextPositions.stream()
+                        .map(TransshipmentActPositionDto::getAmount)
+                        .filter(Objects::nonNull)
+                        .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add));
     }
 
     private TransshipmentActPositionsResultDto buildActPositionsFromActs(Collection<UUID> ids,
