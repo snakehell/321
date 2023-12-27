@@ -26,6 +26,7 @@ import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -230,6 +231,11 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         .collect(Collectors.toList());
                 condition = condition.and(lower(SHIPMENTS.WAYBILL_NUMBER).in(documentNumbers));
             }
+        }
+        if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
+            val customsCargoDeclarationTemplate =
+                    QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomsCargoDeclaration().trim());
+            condition = condition.and(SHIPMENTS.CCD.likeIgnoreCase(customsCargoDeclarationTemplate));
         }
         if (searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.eq(searchCriteria.getDeparturePoint().getId()));
