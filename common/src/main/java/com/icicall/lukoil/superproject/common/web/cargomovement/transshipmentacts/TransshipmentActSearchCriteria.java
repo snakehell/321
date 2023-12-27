@@ -34,6 +34,8 @@ public class TransshipmentActSearchCriteria {
     LocalDate actDate;
     UUID transshipmentPointId;
     List<ActionType> actionTypes;
+    //TODO: combine into one condition shipmentCode + onlyFirstTransportLeg
     String shipmentCode;
+    Boolean onlyFirstTransportLeg;
     Collection<UUID> destinationPointIds;
 }
