@@ -22,4 +22,6 @@ public class Constants {
          */
         public static final String FOR_FURTHER_TRANSPORTATION = "78";
     }
+
+    public static final int TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS = 10;
 }
