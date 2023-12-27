@@ -240,6 +240,13 @@ public class PlanBatchService {
     }
 
     @Transactional
+    public void exportPlanBatchLinks(@NotNull Integer planBatchId) {
+        integrationRequestService.post(DataFlow.PLAN_BATCHES_LINKS,
+                get(planBatchId),
+                PlanBatchIntegrationRequestStatus::new);
+    }
+
+    @Transactional
     public void exportPlanBatches(@NotNull List<Integer> planBatchIds) {
         integrationRequestService.post(DataFlow.PLAN_BATCHES,
                 planBatches.getAsExportEntities(planBatchIds),

@@ -384,6 +384,10 @@ public class PlanBatchesManager implements Serializable {
         planBatchService.exportPlanBatch(planBatchId);
     }
 
+    public void exportPlanBatchLinks(Integer planBatchId) {
+        planBatchService.exportPlanBatchLinks(planBatchId);
+    }
+
     public void exportPaymentAssignment(UUID transportationOrderId) {
         transportationOrderIntegrationService.exportPaymentAssignment(transportationOrderId);
     }
