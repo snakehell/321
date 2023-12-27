@@ -151,25 +151,23 @@ public class TransshipmentActDataMergeStrategy
                         position.setShipment(shipment.get());
                         position.setAmount(new Amount(extractAmount(entity.getOperation(), p), uom));
 
+                        UUID transshipmentPointFilter = position.getShipment().getDestinationStation() == null
+                                ? null
+                                : position.getShipment().getDestinationStation().getId();
+
                         if (entity.getOperation() == Operation.DISPATCH) {
                             if (StringUtils.hasText(p.getDrainActNumber())
                                     && StringUtils.hasText(p.getDrainActDate())) {
 
-                                LocalDate parsed = parse(p.getDrainActDate());
-
-                                UUID transshipmentPointFilter = position.getShipment().getDestinationStation() == null
-                                        ? null
-                                        : position.getShipment().getDestinationStation().getId();
-
                                 Optional<TransshipmentAct> foundPreviousAct =
                                         transshipmentActService.find(TransshipmentActSearchCriteria.builder()
-                                                .number(p.getDrainActNumber())
                                                 .operation(RECEIPT)
-                                                .actDate(parsed)
+                                                .dateTill(entity.getDate())
                                                 .transshipmentPointId(transshipmentPointFilter)
                                                 .cargoType(OIL_PRODUCT)
                                                 .shipmentCondition(railwayShipmentConditionFilter)
                                                 .shipmentCode(position.getShipment().getCode())
+                                                .onlyFirstTransportLeg(true)
                                                 .build());
                                 if (foundPreviousAct.isPresent()) {
                                     position.setPreviousTransshipmentAct(foundPreviousAct.get());
@@ -182,6 +180,19 @@ public class TransshipmentActDataMergeStrategy
                                 status.addValidationError("previousActNumber",
                                         filesImporterMessagesBundle.getString(REQUIRED_FIELD));
                             }
+                        } else if (entity.getOperation() == Operation.RECEIPT) {
+                            Optional<TransshipmentAct> foundReceiptAct =
+                                    transshipmentActService.find(TransshipmentActSearchCriteria.builder()
+                                            .operation(RECEIPT)
+                                            .transshipmentPointId(transshipmentPointFilter)
+                                            .cargoType(OIL_PRODUCT)
+                                            .shipmentCondition(railwayShipmentConditionFilter)
+                                            .shipmentCode(position.getShipment().getCode())
+                                            .onlyFirstTransportLeg(true)
+                                            .build());
+                            if (foundReceiptAct.isPresent()) {
+                                return null;
+                            }
                         }
                         return position;
                     }
@@ -191,6 +202,12 @@ public class TransshipmentActDataMergeStrategy
                 })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
+
+        if (positions.isEmpty()) {
+            status.addValidationError("positions", filesImporterMessagesBundle.getString(REQUIRED_FIELD));
+            return;
+        }
+
         entity.setPositions(positions);
 
         BigDecimal amount = entity.getPositions()
