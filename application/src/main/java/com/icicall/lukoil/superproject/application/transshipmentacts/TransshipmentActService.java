@@ -602,4 +602,8 @@ public class TransshipmentActService {
                                                 @NonNull List<UUID> excludedActPositionIds) {
         return availableSurplusVolumeFindQuery.perform(inventoryPositionId, excludedActPositionIds);
     }
+
+    public Optional<TransshipmentAct> find(TransshipmentActSearchCriteria searchCriteria) {
+        return transshipmentActs.find(searchCriteria);
+    }
 }

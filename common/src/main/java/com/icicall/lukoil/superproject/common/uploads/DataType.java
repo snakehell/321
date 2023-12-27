@@ -9,6 +9,8 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffCatalogItemDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActMigrationDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -145,6 +147,36 @@ public enum DataType {
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
             return () -> (T) new RouteTelegramReceiptDto();
+        }
+    },
+
+    /**
+     * Данные по актам слива/погрузки из пунктов перевалки/терминалов.
+     */
+    TRANSSHIPMENT_ACT_UPLOADS {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) TransshipmentActUploadDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> (T) new TransshipmentActUploadDto();
+        }
+    },
+
+    /**
+     * Данные по актам слива/погрузки из пунктов перевалки/терминалов (миграция).
+     */
+    MIGRATION_TRANSSHIPMENT_ACT_UPLOADS {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) TransshipmentActMigrationDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> (T) new TransshipmentActMigrationDto();
         }
     };
 

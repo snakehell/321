@@ -44,4 +44,11 @@ public class ConversionUtils {
     public LocalDate convertToExistLocalDate(String code, DateTimeFormatter dateFormatter) {
         return convertToLocalDate(code, dateFormatter).get();
     }
+
+    public String trimLeadingZeros(String code) {
+        if (code == null || code.isEmpty()) {
+            return code;
+        }
+        return code.replaceAll("^[0]+", "");
+    }
 }

@@ -132,6 +132,9 @@ public abstract class ExcelPoiParser extends AbstractParser {
     }
 
     private String getStringValue(Cell cell) {
+        if (cell == null) {
+            return null;
+        }
         if (cell.getCellType() == CellType.STRING) {
             return cell.getStringCellValue();
         }
