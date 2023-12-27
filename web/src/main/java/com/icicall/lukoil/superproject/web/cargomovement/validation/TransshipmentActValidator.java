@@ -26,6 +26,7 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
@@ -82,7 +83,7 @@ public class TransshipmentActValidator {
                 }
 
                 if (!isAllPositionsHaveUniqueFields(activePositions)) {
-                    return buildErrorMessage("allPositionsMustHaveUniqueShipments");
+                    return buildErrorMessage("allPositionsMustBeUnique");
                 }
 
                 var errorMessage = isAllPositionsCorrespondingWithPreviousAct(activePositions);
@@ -193,32 +194,58 @@ public class TransshipmentActValidator {
                 continue;
             }
 
-            boolean isPresentShipmentInPreviousAct = previousTransshipmentActs.stream()
-                    .filter(prevAct -> prevAct.equals(pos.getPreviousTransshipmentAct()))
-                    .flatMap(prevAct -> prevAct.getPositions().stream())
-                    .map(TransshipmentActPositionDto::getShipment)
-                    .filter(Objects::nonNull)
-                    .anyMatch(shipment -> shipment.equals(pos.getShipment()));
+            if (pos.getShipment() != null && pos.getInventoryPositionSurplus() == null) {
+                boolean isPresentShipment = validateWithinPreviousAct(
+                        previousTransshipmentActs,
+                        pos.getPreviousTransshipmentAct(),
+                        p -> pos.getShipment().equals(p.getShipment())
+                                && Objects.equals(pos.getInventoryPositionSurplus(), p.getInventoryPositionSurplus()));
 
-            if (!isPresentShipmentInPreviousAct) {
-                return buildErrorMessage("shipmentInActsPositionDoesNotExistInPreviousTransshipmentAct",
-                        List.of(pos.getPreviousTransshipmentAct().getNumber()));
+                if (!isPresentShipment) {
+                    return buildErrorMessage("shipmentInActsPositionDoesNotExistInPreviousTransshipmentAct",
+                            List.of(pos.getPreviousTransshipmentAct().getNumber()));
+                }
             }
 
-            boolean isPresentSurplusInPreviousAct = previousTransshipmentActs.stream()
-                    .filter(prevAct -> prevAct.equals(pos.getPreviousTransshipmentAct()))
-                    .flatMap(prevAct -> prevAct.getPositions().stream())
-                    .map(TransshipmentActPositionDto::getInventoryPositionSurplus)
-                    .filter(Objects::nonNull)
-                    .anyMatch(surplus -> surplus.equals(pos.getInventoryPositionSurplus()));
+            if (pos.getInventoryPositionSurplus() != null && pos.getShipment() == null) {
+                boolean isPresentSurplus = validateWithinPreviousAct(
+                        previousTransshipmentActs,
+                        pos.getPreviousTransshipmentAct(),
+                        p -> pos.getInventoryPositionSurplus().equals(p.getInventoryPositionSurplus())
+                                && Objects.equals(pos.getShipment(), p.getShipment()));
 
-            if (!isPresentSurplusInPreviousAct) {
-                return buildErrorMessage("surplusInActsPositionDoesNotExistInPreviousTransshipmentAct",
-                        List.of(pos.getPreviousTransshipmentAct().getNumber()));
+                if (!isPresentSurplus) {
+                    return buildErrorMessage("surplusInActsPositionDoesNotExistInPreviousTransshipmentAct",
+                            List.of(pos.getPreviousTransshipmentAct().getNumber()));
+                }
+            }
+
+            if (pos.getShipment() != null && pos.getInventoryPositionSurplus() != null) {
+                boolean isPresentBothFields = validateWithinPreviousAct(
+                        previousTransshipmentActs,
+                        pos.getPreviousTransshipmentAct(),
+                        p -> pos.getShipment().equals(p.getShipment())
+                                && pos.getInventoryPositionSurplus().equals(p.getInventoryPositionSurplus()));
+
+                if (!isPresentBothFields) {
+                    return buildErrorMessage("shipmentAndSurplusInActsPositionDoesNotExistInPreviousTransshipmentAct",
+                            List.of(pos.getPreviousTransshipmentAct().getNumber()));
+                }
             }
         }
 
         return TransshipmentActValidatorMessage.empty();
+    }
+
+    private boolean validateWithinPreviousAct(List<TransshipmentActDto> previousActs,
+                                              TransshipmentActDto previousAct,
+                                              Predicate<TransshipmentActPositionDto> equalityPredicate) {
+        return previousActs.stream()
+                .filter(prevAct -> prevAct.equals(previousAct))
+                .flatMap(prevAct -> prevAct.getPositions()
+                        .stream()
+                        .filter(prevPos -> !prevPos.isDeleted()))
+                .anyMatch(equalityPredicate);
     }
 
     private boolean isExceedSurplusVolume(List<TransshipmentActPositionDto> activePositions) {
