@@ -239,6 +239,8 @@ public class CargoMovementService {
                                 .planBatch(!shipmentCondition.isPipe() && actType.getActionType() == ActionType.DISPATCH
                                         ? null
                                         : position.getPlanBatch())
+                                .inventorySurplus(position.getInventorySurplus())
+                                .inventoryPositionSurplus(position.getInventoryPositionSurplus())
                                 .salesOrder(position.getSalesOrder())
                                 .salesOrderPosition(position.getSalesOrderPosition())
                                 .tankerloadPosition(tankerloadPosition)

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.application.inventories.AvailableSurplusVolumeFindQuery;
 import com.icicall.lukoil.superproject.application.operations.OperationService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
@@ -48,6 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
@@ -82,6 +84,7 @@ public class TransshipmentActService {
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     VolumeWeightRecalcParamFindByAdditionalDocumentQuery volumeWeightRecalcParamFindByAdditionalDocumentQuery;
     TransshipmentActHasLinkedDocumentsQuery transshipmentActHasLinkedDocumentsQuery;
+    AvailableSurplusVolumeFindQuery availableSurplusVolumeFindQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
     OperationService operationService;
@@ -593,5 +596,10 @@ public class TransshipmentActService {
 
     public boolean isExists(TransshipmentActSearchCriteria searchCriteria) {
         return transshipmentActs.isExists(searchCriteria);
+    }
+
+    public BigDecimal getAvailableSurplusVolume(@NonNull UUID inventoryPositionId,
+                                                @NonNull List<UUID> excludedActPositionIds) {
+        return availableSurplusVolumeFindQuery.perform(inventoryPositionId, excludedActPositionIds);
     }
 }

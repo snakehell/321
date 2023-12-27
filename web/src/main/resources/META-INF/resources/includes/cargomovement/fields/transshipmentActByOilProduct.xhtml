@@ -181,6 +181,11 @@
                         <h:outputText value="#{position.shipment.shipmentDate}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['surplus']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{inventoryPositionNamingHelper.getFormattedData(position)}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['containerNumber']}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.containerNumber}"/>

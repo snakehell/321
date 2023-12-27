@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
@@ -120,6 +121,13 @@ public class TransshipmentActPosition {
      */
     @Embedded
     Amount amount;
+
+    /**
+     * Позиция инвентаризации (Излишек).
+     */
+    @ManyToOne
+    @JoinColumn(name = "inventory_position_id")
+    InventoryPosition inventoryPositionSurplus;
 
     /**
      * Объемы по позиции акта в доп. единицах измерения.

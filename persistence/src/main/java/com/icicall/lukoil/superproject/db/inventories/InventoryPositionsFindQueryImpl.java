@@ -1,0 +1,106 @@
+package com.icicall.lukoil.superproject.db.inventories;
+
+import com.icicall.lukoil.superproject.application.inventories.InventoryPositionsFindQuery;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Condition;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class InventoryPositionsFindQueryImpl implements InventoryPositionsFindQuery {
+
+    Jooq jooq;
+
+    @Override
+    public List<InventoryPositionDataDto> perform(@NonNull InventorySearchCriteria searchCriteria) {
+        var query = jooq.create()
+                .select(INVENTORIES.ID,
+                        INVENTORIES.NUMBER,
+                        INVENTORIES.DATE,
+                        INVENTORY_POSITIONS.ID,
+                        INVENTORY_POSITIONS.NUMBER,
+                        MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        CONTRACTS.FULL_NUMBER,
+                        INVENTORY_POSITIONS.QUANTITY)
+                .from(INVENTORIES)
+                .join(INVENTORY_POSITIONS).on(INVENTORY_POSITIONS.INVENTORY_ID.eq(INVENTORIES.ID))
+                .join(ROUTE_NODES).on(ROUTE_NODES.ID.eq(INVENTORIES.TRANSSHIPMENT_POINT_ID))
+                .join(MATERIAL_TECHNICAL_RESOURCES)
+                .on(MATERIAL_TECHNICAL_RESOURCES.ID.eq(INVENTORY_POSITIONS.MATERIAL_ID))
+                .join(CONTRACTS).on(CONTRACTS.ID.eq(INVENTORY_POSITIONS.SALES_CONTRACT_ID))
+                .where(buildCondition(searchCriteria));
+
+        return query.fetch(row -> InventoryPositionDataDto.builder()
+                .inventoryId(row.get(INVENTORIES.ID))
+                .inventoryNumber(row.get(INVENTORIES.NUMBER))
+                .inventoryDate(row.get(INVENTORIES.DATE))
+                .inventoryPositionId(row.get(INVENTORY_POSITIONS.ID))
+                .positionNumber(row.get(INVENTORY_POSITIONS.NUMBER))
+                .materialName(row.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                .salesContractFullNumber(row.get(CONTRACTS.FULL_NUMBER))
+                .amount(row.get(INVENTORY_POSITIONS.QUANTITY))
+                .build());
+    }
+
+    private Condition buildCondition(InventorySearchCriteria searchCriteria) {
+        Condition condition = INVENTORY_POSITIONS.DELETED.isFalse();
+
+        if (!StringUtils.isBlank(searchCriteria.getNumberTemplate())) {
+            val numberPattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNumberTemplate().strip());
+
+            condition = condition.and(INVENTORIES.NUMBER.likeIgnoreCase(numberPattern));
+        }
+
+        if (!StringUtils.isBlank(searchCriteria.getTransshipmentPointTemplate())) {
+            val transshipmentPointPattern =
+                    QueryUtils.getPatternToLikeCondition(searchCriteria.getTransshipmentPointTemplate().strip());
+
+            condition = condition.and(ROUTE_NODES.NAME.likeIgnoreCase(transshipmentPointPattern)
+                    .or(ROUTE_NODES.KNOTE.likeIgnoreCase(transshipmentPointPattern)));
+        }
+
+        if (!StringUtils.isBlank(searchCriteria.getMtrNodeTemplate())) {
+            val mtrPattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getMtrNodeTemplate().strip());
+
+            condition = condition.and(MATERIAL_TECHNICAL_RESOURCES.NAME.likeIgnoreCase(mtrPattern)
+                    .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(mtrPattern))
+                    .or(MATERIAL_TECHNICAL_RESOURCES.ENGLISH_NAME.likeIgnoreCase(mtrPattern)));
+        }
+
+        if (searchCriteria.getSinceDate() != null) {
+            condition = condition.and(INVENTORIES.DATE.ge(searchCriteria.getSinceDate()));
+        }
+
+        if (searchCriteria.getTillDate() != null) {
+            condition = condition.and(INVENTORIES.DATE.le(searchCriteria.getTillDate()));
+        }
+
+        if (searchCriteria.getShortageIndicator() != null) {
+            condition = Boolean.TRUE.equals(searchCriteria.getShortageIndicator())
+                    ? condition.and(INVENTORY_POSITIONS.SHORTAGE_INDICATOR.isTrue())
+                    : condition.and(INVENTORY_POSITIONS.SHORTAGE_INDICATOR.isFalse());
+        }
+
+        return condition;
+    }
+}

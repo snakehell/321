@@ -17,7 +17,10 @@ public class InventorySearchCriteria {
     LocalDate tillDate;
     String numberTemplate;
     RouteNodeDto transshipmentPoint;
+    String transshipmentPointTemplate;
     MaterialTechnicalResourceNodeDto mtrNode;
+    String mtrNodeTemplate;
     ContractDto salesContract;
     List<TransferStatus> transferStatuses;
+    Boolean shortageIndicator;
 }
