@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.cargomovement.validation;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -71,21 +73,25 @@ public class TransshipmentActValidator {
 
         if (transshipmentAct.isApproved()) {
             if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
-                if (!productOilPositionsHaveShipments(activePositions)) {
-                    return buildErrorMessage("needToFillShipmentForAllPositionsInTransshipmentAct");
+                if (!productOilPositionsHaveShipmentsOrSurplus(activePositions)) {
+                    return buildErrorMessage("needToFillShipmentOrSurplusForAllPositionsInTransshipmentAct");
                 }
 
                 if (isAmountValueNotEqualDocumentValue(transshipmentAct)) {
                     return buildErrorMessage("massNetNotEqualToValueDocumentMassNet");
                 }
 
-                if (!isAllPositionsHaveUniqueShipments(activePositions)) {
+                if (!isAllPositionsHaveUniqueFields(activePositions)) {
                     return buildErrorMessage("allPositionsMustHaveUniqueShipments");
                 }
 
-                var errorMessage = isAllPositionsHaveShipmentFieldCorrespondingWithPreviousAct(activePositions);
+                var errorMessage = isAllPositionsCorrespondingWithPreviousAct(activePositions);
                 if (!errorMessage.isEmpty()) {
                     return errorMessage;
+                }
+
+                if (isExceedSurplusVolume(activePositions)) {
+                    return buildErrorMessage("sumOfDocumentVolumesExceedsVolumeSurplus");
                 }
             }
 
@@ -111,10 +117,10 @@ public class TransshipmentActValidator {
         return TransshipmentActValidatorMessage.empty();
     }
 
-    private boolean productOilPositionsHaveShipments(List<TransshipmentActPositionDto> activePositions) {
+    private boolean productOilPositionsHaveShipmentsOrSurplus(List<TransshipmentActPositionDto> activePositions) {
         return activePositions
                 .stream()
-                .allMatch(t -> t.getShipment() != null);
+                .allMatch(t -> t.getShipment() != null || t.getInventoryPositionSurplus() != null);
     }
 
     private boolean isAllPositionsDeleted(TransshipmentActDto transshipmentAct) {
@@ -154,7 +160,7 @@ public class TransshipmentActValidator {
                     .compareTo(transshipmentAct.getDocumentValue()) != 0;
     }
 
-    private boolean isAllPositionsHaveUniqueShipments(List<TransshipmentActPositionDto> activePositions) {
+    private boolean isAllPositionsHaveUniqueFields(List<TransshipmentActPositionDto> activePositions) {
         return activePositions.stream()
                 .map(TransshipmentActPositionGroup::new)
                 .distinct()
@@ -162,16 +168,17 @@ public class TransshipmentActValidator {
     }
 
     /**
-     * Метод проверяет соответствие поля {@code shipment} в {@link TransshipmentActPositionDto}
+     * Метод проверяет соответствие поля {@code shipment} и {@code inventoryPositionSurplus}
+     * в {@link TransshipmentActPositionDto}
      * с позициями Первичного документа предыдущего плеча {@code previousTransshipmentAct}.
      *
      * @return true - если у позиций Первичного документа поле
      *         {@code previousTransshipmentAct} == null в {@link TransshipmentActPositionDto}
-     *         или у всех позиций указанная отгрузка
+     *         или у всех позиций указанная отгрузка или позиция инвентаризации (излишек)
      *         присутствует в позициях первичного документа предыдущего плеча<br>
      *         иначе false
      */
-    private TransshipmentActValidatorMessage isAllPositionsHaveShipmentFieldCorrespondingWithPreviousAct(
+    private TransshipmentActValidatorMessage isAllPositionsCorrespondingWithPreviousAct(
             List<TransshipmentActPositionDto> activePositions) {
         //TODO investigate approach to improve performance within getting positions data from previous act
         var previousTransshipmentActs = activePositions.stream()
@@ -190,16 +197,54 @@ public class TransshipmentActValidator {
                     .filter(prevAct -> prevAct.equals(pos.getPreviousTransshipmentAct()))
                     .flatMap(prevAct -> prevAct.getPositions().stream())
                     .map(TransshipmentActPositionDto::getShipment)
-                    .collect(Collectors.toSet())
-                    .contains(pos.getShipment());
+                    .filter(Objects::nonNull)
+                    .anyMatch(shipment -> shipment.equals(pos.getShipment()));
 
             if (!isPresentShipmentInPreviousAct) {
                 return buildErrorMessage("shipmentInActsPositionDoesNotExistInPreviousTransshipmentAct",
                         List.of(pos.getPreviousTransshipmentAct().getNumber()));
             }
+
+            boolean isPresentSurplusInPreviousAct = previousTransshipmentActs.stream()
+                    .filter(prevAct -> prevAct.equals(pos.getPreviousTransshipmentAct()))
+                    .flatMap(prevAct -> prevAct.getPositions().stream())
+                    .map(TransshipmentActPositionDto::getInventoryPositionSurplus)
+                    .filter(Objects::nonNull)
+                    .anyMatch(surplus -> surplus.equals(pos.getInventoryPositionSurplus()));
+
+            if (!isPresentSurplusInPreviousAct) {
+                return buildErrorMessage("surplusInActsPositionDoesNotExistInPreviousTransshipmentAct",
+                        List.of(pos.getPreviousTransshipmentAct().getNumber()));
+            }
         }
 
         return TransshipmentActValidatorMessage.empty();
+    }
+
+    private boolean isExceedSurplusVolume(List<TransshipmentActPositionDto> activePositions) {
+        return activePositions.stream()
+                .filter(position -> position.getInventoryPositionSurplus() != null)
+                .collect(Collectors.groupingBy(TransshipmentActPositionDto::getInventoryPositionSurplus))
+                .entrySet()
+                .stream()
+                .anyMatch(entry -> {
+                    var surplus = entry.getKey();
+                    var actPositionIds = entry.getValue()
+                            .stream()
+                            .map(TransshipmentActPositionDto::getId)
+                            .collect(Collectors.toList());
+
+                    var summedPositionVolumesWithinSurplus = entry.getValue()
+                            .stream()
+                            .map(TransshipmentActPositionDto::getAmount)
+                            .map(AmountDto::getValue)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                    var residue = transshipmentActService.getAvailableSurplusVolume(surplus.getId(), actPositionIds)
+                            .subtract(summedPositionVolumesWithinSurplus);
+
+                    return residue.compareTo(BigDecimal.ZERO) < 0;
+                });
     }
 
     private boolean isAllPlanBatchesFromPositionsHaveSameBusinessOperation(

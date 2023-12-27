@@ -70,21 +70,32 @@
                     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ActionType"
                                        var="ActionType"/>
 
-                    <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
+                    <super:transshipmentActChooser id="actNumberPrevious"
+                                                   label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL_PRODUCT}"
                                                    disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                                    dateTill="#{position.transshipmentAct.date}"
                                                    availableActTypes="#{transshipmentActTypes.getAvailableActTypes(position)}"
                                                    shipmentCondition="#{cargoMovementEditor.shipmentCondition}"
-                                                   required="#{position.transshipmentAct.actType.actionType == ActionType.DISPATCH and not position.transshipmentAct.actType.outside}"
+                                                   required="#{position.transshipmentAct.actType.actionType == ActionType.DISPATCH
+                                                               and not position.transshipmentAct.actType.outside
+                                                               and empty position.inventoryPositionSurplus}"
                                                    styleClass="col s12 m6"/>
 
-                    <super:shipmentChooser label="#{applicationBundle['shipment']}"
+                    <super:shipmentChooser id="shipment"
+                                           label="#{applicationBundle['shipment']}"
                                            value="#{position.shipment}"
                                            disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
-                                           required="#{not position.transshipmentAct.actType.outside}"
+                                           required="#{not position.transshipmentAct.actType.outside
+                                                     and (empty position.shipment and empty transshipmentActPositionEditor.surplusData)}"
+                                           onChange="onShipmentChange()"
                                            styleClass="col s12 m3"/>
+
+                    <p:remoteCommand name="onShipmentChange"
+                                     process="@this shipment"
+                                     update="shipment surplusData"
+                                     partialSubmit="true"/>
 
                     <i:inputText label="#{applicationBundle['containerNumber']}"
                                  value="#{position.containerNumber}"
@@ -108,11 +119,29 @@
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
+                    <super:inventoryPositionChooser id="surplusData"
+                                                    label="#{applicationBundle['surplus']}"
+                                                    value="#{transshipmentActPositionEditor.surplusData}"
+                                                    tillDate="#{position.transshipmentAct.date}"
+                                                    shortage="#{false}"
+                                                    disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
+                                                    onChange="onSurplusDataChange()"
+                                                    required="#{position.shipment eq null and transshipmentActPositionEditor.surplusData eq null}"
+                                                    styleClass="col s12 m6"/>
+
+                    <p:remoteCommand name="onSurplusDataChange"
+                                     process="@this surplusData"
+                                     actionListener="#{transshipmentActPositionEditor.onSurplusDataChange()}"
+                                     update="surplusData
+                                             shipment
+                                             actNumberPrevious"
+                                     partialSubmit="true"/>
+
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  required="true"
-                                 styleClass="col s12 m6 offset-m6">
+                                 styleClass="col s12 m6">
                         <f:converter for="input" converterId="super.amountConverter"/>
                     </i:inputText>
                 </div>
