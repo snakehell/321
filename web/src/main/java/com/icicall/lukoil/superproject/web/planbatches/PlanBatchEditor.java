@@ -75,6 +75,7 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.tankerloads.TankerloadOrderPositionSorter;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
@@ -170,6 +171,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final ConsigneeNamingHelper consigneeNamingHelper;
     final User currentUser;
     final SalesPlaceService salesPlaceService;
+    final TankerloadOrderPositionSorter tankerloadOrderPositionSorter;
 
     @Getter
     PlanBatchDto planBatch;
@@ -686,6 +688,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private Comparator<TankerloadPositionTransshipmentActDto> getTankerloadPositionComparator() {
+        Comparator<TankerloadPositionTransshipmentActDto> byLoadingOrderPosition =
+                (s1, s2) -> tankerloadOrderPositionSorter.sortOrderPositions(
+                        checkIfTankerLoadIsNotNull(s1)
+                                ? s1.getTankerloadPosition().getTankerload().getLoadingOrderPosition()
+                                : null,
+                        checkIfTankerLoadIsNotNull(s2)
+                                ? s2.getTankerloadPosition().getTankerload().getLoadingOrderPosition()
+                                : null);
+
         return Comparator.<TankerloadPositionTransshipmentActDto, LocalDate>comparing(
                 positionAct -> positionAct.getTransshipmentAct() != null
                         ? positionAct.getTransshipmentAct().getDate()
@@ -693,22 +704,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .thenComparing(positionAct -> positionAct.getTransshipmentAct() != null
                         ? positionAct.getTransshipmentAct().getNumber()
                         : null, nullsLast(naturalOrder()))
-                .thenComparing(positionAct -> checkIfTankerIsNotNull(positionAct)
-                        ? positionAct.getTankerloadPosition().getTankerload().getTanker().getDisplayName()
-                        : null, nullsLast(naturalOrder()))
                 .thenComparing(positionAct -> checkIfTankerLoadIsNotNull(positionAct)
                         ? positionAct.getTankerloadPosition().getTankerload().getShippingDateSince()
-                        : null, nullsLast(naturalOrder()));
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(byLoadingOrderPosition.reversed());
     }
 
     private boolean checkIfTankerLoadIsNotNull(TankerloadPositionTransshipmentActDto positionAct) {
         return positionAct.getTankerloadPosition() != null
                 && positionAct.getTankerloadPosition().getTankerload() != null;
-    }
-
-    private boolean checkIfTankerIsNotNull(TankerloadPositionTransshipmentActDto positionAct) {
-        return checkIfTankerLoadIsNotNull(positionAct)
-                && positionAct.getTankerloadPosition().getTankerload().getTanker() != null;
     }
 
     private void fillShipmentActs() {
