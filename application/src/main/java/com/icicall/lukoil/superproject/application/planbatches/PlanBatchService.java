@@ -60,6 +60,7 @@ public class PlanBatchService {
     PlanBatchIntegrationChangesTracker planBatchIntegrationChangesTracker;
     PlanBatchHasLinkedDocumentsQuery planBatchHasLinkedDocumentsQuery;
     PlanBatchHasRequestStatusesQuery planBatchHasRequestStatusesQuery;
+    PlanBatchRelatedParentFindQuery planBatchRelatedParentFindQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatches.getAll(searchCriteria)
@@ -227,5 +228,12 @@ public class PlanBatchService {
                                                            IntegrationRequestResponse response) {
         return integrationResponseProcessableCheckQuery.perform(
                 integrationRequest, response.getEntityId(), response.getMessageTimestamp());
+    }
+
+    public List<PlanBatchDto> getParents(@NotNull Integer id) {
+        return planBatchRelatedParentFindQuery.perform(id)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.toList());
     }
 }
