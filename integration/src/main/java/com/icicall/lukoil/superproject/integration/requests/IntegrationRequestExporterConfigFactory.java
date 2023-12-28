@@ -41,7 +41,6 @@ import com.icicall.lukoil.superproject.integration.tariffsections.TariffSectionD
 import com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.transportationorders.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
-import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActPositionValidationStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.TransshipmentActAdditionalInfo;
 import com.icicall.lukoil.superproject.integration.utils.RpcSender;
@@ -80,6 +79,7 @@ public class IntegrationRequestExporterConfigFactory {
     RouteService routeService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
+    EntityValidationStrategy<TransshipmentActPosition> asTransshipmentActPositionValidationStrategy;
     @Qualifier("transportationOrderToPaymentAssignment")
     EntityValidationStrategy<TransportationOrder> asPaymentAssignmentValidationStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>>
@@ -201,7 +201,7 @@ public class IntegrationRequestExporterConfigFactory {
             getTransshipmentActExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
                 (object, exportResult) -> transshipmentActService.getRequestedEntities(object.getId()),
-                buildEntityValidationStrategy(new TransshipmentActPositionValidationStrategy(),
+                buildEntityValidationStrategy(asTransshipmentActPositionValidationStrategy,
                         Function.identity(),
                         (e) -> new TransshipmentActIntegrationRequestStatus(
                                 integrationRequest, e.getTransshipmentAct())),

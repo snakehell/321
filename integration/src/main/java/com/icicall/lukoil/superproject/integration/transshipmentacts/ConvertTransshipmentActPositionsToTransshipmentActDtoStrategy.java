@@ -8,6 +8,8 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
@@ -337,12 +339,20 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 builder.vehicleNumber(PIPE_VEHICLE_NUMBER);
             }
 
-            if (position.getShipment() != null) {
-                Shipment shipment = position.getShipment();
+            boolean inventorySurplus = position.getInventoryPositionSurplus() != null
+                    && position.getPreviousTransshipmentAct() == null;
+
+            Optional<Shipment> foundShipment =
+                    Optionals.firstNonEmpty(() -> Optional.ofNullable(position.getShipment()),
+                            () -> Optional.ofNullable(position.getInventoryPositionSurplus())
+                                    .filter(p -> inventorySurplus)
+                                    .map(InventoryPosition::getShipment));
+
+            if (foundShipment.isPresent()) {
+                Shipment shipment = foundShipment.get();
 
                 if ("EXPORT".equals(shipment.getSalesMarket())) {
-                    builder.order(shipment.getOrderNumberLukoil())
-                            .ccd(shipment.getCcd());
+                    builder.order(shipment.getOrderNumberLukoil());
                     if (StringUtils.hasText(shipment.getOrderPositionLukoil())) {
                         Integer orderPosition;
                         try {
@@ -352,11 +362,16 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                         }
                         builder.orderPosition(orderPosition);
                     }
+                    if (!inventorySurplus) {
+                        builder.ccd(shipment.getCcd());
+                    }
                 } else {
                     builder.order(shipment.getShipmentRequest());
                 }
 
-                if (!pipeTransportation && position.getPreviousTransshipmentAct() == null) {
+                if (!pipeTransportation
+                        && position.getPreviousTransshipmentAct() == null
+                        && !inventorySurplus) {
                     builder.vehicleNumber(shipment.getVehicleNumber());
                 }
             }
@@ -399,6 +414,14 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 builder.vehicleNumber(position.getTransshipmentAct().getVehicleNumber());
             }
 
+            if (position.getSalesOrder() != null) {
+                builder.order(position.getSalesOrder().getCode());
+
+                if (position.getSalesOrderPosition() != null) {
+                    builder.orderPosition(position.getSalesOrderPosition().getPositionNumber());
+                }
+            }
+
             builder.routeChangeIndicator(position.getRouteChangeIndicator())
                     .uom(position.getAmount().getUom().getId())
                     .uomCode(position.getAmount().getUom().getCode())
@@ -411,7 +434,16 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                             : d.getVehicleNumber())
                     .vehicleCodePrevious(d.getVehicleCode()));
 
-            //TODO: add inventory act
+            if (inventorySurplus) {
+                Inventory inventory = position.getInventoryPositionSurplus().getInventory();
+
+                builder.inventoryCode(position.getInventoryPositionSurplus().getExternalCode())
+                        .actNumberPrevious(inventory.getNumber())
+                        .actDatePrevious(inventory.getDate())
+                        .vehicleNumberPrevious(null)
+                        .vehicleCodePrevious(null);
+            }
+
             return builder.build();
         }
     }
