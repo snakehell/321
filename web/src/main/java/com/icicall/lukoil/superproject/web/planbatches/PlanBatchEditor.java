@@ -866,12 +866,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private void fillRelatedPlanBatches() {
         relatedPlanBatches.clear();
 
-        planBatchService.getParents(planBatch.getId())
-                .forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchWithQuantity(p, RelationType.PARENT)));
+        if (planBatch.getId() != null) {
+            planBatchService.getParents(planBatch.getId())
+                    .forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchWithQuantity(p, RelationType.PARENT)));
 
-        planBatch.getChildPlanBatches()
-                .forEach(p -> relatedPlanBatches.add(
-                        new RelatedPlanBatchWithQuantity(p.getId(), p.getChildPlanBatch(), RelationType.CHILD)));
+            planBatch.getChildPlanBatches()
+                    .forEach(p -> relatedPlanBatches.add(
+                            new RelatedPlanBatchWithQuantity(p.getId(), p.getChildPlanBatch(), RelationType.CHILD)));
+        }
     }
 
     private void fillTransportationPlacementConfig() {
