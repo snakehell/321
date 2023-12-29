@@ -58,8 +58,8 @@ public class TankersImpl implements Tankers {
         if (searchCriteria.isOnlyActive()) {
             condition = condition.and(TANKERS.DELETED.eq(false));
         }
-        if (searchCriteria.getImo() != null) {
-            condition = condition.and(TANKERS.IMO.eq(searchCriteria.getImo()));
+        if (StringUtils.hasText(searchCriteria.getImo())) {
+            condition = condition.and(TANKERS.IMO.cast(String.class).eq(searchCriteria.getImo().strip()));
         }
         if (searchCriteria.getId() != null) {
             condition = condition.and(TANKERS.ID.eq(searchCriteria.getId()));

@@ -13,6 +13,5 @@ public class TankerSearchCriteria {
     @Builder.Default
     boolean onlyActive = true;
     Boolean draft;
-    Integer imo;
     Integer id;
 }
