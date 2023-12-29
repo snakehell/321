@@ -493,15 +493,17 @@
                                         partialSubmit="true"
                                         listener="#{planBatchesManager.onSubsoilTractIncludedChange()}"
                                         process="@this"
-                                        update="planBatchesForm:planBatchesWrapper:filtersBlock
+                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnContainsSubsoilTracts
                                                 planBatchesForm:planBatchesWrapper:info"/>
                             </i:selectOneMenu>
 
-                            <super:subsoilTractChooser id="subsoiltTractChooser"
-                                                       rendered="#{filters.subsoilTractsIncluded ne false}"
-                                                       label="#{applicationBundle['licenseArea']}"
-                                                       value="#{filters.subsoilTract}"
-                                                       styleClass="col s12 m6 xl12"/>
+                            <div jsf:id="dependentFieldsOnContainsSubsoilTracts">
+                                <super:subsoilTractChooser id="subsoilTractChooser"
+                                                           rendered="#{filters.subsoilTractsIncluded ne false}"
+                                                           label="#{applicationBundle['licenseArea']}"
+                                                           value="#{filters.subsoilTract}"
+                                                           styleClass="col s12 m6 xl12"/>
+                            </div>
 
                             <i:selectOneMenu styleClass="col s12 m6 xl12"
                                              label="#{applicationBundle['deletedRecords']}"
