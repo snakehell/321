@@ -19,12 +19,28 @@
 
     <div class="row">
         <super:materialTechnicalResourceTreeSingleChooser id="material"
-                                                          label="#{applicationBundle['material']}"
+                                                          label="#{applicationBundle['product']}"
                                                           value="#{transshipmentAct.material}"
                                                           required="true"
                                                           cargoType="#{CargoType.GAS_CONDENSATE}"
                                                           disabled="#{cargoMovementEditor.materialFieldDisabled or cargoMovementEditor.approved}"
                                                           styleClass="col s12 m6"/>
+
+        <super:planBatchChooser id="generalPlanBatchChooser"
+                                label="#{applicationBundle['planBatch']}"
+                                value="#{cargoMovementEditor.planBatch}"
+                                cargoType="#{transshipmentAct.cargoType}"
+                                shippingPeriod="#{cargoMovementEditor.shippingPeriod}"
+                                onChange="onGeneralPlanBatchChanged();"
+                                disabled="#{cargoMovementEditor.planBatchDisabled}"
+                                styleClass="col s12 m6"/>
+
+        <p:remoteCommand name="onGeneralPlanBatchChanged"
+                         process="@this generalPlanBatchChooser"
+                         actionListener="#{cargoMovementEditor.onGeneralPlanBatchChange()}"
+                         ignoreComponentNotFound="true"
+                         update="generalPlanBatchChooser positionPlanBatchChooser positionsTable"
+                         partialSubmit="true"/>
 
         <super:tankerChooser id="tanker"
                              label="#{applicationBundle['tanker']}"
@@ -100,7 +116,7 @@
 
                     <p:column headerText="#{applicationBundle['planBatch']}"
                               styleClass="extra-short">
-                        <h:outputText value="#{position.planBatch.id}"/>
+                        <h:outputText value="#{planBatchNamingHelper.getPlanBatchName(position.planBatch)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['producer']}"
@@ -136,12 +152,14 @@
                     </p:column>
 
                     <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite() and not cargoMovementEditor.approved}">
+                              rendered="#{accessLevels.canDelete() and not cargoMovementEditor.approved and not cargoMovementEditor.hasLinkedDocuments}">
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
+                                       rendered="#{not position.deleted}"
                                        process="@this"
                                        update="positionsTable
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:material
-                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon"
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalPlanBatchChooser"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
                                        message="#{portalBundle['deleteConfirmation']}"/>

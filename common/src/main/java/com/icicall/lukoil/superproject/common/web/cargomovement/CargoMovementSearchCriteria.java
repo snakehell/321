@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -32,10 +33,13 @@ public class CargoMovementSearchCriteria {
     Operation operation;
     LocalDate sinceDate;
     LocalDate tillDate;
+    String customsCargoDeclaration;
     RouteNodeDto operationPoint;
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
     String username;
     List<TransshipmentActTypeDto> transshipmentActTypes;
     List<TransferStatus> transferStatuses;
+    boolean showDeleted;
+    ApprovalStatus approvalStatus;
 }

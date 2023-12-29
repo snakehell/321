@@ -121,6 +121,14 @@
                             <i:inputText label="#{applicationBundle['actNumber']}"
                                          value="#{filters.numberTemplate}"
                                          styleClass="col s12 m6 xl12"/>
+
+                            <i:selectManyMenu value="#{filters.transferStatuses}"
+                                              label="#{applicationBundle['transferStatus']}"
+                                              styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{inventoriesManager.actualTransferStatuses}"
+                                               var="transferStatus"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
+                            </i:selectManyMenu>
                         </div>
                     </f:facet>
 
@@ -163,8 +171,8 @@
                         </p:column>
 
                         <p:column id="transferStatus"
-                                  headerText="#{portalBundle['status']}"
-                                  styleClass="action"
+                                  headerText="#{applicationBundle['imsLukoil']}"
+                                  styleClass="transfer-status"
                                   toggleable="false"
                                   sortBy="#{item.transferStatus}">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"

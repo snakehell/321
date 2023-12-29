@@ -40,6 +40,8 @@ public interface TransshipmentActs {
 
     Optional<TransshipmentAct> findActByTankerloadPositionId(@NonNull UUID tankerloadPositionId);
 
+    Optional<TransshipmentAct> find(@NonNull TransshipmentActSearchCriteria searchCriteria);
+
     boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
 
     void remove(@NonNull TransshipmentAct transshipmentAct);
@@ -47,4 +49,8 @@ public interface TransshipmentActs {
     boolean hasEverBeenApproved(@NonNull UUID id);
 
     Collection<TransshipmentActPosition> getActPositionsForVolumes(Set<UUID> actsIds);
+
+    boolean isExists(TransshipmentActSearchCriteria searchCriteria);
+
+    Collection<TransshipmentActPosition> getNextActPositions(Collection<UUID> shipmentIds);
 }

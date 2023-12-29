@@ -5,13 +5,18 @@ import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderFieldMapper;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -21,11 +26,13 @@ import com.icicall.lukoil.superproject.domain.main.transportationorders.Transpor
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActType;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.data.util.Optionals;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -35,10 +42,12 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Year;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
@@ -52,6 +61,8 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
     MaterialTechnicalResourceService mtrService;
     RouteNodeService routeNodeService;
     UomService uomService;
+    TransshipmentActTypes transshipmentActTypes;
+    TransportationOrderFieldMapper transportationOrderFieldMapper;
 
     @Override
     public void merge(RouteTelegramReceiptDto dto, TransshipmentAct entity, Builder<TransshipmentAct> status) {
@@ -65,9 +76,13 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
 
         entity.setOperation(Operation.RECEIPT);
         entity.setCargoType(CargoType.OIL_PRODUCT);
+        entity.setApproval(new Approval());
 
-        ShipmentCondition shipmentCondition = shipmentConditionService.findByCode(PIPE).get();
+        ShipmentCondition shipmentCondition = shipmentConditionService.findByCode(PIPE)
+                .orElseThrow(() -> new NoSuchElementException("No shipment condition found with code " + PIPE));
         entity.setShipmentCondition(shipmentCondition);
+
+        entity.setActType(resolveTransshipmentActType(shipmentCondition));
 
         Optional<TransportationOrder> foundTransportationOrder =
                 transportationOrderService.find(TransportationOrderSearchCriteria.builder()
@@ -96,11 +111,11 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
                             dto.getMaterialTechnicalResource()));
         }
 
-        Optional<RouteNode> foundTransshipmentPoint =
-                Optionals.firstNonEmpty(() -> Optional.ofNullable(planBatch.getDestinationPoint()),
-                        () -> Optional.ofNullable(dto.getDestinationPoint())
-                                .map(String::trim)
-                                .flatMap(s -> routeNodeService.findByCode(s, ExternalEncodingDictionaryBelonging.TN)));
+        Optional<RouteNode> foundTransshipmentPoint = Optionals.firstNonEmpty(
+                () -> transportationOrderFieldMapper.defineDestinationPoint(foundTransportationOrder.get()),
+                () -> Optional.ofNullable(dto.getDestinationPoint())
+                        .map(String::trim)
+                        .flatMap(s -> routeNodeService.findByCode(s, ExternalEncodingDictionaryBelonging.TN)));
         if (foundTransshipmentPoint.isPresent()) {
             entity.setTransshipmentPoint(foundTransshipmentPoint.get());
             entity.setDestinationPoint(entity.getTransshipmentPoint());
@@ -109,7 +124,8 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getDestinationPoint()));
         }
 
-        Uom uom = uomService.findByCode(KsssCodeConstants.Uom.TON).get();
+        Uom uom = uomService.findByCode(TON)
+                .orElseThrow(() -> new NoSuchElementException("No uom found with code " + TON));
         BigDecimal amount = ConversionUtils.convertToExistBigDecimal(dto.getValue())
                 .divide(ConversionUtils.THOUSAND, 3, RoundingMode.HALF_UP);
 
@@ -121,5 +137,24 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         position.setAmount(new Amount(amount, uom));
 
         entity.getPositions().add(position);
+    }
+
+    private TransshipmentActType resolveTransshipmentActType(ShipmentCondition shipmentCondition) {
+        val shipmentConditionFilter = ShipmentConditionDto.builder()
+                .id(shipmentCondition.getId())
+                .code(shipmentCondition.getCode())
+                .build();
+
+        val searchCriteria = TransshipmentActTypeSearchCriteria.builder()
+                .actionType(ActionType.RECEIPT)
+                .shipmentCondition(shipmentConditionFilter)
+                .outside(false)
+                .build();
+
+        return transshipmentActTypes.find(searchCriteria)
+                .orElseThrow(() -> new NoSuchElementException(
+                        String.format("No act type found with action type %s and shipment condition %s",
+                                ActionType.RECEIPT,
+                                shipmentCondition.getCode())));
     }
 }

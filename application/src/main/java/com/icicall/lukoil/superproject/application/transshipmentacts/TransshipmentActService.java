@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.application.inventories.AvailableSurplusVolumeFindQuery;
 import com.icicall.lukoil.superproject.application.operations.OperationService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
@@ -48,6 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
@@ -81,6 +83,8 @@ public class TransshipmentActService {
     IntegrationRequestHistoryQuery<TransshipmentAct> integrationRequestHistoryQuery;
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     VolumeWeightRecalcParamFindByAdditionalDocumentQuery volumeWeightRecalcParamFindByAdditionalDocumentQuery;
+    TransshipmentActHasLinkedDocumentsQuery transshipmentActHasLinkedDocumentsQuery;
+    AvailableSurplusVolumeFindQuery availableSurplusVolumeFindQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
     OperationService operationService;
@@ -142,8 +146,7 @@ public class TransshipmentActService {
                 TransshipmentActDto savedPipeAcceptanceAct =
                         mapper.mapToDto(transshipmentActs.add(mapper.mapToEntity(pipeAcceptanceAct)));
 
-                integrationRequestService.post(DataFlow.ACTS, savedPipeAcceptanceAct,
-                        TransshipmentActIntegrationRequestStatus::new);
+                exportTransshipmentAct(savedPipeAcceptanceAct);
 
                 getActUndeletedPositions(transshipmentActDto)
                         .forEach(p -> p.setPreviousTransshipmentAct(pipeAcceptanceAct));
@@ -153,7 +156,7 @@ public class TransshipmentActService {
         TransshipmentActDto saved = mapper.mapToDto(transshipmentActs.add(mapper.mapToEntity(transshipmentActDto)));
 
         if (statusChangedToApproval) {
-            integrationRequestService.post(DataFlow.ACTS, saved, TransshipmentActIntegrationRequestStatus::new);
+            exportTransshipmentAct(saved);
 
             if ((transshipmentActDto.getShipmentCondition().isRailway()
                     || transshipmentActDto.getShipmentCondition().isSea()
@@ -170,9 +173,7 @@ public class TransshipmentActService {
                     TransshipmentActDto savedAcceptanceDocument = mapper.mapToDto(transshipmentActs.add(
                             mapper.mapToEntity(acceptanceToCommissionDocument)));
 
-                    integrationRequestService.post(DataFlow.ACTS, savedAcceptanceDocument,
-                            TransshipmentActIntegrationRequestStatus::new);
-
+                    exportTransshipmentAct(savedAcceptanceDocument);
                 } else {
                     return RequestResult.buildSuccessRequestResult(saved, "checkRelatedAcceptanceDocument");
                 }
@@ -469,16 +470,12 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public TransshipmentAct updateExternalCode(String positionId, String externalCode) {
-        return getActPositions(List.of(positionId), EntityCodeType.OUTBOUND)
-                .stream()
-                .peek(p -> {
+    public void updateExternalCode(String positionId, String externalCode) {
+        getActPositions(List.of(positionId), EntityCodeType.OUTBOUND)
+                .forEach(p -> {
                     p.setExternalCode(EntityCodeType.EXTERNAL, externalCode);
                     transshipmentActs.add(p);
-                })
-                .findFirst()
-                .map(TransshipmentActPosition::getTransshipmentAct)
-                .orElseThrow(() -> new NoSuchElementException("Unknown answered entity id " + positionId));
+                });
     }
 
     @Transactional
@@ -496,6 +493,10 @@ public class TransshipmentActService {
                     }
                 },
                 TransshipmentActIntegrationRequestStatus::new);
+    }
+
+    private void exportTransshipmentAct(@NotNull TransshipmentActDto transshipmentAct) {
+        integrationRequestService.post(DataFlow.ACTS, transshipmentAct, TransshipmentActIntegrationRequestStatus::new);
     }
 
     public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
@@ -551,5 +552,58 @@ public class TransshipmentActService {
                 .stream()
                 .map(volumeWeightRecalculationParamMapper::mapToDto)
                 .collect(toList());
+    }
+
+    @Transactional
+    public RequestResult<TransshipmentAct> markDeleted(@NonNull UUID id) {
+        TransshipmentAct transshipmentAct = transshipmentActs.get(id);
+
+        if (transshipmentAct.getApproval().getStatus() != Approval.Status.DRAFT) {
+            return RequestResult.buildFailureRequestResult("needToTransferDocumentToDraftStatus");
+        }
+
+        if (!hasNonDeletedPositions(transshipmentAct)) {
+            return RequestResult.buildFailureRequestResult("selectedRecordHasAlreadyBeenDeleted");
+        }
+
+        if (hasLinkedDocuments(id)) {
+            return RequestResult.buildFailureRequestResult("unableToDeleteRecordThereAreRelatedDocuments");
+        }
+
+        transshipmentAct.getPositions()
+                .forEach(p -> p.setDeleted(true));
+
+        TransshipmentAct saved = save(transshipmentAct);
+
+        return RequestResult.buildSuccessRequestResult(saved);
+    }
+
+    /**
+     * Метод проверяет, что у Первичниго документа есть хотя бы одна неудаленная позиция.
+     * @param  transshipmentAct Первичный документ.
+     * @return true - если была найдена хотя бы одна неудаленная позиция <br>
+     *         иначе false
+     */
+    private boolean hasNonDeletedPositions(TransshipmentAct transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .anyMatch(p -> !p.isDeleted());
+    }
+
+    public boolean hasLinkedDocuments(UUID id) {
+        return transshipmentActHasLinkedDocumentsQuery.perform(id);
+    }
+
+    public boolean isExists(TransshipmentActSearchCriteria searchCriteria) {
+        return transshipmentActs.isExists(searchCriteria);
+    }
+
+    public BigDecimal getAvailableSurplusVolume(@NonNull UUID inventoryPositionId,
+                                                @NonNull List<UUID> excludedActPositionIds) {
+        return availableSurplusVolumeFindQuery.perform(inventoryPositionId, excludedActPositionIds);
+    }
+
+    public Optional<TransshipmentAct> find(TransshipmentActSearchCriteria searchCriteria) {
+        return transshipmentActs.find(searchCriteria);
     }
 }

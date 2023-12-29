@@ -53,6 +53,7 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.planbatches.RelatedPlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
@@ -75,6 +76,7 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.tankerloads.TankerloadOrderPositionSorter;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.uoms.Uoms;
@@ -84,11 +86,11 @@ import com.icicall.lukoil.superproject.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import lombok.AccessLevel;
 import lombok.Builder;
+import lombok.Data;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
@@ -131,6 +133,8 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.text.MessageFormat.format;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 import static java.util.Objects.requireNonNullElse;
 import static java.util.stream.Collectors.groupingBy;
 import static org.springframework.util.ObjectUtils.getDisplayString;
@@ -168,6 +172,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final ConsigneeNamingHelper consigneeNamingHelper;
     final User currentUser;
     final SalesPlaceService salesPlaceService;
+    final TankerloadOrderPositionSorter tankerloadOrderPositionSorter;
 
     @Getter
     PlanBatchDto planBatch;
@@ -203,7 +208,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     List<PlanBatchTransshipmentActDto> acceptanceToCommissionActs = new ArrayList<>();
 
     @Getter
-    List<RelatedPlanBatchDto> relatedPlanBatches = new ArrayList<>();
+    List<RelatedPlanBatchWithQuantity> relatedPlanBatches = new ArrayList<>();
 
     @Getter
     @Setter
@@ -616,8 +621,19 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         acceptanceActs = transshipmentActService.getActs(searchCriteria)
                 .stream()
+                .filter(this::hasUndeletedPositions)
                 .map(this::buildPlanBatchTransshipmentAct)
                 .collect(Collectors.toCollection(ArrayList::new));
+
+        acceptanceActs.sort(Comparator.comparing(PlanBatchTransshipmentActDto::getDate)
+                .thenComparing(PlanBatchTransshipmentActDto::getNumber));
+    }
+
+    private boolean hasUndeletedPositions(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> Objects.equals(p.getPlanBatch(), planBatch))
+                .anyMatch(p -> !p.isDeleted());
     }
 
     private void fillTankerloadPositionActs() {
@@ -668,6 +684,36 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                             .build();
                 })
                 .collect(Collectors.toList());
+
+        tankerloadPositionActs.sort(getTankerloadPositionComparator());
+    }
+
+    private Comparator<TankerloadPositionTransshipmentActDto> getTankerloadPositionComparator() {
+        Comparator<TankerloadPositionTransshipmentActDto> byLoadingOrderPosition =
+                (s1, s2) -> tankerloadOrderPositionSorter.sortOrderPositions(
+                        checkIfTankerLoadIsNotNull(s1)
+                                ? s1.getTankerloadPosition().getTankerload().getLoadingOrderPosition()
+                                : null,
+                        checkIfTankerLoadIsNotNull(s2)
+                                ? s2.getTankerloadPosition().getTankerload().getLoadingOrderPosition()
+                                : null);
+
+        return Comparator.<TankerloadPositionTransshipmentActDto, LocalDate>comparing(
+                positionAct -> positionAct.getTransshipmentAct() != null
+                        ? positionAct.getTransshipmentAct().getDate()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(positionAct -> positionAct.getTransshipmentAct() != null
+                        ? positionAct.getTransshipmentAct().getNumber()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(positionAct -> checkIfTankerLoadIsNotNull(positionAct)
+                        ? positionAct.getTankerloadPosition().getTankerload().getShippingDateSince()
+                        : null, nullsLast(naturalOrder()))
+                .thenComparing(byLoadingOrderPosition.reversed());
+    }
+
+    private boolean checkIfTankerLoadIsNotNull(TankerloadPositionTransshipmentActDto positionAct) {
+        return positionAct.getTankerloadPosition() != null
+                && positionAct.getTankerloadPosition().getTankerload() != null;
     }
 
     private void fillShipmentActs() {
@@ -683,8 +729,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         shipmentActs = transshipmentActService.getActs(searchCriteria)
                 .stream()
+                .filter(this::hasUndeletedPositions)
                 .map(this::buildPlanBatchTransshipmentAct)
                 .collect(Collectors.toCollection(ArrayList::new));
+
+        shipmentActs.sort(Comparator.comparing(PlanBatchTransshipmentActDto::getDate)
+                .thenComparing(PlanBatchTransshipmentActDto::getNumber));
     }
 
     public boolean isShipmentsTableVisible() {
@@ -716,8 +766,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             acceptanceToCommissionActs = transshipmentActService.getActs(searchCriteria)
                     .stream()
+                    .filter(this::hasUndeletedPositions)
                     .map(this::buildPlanBatchTransshipmentAct)
                     .collect(Collectors.toCollection(ArrayList::new));
+
+            acceptanceToCommissionActs.sort(Comparator.comparing(PlanBatchTransshipmentActDto::getDate)
+                    .thenComparing(PlanBatchTransshipmentActDto::getNumber));
         }
     }
 
@@ -739,6 +793,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return transshipmentAct.getPositions()
                 .stream()
                 .filter(p -> Objects.equals(p.getPlanBatch(), planBatch))
+                .filter(p -> !p.isDeleted())
                 .map(TransshipmentActPositionDto::getAmount)
                 .filter(Objects::nonNull)
                 .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
@@ -811,11 +866,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private void fillRelatedPlanBatches() {
         relatedPlanBatches.clear();
 
-        planBatch.getParentPlanBatches()
-                        .forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchDto(p, RelationType.PARENT)));
+        if (planBatch.getId() != null) {
+            planBatchService.getParents(planBatch.getId())
+                    .forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchWithQuantity(p, RelationType.PARENT)));
 
-        planBatch.getChildPlanBatches()
-                        .forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchDto(p, RelationType.CHILD)));
+            planBatch.getChildPlanBatches()
+                    .forEach(p -> relatedPlanBatches.add(
+                            new RelatedPlanBatchWithQuantity(p.getId(), p.getChildPlanBatch(), RelationType.CHILD)));
+        }
     }
 
     private void fillTransportationPlacementConfig() {
@@ -908,9 +966,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void saveChildPlanBatches() {
-        List<PlanBatchDto> childPlanBatches = relatedPlanBatches.stream()
+        List<RelatedPlanBatchDto> childPlanBatches = relatedPlanBatches.stream()
                 .filter(p -> p.relationType == RelationType.CHILD)
-                .map(RelatedPlanBatchDto::getPlanBatch)
+                .map(relatedPlanBatch ->
+                        new RelatedPlanBatchDto(relatedPlanBatch.getId(), planBatch, relatedPlanBatch.getPlanBatch()))
                 .collect(Collectors.toList());
 
         planBatch.setChildPlanBatches(childPlanBatches);
@@ -1551,10 +1610,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        relatedPlanBatches.add(new RelatedPlanBatchDto(chosenPlanBatch, RelationType.CHILD));
+        relatedPlanBatches.add(new RelatedPlanBatchWithQuantity(chosenPlanBatch, RelationType.CHILD));
     }
 
-    public void removeRelatedPlanBatch(@NonNull RelatedPlanBatchDto relatedPlanBatch) {
+    public void removeRelatedPlanBatch(@NonNull RelatedPlanBatchWithQuantity relatedPlanBatch) {
         relatedPlanBatches.remove(relatedPlanBatch);
     }
 
@@ -1565,7 +1624,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         return relatedPlanBatches
                 .stream()
-                .map(RelatedPlanBatchDto::getQuantity)
+                .map(RelatedPlanBatchWithQuantity::getQuantity)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -1589,7 +1648,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        agentPlanBatches.forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchDto(p, RelationType.CHILD)));
+        agentPlanBatches.forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchWithQuantity(p, RelationType.CHILD)));
     }
 
     private boolean isSumChildPlanBatchesValid() {
@@ -2092,11 +2151,24 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         boolean selectedByFifo;
     }
 
-    @Value
+    @Data
     @Getter
-    public static class RelatedPlanBatchDto implements Serializable {
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class RelatedPlanBatchWithQuantity implements Serializable {
+        UUID id;
         PlanBatchDto planBatch;
         RelationType relationType;
+
+        private RelatedPlanBatchWithQuantity(PlanBatchDto planBatch, RelationType relationType) {
+            this.planBatch = planBatch;
+            this.relationType = relationType;
+        }
+
+        private RelatedPlanBatchWithQuantity(UUID id, PlanBatchDto planBatch, RelationType relationType) {
+            this.id = id;
+            this.planBatch = planBatch;
+            this.relationType = relationType;
+        }
 
         public boolean isRemovable() {
             return relationType == RelationType.CHILD;

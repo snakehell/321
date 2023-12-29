@@ -53,6 +53,16 @@ table {
       text-align: center;
     }
 
+    &.transfer-status {
+      width: 80px;
+      min-width: 80px;
+      max-width: 80px;
+      padding-left: 4px;
+      padding-right: 4px;
+      white-space: normal;
+      text-align: center;
+    }
+
     &.date {
       width: 80px;
       text-align: center;
@@ -76,6 +86,10 @@ table {
     &.short-text {
       width: 150px;
       word-wrap: break-word;
+    }
+
+    &.icon {
+      text-align: center;
     }
 
     &.text {
@@ -115,9 +129,10 @@ table {
     }
   }
 
-  .deleted {
+  .deleted,
+  .deleted:hover{
     td {
-      background-color: #ffe0e0;
+      background-color: #ffe0e0 !important;
     }
   }
 
@@ -126,8 +141,13 @@ table {
   }
 }
 
-.table-with-sticky-elements.highlight tbody tr:hover td {
-  background-color: #f9f9f9 !important;
+.table-with-sticky-elements.highlight tbody {
+  tr:hover td {
+    background-color: #f9f9f9 !important;
+  }
+  tr.deleted:hover td {
+    background-color: #ffe0e0 !important;
+  }
 }
 
 .info-row {
@@ -139,7 +159,7 @@ table {
 }
 
 .icon {
-  font-size: 1.3rem;
+  font-size: $icon-size;
 }
 
 .rejected {

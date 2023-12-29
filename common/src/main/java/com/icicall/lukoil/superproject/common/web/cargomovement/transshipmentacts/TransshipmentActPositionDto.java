@@ -4,6 +4,8 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
@@ -35,6 +37,8 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     TankerloadPositionDto tankerloadPosition;
     Boolean routeChangeIndicator;
     AmountDto amount;
+    InventoryDto inventorySurplus;
+    InventoryPositionDto inventoryPositionSurplus;
     @Builder.Default
     List<AmountDto> additionalAmounts = new ArrayList<>();
     boolean deleted;

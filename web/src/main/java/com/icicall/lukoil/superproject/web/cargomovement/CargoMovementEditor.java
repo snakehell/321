@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -20,7 +21,11 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
@@ -42,7 +47,9 @@ import org.springframework.util.StringUtils;
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -55,9 +62,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildMessageByStatus;
+import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 
@@ -71,7 +80,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final UomService uomService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final OilDensityMassConversionTableService oilDensityMassConversionTableService;
+    final TankerloadService tankerloadService;
     final ResourceBundle messagesBundle;
+    final ResourceBundle transshipmentActsBundle;
 
     @Getter
     TransshipmentActDto transshipmentAct;
@@ -80,6 +91,16 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
      * Поле хранит статус на момент открытия редактора.
      */
     ApprovalStatus previousStatus;
+
+    /**
+     * Поле показывает указан ли текущий документ в поле "Номер предыдущего плеча".
+     */
+    @Getter
+    boolean hasLinkedDocuments;
+
+    @Getter
+    @Setter
+    PlanBatchDto planBatch;
 
     @Getter
     @Setter
@@ -129,6 +150,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Getter
     @Setter
     BigDecimal massFractionChlorineSaltsMg;
+    @Getter
+    List<AdditionalDocumentType> availableAdditionalDocumentTypes;
 
     TransshipmentActPositionEditor positionEditor;
     TransshipmentActValidatorToastResolver toastResolver;
@@ -144,10 +167,13 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         this.transshipmentAct = transshipmentAct;
         this.previousStatus = transshipmentAct.getApprovalStatus();
         this.toastResolver = new TransshipmentActEditorValidatorToastResolver(messagesBundle);
+        this.hasLinkedDocuments = transshipmentActService.hasLinkedDocuments(transshipmentAct.getId());
         fillVolumes();
         fillVolumeWeightRecalculationParams();
         sortPositions();
         fillAvailableUoms();
+        updatePlanBatch();
+        fillAvailableAdditionalDocumentTypes();
         positionEditor.close();
     }
 
@@ -171,6 +197,25 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         if (transshipmentAct.getCargoType() == CargoType.OIL) {
             availableUoms = List.of(uomService.getByCode(Uom.TON), uomService.getByCode(Uom.TON_ASTM));
         }
+    }
+
+    private void updatePlanBatch() {
+        planBatch = null;
+
+        if (transshipmentAct.getCargoType() != CargoType.OIL && isSinglePlanBatch()) {
+            planBatch = activePositionsStream()
+                    .map(TransshipmentActPositionDto::getPlanBatch)
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .orElse(null);
+        }
+    }
+
+    private boolean isSinglePlanBatch() {
+        return activePositionsStream()
+                .map(TransshipmentActPositionDto::getPlanBatch)
+                .distinct()
+                .count() == 1;
     }
 
     private void updateVolumeTonUom() {
@@ -211,7 +256,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void updatePositionAdditionalTonAmount(TransshipmentActPositionDto position,
-                                                               BigDecimal newAmount) {
+                                                   BigDecimal newAmount) {
         List<AmountDto> existingAmounts = position.getAdditionalAmounts();
 
         findAmount(existingAmounts, Uom.TON).ifPresent(gostAmount ->
@@ -219,8 +264,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void addNewGostAmountToAdditionalAmounts(List<AmountDto> existingAmounts,
-                                                                AmountDto oldGostAmount,
-                                                                BigDecimal newAmount) {
+                                                     AmountDto oldGostAmount,
+                                                     BigDecimal newAmount) {
         existingAmounts.remove(oldGostAmount);
         AmountDto newGostAmount = AmountDto.builder()
                 .value(newAmount)
@@ -258,7 +303,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
     }
 
-    public void countVolumesFromPositions() {
+    private void countVolumesFromPositions() {
         if (!transshipmentAct.getPositions().isEmpty()) {
             volumeTon = activePositionsStream()
                     .map(this::getPositionVolume)
@@ -456,7 +501,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private void fillVolumeWeightRecalculationParams(List<VolumeWeightRecalculationParamDto> recalculationParams,
-                                                    boolean updateConversionTableNumber) {
+                                                     boolean updateConversionTableNumber) {
         if (updateConversionTableNumber) {
             conversionTableNumber = findRecalculationParamValue(recalculationParams,
                     OilQualityIndicator.CONVERSION_TABLE_NUMBER,
@@ -492,16 +537,16 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     private <T> T findRecalculationParamValue(List<VolumeWeightRecalculationParamDto> recalculationParams,
-                                             OilQualityIndicator oilQualityIndicator,
-                                             Function<VolumeWeightRecalculationParamDto, T> fieldExtractor) {
+                                              OilQualityIndicator oilQualityIndicator,
+                                              Function<VolumeWeightRecalculationParamDto, T> fieldExtractor) {
         return findRecalculationParam(recalculationParams, oilQualityIndicator)
                 .map(fieldExtractor)
                 .orElse(null);
     }
 
     private UomDto findRecalculationParamUom(List<VolumeWeightRecalculationParamDto> recalculationParams,
-                                            OilQualityIndicator oilQualityIndicator,
-                                            UomDto defaultUom) {
+                                             OilQualityIndicator oilQualityIndicator,
+                                             UomDto defaultUom) {
         return findRecalculationParam(recalculationParams, oilQualityIndicator)
                 .map(VolumeWeightRecalculationParamDto::getUom)
                 .orElse(defaultUom);
@@ -525,7 +570,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void removePosition(TransshipmentActPositionDto position) {
         position.setDeleted(true);
-        countVolumesFromPositions();
+        updateActFields();
     }
 
     public void addAdditionalDocument() {
@@ -665,6 +710,37 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .filter(pos -> !pos.isDeleted());
     }
 
+    public boolean isPlanBatchDisabled() {
+        return isApproved()
+                || transshipmentAct.getActType().isOutside()
+                || activePositionsStream()
+                    .findAny()
+                    .isEmpty();
+    }
+
+    public void onAdditionalDocumentTypeChange(AdditionalDocumentDto additionalDocument) {
+        if (additionalDocument.getType() == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE) {
+            additionalDocument.setNumber(transshipmentActsBundle.getString("withoutNumber"));
+            additionalDocument.setDate(additionalDocument.getStampDate());
+        }
+    }
+
+    public void onStampDateChange(AdditionalDocumentDto additionalDocument) {
+        if (additionalDocument.getType() == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE) {
+            additionalDocument.setDate(additionalDocument.getStampDate());
+        }
+    }
+
+    private void fillAvailableAdditionalDocumentTypes() {
+        if (isSeaShipment()) {
+            availableAdditionalDocumentTypes = Arrays.asList(AdditionalDocumentType.values());
+        } else {
+            availableAdditionalDocumentTypes = Arrays.stream(AdditionalDocumentType.values())
+                    .filter(type -> type != AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE)
+                    .collect(Collectors.toList());
+        }
+    }
+
     public boolean isApproved() {
         return previousStatus == ApprovalStatus.APPROVED;
     }
@@ -732,6 +808,98 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .thenComparing(pos -> pos.getPlanBatch() != null
                         ? pos.getPlanBatch().getId()
                         : null, nullsLast(naturalOrder()));
+    }
+
+    public YearMonth getShippingPeriod() {
+        if (transshipmentAct.getDate() == null) {
+            return null;
+        }
+        return YearMonth.from(transshipmentAct.getDate());
+    }
+
+    public void onGeneralPlanBatchChange() {
+        activePositionsStream()
+                .forEach(p -> p.setPlanBatch(planBatch));
+
+        if (isPositionEditorOpened()) {
+            positionEditor.resetPositionPlanBatch(planBatch);
+        }
+    }
+
+    public void onMaterialChange() {
+        if (isSeaShipment()) {
+            activePositionsStream()
+                    .forEach(p -> p.setTankerloadPosition(getSuitablePosition(p)));
+
+            if (isPositionEditorOpened()) {
+                positionEditor.updateTankerloadPositions();
+            }
+        }
+    }
+
+    private boolean isPositionEditorOpened() {
+        return positionEditor != null && positionEditor.isOpened();
+    }
+
+    public void updateActFields() {
+        updatePlanBatch();
+        updateTankerAndTransshipmentPoint();
+        countVolumesFromPositions();
+    }
+
+    private void updateTankerAndTransshipmentPoint() {
+        List<TankerloadPositionDto> tankerloadPositions = activePositionsStream()
+                .map(TransshipmentActPositionDto::getTankerloadPosition)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        if (isSeaShipment() && !CollectionUtils.isEmpty(tankerloadPositions)) {
+            if (transshipmentAct.getTransshipmentPoint() == null) {
+                transshipmentAct.setTransshipmentPoint(
+                        tankerloadPositions.stream()
+                                .map(TankerloadPositionDto::getTankerload)
+                                .map(TankerloadDto::getDeparturePoint)
+                                .findFirst()
+                                .orElse(null));
+            }
+
+            if (transshipmentAct.getTanker() == null) {
+                transshipmentAct.setTanker(
+                        tankerloadPositions.stream()
+                                .map(TankerloadPositionDto::getTankerload)
+                                .map(TankerloadDto::getTanker)
+                                .filter(Objects::nonNull)
+                                .findFirst()
+                                .orElse(null));
+            }
+        }
+    }
+
+    private TankerloadPositionDto getSuitablePosition(TransshipmentActPositionDto transshipmentActPosition) {
+        Integer planBatchId = extractField(transshipmentActPosition.getPlanBatch(), PlanBatchDto::getId);
+        UUID currentTankerloadPositionId = extractField(transshipmentActPosition.getTankerloadPosition(),
+                TankerloadPositionDto::getId);
+
+        TankerloadPositionsSearchCriteria searchCriteria =
+                buildTankerloadPositionSearchCriteria(planBatchId, currentTankerloadPositionId);
+
+        return tankerloadService.getSuitableTankerloadPosition(searchCriteria)
+                .orElse(null);
+    }
+
+    private TankerloadPositionsSearchCriteria buildTankerloadPositionSearchCriteria(Integer planBatchId,
+                                                                                    UUID currentTankerloadPositionId) {
+        return TankerloadPositionsSearchCriteria.builder()
+                .tanker(transshipmentAct.getTanker())
+                .transshipmentPoint(transshipmentAct.getTransshipmentPoint())
+                .planBatchId(planBatchId)
+                .material(transshipmentAct.getMaterial())
+                .dateSince(transshipmentAct.getDate().minusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
+                .dateTill(transshipmentAct.getDate().plusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
+                .cargoType(transshipmentAct.getCargoType())
+                .currentTankerloadPositionId(currentTankerloadPositionId)
+                .draft(false)
+                .build();
     }
 
     private void clearVolumeBarrels() {

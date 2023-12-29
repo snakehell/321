@@ -70,4 +70,9 @@ public class TransportHubService {
     public Set<TransportationRouteNodeData> findTransportRouteNodes(@NonNull Collection<UUID> routeNodesIds) {
         return transportHubs.findTransportRouteNodes(routeNodesIds);
     }
+
+    public Collection<RouteNode> findAllTransshipmentUnitsFor(@NonNull RouteNode routeNode,
+                                                              @NonNull CargoType cargoType) {
+        return transportHubs.findTransshipmentUnitsFor(routeNode.getId(), null, cargoType.name());
+    }
 }

@@ -23,4 +23,9 @@ public class Document {
      * Дата.
      */
     LocalDate date;
+
+    /**
+     * Дата штампа.
+     */
+    LocalDate stampDate;
 }

@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFin
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
@@ -41,6 +42,7 @@ public class InventoryService {
     InventoriesReportQuery inventoriesReportQuery;
     RequestedEntitiesFindQuery<Inventory> requestedEntitiesFindQuery;
     IntegrationResponseProcessableCheckQuery<Inventory> integrationResponseProcessableCheckQuery;
+    InventoryPositionsFindQuery inventoryPositionsFindQuery;
     InventoryMapper mapper;
     IntegrationRequestService integrationRequestService;
     IntegrationRequestHistoryQuery<Inventory> integrationRequestHistoryQuery;
@@ -113,5 +115,16 @@ public class InventoryService {
     public Inventory getInventoryFor(@NonNull String positionId) {
         return inventories.findInventoryBy(positionId)
                 .orElseThrow(() -> new NoSuchElementException("Unknown inventory position id " + positionId));
+    }
+
+    public InventoryDto getInventoryByPosition(@NonNull UUID positionId) {
+        return inventories.findInventoryBy(positionId.toString())
+                .map(mapper::mapToDto)
+                .orElseThrow(() -> new NoSuchElementException("Unknown inventory position id " + positionId));
+    }
+
+    public List<InventoryPositionDataDto> getInventoryPositionsForChooser(
+            @NonNull InventorySearchCriteria searchCriteria) {
+        return inventoryPositionsFindQuery.perform(searchCriteria);
     }
 }

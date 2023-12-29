@@ -41,8 +41,6 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
@@ -53,7 +51,9 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Плановые партии.
@@ -434,17 +434,8 @@ public class PlanBatch {
     @JoinColumn(name = "cargo_flow_id")
     CargoFlow cargoFlow;
 
-    @ManyToMany
-    @JoinTable(name = "related_plan_batches",
-            joinColumns = @JoinColumn(name = "plan_batch_parent_id"),
-            inverseJoinColumns = @JoinColumn(name = "plan_batch_child_id"))
-    List<PlanBatch> childPlanBatches = new ArrayList<>();
-
-    @ManyToMany
-    @JoinTable(name = "related_plan_batches",
-            joinColumns = @JoinColumn(name = "plan_batch_child_id"),
-            inverseJoinColumns = @JoinColumn(name = "plan_batch_parent_id"))
-    List<PlanBatch> parentPlanBatches = new ArrayList<>();
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "parentPlanBatch", orphanRemoval = true)
+    List<RelatedPlanBatch> childPlanBatches = new ArrayList<>();
 
     /**
      * Владелец графика (для типов партий: Комиссионная нефть с транспортировкой
@@ -462,6 +453,12 @@ public class PlanBatch {
     @JoinColumn(name = "seller_id")
     Counterparty seller;
 
+    /**
+     * Список внешних кодов документов для плановой партии.
+     */
+    @OneToMany(mappedBy = "planBatch")
+    Set<PlanBatchCode> codes = new HashSet<>();
+
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
 
@@ -471,7 +468,7 @@ public class PlanBatch {
         }
     }
 
-    public void setChildPlanBatches(Collection<PlanBatch> childPlanBatches) {
+    public void setChildPlanBatches(Collection<RelatedPlanBatch> childPlanBatches) {
         this.childPlanBatches.clear();
 
         if (childPlanBatches != null) {

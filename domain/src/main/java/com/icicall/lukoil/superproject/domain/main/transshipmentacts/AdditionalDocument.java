@@ -61,4 +61,10 @@ public class AdditionalDocument {
     @Column(name = "date", nullable = false)
     @NotNull
     LocalDate date;
+
+    /**
+     * Дата штампа.
+     */
+    @Column(name = "stamp_date")
+    LocalDate stampDate;
 }

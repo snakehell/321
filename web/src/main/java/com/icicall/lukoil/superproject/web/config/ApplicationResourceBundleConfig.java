@@ -63,4 +63,10 @@ public class ApplicationResourceBundleConfig {
     public ResourceBundle loadingInstructionsBundle() {
         return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.LoadingInstructions");
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle transshipmentActsBundle() {
+        return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.TransshipmentActs");
+    }
 }

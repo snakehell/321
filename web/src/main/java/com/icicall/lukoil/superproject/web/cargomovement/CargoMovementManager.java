@@ -25,10 +25,12 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActManagerValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage;
+import com.icicall.lukoil.superproject.web.converters.ApprovalStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
@@ -95,6 +97,9 @@ public class CargoMovementManager implements Serializable {
     List<CargoMovementReportDto> items = Collections.emptyList();
 
     @Getter
+    List<TransferStatus> actualTransferStatuses = Collections.emptyList();
+
+    @Getter
     @Setter
     boolean allSelected;
 
@@ -105,6 +110,7 @@ public class CargoMovementManager implements Serializable {
         update();
         viewIsCreated = true;
         toastResolver = new TransshipmentActManagerValidatorToastResolver(messagesBundle);
+        actualTransferStatuses = TransferStatus.getActualTransferStatuses();
     }
 
     public void update() {
@@ -118,8 +124,9 @@ public class CargoMovementManager implements Serializable {
         Consumer<List<CargoMovementReportDto>> sorter = items ->
                 items.sort(Comparator.comparing(CargoMovementReportDto::getDate, nullsLast(reverseOrder()))
                         .thenComparing(dto -> dto.getShipmentCondition().getName(), nullsLast(naturalOrder()))
-                        .thenComparing(CargoMovementReportDto::getMtrName, nullsLast(naturalOrder()))
-                        .thenComparing(dto -> dto.getOperationPoint().getName(), nullsLast(naturalOrder())));
+                        .thenComparing(dto -> extractField(dto.getActType(), TransshipmentActTypeDto::getName),
+                                nullsLast(naturalOrder()))
+                        .thenComparing(CargoMovementReportDto::getNumber, nullsLast(reverseOrder())));
 
         dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT, sorter, items, viewIsCreated);
     }
@@ -202,6 +209,15 @@ public class CargoMovementManager implements Serializable {
         transshipmentActService.exportTransshipmentActAdditionalInfo(transshipmentActId);
     }
 
+    public void delete(UUID transshipmentActId) {
+        RequestResult<TransshipmentAct> result = transshipmentActService.markDeleted(transshipmentActId);
+
+        if (result.isFailure() && !result.getMessages().isEmpty()) {
+            result.getMessages()
+                    .forEach(m -> Toasts.showError(messagesBundle.getString(m)));
+        }
+    }
+
     public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID transshipmentActId) {
         if (transshipmentActId != null) {
             return transshipmentActService.getTransshipmentActRequestHistory(transshipmentActId);
@@ -223,8 +239,8 @@ public class CargoMovementManager implements Serializable {
                 .sorted(Comparator.comparing(CargoMovementReportDto::getNumber, naturalOrder()))
                 .map(CargoMovementReportDto::getId)
                 .map(transshipmentActService::get)
-                .filter(this::isPassedValidation)
                 .peek(act -> act.setApprovalStatus(ApprovalStatus.APPROVED))
+                .filter(this::isPassedValidation)
                 .map(transshipmentActService::save)
                 .filter(requestResult -> !CollectionUtils.isEmpty(requestResult.getMessages()))
                 .forEach(this::processValidationMessage);
@@ -285,6 +301,7 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<LocalDate> sinceDateFilter;
         WorkplaceFilter<LocalDate> tillDateFilter;
         WorkplaceFilter<String> documentNumberFilter;
+        WorkplaceFilter<String> customsCargoDeclarationFilter;
         WorkplaceFilter<RouteNodeDto> operationPointFilter;
         WorkplaceFilter<RouteNodeDto> departurePointFilter;
         WorkplaceFilter<RouteNodeDto> destinationPointFilter;
@@ -292,6 +309,8 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
         WorkplaceFilter<String> shipmentVehicleNumberFilter;
         WorkplaceFilter<String> shipmentDocumentNumberFilter;
+        WorkplaceFilter<Boolean> showDeletedFilter;
+        WorkplaceFilter<ApprovalStatus> approvalStatusFilter;
 
         final User currentUser;
 
@@ -307,6 +326,7 @@ public class CargoMovementManager implements Serializable {
         LocalDate sinceDate;
         LocalDate tillDate;
         String documentNumber;
+        String customsCargoDeclaration;
         RouteNodeDto operationPoint;
         RouteNodeDto departurePoint;
         RouteNodeDto destinationPoint;
@@ -314,6 +334,8 @@ public class CargoMovementManager implements Serializable {
         List<TransferStatus> transferStatuses;
         String shipmentVehicleNumber;
         String shipmentDocumentNumber;
+        boolean showDeleted;
+        ApprovalStatus approvalStatus;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -327,7 +349,8 @@ public class CargoMovementManager implements Serializable {
                        StringFilterConverter stringFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
-                       TransferStatusesFilterConverter transferStatusesFilterConverter) {
+                       TransferStatusesFilterConverter transferStatusesFilterConverter,
+                       ApprovalStatusFilterConverter approvalStatusFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.currentUser = currentUser;
@@ -342,7 +365,8 @@ public class CargoMovementManager implements Serializable {
                     stringFilterConverter,
                     routeNodeFilterConverter,
                     transshipmentActTypesFilterConverter,
-                    transferStatusesFilterConverter);
+                    transferStatusesFilterConverter,
+                    approvalStatusFilterConverter);
 
             setFiltersValues();
         }
@@ -357,7 +381,8 @@ public class CargoMovementManager implements Serializable {
                                    StringFilterConverter stringFilterConverter,
                                    RouteNodeFilterConverter routeNodeFilterConverter,
                                    TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
-                                   TransferStatusesFilterConverter transferStatusesFilterConverter) {
+                                   TransferStatusesFilterConverter transferStatusesFilterConverter,
+                                   ApprovalStatusFilterConverter approvalStatusFilterConverter) {
 
             reportDataTypeFilter = new WorkplaceFilter<>("reportDataTypeFilter", reportDataTypeFilterConverter);
             cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
@@ -372,6 +397,8 @@ public class CargoMovementManager implements Serializable {
             sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
             documentNumberFilter = new WorkplaceFilter<>("documentNumberFilter", stringFilterConverter);
+            customsCargoDeclarationFilter = new WorkplaceFilter<>("customsCargoDeclarationFilter",
+                    stringFilterConverter);
             operationPointFilter = new WorkplaceFilter<>("operationPointFilter", routeNodeFilterConverter);
             departurePointFilter = new WorkplaceFilter<>("departurePointFilter", routeNodeFilterConverter);
             destinationPointFilter = new WorkplaceFilter<>("destinationPointFilter", routeNodeFilterConverter);
@@ -380,6 +407,8 @@ public class CargoMovementManager implements Serializable {
             transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
             shipmentVehicleNumberFilter = new WorkplaceFilter<>("shipmentVehicleNumberFilter", stringFilterConverter);
             shipmentDocumentNumberFilter = new WorkplaceFilter<>("shipmentDocumentNumberFilter", stringFilterConverter);
+            showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
+            approvalStatusFilter = new WorkplaceFilter<>("approvalStatusFilter", approvalStatusFilterConverter);
         }
 
         private void setFiltersValues() {
@@ -407,6 +436,8 @@ public class CargoMovementManager implements Serializable {
                     .orElse(DateUtils.getEndOfCurrentMonth());
             documentNumber = workplaceSettings.getFilterValue(documentNumberFilter)
                     .orElse(null);
+            customsCargoDeclaration = workplaceSettings.getFilterValue(customsCargoDeclarationFilter)
+                    .orElse(null);
             operationPoint = workplaceSettings.getFilterValue(operationPointFilter)
                     .orElse(null);
             departurePoint = workplaceSettings.getFilterValue(departurePointFilter)
@@ -420,6 +451,10 @@ public class CargoMovementManager implements Serializable {
             shipmentVehicleNumber = workplaceSettings.getFilterValue(shipmentVehicleNumberFilter)
                     .orElse(null);
             shipmentDocumentNumber = workplaceSettings.getFilterValue(shipmentDocumentNumberFilter)
+                    .orElse(null);
+            showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
+                    .orElse(false);
+            approvalStatus = workplaceSettings.getFilterValue(approvalStatusFilter)
                     .orElse(null);
         }
 
@@ -436,6 +471,7 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(sinceDateFilter, sinceDate);
             workplaceSettings.setFilterValue(tillDateFilter, tillDate);
             workplaceSettings.setFilterValue(documentNumberFilter, documentNumber);
+            workplaceSettings.setFilterValue(customsCargoDeclarationFilter, customsCargoDeclaration);
             workplaceSettings.setFilterValue(operationPointFilter, operationPoint);
             workplaceSettings.setFilterValue(departurePointFilter, departurePoint);
             workplaceSettings.setFilterValue(destinationPointFilter, destinationPoint);
@@ -443,6 +479,8 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
             workplaceSettings.setFilterValue(shipmentVehicleNumberFilter, shipmentVehicleNumber);
             workplaceSettings.setFilterValue(shipmentDocumentNumberFilter, shipmentDocumentNumber);
+            workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
+            workplaceSettings.setFilterValue(approvalStatusFilter, approvalStatus);
             workplaceSettings.save();
         }
 
@@ -474,12 +512,15 @@ public class CargoMovementManager implements Serializable {
                     .shipmentDocumentNumbers(shipmentDocumentNumbers)
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
+                    .customsCargoDeclaration(customsCargoDeclaration)
                     .operationPoint(operationPoint)
                     .departurePoint(departurePoint)
                     .destinationPoint(destinationPoint)
                     .username(currentUser.getUsername())
                     .transshipmentActTypes(transshipmentActTypes)
                     .transferStatuses(transferStatuses)
+                    .showDeleted(showDeleted)
+                    .approvalStatus(approvalStatus)
                     .build();
         }
     }

@@ -30,6 +30,7 @@ import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.Ser
 import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActValidationStrategy;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -61,6 +62,7 @@ public class UploadDocumentsImportConfig {
     PaymentDocumentSearchStrategy paymentDocumentSearchStrategy;
     PaymentDocumentMergeStrategy paymentDocumentMergeStrategy;
     PaymentDocumentSaveStrategy paymentDocumentSaveStrategy;
+    TransshipmentActValidationStrategy transshipmentActValidationStrategy;
     TransshipmentActMergeStrategy transshipmentActMergeStrategy;
     TransshipmentActService transshipmentActService;
 
@@ -105,7 +107,7 @@ public class UploadDocumentsImportConfig {
     }
 
     public Config<RouteTelegramReceiptDto, TransshipmentAct> tnTransshipmentActImportConfiguration() {
-        return new Config<>((dto, status) -> {},
+        return new Config<>(transshipmentActValidationStrategy,
                 (dto, status) -> null,
                 TransshipmentAct::new,
                 transshipmentActMergeStrategy,

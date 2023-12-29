@@ -33,6 +33,7 @@ import com.icicall.lukoil.superproject.integration.inventoryacts.ConvertInventor
 import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto;
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.integration.planbatchlinks.PlanBatchLink;
 import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
 import com.icicall.lukoil.superproject.integration.tariffsections.ConvertRouteToTariffSectionDtoStrategy;
@@ -40,7 +41,6 @@ import com.icicall.lukoil.superproject.integration.tariffsections.TariffSectionD
 import com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.transportationorders.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
-import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActPositionValidationStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.TransshipmentActAdditionalInfo;
 import com.icicall.lukoil.superproject.integration.utils.RpcSender;
@@ -79,6 +79,7 @@ public class IntegrationRequestExporterConfigFactory {
     RouteService routeService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
+    EntityValidationStrategy<TransshipmentActPosition> asTransshipmentActPositionValidationStrategy;
     @Qualifier("transportationOrderToPaymentAssignment")
     EntityValidationStrategy<TransportationOrder> asPaymentAssignmentValidationStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>>
@@ -87,6 +88,8 @@ public class IntegrationRequestExporterConfigFactory {
     EntityValidationStrategy<TransportationOrder> asRouteTelegramValidationStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<RouteTelegramDto>>
             convertTransportationOrderToRouteTelegramDtoStrategy;
+    ConvertEntityToRequestDtoStrategy<Collection<PlanBatch>, Collection<PlanBatchLink>>
+            convertPlanBatchToPlanBatchLinkStrategy;
     ResourceBundle messagesBundle;
     ObjectMapper objectMapper;
     RpcSender sender;
@@ -122,6 +125,24 @@ public class IntegrationRequestExporterConfigFactory {
                         return false;
                     }
                     return sender.send(RabbitConfig.PLAN_BATCHES_QUEUE, requestDto);
+                },
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new PlanBatchIntegrationRequestStatus(integrationRequest, e)));
+    }
+
+    public ExportConfig<Collection<PlanBatch>, IntegrationRequest, TransferDto<Collection<PlanBatchLink>>, Boolean>
+            getPlanBatchLinkExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> planBatchService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        convertPlanBatchToPlanBatchLinkStrategy),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.PLAN_BATCH_LINKS_QUEUE, requestDto);
                 },
                 buildResponseHandleStrategy(Function.identity(),
                         (e) -> new PlanBatchIntegrationRequestStatus(integrationRequest, e)));
@@ -180,7 +201,7 @@ public class IntegrationRequestExporterConfigFactory {
             getTransshipmentActExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
                 (object, exportResult) -> transshipmentActService.getRequestedEntities(object.getId()),
-                buildEntityValidationStrategy(new TransshipmentActPositionValidationStrategy(),
+                buildEntityValidationStrategy(asTransshipmentActPositionValidationStrategy,
                         Function.identity(),
                         (e) -> new TransshipmentActIntegrationRequestStatus(
                                 integrationRequest, e.getTransshipmentAct())),

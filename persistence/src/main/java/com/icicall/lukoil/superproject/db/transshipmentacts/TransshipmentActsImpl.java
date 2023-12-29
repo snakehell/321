@@ -30,7 +30,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
@@ -39,7 +41,10 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
@@ -215,6 +220,44 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.ID.notEqual(searchCriteria.getExcludedTransshipmentActId()));
         }
 
+        if (searchCriteria.getActDate() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.DATE.eq(searchCriteria.getActDate()));
+        }
+
+        if (searchCriteria.getTransshipmentPointId() != null) {
+            condition = condition.and(
+                    TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTransshipmentPointId()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getActionTypes())) {
+            List<String> actionTypeNames = searchCriteria.getActionTypes()
+                    .stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.in(actionTypeNames));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getShipmentCode())) {
+            val checkShipment = selectOne()
+                    .from(TRANSSHIPMENT_ACT_POSITIONS)
+                    .join(SHIPMENTS).on(SHIPMENTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
+                    .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false))
+                        .and(SHIPMENTS.CODE.equalIgnoreCase(searchCriteria.getShipmentCode()));
+
+            if (Boolean.TRUE.equals(searchCriteria.getOnlyFirstTransportLeg())) {
+                checkShipment.and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull());
+            }
+
+            condition = condition.and(exists(checkShipment));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getDestinationPointIds())) {
+            condition = condition.and(
+                    TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.in(searchCriteria.getDestinationPointIds()));
+        }
+
         return condition;
     }
 
@@ -264,6 +307,26 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
+    public Optional<TransshipmentAct> find(@NonNull TransshipmentActSearchCriteria searchCriteria) {
+        val numberOfFound = field("number_of_found", Integer.class);
+        val filteredActsByCondition = jooq.create()
+                .select(TRANSSHIPMENT_ACTS.ID.as(ID),
+                        count().over().as(numberOfFound))
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .where(buildCondition(searchCriteria));
+
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACTS.asterisk())
+                .from(TRANSSHIPMENT_ACTS)
+                .join(filteredActsByCondition).on(filteredActsByCondition.field(ID).eq(TRANSSHIPMENT_ACTS.ID))
+                .where(filteredActsByCondition.field(numberOfFound).eq(1));
+
+        return jooq.fetchOptional(query, TransshipmentAct.class);
+    }
+
+    @Override
     public boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds) {
         var query = selectFrom(TRANSSHIPMENT_ACT_POSITIONS)
                 .where(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.in(tankerloadPositionIds));
@@ -308,6 +371,33 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                         .and(previousActsTypes.ACTION_TYPE.eq(ActionType.RECEIPT.name()))
                         .and(previousActsTypes.OUTSIDE.isFalse()));
 
+        return jooq.fetch(query, TransshipmentActPosition.class);
+    }
+
+    @Override
+    public boolean isExists(TransshipmentActSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .where(buildCondition(searchCriteria));
+        return jooq.create().fetchExists(query);
+    }
+
+    @Override
+    public Collection<TransshipmentActPosition> getNextActPositions(Collection<UUID> shipmentIds) {
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(shipmentIds))
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name()));
         return jooq.fetch(query, TransshipmentActPosition.class);
     }
 }

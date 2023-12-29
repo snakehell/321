@@ -12,7 +12,9 @@
                        var="ActionType"/>
 
     <i:popup id="createTransshipmentActPopup"
-             title="#{applicationBundle['registerAct']}"
+             title="#{createTransshipmentActPopup.preset
+                        ? applicationBundle['createPrimaryDocumentBasedOnChosenRecords']
+                        : applicationBundle['createPrimaryDocument']}"
              styleClass="selection-popup">
 
         <h:form id="createTransshipmentActPopupForm">
@@ -83,7 +85,7 @@
                     </i:datepicker>
 
                     <i:inputText id="productChooser"
-                                 label="#{applicationBundle['material']}"
+                                 label="#{applicationBundle['product']}"
                                  value="#{createTransshipmentActPopup.mtr.name}"
                                  disabled="true"
                                  rendered="#{createTransshipmentActPopup.isAdditionalPresetFieldsAvailable()}"
@@ -129,6 +131,33 @@
                                        var="tankerloadPosition"
                                        itemLabel="#{tankerloadPositionNamingHelper.getPositionName(tankerloadPosition)}"/>
                     </i:selectOneMenu>
+                </div>
+
+                <i:selectBooleanCheckbox value="#{createTransshipmentActPopup.selectedByFifo}"
+                                         label="#{applicationBundle['selectByFifo']}"
+                                         rendered="#{createTransshipmentActPopup.preset}"
+                                         disabled="#{createTransshipmentActPopup.actType.actionType eq ActionType.RECEIPT}"
+                                         styleClass="col s12 m6">
+                    <p:ajax event="change"
+                            process="@this"
+                            update="@this createTransshipmentActPopup:createTransshipmentActPopupForm:totalMassSection"
+                            partialSubmit="true"/>
+                </i:selectBooleanCheckbox>
+
+                <div jsf:id="totalMassSection">
+                    <i:inputText id="mass"
+                                 label="#{applicationBundle['mass']}, #{applicationBundle['tonnShort']}"
+                                 value="#{createTransshipmentActPopup.totalMass}"
+                                 required="true"
+                                 rendered="#{createTransshipmentActPopup.preset and createTransshipmentActPopup.selectedByFifo}"
+                                 styleClass="col s12 m6">
+                        <p:ajax event="change"
+                                process="@this"
+                                update="mass"
+                                partialSubmit="true"/>
+                        <f:converter for="input" converterId="super.amountConverter"/>
+                        <f:validateDoubleRange for="input" minimum="0.001"/>
+                    </i:inputText>
                 </div>
             </div>
 

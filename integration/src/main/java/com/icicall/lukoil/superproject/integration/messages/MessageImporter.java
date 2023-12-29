@@ -108,6 +108,13 @@ public class MessageImporter {
                         () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
                         status);
                 break;
+            case PLAN_BATCHES_LINKS:
+                process(response,
+                        (r) -> planBatchService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        (e, c) -> planBatchService.updatePlanBatchLinksExternalCode(Integer.parseInt(e), c),
+                        () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                        status);
+                break;
             case ROUTE_TELEGRAMS:
                 process(response,
                         (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(

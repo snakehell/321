@@ -144,7 +144,7 @@
 
                     <p:column headerText="#{applicationBundle['planBatch']}"
                               styleClass="extra-short">
-                        <h:outputText value="#{position.planBatch.id}"/>
+                        <h:outputText value="#{planBatchNamingHelper.getPlanBatchName(position.planBatch)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['nominationPosition']}"
@@ -204,8 +204,9 @@
                     </p:column>
 
                     <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite() and not cargoMovementEditor.approved}">
+                              rendered="#{accessLevels.canDelete() and not cargoMovementEditor.approved and not cargoMovementEditor.hasLinkedDocuments}">
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
+                                       rendered="#{not position.deleted}"
                                        process="@this"
                                        update="positionsTable
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker

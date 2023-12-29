@@ -48,16 +48,21 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['documentType']}">
-                <i:selectOneMenu value="#{additionalDocument.type}"
+                <i:selectOneMenu id="docType"
+                                 value="#{additionalDocument.type}"
                                  required="true"
                                  styleClass="col s12 m3">
                     <f:selectItem/>
-                    <f:selectItems value="#{AdditionalDocumentType.values()}"
+                    <f:selectItems value="#{cargoMovementEditor.availableAdditionalDocumentTypes}"
                                    var="additionalDocumentType"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, additionalDocumentType)}"/>
                     <p:ajax event="change"
                             process="@this"
-                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable"
+                            listener="#{cargoMovementEditor.onAdditionalDocumentTypeChange(additionalDocument)}"
+                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docStampDate
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docNumber
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docDate
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docType"
                             partialSubmit="true"/>
                 </i:selectOneMenu>
             </p:column>
@@ -77,9 +82,25 @@
                 <i:datepicker id="docDate"
                               label=""
                               value="#{additionalDocument.date}"
+                              disabled="#{additionalDocument.type == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE}"
                               required="true">
                     <p:ajax event="change"
                             process="@this"
+                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docDate"
+                            partialSubmit="true"/>
+                </i:datepicker>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['stampDate']}"
+                      rendered="#{cargoMovementEditor.seaShipment}">
+                <i:datepicker id="docStampDate"
+                              label=""
+                              disabled="#{empty additionalDocument.type}"
+                              required="#{additionalDocument.type == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE}"
+                              value="#{additionalDocument.stampDate}">
+                    <p:ajax event="change"
+                            process="@this"
+                            listener="#{cargoMovementEditor.onStampDateChange(additionalDocument)}"
                             update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docDate"
                             partialSubmit="true"/>
                 </i:datepicker>

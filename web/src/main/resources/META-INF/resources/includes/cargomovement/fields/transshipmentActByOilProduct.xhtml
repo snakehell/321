@@ -19,7 +19,7 @@
 
     <div class="row">
         <super:materialTechnicalResourceTreeSingleChooser id="material"
-                                                          label="#{applicationBundle['material']}"
+                                                          label="#{applicationBundle['product']}"
                                                           value="#{transshipmentAct.material}"
                                                           required="true"
                                                           onChange="onMaterialChange()"
@@ -29,9 +29,26 @@
 
         <p:remoteCommand name="onMaterialChange"
                          process="@this material"
-                         actionListener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
+                         actionListener="#{cargoMovementEditor.onMaterialChange()}"
                          ignoreComponentNotFound="true"
-                         update="material tankerloadPosition"
+                         update="material positionsTable tankerloadPosition"
+                         partialSubmit="true"/>
+
+        <super:planBatchChooser id="generalPlanBatchChooser"
+                                label="#{applicationBundle['planBatch']}"
+                                value="#{cargoMovementEditor.planBatch}"
+                                cargoType="#{transshipmentAct.cargoType}"
+                                shippingPeriod="#{cargoMovementEditor.shippingPeriod}"
+                                onChange="onGeneralPlanBatchChanged();"
+                                rendered="#{transshipmentAct.shipmentCondition.pipe}"
+                                disabled="#{cargoMovementEditor.planBatchDisabled}"
+                                styleClass="col s12 m6"/>
+
+        <p:remoteCommand name="onGeneralPlanBatchChanged"
+                         process="@this generalPlanBatchChooser"
+                         actionListener="#{cargoMovementEditor.onGeneralPlanBatchChange()}"
+                         ignoreComponentNotFound="true"
+                         update="generalPlanBatchChooser positionPlanBatchChooser positionsTable tankerloadPosition"
                          partialSubmit="true"/>
 
         <super:tankerChooser id="tanker"
@@ -67,6 +84,18 @@
                      disabled="true"
                      styleClass="col s12 m3">
             <f:converter for="input" converterId="super.amountConverter"/>
+        </i:inputText>
+
+        <i:inputText id="volumeTonDocument"
+                     value="#{transshipmentAct.documentValue}"
+                     label="#{applicationBundle['documentMassNet']}, #{applicationBundle['tonnShort']}"
+                     disabled="#{cargoMovementEditor.approved}"
+                     styleClass="col s12 m3">
+            <f:converter for="input" converterId="super.amountConverter"/>
+            <p:ajax event="change"
+                    process="@this"
+                    update="volumeTonDocument"
+                    partialSubmit="true"/>
         </i:inputText>
     </div>
 
@@ -118,6 +147,12 @@
                         </p:commandLink>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['planBatch']}"
+                              rendered="#{transshipmentAct.shipmentCondition.pipe}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{planBatchNamingHelper.getPlanBatchName(position.planBatch)}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['nominationPosition']}"
                               rendered="#{cargoMovementEditor.seaShipment}"
                               styleClass="extra-short">
@@ -144,6 +179,11 @@
                     <p:column headerText="#{applicationBundle['shipmentDate']}"
                               styleClass="date">
                         <h:outputText value="#{position.shipment.shipmentDate}"/>
+                    </p:column>
+
+                    <p:column headerText="#{applicationBundle['surplus']}"
+                              styleClass="extra-short">
+                        <h:outputText value="#{inventoryPositionNamingHelper.getFormattedData(position)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['containerNumber']}"
@@ -177,14 +217,16 @@
                     </p:column>
 
                     <p:column styleClass="action"
-                              rendered="#{accessLevels.canWrite() and not cargoMovementEditor.approved}">
+                              rendered="#{accessLevels.canDelete() and not cargoMovementEditor.approved and not cargoMovementEditor.hasLinkedDocuments}">
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
+                                       rendered="#{not position.deleted}"
                                        process="@this"
                                        update="positionsTable
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:material
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
-                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon"
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalPlanBatchChooser"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
                                        message="#{portalBundle['deleteConfirmation']}"/>

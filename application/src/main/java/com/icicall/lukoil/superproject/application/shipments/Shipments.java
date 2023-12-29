@@ -14,6 +14,8 @@ public interface Shipments {
 
     Optional<Shipment> findByCode(String code);
 
+    Optional<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria);
+
     Collection<Shipment> getAllByTicketCode(String ticketCode);
 
     Shipment add(Shipment shipment);
