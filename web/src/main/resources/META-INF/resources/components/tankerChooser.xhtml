@@ -51,8 +51,18 @@
 
                 <div class="row">
                     <i:inputText value="#{cc.nameTemplate}"
-                                 label="#{applicationBundle['nameOrIMO']}"
-                                 styleClass="col s12 m6 xl12">
+                                 label="#{applicationBundle['name']}"
+                                 styleClass="col s12 m4">
+                    </i:inputText>
+
+                    <i:inputText value="#{cc.imo}"
+                                 label="#{applicationBundle['imo']}"
+                                 styleClass="col s12 m4">
+                    </i:inputText>
+
+                    <i:inputText value="#{cc.mmsi}"
+                                 label="#{applicationBundle['mmsi']}"
+                                 styleClass="col s12 m4">
                     </i:inputText>
                 </div>
             </i:chooser>

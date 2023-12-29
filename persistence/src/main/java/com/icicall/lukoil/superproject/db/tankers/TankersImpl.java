@@ -93,12 +93,23 @@ public class TankersImpl implements Tankers {
     private Condition buildCondition(TankerSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
-        if (StringUtils.hasText(searchCriteria.getTemplate())) {
-            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getTemplate());
+        if (StringUtils.hasText(searchCriteria.getName())) {
+            val nameTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getName().trim());
 
-            condition = condition.and(TANKERS.NAME.likeIgnoreCase(template))
-                    .or(TANKERS.NAME_RU.likeIgnoreCase(template))
-                    .or(TANKERS.IMO.cast(String.class).like(template));
+            condition = condition.and(TANKERS.NAME.likeIgnoreCase(nameTemplate))
+                    .or(TANKERS.NAME_RU.likeIgnoreCase(nameTemplate));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getImo())) {
+            val imoTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getImo().trim());
+
+            condition = condition.and(TANKERS.IMO.cast(String.class).like(imoTemplate));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getMmsi())) {
+            val mmsiTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getMmsi().trim());
+
+            condition = condition.and(TANKERS.MMSI.cast(String.class).like(mmsiTemplate));
         }
 
         if (searchCriteria.isOnlyActive()) {
