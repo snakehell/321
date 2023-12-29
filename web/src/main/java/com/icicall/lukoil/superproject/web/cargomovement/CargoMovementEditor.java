@@ -905,12 +905,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private void clearVolumeBarrels() {
         volumeBarrels = null;
 
-        if (!CollectionUtils.isEmpty(transshipmentAct.getPositions())) {
-            UomDto barrel = uomService.getByCode(Uom.BARREL);
-
-            transshipmentAct.getPositions()
-                    .forEach(pos -> pos.getAdditionalAmounts()
-                            .removeIf(additionalAmount -> additionalAmount.getUom().equals(barrel)));
-        }
+        transshipmentAct.getPositions()
+                .forEach(pos -> pos.getAdditionalAmounts()
+                        .removeIf(additionalAmount -> additionalAmount.getUom().getCode().equals(Uom.BARREL)));
     }
 }
