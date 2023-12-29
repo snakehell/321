@@ -18,8 +18,16 @@
                     <f:facet name="filters">
                         <div class="row">
                             <i:inputText styleClass="col s12 m6 xl12"
-                                         label="#{portalBundle['search']}"
-                                         value="#{tankersManager.filters.template}"/>
+                                         label="#{applicationBundle['name']}"
+                                         value="#{tankersManager.filters.name}"/>
+
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{applicationBundle['imo']}"
+                                         value="#{tankersManager.filters.imo}"/>
+
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{applicationBundle['mmsi']}"
+                                         value="#{tankersManager.filters.mmsi}"/>
                         </div>
                     </f:facet>
 

@@ -6,8 +6,9 @@ import lombok.Value;
 @Value
 @Builder
 public class TankerSearchCriteria {
-    String template;
     String name;
+    String imo;
+    String mmsi;
     String subSubType;
     @Builder.Default
     boolean onlyActive = true;

@@ -25,9 +25,14 @@ public class TankerChooserManager {
     ResourceBundle messagesBundle;
 
     public List<TankerDto> search(@NonNull TankerSearchCriteria searchCriteria) {
-        String searchTemplate = searchCriteria.getTemplate();
+        String name = searchCriteria.getName();
+        String imo = searchCriteria.getImo();
+        String mmsi = searchCriteria.getMmsi();
 
-        if (!StringUtils.hasText(searchTemplate) || searchTemplate.length() < 3) {
+        if ((!StringUtils.hasText(name) || name.length() < 3)
+                && (!StringUtils.hasText(imo) || imo.length() < 3)
+                && (!StringUtils.hasText(mmsi) || mmsi.length() < 3)) {
+
             Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return Collections.emptyList();
         }

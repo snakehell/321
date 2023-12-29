@@ -78,11 +78,15 @@ public class TankersManager implements Serializable {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        String template;
+        String name;
+        String imo;
+        String mmsi;
 
         public TankerSearchCriteria toSearchCriteria() {
             return TankerSearchCriteria.builder()
-                    .template(template)
+                    .name(name)
+                    .imo(imo)
+                    .mmsi(mmsi)
                     .build();
         }
     }

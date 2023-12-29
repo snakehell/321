@@ -11,7 +11,9 @@ public class TankerChooser extends UINamingContainer {
 
     public TankerSearchCriteria getSearchCriteria() {
         return TankerSearchCriteria.builder()
-                .template(getNameTemplate())
+                .name(getNameTemplate())
+                .imo(getImo())
+                .mmsi(getMmsi())
                 .draft(isDraft())
                 .build();
     }
@@ -24,12 +26,30 @@ public class TankerChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.nameTemplate, nameTemplate);
     }
 
+    public String getImo() {
+        return (String) getStateHelper().get(PropertyKeys.imo);
+    }
+
+    public void setImo(String imo) {
+        getStateHelper().put(PropertyKeys.imo, imo);
+    }
+
+    public String getMmsi() {
+        return (String) getStateHelper().get(PropertyKeys.mmsi);
+    }
+
+    public void setMmsi(String mmsi) {
+        getStateHelper().put(PropertyKeys.mmsi, mmsi);
+    }
+
     private Boolean isDraft() {
         return (Boolean) getStateHelper().eval(PropertyKeys.draft);
     }
 
     private enum PropertyKeys {
         nameTemplate,
+        imo,
+        mmsi,
         draft
     }
 }
