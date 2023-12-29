@@ -170,7 +170,7 @@ public class TransshipmentActDispatchMergeStrategy
         }
 
         if (entity.getShipmentCondition().getTransportationType() == TransportationType.WATER) {
-            Optional<Tanker> foundTanker = findTanker(actDto, status);
+            Optional<Tanker> foundTanker = findTanker(actDto);
             if (foundTanker.isPresent()) {
                 entity.setTanker(foundTanker.get());
             } else {
@@ -310,28 +310,29 @@ public class TransshipmentActDispatchMergeStrategy
                                 shipmentCondition.getCode())));
     }
 
-    private Optional<Tanker> findTanker(TransshipmentActUploadDto dto, Builder<TransshipmentAct> status) {
+    private Optional<Tanker> findTanker(TransshipmentActUploadDto dto) {
         if (StringUtils.hasText(dto.getVehicleNumber())) {
-            try {
-                Integer code = Integer.parseInt(dto.getVehicleNumber());
-                return Optionals.firstNonEmpty(() -> findTankerById(code),
-                        () -> findTankerByImo(code));
-            } catch (NumberFormatException e) {
-                status.addValidationError("vehicleNumber",
-                        "Illegal tanker code " + dto.getVehicleNumber());
-                return Optional.empty();
-            }
+
+            String code = dto.getVehicleNumber();
+
+            return Optionals.firstNonEmpty(() -> findTankerById(code),
+                    () -> findTankerByImo(code));
         }
         return Optional.empty();
     }
 
-    private Optional<Tanker> findTankerById(Integer code) {
-        return tankerService.find(TankerSearchCriteria.builder()
-                .id(code)
-                .build());
+    private Optional<Tanker> findTankerById(String code) {
+        try {
+            return tankerService.find(TankerSearchCriteria.builder()
+                    .id(Integer.parseInt(code))
+                    .build());
+        } catch (NumberFormatException e) {
+            log.error("Code {} can't be used as tanker id", code);
+            return Optional.empty();
+        }
     }
 
-    private Optional<Tanker> findTankerByImo(Integer code) {
+    private Optional<Tanker> findTankerByImo(String code) {
         return tankerService.find(TankerSearchCriteria.builder()
                 .imo(code)
                 .build());
