@@ -131,17 +131,15 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         this.tankerload = tankerload;
         this.activeTabIndex = 0;
 
+        loadingInstructionEditor.close();
+        loadingInstructionsRows.clear();
+
         fillActualLoadingData();
         fillVolumes();
         fillRelatedShipments();
 
         if (tankerload.getCargoType() == CargoType.OIL) {
             fillLoadingInstructionsTable();
-
-            String elementId = "tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:closeInstructionEditorButton";
-            String request = "if(document.getElementById('" + elementId + "')){"
-                    + "document.getElementById('" + elementId + "').click();}";
-            Ajax.oncomplete(request);
         }
     }
 
@@ -205,9 +203,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void fillLoadingInstructionsTable() {
-        loadingInstructionsRows.clear();
-
-        List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions().stream()
+        List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions()
+                .stream()
                 .map(TankerloadPositionDto::getPlanBatch)
                 .filter(Objects::nonNull)
                 .map(PlanBatchDto::getCustomer)
@@ -221,7 +218,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .collect(Collectors.toList());
 
         uniqueSortedBuyers.forEach(b -> {
-            LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstructions().stream()
+            LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstructions()
+                    .stream()
                     .filter(li -> li.getCustomer().equals(b))
                     .findFirst()
                     .orElse(null);
