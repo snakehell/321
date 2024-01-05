@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.DataTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.UploadDocumentSourceConverter;
 import com.icicall.lukoil.superproject.db.converters.UploadDocumentStatusConverter;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -35,6 +36,7 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
     public List<UploadDocumentEventDto> perform(SearchCriteria searchCriteria) {
         val dataTypeConverter = new DataTypeConverter();
         val uploadDocumentStatusConverter = new UploadDocumentStatusConverter();
+        val uploadDocumentSourceConverter = new UploadDocumentSourceConverter();
 
         return jooq.create()
                 .select(UPLOAD_DOCUMENT_EVENTS.ID,
@@ -48,7 +50,8 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
                         UPLOAD_DOCUMENT_EVENTS.UPLOAD_TIMESTAMP,
                         UPLOAD_DOCUMENT_EVENTS.PROCESSED_USERNAME,
                         UPLOAD_DOCUMENT_EVENTS.PROCESSED_TIMESTAMP,
-                        UPLOAD_DOCUMENT_EVENTS.UPLOAD_DOCUMENT_HEADER_ID)
+                        UPLOAD_DOCUMENT_EVENTS.UPLOAD_DOCUMENT_HEADER_ID,
+                        UPLOAD_DOCUMENT_EVENTS.SOURCE)
                 .from(UPLOAD_DOCUMENT_EVENTS)
                 .where(buildCondition(searchCriteria))
                 .fetch(row -> UploadDocumentEventDto.builder()
@@ -64,8 +67,8 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
                         .processedUsername(row.get(UPLOAD_DOCUMENT_EVENTS.PROCESSED_USERNAME))
                         .processedTimestamp(row.get(UPLOAD_DOCUMENT_EVENTS.PROCESSED_TIMESTAMP))
                         .uploadDocumentHeaderId(row.get(UPLOAD_DOCUMENT_EVENTS.UPLOAD_DOCUMENT_HEADER_ID))
-                        .build()
-                );
+                        .source(row.get(UPLOAD_DOCUMENT_EVENTS.SOURCE, uploadDocumentSourceConverter))
+                        .build());
     }
 
     private Condition buildCondition(SearchCriteria searchCriteria) {

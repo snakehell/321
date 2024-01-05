@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.mail.uploader;
 import com.icicall.lukoil.superproject.application.uploads.mail.UploadMessageService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventSource;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.mail.AttachmentDto;
 import com.icicall.lukoil.superproject.common.uploads.mail.UploadMessageDto;
@@ -86,6 +87,7 @@ public class MessageProcessor {
                 .uploadUsername(email)
                 .uploadTimestamp(uploadTimestamp)
                 .uploadDocumentHeaderId(attachment.getUploadDocumentHeaderId())
+                .source(UploadDocumentEventSource.OUTSIDE_LOAD)
                 .build();
 
         Collection<UploadResult.Message> uploadResult =

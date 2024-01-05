@@ -59,6 +59,11 @@ public class UploadDocumentEvent {
     @NotNull
     Status status;
 
+    @Column(name = "source", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    Source source;
+
     @Column(name = "created_timestamp", updatable = false)
     @CreatedDate
     Instant createdTimestamp;
@@ -82,5 +87,10 @@ public class UploadDocumentEvent {
         PARSING_ERROR,
         PROCESSING_ERROR,
         SUCCESS
+    }
+
+    public enum Source {
+        MANUAL_LOAD,
+        OUTSIDE_LOAD
     }
 }
