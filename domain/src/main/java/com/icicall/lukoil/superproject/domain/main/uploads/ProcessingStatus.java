@@ -29,6 +29,9 @@ public class ProcessingStatus {
     @Column(name = "processing_status", nullable = false)
     Status status;
 
+    /**
+     * Дата и время проставления статуса.
+     */
     @Column(name = "processing_timestamp", nullable = false)
     @NotNull
     Instant timestamp;
@@ -40,6 +43,8 @@ public class ProcessingStatus {
     String description;
 
     public enum Status {
+        UPLOAD_FAILED,
+        UPLOADED,
         FAILED,
         PROCESSED
     }

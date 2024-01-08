@@ -1,15 +1,10 @@
 package com.icicall.lukoil.superproject.upload.files.importer;
 
-import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContentMapper;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContents;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
-import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEvents;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.uploads.ProcessingStatus;
@@ -18,7 +13,6 @@ import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -39,11 +33,9 @@ import java.util.UUID;
 public class UploadDocumentImporter {
     UploadConfigurationService uploadConfigurationService;
     UploadDocumentEventService uploadDocumentEventService;
-    UploadDocumentEvents uploadDocumentEvents;
     UploadDocumentContents uploadDocumentContents;
     UploadDocumentEventMapper mapper;
     UploadDocumentContentMapper uploadDocumentContentMapper;
-    ApplicationEventPublisher publisher;
     UploadDocumentParseProcessor parser;
     UploadDocumentImportProcessor importer;
 
@@ -52,7 +44,7 @@ public class UploadDocumentImporter {
             UploadDocumentEventDto uploadDocumentEventDto,
             byte[] content) {
 
-        List<UploadConfigurationDto<UploadDocumentContentDto>> uploadConfigurations =
+        List<UploadConfigurationDto<T>> uploadConfigurations =
                 uploadConfigurationService.find(uploadDocumentEventDto.getDataType());
 
         return doImport(uploadDocumentEventDto, uploadConfigurations, content);
@@ -90,23 +82,19 @@ public class UploadDocumentImporter {
         } else {
             importResults = importer.process(parsingResult.getObject(), uploadDocumentEventDto.getDataType());
             importResults.forEach(r -> messages.addAll(r.getMessages()));
+
+            uploadDocumentEventDto.setStatus(resolveProcessingStatus(importResults));
+            uploadDocumentEventDto.setProcessedTimestamp(LocalDateTime.now());
         }
 
-        if (hasErrors(importResults)) {
-            uploadDocumentEventDto.setStatus(UploadDocumentEventStatus.PROCESSING_ERROR);
-        } else {
-            uploadDocumentEventDto.setStatus(UploadDocumentEventStatus.SUCCESS);
-        }
-
-        uploadDocumentEventDto.setProcessedTimestamp(LocalDateTime.now());
         uploadDocumentEventDto.setDescription(buildDescription(parsingResult, importResults));
 
         UploadDocumentEvent savedUploadDocumentEvent =
-                uploadDocumentEvents.add(mapper.mapToEntity(uploadDocumentEventDto));
+                uploadDocumentEventService.save(mapper.mapToEntity(uploadDocumentEventDto));
 
         addProcessingStatus(parsingResult, savedUploadDocumentEvent, importResults);
 
-        saveUploadedFile(uploadDocumentEventDto, content);
+        uploadDocumentEventService.saveUploadedFile(uploadDocumentEventDto, content);
 
         return messages;
     }
@@ -118,45 +106,31 @@ public class UploadDocumentImporter {
         Collection<UploadResult.Message> messages = new ArrayList<>();
         importResults.forEach(r -> messages.addAll(r.getMessages()));
 
-        if (hasErrors(importResults)) {
-            uploadDocumentEventDto.setStatus(UploadDocumentEventStatus.PROCESSING_ERROR);
-        } else {
-            uploadDocumentEventDto.setStatus(UploadDocumentEventStatus.SUCCESS);
-        }
+        uploadDocumentEventDto.setStatus(resolveProcessingStatus(importResults));
 
         uploadDocumentEventDto.setProcessedTimestamp(LocalDateTime.now());
         uploadDocumentEventDto.setDescription(buildDescription(importResults));
 
         UploadDocumentEvent savedUploadDocumentEvent =
-                uploadDocumentEvents.add(mapper.mapToEntity(uploadDocumentEventDto));
+                uploadDocumentEventService.save(mapper.mapToEntity(uploadDocumentEventDto));
 
         addProcessingStatus(data, savedUploadDocumentEvent, importResults);
 
         return messages;
     }
 
+    private UploadDocumentEventStatus resolveProcessingStatus(Collection<UploadResult<UUID>> importResults) {
+        if (hasErrors(importResults)) {
+            return UploadDocumentEventStatus.PROCESSING_ERROR;
+        } else {
+            return UploadDocumentEventStatus.SUCCESS;
+        }
+    }
+
     private <T> boolean hasErrors(Collection<UploadResult<T>> uploadResults) {
         return Objects.requireNonNullElse(uploadResults, Collections.<UploadResult<T>>emptyList())
                 .stream()
                 .anyMatch(UploadResult::hasErrors);
-    }
-
-    private void saveUploadedFile(UploadDocumentEventDto uploadDocumentEventDto, byte[] content) {
-        UploadDocumentHeaderDto uploadDocumentHeaderDto = UploadDocumentHeaderDto.builder()
-                .id(uploadDocumentEventDto.getUploadDocumentHeaderId())
-                .fileName(uploadDocumentEventDto.getFileName())
-                .contentType(uploadDocumentEventDto.getContentType())
-                .description(uploadDocumentEventDto.getDescription())
-                .state(UploadDocumentState.CREATED)
-                .dataType(uploadDocumentEventDto.getDataType())
-                .username(uploadDocumentEventDto.getUploadUsername())
-                .build();
-        UploadDocumentDto uploadDocumentDto = UploadDocumentDto.builder()
-                .header(uploadDocumentHeaderDto)
-                .content(content)
-                .build();
-
-        publisher.publishEvent(new SaveUploadedFileEvent(uploadDocumentDto));
     }
 
     private String buildDescription(Collection<UploadResult<UUID>> importResult) {
@@ -204,7 +178,7 @@ public class UploadDocumentImporter {
                     String description = parsingMessage;
 
                     if (parsingFailed) {
-                        status = ProcessingStatus.Status.FAILED;
+                        status = ProcessingStatus.Status.UPLOAD_FAILED;
                     } else {
                         Optional<UploadResult<UUID>> dtoImportResult = importResults.stream()
                                 .filter(r -> Objects.equals(r.getObject(), f.getId()))

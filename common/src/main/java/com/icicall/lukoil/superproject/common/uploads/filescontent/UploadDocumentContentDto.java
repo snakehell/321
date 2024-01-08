@@ -40,6 +40,8 @@ public interface UploadDocumentContentDto {
     void setProcessingDescription(String processingDescription);
 
     enum Status {
+        UPLOAD_FAILED,
+        UPLOADED,
         FAILED,
         PROCESSED
     }

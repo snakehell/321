@@ -36,6 +36,7 @@ public class UploadDocumentEventDto {
     String processedUsername;
     LocalDateTime processedTimestamp;
     UUID uploadDocumentHeaderId;
+    boolean suspended = false;
 
     public String getUploadedInfo() {
         return buildInfo(uploadUsername, uploadTimestamp);

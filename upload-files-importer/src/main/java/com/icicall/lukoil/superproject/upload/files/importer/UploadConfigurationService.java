@@ -25,17 +25,17 @@ public class UploadConfigurationService {
 
     UploadConfigurations uploadConfigurations;
 
-    public List<UploadConfigurationDto<UploadDocumentContentDto>> find(DataType dataType) {
+    public <T extends UploadDocumentContentDto> List<UploadConfigurationDto<T>> find(DataType dataType) {
         if (dataType == null) {
             return Collections.emptyList();
         }
         return uploadConfigurations.find(dataType)
                 .stream()
-                .map(c -> convert(dataType, c))
+                .<UploadConfigurationDto<T>>map(c -> convert(dataType, c))
                 .collect(Collectors.toList());
     }
 
-    private UploadConfigurationDto<UploadDocumentContentDto> convert(DataType dataType,
+    private <T extends UploadDocumentContentDto> UploadConfigurationDto<T> convert(DataType dataType,
                                                                      UploadConfiguration configuration) {
         Collection<UploadConfigurationValueDto> values = configuration.getValues()
                 .stream()
