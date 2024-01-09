@@ -179,16 +179,20 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
             condition =
                     condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
         }
+
         if (searchCriteria.getMtrNode() != null) {
             condition = condition.and(SHIPMENTS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
         }
+
         if (searchCriteria.getManufacturer() != null) {
             condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getManufacturer().getId()));
         }
+
         if (searchCriteria.getShipmentCondition() != null) {
             condition =
                     condition.and(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
         }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())) {
             val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
 
@@ -203,6 +207,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 condition = condition.and(lower(SHIPMENTS.ROUTE_TELEGRAM_NUMBER).in(routeTelegrams));
             }
         }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())) {
             val vehicleNumbers = searchCriteria.getVehicleNumbers()
                     .stream()
@@ -212,12 +217,15 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
 
             condition = condition.and(lower(SHIPMENTS.VEHICLE_NUMBER).in(vehicleNumbers));
         }
+
         if (searchCriteria.getSinceDate() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getSinceDate()));
         }
+
         if (searchCriteria.getTillDate() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.le(searchCriteria.getTillDate()));
         }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getDocumentNumbers())) {
             val documentNumbersFilter = searchCriteria.getDocumentNumbers();
 
@@ -232,14 +240,17 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 condition = condition.and(lower(SHIPMENTS.WAYBILL_NUMBER).in(documentNumbers));
             }
         }
+
         if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
             val customsCargoDeclarationTemplate =
                     QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomsCargoDeclaration().trim());
             condition = condition.and(SHIPMENTS.CCD.likeIgnoreCase(customsCargoDeclarationTemplate));
         }
+
         if (searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.eq(searchCriteria.getDeparturePoint().getId()));
         }
+
         if (searchCriteria.getDestinationPoint() != null) {
             condition =
                     condition.and(SHIPMENTS.DESTINATION_STATION_ID.eq(searchCriteria.getDestinationPoint().getId()));

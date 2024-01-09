@@ -205,6 +205,10 @@ public class CargoMovementManager implements Serializable {
         return filters.getShipmentCondition() != null && filters.getShipmentCondition().isPipe();
     }
 
+    public boolean isShipmentConditionRiver() {
+        return filters.getShipmentCondition() != null && filters.getShipmentCondition().isRiver();
+    }
+
     public void exportTransshipmentActAdditionalInfo(UUID transshipmentActId) {
         transshipmentActService.exportTransshipmentActAdditionalInfo(transshipmentActId);
     }
@@ -311,6 +315,8 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<String> shipmentDocumentNumberFilter;
         WorkplaceFilter<Boolean> showDeletedFilter;
         WorkplaceFilter<ApprovalStatus> approvalStatusFilter;
+        WorkplaceFilter<String> planBatchFilter;
+        WorkplaceFilter<String> idFilter;
 
         final User currentUser;
 
@@ -336,6 +342,8 @@ public class CargoMovementManager implements Serializable {
         String shipmentDocumentNumber;
         boolean showDeleted;
         ApprovalStatus approvalStatus;
+        String planBatch;
+        String id;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -409,6 +417,8 @@ public class CargoMovementManager implements Serializable {
             shipmentDocumentNumberFilter = new WorkplaceFilter<>("shipmentDocumentNumberFilter", stringFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
             approvalStatusFilter = new WorkplaceFilter<>("approvalStatusFilter", approvalStatusFilterConverter);
+            planBatchFilter = new WorkplaceFilter<>("planBatchFilter", stringFilterConverter);
+            idFilter = new WorkplaceFilter<>("idFilter", stringFilterConverter);
         }
 
         private void setFiltersValues() {
@@ -456,6 +466,10 @@ public class CargoMovementManager implements Serializable {
                     .orElse(false);
             approvalStatus = workplaceSettings.getFilterValue(approvalStatusFilter)
                     .orElse(null);
+            planBatch = workplaceSettings.getFilterValue(planBatchFilter)
+                    .orElse(null);
+            id = workplaceSettings.getFilterValue(idFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -481,6 +495,8 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(shipmentDocumentNumberFilter, shipmentDocumentNumber);
             workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.setFilterValue(approvalStatusFilter, approvalStatus);
+            workplaceSettings.setFilterValue(planBatchFilter, planBatch);
+            workplaceSettings.setFilterValue(idFilter, id);
             workplaceSettings.save();
         }
 
@@ -496,6 +512,10 @@ public class CargoMovementManager implements Serializable {
                     Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
             val shipmentDocumentNumbers = StringUtils.split(shipmentDocumentNumber,
                     Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val planBatches = StringUtils.split(planBatch,
+                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val ids = StringUtils.split(id,
+                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
 
             return CargoMovementSearchCriteria.builder()
                     .reportDataType(reportDataType)
@@ -510,6 +530,8 @@ public class CargoMovementManager implements Serializable {
                     .documentNumbers(documentNumbers)
                     .shipmentVehicleNumbers(shipmentVehicleNumbers)
                     .shipmentDocumentNumbers(shipmentDocumentNumbers)
+                    .planBatches(planBatches)
+                    .ids(ids)
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
                     .customsCargoDeclaration(customsCargoDeclaration)

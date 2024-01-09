@@ -311,16 +311,20 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
             condition =
                     condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
         }
+
         if (searchCriteria.getMtrNode() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
         }
+
         if (searchCriteria.getShipmentCondition() != null) {
             condition = condition.and(
                     TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
         }
+
         if (searchCriteria.getTanker() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
         }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())) {
             val vehicleNumbers = searchCriteria.getVehicleNumbers()
                     .stream()
@@ -331,15 +335,33 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
             condition = condition.and(
                     lower(TRANSSHIPMENT_ACTS.VEHICLE_NUMBER).in(vehicleNumbers));
         }
+
         if (searchCriteria.getOperation() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.OPERATION.eq(searchCriteria.getOperation().name()));
         }
+
         if (searchCriteria.getSinceDate() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.DATE.ge(searchCriteria.getSinceDate()));
         }
+
         if (searchCriteria.getTillDate() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getTillDate()));
         }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
+            val idsFilter = searchCriteria.getIds();
+            if (idsFilter.size() == 1) {
+                val idTemplate = QueryUtils.getPatternToLikeCondition(idsFilter.get(0).trim());
+                condition = condition.and(TRANSSHIPMENT_ACTS.ID.cast(String.class).likeIgnoreCase(idTemplate));
+            } else {
+                val ids = idsFilter.stream()
+                        .map(s -> s.trim().toLowerCase())
+                        .distinct()
+                        .collect(Collectors.toList());
+                condition = condition.and(TRANSSHIPMENT_ACTS.ID.cast(String.class).in(ids));
+            }
+        }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getDocumentNumbers())) {
             val documentNumbersFilter = searchCriteria.getDocumentNumbers();
 
@@ -354,25 +376,30 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 condition = condition.and(lower(TRANSSHIPMENT_ACTS.NUMBER).in(documentNumbers));
             }
         }
+
         if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
             val customsCargoDeclarationTemplate =
                     QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomsCargoDeclaration().trim());
             condition = condition.and(TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION
                     .likeIgnoreCase(customsCargoDeclarationTemplate));
         }
+
         if (searchCriteria.getOperationPoint() != null) {
             condition = condition.and(
                     TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getOperationPoint().getId()));
         }
+
         if (searchCriteria.getDestinationPoint() != null) {
             condition = condition.and(
                     TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(searchCriteria.getDestinationPoint().getId()));
         }
+
         if (searchCriteria.getOilType() != null
                 || searchCriteria.getManufacturer() != null
                 || !CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())
                 || !CollectionUtils.isEmpty(searchCriteria.getShipmentVehicleNumbers())
                 || !CollectionUtils.isEmpty(searchCriteria.getShipmentDocumentNumbers())
+                || !CollectionUtils.isEmpty(searchCriteria.getPlanBatches())
                 || searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(addPositionCondition(searchCriteria));
         }
@@ -413,11 +440,13 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         if (searchCriteria.getOilType() != null) {
             condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
         }
+
         if (searchCriteria.getManufacturer() != null) {
             condition = condition.and(
                     coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID)
                             .eq(searchCriteria.getManufacturer().getId()));
         }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())) {
             val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
             if (routeTelegramsFilter.size() == 1) {
@@ -431,6 +460,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 condition = condition.and(lower(PB_ROUTE_TELEGRAM_NUMBERS).in(routeTelegrams));
             }
         }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getShipmentDocumentNumbers())) {
             val shipmentDocumentNumbersFilter = searchCriteria.getShipmentDocumentNumbers();
 
@@ -446,6 +476,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 condition = condition.and(lower(SHIPMENTS.WAYBILL_NUMBER).in(shipmentDocumentNumbers));
             }
         }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getShipmentVehicleNumbers())) {
             val shipmentVehicleNumbers = searchCriteria.getShipmentVehicleNumbers()
                     .stream()
@@ -455,10 +486,26 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
             condition = condition.and(lower(SHIPMENTS.VEHICLE_NUMBER).in(shipmentVehicleNumbers));
         }
+
         if (searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(
                     coalesce(SHIPMENTS.DEPARTURE_STATION_ID, PLAN_BATCHES.DEPARTURE_POINT_ID)
                             .eq(searchCriteria.getDeparturePoint().getId()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getPlanBatches())) {
+            val planBatchesFilter = searchCriteria.getPlanBatches();
+            if (planBatchesFilter.size() == 1) {
+                val planBatchTemplate = QueryUtils.getPatternToLikeCondition(planBatchesFilter.get(0).trim());
+                condition = condition.and(PLAN_BATCHES.ID.cast(String.class)
+                        .like(planBatchTemplate));
+            } else {
+                val planBatches = planBatchesFilter.stream()
+                        .map(s -> s.trim())
+                        .distinct()
+                        .collect(Collectors.toList());
+                condition = condition.and(PLAN_BATCHES.ID.cast(String.class).in(planBatches));
+            }
         }
 
         return exists(selectOne()
