@@ -1104,29 +1104,30 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             tankerloadValidationFieldsChanged = true;
         }
 
-        if ((planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PURCHASING_BATCH)
-                && producerChanged) {
+        if (producerChanged) {
+            if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
+                    || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                    || planBatch.getPlanBatchType() == PURCHASING_BATCH) {
 
-            purchaseContractData = null;
-            planBatch.setPurchaseContract(null);
-            planBatch.setPurchaseContractPosition(null);
+                purchaseContractData = null;
+                planBatch.setPurchaseContract(null);
+                planBatch.setPurchaseContractPosition(null);
 
-            updateSeller();
-        }
+                updateSeller();
+            }
 
-        if (planBatch.getPlanBatchType() == PURCHASING_BATCH) {
-            planBatch.setMaterial(null);
-            planBatch.setOilType(null);
-        }
+            if (planBatch.getPlanBatchType() == PURCHASING_BATCH) {
+                planBatch.setMaterial(null);
+                planBatch.setOilType(null);
+            }
 
-        if (planBatch.getPlanBatchType() == AGENT_OIL) {
-            salesContractData = null;
-            planBatch.setSalesContract(null);
-            planBatch.setSalesContractPosition(null);
-            planBatch.setMaterial(null);
-            planBatch.setOilType(null);
+            if (planBatch.getPlanBatchType() == AGENT_OIL) {
+                salesContractData = null;
+                planBatch.setSalesContract(null);
+                planBatch.setSalesContractPosition(null);
+                planBatch.setMaterial(null);
+                planBatch.setOilType(null);
+            }
         }
 
         if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
