@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Value;
 
@@ -22,20 +23,24 @@ public class LoadingInstructionPrintedForm {
     String buyer;
     String buyerEmail;
     String destination;
-    List<String> blToBeMarkedBlocks;
+    List<BlToBeMarkedBlockPrintedForm> blToBeMarkedBlocks;
+    NotifyParty notifyParty;
     DocumentaryInstructionPrintedForm documentaryInstructions;
     DistributionPrintedForm distribution;
     ExecutivePrintedForm executive;
     List<DetailItemPrintedForm> details;
 
     @Value
-    @Builder
     public static class BlToBeMarkedBlockPrintedForm {
-        String freightConditions;
-        String cargoAcceptance;
-        String consignee;
+        String title = "B/L TO BE MARKED:";
+        String blMark;
+    }
+
+    @Value
+    @AllArgsConstructor
+    public static class NotifyParty {
+        String title = "SHOWING NOTIFY PARTY:";
         String notifyParty;
-        String signingConditions;
     }
 
     //Documents divided to keep documents in order
@@ -44,6 +49,7 @@ public class LoadingInstructionPrintedForm {
     public static class DocumentaryInstructionPrintedForm {
         DocumentaryInstructionItemPrintedForm billsOfLading;
         List<DocumentaryInstructionItemPrintedForm> certificates;
+        DocumentaryInstructionItemPrintedForm cargoManifest;
         List<DocumentaryInstructionItemPrintedForm> others;
     }
 
