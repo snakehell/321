@@ -193,6 +193,10 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                     condition.and(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
         }
 
+        if (searchCriteria.getSalesMarket() != null) {
+            condition = condition.and(SHIPMENTS.SALES_MARKET.eq(searchCriteria.getSalesMarket().name()));
+        }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())) {
             val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
 

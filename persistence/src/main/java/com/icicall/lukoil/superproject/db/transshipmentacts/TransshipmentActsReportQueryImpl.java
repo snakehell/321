@@ -98,6 +98,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
             field("additional_documents_exist", Boolean.class);
     private static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS =
             field("pb_route_telegram_numbers", String.class);
+    private static final Field<String> MARKETS = field("markets", String.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
     private static final Field<Boolean> DELETED = field("deleted", Boolean.class);
 
@@ -189,6 +190,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .outerApply(currentRequestStatus)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
+                        positionsInfo,
                         defaultStatusValues.field(STATUS),
                         currentRequestStatus.field(STATUS),
                         deletionInfo.field(DELETED)))
@@ -245,6 +247,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     groupConcatDistinct(COUNTERPARTIES.NAME).separator(System.lineSeparator()).as(PRODUCERS),
                     countDistinct(ROUTE_NODES.ID).as(DEPARTURE_POINTS_COUNT),
                     groupConcatDistinct(ROUTE_NODES.NAME).separator(System.lineSeparator()).as(DEPARTURE_POINTS),
+                    groupConcatDistinct(SHIPMENTS.SALES_MARKET).separator("; ").as(MARKETS),
                     groupConcatDistinct(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
                         .orderBy(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
                         .separator("; ")
@@ -302,6 +305,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
     private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
                                      Table<? extends Record> availableMtrClasses,
+                                     Select<? extends Record> positionsInfo,
                                      Field<String> defaultStatus,
                                      Field<String> currentRequestStatus,
                                      Field<Boolean> deleted) {
@@ -323,6 +327,10 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
         if (searchCriteria.getTanker() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
+        }
+
+        if (searchCriteria.getSalesMarket() != null) {
+            condition = condition.and(positionsInfo.field(MARKETS).contains(searchCriteria.getSalesMarket().name()));
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())) {

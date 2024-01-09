@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.SalesMarket;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
@@ -37,6 +38,7 @@ import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceN
 import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ReportDataTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.SalesMarketFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ShipmentConditionFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
@@ -190,6 +192,7 @@ public class CargoMovementManager implements Serializable {
         filters.setMtrNode(null);
         filters.setOilType(null);
         filters.setManufacturer(null);
+        filters.setMarketFilter(null);
     }
 
     public void onShipmentConditionChange() {
@@ -298,6 +301,7 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         WorkplaceFilter<OilTypeDto> oilTypeFilter;
         WorkplaceFilter<CounterpartyDto> manufacturerFilter;
+        WorkplaceFilter<SalesMarket> marketFilter;
         WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
         WorkplaceFilter<TankerDto> tankerFilter;
         WorkplaceFilter<String> routeTelegramFilter;
@@ -328,6 +332,7 @@ public class CargoMovementManager implements Serializable {
         ShipmentConditionDto shipmentCondition;
         TankerDto tanker;
         String routeTelegram;
+        SalesMarket market;
         String vehicleNumber;
         LocalDate sinceDate;
         LocalDate tillDate;
@@ -355,6 +360,7 @@ public class CargoMovementManager implements Serializable {
                        ShipmentConditionFilterConverter shipmentConditionFilterConverter,
                        TankerFilterConverter tankerFilterConverter,
                        StringFilterConverter stringFilterConverter,
+                       SalesMarketFilterConverter salesMarketFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
                        TransferStatusesFilterConverter transferStatusesFilterConverter,
@@ -371,6 +377,7 @@ public class CargoMovementManager implements Serializable {
                     shipmentConditionFilterConverter,
                     tankerFilterConverter,
                     stringFilterConverter,
+                    salesMarketFilterConverter,
                     routeNodeFilterConverter,
                     transshipmentActTypesFilterConverter,
                     transferStatusesFilterConverter,
@@ -387,6 +394,7 @@ public class CargoMovementManager implements Serializable {
                                    ShipmentConditionFilterConverter shipmentConditionFilterConverter,
                                    TankerFilterConverter tankerFilterConverter,
                                    StringFilterConverter stringFilterConverter,
+                                   SalesMarketFilterConverter salesMarketFilterConverter,
                                    RouteNodeFilterConverter routeNodeFilterConverter,
                                    TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
                                    TransferStatusesFilterConverter transferStatusesFilterConverter,
@@ -397,6 +405,7 @@ public class CargoMovementManager implements Serializable {
             mtrNodeFilter  = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter  = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             manufacturerFilter  = new WorkplaceFilter<>("manufacturerFilter", manufacturerFilterConverter);
+            marketFilter = new WorkplaceFilter<>("marketFilter", salesMarketFilterConverter);
             shipmentConditionFilter  = new WorkplaceFilter<>("shipmentConditionFilter",
                     shipmentConditionFilterConverter);
             tankerFilter = new WorkplaceFilter<>("tankerFilter", tankerFilterConverter);
@@ -435,6 +444,8 @@ public class CargoMovementManager implements Serializable {
             shipmentCondition = workplaceSettings.getFilterValue(shipmentConditionFilter)
                     .orElse(null);
             tanker = workplaceSettings.getFilterValue(tankerFilter)
+                    .orElse(null);
+            market = workplaceSettings.getFilterValue(marketFilter)
                     .orElse(null);
             routeTelegram = workplaceSettings.getFilterValue(routeTelegramFilter)
                     .orElse(null);
@@ -480,6 +491,7 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(manufacturerFilter, manufacturer);
             workplaceSettings.setFilterValue(shipmentConditionFilter, shipmentCondition);
             workplaceSettings.setFilterValue(tankerFilter, tanker);
+            workplaceSettings.setFilterValue(marketFilter, market);
             workplaceSettings.setFilterValue(routeTelegramFilter, routeTelegram);
             workplaceSettings.setFilterValue(vehicleNumberFilter, vehicleNumber);
             workplaceSettings.setFilterValue(sinceDateFilter, sinceDate);
@@ -522,6 +534,7 @@ public class CargoMovementManager implements Serializable {
                     .cargoType(cargoType)
                     .mtrNode(mtrNode)
                     .oilType(oilType)
+                    .salesMarket(market)
                     .manufacturer(manufacturer)
                     .shipmentCondition(shipmentCondition)
                     .tanker(tanker)

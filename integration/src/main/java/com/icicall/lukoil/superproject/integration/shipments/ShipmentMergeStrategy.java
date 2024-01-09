@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.enums.SalesMarket;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
@@ -44,7 +45,6 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
     @Override
     public void merge(ShipmentDto dto, Shipment entity, Status.Builder<Shipment> status) {
         entity.setCode(dto.getCode());
-        entity.setSalesMarket(dto.getSalesMarket());
         entity.setShipmentOrder(dto.getOrderNumber());
         entity.setShipmentRequest(dto.getTransportationOrder());
         entity.setShipmentRequestPosition(dto.getTransportationOrderPosition());
@@ -59,6 +59,10 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
             status.addValidationError("materialCode",
                     format(messagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getProductCode()));
         }
+
+        entity.setSalesMarket(StringUtils.hasText(dto.getSalesMarket())
+                    ? SalesMarket.valueOf(dto.getSalesMarket())
+                    : null);
 
         entity.setWeight(dto.getWeight());
         entity.setNetWeight(dto.getNetWeight());
