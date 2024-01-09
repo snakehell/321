@@ -212,11 +212,11 @@ public abstract class LoadingInstructionPrintedFormMapper {
         var cargoAcceptanceType = extractField(
                 loadingInstruction.getCargoAcceptanceType(), CargoAcceptanceTypeDto::getName);
         if (!StringUtils.isBlank(cargoAcceptanceType)) {
-            blMarks.add(cargoAcceptanceType);
+            blMarks.add(cargoAcceptanceType.toUpperCase());
         }
 
         if (!StringUtils.isBlank(loadingInstruction.getConsignee())) {
-            blMarks.add(String.format("\"%s\"", loadingInstruction.getConsignee().toUpperCase()));
+            blMarks.add(loadingInstruction.getConsignee().toUpperCase());
         }
 
         String signingConditions = loadingInstruction.getSigningConditions();
