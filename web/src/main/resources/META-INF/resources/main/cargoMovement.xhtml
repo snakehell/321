@@ -309,13 +309,15 @@
                             <div jsf:id="dependentFieldsOnShipmentCondition">
                                 <super:tankerChooser label="#{applicationBundle['vehicleNumber']}"
                                                      value="#{filters.tanker}"
-                                                     rendered="#{cargoMovementManager.isShipmentConditionSea()}"
+                                                     rendered="#{cargoMovementManager.isShipmentConditionSea()
+                                                                 or cargoMovementManager.isShipmentConditionRiver()}"
                                                      styleClass="col s12 m6 xl12"/>
 
                                 <i:inputText label="#{applicationBundle['vehicleNumber']}"
                                              value="#{filters.vehicleNumber}"
                                              rendered="#{not cargoMovementManager.isShipmentConditionSea()
                                                          and not cargoMovementManager.isShipmentConditionPipe()
+                                                         and not cargoMovementManager.isShipmentConditionRiver()
                                                          and not empty filters.shipmentCondition}"
                                              styleClass="col s12 m6 xl12"/>
                             </div>
@@ -355,6 +357,16 @@
                                 <f:selectItem itemLabel="#{applicationBundle['show']}"
                                               itemValue="true"/>
                             </i:selectOneMenu>
+
+                            <i:inputText label="#{applicationBundle['planBatch']}"
+                                         value="#{filters.planBatch}"
+                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                         styleClass="col s12 m6 xl12"/>
+
+                            <i:inputText label="#{portalBundle['id']}"
+                                         value="#{filters.id}"
+                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                         styleClass="col s12 m6 xl12"/>
                         </div>
                     </f:facet>
 
@@ -546,6 +558,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
                                   styleClass="transfer-status #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.transferStatus.styleClass}"
                                   toggleable="false">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.transferStatus)}"
@@ -577,7 +590,8 @@
                         <p:column id="documentNumber"
                                   headerText="#{applicationBundle['documentNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentNumber')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.number}">
                             <h:outputText value="#{item.number}"/>
                         </p:column>
 
@@ -610,7 +624,8 @@
                         <p:column id="vehicleNumber"
                                   headerText="#{applicationBundle['vehicleNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('vehicleNumber')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.vehicleNumber}">
                             <h:outputText value="#{item.vehicleNumber}"/>
                         </p:column>
 
