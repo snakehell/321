@@ -33,7 +33,7 @@ public class LoadingInstructionPrintedForm {
     @Value
     public static class BlToBeMarkedBlockPrintedForm {
         String title = "B/L TO BE MARKED:";
-        List<String> blMarks;
+        String blMark;
     }
 
     @Value

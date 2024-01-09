@@ -203,20 +203,20 @@ public abstract class LoadingInstructionPrintedFormMapper {
             return Collections.emptyList();
         }
 
-        List<String> blMarks = new ArrayList<>();
+        List<BlToBeMarkedBlockPrintedForm> blMarks = new ArrayList<>();
 
         if (!StringUtils.isBlank(loadingInstruction.getFreightConditions())) {
-            blMarks.add(loadingInstruction.getFreightConditions().toUpperCase());
+            blMarks.add(createBlToBeMarkedBlock(loadingInstruction.getFreightConditions().toUpperCase()));
         }
 
         var cargoAcceptanceType = extractField(
                 loadingInstruction.getCargoAcceptanceType(), CargoAcceptanceTypeDto::getName);
         if (!StringUtils.isBlank(cargoAcceptanceType)) {
-            blMarks.add(cargoAcceptanceType.toUpperCase());
+            blMarks.add(createBlToBeMarkedBlock(cargoAcceptanceType.toUpperCase()));
         }
 
         if (!StringUtils.isBlank(loadingInstruction.getConsignee())) {
-            blMarks.add(loadingInstruction.getConsignee().toUpperCase());
+            blMarks.add(createBlToBeMarkedBlock(loadingInstruction.getConsignee().toUpperCase()));
         }
 
         String signingConditions = loadingInstruction.getSigningConditions();
@@ -225,22 +225,28 @@ public abstract class LoadingInstructionPrintedFormMapper {
                     && signingConditions.endsWith(SIGNING_CONDITION_SECOND_PART);
 
             if (defaultSigningConditions) {
-                blMarks.add(SIGNING_CONDITION_FIRST_PART);
-                blMarks.add(SIGNING_CONDITION_SECOND_PART);
+                blMarks.add(createBlToBeMarkedBlock(SIGNING_CONDITION_FIRST_PART));
+                blMarks.add(createBlToBeMarkedBlock(SIGNING_CONDITION_SECOND_PART));
             } else if (signingConditions.matches(".+(?i)signed by.+")) {
                 Matcher signMatcher = Pattern.compile("(?i)signed by")
                         .matcher(signingConditions);
 
                 if (signMatcher.find()) {
-                    blMarks.add(signingConditions.substring(0, signMatcher.end()).toUpperCase());
-                    blMarks.add(signingConditions.substring(signMatcher.end() + 1).toUpperCase());
+                    blMarks.add(createBlToBeMarkedBlock(
+                            signingConditions.substring(0, signMatcher.end()).toUpperCase()));
+                    blMarks.add(createBlToBeMarkedBlock(
+                            signingConditions.substring(signMatcher.end() + 1).toUpperCase()));
                 }
             } else {
-                blMarks.add(signingConditions.toUpperCase());
+                blMarks.add(createBlToBeMarkedBlock(signingConditions.toUpperCase()));
             }
         }
 
-        return List.of(new BlToBeMarkedBlockPrintedForm(blMarks));
+        return blMarks;
+    }
+
+    private BlToBeMarkedBlockPrintedForm createBlToBeMarkedBlock(String blMark) {
+        return new BlToBeMarkedBlockPrintedForm(blMark);
     }
 
     @Named(EXTRACT_NOTIFY_PARTY)
