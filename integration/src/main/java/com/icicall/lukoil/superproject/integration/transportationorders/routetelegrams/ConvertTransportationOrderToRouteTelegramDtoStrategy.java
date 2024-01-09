@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.integration.transportationorders.routetelegrams;
 
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderFieldMapper;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
-import com.icicall.lukoil.superproject.integration.transportationorders.TransportationOrderFieldMapper;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

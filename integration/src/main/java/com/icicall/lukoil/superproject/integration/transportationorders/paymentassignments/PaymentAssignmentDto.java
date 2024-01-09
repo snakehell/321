@@ -106,4 +106,9 @@ public class PaymentAssignmentDto {
      * Позиции задания на платеж.
      */
     Collection<PaymentAssignmentPositionDto> positions;
+
+    /**
+     * Тексты листов задания на платеж.
+     */
+    Collection<PaymentDocumentDto> paymentDocuments;
 }

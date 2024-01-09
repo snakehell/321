@@ -2,8 +2,8 @@ package com.icicall.lukoil.superproject.web.dictionaries.tankers;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -78,11 +78,15 @@ public class TankersManager implements Serializable {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        String template;
+        String name;
+        String imo;
+        String mmsi;
 
-        public SearchCriteria toSearchCriteria() {
-            return SearchCriteria.builder()
-                    .template(template)
+        public TankerSearchCriteria toSearchCriteria() {
+            return TankerSearchCriteria.builder()
+                    .name(name)
+                    .imo(imo)
+                    .mmsi(mmsi)
                     .build();
         }
     }

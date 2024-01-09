@@ -11,6 +11,7 @@
         <cc:attribute name="popupTitle" type="java.lang.String" default="#{cc.attrs.label}"/>
         <cc:attribute name="required" type="boolean"/>
         <cc:attribute name="disabled" type="boolean"/>
+        <cc:attribute name="draft" type="java.lang.Boolean"/>
         <cc:attribute name="onChange"
                       type="java.lang.String"
                       shortDescription="JS code executed when chooser value changed"/>
@@ -49,9 +50,19 @@
                 </f:facet>
 
                 <div class="row">
-                    <i:inputText value="#{cc.template}"
-                                 label="#{applicationBundle['nameOrIMO']}"
-                                 styleClass="col s12 m6 xl12">
+                    <i:inputText value="#{cc.nameTemplate}"
+                                 label="#{applicationBundle['name']}"
+                                 styleClass="col s12 m4">
+                    </i:inputText>
+
+                    <i:inputText value="#{cc.imo}"
+                                 label="#{applicationBundle['imo']}"
+                                 styleClass="col s12 m4">
+                    </i:inputText>
+
+                    <i:inputText value="#{cc.mmsi}"
+                                 label="#{applicationBundle['mmsi']}"
+                                 styleClass="col s12 m4">
                     </i:inputText>
                 </div>
             </i:chooser>

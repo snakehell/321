@@ -44,6 +44,14 @@ public class RequestResult<T> {
                 .build();
     }
 
+    public static <T> RequestResult<T> buildFailureRequestResult(T entity, String message) {
+        return RequestResult.<T>builder()
+                .status(Status.FAILURE)
+                .entity(entity)
+                .message(message)
+                .build();
+    }
+
     private enum Status {
         SUCCESS,
         FAILURE

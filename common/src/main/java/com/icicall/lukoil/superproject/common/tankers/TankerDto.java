@@ -45,6 +45,7 @@ public class TankerDto implements Serializable, Identifiable<Integer>, ExportEnt
     String owner;
     BigDecimal draught;
     boolean deleted;
+    boolean draft;
     boolean selected;
 
     @Override

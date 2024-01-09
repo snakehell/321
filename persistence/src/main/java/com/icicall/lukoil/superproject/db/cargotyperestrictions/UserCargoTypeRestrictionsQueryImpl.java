@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUserCargoTypeRestrictions;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 
 @Repository
@@ -26,7 +26,7 @@ public class UserCargoTypeRestrictionsQueryImpl implements UserCargoTypeRestrict
     @Override
     public List<CargoType> perform(String username) {
         val cargoTypeConverter = new CargoTypeConverter();
-        val userCargoTypeRestrictions = buildUserCargoTypeRestrictions(username);
+        val userCargoTypeRestrictions = buildUniqueUserCargoTypeRestrictions(username);
 
         return jooq.create()
                 .select(userCargoTypeRestrictions.field(CARGO_TYPE))

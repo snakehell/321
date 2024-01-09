@@ -11,11 +11,13 @@ import com.icicall.lukoil.superproject.application.transshipmentacttypes.Transsh
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -37,7 +39,6 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
-import com.icicall.lukoil.superproject.web.utils.Constants;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -61,6 +62,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -120,9 +122,17 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     LoadingStatus loadingStatus = LoadingStatus.AWAITING;
 
+    @Getter
+    @Setter
+    Integer activeTabIndex;
+
     @Override
     public void prepare(TankerloadDto tankerload) {
         this.tankerload = tankerload;
+        this.activeTabIndex = 0;
+
+        loadingInstructionEditor.close();
+        loadingInstructionsRows.clear();
 
         fillActualLoadingData();
         fillVolumes();
@@ -130,11 +140,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         if (tankerload.getCargoType() == CargoType.OIL) {
             fillLoadingInstructionsTable();
-
-            String elementId = "tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:closeInstructionEditorButton";
-            String request = "if(document.getElementById('" + elementId + "')){"
-                    + "document.getElementById('" + elementId + "').click();}";
-            Ajax.oncomplete(request);
         }
     }
 
@@ -198,9 +203,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void fillLoadingInstructionsTable() {
-        loadingInstructionsRows.clear();
-
-        List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions().stream()
+        List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions()
+                .stream()
                 .map(TankerloadPositionDto::getPlanBatch)
                 .filter(Objects::nonNull)
                 .map(PlanBatchDto::getCustomer)
@@ -214,7 +218,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .collect(Collectors.toList());
 
         uniqueSortedBuyers.forEach(b -> {
-            LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstructions().stream()
+            LoadingInstructionDto loadingInstruction = tankerload.getLoadingInstructions()
+                    .stream()
                     .filter(li -> li.getCustomer().equals(b))
                     .findFirst()
                     .orElse(null);
@@ -290,6 +295,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         List<String> emptyFieldNames = new ArrayList<>();
         for (RelatedShipment shipment : manualShipments) {
+
             if (shipment.transshipmentAct.getNumber() == null) {
                 emptyFieldNames.add(applicationBundle.getString("billOfLadingNumber"));
             }
@@ -309,6 +315,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 Faces.validationFailed();
                 break;
             }
+            emptyFieldNames.clear();
         }
     }
 
@@ -468,10 +475,19 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private TransshipmentActDto generateManualTransshipmentAct() {
-        TransshipmentActTypeDto actType =
-                transshipmentActTypeService.findByName(Constants.OUTSIDE_TRANSSHIPMENT_ACT_NAME)
-                        .orElse(null);
         ShipmentConditionDto shipmentCondition = shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA);
+
+        TransshipmentActTypeSearchCriteria searchCriteria = TransshipmentActTypeSearchCriteria.builder()
+                .actionType(ActionType.DISPATCH)
+                .outside(true)
+                .shipmentCondition(shipmentCondition)
+                .build();
+
+        TransshipmentActTypeDto actType = transshipmentActTypeService.find(searchCriteria)
+                .orElseThrow(() ->
+                        new NoSuchElementException("Outside bill of lading act type not found by action type "
+                                + ActionType.DISPATCH));
+
         return TransshipmentActDto.builder()
                 .operation(Operation.DISPATCH)
                 .actType(actType)
@@ -537,11 +553,13 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         private void fillVolumes() {
             if (transshipmentAct != null) {
-                shippedNet = transshipmentAct.getPositions()
-                        .stream()
-                        .filter(p -> Objects.equals(p.getTankerloadPosition(), tankerloadPosition))
-                        .map(p -> p.getAmount().getValue())
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                shippedNet = !transshipmentAct.getPositions().isEmpty()
+                        ? transshipmentAct.getPositions()
+                            .stream()
+                            .filter(p -> Objects.equals(p.getTankerloadPosition(), tankerloadPosition))
+                            .map(p -> p.getAmount().getValue())
+                            .reduce(BigDecimal.ZERO, BigDecimal::add)
+                        : null;
 
                 shippedGross = findShippedValue(KsssCodeConstants.Uom.TON_GROSS);
 
@@ -557,7 +575,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                     .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
                     .findFirst()
                     .map(AmountDto::getValue)
-                    .orElse(BigDecimal.ZERO);
+                    .orElse(null);
         }
 
         public String getPlanBatchFormattedValue() {
@@ -588,11 +606,17 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             if (tankerloadPosition.getPlanBatch() == null) {
                 return null;
             }
-            return tankerloadPosition.getPlanBatch().getProducer().getName();
+
+            return extractField(tankerloadPosition.getPlanBatch().getProducer(), CounterpartyDto::getName);
         }
 
         public boolean isManualRow() {
             return this.tankerloadPosition.getPlanBatch() == null;
+        }
+
+        public boolean hasLinkedTransshipmentAct() {
+            return transshipmentAct != null
+                    && !CollectionUtils.isEmpty(transshipmentAct.getPositions());
         }
     }
 

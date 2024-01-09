@@ -51,6 +51,10 @@ public class IntegrationRequestExporter {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,
                     configFactory.getPlanBatchExportConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.PLAN_BATCHES_LINKS) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest,
+                    configFactory.getPlanBatchLinkExportConfig(integrationRequest));
         } else if (dataFlow == DataFlow.PAYMENT_ASSIGNMENTS) {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,

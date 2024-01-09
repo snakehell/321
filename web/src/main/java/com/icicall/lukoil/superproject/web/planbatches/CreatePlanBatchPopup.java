@@ -49,10 +49,15 @@ public class CreatePlanBatchPopup implements Serializable {
     List<CargoType> cargoTypes = Collections.emptyList();
 
     public boolean prepare() {
-        planBatchType = null;
-        businessOperation = null;
-        businessOperations = Collections.emptyList();
-        cargoTypes = Collections.emptyList();
+        if (availableCargoTypes.isAvailable(CargoType.OIL_PRODUCT)
+                && availableCargoTypes.getValues().size() == 1) {
+
+            planBatchType = PlanBatchType.OIL_PRODUCTS;
+        } else {
+            planBatchType = null;
+        }
+
+        onPlanBatchTypeChange();
         return true;
     }
 
@@ -90,7 +95,9 @@ public class CreatePlanBatchPopup implements Serializable {
     }
 
     public PlanBatchDto createPlanBatch() {
-        Ajax.oncomplete("M.Modal.getInstance(document.getElementById('createPlanBatchPopup')).close();");
+        String closePopup = "M.Modal.getInstance(document.getElementById('createPlanBatchPopup')).close();";
+        String clickOnGeneralTab = "document.getElementsByClassName('generalInfoTabLink')[0].click();";
+        Ajax.oncomplete(closePopup + clickOnGeneralTab);
 
         return PlanBatchDto.builder()
                 .creationDate(LocalDate.now())

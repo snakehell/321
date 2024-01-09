@@ -38,7 +38,8 @@
                 <div class="row" jsf:id="transshipmentActPositionEditorBlock">
                     <p:remoteCommand name="onPlanBatchChanged"
                                      process="@this positionPlanBatchChooser"
-                                     update="transshipmentActPositionEditorBlock"
+                                     update="transshipmentActPositionEditorBlock
+                                             transshipmentActPositionVolumeEditor"
                                      actionListener="#{transshipmentActPositionEditor.onPlanBatchChange()}"
                                      partialSubmit="true"/>
 
@@ -46,29 +47,31 @@
                                             label="#{applicationBundle['planBatch']}"
                                             value="#{position.planBatch}"
                                             cargoType="#{position.transshipmentAct.cargoType}"
-                                            shippingPeriod="#{transshipmentActPositionEditor.shippingPeriod}"
+                                            shippingPeriod="#{cargoMovementEditor.shippingPeriod}"
                                             onChange="onPlanBatchChanged();"
-                                            disabled="#{position.deleted}"
+                                            disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
+                                            required="#{not position.transshipmentAct.actType.outside}"
                                             styleClass="col s12 m6"/>
 
                     <i:selectOneMenu id="tankerloadPosition"
                                      value="#{position.tankerloadPosition}"
                                      label="#{applicationBundle['nominationPosition']}"
-                                     required="true"
+                                     required="#{not position.transshipmentAct.actType.outside}"
                                      rendered="#{cargoMovementEditor.seaShipment}"
                                      hideNoSelectionOption="true"
                                      converter="#{selectItemsIdentifiableConverter}"
+                                     disabled="#{position.deleted or cargoMovementEditor.approved}"
                                      styleClass="col s12 m6">
                         <f:selectItem itemLabel="" noSelectionOption="true"/>
                         <f:selectItems value="#{transshipmentActPositionEditor.availableTankerloadPositions}"
                                        var="tankerloadPosition"
-                                       itemLabel="#{transshipmentActPositionEditor.getTankerloadPositionFormattedValue(tankerloadPosition)}"/>
+                                       itemLabel="#{tankerloadPositionNamingHelper.getPositionName(tankerloadPosition)}"/>
                     </i:selectOneMenu>
 
                     <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{position.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL}"
-                                                   disabled="#{position.deleted}"
+                                                   disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                                    dateTill="#{position.transshipmentAct.date}"
                                                    availableActTypes="#{transshipmentActTypes.getAvailableActTypes(position)}"
                                                    shipmentCondition="#{cargoMovementEditor.shipmentCondition}"
@@ -76,7 +79,7 @@
 
                     <super:shipmentChooser label="#{applicationBundle['shipment']}"
                                            value="#{position.shipment}"
-                                           disabled="#{position.deleted}"
+                                           disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                            styleClass="col s12 m3"/>
 
                     <i:inputText value="#{position.planBatch.oilType.name}"
@@ -86,7 +89,7 @@
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
                                            value="#{position.salesOrder}"
-                                           disabled="#{position.deleted}"
+                                           disabled="#{position.deleted or cargoMovementEditor.approved}"
                                            styleClass="col s12 m6"/>
 
                     <i:inputText value="#{contractNamingHelper.getDocumentNumber(position.planBatch.salesContract)}"
@@ -110,34 +113,51 @@
                                  label="#{applicationBundle['consignee']}"
                                  disabled="true"
                                  styleClass="col s12 m6"/>
+                </div>
 
+                <div class="row" jsf:id="transshipmentActPositionVolumeEditor">
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
-                                 label="#{applicationBundle['volumeTon']}"
-                                 disabled="#{position.deleted}"
+                                 label="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
+                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  required="true"
-                                 styleClass="col s12 m3">
-                        <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                                 styleClass="col s12 volume-component-equal-width">
+                        <f:converter for="input" converterId="super.amountConverter"/>
+                        <p:ajax event="change"
+                                partialSubmit="true"
+                                listener="#{transshipmentActPositionEditor.onVolumeTonChange()}"
+                                process="@this"
+                                update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGost"/>
+                    </i:inputText>
+
+                    <i:inputText id="measurementSystem"
+                                 value="#{uomLabelNamingHelper.getUomLabel(transshipmentActPositionEditor.volumeTonUom)}"
+                                 label="#{applicationBundle['measurementSystem']}"
+                                 disabled="true"
+                                 styleClass="col s12 volume-component-equal-width">
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTonGross}"
-                                 label="#{applicationBundle['volumeTonGross']}"
-                                 disabled="#{position.deleted}"
-                                 styleClass="col s12 m3">
-                        <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                                 label="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
+                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                 styleClass="col s12 volume-component-equal-width">
+                        <f:converter for="input" converterId="super.amountConverter"/>
                     </i:inputText>
 
-                    <i:inputText value="#{transshipmentActPositionEditor.volumeTonAstm}"
-                                 label="#{applicationBundle['volumeTonAstm']}"
-                                 disabled="#{position.deleted}"
-                                 styleClass="col s12 m3">
-                        <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                    <i:inputText id="volumeTonGost"
+                                 value="#{transshipmentActPositionEditor.volumeTonGost}"
+                                 label="#{applicationBundle['massTonGost']}, #{applicationBundle['tonnShort']}"
+                                 disabled="#{position.deleted
+                                    or cargoMovementEditor.approved
+                                    or transshipmentActPositionEditor.isVolumeTonUomGost()}"
+                                 styleClass="col s12 volume-component-equal-width">
+                        <f:converter for="input" converterId="super.amountConverter"/>
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeBarrels}"
                                  label="#{applicationBundle['volumeBarrels']}"
-                                 disabled="#{position.deleted}"
-                                 styleClass="col s12 m3">
-                        <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                 styleClass="col s12 volume-component-equal-width">
+                        <f:converter for="input" converterId="super.barrelConverter"/>
                     </i:inputText>
                 </div>
             </div>
@@ -152,7 +172,7 @@
                                partialSubmit="true"
                                process="@this transshipmentActPositions"
                                action="#{transshipmentActPositionEditor.save()}"
-                               rendered="#{accessLevels.canWrite() and not position.deleted}"
+                               rendered="#{accessLevels.canWrite() and not position.deleted and not cargoMovementEditor.approved}"
                                styleClass="btn waves-effect waves-light"
                                update="transshipmentActPositions
                                      cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:conversionTableNumber

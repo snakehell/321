@@ -17,6 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.isNumeric;
+
 @Data
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -44,5 +46,26 @@ public class InventoryDto implements Serializable, Identifiable<UUID>, ExportEnt
     @Override
     public Instant getEntityIntegrationVersion() {
         return approvalStatusTimestamp;
+    }
+
+    /**
+     * Данный метод сортировки предназначен для строк, которые содержат числовые значения,
+     * входящие в диапазон Integer (-2 147 483 648 до 2 147 483 647).
+     */
+    public void sortPositions() {
+        if (!positions.isEmpty()) {
+            positions.sort((p1, p2) -> {
+                String number1 = p1.getNumber();
+                String number2 = p2.getNumber();
+
+                if (!isNumeric(number1) && !isNumeric(number2)) {
+                    return number1.compareTo(number2);
+                }
+                if (isNumeric(number1) && isNumeric(number2)) {
+                    return Integer.valueOf(number1).compareTo(Integer.valueOf(number2));
+                }
+                return isNumeric(number1) ? -1 : 1;
+            });
+        }
     }
 }

@@ -103,7 +103,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     @Builder.Default
     List<SubsoilTractVolumeDto> subsoilTractVolumes = new ArrayList<>();
     @Builder.Default
-    List<PlanBatchDto> childPlanBatches = new ArrayList<>();
+    List<RelatedPlanBatchDto> childPlanBatches = new ArrayList<>();
     @Builder.Default
     List<PlanBatchDto> parentPlanBatches = new ArrayList<>();
 
@@ -112,6 +112,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     @Builder.Default
     ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
     Instant integrationVersion;
+    CounterpartyDto seller;
 
     @Override
     public String getEntityId() {

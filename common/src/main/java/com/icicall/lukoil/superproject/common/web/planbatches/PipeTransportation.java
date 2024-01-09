@@ -32,7 +32,7 @@ public interface PipeTransportation {
         }
 
         return BigDecimal.valueOf(100).subtract(
-                quantityOut.divide(quantityIn, 4, RoundingMode.HALF_UP)
+                quantityOut.divide(quantityIn, 6, RoundingMode.HALF_UP)
                         .movePointRight(2));
     }
 }

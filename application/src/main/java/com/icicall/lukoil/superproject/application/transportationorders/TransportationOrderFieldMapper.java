@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.integration.transportationorders;
+package com.icicall.lukoil.superproject.application.transportationorders;
 
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;

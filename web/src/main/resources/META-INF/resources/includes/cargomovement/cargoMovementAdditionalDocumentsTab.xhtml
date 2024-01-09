@@ -7,6 +7,8 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:if="http://icicall.com/idealfaces/functions">
 
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
     <o:importConstants
             type="com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType"
             var="AdditionalDocumentType"/>
@@ -18,6 +20,7 @@
         <p:dataTable id="additionalDocumentsTable"
                      value="#{transshipmentAct.additionalDocuments}"
                      var="additionalDocument"
+                     rowIndexVar="additionalDocumentIndex"
                      tableStyleClass="if-data-table highlight"
                      emptyMessage="#{dataTableBundle['noData']}">
 
@@ -45,25 +48,86 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['documentType']}">
-                <i:selectOneMenu value="#{additionalDocument.type}"
+                <i:selectOneMenu id="docType"
+                                 value="#{additionalDocument.type}"
                                  required="true"
                                  styleClass="col s12 m3">
                     <f:selectItem/>
-                    <f:selectItems value="#{AdditionalDocumentType.values()}"
+                    <f:selectItems value="#{cargoMovementEditor.availableAdditionalDocumentTypes}"
                                    var="additionalDocumentType"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, additionalDocumentType)}"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            listener="#{cargoMovementEditor.onAdditionalDocumentTypeChange(additionalDocument)}"
+                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docStampDate
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docNumber
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docDate
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docType"
+                            partialSubmit="true"/>
                 </i:selectOneMenu>
             </p:column>
 
             <p:column headerText="#{applicationBundle['documentNumber']}">
-                <i:inputText value="#{additionalDocument.number}"
-                             required="true"/>
+                <i:inputText id="docNumber"
+                             value="#{additionalDocument.number}"
+                             required="true">
+                    <p:ajax event="change"
+                            process="@this"
+                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docNumber"
+                            partialSubmit="true"/>
+                </i:inputText>
             </p:column>
 
             <p:column headerText="#{applicationBundle['documentDate']}">
-                <i:datepicker label=""
+                <i:datepicker id="docDate"
+                              label=""
                               value="#{additionalDocument.date}"
-                              required="true"/>
+                              disabled="#{additionalDocument.type == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE}"
+                              required="true">
+                    <p:ajax event="change"
+                            process="@this"
+                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docDate"
+                            partialSubmit="true"/>
+                </i:datepicker>
+            </p:column>
+
+            <p:column headerText="#{applicationBundle['stampDate']}"
+                      rendered="#{cargoMovementEditor.seaShipment}">
+                <i:datepicker id="docStampDate"
+                              label=""
+                              disabled="#{empty additionalDocument.type}"
+                              required="#{additionalDocument.type == AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE}"
+                              value="#{additionalDocument.stampDate}">
+                    <p:ajax event="change"
+                            process="@this"
+                            listener="#{cargoMovementEditor.onStampDateChange(additionalDocument)}"
+                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docDate"
+                            partialSubmit="true"/>
+                </i:datepicker>
+            </p:column>
+
+            <p:column styleClass="action"
+                      rendered="#{not cargoMovementEditor.approved and cargoMovementEditor.isPresentQualityCertificate()}">
+                <p:commandLink styleClass="btn-flat refresh-button"
+                               action="#{cargoMovementEditor.updateQualityParamsByTransshipmentAct(additionalDocument)}"
+                               rendered="#{transshipmentAct.cargoType == CargoType.OIL and additionalDocument.type == AdditionalDocumentType.QUALITY_CERTIFICATE}"
+                               title="#{applicationBundle['updateQualitativeCharacteristicsData']}"
+                               process="@this docNumber docDate"
+                               update="docNumber
+                                       docDate
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15Uom
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density20
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density20Uom
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:massFractionWater
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:massFractionSediments
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:massFractionSulfur
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:massFractionChlorineSalts
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:massFractionChlorineSaltsMg
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil"
+                               partialSubmit="true">
+                    <i class="fa fa-refresh"/>
+                </p:commandLink>
             </p:column>
         </p:dataTable>
     </div>

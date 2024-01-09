@@ -11,6 +11,7 @@ import lombok.NonNull;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface TransshipmentActs {
@@ -39,9 +40,17 @@ public interface TransshipmentActs {
 
     Optional<TransshipmentAct> findActByTankerloadPositionId(@NonNull UUID tankerloadPositionId);
 
+    Optional<TransshipmentAct> find(@NonNull TransshipmentActSearchCriteria searchCriteria);
+
     boolean hasLinkedTransshipmentActPositions(@NonNull List<UUID> tankerloadPositionIds);
 
     void remove(@NonNull TransshipmentAct transshipmentAct);
 
     boolean hasEverBeenApproved(@NonNull UUID id);
+
+    Collection<TransshipmentActPosition> getActPositionsForVolumes(Set<UUID> actsIds);
+
+    boolean isExists(TransshipmentActSearchCriteria searchCriteria);
+
+    Collection<TransshipmentActPosition> getNextActPositions(Collection<UUID> shipmentIds);
 }

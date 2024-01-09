@@ -6,9 +6,14 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartySe
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
+import com.icicall.lukoil.superproject.application.tankers.TankerService;
+import com.icicall.lukoil.superproject.application.utils.Constants;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
+import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.integration.utils.ExternalCodeUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +21,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
@@ -33,6 +39,7 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
     RouteNodeService routeNodeService;
     CounterpartyService counterpartyService;
     ShipmentConditionService shipmentConditionService;
+    TankerService tankerService;
 
     @Override
     public void merge(ShipmentDto dto, Shipment entity, Status.Builder<Shipment> status) {
@@ -132,6 +139,24 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
 
         entity.setShippingDate(dto.getShipmentDate());
         entity.setSystemSender(dto.getSystemSender());
+
+        Tanker tanker;
+        if (entity.getShipmentCondition() != null
+                && Objects.equals(ShipmentCondition.RIVER, entity.getShipmentCondition().getCode())) {
+            //Если танкер не найден по параметрам, то останется то, что бьло указано ранее
+            tanker = Optional.ofNullable(entity.getVehicleNumber())
+                    .filter(StringUtils::hasText)
+                    .map(vehicleNumber -> TankerSearchCriteria.builder()
+                            .name(vehicleNumber.trim())
+                            .subSubType(Constants.TANKER_COASTAL_SUB_SUB_TYPE)
+                            .build())
+                    .flatMap(tankerService::find)
+                    .orElse(entity.getTanker());
+        } else {
+            tanker = null;
+        }
+
+        entity.setTanker(tanker);
     }
 
     private <T> void validateAndSetValue(String field,

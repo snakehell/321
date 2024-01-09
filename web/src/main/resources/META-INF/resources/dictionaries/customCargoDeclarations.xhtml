@@ -80,6 +80,11 @@
                             <h:outputText value="#{item.supplyDirection}"/>
                         </p:column>
 
+                        <p:column headerText="#{applicationBundle['incoterms2Text']}"
+                                  styleClass="text">
+                            <h:outputText value="#{item.supplyDirectionText}"/>
+                        </p:column>
+
                         <p:column headerText="#{applicationBundle['goodsDeclaration']}"
                                   styleClass="text">
                             <h:outputText value="#{item.externalNumber}"/>

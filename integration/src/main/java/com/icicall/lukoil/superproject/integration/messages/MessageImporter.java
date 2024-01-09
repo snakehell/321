@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
+import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.servicepayments.ServicePaymentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -17,6 +18,7 @@ import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.routes.RouteIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
@@ -52,6 +54,7 @@ public class MessageImporter {
     TransportationOrderService transportationOrderService;
     ServicePaymentService servicePaymentService;
     RouteService routeService;
+    TankerService tankerService;
 
     @RabbitListener(queues = RabbitConfig.INCOMING_PROCESSING_STATUSES_QUEUE)
     public void doImport(ProcessingStatusMessageDto dto) {
@@ -105,6 +108,13 @@ public class MessageImporter {
                         () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
                         status);
                 break;
+            case PLAN_BATCHES_LINKS:
+                process(response,
+                        (r) -> planBatchService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        (e, c) -> planBatchService.updatePlanBatchLinksExternalCode(Integer.parseInt(e), c),
+                        () -> new PlanBatchIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                        status);
+                break;
             case ROUTE_TELEGRAMS:
                 process(response,
                         (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(
@@ -139,6 +149,13 @@ public class MessageImporter {
                         () -> new RouteIntegrationRequestStatus(
                                 integrationRequest,
                                 routeService.getRouteByTariffSection(response.getEntityId())),
+                        status);
+                break;
+            case TANKERS:
+                process(response,
+                        (r) -> tankerService.isIntegrationRequestResponseProcessable(integrationRequest, r),
+                        (e, c) -> {},
+                        () -> new TankerIntegrationRequestStatus(integrationRequest, response.getEntityId()),
                         status);
                 break;
             default:

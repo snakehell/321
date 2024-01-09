@@ -6,4 +6,9 @@
     <lifecycle>
         <phase-listener>com.icicall.lukoil.superproject.web.utils.LifeCycleListener</phase-listener>
     </lifecycle>
+
+    <converter>
+        <converter-for-class>java.math.BigDecimal</converter-for-class>
+        <converter-class>com.icicall.lukoil.superproject.web.converters.bigdecimals.BigDecimalDefaultConverter</converter-class>
+    </converter>
 </faces-config>

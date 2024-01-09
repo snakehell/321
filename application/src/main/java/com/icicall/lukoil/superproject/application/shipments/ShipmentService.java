@@ -1,5 +1,8 @@
 package com.icicall.lukoil.superproject.application.shipments;
 
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
@@ -12,8 +15,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 @Transactional(readOnly = true)
@@ -21,10 +29,16 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentService {
     Shipments shipments;
+    TransshipmentActs transshipmentActs;
     ShipmentMapper mapper;
+    TransshipmentActPositionMapper transshipmentActPositionMapper;
 
     public Optional<Shipment> findByCode(String code) {
         return shipments.findByCode(code);
+    }
+
+    public Optional<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
+        return shipments.find(searchCriteria);
     }
 
     public Collection<Shipment> getAllByTicketCode(String ticketCode) {
@@ -53,5 +67,16 @@ public class ShipmentService {
     public void removeByTicketCode(@NonNull String ticketCode) {
         getAllByTicketCode(ticketCode)
                 .forEach(shipments::remove);
+    }
+
+    public Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds) {
+        return shipments.checkIfShipmentsWereReceived(actIds);
+    }
+
+    public Map<ShipmentDto, List<TransshipmentActPositionDto>> getNextActPositions(Collection<UUID> shipmentIds) {
+        return transshipmentActs.getNextActPositions(shipmentIds)
+                .stream()
+                .map(transshipmentActPositionMapper::mapToDto)
+                .collect(Collectors.groupingBy(TransshipmentActPositionDto::getShipment, toList()));
     }
 }

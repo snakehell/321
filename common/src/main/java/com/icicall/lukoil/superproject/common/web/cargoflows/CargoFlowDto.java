@@ -32,18 +32,13 @@ public class CargoFlowDto implements Serializable, Identifiable<UUID> {
     CargoType cargoType;
 
     public String getName() {
-        String destinationPointName = this.getDestinationPoint() != null
-                ? " - " + this.getDestinationPoint().getName()
-                : "";
-
         String salesPlaceName = this.getSalesPlace() != null
                 ? " - " + this.getSalesPlace().getName()
                 : "";
 
-        return String.format("%s / %s%s%s",
+        return String.format("%s / %s%s",
                 this.getProducer().getName(),
                 this.getDeparturePoint().getName(),
-                destinationPointName,
                 salesPlaceName);
     }
 }

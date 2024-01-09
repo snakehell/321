@@ -18,6 +18,7 @@
             <i:inputText id="instructionPosition"
                          label="#{applicationBundle['loadingOrderPosition']}"
                          value="#{tankerload.loadingOrderPosition}"
+                         disabled="#{tankerloadEditor.activeTabIndex eq 0}"
                          styleClass="col s12 m3">
                 <p:ajax event="change"
                         process="@this"
@@ -141,7 +142,9 @@
 
                     <p:column headerText="#{applicationBundle['loadingInstructionVolumeInTons']}"
                               styleClass="numeric">
-                        <h:outputText value="#{row.volume}"/>
+                        <h:outputText value="#{row.volume}">
+                            <f:converter converterId="super.amountConverter"/>
+                        </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['cargo']}"

@@ -38,26 +38,41 @@
                                         title="#{portalBundle['add']}"
                                         styleClass="btn-flat"/>
                     </f:facet>
+
+                    <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                    object="#{planBatchEditor.getTransshipmentAct(acceptanceAct.transshipmentAct.id)}"
+                                    parentComponent="planBatchEditorFormContainer"
+                                    afterSave="#{planBatchEditor.updateAcceptanceActs()}"
+                                    renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceActsTable"
+                                    icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                    title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                    styleClass="btn-flat"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['documentNumber']}"
+                          sortBy="#{acceptanceAct.number}"
                           styleClass="extra-short">
                     <h:outputText value="#{acceptanceAct.number}"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['documentDate']}"
+                          sortBy="#{acceptanceAct.date}"
                           styleClass="date">
                     <h:outputText value="#{acceptanceAct.date}"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['operationPoint']}"
+                          sortBy="#{acceptanceAct.operationPointName}"
                           styleClass="short-text">
                     <h:outputText value="#{acceptanceAct.operationPointName}"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['receipt']}, #{applicationBundle['tonnShort']}"
+                          sortBy="#{acceptanceAct.volume}"
                           styleClass="numeric">
-                    <h:outputText value="#{acceptanceAct.volume}"/>
+                    <h:outputText value="#{acceptanceAct.volume}">
+                        <f:converter converterId="super.amountConverter"/>
+                    </h:outputText>
                 </p:column>
 
                 <p:columnGroup type="footer">
@@ -69,7 +84,9 @@
 
                     <p:column styleClass="total numeric">
                         <f:facet name="footer">
-                            <h:outputText value="#{planBatchEditor.totalAcceptanceActs}"/>
+                            <h:outputText value="#{planBatchEditor.totalAcceptanceActs}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
                         </f:facet>
                     </p:column>
                 </p:columnGroup>
@@ -102,42 +119,50 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['tanker']}"
+                              sortBy="#{position.tankerloadPosition.tankerload.tanker.displayName}"
                               styleClass="short-text">
                         <h:outputText value="#{position.tankerloadPosition.tankerload.tanker.displayName}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['loadingInstructionPosition']}"
+                              sortBy="#{instructionPositionNamingHelper.getPositionName(position.tankerloadPosition.tankerload)}"
                               styleClass="short-text">
                         <h:outputText
                                 value="#{instructionPositionNamingHelper.getPositionName(position.tankerloadPosition.tankerload)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['loadingInstruction']}"
+                              sortBy="#{position.tankerloadPosition.loadingInstruction.number}"
                               styleClass="short-text">
                         <h:outputText value="#{position.tankerloadPosition.loadingInstruction.number}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['ordinalNumberShort']}"
+                              sortBy="#{position.tankerloadPosition.billOfLadingPlanNumber}"
                               styleClass="extra-short">
                         <h:outputText value="#{position.tankerloadPosition.billOfLadingPlanNumber}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['documentNumber']}"
+                              sortBy="#{position.transshipmentAct.number}"
                               styleClass="short-text">
                         <h:outputText value="#{position.transshipmentAct.number}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['documentDate']}"
+                              sortBy="#{position.transshipmentAct.date}"
                               styleClass="date">
                         <h:outputText value="#{position.transshipmentAct.date}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['operationPoint']}"
+                              sortBy="#{position.transshipmentAct.transshipmentPoint.name}"
                               styleClass="short-text">
                         <h:outputText value="#{position.transshipmentAct.transshipmentPoint.name}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['selectByFifo']}"
+                              rendered="#{not planBatchEditor.commissionOilWithTransportationBySea()}"
                               styleClass="action">
                         <i:selectBooleanCheckbox value="#{position.selectedByFifo}"
                                                  disabled="#{not empty position.transshipmentAct}">
@@ -149,18 +174,25 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['shippedVolume']}"
+                              sortBy="#{position.volume}"
                               styleClass="numeric">
                         <i:inputText value="#{position.volume}"
-                                     disabled="#{not position.selectedByFifo or planBatchEditor.isPlanBatchContained(position.transshipmentAct)}">
+                                     rendered="#{not planBatchEditor.commissionOilWithTransportationBySea()}"
+                                     disabled="#{not position.selectedByFifo
+                                                 or planBatchEditor.isPlanBatchContained(position.transshipmentAct)}">
+                            <f:converter for="input" converterId="super.amountConverter"/>
                             <p:ajax event="change"
                                     process="@this"
                                     update=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable"
                                     partialSubmit="true"/>
                         </i:inputText>
+                        <h:outputText value="#{position.volume}"
+                                      rendered="#{planBatchEditor.commissionOilWithTransportationBySea()}"
+                                      styleClass="value"/>
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="9">
+                        <p:column styleClass="total" colspan="#{not planBatchEditor.commissionOilWithTransportationBySea() ? '9' : '8'}">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>
@@ -168,7 +200,9 @@
 
                         <p:column styleClass="total numeric">
                             <f:facet name="footer">
-                                <h:outputText value="#{planBatchEditor.totalTankerloadPositionActs}"/>
+                                <h:outputText value="#{planBatchEditor.totalTankerloadPositionActs}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
                             </f:facet>
                         </p:column>
                     </p:columnGroup>
@@ -196,23 +230,29 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['documentNumber']}"
+                              sortBy="#{shipmentAct.number}"
                               styleClass="extra-short">
                         <h:outputText value="#{shipmentAct.number}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['documentDate']}"
+                              sortBy="#{shipmentAct.date}"
                               styleClass="date">
                         <h:outputText value="#{shipmentAct.date}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['operationPoint']}"
+                              sortBy="#{shipmentAct.operationPointName}"
                               styleClass="short-text">
                         <h:outputText value="#{shipmentAct.operationPointName}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['shippedVolume']}"
+                              sortBy="#{shipmentAct.volume}"
                               styleClass="numeric">
-                        <h:outputText value="#{shipmentAct.volume}"/>
+                        <h:outputText value="#{shipmentAct.volume}">
+                            <f:converter converterId="super.amountConverter"/>
+                        </h:outputText>
                     </p:column>
 
                     <p:columnGroup type="footer">
@@ -224,7 +264,9 @@
 
                         <p:column styleClass="total numeric">
                             <f:facet name="footer">
-                                <h:outputText value="#{planBatchEditor.totalShipmentActs}"/>
+                                <h:outputText value="#{planBatchEditor.totalShipmentActs}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
                             </f:facet>
                         </p:column>
                     </p:columnGroup>
@@ -257,21 +299,35 @@
                                             title="#{portalBundle['add']}"
                                             styleClass="btn-flat"/>
                         </f:facet>
+
+                        <i:editorHandle editor="cargoMovementEditorForm:cargoMovementEditor"
+                                        object="#{planBatchEditor.getTransshipmentAct(act.transshipmentAct.id)}"
+                                        parentComponent="planBatchEditorFormContainer"
+                                        afterSave="#{planBatchEditor.updateAcceptanceToCommissionActs()}"
+                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceToCommissionActsTable"
+                                        icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                        title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                        styleClass="btn-flat"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['documentNumber']}"
+                              sortBy="#{act.number}"
                               styleClass="short-text">
                         <h:outputText value="#{act.number}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['documentDate']}"
+                              sortBy="#{act.date}"
                               styleClass="date">
                         <h:outputText value="#{act.date}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['volumeTon']}"
+                              sortBy="#{act.volume}"
                               styleClass="numeric">
-                        <h:outputText value="#{act.volume}"/>
+                        <h:outputText value="#{act.volume}">
+                            <f:converter converterId="super.amountConverter"/>
+                        </h:outputText>
                     </p:column>
 
                     <p:columnGroup type="footer">
@@ -283,7 +339,9 @@
 
                         <p:column styleClass="total numeric">
                             <f:facet name="footer">
-                                <h:outputText value="#{planBatchEditor.totalAcceptanceToCommissionActs}"/>
+                                <h:outputText value="#{planBatchEditor.totalAcceptanceToCommissionActs}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
                             </f:facet>
                         </p:column>
                     </p:columnGroup>

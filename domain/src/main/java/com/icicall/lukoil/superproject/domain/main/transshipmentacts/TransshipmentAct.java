@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.Fetch;
@@ -34,8 +35,10 @@ import javax.persistence.Table;
 import javax.persistence.Version;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -50,6 +53,7 @@ import java.util.UUID;
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@NoArgsConstructor
 public class TransshipmentAct {
     /**
      * Уникальный идентификатор документа.
@@ -153,6 +157,12 @@ public class TransshipmentAct {
     String customsCargoDeclaration;
 
     /**
+     * Масса нетто по документу, т.
+     */
+    @Column(name = "document_value")
+    BigDecimal documentValue;
+
+    /**
      * Время последнего изменения задачи (время последнего сохранения в БД).
      */
     @Version
@@ -205,7 +215,11 @@ public class TransshipmentAct {
     @Embedded
     Approval approval;
 
-    public void setPositions(Set<TransshipmentActPosition> positions) {
+    public TransshipmentAct(Operation operation) {
+        this.operation = operation;
+    }
+
+    public void setPositions(Collection<TransshipmentActPosition> positions) {
         this.positions.clear();
 
         if (positions != null) {
@@ -215,7 +229,7 @@ public class TransshipmentAct {
     }
 
     public void setVolumeWeightRecalculationParams(
-            Set<VolumeWeightRecalculationParam> volumeWeightRecalculationParams) {
+            Collection<VolumeWeightRecalculationParam> volumeWeightRecalculationParams) {
         this.volumeWeightRecalculationParams.clear();
 
         if (volumeWeightRecalculationParams != null) {
@@ -224,7 +238,7 @@ public class TransshipmentAct {
         }
     }
 
-    public void setAdditionalDocuments(Set<AdditionalDocument> additionalDocuments) {
+    public void setAdditionalDocuments(Collection<AdditionalDocument> additionalDocuments) {
         this.additionalDocuments.clear();
 
         if (additionalDocuments != null) {

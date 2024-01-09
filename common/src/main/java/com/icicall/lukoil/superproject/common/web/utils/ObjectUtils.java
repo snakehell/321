@@ -2,8 +2,13 @@ package com.icicall.lukoil.superproject.common.web.utils;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 
+import java.util.Collection;
+import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ObjectUtils {
@@ -17,5 +22,15 @@ public class ObjectUtils {
             return defaultObj;
         }
         return fieldExtractor.apply(source);
+    }
+
+    public static <E, R> Collection<R> extractElementFieldsToCollection(
+            @NonNull Collection<E> elements,
+            @NonNull Function<E, R> extract,
+            @NonNull Supplier<Collection<R>> collectionSupplier) {
+        return elements.stream()
+                .map(extract)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toCollection(collectionSupplier));
     }
 }

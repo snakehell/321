@@ -26,6 +26,7 @@ public class CustomCargoDeclarationDto implements Serializable, Identifiable<UUI
     CounterpartyDto customer;
     String supplyCondition;
     String supplyDirection;
+    String supplyDirectionText;
     String externalNumber;
     CustomDeclarationTypeDto type;
     CounterpartyDto producer;

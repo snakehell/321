@@ -1,5 +1,6 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:p="http://primefaces.org/ui"
@@ -8,11 +9,15 @@
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
 
+    <c:set var="transshipmentAct"
+           value="#{cargoMovementEditor.transshipmentAct}"/>
+
     <div class="editor-block">
         <div class="row">
             <i:inputText id="conversionTableNumber"
                          value="#{cargoMovementEditor.conversionTableNumber}"
                          label="#{applicationBundle['conversionTableNumber']}"
+                         disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12">
                 <p:ajax event="change"
                         process="@this"
@@ -23,11 +28,17 @@
             <i:inputText id="density15"
                          value="#{cargoMovementEditor.density15}"
                          label="#{applicationBundle['oilDensity15']}"
+                         disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m3">
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                <f:converter for="input" converterId="super.densityConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="density15"
+                        partialSubmit="true"/>
             </i:inputText>
 
-            <i:selectOneMenu value="#{cargoMovementEditor.density15Uom}"
+            <i:selectOneMenu id="density15Uom"
+                             value="#{cargoMovementEditor.density15Uom}"
                              converter="#{selectItemsIdentifiableConverter}"
                              disabled="true"
                              styleClass="col s12 m3">
@@ -40,6 +51,7 @@
             <i:inputText id="density20"
                          value="#{cargoMovementEditor.density20}"
                          label="#{applicationBundle['oilDensity20']}"
+                         disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m3">
                 <p:ajax event="change"
                         listener="#{cargoMovementEditor.onDensity20Change()}"
@@ -49,10 +61,11 @@
                         cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
                         cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionsTable"
                         partialSubmit="true"/>
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                <f:converter for="input" converterId="super.densityConverter"/>
             </i:inputText>
 
-            <i:selectOneMenu value="#{cargoMovementEditor.density20Uom}"
+            <i:selectOneMenu id="density20Uom"
+                             value="#{cargoMovementEditor.density20Uom}"
                              converter="#{selectItemsIdentifiableConverter}"
                              disabled="true"
                              styleClass="col s12 m3">
@@ -62,34 +75,64 @@
                                itemLabel="#{uom.name}"/>
             </i:selectOneMenu>
 
-            <i:inputText value="#{cargoMovementEditor.massFractionWater}"
+            <i:inputText id="massFractionWater"
+                         value="#{cargoMovementEditor.massFractionWater}"
                          label="#{applicationBundle['massFractionWater']}"
+                         disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                <f:converter for="input" converterId="super.percentConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionWater"
+                        partialSubmit="true"/>
             </i:inputText>
 
-            <i:inputText value="#{cargoMovementEditor.massFractionSediments}"
+            <i:inputText id="massFractionSediments"
+                         value="#{cargoMovementEditor.massFractionSediments}"
                          label="#{applicationBundle['massFractionSediments']}"
+                         disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                <f:converter for="input" converterId="super.densityConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionSediments"
+                        partialSubmit="true"/>
             </i:inputText>
 
-            <i:inputText value="#{cargoMovementEditor.massFractionSulfur}"
+            <i:inputText id="massFractionSulfur"
+                         value="#{cargoMovementEditor.massFractionSulfur}"
                          label="#{applicationBundle['massFractionSulfur']}"
+                         disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                <f:converter for="input" converterId="super.amountConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionSulfur"
+                        partialSubmit="true"/>
             </i:inputText>
 
-            <i:inputText value="#{cargoMovementEditor.massFractionChlorineSalts}"
+            <i:inputText id="massFractionChlorineSalts"
+                         value="#{cargoMovementEditor.massFractionChlorineSalts}"
                          label="#{applicationBundle['massFractionChlorineSalts']}"
+                         disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                <f:converter for="input" converterId="super.densityConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionChlorineSalts"
+                        partialSubmit="true"/>
             </i:inputText>
 
-            <i:inputText value="#{cargoMovementEditor.massFractionChlorineSaltsMg}"
+            <i:inputText id="massFractionChlorineSaltsMg"
+                         value="#{cargoMovementEditor.massFractionChlorineSaltsMg}"
                          label="#{applicationBundle['massFractionChlorineSaltsMg']}"
+                         disabled="#{cargoMovementEditor.approved}"
                          styleClass="col s12 m6">
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                <f:converter for="input" converterId="super.percentConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="massFractionChlorineSaltsMg"
+                        partialSubmit="true"/>
             </i:inputText>
         </div>
     </div>

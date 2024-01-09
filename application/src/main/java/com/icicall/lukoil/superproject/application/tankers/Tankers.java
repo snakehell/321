@@ -1,10 +1,11 @@
 package com.icicall.lukoil.superproject.application.tankers;
 
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import lombok.NonNull;
 
 import java.util.Collection;
+import java.util.Optional;
 
 public interface Tankers {
 
@@ -12,5 +13,7 @@ public interface Tankers {
 
     Tanker get(Integer id);
 
-    Collection<Tanker> getAll(@NonNull SearchCriteria searchCriteria);
+    Optional<Tanker> find(@NonNull TankerSearchCriteria searchCriteria);
+
+    Collection<Tanker> getAll(@NonNull TankerSearchCriteria searchCriteria);
 }

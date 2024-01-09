@@ -9,6 +9,7 @@ import lombok.Value;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 @Value
@@ -28,4 +29,13 @@ public class TransshipmentActSearchCriteria {
     LocalDate dateTill;
     TransshipmentActTypeDto actType;
     ShipmentConditionDto shipmentCondition;
+    Collection<UUID> shipmentIds;
+    UUID excludedTransshipmentActId;
+    LocalDate actDate;
+    UUID transshipmentPointId;
+    List<ActionType> actionTypes;
+    //TODO: combine into one condition shipmentCode + onlyFirstTransportLeg
+    String shipmentCode;
+    Boolean onlyFirstTransportLeg;
+    Collection<UUID> destinationPointIds;
 }

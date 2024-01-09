@@ -1,6 +1,9 @@
 package com.icicall.lukoil.superproject.common.web.salesplaces;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
 import lombok.Builder;
 import lombok.Value;
 
@@ -12,4 +15,7 @@ public class SalesPlaceSearchCriteria {
     CountryDto country;
     String countryNameTemplate;
     Boolean active;
+    Market market;
+    CounterpartyDto producer;
+    CargoType cargoType;
 }

@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -106,6 +107,13 @@ public class InventoryPosition {
     @JoinColumn(name = "resource_owner_id", nullable = false)
     @NotNull
     Counterparty resourceOwner;
+
+    /**
+     * Первичная отгрузка.
+     */
+    @ManyToOne
+    @JoinColumn(name = "shipment_id")
+    Shipment shipment;
 
     /**
      * Признак удаления.

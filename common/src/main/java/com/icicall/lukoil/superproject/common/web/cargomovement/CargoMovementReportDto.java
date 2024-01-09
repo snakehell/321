@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.cargomovement;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -24,13 +25,13 @@ import java.util.UUID;
 public class CargoMovementReportDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
+    ApprovalStatus approvalStatus;
     TransshipmentActTypeDto actType;
     TransferStatus transferStatus;
     ReportDataType dataType;
-    CargoMovementStatus cargoMovementStatus;
     ShipmentConditionDto shipmentCondition;
     String shipmentConditionName;
-    String routeTelegramNumbersFromLinkedPlanBatches;
+    String routeTelegramNumbers;
     String number;
     LocalDate date;
     CargoType cargoType;
@@ -44,6 +45,19 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     String shipmentPointName;
     String manufacturerName;
     boolean additionalDocumentsExist;
+    String customsCargoDeclaration;
+    Integer tankerId;
+    boolean deleted;
+    boolean hasLinkedDocuments;
+    String childDocument;
+    BigDecimal remains;
+    BigDecimal documentValue;
 
     boolean selected;
+
+    public boolean canBeDeleted() {
+        return !deleted
+                && !hasLinkedDocuments
+                && approvalStatus == ApprovalStatus.DRAFT;
+    }
 }

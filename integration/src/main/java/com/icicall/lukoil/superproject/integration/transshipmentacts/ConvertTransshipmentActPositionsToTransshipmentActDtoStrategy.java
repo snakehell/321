@@ -1,14 +1,17 @@
 package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -58,6 +61,7 @@ import static org.springframework.util.ObjectUtils.getDisplayString;
 public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>> {
     TransshipmentActService transshipmentActService;
+    TransportationOrderService transportationOrderService;
 
     @Override
     public Collection<TransshipmentActDto> convert(
@@ -116,7 +120,9 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         List<TransshipmentActPositionDto> dtos = allPositions.stream()
                 .collect(groupingBy(p -> getDisplayString(p.getExternalCode(OUTBOUND)),
                         groupingBy(p ->
-                                PositionGroup.of(p, transshipmentActService.findPreviousStageActData(p.getId())))))
+                                PositionGroup.of(p,
+                                        transshipmentActService.findPreviousStageActData(p.getId()),
+                                        transportationOrderService))))
                 .entrySet()
                 .stream()
                 .flatMap(e -> buildPosition(e.getKey(), externalCode, e.getValue(), changedPositionsRemains))
@@ -125,8 +131,9 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         if (!changedPositionsRemains.isEmpty()) {
             dtos.addAll(changedPositionsRemains.stream()
                     .collect(groupingBy(p -> getDisplayString(p.getExternalCode(OUTBOUND)),
-                            groupingBy(p -> PositionGroup.of(
-                                    p, transshipmentActService.findPreviousStageActData(p.getId())))))
+                            groupingBy(p -> PositionGroup.of(p,
+                                    transshipmentActService.findPreviousStageActData(p.getId()),
+                                    transportationOrderService))))
                     .entrySet()
                     .stream()
                     .flatMap(e -> buildPosition(e.getKey(), externalCode, e.getValue(), changedPositionsRemains))
@@ -153,7 +160,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                             .allMatch(TransshipmentActPosition::isDeleted);
                     final String resolvedPositionId = positionIdResolveHelper.getPositionId(changed);
 
-                    if (allDeleted && !changed) {
+                    if ((allDeleted && !StringUtils.hasText(positionId))
+                            && !changed) {
                         return null;
                     }
 
@@ -162,6 +170,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     dto.setId(resolvedPositionId);
                     dto.setTicket(externalCode);
                     dto.setOrder(positionGroup.getOrder());
+                    dto.setOrderPosition(positionGroup.getOrderPosition());
                     dto.setMaterialCode(positionGroup.getMaterialCode());
                     dto.setPlanBatchNumber(positionGroup.getPlanBatch());
 
@@ -172,7 +181,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     dto.setRouteChangeIndicator(positionGroup.getRouteChangeIndicator());
 
                     dto.setQuantityNet(actPositions.stream()
-                            .filter(p -> !p.isDeleted() || changedPositions.contains(p))
+                            .filter(p -> !p.isDeleted() || (allDeleted && StringUtils.hasText(positionId)))
                             .map(TransshipmentActPosition::getAmount)
                             .map(Amount::getValue)
                             .reduce(BigDecimal.ZERO, BigDecimal::add));
@@ -189,6 +198,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     dto.setInventoryBatchPrev(positionGroup.getInventoryCode());
 
                     dto.setAdditionalUoms(actPositions.stream()
+                            .filter(p -> !p.isDeleted() || (allDeleted && StringUtils.hasText(positionId)))
                             .flatMap(p -> p.getAdditionalAmounts().stream())
                             .collect(groupingBy(Amount::getUom,
                                     reducing(BigDecimal.ZERO, Amount::getValue, BigDecimal::add)))
@@ -294,6 +304,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         private static final String PIPE_VEHICLE_NUMBER = "ТП";
 
         String order;
+        Integer orderPosition;
         UUID material;
         String materialCode;
         String planBatch;
@@ -314,7 +325,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         String inventoryCode;
 
         static PositionGroup of(TransshipmentActPosition position,
-                                Optional<PreviousStageTransshipmentActData> previousActData) {
+                                Optional<PreviousStageTransshipmentActData> previousActData,
+                                TransportationOrderService transportationOrderService) {
             final boolean pipeTransportation =
                     Objects.equals(position.getTransshipmentAct().getShipmentCondition().getCode(), PIPE);
             final boolean waterShipmentCondition =
@@ -327,18 +339,39 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 builder.vehicleNumber(PIPE_VEHICLE_NUMBER);
             }
 
-            if (position.getShipment() != null) {
-                Shipment shipment = position.getShipment();
+            boolean inventorySurplus = position.getInventoryPositionSurplus() != null
+                    && position.getPreviousTransshipmentAct() == null;
+
+            Optional<Shipment> foundShipment =
+                    Optionals.firstNonEmpty(() -> Optional.ofNullable(position.getShipment()),
+                            () -> Optional.ofNullable(position.getInventoryPositionSurplus())
+                                    .filter(p -> inventorySurplus)
+                                    .map(InventoryPosition::getShipment));
+
+            if (foundShipment.isPresent()) {
+                Shipment shipment = foundShipment.get();
 
                 if ("EXPORT".equals(shipment.getSalesMarket())) {
-                    builder.order(shipment.getOrderNumberLukoil())
-                            .ccd(shipment.getCcd());
+                    builder.order(shipment.getOrderNumberLukoil());
+                    if (StringUtils.hasText(shipment.getOrderPositionLukoil())) {
+                        Integer orderPosition;
+                        try {
+                            orderPosition = Integer.parseInt(shipment.getOrderPositionLukoil());
+                        } catch (NumberFormatException e) {
+                            orderPosition = null;
+                        }
+                        builder.orderPosition(orderPosition);
+                    }
+                    if (!inventorySurplus) {
+                        builder.ccd(shipment.getCcd());
+                    }
                 } else {
                     builder.order(shipment.getShipmentRequest());
                 }
 
-
-                if (!pipeTransportation && position.getPreviousTransshipmentAct() == null) {
+                if (!pipeTransportation
+                        && position.getPreviousTransshipmentAct() == null
+                        && !inventorySurplus) {
                     builder.vehicleNumber(shipment.getVehicleNumber());
                 }
             }
@@ -351,16 +384,20 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             }
 
             if (position.getPlanBatch() != null) {
-                if (position.getPlanBatch().getCargoType() == CargoType.OIL) {
+                if (position.getPlanBatch().getCargoType() == CargoType.OIL
+                        || position.getPlanBatch().getCargoType() == CargoType.GAS_CONDENSATE) {
                     builder.planBatch(position.getPlanBatch().getId().toString());
                 }
 
-                if (position.getPlanBatch().getTransportationOrder() != null && pipeTransportation) {
-                    TransportationOrder transportationOrder = position.getPlanBatch().getTransportationOrder();
-
-                    builder.transportationOrder(transportationOrder.getId())
-                            .routeTelegram(transportationOrder.getRouteTelegramNumber())
-                            .routeTelegramDate(transportationOrder.getRouteTelegramDate());
+                if (pipeTransportation) {
+                    TransportationOrderSearchCriteria transportationOrderSearchCriteria =
+                            TransportationOrderSearchCriteria.builder()
+                                    .planBatchId(position.getPlanBatch().getId())
+                                    .build();
+                    transportationOrderService.find(transportationOrderSearchCriteria)
+                            .ifPresent(transportationOrder -> builder.transportationOrder(transportationOrder.getId())
+                                    .routeTelegram(transportationOrder.getRouteTelegramNumber())
+                                    .routeTelegramDate(transportationOrder.getRouteTelegramDate()));
                 }
             }
 
@@ -371,6 +408,18 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
             if (StringUtils.hasText(position.getTransshipmentAct().getCustomsCargoDeclaration())) {
                 builder.ccd(position.getTransshipmentAct().getCustomsCargoDeclaration());
+            }
+
+            if (StringUtils.hasText(position.getTransshipmentAct().getVehicleNumber())) {
+                builder.vehicleNumber(position.getTransshipmentAct().getVehicleNumber());
+            }
+
+            if (position.getSalesOrder() != null) {
+                builder.order(position.getSalesOrder().getCode());
+
+                if (position.getSalesOrderPosition() != null) {
+                    builder.orderPosition(position.getSalesOrderPosition().getPositionNumber());
+                }
             }
 
             builder.routeChangeIndicator(position.getRouteChangeIndicator())
@@ -385,7 +434,16 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                             : d.getVehicleNumber())
                     .vehicleCodePrevious(d.getVehicleCode()));
 
-            //TODO: add inventory act
+            if (inventorySurplus) {
+                Inventory inventory = position.getInventoryPositionSurplus().getInventory();
+
+                builder.inventoryCode(position.getInventoryPositionSurplus().getExternalCode())
+                        .actNumberPrevious(inventory.getNumber())
+                        .actDatePrevious(inventory.getDate())
+                        .vehicleNumberPrevious(null)
+                        .vehicleCodePrevious(null);
+            }
+
             return builder.build();
         }
     }

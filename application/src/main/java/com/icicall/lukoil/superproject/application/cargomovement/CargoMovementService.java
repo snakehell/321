@@ -6,28 +6,50 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionsResultDto;
+import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 
 @Service
 @Transactional(readOnly = true)
@@ -50,22 +72,56 @@ public class CargoMovementService {
         return Collections.emptyList();
     }
 
-    public List<TransshipmentActPositionDto> buildPositions(@NotEmpty List<CargoMovementReportDto> dtos) {
+    public TransshipmentActPositionsResultDto buildPositions(@NotEmpty List<CargoMovementReportDto> dtos,
+                                                             TankerloadPositionDto tankerloadPositionDto,
+                                                             TransshipmentActTypeDto actType,
+                                                             BigDecimal totalMass,
+                                                             ShipmentConditionDto shipmentCondition) {
         ReportDataType dataType = dtos.get(0).getDataType();
         Collection<UUID> ids = dtos.stream()
                 .map(CargoMovementReportDto::getId)
                 .collect(Collectors.toList());
+
         if (dataType == ReportDataType.SHIPMENT) {
-            return buildActPositionsFromShipments(ids);
+            var result = new TransshipmentActPositionsResultDto(buildActPositionsFromShipments(ids));
+            result.setPositions(positionsUnification(result));
+            return result;
         }
+
         if (dataType == ReportDataType.TRANSSHIPMENT) {
-            return buildActPositionsFromActs(ids);
+            var result = buildActPositionsFromActs(ids, tankerloadPositionDto, actType, totalMass, shipmentCondition);
+            result.setPositions(positionsUnification(result));
+            return result;
         }
-        return Collections.emptyList();
+        return new TransshipmentActPositionsResultDto(Collections.emptyList());
+    }
+
+    private List<TransshipmentActPositionDto> positionsUnification(TransshipmentActPositionsResultDto result) {
+        return new ArrayList<>(result.getPositions()
+                .stream()
+                .collect(Collectors.toMap(
+                        TransshipmentActPositionGroup::new,
+                        Function.identity(),
+                        this::createCombinedPosition
+                ))
+                .values());
+    }
+
+    private TransshipmentActPositionDto createCombinedPosition(TransshipmentActPositionDto existingPosition,
+                                                               TransshipmentActPositionDto newPosition) {
+        BigDecimal totalAmount = existingPosition.getAmount().getValue().add(newPosition.getAmount().getValue());
+
+        existingPosition.setAmount(AmountDto.builder()
+                .value(totalAmount)
+                .uom(existingPosition.getAmount().getUom())
+                .build());
+
+        return existingPosition;
     }
 
     private List<TransshipmentActPositionDto> buildActPositionsFromShipments(Collection<UUID> ids) {
         UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
+        val shipmentsWithNextActPositions = shipmentService.getNextActPositions(ids);
         ShipmentSearchCriteria searchCriteria = ShipmentSearchCriteria.builder()
                 .ids(ids)
                 .build();
@@ -77,28 +133,134 @@ public class CargoMovementService {
                         .shipment(shipment)
                         .amount(AmountDto.builder()
                                 .uom(uom)
-                                .value(shipment.getWeight())
+                                .value(calculatePositionVolume(shipment, shipmentsWithNextActPositions.get(shipment)))
                                 .build())
                         .build())
+                .filter(p -> p.getAmount().getValue().compareTo(BigDecimal.ZERO) > 0)
                 .collect(Collectors.toList());
     }
 
-    private List<TransshipmentActPositionDto> buildActPositionsFromActs(Collection<UUID> ids) {
+    private BigDecimal calculatePositionVolume(ShipmentDto shipment, List<TransshipmentActPositionDto> nextPositions) {
+        if (CollectionUtils.isEmpty(nextPositions)) {
+            return shipment.getWeight();
+        }
+
+        return shipment.getWeight().subtract(
+                nextPositions.stream()
+                        .map(TransshipmentActPositionDto::getAmount)
+                        .filter(Objects::nonNull)
+                        .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add));
+    }
+
+    private TransshipmentActPositionsResultDto buildActPositionsFromActs(Collection<UUID> ids,
+                                                                         TankerloadPositionDto tankerloadPositionDto,
+                                                                         TransshipmentActTypeDto actType,
+                                                                         BigDecimal totalMass,
+                                                                         ShipmentConditionDto shipmentCondition) {
         TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                 .ids(ids)
                 .build();
+        List<TransshipmentActDto> acts = transshipmentActService.getActs(searchCriteria);
 
-        return transshipmentActService.getActs(searchCriteria)
-                .stream()
+        return actType.getActionType().equals(ActionType.DISPATCH)
+                ? buildPositionsWithVolumes(acts, tankerloadPositionDto, actType, totalMass, shipmentCondition)
+                : new TransshipmentActPositionsResultDto(
+                        buildPositionsWithInitialVolumes(acts, tankerloadPositionDto, actType, shipmentCondition));
+    }
+
+    private TransshipmentActPositionsResultDto buildPositionsWithVolumes(List<TransshipmentActDto> acts,
+                                                                         TankerloadPositionDto tankerloadPosition,
+                                                                         TransshipmentActTypeDto actType,
+                                                                         BigDecimal totalMass,
+                                                                         ShipmentConditionDto shipmentCondition) {
+        Set<UUID> actsIds = acts.stream()
+                .map(TransshipmentActDto::getId)
+                .collect(Collectors.toSet());
+
+        Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData =
+                transshipmentActService.getPositionVolumes(actsIds);
+
+        List<TransshipmentActPositionDto> positions =
+                buildPositionsWithInitialVolumes(acts, tankerloadPosition, actType, shipmentCondition);
+
+        positions = countPositionsVolumes(positions, volumeData);
+
+        if (totalMass != null) {
+            positions.sort(Comparator.<TransshipmentActPositionDto, LocalDate>comparing(
+                    p -> p.getPreviousTransshipmentAct().getDate())
+                    .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
+                    .thenComparing(p -> p.getShipment() != null
+                            ? p.getShipment().getVehicleNumber()
+                            : null, nullsLast(naturalOrder())));
+
+            BigDecimal positionsTotalAmount = positions.stream()
+                    .map(TransshipmentActPositionDto::getAmount)
+                    .filter(Objects::nonNull)
+                    .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            if (totalMass.compareTo(positionsTotalAmount) > 0) {
+                return new TransshipmentActPositionsResultDto("NotEnoughAvailableMassForFifoSelection");
+            }
+
+            List<TransshipmentActPositionDto> positionsByFifo = new ArrayList<>();
+            BigDecimal positionsTotalAmountByFifo = BigDecimal.ZERO;
+
+            for (TransshipmentActPositionDto position : positions) {
+                BigDecimal nextIterationTotal = positionsTotalAmountByFifo.add(position.getAmount().getValue());
+
+                if (nextIterationTotal.compareTo(totalMass) >= 0) {
+                    position.setAmount(AmountDto.builder()
+                            .value(totalMass.subtract(positionsTotalAmountByFifo))
+                            .uom(position.getAmount().getUom())
+                            .build());
+                    positionsByFifo.add(position);
+                    break;
+                } else {
+                    positionsTotalAmountByFifo = nextIterationTotal;
+                    positionsByFifo.add(position);
+                }
+            }
+            return new TransshipmentActPositionsResultDto(positionsByFifo);
+        }
+
+        List<TransshipmentActDto> leftActs = findLeftTransshipmentActs(positions, acts);
+
+        return new TransshipmentActPositionsResultDto(positions, leftActs);
+    }
+
+    /**
+     * Метод создает позиции акта для типа груза Нефтепродукты.
+     * Используется в попапе создания акта.
+     *
+     * @param acts                      Список актов, на основе которых создается новый ПД
+     * @param tankerloadPosition        Позиция номинации
+     * @param actType                   Тип создаваемого акта
+     * @param shipmentCondition         Условие отгрузки создаваемого акта
+     * @return список созданных позиций нового акта
+     */
+    private List<TransshipmentActPositionDto> buildPositionsWithInitialVolumes(
+            List<TransshipmentActDto> acts,
+            TankerloadPositionDto tankerloadPosition,
+            TransshipmentActTypeDto actType,
+            ShipmentConditionDto shipmentCondition) {
+
+        return acts.stream()
                 .flatMap(act -> act.getPositions().stream()
                         .filter(position -> !position.isDeleted())
                         .map(position -> TransshipmentActPositionDto.builder()
                                 .id(UUID.randomUUID())
                                 .previousTransshipmentAct(act)
                                 .shipment(position.getShipment())
-                                .planBatch(position.getPlanBatch())
+                                .planBatch(!shipmentCondition.isPipe() && actType.getActionType() == ActionType.DISPATCH
+                                        ? null
+                                        : position.getPlanBatch())
+                                .inventorySurplus(position.getInventorySurplus())
+                                .inventoryPositionSurplus(position.getInventoryPositionSurplus())
                                 .salesOrder(position.getSalesOrder())
                                 .salesOrderPosition(position.getSalesOrderPosition())
+                                .tankerloadPosition(tankerloadPosition)
                                 .amount(copy(position.getAmount()))
                                 .additionalAmounts(position.getAdditionalAmounts()
                                         .stream()
@@ -108,10 +270,81 @@ public class CargoMovementService {
                 .collect(Collectors.toList());
     }
 
+    private List<TransshipmentActPositionDto> countPositionsVolumes(List<TransshipmentActPositionDto> positions,
+                                               Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData) {
+        return positions.stream()
+                .peek(p -> setVolumeToPositions(volumeData, p))
+                .filter(p -> getPositionVolumeTon(p).signum() > 0)
+                .collect(Collectors.toList());
+    }
+
+    private void setVolumeToPositions(Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData,
+                                      TransshipmentActPositionDto position) {
+        BigDecimal currentVolume = position.getAmount()
+                .getValue()
+                .multiply(UomUtils.getConversionRate(position.getAmount().getUom().getCode(),
+                        KsssCodeConstants.Uom.TON));
+
+        BigDecimal volumeToSubtract = calcVolumeToSubtractBasedOnShipment(position, volumeData);
+
+        BigDecimal newVolume = currentVolume.subtract(volumeToSubtract);
+        position.setAmount(buildAmount(newVolume, KsssCodeConstants.Uom.TON));
+    }
+
+    private BigDecimal getPositionVolumeTon(TransshipmentActPositionDto position) {
+        if (position.getAmount() == null) {
+            return BigDecimal.ZERO;
+        }
+        return position.getAmount()
+                .getValue();
+    }
+
+    private List<TransshipmentActDto> findLeftTransshipmentActs(
+            List<TransshipmentActPositionDto> positionsWithCalculatedVolumes,
+            List<TransshipmentActDto> acts) {
+
+        Set<UUID> previousActsIds = positionsWithCalculatedVolumes.stream()
+                .map(p -> p.getPreviousTransshipmentAct().getId())
+                .collect(Collectors.toSet());
+
+        return acts.stream()
+                .filter(a -> !previousActsIds.contains(a.getId()))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Данный метод используется для расчета массы позиции на основе первичной отгрузки (для нефтепродуктов).
+     */
+    private BigDecimal calcVolumeToSubtractBasedOnShipment(
+            TransshipmentActPositionDto position,
+            Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData) {
+        if (position.getShipment() == null) {
+            return BigDecimal.ZERO;
+        }
+
+        return volumeData.getOrDefault(position.getPreviousTransshipmentAct(), Collections.emptyList())
+                .stream()
+                .filter(d -> position.getShipment().equals(d.getShipment()) && !d.isDeleted())
+                .map(d -> d.getAmount().getValue())
+                .reduce(BigDecimal::add)
+                .orElse(BigDecimal.ZERO);
+    }
+
+    private AmountDto buildAmount(BigDecimal volume, String uomCode) {
+        return AmountDto.builder()
+                .value(volume)
+                .uom(uomService.getByCode(uomCode))
+                .build();
+    }
+
     private AmountDto copy(AmountDto source) {
         return AmountDto.builder()
                 .value(source.getValue())
                 .uom(source.getUom())
                 .build();
+    }
+
+    public Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds) {
+        return shipmentService.checkIfShipmentsWereReceived(actIds);
     }
 }

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.planbatches;
 
+import com.icicall.lukoil.superproject.application.Entities;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
@@ -8,6 +9,8 @@ import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFin
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderIntegrationService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrders;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -18,10 +21,13 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +49,8 @@ import java.util.stream.Collectors;
 public class PlanBatchService {
     PlanBatches planBatches;
     TankerloadPositions tankerloadPositions;
+    TransportationOrders transportationOrders;
+    Entities entities;
     PlanBatchMapper mapper;
     TankerloadPositionMapper tankerloadPositionMapper;
     PlanBatchesReportQuery planBatchesReportQuery;
@@ -50,10 +58,12 @@ public class PlanBatchService {
     IntegrationResponseProcessableCheckQuery<PlanBatch> integrationResponseProcessableCheckQuery;
     IntegrationRequestService integrationRequestService;
     TankerloadService tankerloadService;
+    TransportationOrderIntegrationService transportationOrderIntegrationService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
     PlanBatchIntegrationChangesTracker planBatchIntegrationChangesTracker;
     PlanBatchHasLinkedDocumentsQuery planBatchHasLinkedDocumentsQuery;
     PlanBatchHasRequestStatusesQuery planBatchHasRequestStatusesQuery;
+    PlanBatchRelatedParentFindQuery planBatchRelatedParentFindQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatches.getAll(searchCriteria)
@@ -95,11 +105,7 @@ public class PlanBatchService {
     }
 
     private void saveTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positionDtos) {
-        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
-                .planBatchId(savedPlanBatch.getId())
-                .build();
-        List<TankerloadPositionDto> savedPositions =
-                tankerloadService.getAllTankerloadPositions(searchCriteria);
+        List<TankerloadPositionDto> savedPositions = getLinkedTankerloadPositionsToPlanBatch(savedPlanBatch.getId());
 
         savedPositions.forEach(s -> {
             if (!positionDtos.contains(s)) {
@@ -124,6 +130,9 @@ public class PlanBatchService {
         PlanBatch planBatch = planBatches.get(id);
         planBatch.setDeleted(true);
 
+        getLinkedTankerloadPositionsToPlanBatch(planBatch.getId())
+                .forEach(lp -> tankerloadPositions.remove(lp.getId()));
+
         if (planBatch.getReadinessStatus() != com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus.DRAFT) {
             planBatch.setIntegrationVersion(Instant.now());
         }
@@ -133,7 +142,25 @@ public class PlanBatchService {
         if (hasSentRequestStatuses(id)) {
             exportPlanBatch(id);
         }
+
+        TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
+                .planBatchId(id)
+                .build();
+
+        transportationOrders.find(searchCriteria)
+                .ifPresent(to -> {
+                    processDeletionTransportationOrder(to);
+                    exportRouteTelegramAndPaymentAssignment(to.getId());
+                });
+
         return RequestResult.buildSuccessRequestResult(planBatch);
+    }
+
+    private List<TankerloadPositionDto> getLinkedTankerloadPositionsToPlanBatch(Integer planBatchId) {
+        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                .planBatchId(planBatchId)
+                .build();
+        return tankerloadService.getAllTankerloadPositions(searchCriteria);
     }
 
     private boolean hasSentRequestStatuses(Integer id) {
@@ -142,6 +169,32 @@ public class PlanBatchService {
                 .requestStatuses(List.of(RequestStatus.SENT, RequestStatus.ERROR, RequestStatus.SUCCESS))
                 .build();
         return planBatchHasRequestStatusesQuery.perform(searchCriteria);
+    }
+
+    private boolean hasSentRequestStatuses(UUID transportationOrderId, DataFlow dataFlow) {
+        return transportationOrderIntegrationService.hasSentRequestStatuses(transportationOrderId, dataFlow);
+    }
+
+    private void exportRouteTelegramAndPaymentAssignment(UUID transportationOrderId) {
+        exportPaymentAssignment(transportationOrderId);
+        exportRouteTelegram(transportationOrderId);
+    }
+
+    private void processDeletionTransportationOrder(TransportationOrder transportationOrder) {
+        transportationOrder.setDeleted(true);
+        transportationOrders.add(transportationOrder);
+    }
+
+    private void exportPaymentAssignment(UUID transportationOrderId) {
+        if (hasSentRequestStatuses(transportationOrderId, DataFlow.PAYMENT_ASSIGNMENTS)) {
+            transportationOrderIntegrationService.exportPaymentAssignment(transportationOrderId);
+        }
+    }
+
+    private void exportRouteTelegram(UUID transportationOrderId) {
+        if (hasSentRequestStatuses(transportationOrderId, DataFlow.ROUTE_TELEGRAMS)) {
+            transportationOrderIntegrationService.exportRouteTelegram(transportationOrderId);
+        }
     }
 
     public Collection<PlanBatch> getRequestedEntities(@NonNull UUID integrationRequestId) {
@@ -158,8 +211,23 @@ public class PlanBatchService {
         }
     }
 
-    public boolean hasLinkedDocuments(@NonNull Integer planBatchId) {
-        return planBatchHasLinkedDocumentsQuery.perform(planBatchId);
+    @Transactional
+    public void updatePlanBatchLinksExternalCode(Integer id, String externalCode) {
+        PlanBatch planBatch = planBatches.get(id);
+
+        PlanBatchCode planBatchCode = planBatch.getCodes()
+                .stream()
+                .filter(c -> c.getCodeType() == PlanBatchCode.EntityCodeType.PLAN_BATCH_LINK_EXTERNAL)
+                .findFirst()
+                .orElseGet(() -> {
+                    PlanBatchCode code = new PlanBatchCode();
+                    code.setPlanBatch(planBatch);
+                    code.setCodeType(PlanBatchCode.EntityCodeType.PLAN_BATCH_LINK_EXTERNAL);
+                    return code;
+                });
+
+        planBatchCode.setValue(externalCode);
+        entities.save(planBatchCode);
     }
 
     public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
@@ -169,6 +237,13 @@ public class PlanBatchService {
     @Transactional
     public void exportPlanBatch(@NotNull Integer planBatchId) {
         integrationRequestService.post(DataFlow.PLAN_BATCHES, get(planBatchId), PlanBatchIntegrationRequestStatus::new);
+    }
+
+    @Transactional
+    public void exportPlanBatchLinks(@NotNull Integer planBatchId) {
+        integrationRequestService.post(DataFlow.PLAN_BATCHES_LINKS,
+                get(planBatchId),
+                PlanBatchIntegrationRequestStatus::new);
     }
 
     @Transactional
@@ -182,5 +257,12 @@ public class PlanBatchService {
                                                            IntegrationRequestResponse response) {
         return integrationResponseProcessableCheckQuery.perform(
                 integrationRequest, response.getEntityId(), response.getMessageTimestamp());
+    }
+
+    public List<PlanBatchDto> getParents(@NotNull Integer id) {
+        return planBatchRelatedParentFindQuery.perform(id)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.toList());
     }
 }

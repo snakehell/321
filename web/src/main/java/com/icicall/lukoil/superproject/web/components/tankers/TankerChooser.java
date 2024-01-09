@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.tankers;
 
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -9,21 +9,47 @@ import javax.faces.component.UINamingContainer;
 public class TankerChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.tankers.TankerChooser";
 
-    public String getTemplate() {
-        return (String) getStateHelper().get(PropertyKeys.TEMPLATE);
-    }
-
-    public void setTemplate(String nameTemplate) {
-        getStateHelper().put(PropertyKeys.TEMPLATE, nameTemplate);
-    }
-
-    public SearchCriteria getSearchCriteria() {
-        return SearchCriteria.builder()
-                .template(getTemplate())
+    public TankerSearchCriteria getSearchCriteria() {
+        return TankerSearchCriteria.builder()
+                .name(getNameTemplate())
+                .imo(getImo())
+                .mmsi(getMmsi())
+                .draft(isDraft())
                 .build();
     }
 
+    public String getNameTemplate() {
+        return (String) getStateHelper().get(PropertyKeys.nameTemplate);
+    }
+
+    public void setNameTemplate(String nameTemplate) {
+        getStateHelper().put(PropertyKeys.nameTemplate, nameTemplate);
+    }
+
+    public String getImo() {
+        return (String) getStateHelper().get(PropertyKeys.imo);
+    }
+
+    public void setImo(String imo) {
+        getStateHelper().put(PropertyKeys.imo, imo);
+    }
+
+    public String getMmsi() {
+        return (String) getStateHelper().get(PropertyKeys.mmsi);
+    }
+
+    public void setMmsi(String mmsi) {
+        getStateHelper().put(PropertyKeys.mmsi, mmsi);
+    }
+
+    private Boolean isDraft() {
+        return (Boolean) getStateHelper().eval(PropertyKeys.draft);
+    }
+
     private enum PropertyKeys {
-        TEMPLATE
+        nameTemplate,
+        imo,
+        mmsi,
+        draft
     }
 }

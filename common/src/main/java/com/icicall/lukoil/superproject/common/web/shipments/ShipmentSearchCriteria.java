@@ -23,4 +23,5 @@ public class ShipmentSearchCriteria {
     LocalDate shipmentDate;
     String shipmentRequest;
     Collection<UUID> ids;
+    String code;
 }

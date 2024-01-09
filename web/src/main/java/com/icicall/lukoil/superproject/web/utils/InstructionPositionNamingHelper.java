@@ -17,10 +17,7 @@ import javax.faces.view.ViewScoped;
 public class InstructionPositionNamingHelper {
 
     public String getPositionName(TankerloadDto tankerload) {
-        if (tankerload == null
-                || tankerload.getShippingDateSince() == null
-                || tankerload.getShippingDateTill() == null) {
-
+        if (hasEmptyShippingDates(tankerload)) {
             return null;
         }
 
@@ -32,5 +29,26 @@ public class InstructionPositionNamingHelper {
         }
 
         return String.format("%s|%s-%s", tankerload.getLoadingOrderPosition(), shippingDateSince, shippingDateTill);
+    }
+
+    public String getNominationPosition(TankerloadDto tankerload) {
+        if (hasEmptyShippingDates(tankerload)) {
+            return null;
+        }
+
+        String dateInterval = DateUtils.getDateInterval(tankerload.getShippingDateSince(),
+                        tankerload.getShippingDateTill());
+
+        if (StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
+            return dateInterval;
+        }
+
+        return String.format("%s, %s", tankerload.getLoadingOrderPosition(), dateInterval);
+    }
+
+    private boolean hasEmptyShippingDates(TankerloadDto tankerload) {
+        return tankerload == null
+                || tankerload.getShippingDateSince() == null
+                || tankerload.getShippingDateTill() == null;
     }
 }

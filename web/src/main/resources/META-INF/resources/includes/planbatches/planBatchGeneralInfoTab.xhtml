@@ -1,6 +1,7 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
@@ -93,6 +94,9 @@
             <super:counterpartyChooser id="producer"
                                        value="#{planBatch.producer}"
                                        label="#{applicationBundle['producer']}"
+                                       roles="#{planBatch.cargoType eq CargoType.OIL_PRODUCT
+                                                    ? [Role.NPZ]
+                                                    : [Role.NGDO]}"
                                        onChange="onProducerChange()"
                                        required="#{planBatchType ne PlanBatchType.OIL_PRODUCTS}"
                                        styleClass="col s12 m6"/>
@@ -101,6 +105,7 @@
                              process="@this producer"
                              actionListener="#{planBatchEditor.onProducerChange()}"
                              update="@this producer
+                                     seller
                                      salesPlace
                                      cargoFlowChooser
                                      purchaseDataContract
@@ -110,12 +115,30 @@
                                      compoundTypeSelectOneMenu"
                              partialSubmit="true"/>
 
+            <div jsf:id="seller">
+                <super:counterpartyChooser id="sellerChooser"
+                                           value="#{planBatch.seller}"
+                                           label="#{applicationBundle['seller']}"
+                                           rendered="#{planBatchEditor.sellerFieldAvailable}"
+                                           onChange="onSellerChange()"
+                                           roles="#{[Role.SELLER]}"
+                                           styleClass="col s12 m3"/>
+
+                <p:remoteCommand name="onSellerChange"
+                                 process="@this sellerChooser"
+                                 actionListener="#{planBatchEditor.onSellerChange()}"
+                                 update="purchaseDataContract"
+                                 partialSubmit="true"/>
+            </div>
+
             <super:contractDataChooser id="purchaseDataContract"
                                        label="#{applicationBundle['purchaseContract']}"
                                        value="#{planBatchEditor.purchaseContractData}"
                                        contractType="#{ContractType.MM}"
                                        cargoType="#{planBatch.cargoType}"
-                                       customer="#{planBatch.producer}"
+                                       customer="#{planBatchEditor.sellerFieldAvailable and planBatch.seller ne null
+                                                   ? planBatch.seller
+                                                   : planBatch.producer}"
                                        period="#{planBatch.shippingPeriod}"
                                        required="true"
                                        disabled="#{planBatchEditor.transportOrderDataReceived or empty planBatch.producer}"
@@ -123,7 +146,7 @@
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
                                                     or planBatchType eq PlanBatchType.PURCHASING_BATCH}"
                                        onChange="onPurchaseContractDataChange()"
-                                       styleClass="col s12 m6"/>
+                                       styleClass="col s12 #{planBatchEditor.sellerFieldAvailable ? 'm3' : 'm6'}"/>
 
             <p:remoteCommand name="onPurchaseContractDataChange"
                              process="@this purchaseDataContract"
@@ -248,7 +271,7 @@
                          label="#{applicationBundle['netVolume']}, #{applicationBundle['tonnShort']}"
                          required="true"
                          styleClass="col s12 #{businessOperation.transportable ? 'm2' : 'm4'}">
-                <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                <f:converter for="input" converterId="super.amountConverter"/>
                 <p:ajax event="change"
                         process="@this"
                         update="volumeTon"
@@ -564,7 +587,7 @@
                                      required="true"
                                      styleClass="col s12">
                             <f:validateLongRange for="input" minimum="0"/>
-                            <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
+                            <f:converter for="input" converterId="super.amountConverter"/>
                             <p:ajax event="change"
                                     process="@this"
                                     update="@this netVolume planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
@@ -587,7 +610,7 @@
                                     <h:outputText id="totalNetShippedVolume"
                                                   styleClass="value"
                                                   value="#{planBatchEditor.totalNetShippedVolume}">
-                                        <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                        <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>
                                 </f:facet>
                             </p:column>

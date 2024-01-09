@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.application.salesplaces;
 
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
@@ -45,8 +44,9 @@ public class SalesPlaceService {
                 .collect(Collectors.toList());
     }
 
-    public List<SalesPlaceDto> getAllSalesPlacesForAddingToPlanBatch(@NonNull PlanBatchDto planBatch) {
-        return salesPlacesForAddingToPlanBatchQuery.perform(planBatch)
+    public List<SalesPlaceDto> getAllSalesPlacesForAddingToPlanBatch(
+            @NonNull SalesPlaceSearchCriteria searchCriteria) {
+        return salesPlacesForAddingToPlanBatchQuery.perform(searchCriteria)
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());

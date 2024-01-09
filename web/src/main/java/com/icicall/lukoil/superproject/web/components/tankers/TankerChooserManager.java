@@ -2,8 +2,8 @@ package com.icicall.lukoil.superproject.web.components.tankers;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
-import com.icicall.lukoil.superproject.common.tankers.SearchCriteria;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -24,10 +24,15 @@ public class TankerChooserManager {
     TankerService service;
     ResourceBundle messagesBundle;
 
-    public List<TankerDto> search(@NonNull SearchCriteria searchCriteria) {
-        String searchTemplate = searchCriteria.getTemplate();
+    public List<TankerDto> search(@NonNull TankerSearchCriteria searchCriteria) {
+        String name = searchCriteria.getName();
+        String imo = searchCriteria.getImo();
+        String mmsi = searchCriteria.getMmsi();
 
-        if (!StringUtils.hasText(searchTemplate) || searchTemplate.length() < 3) {
+        if ((!StringUtils.hasText(name) || name.length() < 3)
+                && (!StringUtils.hasText(imo) || imo.length() < 3)
+                && (!StringUtils.hasText(mmsi) || mmsi.length() < 3)) {
+
             Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return Collections.emptyList();
         }

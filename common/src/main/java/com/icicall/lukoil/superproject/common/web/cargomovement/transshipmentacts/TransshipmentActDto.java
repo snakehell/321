@@ -15,6 +15,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -41,6 +42,7 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     String vehicleNumber;
     String customsCargoDeclaration;
     Instant lastChangeTimestamp;
+    BigDecimal documentValue;
     @Builder.Default
     ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
     Instant approvalStatusTimestamp;
@@ -65,5 +67,9 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     @Override
     public Instant getEntityIntegrationVersion() {
         return approvalStatusTimestamp;
+    }
+
+    public boolean isApproved() {
+        return approvalStatus == ApprovalStatus.APPROVED;
     }
 }

@@ -47,6 +47,7 @@ public class RabbitConfig {
             "super.integration_transshipment_act_additional_info_queue";
     public static final String TANKERS_QUEUE = "super.integration_tankers_queue";
     public static final String PLAN_BATCHES_QUEUE = "super.integration_plan_batches_queue";
+    public static final String PLAN_BATCH_LINKS_QUEUE = "super.integration_plan_batch_links_queue";
     public static final String PAYMENT_ASSIGNMENTS_QUEUE = "super.integration_payment_assignments_queue";
     public static final String ROUTE_TELEGRAMS_QUEUE = "super.integration_route_telegrams_queue";
     public static final String TARIFF_SECTIONS_QUEUE = "super.integration_tariff_sections_queue";
@@ -239,6 +240,11 @@ public class RabbitConfig {
     @Bean
     public Queue planBatchesQueue() {
         return new Queue(PLAN_BATCHES_QUEUE);
+    }
+
+    @Bean
+    public Queue planBatchLinksQueue() {
+        return new Queue(PLAN_BATCH_LINKS_QUEUE);
     }
 
     @Bean

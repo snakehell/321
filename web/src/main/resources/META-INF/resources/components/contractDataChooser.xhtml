@@ -33,6 +33,7 @@
                        label="#{cc.attrs.label}"
                        clearSearchResultBeforePopupOpen="true"
                        searchAction="#{contractDataChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                       beforePopupOpen="#{cc.setOnlyActiveSign(true)}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        eagerLoading="#{not empty cc.attrs.customer}"
                        required="#{cc.attrs.required}"

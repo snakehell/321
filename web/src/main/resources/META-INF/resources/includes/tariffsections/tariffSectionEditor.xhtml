@@ -57,9 +57,7 @@
 
                 <i:inputText value="#{tariffSection.length}"
                              label="#{applicationBundle['pipelineLength']}"
-                             styleClass="col s12 m6">
-                    <f:converter for="input" binding="#{bigDecimalCommaConverter}"/>
-                </i:inputText>
+                             styleClass="col s12 m6"/>
 
                 <i:selectBooleanCheckbox value="#{tariffSection.active}"
                                          label="#{applicationBundle['active']}"

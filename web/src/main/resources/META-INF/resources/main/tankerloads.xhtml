@@ -17,7 +17,7 @@
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus"
                            var="LoadingStatusEnum"/>
 
-        <div id="tankerloadsContainer" class="wide-container">
+        <div id="tankerloadsContainer" class="extra-wide-container">
             <h:form id="tankerloadsForm">
                 <i:dataComponentWrapper id="tankerloadsWrapper"
                                         settingsHolder="#{workplaceSettingsHolder}"
@@ -134,7 +134,7 @@
                                  var="reportItem"
                                  paginator="true"
                                  pageLinks="5"
-                                 rows="20"
+                                 rows="100"
                                  draggableColumns="true"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
@@ -292,7 +292,7 @@
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.plannedGrossVolume}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -306,7 +306,7 @@
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
                             <h:outputText value="#{reportItem.shippedVolume}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
@@ -352,7 +352,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsQuantity')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.loadingInstructionVolume}">
-                                <f:converter binding="#{bigDecimalCommaConverter}"/>
+                                <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 

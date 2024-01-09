@@ -17,6 +17,8 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -126,7 +129,9 @@ public class TankerloadService {
         TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
                 .tankerloadId(tankerload.getId())
                 .build();
-        List<TankerloadPositionDto> savedPositions = getAllTankerloadPositions(searchCriteria);
+        List<TankerloadPositionDto> savedPositions = tankerload.getId() != null
+                ? getAllTankerloadPositions(searchCriteria)
+                : new ArrayList<>();
         List<TankerloadPositionDto> positionsToSave = relatedShipmentsToSave.stream()
                 .map(RelatedShipmentDto::getTankerloadPosition)
                 .collect(Collectors.toList());
@@ -134,9 +139,6 @@ public class TankerloadService {
         savedPositions.forEach(sp -> {
             if (!positionsToSave.contains(sp) && sp.getPlanBatch() == null) {
                 tankerload.getTankerloadPositions().remove(sp);
-
-                transshipmentActService.findActByTankerloadPositionId(sp.getId())
-                        .ifPresent(transshipmentActService::remove);
             }
         });
     }
@@ -170,6 +172,16 @@ public class TankerloadService {
                 .stream()
                 .map(tankerloadPositionMapper::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    public Optional<TankerloadPositionDto> getSuitableTankerloadPosition(
+            @NonNull TankerloadPositionsSearchCriteria searchCriteria) {
+        return tankerloadPositions.getSuitableTankerloadPosition(searchCriteria)
+                .map(tankerloadPositionMapper::mapToDto);
+    }
+
+    public Optional<TankerloadPosition> findTankerloadPosition(@NonNull TransshipmentAct transshipmentAct) {
+        return tankerloadPositions.findTankerloadPosition(transshipmentAct);
     }
 
     public List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {
