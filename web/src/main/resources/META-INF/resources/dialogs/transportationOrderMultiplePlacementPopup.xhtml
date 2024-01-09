@@ -89,7 +89,7 @@
                                 <h:outputText value="#{item.cargoName}"/>
                             </p:column>
 
-                            <p:column headerText="#{applicationBundle['volumeTon']}"
+                            <p:column headerText="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
                                       styleClass="numeric">
                                 <h:outputText value="#{item.volume}">
                                     <f:convertNumber minFractionDigits="0"

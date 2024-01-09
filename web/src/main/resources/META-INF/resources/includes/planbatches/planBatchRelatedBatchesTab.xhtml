@@ -105,8 +105,8 @@
             </p:column>
 
             <p:column headerText="#{planBatch.planBatchType == PlanBatchType.AGENT_OIL
-                                    ? applicationBundle['volumeNetTon']
-                                    : applicationBundle['tailVolumeNetTon']}"
+                                    ? applicationBundle['massNetTon']
+                                    : applicationBundle['tailMassNetTon']}"
                       styleClass="numeric">
                 <h:outputText value="#{relatedPlanBatch.quantity}">
                     <f:converter converterId="super.amountConverter"/>

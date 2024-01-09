@@ -65,7 +65,7 @@
 
                     <div class="details">
                         <h:outputText value="#{applicationBundle['cargo']}: #{item.cargoType eq CargoType.OIL ? item.oilType.name : item.material.name};"/>
-                        <h:outputText value=" #{applicationBundle['volumeTon']}: #{of:formatNumber(item.amount.value, '#,##0.###')}"/>
+                        <h:outputText value=" #{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}: #{of:formatNumber(item.amount.value, '#,##0.###')}"/>
 
                         <h:outputText value="; #{applicationBundle['producer']}: #{item.producer.name}"
                                       rendered="#{not empty item.producer}"/>

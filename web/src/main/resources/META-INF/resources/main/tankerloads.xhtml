@@ -283,7 +283,7 @@
                         </p:column>
 
                         <p:column id="plannedGrossVolume"
-                                  headerText="#{applicationBundle['plannedGrossVolume']}, #{applicationBundle['tonnShort']}"
+                                  headerText="#{applicationBundle['plannedGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('plannedGrossVolume')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.plannedGrossVolume}"
@@ -348,7 +348,7 @@
                         </p:column>
 
                         <p:column id="loadingInstructionsQuantity"
-                                  headerText="#{applicationBundle['instructionGrossVolumeInTons']}"
+                                  headerText="#{applicationBundle['loadingInstructionNetMassInTons']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsQuantity')}"
                                   styleClass="numeric #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.loadingInstructionVolume}">

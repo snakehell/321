@@ -67,7 +67,7 @@
                     <h:outputText value="#{acceptanceAct.operationPointName}"/>
                 </p:column>
 
-                <p:column headerText="#{applicationBundle['receipt']}, #{applicationBundle['tonnShort']}"
+                <p:column headerText="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
                           sortBy="#{acceptanceAct.volume}"
                           styleClass="numeric">
                     <h:outputText value="#{acceptanceAct.volume}">
@@ -322,7 +322,7 @@
                         <h:outputText value="#{act.date}"/>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['volumeTon']}"
+                    <p:column headerText="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
                               sortBy="#{act.volume}"
                               styleClass="numeric">
                         <h:outputText value="#{act.volume}">

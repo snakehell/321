@@ -313,7 +313,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (!isSubsoilTractVolumesSumValid()) {
             String volume = formatDecimalValue("#,##0.####", volumeTon);
-            Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsSumVolume"), volume));
+            Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsSumMass"), volume));
             Faces.validationFailed();
         }
 
@@ -323,7 +323,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         if (!isSumChildPlanBatchesValid()) {
-            Toasts.showInfo(messagesBundle.getString("sumRelatedPlanBatchesVolumesIsNotEqualToNetVolume"));
+            Toasts.showInfo(messagesBundle.getString("sumRelatedPlanBatchesMassesIsNotEqualToNetMass"));
         }
     }
 

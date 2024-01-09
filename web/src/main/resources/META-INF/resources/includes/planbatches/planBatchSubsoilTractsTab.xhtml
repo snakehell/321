@@ -48,7 +48,7 @@
                         value="#{subsoilTractNamingHelper.getTractName(subsoilTractVolume.subsoilTract)}"/>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['volumeByArea']}, #{applicationBundle['tonnShort']}">
+            <p:column headerText="#{applicationBundle['massByArea']}, #{applicationBundle['tonnShort']}">
                 <i:inputText value="#{subsoilTractVolume.value}"
                              required="true">
                     <f:converter for="input" converterId="super.amountConverter"/>
