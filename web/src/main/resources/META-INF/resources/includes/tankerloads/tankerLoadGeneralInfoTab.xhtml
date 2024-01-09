@@ -120,7 +120,7 @@
                      disabled="true"
                      styleClass="col s12 m6"/>
 
-        <i:inputText label="#{applicationBundle['plannedGrossLoadingVolume']}, #{applicationBundle['tonnShort']}"
+        <i:inputText label="#{applicationBundle['plannedGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
                      value="#{tankerloadEditor.plannedGrossLoadingVolumeTon}"
                      required="true"
                      styleClass="col s12 m6">
@@ -128,7 +128,7 @@
         </i:inputText>
 
         <i:inputText id="plannedNetLoadingVolumeTon"
-                     label="#{applicationBundle['plannedNetLoadingVolume']}, #{applicationBundle['tonnShort']}"
+                     label="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}"
                      value="#{tankerloadEditor.plannedNetLoadingVolumeTon}"
                      styleClass="col s12 m6">
             <f:converter for="input" converterId="super.amountConverter"/>
@@ -139,7 +139,7 @@
         </i:inputText>
 
         <i:inputText id="actualGrossLoadingVolume"
-                     label="#{applicationBundle['actualGrossLoadingVolume']}, #{applicationBundle['tonnShort']}"
+                     label="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
                      value="#{tankerloadEditor.getTotalShippedGross()}"
                      disabled="true"
                      styleClass="col s12 m6">
@@ -151,7 +151,7 @@
         </i:inputText>
 
         <i:inputText id="actualNetLoadingVolume"
-                     label="#{applicationBundle['actualNetLoadingVolume']}, #{applicationBundle['tonnShort']}"
+                     label="#{applicationBundle['actualNetLoadingMass']}, #{applicationBundle['tonnShort']}"
                      value="#{tankerloadEditor.getTotalShippedNet()}"
                      disabled="true"
                      styleClass="col s12 m6">
@@ -272,7 +272,7 @@
                                  partialSubmit="true"/>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['netWeightForShipment']}, #{applicationBundle['tonnShort']}"
+            <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}"
                       styleClass="numeric">
                 <i:inputText id="volumeNetTon"
                              value="#{relatedShipment.tankerloadPosition.netVolume}"

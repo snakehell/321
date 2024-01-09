@@ -268,7 +268,7 @@
 
             <i:inputText id="volumeTon"
                          value="#{planBatchEditor.volumeTon}"
-                         label="#{applicationBundle['netVolume']}, #{applicationBundle['tonnShort']}"
+                         label="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
                          required="true"
                          styleClass="col s12 #{businessOperation.transportable ? 'm2' : 'm4'}">
                 <f:converter for="input" converterId="super.amountConverter"/>
@@ -580,7 +580,7 @@
                         </i:selectOneMenu>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['netShippedVolume']}, #{applicationBundle['tonnShort']}"
+                    <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}"
                         styleClass="long-text numeric">
                         <i:inputText id="netVolume"
                                      value="#{tankerloadPosition.netVolume}"

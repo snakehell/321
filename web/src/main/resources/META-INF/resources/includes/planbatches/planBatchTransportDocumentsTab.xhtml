@@ -127,14 +127,14 @@
                       disabled="true"
                       styleClass="col s12 m3"/>
 
-        <i:inputText label="#{applicationBundle['quantityIn']}, #{applicationBundle['tonnShort']}"
+        <i:inputText label="#{applicationBundle['headMassNetTon']}"
                      value="#{selectedOrder.quantityIn}"
                      disabled="true"
                      styleClass="col s12 m3">
             <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
-        <i:inputText label="#{applicationBundle['quantityOut']}, #{applicationBundle['tonnShort']}"
+        <i:inputText label="#{applicationBundle['tailMassNetTon']}"
                      value="#{selectedOrder.quantityOut}"
                      disabled="true"
                      styleClass="col s12 m3">

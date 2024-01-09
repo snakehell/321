@@ -631,7 +631,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             density15 = conversionTablePosition.getDensity15();
 
             if (volumeTon == null) {
-                toastResolver.show(buildErrorMessage("thereIsNoVolumeTonToCalculateVolumeBarrels"));
+                toastResolver.show(buildErrorMessage("thereIsNoMassTonToCalculateVolumeBarrels"));
                 clearVolumeBarrels();
                 return;
             }
