@@ -18,6 +18,8 @@
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransferStatus"
                            var="TransferStatus"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.SalesMarket"
+                           var="SalesMarket"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType"
@@ -223,6 +225,7 @@
                                         process="@this"
                                         listener="#{cargoMovementManager.onCargoTypeChange()}"
                                         update="cargoMovementForm:cargoMovementWrapper:dependentFieldsOnCargoType
+                                                cargoMovementForm:cargoMovementWrapper:salesMarketField
                                                 cargoMovementForm:cargoMovementWrapper:toolbarItems
                                                 cargoMovementForm:cargoMovementWrapper:producerFilter"
                                         partialSubmit="true"/>
@@ -340,6 +343,18 @@
                                                var="approvalStatus"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
                             </i:selectOneMenu>
+
+                            <div jsf:id="salesMarketField">
+                                <i:selectOneMenu value="#{filters.market}"
+                                                 label="#{applicationBundle['market']}"
+                                                 rendered="#{filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                                 styleClass="col s12 m6 xl12">
+                                    <f:selectItem itemLabel=""/>
+                                    <f:selectItems value="#{SalesMarket.values()}"
+                                                   var="market"
+                                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
+                                </i:selectOneMenu>
+                            </div>
 
                             <i:selectManyMenu value="#{filters.transferStatuses}"
                                               label="#{applicationBundle['transferStatus']}"

@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.SalesMarket;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
@@ -351,7 +352,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             if (foundShipment.isPresent()) {
                 Shipment shipment = foundShipment.get();
 
-                if ("EXPORT".equals(shipment.getSalesMarket())) {
+                if (SalesMarket.EXPORT == shipment.getSalesMarket()) {
                     builder.order(shipment.getOrderNumberLukoil());
                     if (StringUtils.hasText(shipment.getOrderPositionLukoil())) {
                         Integer orderPosition;

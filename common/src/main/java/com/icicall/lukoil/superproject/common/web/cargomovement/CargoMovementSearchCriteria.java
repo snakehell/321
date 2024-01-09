@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.SalesMarket;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -22,6 +23,7 @@ public class CargoMovementSearchCriteria {
     CargoType cargoType;
     MaterialTechnicalResourceNodeDto mtrNode;
     OilTypeDto oilType;
+    SalesMarket salesMarket;
     CounterpartyDto manufacturer;
     ShipmentConditionDto shipmentCondition;
     TankerDto tanker;

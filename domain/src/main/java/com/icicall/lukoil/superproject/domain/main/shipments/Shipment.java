@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.domain.main.shipments;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.enums.SalesMarket;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
@@ -15,6 +16,8 @@ import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
@@ -53,7 +56,8 @@ public class Shipment {
      * Рынок сбыта.
      */
     @Column(name = "sales_market")
-    String salesMarket;
+    @Enumerated(EnumType.STRING)
+    SalesMarket salesMarket;
 
     /**
      * Номер задания на отгрузку в ИСУ Переработка.
