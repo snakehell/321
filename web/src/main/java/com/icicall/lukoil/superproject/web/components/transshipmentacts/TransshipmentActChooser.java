@@ -3,12 +3,15 @@ package com.icicall.lukoil.superproject.web.components.transshipmentacts;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import java.time.LocalDate;
 import java.util.List;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @FacesComponent(TransshipmentActChooser.COMPONENT_TYPE)
 public class TransshipmentActChooser extends UINamingContainer {
@@ -23,6 +26,7 @@ public class TransshipmentActChooser extends UINamingContainer {
                 .dateTill(getChosenDateTill())
                 .actType(getChosenActType())
                 .shipmentCondition(getChosenShipmentCondition())
+                .materialId(extractField(getMaterialTechnicalResource(), MaterialTechnicalResourceNodeDto::getId))
                 .build();
     }
 
@@ -107,6 +111,10 @@ public class TransshipmentActChooser extends UINamingContainer {
         return (ShipmentConditionDto) getStateHelper().eval(PropertyKeys.shipmentCondition);
     }
 
+    private MaterialTechnicalResourceNodeDto getMaterialTechnicalResource() {
+        return (MaterialTechnicalResourceNodeDto) getStateHelper().eval(PropertyKeys.materialTechnicalResource);
+    }
+
     private enum PropertyKeys {
         number,
         cargoType,
@@ -117,6 +125,7 @@ public class TransshipmentActChooser extends UINamingContainer {
         chosenActType,
         availableActTypes,
         chosenShipmentCondition,
-        shipmentCondition
+        shipmentCondition,
+        materialTechnicalResource
     }
 }

@@ -38,4 +38,5 @@ public class TransshipmentActSearchCriteria {
     String shipmentCode;
     Boolean onlyFirstTransportLeg;
     Collection<UUID> destinationPointIds;
+    UUID materialId;
 }

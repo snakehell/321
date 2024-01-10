@@ -68,13 +68,14 @@
                                        itemLabel="#{tankerloadPositionNamingHelper.getPositionName(tankerloadPosition)}"/>
                     </i:selectOneMenu>
 
-                    <super:transshipmentActChooser label="#{applicationBundle['actNumberPrevious']}"
-                                                   value="#{position.previousTransshipmentAct}"
+                    <super:transshipmentActChooser id="transshipmentActChooser"
+                                                   label="#{applicationBundle['actNumberPrevious']}"
+                                                   value="#{transshipmentActPositionEditor.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL}"
                                                    disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                                    dateTill="#{position.transshipmentAct.date}"
-                                                   availableActTypes="#{transshipmentActTypes.getAvailableActTypes(position)}"
-                                                   shipmentCondition="#{cargoMovementEditor.shipmentCondition}"
+                                                   availableActTypes="#{cargoMovementEditor.previousActAvailableTypes}"
+                                                   shipmentCondition="#{cargoMovementEditor.previousActShipmentCondition}"
                                                    styleClass="col s12 m6"/>
 
                     <super:shipmentChooser label="#{applicationBundle['shipment']}"
