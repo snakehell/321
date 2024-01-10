@@ -3,6 +3,8 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:f="http://xmlns.jcp.org/jsf/core">
@@ -22,7 +24,12 @@
         <cc:attribute name="dateTill" type="java.time.LocalDate"/>
         <cc:attribute name="availableActTypes" type="java.util.List"/>
         <cc:attribute name="shipmentCondition" type="com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto"/>
+        <cc:attribute name="materialTechnicalResource"
+                      type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"/>
     </cc:interface>
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
 
     <cc:implementation>
         <div id="#{cc.clientId}">
@@ -31,21 +38,24 @@
                        label="#{cc.attrs.label}"
                        searchAction="#{transshipmentActChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
+                       clearSearchResultBeforePopupOpen="true"
                        required="#{cc.attrs.required}"
-                       valueFormatter="#{transshipmentAct -> transshipmentAct.number}"
+                       valueFormatter="#{transshipmentAct -> transshipmentActChooserManager.getFormatValue(transshipmentAct)}"
                        renderOnSearch="searchPanel"
                        disabled="#{cc.attrs.disabled}"
                        onChange="#{cc.attrs.onChange}"
                        styleClass="#{cc.attrs.styleClass} chooser-with-details">
 
-                <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto"-->
+                <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto"-->
                 <f:facet name="itemLayout">
                     <div class="name">
-                        <h:outputText value="#{item.number}"/>
+                        <h:outputText value="#{transshipmentActChooserManager.getFormatValue(item)}"/>
                     </div>
 
                     <div class="details">
-                        #{applicationBundle['cargoType']}: #{if:getEnumDescriptionFromBundle(enumsBundle, item.cargoType)}
+                        <h:outputText value="#{applicationBundle['mass']}, #{applicationBundle['tonnShort']}: #{of:formatNumber(item.volume, '#,##0.###')}"/>
+
+                        <h:outputText value="; #{applicationBundle['remains']}, #{applicationBundle['tonnShort']}: #{of:formatNumber(item.remains, '#,##0.###')}"/>
                     </div>
                 </f:facet>
 
@@ -77,7 +87,10 @@
                                      label="#{applicationBundle['documentType']}"
                                      converter="#{selectItemsIdentifiableConverter}"
                                      disabled="#{cc.attrs.availableActTypes.size() == 1}"
-                                     styleClass="col s12 m6">
+                                     styleClass="col s12 #{cc.attrs.cargoType == CargoType.OIL_PRODUCT
+                                                           and not empty cc.attrs.materialTechnicalResource
+                                                                ? 'm3'
+                                                                : 'm6'}">
                         <f:selectItem itemLabel=""/>
                         <f:selectItems value="#{not empty cc.attrs.availableActTypes
                                                     ? cc.attrs.availableActTypes
@@ -95,7 +108,10 @@
                                      label="#{applicationBundle['shipmentCondition']}"
                                      converter="#{selectItemsIdentifiableConverter}"
                                      disabled="#{not empty cc.attrs.shipmentCondition or empty cc.chosenActType}"
-                                     styleClass="col s12 m6">
+                                     styleClass="col s12 #{cc.attrs.cargoType == CargoType.OIL_PRODUCT
+                                                           and not empty cc.attrs.materialTechnicalResource
+                                                                ? 'm3'
+                                                                : 'm6'}">
                         <f:selectItem itemLabel=""/>
                         <f:selectItems value="#{not empty cc.attrs.shipmentCondition
                                                     ? [cc.attrs.shipmentCondition]
@@ -103,6 +119,13 @@
                                        var="shipmentCondition"
                                        itemLabel="#{shipmentCondition.name}"/>
                     </i:selectOneMenu>
+
+                    <i:inputText value="#{cc.attrs.materialTechnicalResource.name}"
+                                 label="#{applicationBundle['product']}"
+                                 disabled="true"
+                                 rendered="#{not empty cc.attrs.materialTechnicalResource
+                                             and cc.attrs.cargoType == CargoType.OIL_PRODUCT}"
+                                 styleClass="col s12 m6"/>
                 </div>
             </i:chooser>
         </div>

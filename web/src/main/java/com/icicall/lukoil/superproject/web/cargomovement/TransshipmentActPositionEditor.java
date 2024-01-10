@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -17,6 +18,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
@@ -25,6 +27,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
@@ -34,6 +37,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -50,6 +54,7 @@ public class TransshipmentActPositionEditor {
     final ResourceBundle messagesBundle;
     final TankerloadService tankerloadService;
     final InventoryService inventoryService;
+    final TransshipmentActService service;
 
     @Getter
     TransshipmentActPositionDto position;
@@ -68,10 +73,12 @@ public class TransshipmentActPositionEditor {
     @Getter
     @Setter
     BigDecimal volumeBarrels;
-
     @Getter
     @Setter
     InventoryPositionDataDto surplusData;
+    @Getter
+    @Setter
+    TransshipmentActChooserDto previousTransshipmentAct;
 
     @Getter
     List<TankerloadPositionDto> availableTankerloadPositions = new ArrayList<>();
@@ -97,6 +104,7 @@ public class TransshipmentActPositionEditor {
 
         fillVolumes();
         fillSurplusData();
+        fillPreviousTransshipmentAct();
 
         if (cargoMovementEditor.isSeaShipment()) {
             if (isNewPosition() && position.getTransshipmentAct().getCargoType() == CargoType.OIL_PRODUCT) {
@@ -117,6 +125,10 @@ public class TransshipmentActPositionEditor {
         position.getTransshipmentAct()
                 .getPositions()
                 .add(position);
+
+        Optional.ofNullable(previousTransshipmentAct)
+                .ifPresentOrElse(pta -> position.setPreviousTransshipmentAct(service.get(pta.getId())),
+                        () -> position.setPreviousTransshipmentAct(null));
 
         cargoMovementEditor.updateActFields();
 
@@ -209,6 +221,21 @@ public class TransshipmentActPositionEditor {
                 .inventoryNumber(inventory.getNumber())
                 .inventoryDate(inventory.getDate())
                 .positionNumber(position.getInventoryPositionSurplus().getNumber())
+                .build();
+    }
+
+    private void fillPreviousTransshipmentAct() {
+        val positionPrevAct = position.getPreviousTransshipmentAct();
+
+        if (positionPrevAct == null) {
+            previousTransshipmentAct = null;
+            return;
+        }
+
+        previousTransshipmentAct = TransshipmentActChooserDto.builder()
+                .id(positionPrevAct.getId())
+                .number(positionPrevAct.getNumber())
+                .date(positionPrevAct.getDate())
                 .build();
     }
 

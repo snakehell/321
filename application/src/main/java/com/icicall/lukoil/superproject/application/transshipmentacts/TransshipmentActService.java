@@ -32,6 +32,7 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
@@ -85,6 +86,7 @@ public class TransshipmentActService {
     VolumeWeightRecalcParamFindByAdditionalDocumentQuery volumeWeightRecalcParamFindByAdditionalDocumentQuery;
     TransshipmentActHasLinkedDocumentsQuery transshipmentActHasLinkedDocumentsQuery;
     AvailableSurplusVolumeFindQuery availableSurplusVolumeFindQuery;
+    TransshipmentActChooserSearchQuery transshipmentActChooserSearchQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
     OperationService operationService;
@@ -100,6 +102,10 @@ public class TransshipmentActService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public List<TransshipmentActChooserDto> getChooserActs(@NotNull TransshipmentActSearchCriteria searchCriteria) {
+        return transshipmentActChooserSearchQuery.perform(searchCriteria);
     }
 
     public TransshipmentActDto get(UUID id) {

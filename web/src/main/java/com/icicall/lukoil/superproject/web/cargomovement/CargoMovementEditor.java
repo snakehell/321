@@ -18,6 +18,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
@@ -30,6 +31,7 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
+import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -80,6 +82,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final UomService uomService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final OilDensityMassConversionTableService oilDensityMassConversionTableService;
+    final TransshipmentActTypes transshipmentActTypes;
     final TankerloadService tankerloadService;
     final ResourceBundle messagesBundle;
     final ResourceBundle transshipmentActsBundle;
@@ -693,7 +696,12 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 && transshipmentAct.getShipmentCondition().isSea();
     }
 
-    public ShipmentConditionDto getShipmentCondition() {
+    public List<TransshipmentActTypeDto> getPreviousActAvailableTypes() {
+        return transshipmentActTypes.getAvailableActTypes(transshipmentAct.getActType().getActionType(),
+                transshipmentAct.getShipmentCondition());
+    }
+
+    public ShipmentConditionDto getPreviousActShipmentCondition() {
         if (transshipmentAct.getActType().getActionType() == ActionType.RECEIPT) {
             return transshipmentAct.getShipmentCondition();
         }

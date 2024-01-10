@@ -70,18 +70,19 @@
                     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.ActionType"
                                        var="ActionType"/>
 
-                    <super:transshipmentActChooser id="actNumberPrevious"
+                    <super:transshipmentActChooser id="transshipmentActChooser"
                                                    label="#{applicationBundle['actNumberPrevious']}"
-                                                   value="#{position.previousTransshipmentAct}"
+                                                   value="#{transshipmentActPositionEditor.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL_PRODUCT}"
                                                    disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                                    dateTill="#{position.transshipmentAct.date}"
-                                                   availableActTypes="#{transshipmentActTypes.getAvailableActTypes(position)}"
-                                                   shipmentCondition="#{cargoMovementEditor.shipmentCondition}"
+                                                   availableActTypes="#{cargoMovementEditor.previousActAvailableTypes}"
+                                                   shipmentCondition="#{cargoMovementEditor.previousActShipmentCondition}"
+                                                   materialTechnicalResource="#{position.transshipmentAct.material}"
                                                    required="#{position.transshipmentAct.actType.actionType == ActionType.DISPATCH
-                                                               and not position.transshipmentAct.actType.outside
-                                                               and empty position.inventoryPositionSurplus}"
-                                                   styleClass="col s12 m3"/>
+                                                                and not position.transshipmentAct.actType.outside
+                                                                and empty position.inventoryPositionSurplus}"
+                                                   styleClass="col s12 m6"/>
 
                     <super:shipmentChooser id="shipment"
                                            label="#{applicationBundle['shipment']}"
@@ -117,7 +118,7 @@
                                      actionListener="#{transshipmentActPositionEditor.onSurplusDataChange()}"
                                      update="surplusData
                                              shipment
-                                             actNumberPrevious"
+                                             transshipmentActChooser"
                                      partialSubmit="true"/>
 
                     <super:contractChooser label="#{applicationBundle['shipmentRequest']}"

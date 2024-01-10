@@ -2,9 +2,9 @@ package com.icicall.lukoil.superproject.web.transshipmentacttypes;
 
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
@@ -42,21 +42,20 @@ public class TransshipmentActTypes {
     }
 
     /**
+     * Метод для выбора доступных типов актов предудщего плеча. <br/>
      * Возвращает значение "Акт приема", если в типе базового документа
      * проставлено значение отличное от "Акт приема". <br/>
      * Если в документе указано значение "Акт приема", то возвращаются
-     * все значения, отличные от "Акт приема" с соответсвующими условиями отгрузки.
+     * все значения c типом "Отгрузка" с соответствующими условиями отгрузки.
      * @return список доступных типов.
      */
-    public List<TransshipmentActTypeDto> getAvailableActTypes(TransshipmentActPositionDto position) {
-        TransshipmentActTypeDto baseActType = position.getTransshipmentAct().getActType();
-
-        if (baseActType.getActionType() == ActionType.RECEIPT) {
+    public List<TransshipmentActTypeDto> getAvailableActTypes(ActionType prevActionType,
+                                                              ShipmentConditionDto prevShipmentCondition) {
+        if (prevActionType == ActionType.RECEIPT) {
             return getValues()
                     .stream()
-                    .filter(t -> t.getActionType() != ActionType.RECEIPT)
-                    .filter(t -> t.getShipmentConditions().contains(
-                            position.getTransshipmentAct().getShipmentCondition()))
+                    .filter(t -> t.getActionType() == ActionType.DISPATCH)
+                    .filter(t -> t.getShipmentConditions().contains(prevShipmentCondition))
                     .collect(Collectors.toList());
         }
 
