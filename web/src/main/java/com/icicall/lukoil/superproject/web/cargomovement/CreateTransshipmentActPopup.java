@@ -268,7 +268,9 @@ public class CreateTransshipmentActPopup implements Serializable {
     private ActionType extractActionType(CargoMovementReportDto reportDto) {
         if (reportDto.getDataType() == ReportDataType.SHIPMENT) {
             return ActionType.DISPATCH;
-        } else if (reportDto.getDataType() == ReportDataType.TRANSSHIPMENT) {
+        } else if (reportDto.getDataType() == ReportDataType.TRANSSHIPMENT
+                || reportDto.getDataType() == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+
             return reportDto.getActType().getActionType();
         }
         throw new IllegalArgumentException("Unknown report data type: " + reportDto.getDataType());

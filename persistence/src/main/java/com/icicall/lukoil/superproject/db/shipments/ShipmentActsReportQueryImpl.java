@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementRep
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.db.Constants;
@@ -55,6 +56,7 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
+import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
@@ -260,7 +262,24 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                     condition.and(SHIPMENTS.DESTINATION_STATION_ID.eq(searchCriteria.getDestinationPoint().getId()));
         }
 
+        if (!CollectionUtils.isEmpty(searchCriteria.getShipmentStatuses())
+                && searchCriteria.getShipmentStatuses().size() == 1) {
+            condition = condition.and(buildShipmentStatusesCondition(searchCriteria));
+        }
+
         return condition;
+    }
+
+    private Condition buildShipmentStatusesCondition(CargoMovementSearchCriteria searchCriteria) {
+        List<ShipmentStatus> shipmentStatuses = searchCriteria.getShipmentStatuses();
+
+        if (shipmentStatuses.contains(ShipmentStatus.ACCEPTED)) {
+            return RECEIPT_VALUE.isNotNull();
+        } else if (shipmentStatuses.contains(ShipmentStatus.ON_THE_WAY)) {
+            return RECEIPT_VALUE.isNull();
+        }
+
+        return noCondition();
     }
 
     private ShipmentConditionDto buildShipmentCondition(Record record, TransportationTypeConverter converter) {

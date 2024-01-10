@@ -46,4 +46,6 @@ public class CargoMovementSearchCriteria {
     List<TransferStatus> transferStatuses;
     boolean showDeleted;
     ApprovalStatus approvalStatus;
+    List<ShipmentStatus> shipmentStatuses;
+    List<TransshipmentStatus> transshipmentStatuses;
 }
