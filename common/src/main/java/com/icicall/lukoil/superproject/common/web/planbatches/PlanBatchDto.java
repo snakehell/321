@@ -22,6 +22,7 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -106,6 +107,8 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     List<RelatedPlanBatchDto> childPlanBatches = new ArrayList<>();
     @Builder.Default
     List<PlanBatchDto> parentPlanBatches = new ArrayList<>();
+    @Builder.Default
+    List<TankerloadPositionDto> copiedTankerloadPositions = new ArrayList<>();
 
     boolean deleted;
 

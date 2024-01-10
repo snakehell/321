@@ -1,12 +1,24 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.web.CopyStrategy;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Mapper
 public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto> {
+
+    @Autowired
+    TankerloadService tankerloadService;
+
     @Override
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "number", ignore = true)
@@ -20,4 +32,26 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
     @Mapping(target = "childPlanBatches", ignore = true)
     @Mapping(target = "parentPlanBatches", ignore = true)
     public abstract PlanBatchDto copy(PlanBatchDto source);
+
+    @AfterMapping
+    protected PlanBatchDto bind(PlanBatchDto initialPlanBatch,
+                                @MappingTarget PlanBatchDto.PlanBatchDtoBuilder planBatchDtoBuilder) {
+        PlanBatchDto planBatch = planBatchDtoBuilder.build();
+
+        var searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                .planBatchId(initialPlanBatch.getId())
+                .build();
+
+        planBatch.setCopiedTankerloadPositions(
+                tankerloadService.getAllTankerloadPositions(searchCriteria)
+                        .stream()
+                        .peek(p -> {
+                            p.setId(UUID.randomUUID());
+                            p.setPlanBatch(planBatch);
+                            p.setNetVolume(null);
+                        })
+                        .collect(Collectors.toList()));
+
+        return planBatch;
+    }
 }

@@ -112,7 +112,8 @@
                                      salesDataContract
                                      departurePoint
                                      destinationPoint
-                                     compoundTypeSelectOneMenu"
+                                     compoundTypeSelectOneMenu
+                                     tankerloadPositionsTable"
                              partialSubmit="true"/>
 
             <div jsf:id="seller">
@@ -232,7 +233,8 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:departurePoint
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:destinationPoint
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:compoundTypeSelectOneMenu"
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:compoundTypeSelectOneMenu
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
                         partialSubmit="true"/>
             </i:selectOneMenu>
 
@@ -360,6 +362,7 @@
 
             <p:remoteCommand name="onMtrChooserChange"
                              process="@this mtrChooser"
+                             actionListener="#{planBatchEditor.onMaterialChange()}"
                              update="mtrChooser"
                              partialSubmit="true"/>
 

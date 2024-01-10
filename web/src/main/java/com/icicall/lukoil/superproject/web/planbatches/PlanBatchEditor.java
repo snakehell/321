@@ -349,6 +349,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatchTankerloadPositions.clear();
         if (planBatch.getId() != null) {
             planBatchTankerloadPositions.addAll(getSavedTankerloadPositions());
+        } else {
+            planBatchTankerloadPositions.addAll(planBatch.getCopiedTankerloadPositions());
         }
 
         availableTankerloads.addAll(tankerloadService.getAvailableTankerloads(planBatch));
@@ -1048,6 +1050,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         clearSubSubConsignee();
         updateTankerloads();
+    }
+
+    public void onMaterialChange() {
+        if (planBatch.getCargoType() == CargoType.OIL_PRODUCT) {
+            planBatchTankerloadPositions.forEach(p -> p.setMaterial(planBatch.getMaterial()));
+        }
     }
 
     private void clearSubSubConsignee() {
