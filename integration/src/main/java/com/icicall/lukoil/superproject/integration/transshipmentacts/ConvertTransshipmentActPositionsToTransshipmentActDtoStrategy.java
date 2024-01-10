@@ -415,11 +415,11 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 builder.vehicleNumber(position.getTransshipmentAct().getVehicleNumber());
             }
 
-            if (position.getSalesOrder() != null) {
-                builder.order(position.getSalesOrder().getCode());
+            if (position.getTransshipmentAct().getSalesOrder() != null) {
+                builder.order(position.getTransshipmentAct().getSalesOrder().getCode());
 
-                if (position.getSalesOrderPosition() != null) {
-                    builder.orderPosition(position.getSalesOrderPosition().getPositionNumber());
+                if (position.getTransshipmentAct().getSalesOrderPosition() != null) {
+                    builder.orderPosition(position.getTransshipmentAct().getSalesOrderPosition().getPositionNumber());
                 }
             }
 

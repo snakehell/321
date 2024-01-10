@@ -88,11 +88,6 @@
                                  disabled="true"
                                  styleClass="col s12 m3"/>
 
-                    <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
-                                           value="#{position.salesOrder}"
-                                           disabled="#{position.deleted or cargoMovementEditor.approved}"
-                                           styleClass="col s12 m6"/>
-
                     <i:inputText value="#{contractNamingHelper.getDocumentNumber(position.planBatch.salesContract)}"
                                  label="#{applicationBundle['contract']}"
                                  disabled="true"

@@ -2,11 +2,14 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
+import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -68,6 +71,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     final TankerloadService tankerloadService;
     final TransportHubService transportHubService;
     final TankerService tankerService;
+    final ContractService contractService;
 
     @Getter
     @Setter
@@ -205,6 +209,12 @@ public class CreateTransshipmentActPopup implements Serializable {
 
         cargoType = reportDto.getCargoType();
         mtr = materialTechnicalResourceNodeService.get(reportDto.getMtrId());
+        ContractDto salesOrder = reportDto.getSalesOrder().getId() != null
+                ? contractService.get(reportDto.getSalesOrder().getId())
+                : null;
+        ContractPositionDto salesOrderPosition = reportDto.getSalesOrderPositionsId() != null
+                ? contractService.getPosition(reportDto.getSalesOrderPositionsId())
+                : null;
 
         String customsCargoDeclaration = hasUniqueFields(selected, CargoMovementReportDto::getCustomsCargoDeclaration)
                 ? reportDto.getCustomsCargoDeclaration()
@@ -213,6 +223,8 @@ public class CreateTransshipmentActPopup implements Serializable {
         draft = TransshipmentActDto.builder()
                 .cargoType(cargoType)
                 .material(mtr)
+                .salesOrder(salesOrder)
+                .salesOrderPosition(salesOrderPosition)
                 .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(transshipmentPoint)
                 .destinationPoint(destinationPoint)
@@ -300,6 +312,8 @@ public class CreateTransshipmentActPopup implements Serializable {
             Set<UUID> destinationPointIds = new HashSet<>();
             ReportDataType reportDataType = selected.iterator().next().getDataType();
             Set<UUID> actIds = new HashSet<>();
+            Set<UUID> salesOrderPositions = new HashSet<>();
+            Set<ContractDto> salesOrders = new HashSet<>();
 
             selected.forEach(i -> {
                 cargoTypes.add(i.getCargoType());
@@ -307,6 +321,8 @@ public class CreateTransshipmentActPopup implements Serializable {
                 actionTypes.add(extractActionType(i));
                 shipmentConditionIds.add(i.getShipmentCondition().getId());
                 transshipmentPointIds.add(i.getOperationPoint().getId());
+                salesOrders.add(i.getSalesOrder());
+                salesOrderPositions.add(i.getSalesOrderPositionsId());
 
                 if (i.getDestinationPoint() != null) {
                     destinationPointIds.add(i.getDestinationPoint().getId());
@@ -324,9 +340,19 @@ public class CreateTransshipmentActPopup implements Serializable {
                             shipmentsReceivedResult));
                 }
             }
+
+            if (salesOrders.size() > 1) {
+                messages.add(messagesBundle.getString("selectedPositionsWithDifferentSalesOrder"));
+            }
+
+            if (salesOrderPositions.size() > 1) {
+                messages.add(messagesBundle.getString("selectedPositionsWithDifferentSalesOrderPositions"));
+            }
+
             if (cargoTypes.size() > 1) {
                 messages.add(messagesBundle.getString("selectedPositionsWithDifferentCargoTypes"));
             }
+
             if (mtrIds.size() > 1) {
                 messages.add(messagesBundle.getString("selectedPositionsWithDifferentProducts"));
             }
@@ -344,6 +370,7 @@ public class CreateTransshipmentActPopup implements Serializable {
                     if (destinationPointIds.size() > 1) {
                         messages.add(messagesBundle.getString("selectedPositionsWithDifferentDestinationPoints"));
                     }
+
                     if (shipmentConditionIds.size() > 1) {
                         messages.add(messagesBundle.getString("selectedPositionsWithDifferentShipmentConditions"));
                     } else {

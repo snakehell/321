@@ -3,8 +3,6 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
-import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
-import com.icicall.lukoil.superproject.application.contracts.ContractPositionMapper;
 import com.icicall.lukoil.superproject.application.inventories.InventoryPositionMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
@@ -25,8 +23,6 @@ import java.util.UUID;
 @Mapper(uses = {
         TransshipmentActShortMapper.class,
         ShipmentMapper.class,
-        ContractMapper.class,
-        ContractPositionMapper.class,
         PlanBatchMapper.class,
         AmountMapper.class,
         InventoryPositionMapper.class,

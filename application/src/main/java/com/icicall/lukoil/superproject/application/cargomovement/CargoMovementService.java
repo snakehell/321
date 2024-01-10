@@ -260,8 +260,6 @@ public class CargoMovementService {
                                         : position.getPlanBatch())
                                 .inventorySurplus(position.getInventorySurplus())
                                 .inventoryPositionSurplus(position.getInventoryPositionSurplus())
-                                .salesOrder(position.getSalesOrder())
-                                .salesOrderPosition(position.getSalesOrderPosition())
                                 .tankerloadPosition(tankerloadPosition)
                                 .amount(copy(position.getAmount()))
                                 .additionalAmounts(position.getAdditionalAmounts()

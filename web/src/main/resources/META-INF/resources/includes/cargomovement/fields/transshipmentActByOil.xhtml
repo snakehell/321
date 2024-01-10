@@ -185,14 +185,6 @@
                         </h:outputText>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['shipmentRequest']}"
-                              styleClass="extra-short">
-                        <h:outputText value="#{position.salesOrder.fullNumber}"
-                                      rendered="#{not empty position.salesOrder}"/>
-                        <h:outputText value="#{position.shipment.shipmentRequest}"
-                                      rendered="#{empty position.salesOrder}"/>
-                    </p:column>
-
                     <p:column headerText="#{applicationBundle['shippingPeriod']}"
                               styleClass="date">
                         <h:outputText value="#{position.planBatch.shippingPeriod}"/>

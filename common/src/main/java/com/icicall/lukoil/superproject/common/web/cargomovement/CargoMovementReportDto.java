@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -44,6 +45,8 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     RouteNodeDto destinationPoint;
     String shipmentPointName;
     String manufacturerName;
+    ContractDto salesOrder;
+    UUID salesOrderPositionsId;
     boolean additionalDocumentsExist;
     String customsCargoDeclaration;
     Integer tankerId;

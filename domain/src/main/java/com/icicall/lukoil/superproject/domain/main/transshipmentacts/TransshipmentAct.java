@@ -2,6 +2,8 @@ package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.Approval;
+import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
+import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
@@ -190,6 +192,20 @@ public class TransshipmentAct {
             joinColumns = @JoinColumn(name = "transshipment_act_id"))
     @Fetch(value = FetchMode.SUBSELECT)
     Set<Amount> additionalAmounts = new HashSet<>();
+
+    /**
+     * Сбытовой заказ.
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_order_id")
+    Contract salesOrder;
+
+    /**
+     * Позиция сбытового заказа.
+     */
+    @ManyToOne
+    @JoinColumn(name = "sales_order_position_id")
+    ContractPosition salesOrderPosition;
 
     /**
      * Позиции акта.

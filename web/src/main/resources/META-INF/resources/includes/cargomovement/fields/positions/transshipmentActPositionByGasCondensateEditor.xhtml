@@ -60,11 +60,6 @@
                                                    shipmentCondition="#{cargoMovementEditor.previousActShipmentCondition}"
                                                    styleClass="col s12 m6"/>
 
-                    <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
-                                           value="#{position.salesOrder}"
-                                           disabled="#{position.deleted or cargoMovementEditor.approved}"
-                                           styleClass="col s12 m6"/>
-
                     <i:inputText label="#{applicationBundle['producer']}"
                                  value="#{position.planBatch.producer.name}"
                                  disabled="true"
