@@ -78,8 +78,11 @@ public class ShipmentsImpl implements Shipments {
             condition = condition.and(
                     SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
         }
-        if (searchCriteria.getShipmentDate() != null) {
-            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.eq(searchCriteria.getShipmentDate()));
+        if (searchCriteria.getShipmentDateSince() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getShipmentDateSince()));
+        }
+        if (searchCriteria.getShipmentDateTill() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.le(searchCriteria.getShipmentDateTill()));
         }
         if (StringUtils.hasText(searchCriteria.getCode())) {
             condition = condition.and(SHIPMENTS.CODE.equalIgnoreCase(searchCriteria.getCode().trim()));
@@ -187,8 +190,12 @@ public class ShipmentsImpl implements Shipments {
                     .or(SHIPMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(pattern)));
         }
 
-        if (searchCriteria.getShipmentDate() != null) {
-            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.eq(searchCriteria.getShipmentDate()));
+        if (searchCriteria.getShipmentDateSince() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getShipmentDateSince()));
+        }
+
+        if (searchCriteria.getShipmentDateTill() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.le(searchCriteria.getShipmentDateTill()));
         }
 
         if (StringUtils.hasText(searchCriteria.getShipmentRequest())) {

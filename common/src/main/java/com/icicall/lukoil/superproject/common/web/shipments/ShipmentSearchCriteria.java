@@ -20,7 +20,8 @@ public class ShipmentSearchCriteria {
     ShipmentConditionDto shipmentCondition;
     String vehicleNumber;
     String shippingDocumentNumber;
-    LocalDate shipmentDate;
+    LocalDate shipmentDateSince;
+    LocalDate shipmentDateTill;
     String shipmentRequest;
     Collection<UUID> ids;
     String code;

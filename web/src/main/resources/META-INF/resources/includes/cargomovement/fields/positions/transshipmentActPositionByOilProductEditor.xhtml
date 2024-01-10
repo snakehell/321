@@ -90,6 +90,7 @@
                                            disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                            required="#{not position.transshipmentAct.actType.outside
                                                      and (empty position.shipment and empty transshipmentActPositionEditor.surplusData)}"
+                                           materialTechnicalResource="#{position.transshipmentAct.material}"
                                            onChange="onShipmentChange()"
                                            styleClass="col s12 m3"/>
 
