@@ -107,7 +107,6 @@ public class CargoMovementManager implements Serializable {
 
     @PostConstruct
     private void init() {
-        update();
         viewIsCreated = true;
         toastResolver = new TransshipmentActManagerValidatorToastResolver(messagesBundle);
         actualTransferStatuses = TransferStatus.getActualTransferStatuses();
@@ -116,6 +115,7 @@ public class CargoMovementManager implements Serializable {
     public void update() {
         items = cargoMovementService.getReports(filters.toSearchCriteria());
 
+        allSelected = false;
         sortItems();
         filters.save();
     }
@@ -176,14 +176,14 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void onReportTypeChange() {
-        allSelected = false;
         if (filters.getReportDataType() == ReportDataType.SHIPMENT) {
             filters.setOilType(null);
             filters.setTanker(null);
             filters.setRouteTelegram(null);
             filters.setOperationPoint(null);
         }
-        update();
+
+        items = Collections.emptyList();
     }
 
     public void onCargoTypeChange() {
