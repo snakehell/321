@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.shipments;
 
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -13,6 +14,14 @@ import java.time.LocalDate;
 @FacesComponent(ShipmentChooser.COMPONENT_TYPE)
 public class ShipmentChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.shipments.ShipmentChooser";
+
+    public void init() {
+        LocalDate dateSince = DateUtils.getStartOfCurrentMonth().minusMonths(1);
+        setShipmentDateSince(dateSince);
+
+        LocalDate dateTill = DateUtils.getEndOfCurrentMonth();
+        setShipmentDateTill(dateTill);
+    }
 
     public ShipmentSearchCriteria getSearchCriteria() {
         RouteNodeDto destinationStation = getDestinationStation();
@@ -41,7 +50,8 @@ public class ShipmentChooser extends UINamingContainer {
                 .shipmentCondition(getShipmentConditionType())
                 .vehicleNumber(getVehicleNumberTemplate())
                 .shippingDocumentNumber(getShippingDocumentNumberTemplate())
-                .shipmentDate(getShipmentDate())
+                .shipmentDateSince(getShipmentDateSince())
+                .shipmentDateTill(getShipmentDateTill())
                 .shipmentRequest(getShipmentRequestTemplate())
                 .build();
     }
@@ -125,12 +135,20 @@ public class ShipmentChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.shippingDocumentNumberTemplate, template);
     }
 
-    public LocalDate getShipmentDate() {
-        return (LocalDate) getStateHelper().get(PropertyKeys.shipmentDate);
+    public LocalDate getShipmentDateSince() {
+        return (LocalDate) getStateHelper().get(PropertyKeys.shipmentDateSince);
     }
 
-    public void setShipmentDate(LocalDate date) {
-        getStateHelper().put(PropertyKeys.shipmentDate, date);
+    public void setShipmentDateSince(LocalDate date) {
+        getStateHelper().put(PropertyKeys.shipmentDateSince, date);
+    }
+
+    public LocalDate getShipmentDateTill() {
+        return (LocalDate) getStateHelper().get(PropertyKeys.shipmentDateTill);
+    }
+
+    public void setShipmentDateTill(LocalDate date) {
+        getStateHelper().put(PropertyKeys.shipmentDateTill, date);
     }
 
     public String getShipmentRequestTemplate() {
@@ -168,7 +186,8 @@ public class ShipmentChooser extends UINamingContainer {
         shipmentConditionType,
         vehicleNumberTemplate,
         shippingDocumentNumberTemplate,
-        shipmentDate,
+        shipmentDateSince,
+        shipmentDateTill,
         shipmentRequestTemplate
     }
 }

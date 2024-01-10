@@ -22,7 +22,7 @@ import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
-import org.jooq.Select;
+import org.jooq.Record3;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +32,7 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
@@ -67,6 +68,7 @@ import static org.jooq.impl.DSL.when;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
     private static final Field<BigDecimal> RECEIPT_VALUE = field("receipt_value", BigDecimal.class);
+    private static final Field<UUID> SHIPMENT_ID = field("SHIPMENT_ID", UUID.class);
     Jooq jooq;
 
     @Override
@@ -111,7 +113,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 .join(departurePoint).on(SHIPMENTS.DEPARTURE_STATION_ID.eq(departurePoint.ID))
                 .join(destinationPoint).on(SHIPMENTS.DESTINATION_STATION_ID.eq(destinationPoint.ID))
                 .join(COUNTERPARTIES).on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
-                .outerApply(receiptInfo)
+                .leftJoin(receiptInfo)
+                .on(receiptInfo.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
                 .where(buildCondition(searchCriteria, availableMtrClasses))
                 .fetch(r -> {
                     BigDecimal volume = r.get(SHIPMENTS.WEIGHT);
@@ -144,12 +147,13 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 });
     }
 
-    private Select<? extends Record> buildReceiptInfo() {
+    private Table<Record3<UUID, BigDecimal, String>> buildReceiptInfo() {
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
 
-        return select(sum(convertedPositionAmount).as(RECEIPT_VALUE),
+        return select(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID),
+                sum(convertedPositionAmount).as(RECEIPT_VALUE),
                 groupConcatDistinct(concat(
                         TRANSSHIPMENT_ACTS.NUMBER,
                         inline(" от "),
@@ -162,10 +166,11 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull()
                     .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
-                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name()));
+                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())))
+                .groupBy(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID)
+                .asTable("receipt_info");
     }
 
     private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,

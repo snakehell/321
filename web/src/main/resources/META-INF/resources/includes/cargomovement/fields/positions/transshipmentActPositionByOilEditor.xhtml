@@ -78,15 +78,10 @@
                                                    shipmentCondition="#{cargoMovementEditor.previousActShipmentCondition}"
                                                    styleClass="col s12 m6"/>
 
-                    <super:shipmentChooser label="#{applicationBundle['shipment']}"
-                                           value="#{position.shipment}"
-                                           disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
-                                           styleClass="col s12 m3"/>
-
                     <i:inputText value="#{position.planBatch.oilType.name}"
                                  label="#{applicationBundle['oilType']}"
                                  disabled="true"
-                                 styleClass="col s12 m3"/>
+                                 styleClass="col s12 m6"/>
 
                     <i:inputText value="#{contractNamingHelper.getDocumentNumber(position.planBatch.salesContract)}"
                                  label="#{applicationBundle['contract']}"
