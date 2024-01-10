@@ -4,6 +4,8 @@ import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.additionaldocuments.AdditionalDocumentMapper;
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
+import com.icicall.lukoil.superproject.application.contracts.ContractPositionMapper;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
@@ -26,6 +28,8 @@ import java.util.UUID;
         RouteNodeMapper.class,
         TankerMapper.class,
         AmountMapper.class,
+        ContractMapper.class,
+        ContractPositionMapper.class,
         TransshipmentActPositionMapper.class,
         VolumeWeightRecalculationParamMapper.class,
         AdditionalDocumentMapper.class,

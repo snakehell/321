@@ -1,8 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
-import com.icicall.lukoil.superproject.common.contracts.ContractDto;
-import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
@@ -31,8 +29,6 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     TransshipmentActDto previousTransshipmentAct;
     ShipmentDto shipment;
     String containerNumber;
-    ContractDto salesOrder;
-    ContractPositionDto salesOrderPosition;
     PlanBatchDto planBatch;
     TankerloadPositionDto tankerloadPosition;
     Boolean routeChangeIndicator;

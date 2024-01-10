@@ -12,6 +12,8 @@
                        var="CargoType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus"
                        var="ApprovalStatus"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                       var="ContractType"/>
 
     <c:set var="transshipmentAct"
            value="#{cargoMovementEditor.transshipmentAct}"/>
@@ -85,6 +87,12 @@
                                     cargoType="#{transshipmentAct.cargoType}"
                                     disabled="#{cargoMovementEditor.approved}"
                                     styleClass="col s12 m6"/>
+
+            <super:contractChooser label="#{applicationBundle['shipmentRequest']}"
+                                   contractType="#{ContractType.SO}"
+                                   value="#{transshipmentAct.salesOrder}"
+                                   disabled="#{cargoMovementEditor.approved}"
+                                   styleClass="col s12 m6"/>
 
             <super:wrapper id="transshipmentActByOil" rendered="#{transshipmentAct.cargoType == CargoType.OIL}">
                 <ui:include src="fields/transshipmentActByOil.xhtml"/>

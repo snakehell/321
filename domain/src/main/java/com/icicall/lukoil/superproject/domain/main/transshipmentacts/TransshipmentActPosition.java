@@ -2,8 +2,6 @@ package com.icicall.lukoil.superproject.domain.main.transshipmentacts;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
-import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
-import com.icicall.lukoil.superproject.domain.main.contracts.ContractPosition;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
@@ -81,20 +79,6 @@ public class TransshipmentActPosition {
     //TODO: move to shipment entity
     @Column(name = "container_number")
     String containerNumber;
-
-    /**
-     * Сбытовой заказ.
-     */
-    @ManyToOne
-    @JoinColumn(name = "sales_order_id")
-    Contract salesOrder;
-
-    /**
-     * Позиция контракта.
-     */
-    @ManyToOne
-    @JoinColumn(name = "sales_order_position_id")
-    ContractPosition salesOrderPosition;
 
     /**
      * Плановая партия.

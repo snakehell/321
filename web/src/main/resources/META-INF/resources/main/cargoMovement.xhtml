@@ -407,6 +407,12 @@
                                 </i:selectOneMenu>
                             </div>
 
+                            <i:inputText label="#{applicationBundle['shipmentRequest']}"
+                                         value="#{filters.salesOrderNumber}"
+                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                     or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                         styleClass="col s12 m6 xl12"/>
+
                             <i:selectManyMenu value="#{filters.transferStatuses}"
                                               label="#{applicationBundle['transferStatus']}"
                                               styleClass="col s12 m6 xl12">
@@ -760,6 +766,15 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('gtd')}"
                                   styleClass="text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.customsCargoDeclaration}"/>
+                        </p:column>
+
+                        <p:column id="shipmentRequest"
+                                  headerText="#{applicationBundle['shipmentRequest']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('shipmentRequest')}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                              or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.salesOrder)}"/>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>

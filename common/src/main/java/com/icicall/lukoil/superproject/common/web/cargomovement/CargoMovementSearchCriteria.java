@@ -34,6 +34,7 @@ public class CargoMovementSearchCriteria {
     List<String> shipmentDocumentNumbers;
     List<String> planBatches;
     List<String> ids;
+    List<String> salesOrderNumbers;
     Operation operation;
     LocalDate sinceDate;
     LocalDate tillDate;

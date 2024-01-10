@@ -332,6 +332,7 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<String> idFilter;
         WorkplaceFilter<Collection<ShipmentStatus>> shipmentStatusesFilter;
         WorkplaceFilter<Collection<TransshipmentStatus>> transshipmentStatusesFilter;
+        WorkplaceFilter<String> salesOrderNumberFilter;
 
         final User currentUser;
 
@@ -362,6 +363,7 @@ public class CargoMovementManager implements Serializable {
         String id;
         List<ShipmentStatus> shipmentStatuses;
         List<TransshipmentStatus> transshipmentStatuses;
+        String salesOrderNumber;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -451,6 +453,7 @@ public class CargoMovementManager implements Serializable {
                     shipmentStatusesFilterConverter);
             transshipmentStatusesFilter = new WorkplaceFilter<>("transshipmentStatusFilter",
                     transshipmentStatusesFilterConverter);
+            salesOrderNumberFilter = new WorkplaceFilter<>("salesOrderNumberFilter", stringFilterConverter);
         }
 
         private void setFiltersValues() {
@@ -508,6 +511,8 @@ public class CargoMovementManager implements Serializable {
                     .orElse(new ArrayList<>()));
             transshipmentStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transshipmentStatusesFilter)
                     .orElse(new ArrayList<>()));
+            salesOrderNumber = workplaceSettings.getFilterValue(salesOrderNumberFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -538,6 +543,7 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(idFilter, id);
             workplaceSettings.setFilterValue(shipmentStatusesFilter, shipmentStatuses);
             workplaceSettings.setFilterValue(transshipmentStatusesFilter, transshipmentStatuses);
+            workplaceSettings.setFilterValue(salesOrderNumberFilter, salesOrderNumber);
             workplaceSettings.save();
         }
 
@@ -557,6 +563,8 @@ public class CargoMovementManager implements Serializable {
                     Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
             val ids = StringUtils.split(id,
                     Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val salesOrderNumbers = StringUtils.split(salesOrderNumber,
+                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
 
             return CargoMovementSearchCriteria.builder()
                     .reportDataType(reportDataType)
@@ -575,6 +583,7 @@ public class CargoMovementManager implements Serializable {
                     .planBatches(planBatches)
                     .ids(ids)
                     .sinceDate(sinceDate)
+                    .salesOrderNumbers(salesOrderNumbers)
                     .tillDate(tillDate)
                     .customsCargoDeclaration(customsCargoDeclaration)
                     .operationPoint(operationPoint)

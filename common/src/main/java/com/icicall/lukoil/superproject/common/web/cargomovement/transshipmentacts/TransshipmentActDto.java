@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
+import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -34,6 +36,8 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     TransshipmentActTypeDto actType;
     Operation operation;
     CargoType cargoType;
+    ContractDto salesOrder;
+    ContractPositionDto salesOrderPosition;
     MaterialTechnicalResourceNodeDto material;
     ShipmentConditionDto shipmentCondition;
     RouteNodeDto transshipmentPoint;

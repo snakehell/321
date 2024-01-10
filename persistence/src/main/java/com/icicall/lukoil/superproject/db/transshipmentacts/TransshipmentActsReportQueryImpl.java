@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
+import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
@@ -48,6 +49,8 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -153,6 +156,10 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         TRANSSHIPMENT_ACTS.DOCUMENT_VALUE,
                         TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION,
                         UOMS.CODE,
+                        CONTRACTS.ID,
+                        CONTRACTS.FULL_NUMBER,
+                        CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
+                        CONTRACT_POSITIONS.ID,
                         coalesce(TANKERS.NAME, TRANSSHIPMENT_ACTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
                         transshipmentPoint.ID,
                         transshipmentPoint.CODE,
@@ -182,6 +189,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .leftJoin(destinationPoint).on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
                 .leftJoin(TANKERS).on(TRANSSHIPMENT_ACTS.TANKER_ID.eq(TANKERS.ID))
                 .leftJoin(UOMS).on(TRANSSHIPMENT_ACTS.UOM_ID.eq(UOMS.ID))
+                .leftJoin(CONTRACTS).on(TRANSSHIPMENT_ACTS.SALES_ORDER_ID.eq(CONTRACTS.ID))
+                .leftJoin(CONTRACT_POSITIONS).on(TRANSSHIPMENT_ACTS.SALES_ORDER_POSITION_ID.eq(CONTRACT_POSITIONS.ID))
                 .outerApply(positionsInfo)
                 .outerApply(transshipmentInfo)
                 .crossApply(deletionInfo)
@@ -230,6 +239,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .operation(operation)
                             .volume(volume)
                             .documentValue(r.get(TRANSSHIPMENT_ACTS.DOCUMENT_VALUE))
+                            .salesOrder(buildSalesOrder(r))
+                            .salesOrderPositionsId(r.get(CONTRACT_POSITIONS.ID))
                             .vehicleNumber(r.get(VEHICLE_NUMBER))
                             .operationPoint(buildRouteNode(r, transshipmentPoint))
                             .shipmentPointName(r.get(DEPARTURE_POINTS))
@@ -399,6 +410,24 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomsCargoDeclaration().trim());
             condition = condition.and(TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION
                     .likeIgnoreCase(customsCargoDeclarationTemplate));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getSalesOrderNumbers())) {
+            val salesOrderNumberFilter = searchCriteria.getSalesOrderNumbers();
+
+            if (salesOrderNumberFilter.size() == 1) {
+                val salesOrderNumberTemplate = QueryUtils
+                        .getPatternToLikeCondition(salesOrderNumberFilter.get(0).trim());
+                condition = condition.and(CONTRACTS.FULL_NUMBER.likeIgnoreCase(salesOrderNumberTemplate)
+                        .or(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(salesOrderNumberTemplate)));
+            } else {
+                val salesOrderNumber = salesOrderNumberFilter.stream()
+                        .map(number -> number.trim().toLowerCase())
+                        .distinct()
+                        .collect(Collectors.toList());
+                condition = condition.and(lower(CONTRACTS.FULL_NUMBER).in(salesOrderNumber)
+                        .or(lower(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER).in(salesOrderNumber)));
+            }
         }
 
         if (searchCriteria.getOperationPoint() != null) {
@@ -614,6 +643,14 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .code(record.get(SHIPMENT_CONDITIONS.CODE))
                 .name(record.get(SHIPMENT_CONDITIONS.NAME))
                 .transportationType(record.get(SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE, converter))
+                .build();
+    }
+
+    private ContractDto buildSalesOrder(Record record) {
+        return ContractDto.builder()
+                .id(record.get(CONTRACTS.ID))
+                .fullNumber(record.get(CONTRACTS.FULL_NUMBER))
+                .additionalAgreementNumber(record.get(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER))
                 .build();
     }
 
