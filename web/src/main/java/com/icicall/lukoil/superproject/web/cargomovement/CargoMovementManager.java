@@ -15,6 +15,8 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSea
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
+import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -40,10 +42,12 @@ import com.icicall.lukoil.superproject.web.converters.ReportDataTypeFilterConver
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SalesMarketFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ShipmentConditionFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.ShipmentStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransshipmentActTypesFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.TransshipmentStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
@@ -183,6 +187,11 @@ public class CargoMovementManager implements Serializable {
             filters.setTanker(null);
             filters.setRouteTelegram(null);
             filters.setOperationPoint(null);
+            filters.setTransshipmentStatuses(null);
+        } else if (filters.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
+            filters.setTransshipmentStatuses(null);
+        } else if (filters.getReportDataType() == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+            filters.setShipmentStatuses(null);
         }
 
         items = Collections.emptyList();
@@ -321,6 +330,8 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<ApprovalStatus> approvalStatusFilter;
         WorkplaceFilter<String> planBatchFilter;
         WorkplaceFilter<String> idFilter;
+        WorkplaceFilter<Collection<ShipmentStatus>> shipmentStatusesFilter;
+        WorkplaceFilter<Collection<TransshipmentStatus>> transshipmentStatusesFilter;
 
         final User currentUser;
 
@@ -349,6 +360,8 @@ public class CargoMovementManager implements Serializable {
         ApprovalStatus approvalStatus;
         String planBatch;
         String id;
+        List<ShipmentStatus> shipmentStatuses;
+        List<TransshipmentStatus> transshipmentStatuses;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -364,7 +377,9 @@ public class CargoMovementManager implements Serializable {
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
                        TransferStatusesFilterConverter transferStatusesFilterConverter,
-                       ApprovalStatusFilterConverter approvalStatusFilterConverter) {
+                       ApprovalStatusFilterConverter approvalStatusFilterConverter,
+                       ShipmentStatusesFilterConverter shipmentStatusesFilterConverter,
+                       TransshipmentStatusesFilterConverter transshipmentStatusesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.currentUser = currentUser;
@@ -381,7 +396,9 @@ public class CargoMovementManager implements Serializable {
                     routeNodeFilterConverter,
                     transshipmentActTypesFilterConverter,
                     transferStatusesFilterConverter,
-                    approvalStatusFilterConverter);
+                    approvalStatusFilterConverter,
+                    shipmentStatusesFilterConverter,
+                    transshipmentStatusesFilterConverter);
 
             setFiltersValues();
         }
@@ -398,7 +415,9 @@ public class CargoMovementManager implements Serializable {
                                    RouteNodeFilterConverter routeNodeFilterConverter,
                                    TransshipmentActTypesFilterConverter transshipmentActTypesFilterConverter,
                                    TransferStatusesFilterConverter transferStatusesFilterConverter,
-                                   ApprovalStatusFilterConverter approvalStatusFilterConverter) {
+                                   ApprovalStatusFilterConverter approvalStatusFilterConverter,
+                                   ShipmentStatusesFilterConverter shipmentStatusesFilterConverter,
+                                   TransshipmentStatusesFilterConverter transshipmentStatusesFilterConverter) {
 
             reportDataTypeFilter = new WorkplaceFilter<>("reportDataTypeFilter", reportDataTypeFilterConverter);
             cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
@@ -428,6 +447,10 @@ public class CargoMovementManager implements Serializable {
             approvalStatusFilter = new WorkplaceFilter<>("approvalStatusFilter", approvalStatusFilterConverter);
             planBatchFilter = new WorkplaceFilter<>("planBatchFilter", stringFilterConverter);
             idFilter = new WorkplaceFilter<>("idFilter", stringFilterConverter);
+            shipmentStatusesFilter = new WorkplaceFilter<>("shipmentStatusFilter",
+                    shipmentStatusesFilterConverter);
+            transshipmentStatusesFilter = new WorkplaceFilter<>("transshipmentStatusFilter",
+                    transshipmentStatusesFilterConverter);
         }
 
         private void setFiltersValues() {
@@ -481,6 +504,10 @@ public class CargoMovementManager implements Serializable {
                     .orElse(null);
             id = workplaceSettings.getFilterValue(idFilter)
                     .orElse(null);
+            shipmentStatuses = new ArrayList<>(workplaceSettings.getFilterValue(shipmentStatusesFilter)
+                    .orElse(new ArrayList<>()));
+            transshipmentStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transshipmentStatusesFilter)
+                    .orElse(new ArrayList<>()));
         }
 
         void save() {
@@ -509,6 +536,8 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(approvalStatusFilter, approvalStatus);
             workplaceSettings.setFilterValue(planBatchFilter, planBatch);
             workplaceSettings.setFilterValue(idFilter, id);
+            workplaceSettings.setFilterValue(shipmentStatusesFilter, shipmentStatuses);
+            workplaceSettings.setFilterValue(transshipmentStatusesFilter, transshipmentStatuses);
             workplaceSettings.save();
         }
 
@@ -556,6 +585,8 @@ public class CargoMovementManager implements Serializable {
                     .transferStatuses(transferStatuses)
                     .showDeleted(showDeleted)
                     .approvalStatus(approvalStatus)
+                    .transshipmentStatuses(transshipmentStatuses)
+                    .shipmentStatuses(shipmentStatuses)
                     .build();
         }
     }

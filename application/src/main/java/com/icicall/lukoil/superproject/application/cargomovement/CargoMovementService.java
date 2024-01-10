@@ -63,10 +63,12 @@ public class CargoMovementService {
     UomService uomService;
 
     public List<CargoMovementReportDto> getReports(@NotNull CargoMovementSearchCriteria cargoMovementSearchCriteria) {
-        if (cargoMovementSearchCriteria.getReportDataType() == ReportDataType.SHIPMENT) {
+        ReportDataType dataType = cargoMovementSearchCriteria.getReportDataType();
+
+        if (dataType == ReportDataType.SHIPMENT) {
             return shipmentActsReportQuery.perform(cargoMovementSearchCriteria);
         }
-        if (cargoMovementSearchCriteria.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
+        if (dataType == ReportDataType.TRANSSHIPMENT || dataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
             return transshipmentActsReportQuery.perform(cargoMovementSearchCriteria);
         }
         return Collections.emptyList();
@@ -88,7 +90,7 @@ public class CargoMovementService {
             return result;
         }
 
-        if (dataType == ReportDataType.TRANSSHIPMENT) {
+        if (dataType == ReportDataType.TRANSSHIPMENT || dataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
             var result = buildActPositionsFromActs(ids, tankerloadPositionDto, actType, totalMass, shipmentCondition);
             result.setPositions(positionsUnification(result));
             return result;

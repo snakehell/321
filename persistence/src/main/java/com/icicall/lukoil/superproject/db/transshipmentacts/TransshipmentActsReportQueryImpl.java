@@ -2,10 +2,13 @@ package com.icicall.lukoil.superproject.db.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
+import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -88,7 +91,7 @@ import static org.jooq.impl.DSL.when;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActsReportQueryImpl implements TransshipmentActsReportQuery {
-    private static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
+    private static final Field<BigDecimal> VOLUME_VALUE = field("volume_value", BigDecimal.class);
     private static final Field<String> VEHICLE_NUMBER = field("vehicle_number", String.class);
     private static final Field<Integer> PRODUCERS_COUNT = field("producer_count", Integer.class);
     private static final Field<String> PRODUCERS = field("producers", String.class);
@@ -161,7 +164,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         destinationPoint.NAME,
                         when(positionsInfo.field(PRODUCERS_COUNT).le(2), positionsInfo.field(PRODUCERS))
                                 .otherwise("...").as(PRODUCERS),
-                        transshipmentInfo.field(VALUE),
+                        transshipmentInfo.field(VOLUME_VALUE),
                         transshipmentInfo.field(CHILD_DOCUMENTS),
                         field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
                         positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS),
@@ -199,18 +202,24 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     BigDecimal volume = Optional.ofNullable(r.get(TRANSSHIPMENT_ACTS.VALUE))
                             .map(v -> v.multiply(getConversionRate(uomCode, TON)))
                             .orElse(BigDecimal.ZERO);
-                    BigDecimal transshipmentVolume = Optional.ofNullable(r.get(transshipmentInfo.field(VALUE)))
+                    BigDecimal transshipmentVolume = Optional.ofNullable(r.get(transshipmentInfo.field(VOLUME_VALUE)))
                             .orElse(BigDecimal.ZERO);
                     String childDocuments = r.get(transshipmentInfo.field(CHILD_DOCUMENTS));
                     BigDecimal remains = volume.subtract(transshipmentVolume);
                     Operation operation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
+
+                    TransshipmentActTypeDto actType = buildTransshipmentActType(r, actionTypeConverter);
+
+                    ReportDataType dataType = actType.getActionType() == ActionType.RECEIPT
+                            ? ReportDataType.RECEIPT_TRANSSHIPMENT
+                            : ReportDataType.TRANSSHIPMENT;
 
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
                             .approvalStatus(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatusConverter))
                             .actType(buildTransshipmentActType(r, actionTypeConverter))
                             .transferStatus(r.get(STATUS, transferStatusConverter))
-                            .dataType(ReportDataType.TRANSSHIPMENT)
+                            .dataType(dataType)
                             .shipmentCondition(buildShipmentCondition(r, transportationTypeConverter))
                             .tankerId(r.get(TANKERS.ID))
                             .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
@@ -271,7 +280,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 when(UOMS.CODE.eq(KG), nextActPositions.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(nextActPositions.VALUE);
 
-        return select(sum(convertedPositionAmount).as(VALUE),
+        return select(sum(convertedPositionAmount).as(VOLUME_VALUE),
                 groupConcatDistinct(concat(
                         nextActs.NUMBER,
                         inline(" от "),
@@ -309,7 +318,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                                      Field<String> defaultStatus,
                                      Field<String> currentRequestStatus,
                                      Field<Boolean> deleted) {
-        Condition condition = noCondition();
+        Condition condition = buildReportDataTypeCondition(searchCriteria.getReportDataType());
 
         if (searchCriteria.getCargoType() != null) {
             condition =
@@ -439,6 +448,15 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .eq(searchCriteria.getApprovalStatus().name()));
         }
 
+        if (!CollectionUtils.isEmpty(searchCriteria.getShipmentStatuses())
+                && searchCriteria.getShipmentStatuses().size() == 1) {
+            condition = condition.and(buildShipmentStatusesCondition(searchCriteria));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getTransshipmentStatuses())) {
+            condition = condition.and(buildTransshipmentStatusesCondition(searchCriteria));
+        }
+
         return condition;
     }
 
@@ -521,6 +539,65 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .leftJoin(SHIPMENTS).on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(PLAN_BATCHES).on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
                 .where(condition));
+    }
+
+    private Condition buildReportDataTypeCondition(ReportDataType reportDataType) {
+        if (reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+            return TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name());
+        } else if (reportDataType == ReportDataType.TRANSSHIPMENT) {
+            return TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.notEqual(ActionType.RECEIPT.name());
+        }
+
+        return noCondition();
+    }
+
+    private Condition buildShipmentStatusesCondition(CargoMovementSearchCriteria searchCriteria) {
+        List<ShipmentStatus> shipmentStatuses = searchCriteria.getShipmentStatuses();
+        Condition condition = noCondition();
+
+        if (shipmentStatuses.contains(ShipmentStatus.ACCEPTED)) {
+            return VOLUME_VALUE.isNotNull();
+        } else if (shipmentStatuses.contains(ShipmentStatus.ON_THE_WAY)) {
+            return VOLUME_VALUE.isNull();
+        }
+
+        return condition;
+    }
+
+    /**
+     * Данный метод сравнивает массу самого акта(actVolume), а также сумму масс позиций актов следующего
+     * плеча(nextPositionsVolume).
+     *     Акт считается отгруженным полностью(TransshipmentStatus.COMPLETELY), если данные массы равны;
+     *     Акт считается отгруженным частично(TransshipmentStatus.PARTLY),
+     * если масса позиций больше нуля и меньше, чем масса акта;
+     *     Акт считается не отгруженным(TransshipmentStatus.NOT_TRANSSHIPPED),
+     * если масса позиций отсутсвует или равна нулю.
+     */
+    private Condition buildTransshipmentStatusesCondition(CargoMovementSearchCriteria searchCriteria) {
+        List<TransshipmentStatus> transshipmentStatuses = searchCriteria.getTransshipmentStatuses();
+        Condition condition = noCondition();
+
+        Field<BigDecimal> actVolume = coalesce(
+                when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACTS.VALUE.multiply(getConversionRate(KG, TON)))
+                        .otherwise(TRANSSHIPMENT_ACTS.VALUE), BigDecimal.ZERO);
+
+        Field<BigDecimal> nextPositionsVolume = coalesce(VOLUME_VALUE, BigDecimal.ZERO);
+
+        if (transshipmentStatuses.contains(TransshipmentStatus.COMPLETELY)) {
+            condition = condition.or(nextPositionsVolume.eq(actVolume));
+        }
+
+        if (transshipmentStatuses.contains(TransshipmentStatus.PARTLY)) {
+            condition = condition.or(
+                    nextPositionsVolume.gt(BigDecimal.ZERO).and(nextPositionsVolume.lt(actVolume)));
+        }
+
+        if (transshipmentStatuses.contains(TransshipmentStatus.NOT_TRANSSHIPPED)) {
+            condition = condition.or(
+                    nextPositionsVolume.eq(BigDecimal.ZERO));
+        }
+
+        return condition;
     }
 
     private TransshipmentActTypeDto buildTransshipmentActType(Record record, ActionTypeConverter converter) {
