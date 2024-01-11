@@ -209,7 +209,7 @@ public class CreateTransshipmentActPopup implements Serializable {
 
         cargoType = reportDto.getCargoType();
         mtr = materialTechnicalResourceNodeService.get(reportDto.getMtrId());
-        ContractDto salesOrder = reportDto.getSalesOrder().getId() != null
+        ContractDto salesOrder = reportDto.getSalesOrder() != null && reportDto.getSalesOrder().getId() != null
                 ? contractService.get(reportDto.getSalesOrder().getId())
                 : null;
         ContractPositionDto salesOrderPosition = reportDto.getSalesOrderPositionsId() != null
