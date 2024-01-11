@@ -201,7 +201,7 @@ public class CargoMovementManager implements Serializable {
         filters.setMtrNode(null);
         filters.setOilType(null);
         filters.setManufacturer(null);
-        filters.setMarketFilter(null);
+        filters.setMarket(null);
     }
 
     public void onShipmentConditionChange() {
