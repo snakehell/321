@@ -22,6 +22,12 @@ public class RequestResult<T> {
         return status == Status.FAILURE;
     }
 
+    public static <T> RequestResult<T> buildSuccessRequestResult() {
+        return RequestResult.<T>builder()
+                .status(Status.SUCCESS)
+                .build();
+    }
+
     public static <T> RequestResult<T> buildSuccessRequestResult(T entity) {
         return RequestResult.<T>builder()
                 .status(Status.SUCCESS)

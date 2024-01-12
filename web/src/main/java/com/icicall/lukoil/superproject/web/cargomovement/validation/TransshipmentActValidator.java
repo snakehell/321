@@ -40,7 +40,7 @@ public class TransshipmentActValidator {
 
     public TransshipmentActValidatorMessage validateTransshipmentAct(TransshipmentActDto transshipmentAct) {
         if (isEmptyPositions(transshipmentAct)) {
-            return buildErrorMessage("needAtLeastOnePositionInTransshipmentAct");
+            return buildErrorMessage("needAtLeastOnePositionInDocument");
         }
 
         if (isAllPositionsDeleted(transshipmentAct)) {

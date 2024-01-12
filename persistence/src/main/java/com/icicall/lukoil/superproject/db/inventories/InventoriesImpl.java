@@ -58,4 +58,10 @@ public class InventoriesImpl implements Inventories {
                 .where(INVENTORY_POSITIONS.ID.cast(String.class).eq(positionId));
         return jooq.fetchOptional(query, Inventory.class);
     }
+
+    @Override
+    @Transactional
+    public void remove(@NonNull Inventory inventory) {
+        entityManager.remove(inventory);
+    }
 }

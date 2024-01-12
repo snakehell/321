@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.ApprovalStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -23,7 +24,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
+import javax.validation.constraints.NotNull;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
@@ -32,6 +35,7 @@ import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
@@ -48,6 +52,7 @@ import static org.jooq.impl.DSL.values;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class InventoriesReportQueryImpl implements InventoriesReportQuery {
     private static final Field<Integer> POSITIONS_COUNT = field("positions_count", Integer.class);
+    private static final Field<Boolean> DELETED = field("deleted", Boolean.class);
 
     Jooq jooq;
 
@@ -61,14 +66,18 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
         val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
                 row(TransferStatus.UNAVAILABLE.name()))
                 .as("defaultStatuses", STATUS.getName());
+        val approvalStatusConverter = new ApprovalStatusConverter();
         val transferStatusConverter = new TransferStatusConverter();
+        val deletionInfo = buildDeletionInfo(INVENTORIES.ID);
 
         return jooq.create()
                 .select(INVENTORIES.ID,
+                        INVENTORIES.APPROVAL_STATUS,
                         INVENTORIES.NUMBER,
                         INVENTORIES.DATE,
                         ROUTE_NODES.NAME,
                         positionsInfo.field(POSITIONS_COUNT),
+                        deletionInfo.field(DELETED).as(DELETED),
                         coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS))
                 .from(INVENTORIES)
                 .join(ROUTE_NODES).on(INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(ROUTE_NODES.ID))
@@ -79,16 +88,20 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
                                 .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                         .and(INVENTORIES.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
                 .outerApply(currentRequestStatus)
+                .crossApply(deletionInfo)
                 .where(buildCondition(searchCriteria,
                         defaultStatusValues.field(STATUS),
-                        currentRequestStatus.field(STATUS)))
+                        currentRequestStatus.field(STATUS),
+                        deletionInfo.field(DELETED)))
                 .fetch(r -> InventoryReportDto.builder()
                         .id(r.get(INVENTORIES.ID))
+                        .approvalStatus(r.get(INVENTORIES.APPROVAL_STATUS, approvalStatusConverter))
                         .transferStatus(r.get(STATUS, transferStatusConverter))
                         .number(r.get(INVENTORIES.NUMBER))
                         .date(r.get(INVENTORIES.DATE))
                         .transshipmentPointName(r.get(ROUTE_NODES.NAME))
                         .numberOfPositions(r.get(positionsInfo.field(POSITIONS_COUNT)))
+                        .deleted(r.get(DELETED))
                         .build());
     }
 
@@ -99,9 +112,16 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
                     .and(INVENTORY_POSITIONS.DELETED.isFalse());
     }
 
+    private static Select<? extends Record> buildDeletionInfo(@NotNull Field<UUID> inventoryId) {
+        return select(boolAnd(INVENTORY_POSITIONS.DELETED).as(DELETED))
+                .from(INVENTORY_POSITIONS)
+                .where(INVENTORY_POSITIONS.INVENTORY_ID.eq(inventoryId));
+    }
+
     private Condition buildCondition(@NonNull InventorySearchCriteria searchCriteria,
                                      Field<String> defaultStatus,
-                                     Field<String> currentRequestStatus) {
+                                     Field<String> currentRequestStatus,
+                                     Field<Boolean> deleted) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getNumberTemplate())) {
@@ -133,6 +153,10 @@ public class InventoriesReportQueryImpl implements InventoriesReportQuery {
                     .collect(Collectors.toList());
 
             condition = condition.and(coalesce(currentRequestStatus, defaultStatus).in(transferStatuses));
+        }
+
+        if (!searchCriteria.isShowDeleted()) {
+            condition = condition.and(deleted.eq(false));
         }
 
         return condition;

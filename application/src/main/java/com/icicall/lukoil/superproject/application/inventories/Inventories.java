@@ -18,4 +18,6 @@ public interface Inventories {
     InventoryPosition add(InventoryPosition inventoryPosition);
 
     Optional<Inventory> findInventoryBy(@NonNull String positionId);
+
+    void remove(@NonNull Inventory inventory);
 }
