@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.web.inventories;
 
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
@@ -12,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCri
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
@@ -35,6 +38,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -49,6 +53,7 @@ import static java.util.Comparator.reverseOrder;
 public class InventoriesManager implements Serializable {
     final InventoryService inventoryService;
     final DataTableContextSorter<InventoryReportDto> dataTableContextSorter;
+    final ResourceBundle messagesBundle;
 
     @Getter
     final Filters filters;
@@ -100,6 +105,15 @@ public class InventoriesManager implements Serializable {
         return Collections.emptyList();
     }
 
+    public void delete(UUID inventoryId) {
+        RequestResult<Inventory> result = inventoryService.markDeleted(inventoryId);
+
+        if (result.isFailure() && !result.getMessages().isEmpty()) {
+            result.getMessages()
+                    .forEach(m -> Toasts.showError(messagesBundle.getString(m)));
+        }
+    }
+
     @Component
     @ViewScoped
     @Getter
@@ -115,6 +129,7 @@ public class InventoriesManager implements Serializable {
         WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         WorkplaceFilter<ContractDto> salesContractFilter;
         WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
+        WorkplaceFilter<Boolean> showDeletedFilter;
 
         LocalDate sinceDate;
         LocalDate tillDate;
@@ -123,6 +138,7 @@ public class InventoriesManager implements Serializable {
         MaterialTechnicalResourceNodeDto mtrNode;
         ContractDto salesContract;
         List<TransferStatus> transferStatuses;
+        boolean showDeleted;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        StringFilterConverter stringFilterConverter,
@@ -155,6 +171,7 @@ public class InventoriesManager implements Serializable {
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             salesContractFilter = new WorkplaceFilter<>("salesContractFilter", contractFilterConverter);
             transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
+            showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
         }
 
         private void setFiltersValues() {
@@ -172,6 +189,8 @@ public class InventoriesManager implements Serializable {
                     .orElse(null);
             transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
                     .orElse(new ArrayList<>()));
+            showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
+                    .orElse(false);
         }
 
         void save() {
@@ -182,6 +201,7 @@ public class InventoriesManager implements Serializable {
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
             workplaceSettings.setFilterValue(salesContractFilter, salesContract);
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
+            workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.save();
         }
 
@@ -194,6 +214,7 @@ public class InventoriesManager implements Serializable {
                     .mtrNode(mtrNode)
                     .salesContract(salesContract)
                     .transferStatuses(transferStatuses)
+                    .showDeleted(showDeleted)
                     .build();
         }
     }

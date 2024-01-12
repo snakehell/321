@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.inventories;
 
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
@@ -7,10 +8,12 @@ import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFin
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryIntegrationRequestSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
+import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
@@ -46,6 +49,7 @@ public class InventoryService {
     InventoryMapper mapper;
     IntegrationRequestService integrationRequestService;
     IntegrationRequestHistoryQuery<Inventory> integrationRequestHistoryQuery;
+    InventoryHasRequestStatusesQuery inventoryHasRequestStatusesQuery;
 
     public List<InventoryReportDto> getReports(@NonNull InventorySearchCriteria searchCriteria) {
         return inventoriesReportQuery.perform(searchCriteria);
@@ -72,8 +76,16 @@ public class InventoryService {
 
         if (inventoryDto.getApprovalStatus() == ApprovalStatus.APPROVED
                 && (currentApproval == null || currentApproval.getStatus() == Approval.Status.DRAFT)) {
-            integrationRequestService.post(DataFlow.INVENTORY_ACTS, saved, InventoryIntegrationRequestStatus::new);
+            exportInventory(saved);
         }
+    }
+
+    private Inventory save(Inventory inventory) {
+        return inventories.add(inventory);
+    }
+
+    private void exportInventory(@NotNull InventoryDto inventory) {
+        integrationRequestService.post(DataFlow.INVENTORY_ACTS, inventory, InventoryIntegrationRequestStatus::new);
     }
 
     //TODO: code duplication, refactor
@@ -126,5 +138,51 @@ public class InventoryService {
     public List<InventoryPositionDataDto> getInventoryPositionsForChooser(
             @NonNull InventorySearchCriteria searchCriteria) {
         return inventoryPositionsFindQuery.perform(searchCriteria);
+    }
+
+    @Transactional
+    public RequestResult<Inventory> markDeleted(@NonNull UUID id) {
+        Inventory inventory = inventories.get(id);
+
+        if (inventory.getApproval().getStatus() != Approval.Status.DRAFT) {
+            return RequestResult.buildFailureRequestResult("needToTransferDocumentToDraftStatus");
+        }
+
+        if (!hasSentRequestStatuses(id)) {
+            inventories.remove(inventory);
+            return RequestResult.buildSuccessRequestResult();
+        }
+
+        if (!hasNonDeletedPositions(inventory)) {
+            return RequestResult.buildFailureRequestResult("selectedRecordHasAlreadyBeenDeleted");
+        }
+
+        inventory.getPositions()
+                .forEach(p -> p.setDeleted(true));
+
+        Inventory saved = save(inventory);
+        return RequestResult.buildSuccessRequestResult(saved);
+    }
+
+    public boolean hasSentRequestStatuses(UUID id) {
+        InventoryIntegrationRequestSearchCriteria searchCriteria =
+                InventoryIntegrationRequestSearchCriteria.builder()
+                        .inventoryId(id)
+                        .requestStatuses(List.of(RequestStatus.SENT))
+                        .build();
+
+        return inventoryHasRequestStatusesQuery.perform(searchCriteria);
+    }
+
+    /**
+     * Метод проверяет, что у Акта инвентаризации есть хотя бы одна неудаленная позиция.
+     * @param  inventory Акт инвентаризации.
+     * @return true - если была найдена хотя бы одна неудаленная позиция <br>
+     *         иначе false
+     */
+    private boolean hasNonDeletedPositions(Inventory inventory) {
+        return inventory.getPositions()
+                .stream()
+                .anyMatch(p -> !p.isDeleted());
     }
 }

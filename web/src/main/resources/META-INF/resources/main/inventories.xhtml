@@ -129,8 +129,23 @@
                                                var="transferStatus"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
                             </i:selectManyMenu>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['deletedRecords']}"
+                                             value="#{filters.showDeleted}">
+                                <f:selectItem itemLabel="#{applicationBundle['hide']}"
+                                              itemValue="false"/>
+                                <f:selectItem itemLabel="#{applicationBundle['show']}"
+                                              itemValue="true"/>
+                            </i:selectOneMenu>
                         </div>
                     </f:facet>
+
+                    <p:remoteCommand name="updateInventories"
+                                     process="@this"
+                                     update="inventoriesForm"
+                                     actionListener="#{inventoriesManager.update}"
+                                     partialSubmit="true"/>
 
                     <i:stickyTableHeader for="inventoriesTable"/>
                     <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto"-->
@@ -144,6 +159,7 @@
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
                                  tableStyleClass="if-data-table highlight"
+                                 rowStyleClass="#{item.deleted ? 'deleted' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
 
                         <p:column styleClass="action"
@@ -206,6 +222,18 @@
                                   styleClass="numeric"
                                   sortBy="#{item.numberOfPositions}">
                             <h:outputText value="#{item.numberOfPositions}"/>
+                        </p:column>
+
+                        <p:column styleClass="action">
+                            <p:commandLink action="#{inventoriesManager.delete(item.id)}"
+                                           rendered="#{accessLevels.canDelete() and item.canBeDeleted()}"
+                                           oncomplete="updateInventories();"
+                                           process="@this"
+                                           styleClass="btn-flat">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
                         </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>

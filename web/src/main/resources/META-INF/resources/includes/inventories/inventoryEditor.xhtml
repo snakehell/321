@@ -18,6 +18,7 @@
         <i:editor id="inventoryEditor"
                   title="#{applicationBundle['inventoryAct']}"
                   controller="#{inventoryEditor}"
+                  validator="#{inventoryEditor.validate()}"
                   editable="#{accessLevels.canWrite()}"
                   styleClass="wide-container">
 
@@ -130,8 +131,9 @@
                                     <h:outputText value="#{position.resourceOwner.name}"/>
                                 </p:column>
 
-                                <p:column styleClass="action" rendered="#{accessLevels.canWrite()}">
+                                <p:column styleClass="action" rendered="#{accessLevels.canDelete() and not inventoryEditor.approved}">
                                     <p:commandLink action="#{inventoryEditor.removePosition(position)}"
+                                                   rendered="#{not position.deleted}"
                                                    process="@this"
                                                    update="positionsTable"
                                                    styleClass="btn-flat">

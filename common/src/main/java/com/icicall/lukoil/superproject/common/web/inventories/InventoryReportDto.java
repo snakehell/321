@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.inventories;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,9 +21,15 @@ import java.util.UUID;
 public class InventoryReportDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
+    ApprovalStatus approvalStatus;
     TransferStatus transferStatus;
     String number;
     LocalDate date;
     String transshipmentPointName;
     int numberOfPositions;
+    boolean deleted;
+
+    public boolean canBeDeleted() {
+        return !deleted && approvalStatus == ApprovalStatus.DRAFT;
+    }
 }

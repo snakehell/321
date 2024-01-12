@@ -23,4 +23,5 @@ public class InventorySearchCriteria {
     ContractDto salesContract;
     List<TransferStatus> transferStatuses;
     Boolean shortageIndicator;
+    boolean showDeleted;
 }

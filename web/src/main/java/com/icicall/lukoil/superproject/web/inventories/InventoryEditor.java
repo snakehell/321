@@ -1,10 +1,12 @@
 package com.icicall.lukoil.superproject.web.inventories;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
@@ -12,11 +14,15 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.math.BigDecimal;
+import java.util.ResourceBundle;
 import java.util.UUID;
+
+import static java.text.MessageFormat.format;
 
 @ViewScoped
 @Component
@@ -25,6 +31,16 @@ import java.util.UUID;
 public class InventoryEditor implements EditorController<InventoryDto> {
     final InventoryService inventoryService;
     final CounterpartyService counterpartyService;
+    final ResourceBundle messagesBundle;
+
+    /**
+     * Поле хранит статус на момент открытия редактора.
+     */
+    ApprovalStatus previousStatus;
+    /**
+     * Поле показывает есть ли у Акта инвентаризации статус SENT.
+     */
+    boolean hasSentRequestStatus;
 
     @Getter
     InventoryDto inventory;
@@ -33,6 +49,11 @@ public class InventoryEditor implements EditorController<InventoryDto> {
     public void prepare(InventoryDto inventory) {
         inventory.sortPositions();
         this.inventory = inventory;
+        this.previousStatus = inventory.getApprovalStatus();
+
+        if (inventory.getId() != null) {
+            this.hasSentRequestStatus = inventoryService.hasSentRequestStatuses(inventory.getId());
+        }
     }
 
     @Override
@@ -56,11 +77,26 @@ public class InventoryEditor implements EditorController<InventoryDto> {
     }
 
     public void removePosition(InventoryPositionDto position) {
-        if (inventory.getId() == null) {
+        if (inventory.getId() == null || !hasSentRequestStatus) {
             inventory.getPositions().remove(position);
             return;
         }
 
         position.setDeleted(true);
+    }
+
+    public boolean isApproved() {
+        return previousStatus == ApprovalStatus.APPROVED;
+    }
+
+    public void validate() {
+        if (isEmptyPositions()) {
+            Toasts.showError(format(messagesBundle.getString("needAtLeastOnePositionInDocument")));
+            Faces.validationFailed();
+        }
+    }
+
+    private boolean isEmptyPositions() {
+        return inventory.getPositions().isEmpty();
     }
 }
