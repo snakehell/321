@@ -184,8 +184,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
             condition = condition.and(lastUnloadedOrderId.isNull());
         } else if (CORRECTION == currentOperationType) {
             condition = condition.and(lastUnloadedOrderId.isNotNull())
-                    .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE).eq(MULTIPLE.name()))
-                    .and(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.isNull());
+                    .and(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE).eq(MULTIPLE.name()));
         }
 
         if (searchCriteria.getShippingPeriod() != null) {
