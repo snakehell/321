@@ -28,9 +28,13 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.tables.CounterpartiesRouteNodes.COUNTERPARTIES_ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.COUNT;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
+import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 
 @Repository
@@ -62,6 +66,22 @@ public class RouteNodesImpl implements RouteNodes {
                         .eq(ExternalEncodingDictionaryDocumentType.ROUTE_NODE.name()))
                 .where(EXTERNAL_ENCODING_DICTIONARIES.EXTERNAL_CODE.eq(code))
                 .and(EXTERNAL_ENCODING_DICTIONARIES.BELONGING.eq(externalEncodingDictionaryBelonging.name()));
+
+        return jooq.fetchOptional(query, RouteNode.class);
+    }
+
+    @Override
+    public Optional<RouteNode> find(@NonNull RouteNodeSearchCriteria searchCriteria) {
+        val filteredRouteNodes = select(ROUTE_NODES.ID.as(ID),
+                    count().over().as(COUNT))
+                .from(ROUTE_NODES)
+                .where(buildCondition(searchCriteria));
+
+        val query = jooq.create()
+                .select(ROUTE_NODES.asterisk())
+                .from(ROUTE_NODES)
+                .join(filteredRouteNodes).on(filteredRouteNodes.field(ID).eq(ROUTE_NODES.ID))
+                .where(filteredRouteNodes.field(COUNT).eq(1));
 
         return jooq.fetchOptional(query, RouteNode.class);
     }
@@ -118,6 +138,14 @@ public class RouteNodesImpl implements RouteNodes {
                     && searchCriteria.getTransportationType() == TransportationType.PIPE) {
                 condition = condition.and(ROUTE_NODES.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
             }
+        }
+
+        if (StringUtils.hasText(searchCriteria.getName())) {
+            condition = condition.and(ROUTE_NODES.NAME.eq(searchCriteria.getName().strip()));
+        }
+
+        if (Boolean.TRUE.equals(searchCriteria.getOnlyActive())) {
+            condition = condition.and(ROUTE_NODES.ACTIVE.isTrue());
         }
 
         return condition;

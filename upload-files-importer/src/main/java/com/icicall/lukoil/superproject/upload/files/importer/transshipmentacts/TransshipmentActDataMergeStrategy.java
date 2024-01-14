@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts;
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
+import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
@@ -18,6 +19,8 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.Amount;
@@ -80,6 +83,7 @@ public class TransshipmentActDataMergeStrategy
     TransshipmentActTypes transshipmentActTypes;
     TransportHubService transportHubService;
     TankerloadService tankerloadService;
+    RouteNodeService routeNodeService;
 
     @Override
     public void merge(Collection<TransshipmentActUploadDto> dtos,
@@ -319,6 +323,17 @@ public class TransshipmentActDataMergeStrategy
                                 CargoType.OIL_PRODUCT)
                         .orElseGet(shipment::getDestinationStation);
                 entity.setTransshipmentPoint(routeNode);
+            }
+
+            if (StringUtils.hasText(dto.getDestinationPortCode())) {
+                RouteNodeSearchCriteria searchCriteria = RouteNodeSearchCriteria.builder()
+                        .transportationType(TransportationType.WATER)
+                        .name(dto.getDestinationPortCode())
+                        .onlyActive(true)
+                        .build();
+
+                routeNodeService.find(searchCriteria)
+                        .ifPresent(entity::setDestinationPoint);
             }
         }
     }

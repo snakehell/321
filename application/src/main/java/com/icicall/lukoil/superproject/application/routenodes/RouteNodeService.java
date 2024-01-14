@@ -33,6 +33,10 @@ public class RouteNodeService {
         return routeNodes.findByCode(code, externalEncodingDictionaryBelonging);
     }
 
+    public Optional<RouteNode> find(@NonNull RouteNodeSearchCriteria searchCriteria) {
+        return routeNodes.find(searchCriteria);
+    }
+
     @Transactional
     public RouteNode save(RouteNode routeNode) {
         return routeNodes.add(routeNode);

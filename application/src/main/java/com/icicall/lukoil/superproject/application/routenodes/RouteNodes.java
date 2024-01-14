@@ -16,6 +16,8 @@ public interface RouteNodes {
     Optional<RouteNode> findByCode(
             String code, ExternalEncodingDictionaryBelonging externalEncodingDictionaryBelonging);
 
+    Optional<RouteNode> find(@NonNull RouteNodeSearchCriteria searchCriteria);
+
     RouteNode add(RouteNode routeNode);
 
     Collection<RouteNode> getAll(@NonNull RouteNodeSearchCriteria searchCriteria);
