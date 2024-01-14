@@ -72,6 +72,7 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
@@ -106,7 +107,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
             field("pb_route_telegram_numbers", String.class);
     private static final Field<String> MARKETS = field("markets", String.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
-    private static final Field<Boolean> DELETED = field("deleted", Boolean.class);
 
     Jooq jooq;
 

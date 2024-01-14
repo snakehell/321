@@ -18,4 +18,5 @@ public class JooqFields {
     public static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
     public static final Field<String> CHILD_DOCUMENTS = field("child_documents", String.class);
     public static final Field<Integer> COUNT = field("count", Integer.class);
+    public static final Field<Boolean> DELETED = field("deleted", Boolean.class);
 }
