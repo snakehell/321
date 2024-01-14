@@ -48,6 +48,7 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
@@ -69,6 +70,7 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
@@ -185,11 +187,18 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         relatedShipments = tankerload.getTankerloadPositions().stream()
                 .map(p -> new RelatedShipment(p,
-                        transshipmentActService.findActByTankerloadPositionId(p.getId())
-                                .orElse(generateManualTransshipmentAct()),
+                        resolveTransshipmentActs(p.getId()),
                         tankerload.getCargoType()))
                 .sorted(Comparator.comparing(RelatedShipment::isManualRow))
                 .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    private List<TransshipmentActDto> resolveTransshipmentActs(UUID tankerloadPositionId) {
+        val acts = transshipmentActService.getActsByTankerloadPositionId(tankerloadPositionId);
+
+        return acts.isEmpty()
+                ? List.of(generateManualTransshipmentAct())
+                : acts;
     }
 
     public void onTableBuyerChange(LoadingInstructionRow row) {
@@ -255,17 +264,17 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         relatedShipments.stream()
                 .filter(RelatedShipment::isManualRow)
                 .forEach(rs -> {
-                    if (rs.transshipmentAct.getPositions().size() == 0) {
-                        rs.transshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
+                    if (rs.masterTransshipmentAct.getPositions().size() == 0) {
+                        rs.masterTransshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
                         createTransshipmentActPosition(rs)
-                                .ifPresentOrElse(p -> rs.getTransshipmentAct().getPositions().add(p),
-                                        () -> rs.setTransshipmentAct(null));
+                                .ifPresentOrElse(p -> rs.getMasterTransshipmentAct().getPositions().add(p),
+                                        () -> rs.setMasterTransshipmentAct(null));
                     }
                     saveShippedVolumes(rs);
 
                     relatedShipmentsToSave.add(RelatedShipmentDto.builder()
                             .tankerloadPosition(rs.tankerloadPosition)
-                            .transshipmentAct(rs.transshipmentAct)
+                            .transshipmentAct(rs.masterTransshipmentAct)
                             .build());
                 });
 
@@ -276,12 +285,12 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private Optional<TransshipmentActPositionDto> createTransshipmentActPosition(RelatedShipment relatedShipment) {
-        if (relatedShipment.transshipmentAct.getNumber() != null
-                && relatedShipment.transshipmentAct.getDate() != null
+        if (relatedShipment.masterTransshipmentAct.getNumber() != null
+                && relatedShipment.masterTransshipmentAct.getDate() != null
                 && relatedShipment.shippedNet != null) {
 
             return Optional.of(TransshipmentActPositionDto.builder()
-                    .transshipmentAct(relatedShipment.transshipmentAct)
+                    .transshipmentAct(relatedShipment.masterTransshipmentAct)
                     .tankerloadPosition(relatedShipment.tankerloadPosition)
                     .build());
         }
@@ -296,11 +305,11 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         List<String> emptyFieldNames = new ArrayList<>();
         for (RelatedShipment shipment : manualShipments) {
 
-            if (shipment.transshipmentAct.getNumber() == null) {
+            if (shipment.masterTransshipmentAct.getNumber() == null) {
                 emptyFieldNames.add(applicationBundle.getString("billOfLadingNumber"));
             }
 
-            if (shipment.transshipmentAct.getDate() == null) {
+            if (shipment.masterTransshipmentAct.getDate() == null) {
                 emptyFieldNames.add(applicationBundle.getString("billOfLadingDate"));
             }
 
@@ -320,7 +329,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void saveShippedVolumes(RelatedShipment relatedShipment) {
-        TransshipmentActDto transshipmentAct = relatedShipment.getTransshipmentAct();
+        TransshipmentActDto transshipmentAct = relatedShipment.getMasterTransshipmentAct();
 
         if (transshipmentAct != null) {
             TransshipmentActPositionDto transshipmentActPosition = transshipmentAct.getPositions().get(0);
@@ -456,7 +465,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     public void createEmptyRelatedShipment() {
         RelatedShipment relatedShipment = RelatedShipment.builder()
                 .tankerloadPosition(generateTankerloadPosition())
-                .transshipmentAct(generateManualTransshipmentAct())
+                .masterTransshipmentAct(generateManualTransshipmentAct())
                 .build();
         relatedShipments.add(relatedShipment);
     }
@@ -534,47 +543,49 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class RelatedShipment implements Serializable {
         TankerloadPositionDto tankerloadPosition;
-        TransshipmentActDto transshipmentAct;
+        TransshipmentActDto masterTransshipmentAct;
         CargoType cargoType;
+        List<TransshipmentActDto> transshipmentActs;
 
         BigDecimal shippedNet;
         BigDecimal shippedGross;
         BigDecimal shippedBarrels;
 
         public RelatedShipment(TankerloadPositionDto tankerloadPosition,
-                               TransshipmentActDto transshipmentAct,
+                               List<TransshipmentActDto> transshipmentActs,
                                CargoType cargoType) {
             this.tankerloadPosition = tankerloadPosition;
-            this.transshipmentAct = transshipmentAct;
+            this.transshipmentActs = transshipmentActs;
             this.cargoType = cargoType;
+
+            setMasterTransshipmentAct();
 
             fillVolumes();
         }
 
+        private void setMasterTransshipmentAct() {
+            // В случае, если к позиции номинации привязано несколько актов,
+            // то берем первый из отсортированного по датам и номерам списка
+            masterTransshipmentAct = transshipmentActs.get(0);
+        }
+
         private void fillVolumes() {
-            if (transshipmentAct != null) {
-                shippedNet = !transshipmentAct.getPositions().isEmpty()
-                        ? transshipmentAct.getPositions()
-                            .stream()
-                            .filter(p -> Objects.equals(p.getTankerloadPosition(), tankerloadPosition))
-                            .map(p -> p.getAmount().getValue())
-                            .reduce(BigDecimal.ZERO, BigDecimal::add)
-                        : null;
+            shippedNet = getActivePositions()
+                    .map(p -> p.getAmount().getValue())
+                    .reduce(BigDecimal::add)
+                    .orElse(null);
 
-                shippedGross = findShippedValue(KsssCodeConstants.Uom.TON_GROSS);
+            shippedGross = findShippedValue(KsssCodeConstants.Uom.TON_GROSS);
 
-                shippedBarrels = findShippedValue(KsssCodeConstants.Uom.BARREL);
-            }
+            shippedBarrels = findShippedValue(KsssCodeConstants.Uom.BARREL);
         }
 
         private BigDecimal findShippedValue(String uomCode) {
-            return transshipmentAct.getPositions()
-                    .stream()
-                    .filter(p -> Objects.equals(p.getTankerloadPosition(), tankerloadPosition))
+            return getActivePositions()
                     .flatMap(position -> position.getAdditionalAmounts().stream())
                     .filter(amount -> Objects.equals(uomCode, amount.getUom().getCode()))
-                    .findFirst()
                     .map(AmountDto::getValue)
+                    .reduce(BigDecimal::add)
                     .orElse(null);
         }
 
@@ -593,10 +604,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             }
 
             if (cargoType == CargoType.OIL_PRODUCT
-                    && transshipmentAct != null
-                    && !transshipmentAct.getPositions().isEmpty()) {
+                    && masterTransshipmentAct != null
+                    && !masterTransshipmentAct.getPositions().isEmpty()) {
 
-                ShipmentDto shipment = transshipmentAct.getPositions().get(0).getShipment();
+                ShipmentDto shipment = masterTransshipmentAct.getPositions().get(0).getShipment();
                 return extractField(shipment, ShipmentDto::getWaybillNumber);
             }
             return null;
@@ -615,8 +626,15 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
 
         public boolean hasLinkedTransshipmentAct() {
-            return transshipmentAct != null
-                    && !CollectionUtils.isEmpty(transshipmentAct.getPositions());
+            return masterTransshipmentAct != null
+                    && !CollectionUtils.isEmpty(masterTransshipmentAct.getPositions());
+        }
+
+        private Stream<TransshipmentActPositionDto> getActivePositions() {
+            return transshipmentActs.stream()
+                    .flatMap(trAct -> trAct.getPositions().stream())
+                    .filter(p -> !p.isDeleted()
+                            && Objects.equals(p.getTankerloadPosition(), tankerloadPosition));
         }
     }
 
