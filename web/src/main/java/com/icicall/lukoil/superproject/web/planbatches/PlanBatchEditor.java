@@ -317,11 +317,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             Faces.validationFailed();
         }
 
-        if (isTankerloadsRepeated()) {
-            Toasts.showError(format(messagesBundle.getString("selectedTankerloadsShouldNotBeRepeated")));
-            Faces.validationFailed();
-        }
-
         if (!isSumChildPlanBatchesValid()) {
             Toasts.showInfo(messagesBundle.getString("sumRelatedPlanBatchesMassesIsNotEqualToNetMass"));
         }
@@ -1592,13 +1587,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && !CollectionUtils.isEmpty(position.getTankerload().getLoadingInstructions())) {
             Toasts.showInfo(messagesBundle.getString("loadingInstructionHasBeenFormed"));
         }
-    }
-
-    public boolean isTankerloadsRepeated() {
-        return planBatchTankerloadPositions.size() != planBatchTankerloadPositions.stream()
-                .map(TankerloadPositionDto::getTankerload)
-                .distinct()
-                .count();
     }
 
     public BigDecimal getTotalNetShippedVolume() {
