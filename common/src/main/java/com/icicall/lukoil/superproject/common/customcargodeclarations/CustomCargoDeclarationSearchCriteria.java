@@ -17,6 +17,5 @@ public class CustomCargoDeclarationSearchCriteria {
     DeclarationTermType termType;
     UUID recipientId;
     UUID supplyConditionId;
-    UUID supplyDirectionId;
     LocalDate startDate;
 }
