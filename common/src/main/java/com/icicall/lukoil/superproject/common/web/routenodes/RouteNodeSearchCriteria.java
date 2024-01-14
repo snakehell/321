@@ -17,4 +17,9 @@ public class RouteNodeSearchCriteria {
     String code;
     TransportationType transportationType;
     CargoType cargoType;
+    /**
+     * Строка поиска по наименованию (по точному совпадению, регистрозависимый).
+     */
+    String name;
+    Boolean onlyActive;
 }
