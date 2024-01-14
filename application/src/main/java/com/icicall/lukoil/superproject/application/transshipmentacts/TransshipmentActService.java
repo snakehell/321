@@ -470,9 +470,11 @@ public class TransshipmentActService {
         return previousStageDispatchTransshipmentActFindQuery.perform(transshipmentActPositionId);
     }
 
-    public Optional<TransshipmentActDto> findActByTankerloadPositionId(@NonNull UUID tankerloadPositionId) {
-        return transshipmentActs.findActByTankerloadPositionId(tankerloadPositionId)
-                .map(mapper::mapToDto);
+    public List<TransshipmentActDto> getActsByTankerloadPositionId(@NonNull UUID tankerloadPositionId) {
+        return transshipmentActs.getActsByTankerloadPositionId(tankerloadPositionId)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
     }
 
     @Transactional

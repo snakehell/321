@@ -288,9 +288,9 @@
 
             <p:column headerText="#{applicationBundle['billOfLadingNumber']}">
                 <i:inputText id="billOfLadingNumber"
-                             value="#{relatedShipment.transshipmentAct.number}"
+                             value="#{relatedShipment.masterTransshipmentAct.number}"
                              disabled="#{not relatedShipment.manualRow
-                                         or relatedShipment.transshipmentAct.positions.size() > 0}">
+                                         or relatedShipment.masterTransshipmentAct.positions.size() > 0}">
                     <p:ajax event="change"
                             process="@this"
                             update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
@@ -302,7 +302,7 @@
                       styleClass="date">
                 <i:datepicker id="billOfLadingDate"
                               label=""
-                              value="#{relatedShipment.transshipmentAct.date}"
+                              value="#{relatedShipment.masterTransshipmentAct.date}"
                               disabled="#{not relatedShipment.manualRow}">
                     <p:ajax event="change"
                             process="@this"
