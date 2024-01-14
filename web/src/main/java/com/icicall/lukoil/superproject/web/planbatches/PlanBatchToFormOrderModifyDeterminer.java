@@ -26,6 +26,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.UUID;
 import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
@@ -44,8 +45,12 @@ public class PlanBatchToFormOrderModifyDeterminer {
             return false;
         }
 
-        var planBatch = planBatchService.get(planBatchReportDto.getId());
-        var lastOrder = transportationOrderService.get(planBatchReportDto.getLastUnloadedOrder().getId());
+        return isModified(planBatchReportDto.getId(), planBatchReportDto.getLastUnloadedOrder().getId());
+    }
+
+    public boolean isModified(Integer planBatchId, UUID lastUnloadedOrderId) {
+        var planBatch = planBatchService.get(planBatchId);
+        var lastOrder = transportationOrderService.get(lastUnloadedOrderId);
 
         return isModified(planBatch, lastOrder);
     }
