@@ -35,7 +35,6 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
                         ? recipient.getId()
                         : null)
                 .supplyConditionId(getSupplyConditionId())
-                .supplyDirectionId(getSupplyDirectionId())
                 .startDate(startDate)
                 .build();
     }
@@ -64,10 +63,6 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
         return (UUID) getStateHelper().eval(PropertyKeys.supplyConditionId);
     }
 
-    private UUID getSupplyDirectionId() {
-        return (UUID) getStateHelper().eval(PropertyKeys.supplyDirectionId);
-    }
-
     private YearMonth getSubmissionMonth() {
         return (YearMonth) getStateHelper().eval(PropertyKeys.submissionMonth);
     }
@@ -78,7 +73,6 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
         termType,
         recipient,
         supplyConditionId,
-        supplyDirectionId,
         submissionMonth
     }
 }

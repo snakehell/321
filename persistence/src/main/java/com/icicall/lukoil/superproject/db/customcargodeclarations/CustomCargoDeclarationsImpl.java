@@ -22,12 +22,9 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_DECLARATION_TYPES;
-import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -78,9 +75,6 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
         var query = jooq.create()
                 .select()
                 .from(CUSTOM_CARGO_DECLARATIONS)
-                .join(COUNTERPARTIES).on(CUSTOM_CARGO_DECLARATIONS.RECIPIENT_ID.eq(COUNTERPARTIES.ID))
-                .join(SUPPLY_CONDITIONS).on(CUSTOM_CARGO_DECLARATIONS.SUPPLY_CONDITION_ID.eq(SUPPLY_CONDITIONS.ID))
-                .leftJoin(SUPPLY_DIRECTIONS).on(CUSTOM_CARGO_DECLARATIONS.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .leftJoin(CUSTOM_DECLARATION_TYPES)
                     .on(CUSTOM_CARGO_DECLARATIONS.TYPE_ID.eq(CUSTOM_DECLARATION_TYPES.ID))
                 .where(buildCondition(searchCriteria));
@@ -116,11 +110,6 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
         if (searchCriteria.getSupplyConditionId() != null) {
             condition = condition.and(
                     CUSTOM_CARGO_DECLARATIONS.SUPPLY_CONDITION_ID.eq(searchCriteria.getSupplyConditionId()));
-        }
-
-        if (searchCriteria.getSupplyDirectionId() != null) {
-            condition = condition.and(
-                    CUSTOM_CARGO_DECLARATIONS.SUPPLY_DIRECTION_ID.eq(searchCriteria.getSupplyDirectionId()));
         }
 
         if (searchCriteria.getStartDate() != null) {
