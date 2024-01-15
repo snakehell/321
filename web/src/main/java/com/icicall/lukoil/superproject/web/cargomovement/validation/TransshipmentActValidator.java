@@ -38,7 +38,9 @@ import static com.icicall.lukoil.superproject.web.cargomovement.validation.Trans
 public class TransshipmentActValidator {
     TransshipmentActService transshipmentActService;
 
-    public TransshipmentActValidatorMessage validateTransshipmentAct(TransshipmentActDto transshipmentAct) {
+    public TransshipmentActValidatorMessage validateTransshipmentAct(TransshipmentActValidatorHolder holder) {
+        TransshipmentActDto transshipmentAct = holder.getTransshipmentAct();
+
         if (isEmptyPositions(transshipmentAct)) {
             return buildErrorMessage("needAtLeastOnePositionInDocument");
         }
@@ -78,7 +80,7 @@ public class TransshipmentActValidator {
                     return buildErrorMessage("needToFillShipmentOrSurplusForAllPositionsInTransshipmentAct");
                 }
 
-                if (isAmountValueNotEqualDocumentValue(transshipmentAct)) {
+                if (isAmountValueNotEqualDocumentValue(transshipmentAct.getDocumentValue(), holder.getAmount())) {
                     return buildErrorMessage("massNetNotEqualToValueDocumentMassNet");
                 }
 
@@ -109,7 +111,7 @@ public class TransshipmentActValidator {
 
         if (!transshipmentAct.isApproved()) {
             if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
-                    && isAmountValueNotEqualDocumentValue(transshipmentAct)) {
+                    && isAmountValueNotEqualDocumentValue(transshipmentAct.getDocumentValue(), holder.getAmount())) {
 
                 return buildInfoMessage("massNetNotEqualToValueDocumentMassNet");
             }
@@ -155,10 +157,9 @@ public class TransshipmentActValidator {
                 && transshipmentAct.getShipmentCondition().isSea();
     }
 
-    private boolean isAmountValueNotEqualDocumentValue(TransshipmentActDto transshipmentAct) {
-        return transshipmentAct.getDocumentValue() != null
-                && AmountUtils.getVolumeByUomKsssCode(transshipmentAct.getAmount(), KsssCodeConstants.Uom.TON)
-                    .compareTo(transshipmentAct.getDocumentValue()) != 0;
+    private boolean isAmountValueNotEqualDocumentValue(BigDecimal documentValue, AmountDto amount) {
+        return documentValue != null
+                && AmountUtils.getVolumeByUomKsssCode(amount, KsssCodeConstants.Uom.TON).compareTo(documentValue) != 0;
     }
 
     private boolean isAllPositionsHaveUniqueFields(List<TransshipmentActPositionDto> activePositions) {
