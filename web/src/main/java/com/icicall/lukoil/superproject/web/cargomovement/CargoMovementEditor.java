@@ -31,6 +31,7 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActEditorValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
+import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -181,7 +182,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public void validate() {
-        var message = transshipmentActValidator.validateTransshipmentAct(transshipmentAct);
+        var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct, volumeTon, volumeTonUom);
+        var message = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
 
         if (!message.isEmpty()) {
             toastResolver.show(message);

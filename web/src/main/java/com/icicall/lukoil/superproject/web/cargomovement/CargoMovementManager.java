@@ -32,6 +32,7 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActManagerValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
+import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage;
 import com.icicall.lukoil.superproject.web.converters.ApprovalStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
@@ -265,7 +266,8 @@ public class CargoMovementManager implements Serializable {
     }
 
     private boolean isPassedValidation(TransshipmentActDto transshipmentAct) {
-        var validationMessage = transshipmentActValidator.validateTransshipmentAct(transshipmentAct);
+        var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct);
+        var validationMessage = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
 
         if (!validationMessage.isEmpty()) {
             validationMessage.setOuterTransshipmentActNumber(transshipmentAct.getNumber());
