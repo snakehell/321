@@ -154,9 +154,14 @@
         <i:inputText label="#{applicationBundle['lossCoefficientCalc']}"
                      value="#{selectedOrder.getLossCoefficient()}"
                      disabled="true"
-                     styleClass="col s12 m6">
+                     styleClass="col s12 m3">
             <f:convertNumber for="input" minFractionDigits="4" maxFractionDigits="4"/>
         </i:inputText>
+
+        <i:inputText label="#{applicationBundle['transportationOrderStatus']}"
+                     value="#{selectedOrder.status.name}"
+                     disabled="true"
+                     styleClass="col s12 m3"/>
 
         <i:inputText label="#{applicationBundle['route']}"
                      value="#{selectedOrder.route.name}"
