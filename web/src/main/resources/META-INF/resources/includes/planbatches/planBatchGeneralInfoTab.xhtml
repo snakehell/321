@@ -188,14 +188,13 @@
                                        tradeDocumentTypes="#{planBatchType eq PlanBatchType.AGENT_OIL
                                                         ? [TradeDocumentType.SERVICES]
                                                         : null}"
-                                       customer="#{planBatchType eq PlanBatchType.AGENT_OIL
-                                                    ? planBatch.producer
-                                                    : planBatch.customer}"
+                                       customer="#{planBatchEditor.salesContractCustomer}"
                                        period="#{planBatch.shippingPeriod}"
                                        required="true"
                                        rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.AGENT_OIL}"
+                                                    or planBatchType eq PlanBatchType.AGENT_OIL
+                                                    or planBatchType eq PlanBatchType.OIL_PRODUCTS}"
                                        disabled="#{planBatchType eq PlanBatchType.AGENT_OIL and empty planBatch.producer}"
                                        onChange="onSalesContractDataChange()"
                                        styleClass="col s12 m6"/>
@@ -413,8 +412,19 @@
                                                     : applicationBundle['forLowerCase']}"
                                        rendered="#{businessOperation.transportable and not empty planBatch.market}"
                                        required="true"
+                                       onChange="onConsigneeChooserChange()"
                                        roles="#{planBatchEditor.rolesForConsignee}"
                                        styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS and planBatch.market eq Market.INTERNAL ? 'm6' : 'm3'}"/>
+
+            <p:remoteCommand name="onConsigneeChooserChange"
+                             process="@this consigneeChooser"
+                             actionListener="#{planBatchEditor.onConsigneeChange()}"
+                             update="salesDataContract
+                                    temporaryCustomCargoDeclarationChooser
+                                    temporaryCustomCargoDeclarationRegistrationDate
+                                    fullCustomCargoDeclarationChooser
+                                    fullCustomCargoDeclarationRegistrationDate"
+                             partialSubmit="true"/>
 
             <super:counterpartyChooser value="#{planBatch.resourceOwner}"
                                        label="#{applicationBundle['resourceOwner']}"
