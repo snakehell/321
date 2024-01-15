@@ -747,6 +747,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 || (!shipmentCondition.isPipe() && !shipmentCondition.isRailway());
     }
 
+    public CounterpartyDto getSalesContractCustomer() {
+        if (planBatch.getPlanBatchType() == AGENT_OIL) {
+            return planBatch.getProducer();
+        }
+
+        if (planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+            return planBatch.getConsignee();
+        }
+
+        return planBatch.getCustomer();
+    }
+
     private void fillAcceptanceToCommissionActs() {
         if (planBatch.getId() == null) {
             acceptanceToCommissionActs = new ArrayList<>();
@@ -1192,6 +1204,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillServicePayments();
     }
 
+    public void onConsigneeChange() {
+        if (planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+            salesContractData = null;
+            planBatch.setSalesContract(null);
+            planBatch.setSalesContractPosition(null);
+            planBatch.setCustomCargoDeclaration(null);
+            planBatch.setTemporaryCustomCargoDeclaration(null);
+        }
+    }
+
     public void onSalesContractDataChange() {
         if (salesContractData == null) {
             return;
@@ -1201,10 +1223,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setSalesContract(salesContract);
 
         if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                || planBatch.getPlanBatchType() == OIL_PRODUCTS) {
 
             CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomerId());
-            planBatch.setCustomer(customer);
+
+            if (planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+                planBatch.setConsignee(customer);
+            } else {
+                planBatch.setCustomer(customer);
+            }
         }
 
         if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION) {
