@@ -116,7 +116,7 @@
                                         renderAfterSave="externalEncodingDictionariesForm"
                                         icon="fa fa-plus-circle"
                                         rendered="#{accessLevels.canWrite()}"
-                                        title="#{portalBundle['create']}"
+                                        title="#{applicationBundle['createMatch']}"
                                         styleClass="btn-flat"/>
                             </f:facet>
 
@@ -159,7 +159,8 @@
                             <p:commandLink action="#{externalEncodingDictionaryManager.remove(item)}"
                                            process="@this"
                                            update="externalEncodingDictionaryTable"
-                                           styleClass="btn-flat">
+                                           styleClass="btn-flat"
+                                           title="#{portalBundle['delete']}">
                                 <p:confirm header="#{portalBundle['deleteRecord']}"
                                            message="#{portalBundle['deleteConfirmation']}"/>
                                 <i class="fa fa-trash-o"/>

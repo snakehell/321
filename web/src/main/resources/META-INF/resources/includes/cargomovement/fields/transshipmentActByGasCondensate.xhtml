@@ -58,7 +58,7 @@
 
         <i:inputText id="volumeTon"
                      value="#{cargoMovementEditor.volumeTon}"
-                     label="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
+                     label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                      disabled="true"
                      styleClass="col s12 m3">
             <f:converter for="input" converterId="super.amountConverter"/>
@@ -87,7 +87,7 @@
                     <p:column styleClass="action">
                         <f:facet name="header">
                             <p:commandLink styleClass="btn-flat"
-                                           title="#{portalBundle['create']}"
+                                           title="#{applicationBundle['createPosition']}"
                                            partialSubmit="true"
                                            process="@this cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
                                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
@@ -109,18 +109,18 @@
                                        update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate
                                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:documentDate"
                                        action="#{transshipmentActPositionEditor.prepare(position)}">
-                            <i class="fa #{((accessLevels.canWrite() and not position.deleted and not cargoMovementEditor.approved) ? 'fa-pencil' : 'fa-info')}"/>
+                            <i class="fa #{((accessLevels.canWrite() and not position.deleted and not cargoMovementEditor.approved) ? 'fa-pencil' : 'fa-info-circle')}"/>
                             <f:actionListener binding="#{transshipmentActPositionEditor.open()}"/>
                         </p:commandLink>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['planBatch']}"
-                              styleClass="extra-short">
+                              styleClass="number">
                         <h:outputText value="#{planBatchNamingHelper.getPlanBatchName(position.planBatch)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['producer']}"
-                              styleClass="extra-short">
+                              styleClass="short-text">
                         <h:outputText value="#{position.planBatch.producer.shortName}"/>
                     </p:column>
 
@@ -130,12 +130,12 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['actNumberPrevious']}"
-                              styleClass="extra-short">
+                              styleClass="short-text">
                         <h:outputText value="#{position.previousTransshipmentAct.number}"/>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
-                              styleClass="numeric">
+                    <p:column headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
+                              styleClass="amount">
                         <h:outputText value="#{cargoMovementEditor.getPositionVolume(position)}">
                             <f:converter converterId="super.amountConverter"/>
                         </h:outputText>
@@ -155,6 +155,7 @@
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:material
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalPlanBatchChooser"
+                                       title="#{applicationBundle['deletePosition']}"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
                                        message="#{portalBundle['deleteConfirmation']}"/>

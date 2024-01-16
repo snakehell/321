@@ -46,47 +46,47 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['number']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.number}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['contractNumber']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.contract)}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['countryCode']}"
-                                  styleClass="short-text">
+                                  styleClass="number">
                             <h:outputText value="#{item.countryCode}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['recipient']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.recipient.name}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['customer']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.customer.name}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['incoterms1']}"
-                                  styleClass="short-text">
+                                  styleClass="code">
                             <h:outputText value="#{item.supplyCondition}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['incoterms2']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.supplyDirection}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['incoterms2Text']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.supplyDirectionText}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['goodsDeclaration']}"
-                                  styleClass="text">
+                                  styleClass="short-text">
                             <h:outputText value="#{item.externalNumber}"/>
                         </p:column>
 

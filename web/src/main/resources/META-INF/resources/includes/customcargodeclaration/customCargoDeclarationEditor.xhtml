@@ -86,7 +86,7 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['quantity']}"
-                              styleClass="numeric">
+                              styleClass="amount">
                         <h:outputText value="#{position.quantity}">
                             <f:convertNumber minFractionDigits="0"
                                              maxFractionDigits="3"/>
@@ -109,21 +109,21 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['grossWeight']}"
-                              styleClass="numeric">
+                              styleClass="amount">
                         <h:outputText value="#{position.grossWeight}">
                             <f:converter converterId="super.amountConverter"/>
                         </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['netWeight']}"
-                              styleClass="numeric">
+                              styleClass="amount">
                         <h:outputText value="#{position.netWeight}">
                             <f:converter converterId="super.amountConverter"/>
                         </h:outputText>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['temporary']} #{applicationBundle['gtd']}"
-                              styleClass="text">
+                              styleClass="long-text">
                         <h:outputText value="#{position.temporaryCustomDeclaration}"/>
                     </p:column>
                 </p:dataTable>

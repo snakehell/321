@@ -5,12 +5,6 @@
       word-wrap: break-word;
     }
 
-    &.extra-short {
-      width: 80px;
-      min-width: 80px;
-      max-width: 80px;
-    }
-
     &.long-text {
       width: 900px;
       min-width: 900px;
@@ -24,7 +18,7 @@
   }
 }
 
-table.route-sections-table tbody tr.ui-datatable-headerrow td.second-level-group-row.extra-short.drag-selector:hover {
+table.route-sections-table tbody tr.ui-datatable-headerrow td.second-level-group-row.short-text.drag-selector:hover {
   cursor: pointer;
 }
 
@@ -32,10 +26,6 @@ table.route-sections-table tbody tr.ui-datatable-headerrow td.second-level-group
   .inline-info {
     div {
       display: inline-block;
-    }
-
-    .numeric input {
-      text-align: right;
     }
 
     input {

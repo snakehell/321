@@ -3,6 +3,13 @@ table.plan-batches {
     &.modified {
       background-color: #faf1bd !important;
     }
+
+    &.business-operation {
+      width: 53px;
+      min-width: 53px;
+      max-width: 53px;
+      text-align: left;
+    }
   }
 
   tbody tr:not(td.modified:hover) td.modified {
@@ -27,12 +34,6 @@ table.plan-batches {
         max-width: 80px;
         text-align: center;
         word-wrap: break-word;
-      }
-
-      &.numeric {
-        width: 100px;
-        min-width: 100px;
-        max-width: 100px;
       }
 
       &.short-text {

@@ -269,7 +269,7 @@
 
             <i:inputText id="volumeTon"
                          value="#{planBatchEditor.volumeTon}"
-                         label="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
+                         label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                          required="true"
                          styleClass="col s12 #{businessOperation.transportable ? 'm2' : 'm4'}">
                 <f:converter for="input" converterId="super.amountConverter"/>
@@ -564,7 +564,7 @@
                                                    planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser"
                                            partialSubmit="true"
                                            styleClass="btn-flat"
-                                           title="#{portalBundle['add']}">
+                                           title="#{applicationBundle['addTankerLoadPosition']}">
                                 <i class="fa fa-plus-circle"/>
                             </p:commandLink>
                         </f:facet>
@@ -604,7 +604,7 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}"
-                        styleClass="long-text numeric">
+                        styleClass="amount">
                         <i:inputText id="netVolume"
                                      value="#{tankerloadPosition.netVolume}"
                                      required="true"
@@ -628,7 +628,7 @@
                                 </f:facet>
                             </p:column>
 
-                            <p:column styleClass="total numeric">
+                            <p:column styleClass="total amount">
                                 <f:facet name="footer">
                                     <h:outputText id="totalNetShippedVolume"
                                                   styleClass="value"

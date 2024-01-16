@@ -89,7 +89,7 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['producer']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.producer.name}"/>
                         </p:column>
 
@@ -109,7 +109,7 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['compoundCondition']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.compoundType)}"
                                           rendered="#{not empty item.compoundType}"/>
                         </p:column>

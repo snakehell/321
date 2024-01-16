@@ -173,7 +173,7 @@
                                         renderAfterSave="inventoriesForm"
                                         icon="fa fa-plus-circle"
                                         rendered="#{accessLevels.canWrite()}"
-                                        title="#{portalBundle['create']}"
+                                        title="#{applicationBundle['createInventoryAct']}"
                                         styleClass="btn-flat"/>
                             </f:facet>
                             <i:editorHandle editor="inventoryEditorForm:inventoryEditor"
@@ -188,7 +188,7 @@
 
                         <p:column id="transferStatus"
                                   headerText="#{applicationBundle['imsLukoil']}"
-                                  styleClass="transfer-status"
+                                  styleClass="image"
                                   toggleable="false"
                                   sortBy="#{item.transferStatus}">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
@@ -219,7 +219,7 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['numberOfPositions']}"
-                                  styleClass="numeric"
+                                  styleClass="amount"
                                   sortBy="#{item.numberOfPositions}">
                             <h:outputText value="#{item.numberOfPositions}"/>
                         </p:column>

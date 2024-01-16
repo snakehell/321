@@ -73,12 +73,12 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['counterparty']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.customer.name}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['tradeDocumentType']}"
-                                  styleClass="text">
+                                  styleClass="short-text">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.tradeDocumentType)}"
                                           rendered="#{not empty item.tradeDocumentType}"/>
                         </p:column>
@@ -90,7 +90,7 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['salesChannel']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.distributionChannel)}"
                                           rendered="#{not empty item.distributionChannel}"/>
                         </p:column>

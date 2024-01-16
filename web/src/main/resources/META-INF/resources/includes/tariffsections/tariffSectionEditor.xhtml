@@ -98,7 +98,7 @@
                                            process="tariffSectionEditorForm:tariffSectionEditor:content"
                                            update="tariffSectionEditorForm:tariffSectionEditor:content"
                                            action="#{tariffEditor.prepare(tariff)}">
-                                <i class="fa #{accessLevels.canWrite() and tariff.manually ? 'fa-pencil' : 'fa-info'}"/>
+                                <i class="fa #{accessLevels.canWrite() and tariff.manually ? 'fa-pencil' : 'fa-info-circle'}"/>
                                 <f:actionListener binding="#{tariffEditor.open()}"/>
                             </p:commandLink>
 
@@ -113,7 +113,7 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['price']}"
-                                  styleClass="numeric">
+                                  styleClass="price">
                             <h:outputText value="#{tariff.price}">
                                 <f:convertNumber minFractionDigits="0"
                                                  maxFractionDigits="4"/>

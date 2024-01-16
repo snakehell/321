@@ -41,7 +41,6 @@
                         <h:outputText value="#{applicationBundle['forTheNumberOfLowerCase']}"/>
                         &#160;
                         <i:inputText id="volumeTons"
-                                     styleClass="numeric"
                                      value="#{routeSectionsTableManager.volume}">
                             <p:ajax event="change"
                                     partialSubmit="true"
@@ -101,13 +100,13 @@
                         <p:column styleClass="action"/>
 
                         <p:column headerText="#{applicationBundle['number']}"
-                                  styleClass="extra-short"/>
+                                  styleClass="number"/>
 
                         <p:column headerText="#{applicationBundle['section']}"
                                   styleClass="long-text"/>
 
                         <p:column headerText="#{applicationBundle['cost']}"
-                                  styleClass="short-text numeric"/>
+                                  styleClass="price"/>
                     </p:columnGroup>
 
                     <p:headerRow groupBy="#{providerTable.tariffSection.serviceProvider.name}">
@@ -115,7 +114,7 @@
                             <h:outputText value="#{applicationBundle['executor']}: " styleClass="label"/> <h:outputText value="#{providerTable.tariffSection.serviceProvider.name}"/>
                         </p:column>
 
-                        <p:column styleClass="group-row short-text numeric">
+                        <p:column styleClass="group-row price">
                             <h:outputText escape="false" value="#{routeSectionsTableManager.getFormattedCostForServiceProvider(providerTable.tariffSection.serviceProvider)}"/>
                         </p:column>
                     </p:headerRow>
@@ -142,20 +141,20 @@
                                         <i class="fa fa-trash-o"/>
                                     </p:commandLink>
                                 </p:column>
-                                <p:column styleClass="second-level-group-row extra-short #{cc.attrs.readOnly ? '' : 'drag-selector'}">
+                                <p:column styleClass="second-level-group-row number #{cc.attrs.readOnly ? '' : 'drag-selector'}">
                                     <h:outputText value="#{routeSection.ordinal}"/>
                                 </p:column>
                                 <p:column styleClass="second-level-group-row long-text">
                                     <h:outputText value="#{routeSection.tariffSection.name}"/>
                                 </p:column>
-                                <p:column styleClass="second-level-group-row short-text numeric">
+                                <p:column styleClass="second-level-group-row price">
                                     <h:outputText escape="false" value="#{routeSectionsTableManager.getFormattedCostForTariffSection(routeSection.tariffSection)}"/>
                                 </p:column>
                             </p:headerRow>
 
                             <p:column styleClass="action"/>
 
-                            <p:column styleClass="extra-short"/>
+                            <p:column styleClass="number"/>
 
                             <p:column styleClass="nested-table-holder" colspan="2">
                                 <!--@elvariable id="tariff" type="com.icicall.lukoil.superproject.common.web.tariffs.TariffDto"-->
@@ -167,7 +166,7 @@
                                     <p:column styleClass="long-text">
                                         <h:outputText value="#{tariff.serviceType.name}"/>
                                     </p:column>
-                                    <p:column styleClass="short-text numeric">
+                                    <p:column styleClass="price">
                                         <h:outputText value="#{routeSectionsTableManager.getFormattedCostForTariff(tariff)}"/>
                                     </p:column>
                                 </p:dataTable>
@@ -182,7 +181,7 @@
                             </f:facet>
                         </p:column>
 
-                        <p:column styleClass="total numeric">
+                        <p:column styleClass="total price">
                             <f:facet name="footer">
                                 <h:outputText escape="false" value="#{routeSectionsTableManager.total}"/>
                             </f:facet>

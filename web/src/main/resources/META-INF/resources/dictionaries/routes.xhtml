@@ -63,7 +63,8 @@
                                                process="@this"
                                                update=":routesForm:routesWrapper:routesTable"
                                                partialSubmit="true"
-                                               styleClass="btn-flat waves-effect">
+                                               styleClass="btn-flat waves-effect"
+                                               title="#{applicationBundle['transferToLukoil']}">
                                     <p:confirm header="#{applicationBundle['confirmation']}"
                                                message="#{applicationBundle['confirmExport']}"/>
                                     <i class="fa fa-paper-plane-o"/>
@@ -112,7 +113,7 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['route']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.name}"/>
                         </p:column>
 

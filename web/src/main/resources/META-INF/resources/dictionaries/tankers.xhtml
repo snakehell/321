@@ -38,7 +38,8 @@
                                                process="@this"
                                                update=":tankersForm:tankersWrapper:tankersTable"
                                                partialSubmit="true"
-                                               styleClass="btn-flat waves-effect">
+                                               styleClass="btn-flat waves-effect"
+                                               title="#{applicationBundle['transferToLukoil']}">
                                     <p:confirm header="#{applicationBundle['confirmation']}"
                                                message="#{applicationBundle['confirmExport']}"/>
                                     <i class="fa fa-paper-plane-o"/>
@@ -88,6 +89,7 @@
                                             afterSave="#{tankersManager.update}"
                                             renderAfterSave="tankersForm"
                                             icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
                                             styleClass="btn-flat"/>
                         </p:column>
 
@@ -107,12 +109,12 @@
                         </p:column>
 
                         <p:column headerText="#{portalBundle['englishName']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.englishName}"/>
                         </p:column>
 
                         <p:column headerText="#{portalBundle['name']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.name}"/>
                         </p:column>
 
@@ -122,7 +124,7 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['owner']}"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.owner}"/>
                         </p:column>
 

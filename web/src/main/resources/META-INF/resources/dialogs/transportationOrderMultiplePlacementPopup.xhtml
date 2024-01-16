@@ -80,7 +80,7 @@
                             </p:column>
 
                             <p:column headerText="#{applicationBundle['number']}"
-                                      styleClass="extra-short">
+                                      styleClass="number">
                                 <h:outputText value="#{item.id}"/>
                             </p:column>
 
@@ -89,8 +89,8 @@
                                 <h:outputText value="#{item.cargoName}"/>
                             </p:column>
 
-                            <p:column headerText="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
-                                      styleClass="numeric">
+                            <p:column headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
+                                      styleClass="amount">
                                 <h:outputText value="#{item.volume}">
                                     <f:convertNumber minFractionDigits="0"
                                                      maxFractionDigits="3"/>
