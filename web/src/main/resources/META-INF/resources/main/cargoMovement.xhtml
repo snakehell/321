@@ -264,7 +264,7 @@
                             </i:selectOneMenu>
 
                             <i:selectManyMenu value="#{filters.transshipmentActTypes}"
-                                              label="#{applicationBundle['documentType']}"
+                                              label="#{applicationBundle['documentTypeShort']}"
                                               styleClass="col s12 m6 xl12"
                                               rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                                     or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
@@ -330,7 +330,7 @@
                                                            styleClass="col s12 m6 xl12"/>
                             </div>
 
-                            <i:inputText label="#{applicationBundle['documentNumber']}"
+                            <i:inputText label="#{applicationBundle['documentNumberShort']}"
                                          value="#{filters.documentNumber}"
                                          styleClass="col s12 m6 xl12"/>
 
@@ -387,7 +387,7 @@
                                          styleClass="col s12 m6 xl12"/>
 
                             <i:selectOneMenu value="#{filters.approvalStatus}"
-                                             label="#{applicationBundle['documentStatus']}"
+                                             label="#{applicationBundle['documentStatusShort']}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem itemLabel=""/>
                                 <f:selectItems value="#{ApprovalStatus.values()}"
@@ -447,7 +447,7 @@
                             <button jsf:id="columnTogglerButton"
                                     type="button"
                                     class="btn-flat waves-effect"
-                                    title="#{portalBundle['columns']}">
+                                    title="#{portalBundle['setupColumnsDisplay']}">
                                 <i class="fa fa-columns"/>
                             </button>
                         </i:toolbarItem>
@@ -507,7 +507,7 @@
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
-                                 tableStyleClass="if-data-table highlight"
+                                 tableStyleClass="if-data-table highlight reporting-table"
                                  rowStyleClass="#{item.deleted ? 'deleted' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
                         <p:ajax event="colReorder"
@@ -614,8 +614,8 @@
 
                         <p:column id="documentStatus"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentStatus')}"
-                                  headerText="#{applicationBundle['documentStatus']}"
-                                  styleClass="icon
+                                  headerText="#{applicationBundle['documentStatusShort']}"
+                                  styleClass="image
                                               #{columnVisibilityController.visible
                                                                     ? ''
                                                                     : 'ui-helper-hidden'}">
@@ -632,7 +632,7 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                         or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                  styleClass="transfer-status #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.transferStatus.styleClass}"
                                   toggleable="false">
                             <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
@@ -646,7 +646,7 @@
                         </p:column>
 
                         <p:column id="transshipmentActType"
-                                  headerText="#{applicationBundle['documentType']}"
+                                  headerText="#{applicationBundle['documentTypeShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transshipmentActType')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                         or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
@@ -664,15 +664,15 @@
                         </p:column>
 
                         <p:column id="documentNumber"
-                                  headerText="#{applicationBundle['documentNumber']}"
+                                  headerText="#{applicationBundle['documentNumberShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentNumber')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="number #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.number}">
                             <h:outputText value="#{item.number}"/>
                         </p:column>
 
                         <p:column id="documentDate"
-                                  headerText="#{applicationBundle['documentDate']}"
+                                  headerText="#{applicationBundle['documentDateShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('documentDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.date}">
@@ -682,15 +682,15 @@
                         <p:column id="product"
                                   headerText="#{applicationBundle['product']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('product')}"
-                                  styleClass="text #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.mtrName}">
                             <h:outputText value="#{item.mtrName}"/>
                         </p:column>
 
                         <p:column id="volumeInTons"
-                                  headerText="#{applicationBundle['massNetTon']}, #{applicationBundle['tonnShort']}"
+                                  headerText="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('volumeInTons')}"
-                                  styleClass="numeric #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.volume}">
                             <h:outputText value="#{item.volume}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -708,15 +708,15 @@
                         <p:column id="operationPoint"
                                   headerText="#{applicationBundle['operationPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('operationPoint')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="route-node #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.operationPoint.name}">
                             <h:outputText value="#{item.operationPoint.name}"/>
                         </p:column>
 
                         <p:column id="shipmentPoint"
-                                  headerText="#{applicationBundle['shipmentPoint']}"
+                                  headerText="#{applicationBundle['departurePoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shipmentPoint')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="route-node #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.shipmentPointName}">
                             <h:outputText value="#{item.shipmentPointName}"/>
                         </p:column>
@@ -724,7 +724,7 @@
                         <p:column id="destinationPoint"
                                   headerText="#{applicationBundle['destinationPoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('destinationPoint')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="route-node #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.destinationPoint.name}">
                             <h:outputText value="#{item.destinationPoint.name}"/>
                         </p:column>
@@ -747,14 +747,14 @@
                         <p:column id="childDocument"
                                   headerText="#{applicationBundle['childDocument']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('childDocument')}"
-                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.childDocument}"/>
                         </p:column>
 
                         <p:column id="remains"
                                   headerText="#{applicationBundle['remains']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('remains')}"
-                                  styleClass="numeric short-text #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.remains}">
                             <h:outputText value="#{item.remains}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -764,7 +764,7 @@
                         <p:column id="gtd"
                                   headerText="#{applicationBundle['gtd']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('gtd')}"
-                                  styleClass="text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{item.customsCargoDeclaration}"/>
                         </p:column>
 

@@ -46,7 +46,7 @@
                                                 linkStyleClass="btn-flat"
                                                 icon="fa fa-plus-circle"
                                                 onChange="onRelatedPlanBatchChosen()"
-                                                title="#{portalBundle['add']}"/>
+                                                title="#{applicationBundle['addBatch']}"/>
 
                     <p:remoteCommand name="onRelatedPlanBatchChosen"
                                      process="@this planBatchLinkChooser"
@@ -68,7 +68,7 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['number']}"
-                      styleClass="extra-short">
+                      styleClass="number">
                 <h:outputText value="#{relatedPlanBatch.planBatch.id}"/>
             </p:column>
 
@@ -105,9 +105,9 @@
             </p:column>
 
             <p:column headerText="#{planBatch.planBatchType == PlanBatchType.AGENT_OIL
-                                    ? applicationBundle['massNetTon']
-                                    : applicationBundle['tailMassNetTon']}"
-                      styleClass="numeric">
+                                    ? applicationBundle['massNet']
+                                    : applicationBundle['tailMassNet']}, #{applicationBundle['tonnShort']}"
+                      styleClass="amount">
                 <h:outputText value="#{relatedPlanBatch.quantity}">
                     <f:converter converterId="super.amountConverter"/>
                 </h:outputText>
@@ -120,7 +120,7 @@
                     </f:facet>
                 </p:column>
 
-                <p:column styleClass="total numeric">
+                <p:column styleClass="total amount">
                     <f:facet name="footer">
                         <h:outputText value="#{planBatchEditor.totalRelatedPlanBatches}">
                             <f:converter converterId="super.amountConverter"/>

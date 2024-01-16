@@ -195,27 +195,27 @@
                         </p:column>
 
                         <p:column headerText="#{portalBundle['name']}"
-                                  styleClass="text"
+                                  styleClass="long-text"
                                   sortBy="#{item.fileName}">
                             <h:commandLink value="#{item.fileName}"
                                            action="#{filesLoadingManager.downloadDocument(item)}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['dataType']}"
-                                  styleClass="text"
+                                  styleClass="long-text"
                                   sortBy="#{item.dataType}">
                             <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.dataType)}"
                                           rendered="#{not empty item.dataType}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['uploaded']}"
-                                  styleClass="text preformatted"
+                                  styleClass="short-text preformatted"
                                   sortBy="#{item.uploadTimestamp}">
                             <h:outputText value="#{item.uploadedInfo}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['processed']}"
-                                  styleClass="text preformatted"
+                                  styleClass="short-text preformatted"
                                   sortBy="#{item.processedTimestamp}">
                             <h:outputText value="#{item.processedInfo}"/>
                         </p:column>

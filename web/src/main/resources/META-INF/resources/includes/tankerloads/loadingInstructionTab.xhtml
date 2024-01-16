@@ -85,7 +85,7 @@
                                            update="loadingInstructionsRows"
                                            partialSubmit="true"
                                            styleClass="btn-flat"
-                                           title="#{portalBundle['add']}">
+                                           title="#{applicationBundle['addBuyer']}">
                                 <i class="fa fa-plus-circle"/>
                             </p:commandLink>
                         </f:facet>
@@ -95,7 +95,8 @@
                                        process="@this"
                                        rendered="#{row.loadingInstruction eq null and row.buyer ne null}"
                                        update="tankerloadEditorForm:tankerloadEditor:content"
-                                       action="#{tankerloadEditor.addLoadingInstruction(row)}">
+                                       action="#{tankerloadEditor.addLoadingInstruction(row)}"
+                                       title="#{applicationBundle['createInstruction']}">
                             <i class="fa fa-pencil-square-o status-draft"/>
                         </p:commandLink>
 
@@ -104,7 +105,8 @@
                                        process="@this"
                                        rendered="#{row.loadingInstruction ne null}"
                                        update="tankerloadEditorForm:tankerloadEditor:content"
-                                       action="#{loadingInstructionEditor.prepare(row)}">
+                                       action="#{loadingInstructionEditor.prepare(row)}"
+                                       title="#{applicationBundle['editInstruction']}">
                             <i class="fa fa-pencil"/>
                         </p:commandLink>
                     </p:column>
@@ -141,7 +143,7 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['loadingInstructionNetMassInTons']}"
-                              styleClass="numeric">
+                              styleClass="amount">
                         <h:outputText value="#{row.volume}">
                             <f:converter converterId="super.amountConverter"/>
                         </h:outputText>
@@ -158,7 +160,8 @@
                                 process="@this"
                                 update="loadingInstructionsRows"
                                 partialSubmit="true"
-                                styleClass="btn-flat">
+                                styleClass="btn-flat"
+                                title="#{applicationBundle['deleteBuyer']}">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
                                        message="#{portalBundle['deleteConfirmation']}"/>
                             <i class="fa fa-trash-o"/>

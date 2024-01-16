@@ -16,19 +16,19 @@
                          tableStyleClass="if-data-table highlight"
                          emptyMessage="#{dataTableBundle['noData']}">
                 <p:column headerText="#{applicationBundle['request']}"
-                          styleClass="text"
+                          styleClass="long-text"
                           groupRow="true">
                     <h:outputText value="#{requestItem.messageId}"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['systemReceiver']}"
-                          styleClass="text"
+                          styleClass="long-text"
                           groupRow="true">
                     <h:outputText value="#{requestItem.systemReceiver}"/>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['user']}"
-                          styleClass="text"
+                          styleClass="long-text"
                           groupRow="true">
                     <h:outputText value="#{requestItem.username}"/>
                 </p:column>
@@ -56,7 +56,7 @@
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['messages']}"
-                          styleClass="text preformatted">
+                          styleClass="long-text preformatted">
                     <h:outputText value="#{requestItem.messages}"/>
                 </p:column>
             </p:dataTable>

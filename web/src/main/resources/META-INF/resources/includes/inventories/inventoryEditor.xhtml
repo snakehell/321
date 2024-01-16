@@ -86,13 +86,13 @@
                                                    process="inventoryEditorForm:inventoryEditor:content"
                                                    update="inventoryEditorForm:inventoryEditor:content"
                                                    partialSubmit="true">
-                                        <i class="fa #{(accessLevels.canWrite() ? 'fa-pencil' : 'fa-info')}"/>
+                                        <i class="fa #{(accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle')}"/>
                                         <f:actionListener binding="#{inventoryPositionEditor.open()}"/>
                                     </p:commandLink>
                                 </p:column>
 
                                 <p:column headerText="#{applicationBundle['positionNumber']}"
-                                          styleClass="extra-short">
+                                          styleClass="number">
                                     <h:outputText value="#{position.number}"/>
                                 </p:column>
 
@@ -113,7 +113,7 @@
                                 </p:column>
 
                                 <p:column headerText="#{applicationBundle['quantity']}, #{applicationBundle['tonnShort']}"
-                                          styleClass="numeric">
+                                          styleClass="amount">
                                     <h:outputText value="#{inventoryEditor.getPositionQuantity(position)}">
                                         <f:converter converterId="super.amountConverter"/>
                                     </h:outputText>

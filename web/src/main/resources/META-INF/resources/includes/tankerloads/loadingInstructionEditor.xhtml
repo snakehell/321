@@ -91,7 +91,7 @@
                                     </p:column>
 
                                     <p:column headerText="#{applicationBundle['ordinalNumberShort']}"
-                                              styleClass="extra-short">
+                                              styleClass="number">
                                         <i:inputText value="#{detail.billOfLadingPlanNumber}"
                                                      required="true">
                                             <f:validateLongRange for="input" minimum="0"/>
@@ -99,7 +99,7 @@
                                     </p:column>
 
                                     <p:column headerText="#{loadingInstructionsBundle['telegram']}"
-                                              styleClass="text">
+                                              styleClass="short-text">
                                         <i:selectOneMenu id="telegram"
                                                          value="#{detail.planBatch}"
                                                          required="true"
@@ -126,7 +126,7 @@
                                     </p:column>
 
                                     <p:column headerText="#{loadingInstructionsBundle['quantityMT']}"
-                                              styleClass="numeric">
+                                              styleClass="amount">
                                         <i:inputText id="quantity"
                                                      value="#{detail.netVolume}"
                                                      disabled="#{detail.planBatch eq null}"
@@ -141,12 +141,12 @@
                                     </p:column>
 
                                     <p:column headerText="#{loadingInstructionsBundle['dogovor']}"
-                                              styleClass="extra-short">
+                                              styleClass="short-text">
                                         <h:outputText value="#{detail.planBatch.purchaseContract.fullNumber}"/>
                                     </p:column>
 
                                     <p:column headerText="#{loadingInstructionsBundle['contract']}"
-                                              styleClass="extra-short">
+                                              styleClass="short-text">
                                         <h:outputText value="#{detail.planBatch.salesContract.fullNumber}"/>
                                     </p:column>
 
@@ -177,7 +177,7 @@
                                                 </f:facet>
                                             </p:column>
 
-                                            <p:column styleClass="total numeric">
+                                            <p:column styleClass="total amount">
                                                 <f:facet name="footer">
                                                     <h:outputText value="#{loadingInstructionEditor.details.size()}"/>
                                                 </f:facet>
@@ -185,7 +185,7 @@
 
                                             <p:column colspan="2"/>
 
-                                            <p:column styleClass="total numeric">
+                                            <p:column styleClass="total amount">
                                                 <f:facet name="footer">
                                                     <h:outputText id="totalQuantity"
                                                                   styleClass="value"
@@ -395,7 +395,7 @@
                                     </p:column>
 
                                     <p:column headerText="#{applicationBundle['loadingInstructionDocumentOriginalsNumber']}"
-                                              styleClass="code extra-short">
+                                              styleClass="code">
                                         <i:inputText id="originalsNumber"
                                                      required="true"
                                                      value="#{document.originalsNumber}">
@@ -407,7 +407,7 @@
                                     </p:column>
 
                                     <p:column headerText="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"
-                                              styleClass="extra-short">
+                                              styleClass="number">
                                         <f:facet name="header">
                                             <h:outputText value="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"/>
                                             <i:inputText id="defaultCopiesNumber"

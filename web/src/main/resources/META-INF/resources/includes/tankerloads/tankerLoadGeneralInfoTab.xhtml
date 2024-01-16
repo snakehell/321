@@ -204,7 +204,7 @@
                                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPortChooser"
                                    partialSubmit="true"
                                    styleClass="btn-flat"
-                                   title="#{portalBundle['add']}">
+                                   title="#{applicationBundle['addShipment']}">
                         <i class="fa fa-plus-circle"/>
                     </p:commandLink>
                 </f:facet>
@@ -273,7 +273,7 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}"
-                      styleClass="numeric">
+                      styleClass="amount">
                 <i:inputText id="volumeNetTon"
                              value="#{relatedShipment.tankerloadPosition.netVolume}"
                              required="true"
@@ -312,7 +312,7 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['shippedGross']}, #{applicationBundle['tonnShort']}"
-                      styleClass="numeric">
+                      styleClass="amount">
                 <i:inputText id="shippedGross"
                              value="#{relatedShipment.shippedGross}"
                              disabled="#{not relatedShipment.manualRow}">
@@ -326,7 +326,7 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}"
-                      styleClass="numeric">
+                      styleClass="amount">
                 <i:inputText id="shippedNet"
                              value="#{relatedShipment.shippedNet}"
                              disabled="#{not relatedShipment.manualRow}">
@@ -340,7 +340,7 @@
             </p:column>
 
             <p:column headerText="#{applicationBundle['shippedBarrels']}"
-                      styleClass="numeric">
+                      styleClass="amount">
                 <i:inputText id="shippedBarrels"
                              value="#{relatedShipment.shippedBarrels}"
                              disabled="#{not relatedShipment.manualRow}">
@@ -364,7 +364,7 @@
                         </f:facet>
                     </p:column>
 
-                    <p:column styleClass="total numeric">
+                    <p:column styleClass="total amount">
                         <f:facet name="footer">
                             <h:outputText id="totalNetShippedVolume"
                                           styleClass="value"
@@ -376,7 +376,7 @@
 
                     <p:column colspan="2"/>
 
-                    <p:column styleClass="total numeric">
+                    <p:column styleClass="total amount">
                         <f:facet name="footer">
                             <h:outputText id="totalShippedGross"
                                           styleClass="value"
@@ -386,7 +386,7 @@
                         </f:facet>
                     </p:column>
 
-                    <p:column styleClass="total numeric">
+                    <p:column styleClass="total amount">
                         <f:facet name="footer">
                             <h:outputText id="totalShippedNet"
                                           styleClass="value"
@@ -396,7 +396,7 @@
                         </f:facet>
                     </p:column>
 
-                    <p:column styleClass="total numeric">
+                    <p:column styleClass="total amount">
                         <f:facet name="footer">
                             <h:outputText id="totalShippedBarrels"
                                           styleClass="value"

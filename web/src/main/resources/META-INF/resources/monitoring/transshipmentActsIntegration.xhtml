@@ -106,7 +106,7 @@
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['quantity']}"
-                                  styleClass="numeric">
+                                  styleClass="amount">
                             <h:outputText value="#{item.quantityNet}"/>
                         </p:column>
 
@@ -151,7 +151,7 @@
                         </p:column>
 
                         <p:column headerText="Message GUID"
-                                  styleClass="text">
+                                  styleClass="long-text">
                             <h:outputText value="#{item.messageId}"/>
                         </p:column>
                     </p:dataTable>

@@ -6,8 +6,13 @@ table {
       line-height: 25px;
     }
 
-    &.numeric {
+    &.amount, &.price {
       text-align: right;
+      white-space: nowrap;
+    }
+
+    &.number {
+      white-space: nowrap;
     }
 
     &.nested-table-holder {
@@ -33,34 +38,37 @@ table {
   }
 
   td, th {
-    .btn-flat {
+    .btn-flat, .if-select-boolean-checkbox {
       padding: 0 0.5rem;
     }
 
-    &.image {
+    &.action, &.image {
       width: 80px;
-      white-space: normal;
       text-align: center;
     }
 
-    &.action {
-      width: 55px;
-      min-width: 55px;
-      max-width: 55px;
-      padding-left: 4px;
-      padding-right: 4px;
-      white-space: normal;
-      text-align: center;
+    &.short-text {
+      width: 100px;
+      word-wrap: break-word;
     }
 
-    &.transfer-status {
-      width: 80px;
+    &.long-text {
+      min-width: 150px;
+      width: 200px;
+      word-wrap: break-word;
+    }
+
+    &.route-node {
+      min-width: 135px;
+      width: 150px;
+      word-wrap: break-word;
+    }
+
+    &.amount, &.price {
       min-width: 80px;
-      max-width: 80px;
-      padding-left: 4px;
-      padding-right: 4px;
-      white-space: normal;
-      text-align: center;
+      max-width: 120px;
+      width: 90px;
+      overflow: visible;
     }
 
     &.date {
@@ -68,40 +76,13 @@ table {
       text-align: center;
     }
 
-    &.date-time {
-      width: 150px;
+    &.total {
+      font-weight: bold;
+    }
+
+    &.number {
+      width: 70px;
       text-align: center;
-    }
-
-    &.numeric {
-      width: 100px;
-    }
-
-    &.extra-short {
-      width: 90px;
-      min-width: 90px;
-      max-width: 90px;
-    }
-
-    &.short-text {
-      width: 150px;
-      word-wrap: break-word;
-    }
-
-    &.icon {
-      text-align: center;
-    }
-
-    &.text {
-      width: 200px;
-      word-wrap: break-word;
-    }
-
-    &.long-text {
-      width: 210px;
-      min-width: 210px;
-      max-width: 210px;
-      word-wrap: break-word;
     }
 
     &.code {

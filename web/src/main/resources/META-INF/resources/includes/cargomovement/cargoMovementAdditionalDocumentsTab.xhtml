@@ -40,6 +40,7 @@
                         action="#{cargoMovementEditor.removeAdditionalDocument(additionalDocument)}"
                         process="@this"
                         update="additionalDocumentsTable"
+                        title="#{applicationBundle['deleteDocument']}"
                         styleClass="btn-flat">
                     <p:confirm header="#{portalBundle['deleteRecord']}"
                                message="#{portalBundle['deleteConfirmation']}"/>
