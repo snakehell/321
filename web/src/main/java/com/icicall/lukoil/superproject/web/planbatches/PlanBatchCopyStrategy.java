@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.web.CopyStrategy;
 import org.mapstruct.AfterMapping;
@@ -24,6 +25,7 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
     @Mapping(target = "number", ignore = true)
     @Mapping(target = "shippingPeriod", expression = "java(java.time.YearMonth.now())")
     @Mapping(target = "creationDate", expression = "java(java.time.LocalDate.now())")
+    @Mapping(target = "amount", ignore = true)
     @Mapping(target = "transportationOrder", ignore = true)
     @Mapping(target = "readinessStatus", ignore = true)
     @Mapping(target = "integrationVersion", ignore = true)
@@ -51,7 +53,17 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
                             p.setNetVolume(null);
                         })
                         .collect(Collectors.toList()));
+        setEmptyFieldsForPlanBatch(initialPlanBatch, planBatch);
 
         return planBatch;
+    }
+
+    private void setEmptyFieldsForPlanBatch(PlanBatchDto initialPlanBatch, PlanBatchDto planBatch) {
+        if (initialPlanBatch.getPlanBatchType() == PlanBatchType.AGENT_OIL
+                ||  initialPlanBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION) {
+            planBatch.setDeparturePoint(null);
+            planBatch.setDestinationPoint(null);
+            planBatch.setCargoFlow(null);
+        }
     }
 }
