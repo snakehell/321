@@ -4,5 +4,6 @@ public enum UploadDocumentEventStatus {
     PARSING_ERROR,
     PARSED,
     PROCESSING_ERROR,
-    SUCCESS
+    SUCCESS,
+    SYS_ERROR
 }

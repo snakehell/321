@@ -62,7 +62,7 @@ public class UploadDocumentImporter {
     public <T extends UploadDocumentContentDto> Collection<UploadResult.Message> reimportData(
             UploadDocumentEventDto uploadDocumentEventDto) {
         Collection<? extends UploadDocumentContentDto> uploadData =
-                uploadDocumentEventService.getFileContent(uploadDocumentEventDto.getId());
+                uploadDocumentEventService.getFileContentToProcess(uploadDocumentEventDto.getId());
         return doReimport(uploadDocumentEventDto, uploadData);
     }
 
@@ -120,11 +120,19 @@ public class UploadDocumentImporter {
     }
 
     private UploadDocumentEventStatus resolveProcessingStatus(Collection<UploadResult<UUID>> importResults) {
-        if (hasErrors(importResults)) {
+        if (isSysErrors(importResults)) {
+            return UploadDocumentEventStatus.SYS_ERROR;
+        } else if (hasErrors(importResults)) {
             return UploadDocumentEventStatus.PROCESSING_ERROR;
         } else {
             return UploadDocumentEventStatus.SUCCESS;
         }
+    }
+
+    private <T> boolean isSysErrors(Collection<UploadResult<T>> uploadResults) {
+        return Objects.requireNonNullElse(uploadResults, Collections.<UploadResult<T>>emptyList())
+                .stream()
+                .allMatch(s -> s.getStatus() == UploadDocumentEventStatus.SYS_ERROR);
     }
 
     private <T> boolean hasErrors(Collection<UploadResult<T>> uploadResults) {
@@ -161,7 +169,7 @@ public class UploadDocumentImporter {
     private <T extends UploadDocumentContentDto> void addProcessingStatus(Collection<T> uploadData,
                                                                   UploadDocumentEvent uploadDocumentEvent,
                                                                   Collection<UploadResult<UUID>> importResults) {
-        addProcessingStatus(uploadData, true, "", uploadDocumentEvent, importResults);
+        addProcessingStatus(uploadData, false, "", uploadDocumentEvent, importResults);
     }
 
     private <T extends UploadDocumentContentDto> void addProcessingStatus(Collection<T> uploadData,

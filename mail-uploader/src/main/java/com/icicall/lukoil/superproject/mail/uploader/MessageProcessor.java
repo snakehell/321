@@ -5,9 +5,10 @@ import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventSource;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.mail.AttachmentDto;
 import com.icicall.lukoil.superproject.common.uploads.mail.UploadMessageDto;
-import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
+import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentParser;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
@@ -30,14 +31,14 @@ import static java.util.Comparator.nullsLast;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MessageProcessor {
     UploadMessageService uploadMessageService;
-    UploadDocumentImporter uploadDocumentImporter;
+    UploadDocumentParser uploadDocumentParser;
     @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
     Map<String, DataType> dataTypesMapper;
 
     public MessageProcessor(UploadMessageService uploadMessageService,
-                            UploadDocumentImporter uploadDocumentImporter) {
+                            UploadDocumentParser uploadDocumentParser) {
         this.uploadMessageService = uploadMessageService;
-        this.uploadDocumentImporter = uploadDocumentImporter;
+        this.uploadDocumentParser = uploadDocumentParser;
 
         //TODO: save as properties?
         this.dataTypesMapper = new HashMap<>() {{
@@ -90,9 +91,9 @@ public class MessageProcessor {
                 .source(UploadDocumentEventSource.OUTSIDE_LOAD)
                 .build();
 
-        Collection<UploadResult.Message> uploadResult =
-                uploadDocumentImporter.importData(event, attachment.getContent());
-        log.info("Attachment import result: {}", uploadResult);
+        UploadResult<Collection<UploadDocumentContentDto>> uploadResult =
+                uploadDocumentParser.parseData(event, attachment.getContent());
+        log.info("Attachment import result: {}", uploadResult.getMessages());
     }
 
     private DataType resolveDataType(String fileName) {

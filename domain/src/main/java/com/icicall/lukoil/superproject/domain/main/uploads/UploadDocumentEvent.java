@@ -149,7 +149,11 @@ public class UploadDocumentEvent {
         /**
          * Файл загружен.
          */
-        SUCCESS
+        SUCCESS,
+        /**
+         * Системная ошибка.
+         */
+        SYS_ERROR
     }
 
     /**

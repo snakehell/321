@@ -117,7 +117,15 @@ public class UploadDocumentImportProcessor {
             data.forEach(d -> {
                 Status<TransshipmentAct> status = importer.importData((RouteTelegramReceiptDto) d, config);
                 status.getMessages().forEach(m -> addImportMessage(m, (d).getId(), importResultBuilder));
-                if (status.hasErrors()) {
+
+                boolean systemErrorExist = status.getMessages()
+                        .stream()
+                        .map(Status.Message::getMarker)
+                        .anyMatch("SysError"::equals);
+
+                if (systemErrorExist) {
+                    importResultBuilder.withStatus(UploadDocumentEventStatus.SYS_ERROR, d.getId());
+                } else if (status.hasErrors()) {
                     importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, d.getId());
                 } else {
                     importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, d.getId());
@@ -154,7 +162,7 @@ public class UploadDocumentImportProcessor {
                 }
             });
         } else {
-            importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            importResultBuilder.withStatus(UploadDocumentEventStatus.SYS_ERROR, null);
             importResultBuilder.addError(filesImporterMessagesBundle.getString("processingSequenceIsNotDefined"), null);
         }
 

@@ -17,6 +17,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -86,7 +87,8 @@ public class UploadDocumentParser {
         addProcessingStatus(Objects.requireNonNullElse(parsingResult.getObject(), Collections.emptyList()),
                 parsingResult.hasErrors(),
                 parsingResult.getMessagesText(),
-                savedUploadDocumentEvent);
+                savedUploadDocumentEvent,
+                Instant.now());
 
         uploadDocumentEventService.saveUploadedFile(uploadDocumentEventDto, content);
 
@@ -94,9 +96,10 @@ public class UploadDocumentParser {
     }
 
     private <T extends UploadDocumentContentDto> void addProcessingStatus(Collection<T> uploadData,
-                                                              boolean parsingFailed,
-                                                              String parsingMessage,
-                                                              UploadDocumentEvent uploadDocumentEvent) {
+                                                                          boolean parsingFailed,
+                                                                          String parsingMessage,
+                                                                          UploadDocumentEvent uploadDocumentEvent,
+                                                                          Instant processedTimestamp) {
         ProcessingStatus.Status status;
 
         if (parsingFailed) {
@@ -106,7 +109,7 @@ public class UploadDocumentParser {
         }
         ProcessingStatus processingStatus = new ProcessingStatus(
                 status,
-                uploadDocumentEvent.getProcessedTimestamp(),
+                processedTimestamp,
                 parsingMessage);
 
         uploadData.stream()

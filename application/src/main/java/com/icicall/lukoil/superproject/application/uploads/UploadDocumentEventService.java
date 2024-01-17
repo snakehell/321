@@ -19,6 +19,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.domain.main.uploads.ProcessingStatus.Status.FAILED;
+import static com.icicall.lukoil.superproject.domain.main.uploads.ProcessingStatus.Status.UPLOADED;
+
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -35,7 +38,14 @@ public class UploadDocumentEventService {
     }
 
     public List<? extends UploadDocumentContentDto> getFileContent(@NotNull UUID uploadDocumentEventId) {
-        return uploadDocumentContents.getFileContent(uploadDocumentEventId)
+        return uploadDocumentContents.getFileContent(uploadDocumentEventId, null)
+                .stream()
+                .map(uploadDocumentContentMapper::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    public List<? extends UploadDocumentContentDto> getFileContentToProcess(@NotNull UUID uploadDocumentEventId) {
+        return uploadDocumentContents.getFileContent(uploadDocumentEventId, List.of(UPLOADED, FAILED))
                 .stream()
                 .map(uploadDocumentContentMapper::mapToDto)
                 .collect(Collectors.toList());

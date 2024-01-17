@@ -13,4 +13,9 @@ public class AsyncConfig {
     public Executor messageAttachmentUploadExecutor() {
         return Executors.newSingleThreadExecutor();
     }
+
+    @Bean
+    public Executor mailImporterExecutor() {
+        return Executors.newSingleThreadExecutor();
+    }
 }

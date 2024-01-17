@@ -60,6 +60,7 @@ public class UploadDocumentEventDto {
     }
 
     public boolean isReimportAvailable() {
-        return status == UploadDocumentEventStatus.PROCESSING_ERROR;
+        return status == UploadDocumentEventStatus.PROCESSING_ERROR
+                && !suspended;
     }
 }
