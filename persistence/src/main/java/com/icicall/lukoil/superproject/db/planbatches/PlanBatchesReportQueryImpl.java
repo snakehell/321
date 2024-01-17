@@ -23,17 +23,12 @@ import com.icicall.lukoil.superproject.db.converters.TransportationOrderTypeConv
 import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
-import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
-import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.enums.LicenceStatus;
 import lombok.AccessLevel;
-import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.jooq.Condition;
-import org.jooq.DatePart;
 import org.jooq.Field;
 import org.jooq.JSON;
 import org.jooq.Record;
@@ -42,7 +37,6 @@ import org.jooq.Table;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.validation.constraints.NotNull;
@@ -50,7 +44,6 @@ import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
@@ -58,13 +51,11 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
-import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
-import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_INTEGRATION_REQUEST_STATUSES;
@@ -88,6 +79,16 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.planbatches.LinkedPlanBatchesView.linkedPlanBatches;
 import static com.icicall.lukoil.superproject.db.planbatches.LinkedTankerloadPositionWithLoadingInstructionsView.linkedTankerloadPositionsWithLoadingInstructions;
 import static com.icicall.lukoil.superproject.db.planbatches.LinkedTransshipmentActsView.linkedTransshipmentActs;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.DEPARTURE_POINT;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.HEAD_VALUE;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.PURCHASE_CONTRACTS;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.SALES_CONTRACTS;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.TAIL_VALUE;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.TEMPORARY_CUSTOM_CARGO_DECLARATIONS;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.TRANSPORTATION_CONTRACTS;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCargoName;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildPipeTransportationValuesSelect;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
@@ -105,23 +106,15 @@ import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.firstValue;
 import static org.jooq.impl.DSL.jsonArray;
 import static org.jooq.impl.DSL.jsonArrayAgg;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
-import static org.jooq.impl.DSL.lastValue;
 import static org.jooq.impl.DSL.max;
-import static org.jooq.impl.DSL.name;
-import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.notExists;
-import static org.jooq.impl.DSL.partitionBy;
 import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
-import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
-import static org.jooq.impl.DSL.trunc;
 import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
@@ -137,16 +130,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> GOST_VOLUME = field("gost_volume", BigDecimal.class);
     private static final Field<BigDecimal> GROSS_VOLUME = field("gross_volume", BigDecimal.class);
     private static final Field<BigDecimal> BARREL_VOLUME = field("barrel_volume", BigDecimal.class);
-    private static final Field<BigDecimal> HEAD_VALUE = field("head_value", BigDecimal.class);
-    private static final Field<BigDecimal> TAIL_VALUE = field("tail_value", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
     private static final Field<Boolean> HAS_LINKED_PLAN_BATCHES = field("has_linked_plan_batches", Boolean.class);
-    private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
-    private static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
-    private static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
-    private static final CustomCargoDeclarations TEMPORARY_CUSTOM_CARGO_DECLARATIONS
-            = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
-    private static final RouteNodes DEPARTURE_POINT = ROUTE_NODES.as("departure_point");
     private static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
     private static final Counterparties CONSIGNEE = COUNTERPARTIES.as("consignee");
     private static final Counterparties SUB_CONSIGNEE = COUNTERPARTIES.as("sub_consignee");
@@ -423,144 +408,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .build();
     }
 
-    private Condition buildCondition(PlanBatchSearchCriteria searchCriteria,
-                                     Table<? extends Record> availableMtrClasses,
-                                     Table<? extends Record> lastUnloadOrders,
-                                     Field<String> defaultStatus,
-                                     Field<String> currentRequestStatus) {
-        Condition condition = noCondition();
-
-        if (StringUtils.hasText(searchCriteria.getTemplate())) {
-            condition = condition.and(buildSearchTemplateCondition(searchCriteria.getTemplate(), lastUnloadOrders));
-        }
-
-        if (searchCriteria.getPlanBatchType() != null) {
-            condition = condition.and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.eq(searchCriteria.getPlanBatchType().name()));
-        }
-        if (searchCriteria.getCargoType() != null) {
-            condition = condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
-        }
-        if (searchCriteria.getMtrNode() != null) {
-            condition = condition.and(PLAN_BATCHES.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
-        }
-        if (searchCriteria.getOilType() != null) {
-            condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
-        }
-        if (searchCriteria.getProducer() != null) {
-            condition = condition.and(PLAN_BATCHES.PRODUCER_ID.eq(searchCriteria.getProducer().getId()));
-        }
-        if (searchCriteria.getSupplyDirection() != null) {
-            condition = condition.and(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(searchCriteria.getSupplyDirection().getId()));
-        }
-        if (searchCriteria.getSalesPlace() != null) {
-            condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.eq(searchCriteria.getSalesPlace().getId()));
-        }
-        if (searchCriteria.getShippingPeriod() != null) {
-            condition = condition.and(trunc(PLAN_BATCHES.SHIPPING_PERIOD, DatePart.MONTH)
-                    .eq(searchCriteria.getShippingPeriod().atDay(1)));
-        }
-        if (searchCriteria.getPurchaseContract() != null) {
-            condition = condition.and(
-                    PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(searchCriteria.getPurchaseContract().getId()));
-        }
-        if (searchCriteria.getSalesContract() != null) {
-            condition = condition.and(PLAN_BATCHES.SALES_CONTRACT_ID.eq(searchCriteria.getSalesContract().getId()));
-        }
-        if (searchCriteria.getShipmentCondition() != null) {
-            condition = condition.and(
-                    PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
-        }
-
-        if (searchCriteria.getHeadLossCalculated() != null) {
-            condition = condition.and(PLAN_BATCHES.HEAD_LOSS_CALCULATED.eq(searchCriteria.getHeadLossCalculated()))
-                    .and(BUSINESS_OPERATIONS.TRANSPORTABLE.eq(true));
-        }
-
-        List<TransferStatus> transferStatusesCriteria = searchCriteria.getTransferStatuses();
-        if (!CollectionUtils.isEmpty(transferStatusesCriteria)) {
-            List<String> transferStatuses = transferStatusesCriteria.stream()
-                    .map(Enum::name)
-                    .collect(Collectors.toList());
-
-            condition = condition.and(coalesce(currentRequestStatus, defaultStatus).in(transferStatuses));
-        }
-
-        List<BusinessOperationDto> businessOperationsCriteria = searchCriteria.getBusinessOperations();
-        if (!CollectionUtils.isEmpty(businessOperationsCriteria)) {
-            List<UUID> businessOperations = businessOperationsCriteria.stream()
-                    .map(BusinessOperationDto::getId)
-                    .collect(Collectors.toList());
-
-            condition = condition.and(PLAN_BATCHES.BUSINESS_OPERATION_ID.in(businessOperations));
-        }
-
-        if (!CollectionUtils.isEmpty(searchCriteria.getResourceOwnerIds())) {
-            condition = condition.and(PLAN_BATCHES.RESOURCE_OWNER_ID.in(searchCriteria.getResourceOwnerIds()));
-        }
-        if (searchCriteria.getSubsoilTract() != null) {
-            condition = condition.and(buildSubsoilTractCondition(searchCriteria));
-        }
-        if (searchCriteria.getSubsoilTractsIncluded() != null) {
-            condition = condition.and(buildSubsoilTractsIncludedCondition(searchCriteria));
-        }
-
-        if (searchCriteria.getDeparturePoint() != null) {
-            condition = condition.and(
-                    PLAN_BATCHES.DEPARTURE_POINT_ID.eq(searchCriteria.getDeparturePoint().getId()));
-        }
-
-        if (searchCriteria.getMarket() != null) {
-            condition = condition.and(PLAN_BATCHES.MARKET.eq(searchCriteria.getMarket().name()));
-        }
-
-        if (!searchCriteria.isShowDeleted()) {
-            condition = condition.and(PLAN_BATCHES.DELETED.eq(false));
-        }
-
-        return condition;
-    }
-
-    private Condition buildSubsoilTractsIncludedCondition(@NonNull PlanBatchSearchCriteria searchCriteria) {
-        Condition condition = noCondition();
-
-        return searchCriteria.getSubsoilTractsIncluded()
-                ? exists(getRecordsFromPlanBatchSubsoilTractVolumes(condition))
-                : notExists(getRecordsFromPlanBatchSubsoilTractVolumes(condition));
-    }
-
-    private Condition buildSubsoilTractCondition(@NonNull PlanBatchSearchCriteria searchCriteria) {
-        Condition condition =
-                PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.SUBSOIL_TRACT_ID.eq(searchCriteria.getSubsoilTract().getId());
-
-        return exists(getRecordsFromPlanBatchSubsoilTractVolumes(condition));
-    }
-
-    private Select<? extends Record> getRecordsFromPlanBatchSubsoilTractVolumes(Condition additionalCondition) {
-        Condition condition = PLAN_BATCH_SUBSOIL_TRACT_VOLUMES.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID)
-                .and(additionalCondition);
-
-        return selectOne()
-                .from(PLAN_BATCH_SUBSOIL_TRACT_VOLUMES)
-                .where(condition);
-    }
-
-    private Condition buildSearchTemplateCondition(@NonNull String template,
-                                                   Table<? extends Record> lastUnloadOrders) {
-        val searchTemplate = QueryUtils.getPatternToLikeCondition(template.strip());
-
-        return (PLAN_BATCHES.ID.cast(String.class).like(searchTemplate))
-                .or(PURCHASE_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(PURCHASE_CONTRACTS.FULL_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(PURCHASE_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(SALES_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(SALES_CONTRACTS.FULL_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.NUMBER).likeIgnoreCase(searchTemplate))
-                .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER)
-                        .likeIgnoreCase(searchTemplate))
-                .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER).likeIgnoreCase(searchTemplate));
-    }
-
     //TODO: refactor by plan batch types
     private Select<? extends Record> buildVolumeQuery(ActionType actionType) {
         val convertedNetAmount =
@@ -675,14 +522,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .build();
     }
 
-    private String buildCargoName(Record row, CargoType cargoType) {
-        if (cargoType == CargoType.OIL) {
-            return row.get(OIL_TYPES.NAME);
-        }
-
-        return row.get(MATERIAL_TECHNICAL_RESOURCES.NAME);
-    }
-
     private PlanBatchReportDto.VolumeInfo buildVolumeInfo(Record row, Table<? extends Record> volume) {
         return new PlanBatchReportDto.VolumeInfo(
                 row.get(PLAN_BATCHES.QUANTITY_NET),
@@ -690,25 +529,5 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 row.get(volume.field(GOST_VOLUME)),
                 row.get(volume.field(GROSS_VOLUME)),
                 row.get(volume.field(BARREL_VOLUME)));
-    }
-
-    //TODO: move to DB
-    private Select<? extends Record> buildPipeTransportationValuesSelect(Field<UUID> transportationOrderId) {
-        val transportationOrderValuesGroup = name("transportationOrderValuesGroup")
-                .as(partitionBy(ORDER_SERVICES.TRANSPORTATION_ORDER_ID)
-                        .orderBy(ORDER_SERVICES.PROVIDER_SERIAL_NUMBER, ORDER_SERVICES.SERVICE_SERIAL_NUMBER)
-                        .rangeBetweenUnboundedPreceding()
-                        .andUnboundedFollowing());
-
-        return select(firstValue(ORDER_SERVICES.QUANTITY_IN)
-                        .over(transportationOrderValuesGroup)
-                        .as(HEAD_VALUE),
-                    lastValue(ORDER_SERVICES.QUANTITY_OUT)
-                            .over(transportationOrderValuesGroup)
-                            .as(TAIL_VALUE))
-                .from(ORDER_SERVICES)
-                .where(ORDER_SERVICES.TRANSPORTATION_ORDER_ID.eq(transportationOrderId))
-                .window(transportationOrderValuesGroup)
-                .limit(1);
     }
 }

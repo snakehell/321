@@ -539,6 +539,19 @@
                             </button>
                         </i:toolbarItem>
 
+                        <i:toolbarItem>
+                            <p:commandLink id="prepareDownloadButton"
+                                           action="#{planBatchesManager.prepareReport()}"
+                                           title="#{portalBundle['exportToExcel']}"
+                                           styleClass="btn-flat waves-effect">
+                                <i class="fa fa-file-excel-o"/>
+                            </p:commandLink>
+                            <button id="hiddenPlanBatchesDownloadButton"
+                                           style="display: none"
+                                           jsf:immediate="true"
+                                           jsf:action="#{planBatchesManager.downloadReport()}"/>
+                        </i:toolbarItem>
+
                         <!--  Не работает должным образом под тегом toolbarItem-->
                         <i:dropdown id="dropdownMenu"
                                     icon="fa fa-list-ol"
