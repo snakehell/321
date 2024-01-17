@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventSource;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import com.icicall.lukoil.superproject.web.filesloading.FilesLoadingManager;
@@ -63,6 +64,7 @@ public class DocumentUploaderPopupManager {
                     .uploadTimestamp(Instant.now().atZone(ZoneId.systemDefault()).toLocalDateTime())
                     .processedUsername(currentUser.getUsername())
                     .uploadDocumentHeaderId(UUID.randomUUID())
+                    .source(UploadDocumentEventSource.MANUAL_LOAD)
                     .build();
 
             processingMessages = new ArrayList<>();

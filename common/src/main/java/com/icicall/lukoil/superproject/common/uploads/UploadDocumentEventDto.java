@@ -30,11 +30,13 @@ public class UploadDocumentEventDto {
     String description;
     DataType dataType;
     UploadDocumentEventStatus status;
+    UploadDocumentEventSource source;
     String uploadUsername;
     LocalDateTime uploadTimestamp;
     String processedUsername;
     LocalDateTime processedTimestamp;
     UUID uploadDocumentHeaderId;
+    boolean suspended = false;
 
     public String getUploadedInfo() {
         return buildInfo(uploadUsername, uploadTimestamp);
@@ -58,6 +60,7 @@ public class UploadDocumentEventDto {
     }
 
     public boolean isReimportAvailable() {
-        return status == UploadDocumentEventStatus.PROCESSING_ERROR;
+        return status == UploadDocumentEventStatus.PROCESSING_ERROR
+                && !suspended;
     }
 }

@@ -34,6 +34,7 @@ import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_EXISTS;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNPROCESSED_DTO;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -49,6 +50,11 @@ public class TransshipmentActValidationStrategy implements DtoValidationStrategy
 
     @Override
     public void validate(RouteTelegramReceiptDto dto, Status.Builder status) {
+        if (isTotalRow(dto)) {
+            status.addSystemError(filesImporterMessagesBundle.getString(UNPROCESSED_DTO));
+            return;
+        }
+
         if (!StringUtils.hasText(dto.getReceiptActNumber())) {
             status.addValidationError(RouteTelegramReceiptDto.Fields.receiptActNumber,
                     filesImporterMessagesBundle.getString(REQUIRED_FIELD));
@@ -103,8 +109,22 @@ public class TransshipmentActValidationStrategy implements DtoValidationStrategy
                         .build());
 
         if (actExists) {
-            status.addValidationError(RouteTelegramReceiptDto.Fields.receiptActNumber,
-                    filesImporterMessagesBundle.getString(ALREADY_EXISTS));
+            status.addSystemError(filesImporterMessagesBundle.getString(ALREADY_EXISTS));
         }
+    }
+
+    private boolean isTotalRow(RouteTelegramReceiptDto dto) {
+        //TODO: move to properties
+        val total = "итого";
+        return (dto.getProducer() != null && dto.getProducer().toLowerCase().contains(total))
+                || (dto.getDeparturePoint() != null && dto.getDeparturePoint().toLowerCase().contains(total))
+                || (dto.getDestinationPoint() != null && dto.getDestinationPoint().toLowerCase().contains(total))
+                || (dto.getRouteTelegram() != null && dto.getRouteTelegram().toLowerCase().contains(total))
+                || (dto.getReceiptActNumber() != null && dto.getReceiptActNumber().toLowerCase().contains(total))
+                || (dto.getReceiptActDate() != null && dto.getReceiptActDate().toLowerCase().contains(total))
+                || (dto.getMaterialTechnicalResource() != null
+                    && dto.getMaterialTechnicalResource().toLowerCase().contains(total))
+                || (dto.getValue() != null && dto.getValue().toLowerCase().contains(total))
+                || (dto.getConsignor() != null && dto.getConsignor().toLowerCase().contains(total));
     }
 }
