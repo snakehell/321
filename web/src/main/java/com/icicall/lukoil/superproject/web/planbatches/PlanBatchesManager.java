@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
+import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
@@ -22,6 +23,7 @@ import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -29,6 +31,7 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -48,6 +51,7 @@ import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SubsoilTractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
+import com.icicall.lukoil.superproject.web.downloadreports.planbatches.PlanBatchExcelExporter;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
@@ -61,6 +65,7 @@ import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
@@ -94,10 +99,12 @@ public class PlanBatchesManager implements Serializable {
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
     final TransportationOrderIntegrationService transportationOrderIntegrationService;
+    final ResourceBundle enumsBundle;
     final BusinessOperations businessOperationsKeeper;
     final DataTableContextSorter<PlanBatchReportDto> dataTableContextSorter;
     final CounterpartyService counterpartyService;
     final TransshipmentActPlacementService transshipmentActPlacementService;
+    final PlanBatchExcelExporter excelExporter;
 
     @Getter
     final Filters filters;
@@ -113,6 +120,8 @@ public class PlanBatchesManager implements Serializable {
 
     @Getter
     List<CounterpartyDto> resourceOwners = Collections.emptyList();
+
+    List<PlanBatchPrintedForm> report = Collections.emptyList();
 
     @PostConstruct
     private void init() {
@@ -409,6 +418,48 @@ public class PlanBatchesManager implements Serializable {
         if (Boolean.FALSE.equals(filters.subsoilTractsIncluded)) {
             filters.setSubsoilTract(null);
         }
+    }
+
+    public void prepareReport() {
+        report = planBatchService.getPlanBatchPrintedFormReport(filters.toSearchCriteria());
+
+        if (CollectionUtils.isEmpty(report)) {
+            String errorString = messagesBundle.getString("resultsNotFound");
+            Toasts.showError(errorString);
+            return;
+        }
+
+        mapPrintedFormValuesToLocale();
+
+        clickHiddenDownloadButton();
+    }
+
+    private void mapPrintedFormValuesToLocale() {
+        for (PlanBatchPrintedForm form : report) {
+            if (!form.getPlanBatchType().isEmpty()) {
+                PlanBatchType planBatchType = PlanBatchType.valueOf(form.getPlanBatchType());
+                form.setPlanBatchType(Functions.getEnumDescriptionFromBundle(enumsBundle, planBatchType));
+            }
+
+            if (!form.getMarket().isEmpty()) {
+                Market market = Market.valueOf(form.getMarket());
+                form.setMarket(Functions.getEnumDescriptionFromBundle(enumsBundle, market));
+            }
+
+            if (!form.getLoadingStatus().isEmpty()) {
+                LoadingStatus loadingStatus = LoadingStatus.valueOf(form.getLoadingStatus());
+                form.setLoadingStatus(Functions.getEnumDescriptionFromBundle(enumsBundle, loadingStatus));
+            }
+        }
+    }
+
+    private void clickHiddenDownloadButton() {
+        String query = "document.getElementById('hiddenPlanBatchesDownloadButton').click()";
+        Ajax.oncomplete(query);
+    }
+
+    public void downloadReport() throws IOException {
+        excelExporter.downloadReport(report, filters.shippingPeriod);
     }
 
     private StringJoiner validateSelectedPlanBatches(Collection<PlanBatchReportDto> selected) {

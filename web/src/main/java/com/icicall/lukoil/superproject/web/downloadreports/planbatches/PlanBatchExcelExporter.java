@@ -1,0 +1,53 @@
+package com.icicall.lukoil.superproject.web.downloadreports.planbatches;
+
+import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
+import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
+import com.icicall.lukoil.superproject.web.utils.FormatUtils;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Faces;
+import org.springframework.stereotype.Component;
+
+import javax.faces.view.ViewScoped;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+@Component
+@ViewScoped
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class PlanBatchExcelExporter {
+    private static final String PLAN_BATCH_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/planBatchesTemplate.xlsx";
+
+    private static final String FILE_NAME_BUNDLE = "planBatchReport";
+
+    final PrintedFormHelper printedFormHelper;
+
+    public void downloadReport(List<PlanBatchPrintedForm> report, YearMonth shippingPeriod) throws IOException {
+        Map<String, Object> data = new HashMap<>();
+
+        data.put("report", report);
+
+        ExcelProcessor excelProcessor = new ExcelProcessor(PLAN_BATCH_TEMPLATE_PATH);
+
+        byte[] excelContent = excelProcessor.process(data);
+
+        Faces.sendFile(excelContent, generateFileName(shippingPeriod), true);
+    }
+
+    private String generateFileName(YearMonth shippingPeriod) {
+        String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
+
+        String shippingDate = FormatUtils.getLocalizedYearMonth(shippingPeriod, new Locale("ru"));
+
+        return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(shippingDate, currentDate));
+    }
+}

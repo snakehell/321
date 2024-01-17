@@ -15,6 +15,7 @@ import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchIntegrationRequestSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
@@ -38,9 +39,13 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import static java.util.Comparator.nullsLast;
+import static java.util.Comparator.reverseOrder;
 
 @Service
 @Transactional(readOnly = true)
@@ -54,6 +59,7 @@ public class PlanBatchService {
     PlanBatchMapper mapper;
     TankerloadPositionMapper tankerloadPositionMapper;
     PlanBatchesReportQuery planBatchesReportQuery;
+    PlanBatchPrintedFormQuery printedFormQuery;
     IntegrationRequestHistoryQuery<PlanBatch> integrationRequestHistoryQuery;
     IntegrationResponseProcessableCheckQuery<PlanBatch> integrationResponseProcessableCheckQuery;
     IntegrationRequestService integrationRequestService;
@@ -228,6 +234,13 @@ public class PlanBatchService {
 
         planBatchCode.setValue(externalCode);
         entities.save(planBatchCode);
+    }
+
+    public List<PlanBatchPrintedForm> getPlanBatchPrintedFormReport(@NonNull PlanBatchSearchCriteria searchCriteria) {
+        return printedFormQuery.perform(searchCriteria)
+                .stream()
+                .sorted(Comparator.comparing(PlanBatchPrintedForm::getId, nullsLast(reverseOrder())))
+                .collect(Collectors.toList());
     }
 
     public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
