@@ -29,7 +29,6 @@ import java.util.List;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserRestriction {
-
     @Id
     @Column(name = "username", nullable = false)
     String username;
@@ -40,4 +39,8 @@ public class UserRestriction {
     @Fetch(value = FetchMode.SUBSELECT)
     @NotAudited
     List<UserRestrictionElement> elements = new ArrayList<>();
+
+    public UserRestriction(String username) {
+        this.username = username;
+    }
 }

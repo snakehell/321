@@ -1,0 +1,47 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
+
+    <h:form id="userRestrictionEditorForm">
+
+        <i:editor id="editor"
+                  controller="#{userRestrictionEditor}"
+                  editable="#{accessLevels.canWrite()}"
+                  title="#{applicationBundle['userRestriction']}"
+                  styleClass="container">
+
+            <c:set var="userRestriction"
+                   value="#{userRestrictionEditor.userRestriction}"/>
+
+            <div class="row">
+                <i:selectOneMenu value="#{userRestriction.username}"
+                                 label="#{portalBundle['userName']}"
+                                 disabled="#{not userRestrictionEditor.newEntry}"
+                                 required="true"
+                                 hideNoSelectionOption="true"
+                                 styleClass="col s12 m6">
+                    <f:selectItem noSelectionOption="true"/>
+                    <f:selectItems value="#{userRestrictionEditor.availableUsernames}"
+                                   var="username"
+                                   itemLabel="#{username}"/>
+                </i:selectOneMenu>
+
+                <i:selectManyMenu value="#{userRestrictionEditor.cargoTypes}"
+                                  label="#{applicationBundle['cargoType']}"
+                                  styleClass="col s12 m6">
+                    <f:selectItems value="#{CargoType.values()}"
+                                   var="cargoType"
+                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                </i:selectManyMenu>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

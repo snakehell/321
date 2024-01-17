@@ -215,4 +215,15 @@ public class WorkplacesConfig {
                 .path("/dictionaries/salesPlaces.xhtml")
                 .build();
     }
+
+    /**
+     * "Ограничения пользователей".
+     */
+    @Bean
+    public Workplace userRestrictionsWorkplace() {
+        return Workplace.builder()
+                .id("settings.userRestrictions")
+                .path("/administration/userRestrictions.xhtml")
+                .build();
+    }
 }
