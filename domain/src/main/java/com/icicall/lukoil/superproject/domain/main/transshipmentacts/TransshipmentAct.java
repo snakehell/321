@@ -231,6 +231,12 @@ public class TransshipmentAct {
     @Embedded
     Approval approval;
 
+    /**
+     * Признак создания акта перевалки с типом действия "Отгрузка" на основе документа первичной отгрузки.
+     */
+    @Column(name = "transshipment_from_shipment", nullable = false)
+    boolean transshipmentFromShipment = false;
+
     public TransshipmentAct(Operation operation) {
         this.operation = operation;
     }

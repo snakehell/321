@@ -239,7 +239,9 @@ public class ShipmentsImpl implements Shipments {
                         .eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID)
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE))
-                        .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(String.valueOf(ActionType.RECEIPT)))
+                        .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())
+                            .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
+                                    .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue())))
                         .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse()));
     }
 }

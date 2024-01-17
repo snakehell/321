@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationRequestSe
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.application.utils.Constants;
@@ -93,6 +94,7 @@ public class TransshipmentActService {
     TransshipmentActTypeService transshipmentActTypeService;
     TransportHubService transportHubService;
     ShipmentConditionService shipmentConditionService;
+    ShipmentService shipmentService;
 
     TransshipmentActPositionMapper positionMapper;
     VolumeWeightRecalculationParamMapper volumeWeightRecalculationParamMapper;
@@ -189,18 +191,39 @@ public class TransshipmentActService {
     }
 
     private String validate(TransshipmentActDto transshipmentAct) {
-        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
-                && transshipmentAct.getActType().getActionType() == ActionType.RECEIPT
-                && !transshipmentAct.getShipmentCondition().isPipe()) {
+        if (CargoType.OIL_PRODUCT != transshipmentAct.getCargoType()
+                || transshipmentAct.getActType().getActionType() != ActionType.RECEIPT) {
+            return null;
+        }
 
-            if (!transshipmentAct.getActType().isOutside()
-                    && isAllPositionsMustFillPreviousAct(transshipmentAct)
-                    && isThereAnyPositionWithEmptyPreviousAct(transshipmentAct)) {
-                return "allPositionsDocumentMustHaveFilledPreviousTransshipmentAct";
-            }
+        if (!transshipmentAct.getShipmentCondition().isPipe()
+                && !transshipmentAct.getActType().isOutside()
+                && isAllPositionsMustFillPreviousAct(transshipmentAct)
+                && isThereAnyPositionWithEmptyPreviousAct(transshipmentAct)) {
+            return "allPositionsDocumentMustHaveFilledPreviousTransshipmentAct";
+        }
+
+        if (transshipmentAct.getShipmentCondition().isPipe()
+                && isOppositeTypeActPresent(transshipmentAct)
+                && isThereAnyPositionWithEmptyPreviousAct(transshipmentAct)) {
+            return "allPositionsDocumentMustHaveFilledPreviousTransshipmentAct";
         }
 
         return null;
+    }
+
+    private boolean isOppositeTypeActPresent(TransshipmentActDto transshipmentAct) {
+        var shipmentIds = getActUndeletedPositions(transshipmentAct)
+                .map(TransshipmentActPositionDto::getShipment)
+                .filter(Objects::nonNull)
+                .map(ShipmentDto::getId)
+                .collect(Collectors.toSet());
+
+        if (CollectionUtils.isEmpty(shipmentIds)) {
+            return false;
+        }
+
+        return shipmentService.oppositeActPositionsExist(shipmentIds, false);
     }
 
     /**
@@ -224,6 +247,7 @@ public class TransshipmentActService {
         }
 
         var searchCriteria = TransshipmentActSearchCriteria.builder()
+                .transshipmentFromShipment(true)
                 .actionType(ActionType.RECEIPT)
                 .cargoType(CargoType.OIL_PRODUCT)
                 .shipmentIds(shipmentIds)

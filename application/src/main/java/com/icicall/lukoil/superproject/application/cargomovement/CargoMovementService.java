@@ -78,14 +78,15 @@ public class CargoMovementService {
                                                              TankerloadPositionDto tankerloadPositionDto,
                                                              TransshipmentActTypeDto actType,
                                                              BigDecimal totalMass,
-                                                             ShipmentConditionDto shipmentCondition) {
+                                                             ShipmentConditionDto shipmentCondition,
+                                                             boolean transshipmentFromShipment) {
         ReportDataType dataType = dtos.get(0).getDataType();
         Collection<UUID> ids = dtos.stream()
                 .map(CargoMovementReportDto::getId)
                 .collect(Collectors.toList());
 
         if (dataType == ReportDataType.SHIPMENT) {
-            var result = new TransshipmentActPositionsResultDto(buildActPositionsFromShipments(ids));
+            var result = buildActPositionsFromShipments(ids, transshipmentFromShipment);
             result.setPositions(positionsUnification(result));
             return result;
         }
@@ -121,25 +122,37 @@ public class CargoMovementService {
         return existingPosition;
     }
 
-    private List<TransshipmentActPositionDto> buildActPositionsFromShipments(Collection<UUID> ids) {
+    private TransshipmentActPositionsResultDto buildActPositionsFromShipments(Collection<UUID> ids,
+                                                                              boolean transshipmentFromShipment) {
         UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
-        val shipmentsWithNextActPositions = shipmentService.getNextActPositions(ids);
+        val shipmentsRelatedPositions =
+                shipmentService.getNextActPositions(ids, transshipmentFromShipment);
         ShipmentSearchCriteria searchCriteria = ShipmentSearchCriteria.builder()
                 .ids(ids)
                 .build();
 
-        return shipmentService.getAll(searchCriteria)
+        List<ShipmentDto> shipments = shipmentService.getAll(searchCriteria);
+
+        List<TransshipmentActPositionDto> positions = shipments
                 .stream()
-                .map(shipment -> TransshipmentActPositionDto.builder()
-                        .id(UUID.randomUUID())
-                        .shipment(shipment)
-                        .amount(AmountDto.builder()
-                                .uom(uom)
-                                .value(calculatePositionVolume(shipment, shipmentsWithNextActPositions.get(shipment)))
-                                .build())
-                        .build())
+                .map(shipment -> {
+                    BigDecimal value = calculatePositionVolume(shipment, shipmentsRelatedPositions.get(shipment));
+
+                    return TransshipmentActPositionDto.builder()
+                            .id(UUID.randomUUID())
+                            .shipment(shipment)
+                            .amount(AmountDto.builder()
+                                    .uom(uom)
+                                    .value(value)
+                                    .build())
+                            .build();
+                })
                 .filter(p -> p.getAmount().getValue().compareTo(BigDecimal.ZERO) > 0)
                 .collect(Collectors.toList());
+
+        List<ShipmentDto> leftActs = findLeftShipmentActs(positions, shipments);
+
+        return TransshipmentActPositionsResultDto.ofShipment(positions, leftActs);
     }
 
     private BigDecimal calculatePositionVolume(ShipmentDto shipment, List<TransshipmentActPositionDto> nextPositions) {
@@ -229,7 +242,7 @@ public class CargoMovementService {
 
         List<TransshipmentActDto> leftActs = findLeftTransshipmentActs(positions, acts);
 
-        return new TransshipmentActPositionsResultDto(positions, leftActs);
+        return TransshipmentActPositionsResultDto.ofTransshipment(positions, leftActs);
     }
 
     /**
@@ -309,6 +322,18 @@ public class CargoMovementService {
 
         return acts.stream()
                 .filter(a -> !previousActsIds.contains(a.getId()))
+                .collect(Collectors.toList());
+    }
+
+    private List<ShipmentDto> findLeftShipmentActs(List<TransshipmentActPositionDto> positionsWithCalculatedVolumes,
+                                                   List<ShipmentDto> acts) {
+
+        Set<UUID> shipmentIds = positionsWithCalculatedVolumes.stream()
+                .map(p -> p.getShipment().getId())
+                .collect(Collectors.toSet());
+
+        return acts.stream()
+                .filter(a -> !shipmentIds.contains(a.getId()))
                 .collect(Collectors.toList());
     }
 

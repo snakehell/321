@@ -43,6 +43,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     String vehicleNumber;
     RouteNodeDto operationPoint;
     RouteNodeDto destinationPoint;
+    RouteNodeDto shipmentPoint;
     String shipmentPointName;
     String manufacturerName;
     ContractDto salesOrder;

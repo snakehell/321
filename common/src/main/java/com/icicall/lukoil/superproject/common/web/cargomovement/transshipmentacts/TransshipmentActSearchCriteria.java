@@ -39,4 +39,9 @@ public class TransshipmentActSearchCriteria {
     Boolean onlyFirstTransportLeg;
     Collection<UUID> destinationPointIds;
     UUID materialId;
+    /**
+     * Признак необходимости поиска актов отгрузки, созданных на основе отгрузки (то есть у которых ActionType=Dispatch,
+     * transshipmentFromShipment=true), который явялется дополнением к указываемым actionTypes.
+     */
+    Boolean transshipmentFromShipment;
 }
