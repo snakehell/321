@@ -73,10 +73,15 @@ public class ShipmentService {
         return shipments.checkIfShipmentsWereReceived(actIds);
     }
 
-    public Map<ShipmentDto, List<TransshipmentActPositionDto>> getNextActPositions(Collection<UUID> shipmentIds) {
-        return transshipmentActs.getNextActPositions(shipmentIds)
+    public Map<ShipmentDto, List<TransshipmentActPositionDto>> getNextActPositions(Collection<UUID> shipmentIds,
+                                                                                   boolean transshipmentFromShipment) {
+        return transshipmentActs.getNextActPositions(shipmentIds, transshipmentFromShipment)
                 .stream()
                 .map(transshipmentActPositionMapper::mapToDto)
                 .collect(Collectors.groupingBy(TransshipmentActPositionDto::getShipment, toList()));
+    }
+
+    public boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean transshipmentFromShipment) {
+        return transshipmentActs.oppositeActPositionsExist(shipmentIds, transshipmentFromShipment);
     }
 }

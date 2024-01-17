@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.transshipmentactpositions;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -15,11 +16,21 @@ public class TransshipmentActPositionsResultDto implements Serializable {
     String formattedActsLeft;
     String errorMessage;
 
-    public TransshipmentActPositionsResultDto(List<TransshipmentActPositionDto> positions,
-                                              List<TransshipmentActDto> leftActs) {
+    private TransshipmentActPositionsResultDto(List<TransshipmentActPositionDto> positions,
+                                               String formattedActsLeft) {
         this.positions = positions;
-        this.formattedActsLeft = getTransshipmentActFormattedData(leftActs);
+        this.formattedActsLeft = formattedActsLeft;
         this.errorMessage = null;
+    }
+
+    public static TransshipmentActPositionsResultDto ofTransshipment(List<TransshipmentActPositionDto> positions,
+                                                                     List<TransshipmentActDto> leftActs) {
+        return new TransshipmentActPositionsResultDto(positions, getTransshipmentActFormattedData(leftActs));
+    }
+
+    public static TransshipmentActPositionsResultDto ofShipment(List<TransshipmentActPositionDto> positions,
+                                                                List<ShipmentDto> leftShipments) {
+        return new TransshipmentActPositionsResultDto(positions, getShipmentFormattedData(leftShipments));
     }
 
     public TransshipmentActPositionsResultDto(List<TransshipmentActPositionDto> positions) {
@@ -34,7 +45,7 @@ public class TransshipmentActPositionsResultDto implements Serializable {
         this.errorMessage = errorMessage;
     }
 
-    private String getTransshipmentActFormattedData(List<TransshipmentActDto> leftActs) {
+    private static String getTransshipmentActFormattedData(List<TransshipmentActDto> leftActs) {
         if (leftActs == null || leftActs.isEmpty()) {
             return null;
         }
@@ -45,5 +56,23 @@ public class TransshipmentActPositionsResultDto implements Serializable {
                 a.getDate().toString()))));
 
         return formattedActs.toString();
+    }
+
+    private static String getShipmentFormattedData(List<ShipmentDto> leftShipments) {
+        if (leftShipments == null || leftShipments.isEmpty()) {
+            return null;
+        }
+
+        StringJoiner formattedShipments = new StringJoiner(", ");
+
+        for (ShipmentDto shipment : leftShipments) {
+            String formattedShipment = shipment.getVehicleNumber() == null
+                    ? String.format("№ %s", shipment.getWaybillNumber())
+                    : String.format("%s (№ %s)", shipment.getVehicleNumber(), shipment.getWaybillNumber());
+
+            formattedShipments.add(formattedShipment);
+        }
+
+        return formattedShipments.toString();
     }
 }

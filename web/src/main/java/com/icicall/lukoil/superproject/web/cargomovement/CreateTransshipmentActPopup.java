@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
+import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
@@ -72,6 +73,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     final TransportHubService transportHubService;
     final TankerService tankerService;
     final ContractService contractService;
+    final ShipmentService shipmentService;
 
     @Getter
     @Setter
@@ -120,6 +122,9 @@ public class CreateTransshipmentActPopup implements Serializable {
     boolean shipmentConditionPreset;
 
     @Getter
+    boolean transshipmentFromShipment;
+
+    @Getter
     List<ShipmentConditionDto> shipmentConditions;
 
     @Getter
@@ -152,10 +157,12 @@ public class CreateTransshipmentActPopup implements Serializable {
         totalMass = null;
         shipmentConditionPreset = false;
         shipmentConditions = Collections.emptyList();
+        transshipmentFromShipment = false;
         return true;
     }
 
     public boolean preparePreset(List<CargoMovementReportDto> selected) {
+        transshipmentFromShipment = false;
         selectedItems = selected;
         StringJoiner messages = validateSelectedActs(selectedItems);
 
@@ -230,6 +237,53 @@ public class CreateTransshipmentActPopup implements Serializable {
                 .destinationPoint(destinationPoint)
                 .customsCargoDeclaration(customsCargoDeclaration)
                 .tanker(tanker)
+                .build();
+
+        return true;
+    }
+
+    public boolean prepareTransshipmentFromShipmentPreset(List<CargoMovementReportDto> selected) {
+        transshipmentFromShipment = true;
+        selectedItems = selected;
+
+        StringJoiner messages = validateSelectedActs(selectedItems);
+
+        if (messages.length() > 0) {
+            Toasts.showError(messages.toString());
+            return false;
+        }
+
+        preset = true;
+        selectedByFifo = false;
+        totalMass = null;
+        operationPoint = null;
+
+        CargoMovementReportDto reportDto = selectedItems.get(0);
+
+        actTypes = transshipmentActTypesKeeper.getValuesByActionType(ActionType.DISPATCH);
+
+        shipmentConditionPreset = false;
+        shipmentCondition = reportDto.getShipmentCondition();
+        shipmentConditions = List.of(shipmentCondition);
+
+        actType = actTypes.stream()
+                .filter(t -> t.getShipmentConditions().contains(shipmentCondition))
+                .findFirst()
+                .orElseThrow();
+
+        cargoType = reportDto.getCargoType();
+        mtr = materialTechnicalResourceNodeService.get(reportDto.getMtrId());
+
+        RouteNodeDto transshipmentPoint = reportDto.getShipmentPoint();
+        RouteNodeDto destinationPoint = reportDto.getDestinationPoint();
+
+        draft = TransshipmentActDto.builder()
+                .cargoType(cargoType)
+                .material(mtr)
+                .shipmentCondition(shipmentCondition)
+                .transshipmentPoint(transshipmentPoint)
+                .destinationPoint(destinationPoint)
+                .transshipmentFromShipment(true)
                 .build();
 
         return true;
@@ -339,6 +393,13 @@ public class CreateTransshipmentActPopup implements Serializable {
                     messages.add(format(messagesBundle.getString("shipmentsWereAlreadyReceived"),
                             shipmentsReceivedResult));
                 }
+
+                boolean oppositeActsExist = shipmentService.oppositeActPositionsExist(
+                        actIds, transshipmentFromShipment);
+
+                if (oppositeActsExist) {
+                    messages.add(messagesBundle.getString("selectedPositionsHaveOppositeNextActsThanCreated"));
+                }
             }
 
             if (salesOrders.size() > 1) {
@@ -367,6 +428,15 @@ public class CreateTransshipmentActPopup implements Serializable {
                 }
 
                 if (actionType == ActionType.DISPATCH) {
+                    if (reportDataType != ReportDataType.SHIPMENT && transshipmentFromShipment) {
+                        messages.add(messagesBundle.getString("selectedPositionsWithWrongReportDataType"));
+                    }
+
+                    if (cargoTypes.size() == 1 && cargoTypes.iterator().next() != CargoType.OIL_PRODUCT
+                            && transshipmentFromShipment) {
+                        messages.add(messagesBundle.getString("selectedPositionsWithWrongCargoType"));
+                    }
+
                     if (destinationPointIds.size() > 1) {
                         messages.add(messagesBundle.getString("selectedPositionsWithDifferentDestinationPoints"));
                     }
@@ -477,11 +547,18 @@ public class CreateTransshipmentActPopup implements Serializable {
                     draft.setDate(date);
                 }
 
-                draft.setTransshipmentPoint(operationPoint);
+                if (operationPoint != null) {
+                    draft.setTransshipmentPoint(operationPoint);
+                }
             }
 
             val transshipmentActResult = cargoMovementService.buildPositions(
-                    selectedItems, tankerLoadPosition, actType, totalMass, shipmentCondition);
+                    selectedItems,
+                    tankerLoadPosition,
+                    actType,
+                    totalMass,
+                    shipmentCondition,
+                    transshipmentFromShipment);
 
             positions = transshipmentActResult.getPositions();
 

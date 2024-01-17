@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Record;
+import org.jooq.SelectConditionStep;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -149,7 +151,17 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         }
 
         if (searchCriteria.getActionType() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(searchCriteria.getActionType().name()));
+            Condition actionTypeCondition = TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(
+                    searchCriteria.getActionType().name());
+
+            if (searchCriteria.getTransshipmentFromShipment() != null
+                    && searchCriteria.getTransshipmentFromShipment()) {
+                condition = condition.and(actionTypeCondition
+                        .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
+                                .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue())));
+            } else {
+                condition = condition.and(actionTypeCondition);
+            }
         }
 
         if (searchCriteria.getTankerloadPositionId() != null) {
@@ -394,8 +406,43 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
-    public Collection<TransshipmentActPosition> getNextActPositions(Collection<UUID> shipmentIds) {
-        val query = jooq.create()
+    public Collection<TransshipmentActPosition> getNextActPositions(Collection<UUID> shipmentIds,
+                                                                    boolean transshipmentFromShipment) {
+        Condition condition;
+
+        if (transshipmentFromShipment) {
+            condition = buildTransshipmentFromShipmentCondition();
+        } else {
+            condition = TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name());
+        }
+
+        val query = buildNextActPositionsRequest(shipmentIds, condition);
+        return jooq.fetch(query, TransshipmentActPosition.class);
+    }
+
+    /**
+     * Данный метод используется в рамках создания актов первого плеча с целью валидации на наличие в первом плече актов
+     * с типом действия(ActionType), отличным от типа действия акта, который планируется создать.
+     * То есть, если необходимо создать акт отгрузки на основе отгрузки (transshipmentFromShipment), необходимо
+     * проверить наличие актов, где ActionType = RECEIPT.
+     */
+    @Override
+    public boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean transshipmentFromShipment) {
+        Condition condition;
+
+        if (transshipmentFromShipment) {
+            condition = TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name());
+        } else {
+            condition = buildTransshipmentFromShipmentCondition();
+        }
+
+        val query = buildNextActPositionsRequest(shipmentIds, condition);
+        return jooq.create().fetchExists(query);
+    }
+
+    private SelectConditionStep<Record> buildNextActPositionsRequest(Collection<UUID> shipmentIds,
+                                                                     Condition condition) {
+        return jooq.create()
                 .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(TRANSSHIPMENT_ACTS)
@@ -405,7 +452,12 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(shipmentIds))
                     .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
                     .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
-                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name()));
-        return jooq.fetch(query, TransshipmentActPosition.class);
+                    .and(condition);
+    }
+
+    private Condition buildTransshipmentFromShipmentCondition() {
+        return TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
+                .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue())
+                .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse());
     }
 }

@@ -100,6 +100,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         destinationPoint.ID,
                         destinationPoint.CODE,
                         destinationPoint.NAME,
+                        departurePoint.ID,
+                        departurePoint.CODE,
                         departurePoint.NAME,
                         COUNTERPARTIES.NAME,
                         receiptInfo.field(RECEIPT_VALUE).as(RECEIPT_VALUE),
@@ -136,7 +138,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .volume(volume)
                             .vehicleNumber(r.get(SHIPMENTS.VEHICLE_NUMBER))
                             .operationPoint(buildRouteNode(r, destinationPoint))
-                            .shipmentPointName(r.get(departurePoint.NAME))
+                            .shipmentPoint(buildRouteNode(r, departurePoint))
                             .destinationPoint(buildRouteNode(r, destinationPoint))
                             .manufacturerName(r.get(COUNTERPARTIES.NAME))
                             .customsCargoDeclaration(r.get(SHIPMENTS.CCD))
@@ -168,7 +170,9 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull()
                     .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
-                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())))
+                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())
+                            .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
+                                    .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue()))))
                 .groupBy(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID)
                 .asTable("receipt_info");
     }

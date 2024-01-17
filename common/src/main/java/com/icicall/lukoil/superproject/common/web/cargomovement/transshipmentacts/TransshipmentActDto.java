@@ -47,6 +47,7 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     String customsCargoDeclaration;
     Instant lastChangeTimestamp;
     BigDecimal documentValue;
+    boolean transshipmentFromShipment;
     @Builder.Default
     ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
     Instant approvalStatusTimestamp;

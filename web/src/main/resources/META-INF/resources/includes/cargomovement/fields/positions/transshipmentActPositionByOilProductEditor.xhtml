@@ -74,14 +74,18 @@
                                                    label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{transshipmentActPositionEditor.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL_PRODUCT}"
-                                                   disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
+                                                   disabled="#{position.deleted
+                                                        or cargoMovementEditor.approved
+                                                        or position.transshipmentAct.actType.outside
+                                                        or position.transshipmentAct.transshipmentFromShipment}"
                                                    dateTill="#{position.transshipmentAct.date}"
                                                    availableActTypes="#{cargoMovementEditor.previousActAvailableTypes}"
                                                    shipmentCondition="#{cargoMovementEditor.previousActShipmentCondition}"
                                                    materialTechnicalResource="#{position.transshipmentAct.material}"
                                                    required="#{position.transshipmentAct.actType.actionType == ActionType.DISPATCH
                                                                 and not position.transshipmentAct.actType.outside
-                                                                and empty position.inventoryPositionSurplus}"
+                                                                and empty position.inventoryPositionSurplus
+                                                                and not position.transshipmentAct.transshipmentFromShipment}"
                                                    styleClass="col s12 m6"/>
 
                     <super:shipmentChooser id="shipment"

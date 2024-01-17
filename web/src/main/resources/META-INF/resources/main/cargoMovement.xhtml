@@ -458,9 +458,27 @@
                                            rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}"
                                            styleClass="btn-flat"
                                            listener="#{createTransshipmentActPopup.preparePreset(cargoMovementManager.selectedItems)}"
+                                           render="createTransshipmentActPopup:content">
+                                <i class="fa fa-sign-out"
+                                   title="#{applicationBundle['createDispatchDocumentBasedOnChosenRecords']}"
+                                   jsf:rendered="#{filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"/>
+                                <i class="fa fa-sign-in"
+                                   title="#{applicationBundle['createReceiptDocumentBasedOnChosenRecords']}"
+                                   jsf:rendered="#{filters.reportDataType ne ReportDataType.RECEIPT_TRANSSHIPMENT}"/>
+                            </i:popupHandle>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem>
+                            <i:popupHandle id="shipmentActCreationButton"
+                                           popup=":createTransshipmentActPopup"
+                                           rendered="#{accessLevels.canWrite()
+                                                        and filters.cargoType == CargoType.OIL_PRODUCT
+                                                        and filters.reportDataType == ReportDataType.SHIPMENT}"
+                                           styleClass="btn-flat"
+                                           listener="#{createTransshipmentActPopup.prepareTransshipmentFromShipmentPreset(cargoMovementManager.selectedItems)}"
                                            render="createTransshipmentActPopup:content"
-                                           title="#{applicationBundle['createPrimaryDocumentBasedOnChosenRecords']}">
-                                <i class="fa fa-plus-circle"/>
+                                           title="#{applicationBundle['createDispatchDocumentBasedOnChosenRecords']}">
+                                <i class="fa fa-sign-out"/>
                             </i:popupHandle>
                         </i:toolbarItem>
 
@@ -717,8 +735,12 @@
                                   headerText="#{applicationBundle['departurePoint']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('shipmentPoint')}"
                                   styleClass="route-node #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.shipmentPointName}">
-                            <h:outputText value="#{item.shipmentPointName}"/>
+                                  sortBy="#{filters.reportDataType == ReportDataType.SHIPMENT
+                                                ? item.shipmentPoint.name
+                                                : item.shipmentPointName}">
+                            <h:outputText value="#{filters.reportDataType == ReportDataType.SHIPMENT
+                                                ? item.shipmentPoint.name
+                                                : item.shipmentPointName}"/>
                         </p:column>
 
                         <p:column id="destinationPoint"
