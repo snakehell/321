@@ -311,7 +311,7 @@
                 </i:datepicker>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['shippedGross']}, #{applicationBundle['tonnShort']}"
+            <p:column headerText="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
                       styleClass="amount">
                 <i:inputText id="shippedGross"
                              value="#{relatedShipment.shippedGross}"
@@ -325,7 +325,7 @@
                 </i:inputText>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}"
+            <p:column headerText="#{applicationBundle['actualNetLoadingMass']}, #{applicationBundle['tonnShort']}"
                       styleClass="amount">
                 <i:inputText id="shippedNet"
                              value="#{relatedShipment.shippedNet}"
@@ -339,7 +339,7 @@
                 </i:inputText>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['shippedBarrels']}"
+            <p:column headerText="#{applicationBundle['actualLoadingVolumeBarrel']}"
                       styleClass="amount">
                 <i:inputText id="shippedBarrels"
                              value="#{relatedShipment.shippedBarrels}"
