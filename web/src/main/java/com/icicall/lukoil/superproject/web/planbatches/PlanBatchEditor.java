@@ -837,6 +837,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         .startDate(planBatch.getShippingPeriod().atDay(1))
                         .endDate(planBatch.getShippingPeriod().atEndOfMonth())
                         .skipDeleted(true)
+                        .onlyActive(true)
                         .build())
                 .stream()
                 .findFirst()
