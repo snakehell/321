@@ -250,7 +250,7 @@
                                              label="#{applicationBundle['cargoType']}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem/>
-                                <f:selectItems value="#{CargoType.values()}"
+                                <f:selectItems value="#{availableCargoTypes.values}"
                                                var="cargoType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                                 <p:ajax event="change"
