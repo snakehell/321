@@ -145,10 +145,6 @@ public class PlanBatchService {
 
         save(planBatch);
 
-        if (hasSentRequestStatuses(id)) {
-            exportPlanBatch(id);
-        }
-
         TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
                 .planBatchId(id)
                 .build();
@@ -158,6 +154,10 @@ public class PlanBatchService {
                     processDeletionTransportationOrder(to);
                     exportRouteTelegramAndPaymentAssignment(to.getId());
                 });
+
+        if (hasSentRequestStatuses(id)) {
+            exportPlanBatch(id);
+        }
 
         return RequestResult.buildSuccessRequestResult(planBatch);
     }
@@ -182,8 +182,8 @@ public class PlanBatchService {
     }
 
     private void exportRouteTelegramAndPaymentAssignment(UUID transportationOrderId) {
-        exportPaymentAssignment(transportationOrderId);
         exportRouteTelegram(transportationOrderId);
+        exportPaymentAssignment(transportationOrderId);
     }
 
     private void processDeletionTransportationOrder(TransportationOrder transportationOrder) {
