@@ -95,7 +95,7 @@ public class TransportationOrdersImpl implements TransportationOrders {
                 .select(maxOutgoingNumberField)
                 .from(TRANSPORTATION_ORDERS)
                 .join(PLAN_BATCHES).on(PLAN_BATCHES.ID.eq(TRANSPORTATION_ORDERS.PLAN_BATCH_ID))
-                .where(trunc(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE, DatePart.YEAR).eq(currentYear)
+                .where(trunc(TRANSPORTATION_ORDERS.SHIPPING_PERIOD, DatePart.YEAR).eq(currentYear)
                         .and(PLAN_BATCHES.CARGO_TYPE.eq(cargoType.name())));
 
         return query.fetchOptional(r -> r.get(maxOutgoingNumberField))
@@ -115,15 +115,15 @@ public class TransportationOrdersImpl implements TransportationOrders {
     }
 
     @Override
-    public Optional<Integer> getMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
-                                                                @NonNull LocalDate outgoingNumberDate) {
+    public Optional<Integer> findMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
+                                                                 @NonNull LocalDate shippingPeriod) {
         val query = jooq.create()
                 .select(max(TRANSPORTATION_ORDERS.CHANGE_NUMBER)
                         .as("max_change_number"))
                 .from(TRANSPORTATION_ORDERS)
                 .where(TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.eq(MULTIPLE.name())
-                        .and(trunc(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE, DatePart.YEAR)
-                                .eq(trunc(outgoingNumberDate, DatePart.YEAR)))
+                        .and(trunc(TRANSPORTATION_ORDERS.SHIPPING_PERIOD, DatePart.YEAR)
+                                .eq(trunc(shippingPeriod, DatePart.YEAR)))
                         .and(TRANSPORTATION_ORDERS.OUTGOING_NUMBER.eq(outgoingNumber)));
 
         return query.fetchOptional("max_change_number", Integer.class);

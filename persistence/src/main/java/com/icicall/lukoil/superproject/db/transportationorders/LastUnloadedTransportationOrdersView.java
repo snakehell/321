@@ -9,6 +9,8 @@ import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Table;
 
+import java.time.YearMonth;
+
 import static com.icicall.lukoil.superproject.db.tables.TransportationOrders.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static org.jooq.impl.DSL.field;
@@ -26,6 +28,7 @@ public class LastUnloadedTransportationOrdersView {
         val lastUnloadedOrders = select(
                 TRANSPORTATION_ORDERS.ID.as(ID),
                 TRANSPORTATION_ORDERS.PLAN_BATCH_ID.as(PLAN_BATCH_ID),
+                TRANSPORTATION_ORDERS.SHIPPING_PERIOD,
                 TRANSPORTATION_ORDERS.QUANTITY,
                 TRANSPORTATION_ORDERS.NUMBER,
                 TRANSPORTATION_ORDERS.CREATION_DATE,
@@ -51,6 +54,7 @@ public class LastUnloadedTransportationOrdersView {
         return select(
                 lastUnloadedOrders.field(ID),
                 lastUnloadedOrders.field(PLAN_BATCH_ID),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.SHIPPING_PERIOD),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.QUANTITY),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.CREATION_DATE),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_ID),
@@ -86,6 +90,8 @@ public class LastUnloadedTransportationOrdersView {
 
         return TransportationOrderDto.builder()
                 .id(lastTransportationOrderId)
+                .shippingPeriod(YearMonth.from(row.get(lastUnloadedOrders.field(
+                        TRANSPORTATION_ORDERS.SHIPPING_PERIOD))))
                 .number(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.NUMBER)))
                 .quantity(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.QUANTITY)))
                 .serialNumber(row.get(lastUnloadedOrders.field(MAX_SERIAL_NUMBER)))

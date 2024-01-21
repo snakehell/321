@@ -34,7 +34,6 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.YY;
-import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType.MULTIPLE;
 import static java.util.stream.Collectors.toList;
 
 @Service
@@ -101,12 +100,15 @@ public class TransportationOrderService {
     }
 
     @Transactional
-    public void save(List<TransportationOrderDto> transportationOrders,
+    public void save(List<TransportationOrderDto> orders,
                      TransportationOrderPlacementConfig placementConfig) {
         TransportationOrder saved = null;
         LocalDate outgoingDate = LocalDate.now();
+        Optional<Integer> nextChangeNumberForMultipleCorrectionOpt = placementConfig.isMultipleCorrection()
+                ? findNextChangeNumberWithinMultipleCorrection(orders)
+                : Optional.empty();
 
-        for (TransportationOrderDto transportationOrder : transportationOrders) {
+        for (TransportationOrderDto transportationOrder : orders) {
             PlanBatchDto planBatch = transportationOrder.getPlanBatch();
 
             if (placementConfig.getOperationType() == TransportationOrderOperationType.CREATION) {
@@ -124,14 +126,13 @@ public class TransportationOrderService {
 
                 transportationOrder.setOutgoingNumber(outgoingNumber);
                 transportationOrder.setOutgoingNumberDate(outgoingDate);
-            } else if (placementConfig.getOperationType() == TransportationOrderOperationType.CORRECTION) {
-                if (placementConfig.getOrderType() == MULTIPLE) {
-                    var incrementedChangeNumber = getMaxChangeNumberFromRelatedOrder(transportationOrders)
-                            .map(changeNumber -> changeNumber + 1)
-                            .orElseThrow();
-
-                    transportationOrder.setChangeNumber(incrementedChangeNumber);
-                }
+            } else if (placementConfig.isMultipleCorrection()) {
+                nextChangeNumberForMultipleCorrectionOpt.ifPresentOrElse(transportationOrder::setChangeNumber,
+                        () -> {
+                        throw new NoSuchElementException(String.format(
+                                "No change number found with outgoing number %s and shipping period %s",
+                                transportationOrder.getOutgoingNumber(), transportationOrder.getShippingPeriod()));
+                        });
             }
 
             saved = save(transportationOrder);
@@ -141,6 +142,18 @@ public class TransportationOrderService {
     @Transactional
     public TransportationOrder save(TransportationOrder transportationOrder) {
         return transportationOrders.add(transportationOrder);
+    }
+
+    private Optional<Integer> findNextChangeNumberWithinMultipleCorrection(List<TransportationOrderDto> orders) {
+        var order = orders.stream()
+                .findAny()
+                .orElseThrow(() -> new IllegalStateException("Empty transportation orders"));
+
+        Integer outgoingNumber = order.getOutgoingNumber();
+        LocalDate shippingPeriod = order.getShippingPeriod().atDay(1);
+
+        return transportationOrders.findMaxChangeNumberFromRelatedOrder(outgoingNumber, shippingPeriod)
+                        .map(changeNumber -> changeNumber + 1);
     }
 
     private String generateNumber(PlanBatchDto planBatch,
@@ -158,20 +171,6 @@ public class TransportationOrderService {
                 Math.max(0, contractNumber.length() - 3));
 
         return String.format("%s%s%s-%05d", cargoType, lastTwoDigitsOfYear, lastThreeDigitContractNumber, serialNumber);
-    }
-
-    private Optional<Integer> getMaxChangeNumberFromRelatedOrder(List<TransportationOrderDto> orders) {
-        Integer outgoingNumber = orders.stream()
-                .map(TransportationOrderDto::getOutgoingNumber)
-                .findAny()
-                .orElseThrow();
-
-        LocalDate outgoingNumberDate = orders.stream()
-                .map(TransportationOrderDto::getOutgoingNumberDate)
-                .findAny()
-                .orElseThrow();
-
-        return transportationOrders.getMaxChangeNumberFromRelatedOrder(outgoingNumber, outgoingNumberDate);
     }
 
     private int getNextSerialNumber(UUID transportationContractId) {

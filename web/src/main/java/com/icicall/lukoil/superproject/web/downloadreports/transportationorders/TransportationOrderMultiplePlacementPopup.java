@@ -281,7 +281,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
         return String.format("%s-%s-%s",
                 transportationOrderPlacementBundle.getString("oilProductOutgoingNumber"),
-                DateUtils.getDateFormatter(DateUtils.DatePattern.MM).format(lastUnloadedOrder.getOutgoingNumberDate()),
+                DateUtils.getDateFormatter(DateUtils.DatePattern.MM).format(lastUnloadedOrder.getShippingPeriod()),
                 lastUnloadedOrder.getOutgoingNumber());
     }
 

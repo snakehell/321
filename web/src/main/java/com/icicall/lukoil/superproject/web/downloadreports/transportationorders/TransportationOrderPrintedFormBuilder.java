@@ -99,9 +99,9 @@ public class TransportationOrderPrintedFormBuilder {
 
     private String buildOutgoingNumberFull(CargoType cargoType, TransportationOrderDto transportationOrder) {
         Integer outgoingNumber = transportationOrder.getOutgoingNumber();
-        LocalDate outgoingNumberDate = transportationOrder.getOutgoingNumberDate();
+        YearMonth shippingPeriod = transportationOrder.getShippingPeriod();
 
-        if (outgoingNumber == null && outgoingNumberDate == null) {
+        if (outgoingNumber == null) {
             return "";
         }
 
@@ -115,7 +115,7 @@ public class TransportationOrderPrintedFormBuilder {
 
         return String.format("%s-%s-%s%s",
                 cargoTypeShort,
-                DateUtils.getDateFormatter(DatePattern.MM).format(outgoingNumberDate),
+                DateUtils.getDateFormatter(DatePattern.MM).format(shippingPeriod),
                 outgoingNumber,
                 orderChangeNumber);
     }

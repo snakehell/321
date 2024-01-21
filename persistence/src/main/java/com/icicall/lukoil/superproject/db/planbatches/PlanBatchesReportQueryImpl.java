@@ -229,6 +229,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TRANSPORTATION_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.SHIPPING_PERIOD),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.QUANTITY),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER),
