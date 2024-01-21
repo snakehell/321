@@ -28,6 +28,6 @@ public interface TransportationOrders {
 
     Optional<TransportationOrder> findTransportationOrderBy(@NonNull String servicePaymentId);
 
-    Optional<Integer>  getMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
-                                                          @NonNull LocalDate outgoingNumberDate);
+    Optional<Integer> findMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
+                                                          @NonNull LocalDate shippingPeriod);
 }

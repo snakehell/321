@@ -97,6 +97,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         PLAN_BATCHES.HEAD_LOSS_CALCULATED,
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.SHIPPING_PERIOD),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.QUANTITY),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER),
