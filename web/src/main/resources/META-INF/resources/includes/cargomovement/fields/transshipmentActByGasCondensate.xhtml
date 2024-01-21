@@ -56,6 +56,20 @@
                      rendered="#{transshipmentAct.shipmentCondition.transportationType ne TransportationType.WATER}"
                      styleClass="col s12 m6"/>
 
+        <i:inputText id="generalGtd"
+                     label="#{applicationBundle['gtd']}"
+                     value="#{cargoMovementEditor.customsCargoDeclaration}"
+                     disabled="#{cargoMovementEditor.customCargoDeclarationDisabled}"
+                     styleClass="col s12 m3">
+            <p:ajax event="change"
+                    process="@this generalGtd"
+                    listener="#{cargoMovementEditor.onGeneralCustomsCargoDeclarationChange()}"
+                    update="generalGtd
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:positionsTable
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:positionGtd"
+                    partialSubmit="true"/>
+        </i:inputText>
+
         <i:inputText id="volumeTon"
                      value="#{cargoMovementEditor.volumeTon}"
                      label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
@@ -63,7 +77,6 @@
                      styleClass="col s12 m3">
             <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
-
     </div>
 
     <div class="row">
@@ -141,6 +154,11 @@
                         </h:outputText>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['gtd']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.customsCargoDeclaration}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['routeChangeIndicator']}"
                               styleClass="image">
                         <i class="fa fa-check" jsf:rendered="#{position.routeChangeIndicator}"/>
@@ -154,7 +172,8 @@
                                        update="positionsTable
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:material
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon
-                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalPlanBatchChooser"
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalPlanBatchChooser
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalGtd"
                                        title="#{applicationBundle['deletePosition']}"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"

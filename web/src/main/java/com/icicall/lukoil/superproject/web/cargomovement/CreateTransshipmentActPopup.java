@@ -223,10 +223,6 @@ public class CreateTransshipmentActPopup implements Serializable {
                 ? contractService.getPosition(reportDto.getSalesOrderPositionsId())
                 : null;
 
-        String customsCargoDeclaration = hasUniqueFields(selected, CargoMovementReportDto::getCustomsCargoDeclaration)
-                ? reportDto.getCustomsCargoDeclaration()
-                : null;
-
         draft = TransshipmentActDto.builder()
                 .cargoType(cargoType)
                 .material(mtr)
@@ -235,7 +231,6 @@ public class CreateTransshipmentActPopup implements Serializable {
                 .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(transshipmentPoint)
                 .destinationPoint(destinationPoint)
-                .customsCargoDeclaration(customsCargoDeclaration)
                 .tanker(tanker)
                 .build();
 

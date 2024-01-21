@@ -407,8 +407,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                         .vehicleNumber(position.getTransshipmentAct().getTanker().getName());
             }
 
-            if (StringUtils.hasText(position.getTransshipmentAct().getCustomsCargoDeclaration())) {
-                builder.ccd(position.getTransshipmentAct().getCustomsCargoDeclaration());
+            if (StringUtils.hasText(position.getCustomsCargoDeclaration())) {
+                builder.ccd(position.getCustomsCargoDeclaration());
             }
 
             if (StringUtils.hasText(position.getTransshipmentAct().getVehicleNumber())) {

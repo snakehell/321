@@ -165,10 +165,6 @@ public class TransshipmentActDispatchMergeStrategy
                             actDto.getDestinationPortCode()));
         }
 
-        if (StringUtils.hasText(actDto.getCustomsCargoDeclaration())) {
-            entity.setCustomsCargoDeclaration(actDto.getCustomsCargoDeclaration());
-        }
-
         if (entity.getShipmentCondition().getTransportationType() == TransportationType.WATER) {
             Optional<Tanker> foundTanker = findTanker(actDto);
             if (foundTanker.isPresent()) {
@@ -216,6 +212,10 @@ public class TransshipmentActDispatchMergeStrategy
                                         format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
                                                 p.getRouteTelegram()));
                             }
+                        }
+
+                        if (StringUtils.hasText(p.getCustomsCargoDeclaration())) {
+                            position.setCustomsCargoDeclaration(p.getCustomsCargoDeclaration());
                         }
 
                         if (!StringUtils.hasText(p.getLoadingActNumber())

@@ -61,6 +61,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -105,6 +106,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Getter
     @Setter
     PlanBatchDto planBatch;
+    @Getter
+    @Setter
+    String customsCargoDeclaration;
 
     @Getter
     @Setter
@@ -176,7 +180,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         fillVolumeWeightRecalculationParams();
         sortPositions();
         fillAvailableUoms();
-        updatePlanBatch();
+        updateGeneralFields();
         fillAvailableAdditionalDocumentTypes();
         positionEditor.close();
     }
@@ -204,23 +208,34 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
     }
 
-    private void updatePlanBatch() {
+    private void updateGeneralFields() {
         planBatch = null;
+        customsCargoDeclaration = null;
 
-        if (transshipmentAct.getCargoType() != CargoType.OIL && isSinglePlanBatch()) {
-            planBatch = activePositionsStream()
-                    .map(TransshipmentActPositionDto::getPlanBatch)
-                    .filter(Objects::nonNull)
-                    .findFirst()
-                    .orElse(null);
+        if (transshipmentAct.getCargoType() != CargoType.OIL
+                && isSinglePositionField(TransshipmentActPositionDto::getPlanBatch)) {
+
+            planBatch = getGeneralField(TransshipmentActPositionDto::getPlanBatch);
+        }
+
+        if (isSinglePositionField(TransshipmentActPositionDto::getCustomsCargoDeclaration)) {
+            customsCargoDeclaration = getGeneralField(TransshipmentActPositionDto::getCustomsCargoDeclaration);
         }
     }
 
-    private boolean isSinglePlanBatch() {
+    private <T> boolean isSinglePositionField(Function<TransshipmentActPositionDto, T> mapper) {
         return activePositionsStream()
-                .map(TransshipmentActPositionDto::getPlanBatch)
+                .map(mapper)
                 .distinct()
                 .count() == 1;
+    }
+
+    private <T> T getGeneralField(Function<TransshipmentActPositionDto, T> mapper) {
+        return activePositionsStream()
+                .map(mapper)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
     }
 
     private void updateVolumeTonUom() {
@@ -723,9 +738,18 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     public boolean isPlanBatchDisabled() {
         return isApproved()
                 || transshipmentAct.getActType().isOutside()
-                || activePositionsStream()
-                    .findAny()
-                    .isEmpty();
+                || isNoActivePositionsPresent();
+    }
+
+    public boolean isCustomCargoDeclarationDisabled() {
+        return isApproved()
+                || isNoActivePositionsPresent();
+    }
+
+    private boolean isNoActivePositionsPresent() {
+        return activePositionsStream()
+                .findAny()
+                .isEmpty();
     }
 
     public void onAdditionalDocumentTypeChange(AdditionalDocumentDto additionalDocument) {
@@ -828,11 +852,19 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public void onGeneralPlanBatchChange() {
-        activePositionsStream()
-                .forEach(p -> p.setPlanBatch(planBatch));
+        updatePositions(p -> p.setPlanBatch(planBatch));
+    }
 
-        if (isPositionEditorOpened()) {
-            positionEditor.resetPositionPlanBatch(planBatch);
+    public void onGeneralCustomsCargoDeclarationChange() {
+        updatePositions(p -> p.setCustomsCargoDeclaration(customsCargoDeclaration));
+    }
+
+    private void updatePositions(Consumer<TransshipmentActPositionDto> setter) {
+        activePositionsStream()
+                .forEach(setter);
+
+        if (isActivePositionEditorOpened()) {
+            positionEditor.resetPositionField(setter);
         }
     }
 
@@ -841,18 +873,20 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             activePositionsStream()
                     .forEach(p -> p.setTankerloadPosition(getSuitablePosition(p)));
 
-            if (isPositionEditorOpened()) {
+            if (isActivePositionEditorOpened()) {
                 positionEditor.updateTankerloadPositions();
             }
         }
     }
 
-    private boolean isPositionEditorOpened() {
-        return positionEditor != null && positionEditor.isOpened();
+    private boolean isActivePositionEditorOpened() {
+        return positionEditor != null
+                && positionEditor.isOpened()
+                && !positionEditor.getPosition().isDeleted();
     }
 
     public void updateActFields() {
-        updatePlanBatch();
+        updateGeneralFields();
         updateTankerAndTransshipmentPoint();
         countVolumesFromPositions();
     }

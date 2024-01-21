@@ -38,10 +38,19 @@
                      rendered="#{transshipmentAct.shipmentCondition.transportationType ne TransportationType.WATER}"
                      styleClass="col s12 m6"/>
 
-        <i:inputText label="#{applicationBundle['gtd']}"
-                     value="#{transshipmentAct.customsCargoDeclaration}"
-                     disabled="#{cargoMovementEditor.approved}"
-                     styleClass="col s12 m6"/>
+        <i:inputText id="generalGtd"
+                     label="#{applicationBundle['gtd']}"
+                     value="#{cargoMovementEditor.customsCargoDeclaration}"
+                     disabled="#{cargoMovementEditor.customCargoDeclarationDisabled}"
+                     styleClass="col s12 m6">
+            <p:ajax event="change"
+                    process="@this generalGtd"
+                    listener="#{cargoMovementEditor.onGeneralCustomsCargoDeclarationChange()}"
+                    update="generalGtd
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionsTable
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionGtd"
+                    partialSubmit="true"/>
+        </i:inputText>
     </div>
 
     <div class="row">
@@ -185,6 +194,11 @@
                         </h:outputText>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['gtd']}"
+                              styleClass="short-text">
+                        <h:outputText value="#{position.customsCargoDeclaration}"/>
+                    </p:column>
+
                     <p:column headerText="#{applicationBundle['shippingPeriod']}"
                               styleClass="date">
                         <h:outputText value="#{position.planBatch.shippingPeriod}"/>
@@ -205,7 +219,8 @@
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTon
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGross
-                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm"
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:generalGtd"
                                        title="#{applicationBundle['deletePosition']}"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"

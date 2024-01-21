@@ -153,12 +153,6 @@ public class TransshipmentAct {
     String vehicleNumber;
 
     /**
-     * Номер грузовой таможенной декларации.
-     */
-    @Column(name = "customs_cargo_declaration")
-    String customsCargoDeclaration;
-
-    /**
      * Масса нетто по документу, т.
      */
     @Column(name = "document_value")

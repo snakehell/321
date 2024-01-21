@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.function.Consumer;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
@@ -338,7 +339,7 @@ public class TransshipmentActPositionEditor {
         }
     }
 
-    public void resetPositionPlanBatch(PlanBatchDto planBatch) {
-        this.position.setPlanBatch(planBatch);
+    public void resetPositionField(Consumer<TransshipmentActPositionDto> setter) {
+        setter.accept(this.position);
     }
 }
