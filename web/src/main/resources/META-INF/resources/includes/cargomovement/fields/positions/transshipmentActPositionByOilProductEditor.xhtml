@@ -86,7 +86,7 @@
                                                                 and not position.transshipmentAct.actType.outside
                                                                 and empty position.inventoryPositionSurplus
                                                                 and not position.transshipmentAct.transshipmentFromShipment}"
-                                                   styleClass="col s12 m6"/>
+                                                   styleClass="col s12 m3"/>
 
                     <super:shipmentChooser id="shipment"
                                            label="#{applicationBundle['shipment']}"
@@ -138,6 +138,17 @@
                                  disabled="true"
                                  styleClass="col s12 m3"/>
 
+                    <i:inputText id="positionGtd"
+                                 label="#{applicationBundle['gtd']}"
+                                 value="#{position.customsCargoDeclaration}"
+                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                 styleClass="col s12 m3">
+                        <p:ajax event="change"
+                                process="@this positionGtd"
+                                update="positionGtd"
+                                partialSubmit="true"/>
+                    </i:inputText>
+
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
@@ -165,7 +176,8 @@
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
-                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalPlanBatchChooser">
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalPlanBatchChooser
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalGtd">
                 </p:commandLink>
             </div>
         </div>

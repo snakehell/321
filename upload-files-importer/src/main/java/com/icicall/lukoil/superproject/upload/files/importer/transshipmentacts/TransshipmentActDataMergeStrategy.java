@@ -131,10 +131,6 @@ public class TransshipmentActDataMergeStrategy
         fillRouteNodes(entity, shipmentCondition, transshipmentActUploadDto);
         fillTanker(entity, transshipmentActUploadDto);
 
-        if (StringUtils.hasText(transshipmentActUploadDto.getCustomsCargoDeclaration())) {
-            entity.setCustomsCargoDeclaration(transshipmentActUploadDto.getCustomsCargoDeclaration());
-        }
-
         Optional<Uom> foundUom = uomService.findByCode(KsssCodeConstants.Uom.TON);
         if (foundUom.isEmpty()) {
             status.addValidationError("uomCode",
@@ -156,6 +152,10 @@ public class TransshipmentActDataMergeStrategy
                         TransshipmentActPosition position = new TransshipmentActPosition();
                         position.setShipment(shipment.get());
                         position.setAmount(new Amount(extractAmount(entity.getOperation(), p), uom));
+
+                        if (StringUtils.hasText(p.getCustomsCargoDeclaration())) {
+                            position.setCustomsCargoDeclaration(p.getCustomsCargoDeclaration());
+                        }
 
                         UUID transshipmentPointFilter = position.getShipment().getDestinationStation() == null
                                 ? null

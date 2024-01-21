@@ -70,6 +70,17 @@
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
+                    <i:inputText id="positionGtd"
+                                 label="#{applicationBundle['gtd']}"
+                                 value="#{position.customsCargoDeclaration}"
+                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                 styleClass="col s12 m6">
+                        <p:ajax event="change"
+                                process="@this positionGtd"
+                                update="positionGtd"
+                                partialSubmit="true"/>
+                    </i:inputText>
+
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTon}"
                                  label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                  disabled="#{position.deleted}"
@@ -95,7 +106,8 @@
                                update="transshipmentActPositions
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:material
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:volumeTon
-                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalPlanBatchChooser">
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalPlanBatchChooser
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:generalGtd">
                 </p:commandLink>
             </div>
         </div>

@@ -35,6 +35,7 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     AmountDto amount;
     InventoryDto inventorySurplus;
     InventoryPositionDto inventoryPositionSurplus;
+    String customsCargoDeclaration;
     @Builder.Default
     List<AmountDto> additionalAmounts = new ArrayList<>();
     boolean deleted;

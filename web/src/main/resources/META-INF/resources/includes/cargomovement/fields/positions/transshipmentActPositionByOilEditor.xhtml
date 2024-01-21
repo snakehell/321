@@ -86,7 +86,12 @@
                     <i:inputText value="#{contractNamingHelper.getDocumentNumber(position.planBatch.salesContract)}"
                                  label="#{applicationBundle['contract']}"
                                  disabled="true"
-                                 styleClass="col s12 m6"/>
+                                 styleClass="col s12 #{cargoMovementEditor.seaShipment ? 'm3' : 'm6'}"/>
+
+                    <i:inputText value="#{position.planBatch.consignee.name}"
+                                 label="#{applicationBundle['consignee']}"
+                                 disabled="true"
+                                 styleClass="col s12 #{cargoMovementEditor.seaShipment ? 'm3' : 'm6'}"/>
 
                     <i:inputText label="#{applicationBundle['producer']}"
                                  value="#{empty position.planBatch
@@ -100,10 +105,16 @@
                                  disabled="true"
                                  styleClass="col s12 m6"/>
 
-                    <i:inputText value="#{position.planBatch.consignee.name}"
-                                 label="#{applicationBundle['consignee']}"
-                                 disabled="true"
-                                 styleClass="col s12 m6"/>
+                    <i:inputText id="positionGtd"
+                                 label="#{applicationBundle['gtd']}"
+                                 value="#{position.customsCargoDeclaration}"
+                                 disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                 styleClass="col s12 m6">
+                        <p:ajax event="change"
+                                process="@this positionGtd"
+                                update="positionGtd"
+                                partialSubmit="true"/>
+                    </i:inputText>
                 </div>
 
                 <div class="row" jsf:id="transshipmentActPositionVolumeEditor">
@@ -173,7 +184,8 @@
                                      cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGross
                                      cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm
                                      cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint">
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
+                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:generalGtd">
                 </p:commandLink>
             </div>
         </div>

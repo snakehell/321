@@ -106,6 +106,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS =
             field("pb_route_telegram_numbers", String.class);
     private static final Field<String> MARKETS = field("markets", String.class);
+    private static final Field<String> CUSTOMS_CARGO_DECLARATIONS = field("customs_cargo_declarations", String.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
 
     Jooq jooq;
@@ -154,7 +155,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         TRANSSHIPMENT_ACTS.OPERATION,
                         TRANSSHIPMENT_ACTS.VALUE,
                         TRANSSHIPMENT_ACTS.DOCUMENT_VALUE,
-                        TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION,
                         UOMS.CODE,
                         CONTRACTS.ID,
                         CONTRACTS.FULL_NUMBER,
@@ -175,6 +175,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         transshipmentInfo.field(CHILD_DOCUMENTS),
                         field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
                         positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS),
+                        positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS),
                         field(exists(linkedNextTransshipmentActPositions)).as(HAS_LINKED_DOCUMENTS),
                         deletionInfo.field(DELETED))
                 .from(TRANSSHIPMENT_ACTS)
@@ -248,7 +249,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .manufacturerName(r.get(PRODUCERS))
                             .additionalDocumentsExist(r.get(ADDITIONAL_DOCUMENTS_EXIST))
                             .routeTelegramNumbers(r.get(PB_ROUTE_TELEGRAM_NUMBERS))
-                            .customsCargoDeclaration(r.get(TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION))
+                            .customsCargoDeclaration(r.get(positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS)))
                             .hasLinkedDocuments(r.get(HAS_LINKED_DOCUMENTS))
                             .deleted(r.get(DELETED))
                             .childDocument(childDocuments)
@@ -271,15 +272,23 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     groupConcatDistinct(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
                         .orderBy(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
                         .separator("; ")
-                        .as(PB_ROUTE_TELEGRAM_NUMBERS))
+                        .as(PB_ROUTE_TELEGRAM_NUMBERS),
+                    groupConcatDistinct(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION)
+                        .separator("; ")
+                        .as(CUSTOMS_CARGO_DECLARATIONS))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .leftJoin(SHIPMENTS).on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
-                .leftJoin(PLAN_BATCHES).on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
+                .leftJoin(SHIPMENTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .leftJoin(PLAN_BATCHES)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(TRANSPORTATION_ORDERS)
+                    .on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
                 .leftJoin(COUNTERPARTIES)
                     .on(coalesce(PLAN_BATCHES.PRODUCER_ID, SHIPMENTS.REFINERY_ID).eq(COUNTERPARTIES.ID))
-                .leftJoin(previousAct).on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
-                .leftJoin(ROUTE_NODES).on(positionDeparturePointId.eq(ROUTE_NODES.ID))
+                .leftJoin(previousAct)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
+                .leftJoin(ROUTE_NODES)
+                    .on(positionDeparturePointId.eq(ROUTE_NODES.ID))
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
     }
 
@@ -405,13 +414,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
             }
         }
 
-        if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
-            val customsCargoDeclarationTemplate =
-                    QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomsCargoDeclaration().trim());
-            condition = condition.and(TRANSSHIPMENT_ACTS.CUSTOMS_CARGO_DECLARATION
-                    .likeIgnoreCase(customsCargoDeclarationTemplate));
-        }
-
         if (!CollectionUtils.isEmpty(searchCriteria.getSalesOrderNumbers())) {
             val salesOrderNumberFilter = searchCriteria.getSalesOrderNumbers();
 
@@ -446,7 +448,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 || !CollectionUtils.isEmpty(searchCriteria.getShipmentVehicleNumbers())
                 || !CollectionUtils.isEmpty(searchCriteria.getShipmentDocumentNumbers())
                 || !CollectionUtils.isEmpty(searchCriteria.getPlanBatches())
-                || searchCriteria.getDeparturePoint() != null) {
+                || searchCriteria.getDeparturePoint() != null
+                || searchCriteria.getCustomsCargoDeclaration() != null) {
             condition = condition.and(addPositionCondition(searchCriteria));
         }
 
@@ -561,6 +564,14 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         .collect(Collectors.toList());
                 condition = condition.and(PLAN_BATCHES.ID.cast(String.class).in(planBatches));
             }
+        }
+
+        if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
+            val customsCargoDeclarationTemplate =
+                    QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomsCargoDeclaration().trim());
+
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION
+                    .likeIgnoreCase(customsCargoDeclarationTemplate));
         }
 
         return exists(selectOne()

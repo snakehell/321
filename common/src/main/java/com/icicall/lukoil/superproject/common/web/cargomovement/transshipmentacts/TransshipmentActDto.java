@@ -44,7 +44,6 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     RouteNodeDto destinationPoint;
     TankerDto tanker;
     String vehicleNumber;
-    String customsCargoDeclaration;
     Instant lastChangeTimestamp;
     BigDecimal documentValue;
     boolean transshipmentFromShipment;

@@ -21,6 +21,7 @@ public class TransshipmentActPositionGroup {
     String containerNumber;
     UUID previousActId;
     UUID inventoryPositionId;
+    String customsCargoDeclaration;
 
     public TransshipmentActPositionGroup(TransshipmentActPositionDto position) {
         this.planBatchId = extractField(position.getPlanBatch(), PlanBatchDto::getId);
@@ -29,5 +30,6 @@ public class TransshipmentActPositionGroup {
         this.previousActId = extractField(position.getPreviousTransshipmentAct(), TransshipmentActDto::getId);
         this.inventoryPositionId =
                 extractField(position.getInventoryPositionSurplus(), InventoryPositionDto::getId);
+        this.customsCargoDeclaration = position.getCustomsCargoDeclaration();
     }
 }

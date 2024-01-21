@@ -114,6 +114,12 @@ public class TransshipmentActPosition {
     InventoryPosition inventoryPositionSurplus;
 
     /**
+     * Номер грузовой таможенной декларации.
+     */
+    @Column(name = "customs_cargo_declaration")
+    String customsCargoDeclaration;
+
+    /**
      * Объемы по позиции акта в доп. единицах измерения.
      */
     @ElementCollection
