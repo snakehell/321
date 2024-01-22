@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
@@ -182,6 +183,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         fillAvailableUoms();
         updateGeneralFields();
         fillAvailableAdditionalDocumentTypes();
+        updateBarrelsByOilDensityMassConversionTable();
         positionEditor.close();
     }
 
@@ -343,7 +345,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                     .reduce(BigDecimal::add)
                     .orElse(null);
 
-            onVolumeTonsChange();
+            updateBarrelsByOilDensityMassConversionTable();
         }
     }
 
@@ -484,8 +486,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private void fillVolumes() {
         if (transshipmentAct.getAmount() != null && transshipmentAct.getAmount().getValue() != null) {
             volumeTon = transshipmentAct.getAmount().getValue();
-        } else if (!transshipmentAct.getPositions().isEmpty()) {
-            countVolumesFromPositions();
         } else {
             volumeTon = null;
         }
@@ -582,10 +582,15 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public TransshipmentActPositionDto createPosition() {
-        return TransshipmentActPositionDto.builder()
+        var actBuilder = TransshipmentActPositionDto.builder()
                 .id(UUID.randomUUID())
-                .transshipmentAct(transshipmentAct)
-                .build();
+                .transshipmentAct(transshipmentAct);
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL) {
+            actBuilder.primaryPosition(activePositionsStream().findAny().isEmpty());
+        }
+
+        return actBuilder.build();
     }
 
     public void removePosition(TransshipmentActPositionDto position) {
@@ -621,10 +626,17 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             return;
         }
 
+        if (!transshipmentAct.hasPrimaryPosition()) {
+            Toasts.showInfo(messagesBundle.getString("thereIsNoSelectedPrimaryPositionToMakeCorrectCalculation"));
+        }
+
         updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
     }
 
-    public void onVolumeTonsChange() {
+    /**
+     * Вызывается при открытии редактора и обновлении позиции.
+     */
+    private void updateBarrelsByOilDensityMassConversionTable() {
         var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
 
         if (oilDensityMassConversionTablePosition.isEmpty() || volumeTon == null) {
@@ -635,6 +647,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
     }
 
+    /**
+     * Вызывается при выборе Плановой партии в позиции документа.
+     *
+     * @param quantityConversionTable Номер таблицы конвертации из сбытового контракта плановой партии.
+     */
     public void updateDataWithinOilDensityMassConversionTable(String quantityConversionTable) {
         conversionTableNumber = quantityConversionTable;
 
@@ -643,45 +660,80 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
     }
 
+    /**
+     * Метод запускает логику расчета объемов баррелей для основного документа и его позиций.
+     * Вызывается в случаях:
+     * При изменении поля плотности при 20;
+     * При открытии редактора и обновлении позиции;
+     * При выборе Плановой партии в позиции документа
+     */
     private void updateDataWithinOilDensityMassConversionTable(
             Optional<OilDensityMassConversionTablePositionDto> conversionTablePositionOpt) {
-        if (conversionTablePositionOpt.isPresent()) {
-            var conversionTablePosition = conversionTablePositionOpt.get();
-
-            density15 = conversionTablePosition.getDensity15();
-
-            if (volumeTon == null) {
-                toastResolver.show(buildErrorMessage("thereIsNoMassTonToCalculateVolumeBarrels"));
-                clearVolumeBarrels();
-                return;
-            }
-
-            volumeBarrels = calculateBarrels(volumeTon, conversionTablePosition.getKbbl());
-
-            transshipmentAct.getPositions()
-                    .forEach(pos ->
-                            updateDataWithinOilDensityMassConversionTableForPositions(pos, conversionTablePosition));
+        if (conversionTablePositionOpt.isEmpty()) {
+            return;
         }
+
+        var conversionTablePosition = conversionTablePositionOpt.get();
+
+        density15 = conversionTablePosition.getDensity15();
+
+        if (volumeTon == null) {
+            toastResolver.show(buildErrorMessage("thereIsNoMassTonToCalculateVolumeBarrels"));
+            clearVolumeBarrels();
+            return;
+        }
+
+        volumeBarrels = calculateBarrels(volumeTon, conversionTablePosition.getKbbl());
+
+        clearPositionBarrelAmount();
+
+        activePositionsStream()
+                .filter(pos -> !pos.isPrimaryPosition())
+                .forEach(p -> calculateNonPrimaryPositionBarrelAmount(p, conversionTablePosition));
+
+        activePositionsStream()
+                .filter(TransshipmentActPositionDto::isPrimaryPosition)
+                .findAny()
+                .ifPresent(this::calculatePrimaryPositionBarrelAmount);
     }
 
-    private void updateDataWithinOilDensityMassConversionTableForPositions(
-            TransshipmentActPositionDto actPosition,
+    private void calculateNonPrimaryPositionBarrelAmount(
+            TransshipmentActPositionDto position,
             OilDensityMassConversionTablePositionDto conversionTablePosition) {
-        AmountDto tonAmount = actPosition.getAmount();
-        if (tonAmount != null && tonAmount.getValue() != null) {
-            UomDto barrelUom = uomService.getByCode(Uom.BARREL);
+        AmountDto tonAmount = position.getAmount();
 
-            Optional<AmountDto> positionAmountOpt = findAmount(actPosition.getAdditionalAmounts(), Uom.BARREL);
-            if (positionAmountOpt.isPresent()) {
-                AmountDto positionBarrelAmount = positionAmountOpt.get();
-                actPosition.getAdditionalAmounts().removeIf(aa -> aa.getUom().equals(positionBarrelAmount.getUom()));
-            }
-
-            actPosition.getAdditionalAmounts().add(AmountDto.builder()
-                            .value(calculateBarrels(tonAmount.getValue(), conversionTablePosition.getKbbl()))
-                            .uom(barrelUom)
-                            .build());
+        if (tonAmount == null || tonAmount.getValue() == null) {
+            return;
         }
+
+        var barrelAmount = calculateBarrels(tonAmount.getValue(), conversionTablePosition.getKbbl());
+
+        position.getAdditionalAmounts().add(AmountDto.builder()
+                .value(barrelAmount)
+                .uom(uomService.getByCode(Uom.BARREL))
+                .build());
+    }
+
+    private void calculatePrimaryPositionBarrelAmount(TransshipmentActPositionDto primaryPosition) {
+        AmountDto tonAmount = primaryPosition.getAmount();
+
+        if (tonAmount == null || tonAmount.getValue() == null) {
+            return;
+        }
+
+        var act = primaryPosition.getTransshipmentAct();
+        var barrelsSumNonPrimaryPositions = act.getPositions()
+                .stream()
+                .filter(pos -> !pos.isPrimaryPosition() && !pos.isDeleted())
+                .map(pos -> findAmount(pos.getAdditionalAmounts(), Uom.BARREL, BigDecimal.ZERO))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        var primaryPositionBarrelAmount = volumeBarrels.subtract(barrelsSumNonPrimaryPositions);
+
+        primaryPosition.getAdditionalAmounts().add(AmountDto.builder()
+                .value(primaryPositionBarrelAmount)
+                .uom(uomService.getByCode(Uom.BARREL))
+                .build());
     }
 
     private BigDecimal calculateBarrels(BigDecimal tons, BigDecimal kbbl) {
@@ -949,7 +1001,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private void clearVolumeBarrels() {
         volumeBarrels = null;
 
-        transshipmentAct.getPositions()
+        clearPositionBarrelAmount();
+    }
+
+    private void clearPositionBarrelAmount() {
+        activePositionsStream()
                 .forEach(pos -> pos.getAdditionalAmounts()
                         .removeIf(additionalAmount -> additionalAmount.getUom().getCode().equals(Uom.BARREL)));
     }

@@ -141,6 +141,13 @@ public class TransshipmentActPosition {
     @Column(name = "deleted", nullable = false)
     boolean deleted;
 
+    /**
+     * Признак основной позиции.
+     * Используется при расчете баррелей для Нефти.
+     */
+    @Column(name = "primary_position", nullable = false)
+    boolean primaryPosition = false;
+
     public String getExternalCode(EntityCodeType entityCodeType) {
         return externalCodes.get(entityCodeType);
     }

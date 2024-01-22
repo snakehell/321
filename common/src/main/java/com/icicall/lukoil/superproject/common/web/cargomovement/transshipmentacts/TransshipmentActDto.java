@@ -76,4 +76,18 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     public boolean isApproved() {
         return approvalStatus == ApprovalStatus.APPROVED;
     }
+
+    public boolean hasPrimaryPosition() {
+        return hasPrimaryPosition(null);
+    }
+
+    public boolean hasPrimaryPosition(TransshipmentActPositionDto excludedPosition) {
+        if (positions == null || positions.isEmpty()) {
+            return false;
+        }
+
+        return positions.stream()
+                .filter(pos -> !pos.isDeleted() && (excludedPosition == null || !pos.equals(excludedPosition)))
+                .anyMatch(TransshipmentActPositionDto::isPrimaryPosition);
+    }
 }
