@@ -16,6 +16,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Faces;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
@@ -50,7 +51,12 @@ public class TransportationOrderPlacementExcelExporter {
         data.put("dateFormatter", DateUtils.getDateFormatter());
 
         ExcelProcessor excelProcessor = new ExcelProcessor(getTemplatePath(printedForm));
+        Pair<Integer, Integer> printAreaSetting = getPrintAreaRangeSettings(printedForm);
 
+        final int rowsCount = printAreaSetting.getFirst();
+        final int columnsCount = printAreaSetting.getSecond();
+
+        excelProcessor.addPrintArea(0, rowsCount, columnsCount);
         byte[] excelContent = excelProcessor.process(data);
 
         if (!placementHolder.isDraft()) {
@@ -136,5 +142,22 @@ public class TransportationOrderPlacementExcelExporter {
                 .header(uploadDocumentHeaderDto)
                 .content(excelContent)
                 .build();
+    }
+
+    private Pair<Integer, Integer> getPrintAreaRangeSettings(TransportationOrderPrintedForm printedForm) {
+        return printedForm.isSingle()
+                ? Pair.of(printedForm.getSingleTemplateDefaultRows(), printedForm.getSingleTemplateDefaultCols())
+                : getPrintAreaRangeSettingsForMultipleOrder(printedForm);
+    }
+
+    private Pair<Integer, Integer> getPrintAreaRangeSettingsForMultipleOrder(
+            TransportationOrderPrintedForm printedForm) {
+        return printedForm.isCreation()
+                ? Pair.of(
+                        printedForm.getMultipleTemplateDefaultRows() + printedForm.getItems().size(),
+                        printedForm.getMultipleTemplateCreationDefaultCols())
+                : Pair.of(
+                        printedForm.getMultipleTemplateDefaultRows() + printedForm.getItems().size(),
+                        printedForm.getMultipleTemplateCorrectionDefaultCols());
     }
 }

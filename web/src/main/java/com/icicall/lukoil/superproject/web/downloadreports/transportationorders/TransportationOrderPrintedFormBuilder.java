@@ -191,7 +191,7 @@ public class TransportationOrderPrintedFormBuilder {
     }
 
     private boolean isSingle(TransportationOrderDto transportationOrder) {
-        return transportationOrder.getTransportationOrderType().equals(TransportationOrderType.SINGLE);
+        return transportationOrder.getTransportationOrderType() == TransportationOrderType.SINGLE;
     }
 
     private boolean isSea(PlanBatchDto planBatch) {
