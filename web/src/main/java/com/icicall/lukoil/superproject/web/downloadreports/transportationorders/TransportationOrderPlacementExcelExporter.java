@@ -36,8 +36,10 @@ public class TransportationOrderPlacementExcelExporter {
             "/META-INF/resources/exceltemplates/transportationOrderOilProductTemplate.xlsx";
     private static final String SINGLE_OIL_TEMPLATE_PATH =
             "/META-INF/resources/exceltemplates/transportationOrderOilTemplate.xlsx";
-    private static final String MULTIPLE_TEMPLATE_PATH =
-            "/META-INF/resources/exceltemplates/transportationOrderMultipleTemplate.xlsx";
+    private static final String MULTIPLE_CREATION_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/transportationOrderMultipleCreationTemplate.xlsx";
+    private static final String MULTIPLE_CORRECTION_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/transportationOrderMultipleCorrectionTemplate.xlsx";
 
     final User currentUser;
     final PrintedFormHelper printedFormHelper;
@@ -70,13 +72,19 @@ public class TransportationOrderPlacementExcelExporter {
     private String getTemplatePath(TransportationOrderPrintedForm printedForm) {
         return printedForm.isSingle()
                 ? getSingleTemplatePath(printedForm)
-                : MULTIPLE_TEMPLATE_PATH;
+                : getMultipleTemplatePath(printedForm);
     }
 
     private String getSingleTemplatePath(TransportationOrderPrintedForm printedForm) {
         return printedForm.getCargoType() == CargoType.OIL
                 ? SINGLE_OIL_TEMPLATE_PATH
                 : SINGLE_OIL_PRODUCT_TEMPLATE_PATH;
+    }
+
+    private String getMultipleTemplatePath(TransportationOrderPrintedForm printedForm) {
+        return printedForm.isCreation()
+                ? MULTIPLE_CREATION_TEMPLATE_PATH
+                : MULTIPLE_CORRECTION_TEMPLATE_PATH;
     }
 
     private String getFilename(TransportationOrderPlacementHolder placementHolder) {
@@ -154,10 +162,10 @@ public class TransportationOrderPlacementExcelExporter {
             TransportationOrderPrintedForm printedForm) {
         return printedForm.isCreation()
                 ? Pair.of(
-                        printedForm.getMultipleTemplateDefaultRows() + printedForm.getItems().size(),
-                        printedForm.getMultipleTemplateCreationDefaultCols())
+                printedForm.getMultipleTemplateDefaultRows() + printedForm.getItems().size(),
+                printedForm.getMultipleTemplateCreationDefaultCols())
                 : Pair.of(
-                        printedForm.getMultipleTemplateDefaultRows() + printedForm.getItems().size(),
-                        printedForm.getMultipleTemplateCorrectionDefaultCols());
+                printedForm.getMultipleTemplateDefaultRows() + printedForm.getItems().size(),
+                printedForm.getMultipleTemplateCorrectionDefaultCols());
     }
 }

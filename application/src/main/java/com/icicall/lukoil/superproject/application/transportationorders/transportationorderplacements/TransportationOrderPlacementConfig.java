@@ -15,6 +15,10 @@ public interface TransportationOrderPlacementConfig {
 
     ResourceBundle getTransportationOrderPlacementBundle();
 
+    default boolean isCreation() {
+        return getOperationType() == TransportationOrderOperationType.CREATION;
+    }
+
     default boolean isMultipleCorrection() {
         return getOrderType() == TransportationOrderType.MULTIPLE
                 && getOperationType() == TransportationOrderOperationType.CORRECTION;

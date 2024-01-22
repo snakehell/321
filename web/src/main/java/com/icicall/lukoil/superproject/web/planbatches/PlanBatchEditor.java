@@ -1540,7 +1540,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean shouldBeDisabledConfirmationToPlaceOrder() {
-        return placementConfig.getOperationType() == TransportationOrderOperationType.CREATION;
+        return placementConfig.isCreation();
     }
 
     public String getFormattedConfirmationLabelForOrderCorrection() {

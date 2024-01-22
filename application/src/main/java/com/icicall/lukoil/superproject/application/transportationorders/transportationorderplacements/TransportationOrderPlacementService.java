@@ -7,8 +7,6 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -132,7 +130,7 @@ public class TransportationOrderPlacementService {
                     .serialNumber(linkedTransportationOrder.getSerialNumber())
                     .number(linkedTransportationOrder.getNumber())
                     .outgoingNumber(linkedTransportationOrder.getOutgoingNumber())
-                    .outgoingNumberDate(linkedTransportationOrder.getOutgoingNumberDate())
+                    .outgoingNumberDate(LocalDate.now())
                     .previousTransportationOrder(linkedTransportationOrder);
         }
 
@@ -218,8 +216,7 @@ public class TransportationOrderPlacementService {
                                                                 TransportationOrderPlacementConfig placementConfig) {
         String draftNumberName = placementConfig.getTransportationOrderPlacementBundle().getString("draft");
 
-        Integer changeNumber = placementConfig.getOrderType() == TransportationOrderType.MULTIPLE
-                && placementConfig.getOperationType() == TransportationOrderOperationType.CORRECTION
+        Integer changeNumber = placementConfig.isMultipleCorrection()
                 ? extractField(lastOrder, order -> order.getChangeNumber() + 1)
                 : extractField(lastOrder, TransportationOrderDto::getChangeNumber);
 
