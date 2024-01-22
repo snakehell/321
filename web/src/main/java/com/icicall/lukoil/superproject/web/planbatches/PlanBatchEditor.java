@@ -1703,11 +1703,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                                             TankerloadPositionDto tankerloadPosition,
                                             BigDecimal amount,
                                             boolean selectedByFifo) {
+        TransshipmentActDto.TransshipmentActDtoBuilder actBuilder = TransshipmentActDto.builder();
+
+        if (planBatch.getPlanBatchType() == AGENT_OIL) {
+            actBuilder = buildTransshipmentActFromAgentPlanBatch(actType, actBuilder);
+        }
 
         String conversionTableNumber = extractField(planBatch.getSalesContract(),
                 ContractDto::getQuantityConversionTable);
 
-        chosenTransshipmentAct = TransshipmentActDto.builder()
+        chosenTransshipmentAct = actBuilder
                 .actType(actType)
                 .cargoType(planBatch.getCargoType())
                 .shipmentCondition(shipmentCondition)
@@ -1723,6 +1728,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .build();
 
             chosenTransshipmentAct.getVolumeWeightRecalculationParams().add(param);
+        }
+
+        if (planBatch.getPlanBatchType() == AGENT_OIL) {
+            TransshipmentActPositionDto position = buildTransshipmentActPosition(tankerloadPosition,
+                    chosenTransshipmentAct.getAmount(),
+                    chosenTransshipmentAct.getAdditionalAmounts());
+
+            chosenTransshipmentAct.getPositions().add(position);
+            return;
         }
 
         UomDto uom = uomService.getUomBy(chosenTransshipmentAct.getShipmentCondition(),
@@ -1744,6 +1758,47 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         List<TransshipmentActPositionDto> positions = createTransshipmentActPositionsByFifo(tankerloadPosition, amount);
         chosenTransshipmentAct.getPositions().addAll(positions);
+    }
+
+    private TransshipmentActDto.TransshipmentActDtoBuilder buildTransshipmentActFromAgentPlanBatch(
+            TransshipmentActTypeDto actType, TransshipmentActDto.TransshipmentActDtoBuilder actBuilder) {
+        String number = null;
+        List<AmountDto> additionalAmounts = new ArrayList<>(Collections.emptyList());
+
+        String routeTelegramNumber = extractField(planBatch.getTransportationOrder(),
+                TransportationOrderDto::getRouteTelegramNumber);
+        LocalDate date = planBatch.getShippingPeriod().atEndOfMonth();
+
+        if (routeTelegramNumber != null) {
+            number = actType.getActionType() == ActionType.DISPATCH
+                    ? String.format("D/%s", routeTelegramNumber)
+                    : String.format("R/%s", routeTelegramNumber);
+        }
+
+        MaterialTechnicalResourceNodeDto material = planBatch.getMaterial();
+        BigDecimal volumeAmount = actType.getActionType() == ActionType.DISPATCH
+                ? extractField(planBatch.getTransportationOrder(), TransportationOrderDto::getQuantityIn)
+                : extractField(planBatch.getTransportationOrder(), TransportationOrderDto::getQuantityOut);
+
+        UomDto uom = uomService.getUomBy(planBatch.getShipmentCondition(), planBatch.getCargoType());
+
+        AmountDto volume = volumeAmount == null
+                ? null
+                : AmountDto.builder()
+                    .value(volumeAmount)
+                    .uom(uom)
+                    .build();
+
+        if (volume != null) {
+            additionalAmounts.add(volume);
+        }
+
+        return actBuilder
+                .date(date)
+                .number(number)
+                .material(material)
+                .amount(volume)
+                .additionalAmounts(additionalAmounts);
     }
 
     private List<TransshipmentActPositionDto> createTransshipmentActPositionsByFifo(
@@ -1805,6 +1860,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .tankerloadPosition(tankerloadPosition)
                 .previousTransshipmentAct(previousTransshipmentAct)
                 .amount(amount)
+                .build();
+    }
+
+    private TransshipmentActPositionDto buildTransshipmentActPosition(TankerloadPositionDto tankerloadPosition,
+                                                                      AmountDto amount,
+                                                                      List<AmountDto> additionalAmounts) {
+        return TransshipmentActPositionDto.builder()
+                .transshipmentAct(chosenTransshipmentAct)
+                .planBatch(planBatch)
+                .tankerloadPosition(tankerloadPosition)
+                .amount(amount)
+                .additionalAmounts(additionalAmounts)
                 .build();
     }
 
@@ -2013,10 +2080,20 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         + ActionType.DISPATCH + " and shipment condition "
                         + planBatch.getShipmentCondition().getCode()));
 
+        RouteNodeDto transshipmentPoint;
+        RouteNodeDto destinationPoint = null;
+
+        if (planBatch.getPlanBatchType() == AGENT_OIL) {
+            transshipmentPoint = planBatch.getDeparturePoint();
+            destinationPoint = planBatch.getDestinationPoint();
+        } else {
+            transshipmentPoint = planBatch.getDestinationPoint();
+        }
+
         fillChosenTransshipmentAct(actType,
                 planBatch.getShipmentCondition(),
-                planBatch.getDestinationPoint(),
-                null,
+                transshipmentPoint,
+                destinationPoint,
                 null,
                 null,
                 false);
