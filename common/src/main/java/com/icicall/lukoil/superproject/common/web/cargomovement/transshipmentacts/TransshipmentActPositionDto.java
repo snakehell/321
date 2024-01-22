@@ -39,4 +39,5 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     @Builder.Default
     List<AmountDto> additionalAmounts = new ArrayList<>();
     boolean deleted;
+    boolean primaryPosition;
 }

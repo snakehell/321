@@ -342,4 +342,11 @@ public class TransshipmentActPositionEditor {
     public void resetPositionField(Consumer<TransshipmentActPositionDto> setter) {
         setter.accept(this.position);
     }
+
+    public void onPrimaryPositionChange() {
+        if (position.getTransshipmentAct().hasPrimaryPosition(position)) {
+            position.setPrimaryPosition(false);
+            Toasts.showError(messagesBundle.getString("primaryPositionIsAlreadyPresentAmongOtherPositions"));
+        }
+    }
 }

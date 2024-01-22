@@ -209,6 +209,11 @@
                         <i class="fa fa-check" jsf:rendered="#{position.routeChangeIndicator}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['primary']}"
+                              styleClass="image">
+                        <i class="fa fa-check icon" jsf:rendered="#{position.primaryPosition}"/>
+                    </p:column>
+
                     <p:column styleClass="action"
                               rendered="#{accessLevels.canDelete() and not cargoMovementEditor.approved and not cargoMovementEditor.hasLinkedDocuments}">
                         <p:commandLink action="#{cargoMovementEditor.removePosition(position)}"
@@ -217,6 +222,7 @@
                                        update="positionsTable
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTon
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGross
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm
