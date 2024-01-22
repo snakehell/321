@@ -6,8 +6,10 @@ import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
@@ -73,6 +75,8 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
@@ -82,6 +86,8 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
+import static org.jooq.impl.DSL.max;
+import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
@@ -103,8 +109,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<String> DEPARTURE_POINTS = field("departure_points", String.class);
     private static final Field<Boolean> ADDITIONAL_DOCUMENTS_EXIST =
             field("additional_documents_exist", Boolean.class);
-    private static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS =
-            field("pb_route_telegram_numbers", String.class);
+    private static final Field<String> PB_ROUTE_TELEGRAM_NUMBERS = field("pb_route_telegram_numbers", String.class);
+    private static final Field<String> MIN_ROUTE_TELEGRAM_NUMBER = field("min_route_telegram_number", String.class);
+    private static final Field<String> MAX_ROUTE_TELEGRAM_NUMBER = field("max_route_telegram_number", String.class);
     private static final Field<String> MARKETS = field("markets", String.class);
     private static final Field<String> CUSTOMS_CARGO_DECLARATIONS = field("customs_cargo_declarations", String.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
@@ -173,8 +180,12 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                                 .otherwise("...").as(PRODUCERS),
                         transshipmentInfo.field(VOLUME_VALUE),
                         transshipmentInfo.field(CHILD_DOCUMENTS),
+                        transshipmentInfo.field(MIN_CHILD_DOCUMENT_DATE),
+                        transshipmentInfo.field(MAX_CHILD_DOCUMENT_DATE),
                         field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
                         positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS),
+                        positionsInfo.field(MIN_ROUTE_TELEGRAM_NUMBER),
+                        positionsInfo.field(MAX_ROUTE_TELEGRAM_NUMBER),
                         positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS),
                         field(exists(linkedNextTransshipmentActPositions)).as(HAS_LINKED_DOCUMENTS),
                         deletionInfo.field(DELETED))
@@ -214,7 +225,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .orElse(BigDecimal.ZERO);
                     BigDecimal transshipmentVolume = Optional.ofNullable(r.get(transshipmentInfo.field(VOLUME_VALUE)))
                             .orElse(BigDecimal.ZERO);
-                    String childDocuments = r.get(transshipmentInfo.field(CHILD_DOCUMENTS));
                     BigDecimal remains = volume.subtract(transshipmentVolume);
                     Operation operation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
 
@@ -223,6 +233,18 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     ReportDataType dataType = actType.getActionType() == ActionType.RECEIPT
                             ? ReportDataType.RECEIPT_TRANSSHIPMENT
                             : ReportDataType.TRANSSHIPMENT;
+
+                    RouteTelegramNumberReportDto routeTelegram = RouteTelegramNumberReportDto.builder()
+                            .fullNumber(r.get(PB_ROUTE_TELEGRAM_NUMBERS))
+                            .minNumber(r.get(MIN_ROUTE_TELEGRAM_NUMBER))
+                            .maxNumber(r.get(MAX_ROUTE_TELEGRAM_NUMBER))
+                            .build();
+
+                    ChildDocumentsReportDto childDocuments = ChildDocumentsReportDto.builder()
+                            .documentsInfo(r.get(transshipmentInfo.field(CHILD_DOCUMENTS)))
+                            .minDocumentDate(r.get(transshipmentInfo.field(MIN_CHILD_DOCUMENT_DATE)))
+                            .maxDocumentDate(r.get(transshipmentInfo.field(MAX_CHILD_DOCUMENT_DATE)))
+                            .build();
 
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
@@ -248,11 +270,11 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .destinationPoint(buildRouteNode(r, destinationPoint))
                             .manufacturerName(r.get(PRODUCERS))
                             .additionalDocumentsExist(r.get(ADDITIONAL_DOCUMENTS_EXIST))
-                            .routeTelegramNumbers(r.get(PB_ROUTE_TELEGRAM_NUMBERS))
+                            .routeTelegramNumbers(routeTelegram)
                             .customsCargoDeclaration(r.get(positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS)))
                             .hasLinkedDocuments(r.get(HAS_LINKED_DOCUMENTS))
                             .deleted(r.get(DELETED))
-                            .childDocument(childDocuments)
+                            .childDocuments(childDocuments)
                             .remains(remains)
                             .build();
                 });
@@ -269,6 +291,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     countDistinct(ROUTE_NODES.ID).as(DEPARTURE_POINTS_COUNT),
                     groupConcatDistinct(ROUTE_NODES.NAME).separator(System.lineSeparator()).as(DEPARTURE_POINTS),
                     groupConcatDistinct(SHIPMENTS.SALES_MARKET).separator("; ").as(MARKETS),
+                    min(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER).as(MIN_ROUTE_TELEGRAM_NUMBER),
+                    max(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER).as(MAX_ROUTE_TELEGRAM_NUMBER),
                     groupConcatDistinct(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
                         .orderBy(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
                         .separator("; ")
@@ -305,7 +329,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         nextActs.NUMBER,
                         inline(" от "),
                         field("to_char({0}, 'DD.MM.YYYY')", nextActs.DATE)))
-                        .separator("; ").as(CHILD_DOCUMENTS))
+                        .separator("; ").as(CHILD_DOCUMENTS),
+                min(nextActs.DATE).as(MIN_CHILD_DOCUMENT_DATE),
+                max(nextActs.DATE).as(MAX_CHILD_DOCUMENT_DATE))
                 .from(nextActPositions)
                 .join(nextActs)
                     .on(nextActPositions.ACT_ID.eq(nextActs.ID))
