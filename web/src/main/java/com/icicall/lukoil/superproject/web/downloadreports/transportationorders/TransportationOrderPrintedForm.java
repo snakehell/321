@@ -69,6 +69,21 @@ public class TransportationOrderPrintedForm {
     @Builder.Default
     String executivePhoneNumber = DEFAULT_VALUE;
 
+    @Builder.Default
+    int singleTemplateDefaultRows = 40;
+
+    @Builder.Default
+    int singleTemplateDefaultCols = 3;
+
+    @Builder.Default
+    int multipleTemplateDefaultRows = 34;
+
+    @Builder.Default
+    int multipleTemplateCreationDefaultCols = 5;
+
+    @Builder.Default
+    int multipleTemplateCorrectionDefaultCols = 7;
+
     @Value
     @Builder
     public static class TransportationOrderPrintedFormItem {
