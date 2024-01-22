@@ -32,7 +32,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     ReportDataType dataType;
     ShipmentConditionDto shipmentCondition;
     String shipmentConditionName;
-    String routeTelegramNumbers;
+    RouteTelegramNumberReportDto routeTelegramNumbers;
     String number;
     LocalDate date;
     CargoType cargoType;
@@ -53,7 +53,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     Integer tankerId;
     boolean deleted;
     boolean hasLinkedDocuments;
-    String childDocument;
+    ChildDocumentsReportDto childDocuments;
     BigDecimal remains;
     BigDecimal documentValue;
 

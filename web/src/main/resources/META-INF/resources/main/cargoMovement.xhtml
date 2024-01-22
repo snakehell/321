@@ -636,7 +636,8 @@
                                   styleClass="image
                                               #{columnVisibilityController.visible
                                                                     ? ''
-                                                                    : 'ui-helper-hidden'}">
+                                                                    : 'ui-helper-hidden'}"
+                                  sortBy="#{item.approvalStatus}">
                             <i class="fa fa-pencil-square-o status-draft"
                                title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.approvalStatus)}"
                                jsf:rendered="#{item.approvalStatus == ApprovalStatus.DRAFT}"/>
@@ -762,15 +763,19 @@
                         <p:column id="routeTelegramNumber"
                                   headerText="#{applicationBundle['routeTelegramNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('routeTelegramNumber')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.routeTelegramNumbers}"/>
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortFunction="#{cargoMovementSortHelper.sortRouteTelegramNumbers}"
+                                  sortBy="#{item}">
+                            <h:outputText value="#{item.routeTelegramNumbers.fullNumber}"/>
                         </p:column>
 
                         <p:column id="childDocument"
                                   headerText="#{applicationBundle['childDocument']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('childDocument')}"
-                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{item.childDocument}"/>
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
+                                  sortFunction="#{cargoMovementSortHelper.sortChildDocuments}"
+                                  sortBy="#{item.childDocuments}">
+                            <h:outputText value="#{item.childDocuments.documentsInfo}"/>
                         </p:column>
 
                         <p:column id="remains"
@@ -786,7 +791,8 @@
                         <p:column id="gtd"
                                   headerText="#{applicationBundle['gtd']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('gtd')}"
-                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.customsCargoDeclaration}">
                             <h:outputText value="#{item.customsCargoDeclaration}"/>
                         </p:column>
 
@@ -795,7 +801,9 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('shipmentRequest')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
                                               or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortFunction="#{cargoMovementSortHelper.sortShipmentRequests}"
+                                  sortBy="#{item.salesOrder}">
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.salesOrder)}"/>
                         </p:column>
                     </p:dataTable>

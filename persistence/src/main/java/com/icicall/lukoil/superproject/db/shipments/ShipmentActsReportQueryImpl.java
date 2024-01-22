@@ -4,8 +4,10 @@ import com.icicall.lukoil.superproject.application.shipments.ShipmentActsReportQ
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -22,7 +24,6 @@ import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
-import org.jooq.Record3;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,11 +53,15 @@ import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsView
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
+import static org.jooq.impl.DSL.max;
+import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
@@ -105,7 +110,9 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         departurePoint.NAME,
                         COUNTERPARTIES.NAME,
                         receiptInfo.field(RECEIPT_VALUE).as(RECEIPT_VALUE),
-                        receiptInfo.field(CHILD_DOCUMENTS))
+                        receiptInfo.field(CHILD_DOCUMENTS),
+                        receiptInfo.field(MIN_CHILD_DOCUMENT_DATE),
+                        receiptInfo.field(MAX_CHILD_DOCUMENT_DATE))
                 .from(SHIPMENTS)
                 .join(SHIPMENT_CONDITIONS).on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .leftJoin(TANKERS).on(SHIPMENTS.TANKER_ID.eq(TANKERS.ID))
@@ -123,6 +130,16 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                     BigDecimal shippedVolume = Optional.ofNullable(r.get(receiptInfo.field(RECEIPT_VALUE)))
                             .orElse(BigDecimal.ZERO);
                     BigDecimal remains = volume.subtract(shippedVolume);
+
+                    RouteTelegramNumberReportDto routeTelegram = RouteTelegramNumberReportDto.builder()
+                            .fullNumber(r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER))
+                            .build();
+
+                    ChildDocumentsReportDto childDocuments = ChildDocumentsReportDto.builder()
+                            .documentsInfo(r.get(receiptInfo.field(CHILD_DOCUMENTS)))
+                            .minDocumentDate(r.get(receiptInfo.field(MIN_CHILD_DOCUMENT_DATE)))
+                            .maxDocumentDate(r.get(receiptInfo.field(MAX_CHILD_DOCUMENT_DATE)))
+                            .build();
 
                     return CargoMovementReportDto.builder()
                             .id(r.get(SHIPMENTS.ID))
@@ -142,14 +159,14 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .destinationPoint(buildRouteNode(r, destinationPoint))
                             .manufacturerName(r.get(COUNTERPARTIES.NAME))
                             .customsCargoDeclaration(r.get(SHIPMENTS.CCD))
-                            .routeTelegramNumbers(r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER))
-                            .childDocument(r.get(receiptInfo.field(CHILD_DOCUMENTS)))
+                            .routeTelegramNumbers(routeTelegram)
+                            .childDocuments(childDocuments)
                             .remains(remains)
                             .build();
                 });
     }
 
-    private Table<Record3<UUID, BigDecimal, String>> buildReceiptInfo() {
+    private Table<? extends Record> buildReceiptInfo() {
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
@@ -160,7 +177,9 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         TRANSSHIPMENT_ACTS.NUMBER,
                         inline(" от "),
                         field("to_char({0}, 'DD.MM.YYYY')", TRANSSHIPMENT_ACTS.DATE)))
-                        .separator("; ").as(CHILD_DOCUMENTS))
+                        .separator("; ").as(CHILD_DOCUMENTS),
+                min(TRANSSHIPMENT_ACTS.DATE).as(MIN_CHILD_DOCUMENT_DATE),
+                max(TRANSSHIPMENT_ACTS.DATE).as(MAX_CHILD_DOCUMENT_DATE))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(UOMS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
