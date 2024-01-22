@@ -437,7 +437,8 @@
 
                             <i:inputText label="#{portalBundle['id']}"
                                          value="#{filters.id}"
-                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                          styleClass="col s12 m6 xl12"/>
                         </div>
                     </f:facet>
@@ -482,7 +483,8 @@
                             </i:popupHandle>
                         </i:toolbarItem>
 
-                        <i:toolbarItem rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}">
+                        <i:toolbarItem rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
                             <p:commandLink action="#{cargoMovementManager.approveSelectedDocuments()}"
                                            process="@this"
                                            title="#{applicationBundle['approveAllSelectedRows']}"
