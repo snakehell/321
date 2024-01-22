@@ -33,6 +33,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -219,6 +220,12 @@ public class TransshipmentActPlacementService {
                 .uom(uom)
                 .build();
 
+        List<AmountDto> additionalAmounts = new ArrayList<>();
+
+        if (KsssCodeConstants.Uom.TON.equals(uom.getCode())) {
+            additionalAmounts.add(amount);
+        }
+
         TransshipmentActDto transshipmentAct = TransshipmentActDto.builder()
                 .actType(actType)
                 .cargoType(CargoType.OIL)
@@ -231,6 +238,7 @@ public class TransshipmentActPlacementService {
                 .approvalStatus(ApprovalStatus.APPROVED)
                 .approvalStatusTimestamp(Instant.now())
                 .amount(amount)
+                .additionalAmounts(additionalAmounts)
                 .build();
 
         TransshipmentActPositionDto position = TransshipmentActPositionDto.builder()
@@ -238,6 +246,7 @@ public class TransshipmentActPlacementService {
                 .planBatch(planBatch)
                 .previousTransshipmentAct(previousTransshipmentAct)
                 .amount(amount)
+                .additionalAmounts(additionalAmounts)
                 .build();
 
         transshipmentAct.getPositions().add(position);
