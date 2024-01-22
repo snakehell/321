@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
@@ -43,6 +42,7 @@ import static java.util.stream.Collectors.toList;
 public class TransportationOrderService {
     RequestedEntitiesFindQuery<TransportationOrder> requestedEntitiesFindQuery;
     IntegrationResponseProcessableCheckQuery<TransportationOrder> integrationResponseProcessableCheckQuery;
+    MultipleTransportationOrderWithPreviousChangeNumberFindQuery multipleOrderWithPreviousChangeNumberFindQuery;
     TransportationOrders transportationOrders;
     TransportationOrderMapper transportationOrderMapper;
     PlanBatchService planBatchService;
@@ -111,7 +111,7 @@ public class TransportationOrderService {
         for (TransportationOrderDto transportationOrder : orders) {
             PlanBatchDto planBatch = transportationOrder.getPlanBatch();
 
-            if (placementConfig.getOperationType() == TransportationOrderOperationType.CREATION) {
+            if (placementConfig.isCreation()) {
                 int serialNumber = saved != null
                         ? saved.getSerialNumber() + 1
                         : getNextSerialNumber(planBatch.getTransportationContract().getId());
@@ -219,5 +219,24 @@ public class TransportationOrderService {
     public TransportationOrder getTransportationOrderFor(@NonNull String servicePaymentId) {
         return transportationOrders.findTransportationOrderBy(servicePaymentId)
                 .orElseThrow(() -> new NoSuchElementException("Unknown service payment id " + servicePaymentId));
+    }
+
+    /**
+     * Поиск заказа с предпоследним номером изменения в рамках всех заказов,
+     * входящих во множественную выгрузку при его формировании.<br>
+     *<br>
+     * Требуется для того, чтобы в выгружаемом документе иметь возможность указать предпоследний исходящий номер заказа,
+     * поскольку в {@link TransportationOrderDto} поле {@code previousTransportationOrder}
+     * является предыдущей версией по серийному номеру, а по факту последний корректировочный заказ
+     * для множественного типа может иметь другой серийный номер, т.к. сделан для другой ПП,
+     * поэтому требуется делать запрос в БД.
+     *
+     * @param outgoingNumber Номер исходящего письма (одинаковый для всех заказов)
+     * @return Транспортный заказ, входящий во множественную выгрузку с предпоследним номером изменения,
+     *         иначе {@link Optional#empty()}.
+     */
+    public Optional<TransportationOrderDto> findOrderWithPreviousChangeNumberByOutgoingNumber(
+            @NonNull Integer outgoingNumber) {
+        return multipleOrderWithPreviousChangeNumberFindQuery.perform(outgoingNumber);
     }
 }

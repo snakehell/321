@@ -63,24 +63,46 @@ public class TransportationOrderPrintedForm {
     @Builder.Default
     AttorneyPrintedForm attorney = DEFAULT_ATTORNEY;
 
+    /**
+     * ФИО ответственного исполнителя: Иванов Иван Иванович.
+     */
     @Builder.Default
     String executive = DEFAULT_VALUE;
 
+    /**
+     * Номер телефона ответственного исполнителя.
+     */
     @Builder.Default
     String executivePhoneNumber = DEFAULT_VALUE;
 
+    /**
+     * Минимальное количество строк для корректной работы области печати.
+     */
     @Builder.Default
     int singleTemplateDefaultRows = 40;
 
+    /**
+     * Минимальное количество колонок для корректной работы области печати.
+     */
     @Builder.Default
     int singleTemplateDefaultCols = 3;
 
+    /**
+     * Минимальное количество строк для корректной работы области печати.
+     */
     @Builder.Default
     int multipleTemplateDefaultRows = 34;
 
+    /**
+     * Минимальное количество колонок для корректной работы области печати.
+     */
     @Builder.Default
     int multipleTemplateCreationDefaultCols = 5;
 
+    /**
+     * Минимальное количество колонок для корректной работы области печати.
+     * Во множественном заказе при корректировке добавляются еще 2 колонки, поэтому учитываются 7 колонок.
+     */
     @Builder.Default
     int multipleTemplateCorrectionDefaultCols = 7;
 
@@ -310,15 +332,38 @@ public class TransportationOrderPrintedForm {
         String currentDate = DEFAULT_VALUE;
 
         /**
-         * Исходящий номер письма.
-         * Формат: Н-07-12 (Н-07-12/1 при корректировке),
-         * где Н или Н/ПР - тип груза,
-         * 07 - месяц формирования заказа,
-         * 12 - исходящий номер письма,
+         * Исходящий номер письма.<br>
+         * <br>
+         * Для одиночных заказов:<br>
+         * Формат: Н-07-12 (Н-07-12/1 при корректировке),<br>
+         * Н или Н/ПР - тип груза,<br>
+         * 07 - месяц формирования заказа,<br>
+         * 12 - исходящий номер письма,<br>
+         * /1 - версия корректировки заказа.<br>
+         *<br>
+         * Для множественных заказов:<br>
+         * Формат: н/пр - 07 - 12 (н/пр - 07 - 12/1 при корректировке),<br>
+         * н/пр - тип груза,<br>
+         * 07 - месяц формирования заказа,<br>
+         * 12 - исходящий номер письма,<br>
          * /1 - версия корректировки заказа.
          */
         @Builder.Default
         String outgoingNumberFull = DEFAULT_VALUE;
+
+        /**
+         * Исходящий номер письма предыдущего заказа такого же формата, как в поле {@code outgoingNumberFull}.
+         * Применимо к множественным заказам, где необходимо указать предыдущий номер и дату исходящего номера.
+         */
+        @Builder.Default
+        String previousOrderOutgoingNumberFull = DEFAULT_VALUE;
+
+        /**
+         * Дата исходящего номера письма предыдущего заказа.
+         * Применимо к множественным заказам, где необходимо указать предыдущий номер и дату исходящего номера.
+         */
+        @Builder.Default
+        String previousOrderOutgoingDate = DEFAULT_VALUE;
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

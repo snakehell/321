@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
 import com.icicall.ideal.idealfaces.el.Functions;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -31,6 +30,7 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.util.Comparator.comparing;
@@ -73,16 +73,28 @@ public class TransportationOrderPrintedFormBuilder {
 
         CargoType cargoType = transportationOrder.getPlanBatch().getCargoType();
 
-        return TransportationOrderPrintedFormHeaderInfo.builder()
+        var headerBuilder = TransportationOrderPrintedFormHeaderInfo.builder()
                 .planBatchNumber(transportationOrder.getPlanBatch().getId().toString())
                 .shippingPeriod(buildShippingPeriod(transportationOrder.getShippingPeriod()))
                 .consignor(transportationOrder.getConsignor().getName())
                 .cargoType(buildCargoType(cargoType))
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
-                .currentDate(DateUtils.getDateFormatter().format(LocalDate.now()))
-                .outgoingNumberFull(buildOutgoingNumberFull(cargoType, transportationOrder))
-                .build();
+                .currentDate(getDateFormatter().format(LocalDate.now()))
+                .outgoingNumberFull(buildOutgoingNumberFull(cargoType, transportationOrder));
+
+        if (transportationOrder.getTransportationOrderType() == TransportationOrderType.MULTIPLE) {
+            var prevOrder = holder.getOrderWithPreviousChangeNumber();
+
+            if (prevOrder != null) {
+                headerBuilder.previousOrderOutgoingNumberFull(
+                        buildOutgoingNumberFull(cargoType, prevOrder));
+                headerBuilder.previousOrderOutgoingDate(
+                        getDateFormatter().format(prevOrder.getOutgoingNumberDate()));
+            }
+        }
+
+        return headerBuilder.build();
     }
 
     private String buildShippingPeriod(YearMonth shippingPeriod) {
@@ -113,9 +125,17 @@ public class TransportationOrderPrintedFormBuilder {
                 ? String.format("/%s", transportationOrder.getChangeNumber())
                 : "";
 
+        if (transportationOrder.getTransportationOrderType() == TransportationOrderType.MULTIPLE) {
+            return String.format("%s - %s - %s%s",
+                    cargoTypeShort.toLowerCase(),
+                    getDateFormatter(DatePattern.MM).format(shippingPeriod),
+                    outgoingNumber,
+                    orderChangeNumber);
+        }
+
         return String.format("%s-%s-%s%s",
                 cargoTypeShort,
-                DateUtils.getDateFormatter(DatePattern.MM).format(shippingPeriod),
+                getDateFormatter(DatePattern.MM).format(shippingPeriod),
                 outgoingNumber,
                 orderChangeNumber);
     }
@@ -156,9 +176,9 @@ public class TransportationOrderPrintedFormBuilder {
                 .exporter(extractField(transportationOrder.getExporter(), CounterpartyDto::getName))
                 .portPositionNumber(transportationOrder.getPortPositionNumber())
                 .shippingDateSince(extractField(transportationOrder.getShippingDateSince(),
-                        date -> DateUtils.getDateFormatter().format(date), ""))
+                        date -> getDateFormatter().format(date), ""))
                 .shippingDateTill(extractField(transportationOrder.getShippingDateTill(),
-                        date -> DateUtils.getDateFormatter().format(date), ""))
+                        date -> getDateFormatter().format(date), ""))
                 .export(transportationOrder.getMarket() == Market.EXPORT)
                 .sea(isSea(transportationOrder.getPlanBatch()))
                 .notes(transportationOrder.getNotes())

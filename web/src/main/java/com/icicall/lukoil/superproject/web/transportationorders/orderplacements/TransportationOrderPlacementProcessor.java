@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.transportationorders.orderplacements
 
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
@@ -16,6 +17,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
@@ -23,6 +25,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderPlacementProcessor {
+    TransportationOrderService transportationOrderService;
     UserService userService;
 
     public TransportationOrderPlacementHolder prepareToDownloadTransportationOrders(
@@ -37,7 +40,7 @@ public class TransportationOrderPlacementProcessor {
             TransportationOrderPlacementConfig placementConfig,
             ConsigneeNamingHelper consigneeNamingHelper,
             boolean isDraft) {
-        var holders = buildHolders(placedOrders);
+        var holders = buildHolders(placedOrders, placementConfig, isDraft);
 
         var transportationOrderPrintedFormBuilder = new TransportationOrderPrintedFormBuilder(
                 holders, placementConfig.getTransportationOrderPlacementBundle(), consigneeNamingHelper);
@@ -47,11 +50,38 @@ public class TransportationOrderPlacementProcessor {
         return new TransportationOrderPlacementHolder(placedOrders, printedForm, isDraft);
     }
 
-    private List<TransportationOrderPrintedFormHolder> buildHolders(List<TransportationOrderDto> placedOrders) {
+    private List<TransportationOrderPrintedFormHolder> buildHolders(List<TransportationOrderDto> placedOrders,
+                                                                    TransportationOrderPlacementConfig placementConfig,
+                                                                    boolean isDraft) {
+        var previousOrderFromMultiple = !isDraft && placementConfig.isMultipleCorrection()
+                ? getPreviousOrderWithMultipleType(placedOrders)
+                : null;
+
         return placedOrders
                 .stream()
-                .map(TransportationOrderPrintedFormHolder::of)
+                .map(order -> TransportationOrderPrintedFormHolder.of(order, previousOrderFromMultiple))
                 .collect(Collectors.toList());
+    }
+
+    private TransportationOrderDto getPreviousOrderWithMultipleType(List<TransportationOrderDto> placedOrders) {
+        var placedOrder = placedOrders.stream()
+                .findAny()
+                .orElseThrow(() -> new IllegalStateException("Transportation order is not present"));
+
+        var outgoingNumber = placedOrder.getOutgoingNumber();
+        var changeNumber = placedOrder.getChangeNumber();
+
+        return findTransportationOrderWithPreviousChangeNumber(placedOrders, changeNumber - 1)
+                .or(() -> transportationOrderService.findOrderWithPreviousChangeNumberByOutgoingNumber(outgoingNumber))
+                .orElseThrow(() -> new IllegalStateException("Previous transportation order is not present"));
+    }
+
+    private Optional<TransportationOrderDto> findTransportationOrderWithPreviousChangeNumber(
+            List<TransportationOrderDto> placedOrders, int changeNumber) {
+        return placedOrders.stream()
+                .map(TransportationOrderDto::getPreviousTransportationOrder)
+                .filter(previousOrder -> previousOrder.getChangeNumber() == changeNumber)
+                .findAny();
     }
 
     public TransportationOrderPlacementConfig getPlacementConfig(
