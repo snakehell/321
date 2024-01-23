@@ -183,7 +183,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         fillAvailableUoms();
         updateGeneralFields();
         fillAvailableAdditionalDocumentTypes();
-        updateBarrelsByOilDensityMassConversionTable();
         positionEditor.close();
     }
 
@@ -344,8 +343,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                     .filter(Objects::nonNull)
                     .reduce(BigDecimal::add)
                     .orElse(null);
-
-            updateBarrelsByOilDensityMassConversionTable();
         }
     }
 
@@ -486,6 +483,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     private void fillVolumes() {
         if (transshipmentAct.getAmount() != null && transshipmentAct.getAmount().getValue() != null) {
             volumeTon = transshipmentAct.getAmount().getValue();
+        } else if (!transshipmentAct.getPositions().isEmpty()) {
+            countVolumesFromPositions();
         } else {
             volumeTon = null;
         }
@@ -941,6 +940,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         updateGeneralFields();
         updateTankerAndTransshipmentPoint();
         countVolumesFromPositions();
+        updateBarrelsByOilDensityMassConversionTable();
     }
 
     private void updateTankerAndTransshipmentPoint() {
