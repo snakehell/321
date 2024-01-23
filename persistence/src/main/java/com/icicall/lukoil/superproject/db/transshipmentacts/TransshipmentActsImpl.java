@@ -368,33 +368,6 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
-    public Collection<TransshipmentActPosition> getActPositionsForVolumes(Set<UUID> actsIds) {
-        com.icicall.lukoil.superproject.db.tables.TransshipmentActs previousActs = TRANSSHIPMENT_ACTS
-                .as("previous_acts");
-        com.icicall.lukoil.superproject.db.tables.TransshipmentActs currentActs = TRANSSHIPMENT_ACTS
-                .as("current_acts");
-
-        TransshipmentActTypes previousActsTypes = TRANSSHIPMENT_ACT_TYPES.as("previous_acts_types");
-        TransshipmentActTypes currentActsTypes = TRANSSHIPMENT_ACT_TYPES.as("current_acts_types");
-
-        val query = jooq.create()
-                .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(currentActs).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(currentActs.ID))
-                .join(currentActsTypes).on(currentActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(currentActsTypes.ID))
-                .join(previousActs).on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousActs.ID))
-                .join(previousActsTypes).on(previousActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(previousActsTypes.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.in(actsIds)
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE))
-                        .and(currentActsTypes.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
-                        .and(currentActsTypes.OUTSIDE.isFalse())
-                        .and(previousActsTypes.ACTION_TYPE.eq(ActionType.RECEIPT.name()))
-                        .and(previousActsTypes.OUTSIDE.isFalse()));
-
-        return jooq.fetch(query, TransshipmentActPosition.class);
-    }
-
-    @Override
     public boolean isExists(TransshipmentActSearchCriteria searchCriteria) {
         val query = jooq.create()
                 .select()
@@ -406,8 +379,8 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
-    public Collection<TransshipmentActPosition> getNextActPositions(Collection<UUID> shipmentIds,
-                                                                    boolean transshipmentFromShipment) {
+    public Collection<TransshipmentActPosition> getNextActsPositions(Collection<UUID> shipmentIds,
+                                                                     boolean transshipmentFromShipment) {
         Condition condition;
 
         if (transshipmentFromShipment) {
@@ -417,6 +390,37 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         }
 
         val query = buildNextActPositionsRequest(shipmentIds, condition);
+        return jooq.fetch(query, TransshipmentActPosition.class);
+    }
+
+    @Override
+    public Collection<TransshipmentActPosition> getNextActsPositions(Set<UUID> actsIds) {
+        com.icicall.lukoil.superproject.db.tables.TransshipmentActs previousActs = TRANSSHIPMENT_ACTS
+                .as("previous_acts");
+        com.icicall.lukoil.superproject.db.tables.TransshipmentActs currentActs = TRANSSHIPMENT_ACTS
+                .as("current_acts");
+
+        TransshipmentActTypes previousActsTypes = TRANSSHIPMENT_ACT_TYPES.as("previous_acts_types");
+        TransshipmentActTypes currentActsTypes = TRANSSHIPMENT_ACT_TYPES.as("current_acts_types");
+
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(currentActs)
+                .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(currentActs.ID))
+                .join(currentActsTypes)
+                .on(currentActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(currentActsTypes.ID))
+                .join(previousActs)
+                .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousActs.ID))
+                .join(previousActsTypes)
+                .on(previousActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(previousActsTypes.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.in(actsIds)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE))
+                        .and(currentActsTypes.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
+                        .and(currentActsTypes.OUTSIDE.isFalse())
+                        .and(previousActsTypes.ACTION_TYPE.eq(ActionType.RECEIPT.name()))
+                        .and(previousActsTypes.OUTSIDE.isFalse()));
+
         return jooq.fetch(query, TransshipmentActPosition.class);
     }
 

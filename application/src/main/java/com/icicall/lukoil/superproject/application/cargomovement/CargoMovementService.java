@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.PositionRemainsCalculationGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionsResultDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
@@ -40,7 +41,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -126,7 +126,7 @@ public class CargoMovementService {
                                                                               boolean transshipmentFromShipment) {
         UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
         val shipmentsRelatedPositions =
-                shipmentService.getNextActPositions(ids, transshipmentFromShipment);
+                shipmentService.getNextActsPositions(ids, transshipmentFromShipment);
         ShipmentSearchCriteria searchCriteria = ShipmentSearchCriteria.builder()
                 .ids(ids)
                 .build();
@@ -190,25 +190,16 @@ public class CargoMovementService {
                                                                          TransshipmentActTypeDto actType,
                                                                          BigDecimal totalMass,
                                                                          ShipmentConditionDto shipmentCondition) {
-        Set<UUID> actsIds = acts.stream()
+        var positions = buildPositionsWithInitialVolumes(acts, tankerloadPosition, actType, shipmentCondition);
+
+        var actsIds = acts.stream()
                 .map(TransshipmentActDto::getId)
                 .collect(Collectors.toSet());
 
-        Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData =
-                transshipmentActService.getPositionVolumes(actsIds);
-
-        List<TransshipmentActPositionDto> positions =
-                buildPositionsWithInitialVolumes(acts, tankerloadPosition, actType, shipmentCondition);
-
-        positions = countPositionsVolumes(positions, volumeData);
+        positions = calculatePositionsVolumes(actsIds, positions);
 
         if (totalMass != null) {
-            positions.sort(Comparator.<TransshipmentActPositionDto, LocalDate>comparing(
-                    p -> p.getPreviousTransshipmentAct().getDate())
-                    .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
-                    .thenComparing(p -> p.getShipment() != null
-                            ? p.getShipment().getVehicleNumber()
-                            : null, nullsLast(naturalOrder())));
+            positions.sort(fifoPositionComparator());
 
             BigDecimal positionsTotalAmount = positions.stream()
                     .map(TransshipmentActPositionDto::getAmount)
@@ -285,33 +276,89 @@ public class CargoMovementService {
                 .collect(Collectors.toList());
     }
 
-    private List<TransshipmentActPositionDto> countPositionsVolumes(List<TransshipmentActPositionDto> positions,
-                                               Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData) {
-        return positions.stream()
-                .peek(p -> setVolumeToPositions(volumeData, p))
-                .filter(p -> getPositionVolumeTon(p).signum() > 0)
+    /**
+     * Метод расчета остатка позиции на основе их группировки по акту, первичной отгрузке и излишку.
+     *
+     * @param actsIds      идентификаторы актов, на основе которых создаем новую запись
+     * @param positions    список первоначальных позиций с нерассчитанным остатком
+     * @return список позиций с рассчитанным остатком
+     */
+    private List<TransshipmentActPositionDto> calculatePositionsVolumes(Set<UUID> actsIds,
+                                                                        List<TransshipmentActPositionDto> positions) {
+        // Формируем группы позиций, принадлежащих одному акту,
+        // у которых совпадают первичная отгрузка и излишек.
+        var groups = positions.stream()
+                .map(PositionRemainsCalculationGroup::new)
+                .collect(Collectors.toSet());
+
+        var nextActsPositions = transshipmentActService.getNextActsPositions(actsIds);
+
+        groups.forEach(group -> {
+            // Получаем список текущих позиций, принадлежащих группе
+            group.getCurrentPositions()
+                    .addAll(filterPositionsByGroup(group, positions));
+
+            // Получаем список позиций "следующего" плеча, принадлежащих группе
+            group.getNextPositions()
+                    .addAll(filterPositionsByGroup(group, nextActsPositions));
+
+            // Формируем список полностью отгруженных позиций,
+            // для неотгруженных считаем их остаток
+            if (group.getShippedVolume() != null) {
+
+                group.getCurrentPositions().sort(fifoPositionComparator());
+
+                BigDecimal remainingShippedVolume = group.getShippedVolume();
+                List<TransshipmentActPositionDto> shippedPositions = new ArrayList<>();
+
+                for (TransshipmentActPositionDto position : group.getCurrentPositions()) {
+                    BigDecimal positionAmount = position.getAmount().getValue();
+                    if (remainingShippedVolume.compareTo(positionAmount) >= 0) {
+                        // Отгружено достаточно для полной отгрузки позиции
+                        shippedPositions.add(position);
+                        remainingShippedVolume = remainingShippedVolume.subtract(positionAmount);
+                    } else {
+                        // Отгружено недостаточно, записываем остаток
+                        position.setAmount(AmountDto.builder()
+                                .value(positionAmount.subtract(remainingShippedVolume))
+                                .uom(position.getAmount().getUom())
+                                .build());
+                        break;
+                    }
+                }
+
+                // Убираем из рассмотрения полносью отгруженные позиции
+                group.getCurrentPositions()
+                        .removeAll(shippedPositions);
+            }
+        });
+
+        return groups.stream()
+                .flatMap(g -> g.getCurrentPositions().stream())
                 .collect(Collectors.toList());
     }
 
-    private void setVolumeToPositions(Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData,
-                                      TransshipmentActPositionDto position) {
-        BigDecimal currentVolume = position.getAmount()
-                .getValue()
-                .multiply(UomUtils.getConversionRate(position.getAmount().getUom().getCode(),
-                        KsssCodeConstants.Uom.TON));
-
-        BigDecimal volumeToSubtract = calcVolumeToSubtractBasedOnShipment(position, volumeData);
-
-        BigDecimal newVolume = currentVolume.subtract(volumeToSubtract);
-        position.setAmount(buildAmount(newVolume, KsssCodeConstants.Uom.TON));
+    /**
+     * Метод фильтрации списка позиций, принадлежаших заданной группе.
+     *
+     * @param group        группа позиций
+     * @param positions    полный список позиций
+     * @return список позиций, принадлежащих группе
+     */
+    private List<TransshipmentActPositionDto> filterPositionsByGroup(PositionRemainsCalculationGroup group,
+                                                                     List<TransshipmentActPositionDto> positions) {
+        return positions.stream()
+                .filter(p -> group.equals(new PositionRemainsCalculationGroup(p)))
+                .collect(Collectors.toList());
     }
 
-    private BigDecimal getPositionVolumeTon(TransshipmentActPositionDto position) {
-        if (position.getAmount() == null) {
-            return BigDecimal.ZERO;
-        }
-        return position.getAmount()
-                .getValue();
+    private Comparator<TransshipmentActPositionDto> fifoPositionComparator() {
+        return Comparator.<TransshipmentActPositionDto, LocalDate>comparing(
+                p -> p.getPreviousTransshipmentAct().getDate())
+                    .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
+                    .thenComparing(p -> p.getShipment() != null
+                            ? p.getShipment().getVehicleNumber()
+                            : null, nullsLast(naturalOrder()));
     }
 
     private List<TransshipmentActDto> findLeftTransshipmentActs(
@@ -337,31 +384,6 @@ public class CargoMovementService {
         return acts.stream()
                 .filter(a -> !shipmentIds.contains(a.getId()))
                 .collect(Collectors.toList());
-    }
-
-    /**
-     * Данный метод используется для расчета массы позиции на основе первичной отгрузки (для нефтепродуктов).
-     */
-    private BigDecimal calcVolumeToSubtractBasedOnShipment(
-            TransshipmentActPositionDto position,
-            Map<TransshipmentActDto, List<TransshipmentActPositionDto>> volumeData) {
-        if (position.getShipment() == null) {
-            return BigDecimal.ZERO;
-        }
-
-        return volumeData.getOrDefault(position.getPreviousTransshipmentAct(), Collections.emptyList())
-                .stream()
-                .filter(d -> position.getShipment().equals(d.getShipment()) && !d.isDeleted())
-                .map(d -> d.getAmount().getValue())
-                .reduce(BigDecimal::add)
-                .orElse(BigDecimal.ZERO);
-    }
-
-    private AmountDto buildAmount(BigDecimal volume, String uomCode) {
-        return AmountDto.builder()
-                .value(volume)
-                .uom(uomService.getByCode(uomCode))
-                .build();
     }
 
     private AmountDto copy(AmountDto source) {

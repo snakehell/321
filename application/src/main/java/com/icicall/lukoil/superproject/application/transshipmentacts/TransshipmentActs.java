@@ -48,12 +48,12 @@ public interface TransshipmentActs {
 
     boolean hasEverBeenApproved(@NonNull UUID id);
 
-    Collection<TransshipmentActPosition> getActPositionsForVolumes(Set<UUID> actsIds);
-
     boolean isExists(TransshipmentActSearchCriteria searchCriteria);
 
-    Collection<TransshipmentActPosition> getNextActPositions(Collection<UUID> shipmentIds,
-                                                             boolean transshipmentFromShipment);
+    Collection<TransshipmentActPosition> getNextActsPositions(Set<UUID> actsIds);
+
+    Collection<TransshipmentActPosition> getNextActsPositions(Collection<UUID> shipmentIds,
+                                                              boolean transshipmentFromShipment);
 
     boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean transshipmentFromShipment);
 }
