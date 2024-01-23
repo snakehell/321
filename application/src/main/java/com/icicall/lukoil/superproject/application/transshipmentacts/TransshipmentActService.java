@@ -56,7 +56,6 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
@@ -560,12 +559,15 @@ public class TransshipmentActService {
      * Данный метод используется для поиска позиций документов отгрузки по id актов приема, которые являются предыдущим
      * плечом в позициях. Далее данная информация используется для расчета объемов позиций создаваемых документов
      * отгрузки на основе позиций актов приема и найденных позиций.
+     *
+     * @param actsIds      идентификаторы актов, являющиеся предыдущим плечом
+     * @return список позиций "следующих" плеч
      */
-    public Map<TransshipmentActDto, List<TransshipmentActPositionDto>> getPositionVolumes(Set<UUID> actsIds) {
-        Collection<TransshipmentActPosition> positions = transshipmentActs.getActPositionsForVolumes(actsIds);
-        return positions.stream()
+    public List<TransshipmentActPositionDto> getNextActsPositions(Set<UUID> actsIds) {
+        return transshipmentActs.getNextActsPositions(actsIds)
+                .stream()
                 .map(positionMapper::mapToDto)
-                .collect(Collectors.groupingBy(TransshipmentActPositionDto::getPreviousTransshipmentAct, toList()));
+                .collect(Collectors.toList());
     }
 
     //TODO Refactor this logic to be able to work with search only by additional document
