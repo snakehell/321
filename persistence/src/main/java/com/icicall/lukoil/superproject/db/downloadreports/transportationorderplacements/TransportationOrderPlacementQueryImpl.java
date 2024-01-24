@@ -4,9 +4,11 @@ import com.icicall.lukoil.superproject.application.downloadreports.transportatio
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementGroupRow;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.PlanBatchTypeConverter;
@@ -32,6 +34,7 @@ import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
 import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.CORRECTION;
 import static com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType.CREATION;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -147,6 +150,10 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         PlanBatchType planBatchType = row.get(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE, planBatchTypeConverter);
         ReadinessStatus readinessStatus = row.get(PLAN_BATCHES.READINESS_STATUS, readinessStatusConverter);
 
+        TransportationOrderDto lastUnloadedOrder = buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
+                transportationOrderTypeConverter);
+        Integer outgoingNumber = extractField(lastUnloadedOrder, TransportationOrderDto::getOutgoingNumber);
+
         return PlanBatchOrderPlacementDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
                 .planBatchType(planBatchType)
@@ -160,8 +167,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .consignor(row.get(CONSIGNOR.NAME))
                 .tariffPayer(row.get(TARIFF_PAYER.NAME))
                 .headLossCalculated(row.get(PLAN_BATCHES.HEAD_LOSS_CALCULATED))
-                .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
-                        transportationOrderTypeConverter))
+                .lastUnloadedOrder(lastUnloadedOrder)
+                .groupKey(buildGroupKey(row, outgoingNumber))
                 .build();
     }
 
@@ -171,6 +178,14 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         }
 
         return row.get(MATERIAL_TECHNICAL_RESOURCES.NAME);
+    }
+
+    private PlanBatchOrderPlacementGroupRow buildGroupKey(Record row, Integer outgoingNumber) {
+        return new PlanBatchOrderPlacementGroupRow(
+                row.get(CONSIGNOR.NAME),
+                row.get(TARIFF_PAYER.NAME),
+                row.get(PLAN_BATCHES.HEAD_LOSS_CALCULATED),
+                outgoingNumber);
     }
 
     private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria,

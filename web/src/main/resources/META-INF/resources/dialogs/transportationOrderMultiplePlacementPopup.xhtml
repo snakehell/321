@@ -59,7 +59,17 @@
                                      tableStyleClass="if-data-table highlight"
                                      emptyMessage="#{dataTableBundle['noData']}">
                             <p:headerRow groupBy="#{item.groupKey}">
-                                <p:column styleClass="group-row" colspan="8">
+                                <p:column styleClass="action">
+                                    <i:selectBooleanCheckbox value="#{item.groupKey.checkedGroup}">
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:planBatchReportCandidatesTable
+                                                        transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders"
+                                                listener="#{transportationOrderMultiplePlacementPopup.onGroupSelected(item.groupKey)}"
+                                                partialSubmit="true"/>
+                                    </i:selectBooleanCheckbox>
+                                </p:column>
+                                <p:column styleClass="group-row" colspan="7">
                                     <h:outputText value="#{applicationBundle['consignor']}:" styleClass="label"/> #{item.consignor}
                                     <h:outputText value="#{applicationBundle['transportationTariffPayer']}:" styleClass="label"/> #{item.tariffPayer}
                                     <h:outputText value="#{applicationBundle['lossesCalculation']}:" styleClass="label"/> #{item.headLossCalculated ? applicationBundle['onHead'] : applicationBundle['onTail']}
@@ -74,7 +84,9 @@
                                                          rendered="#{not item.draft}">
                                     <p:ajax event="change"
                                             process="@this"
-                                            update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders"
+                                            update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:planBatchReportCandidatesTable
+                                                    transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders"
+                                            listener="#{transportationOrderMultiplePlacementPopup.onGroupItemSelected(item.groupKey)}"
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </p:column>
@@ -124,15 +136,17 @@
                     <p:commandLink id="unloadTransportationOrders"
                                    value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
                                    action="#{transportationOrderMultiplePlacementPopup.placeOrders()}"
+                                   process="@this"
                                    styleClass="btn waves-effect waves-light">
                         <p:confirm header="#{messagesBundle['planBatchesInDraftStatusCannotBeSelectedToFormMultipleTransportationOrder']}"
                                    message="#{messagesBundle['areYouSureToContinueFormMultipleTransportationOrder']}"
                                    disabled="#{transportationOrderMultiplePlacementPopup.confirmationPopupDisabled}"/>
                     </p:commandLink>
                     <p:commandLink id="transportationOrderDraftButton"
-                                   styleClass="btn-small btn-outlined"
                                    value="#{applicationBundle['unloadTransportationOrderDraft']}"
                                    action="#{transportationOrderMultiplePlacementPopup.unloadMultipleTransportationOrdersAsDraft()}"
+                                   process="@this"
+                                   styleClass="btn-small btn-outlined"
                                    partialSubmit="true"/>
                     <p:commandLink id="hiddenDownloadMultiplePlacementOrder"
                                    ajax="false"

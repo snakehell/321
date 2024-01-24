@@ -7,12 +7,14 @@ import com.icicall.lukoil.superproject.application.transportationorders.transpor
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
+import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementGroupRow;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchToFormOrderModifyDeterminer;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
@@ -39,6 +41,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
@@ -85,9 +88,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
             prepareToCorrect(filters);
         }
 
-        items.stream()
-                .filter(item -> item.getId().equals(planBatchId))
-                .forEach(item -> item.setSelected(true));
+        checkSelectedItemFromGeneralTable(planBatchId);
 
         return true;
     }
@@ -123,8 +124,23 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 .sorted(Comparator.comparing(PlanBatchOrderPlacementDto::getId, Comparator.naturalOrder()))
                 .collect(Collectors.toList());
 
+        planBatches.stream()
+                .collect(Collectors.groupingBy(PlanBatchOrderPlacementDto::getGroupKey))
+                .forEach((key, value) -> value.forEach(planBatch -> planBatch.setGroupKey(key)));
+
         items.clear();
         items.addAll(planBatches);
+    }
+
+    private void checkSelectedItemFromGeneralTable(Integer planBatchId) {
+        var selectedItem = items.stream()
+                .filter(item -> item.getId().equals(planBatchId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Selected plan batch " + planBatchId + " not found"));
+
+        selectedItem.setSelected(true);
+
+        onGroupItemSelected(selectedItem.getGroupKey());
     }
 
     public void update() {
@@ -301,5 +317,23 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                 .flatMap(group -> items.stream()
                         .filter(item -> item.getGroupKey().equals(group)))
                 .noneMatch(PlanBatchOrderPlacementDto::isDraft);
+    }
+
+    public void onGroupItemSelected(PlanBatchOrderPlacementGroupRow groupRow) {
+        var allItemsSelected = filteredItemsByGroup(groupRow).allMatch(PlanBatchOrderPlacementDto::isSelected);
+
+        if (allItemsSelected || groupRow.isCheckedGroup()) {
+            groupRow.setCheckedGroup(!groupRow.isCheckedGroup());
+        }
+    }
+
+    public void onGroupSelected(PlanBatchOrderPlacementGroupRow groupRow) {
+        filteredItemsByGroup(groupRow).forEach(item -> item.setSelected(groupRow.isCheckedGroup()));
+    }
+
+    private Stream<PlanBatchOrderPlacementDto> filteredItemsByGroup(PlanBatchOrderPlacementGroupRow groupRow) {
+        return items.stream()
+                .filter(item -> item.getReadinessStatus() == ReadinessStatus.COMPLETE)
+                .filter(item -> item.getGroupKey().equals(groupRow));
     }
 }
