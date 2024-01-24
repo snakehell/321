@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumen
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.FieldNameConstants;
 
@@ -12,10 +13,11 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * Заказ на транспорт.
- * Содержит стоимость поставки и тариф по каждой транспортной услуге для каждого исполнителя (ОАО МН) на маршруте.
+ * Маршрутное поручение.
+ * Содержит текст документа «Маршрутное поручение» в формате ASCII и атрибуты документа.
  */
 @Data
+@NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldNameConstants
@@ -68,8 +70,15 @@ public class RouteTelegramDocumentDto implements UploadDocumentContentDto {
     String documentType;
 
     /**
-     * Текст документа.
+     * Поле с текстом документа.
      * Поле DOCUMENT.
+     */
+    @TemplateField(Fields.documentField)
+    String documentField;
+
+    /**
+     * Текст документа.
+     * Данные FPT.
      */
     @TemplateField(Fields.text)
     String text;
@@ -87,4 +96,8 @@ public class RouteTelegramDocumentDto implements UploadDocumentContentDto {
      */
     @TemplateField(Fields.changeDate)
     String changeDate;
+
+    public RouteTelegramDocumentDto(String orderId) {
+        this.orderId = orderId;
+    }
 }

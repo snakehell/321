@@ -1,18 +1,22 @@
 package com.icicall.lukoil.superproject.upload.files.importer;
 
+import com.icicall.lukoil.superproject.application.transportationorders.DocumentsExtractor;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.RouteTelegramDocument;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.parser.FileType;
 import com.icicall.lukoil.superproject.parser.Parser;
 import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
-import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -23,11 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
 import static org.springframework.util.StringUtils.getFilenameExtension;
 
@@ -38,6 +41,7 @@ public class UploadDocumentParseProcessor {
     ResourceBundle filesImporterMessagesBundle;
     ParsersFactory parsersFactory;
     TransportationOrderService transportationOrderService;
+    UploadConfigurationService uploadConfigurationService;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T extends UploadDocumentContentDto> UploadResult<Collection<T>> process(
@@ -52,11 +56,12 @@ public class UploadDocumentParseProcessor {
 
         if (found.isPresent()) {
             Parser parser = found.get();
+
             //TODO: refactor!!!
-            if (parser.processedFileType() == FileType.FPT
-                    && uploadDocumentEventDto.getDataType() == TN_PAYMENT_DOCUMENT) {
+            if (parser.processedFileType() == FileType.FPT) {
                 uploadConfigurations = buildFptUploadConfigurations(uploadDocumentEventDto);
             }
+
             Result<T> parsingResult = parser.parse(content, uploadConfigurations);
 
             parsingResult.getMessages()
@@ -99,29 +104,24 @@ public class UploadDocumentParseProcessor {
 
         if (found.isPresent()) {
             TransportationOrder transportationOrder = found.get();
-            Collection<UploadConfigurationValueDto> values = transportationOrder.getPaymentDocuments()
-                    .stream()
-                    .map(pd -> new UploadConfigurationValueDto(
-                            PaymentAssignmentDocumentDto.Fields.text,
-                            UploadConfigurationValueDto.Placement.ROWS,
-                            UploadConfigurationValueDto.SearchBinding.HEADER,
-                            pd.getDocumentField() == null
-                                    ? null
-                                    : Integer.valueOf(pd.getDocumentField()),
-                            null,
-                            null,
-                            Collections.emptyList()))
-                    .collect(Collectors.toList());
+            DataType dataType = uploadDocumentEventDto.getDataType();
 
-            return List.of((UploadConfigurationDto<T>) new UploadConfigurationDto<>(
-                    uploadDocumentEventDto.getDataType(),
-                    uploadDocumentEventDto.getDataType().name() + " FPT version",
-                    PaymentAssignmentDocumentDto.class,
-                    "Cp866",
-                    () -> new PaymentAssignmentDocumentDto(transportationOrder.getExternalCode()),
-                    values));
-        } else {
-            return Collections.emptyList();
+            if (dataType == TN_PAYMENT_DOCUMENT) {
+                return uploadConfigurationService.buildFptUploadConfigurations(
+                        uploadDocumentEventDto.getDataType(),
+                        DocumentsExtractor.get(transportationOrder.getDocuments(), PaymentDocument.class),
+                        PaymentAssignmentDocumentDto.Fields.text,
+                        () -> (T) new PaymentAssignmentDocumentDto(transportationOrder.getExternalCode()));
+            }
+
+            if (dataType == TN_MPDOC) {
+                return uploadConfigurationService.buildFptUploadConfigurations(
+                        uploadDocumentEventDto.getDataType(),
+                        DocumentsExtractor.get(transportationOrder.getDocuments(), RouteTelegramDocument.class),
+                        RouteTelegramDocumentDto.Fields.text,
+                        () -> (T) new RouteTelegramDocumentDto(transportationOrder.getExternalCode()));
+            }
         }
+        return Collections.emptyList();
     }
 }

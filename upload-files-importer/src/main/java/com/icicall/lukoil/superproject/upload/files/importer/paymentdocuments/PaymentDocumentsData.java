@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
+import com.icicall.lukoil.superproject.application.transportationorders.DocumentsExtractor;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -19,7 +20,7 @@ public class PaymentDocumentsData {
     Collection<PaymentDocument> updated;
 
     public PaymentDocumentsData(TransportationOrder transportationOrder) {
-        this(transportationOrder, transportationOrder.getPaymentDocuments());
+        this(transportationOrder, DocumentsExtractor.get(transportationOrder.getDocuments(), PaymentDocument.class));
     }
 
     public PaymentDocumentsData(TransportationOrder transportationOrder, Collection<PaymentDocument> paymentDocuments) {

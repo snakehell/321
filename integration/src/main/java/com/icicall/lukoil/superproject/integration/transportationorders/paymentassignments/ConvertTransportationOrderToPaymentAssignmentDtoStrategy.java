@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments;
 
+import com.icicall.lukoil.superproject.application.transportationorders.DocumentsExtractor;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderFieldMapper;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationordercodes.TransportationOrderCodeService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService;
@@ -62,11 +63,14 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
                 .stream()
                 .map(e -> {
                     TransportationOrder transportationOrder = e.getKey().getTransportationOrder();
-                    PaymentAssignmentDto paymentAssignmentDto =
-                            buildPaymentAssignment(transportationOrder, e.getKey().getCurrency(), exportResult);
+                    Collection<PaymentDocument> paymentDocuments = findPaymentDocuments(transportationOrder);
+                    PaymentAssignmentDto paymentAssignmentDto = buildPaymentAssignment(transportationOrder,
+                                    paymentDocuments,
+                                    e.getKey().getCurrency(),
+                                    exportResult);
                     paymentAssignmentDto.setPositions(e.getValue()
                             .stream()
-                            .map(p -> buildPosition(p, transportationOrder.getPaymentDocuments()))
+                            .map(p -> buildPosition(p, paymentDocuments))
                             .collect(Collectors.toList()));
 
                     return paymentAssignmentDto;
@@ -75,6 +79,7 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
     }
 
     private PaymentAssignmentDto buildPaymentAssignment(TransportationOrder transportationOrder,
+                                                        Collection<PaymentDocument> paymentDocuments,
                                                         Currency currency,
                                                         ExportResult.Builder exportResult) {
         PaymentAssignmentDto paymentAssignment = new PaymentAssignmentDto();
@@ -95,10 +100,13 @@ public class ConvertTransportationOrderToPaymentAssignmentDtoStrategy implements
         paymentAssignment.setDestinationPointCode(
                 fieldMapper.defineDestinationPoint(transportationOrder).get().getCode());
 
-        paymentAssignment.setPaymentDocuments(
-                buildPaymentDocuments(transportationOrder.getPaymentDocuments(), exportResult));
+        paymentAssignment.setPaymentDocuments(buildPaymentDocuments(paymentDocuments, exportResult));
 
         return paymentAssignment;
+    }
+
+    private Collection<PaymentDocument> findPaymentDocuments(TransportationOrder transportationOrder) {
+        return DocumentsExtractor.get(transportationOrder.getDocuments(), PaymentDocument.class);
     }
 
     private String findPaymentAssignmentCode(@NotNull TransportationOrder transportationOrder,

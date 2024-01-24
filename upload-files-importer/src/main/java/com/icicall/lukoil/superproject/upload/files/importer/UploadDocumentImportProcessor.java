@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
@@ -20,6 +21,7 @@ import com.icicall.lukoil.superproject.domain.main.transportationorders.Transpor
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActUploadImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.migration.TransshipmentActMigrationImporter;
@@ -33,10 +35,6 @@ import org.springframework.util.StringUtils;
 import java.util.Collection;
 import java.util.ResourceBundle;
 import java.util.UUID;
-
-import static com.icicall.lukoil.superproject.common.uploads.DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
-import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECEIPTS;
-import static com.icicall.lukoil.superproject.common.uploads.DataType.TRANSSHIPMENT_ACT_UPLOADS;
 
 @Service
 @RequiredArgsConstructor
@@ -110,7 +108,19 @@ public class UploadDocumentImportProcessor {
             } else {
                 importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
             }
-        } else if (dataType == TN_ROUTE_TELEGRAM_RECEIPTS) {
+        } else if (dataType == DataType.TN_MPDOC) {
+            Config<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData> config =
+                    importConfigFactory.routeTelegramDocumentImportConfiguration();
+
+            Status<RouteTelegramDocumentsData> status =
+                    importer.importData((Collection<RouteTelegramDocumentDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
+        } else if (dataType == DataType.TN_ROUTE_TELEGRAM_RECEIPTS) {
             Config<RouteTelegramReceiptDto, TransshipmentAct> config =
                     importConfigFactory.tnTransshipmentActImportConfiguration();
 
@@ -131,7 +141,7 @@ public class UploadDocumentImportProcessor {
                     importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, d.getId());
                 }
             });
-        } else if (dataType == TRANSSHIPMENT_ACT_UPLOADS) {
+        } else if (dataType == DataType.TRANSSHIPMENT_ACT_UPLOADS) {
             Collection<Status<TransshipmentAct>> statuses =
                     transshipmentActUploadImporter.doImport((Collection<TransshipmentActUploadDto>) data);
 
@@ -146,7 +156,7 @@ public class UploadDocumentImportProcessor {
                     importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, id);
                 }
             });
-        } else if (dataType == MIGRATION_TRANSSHIPMENT_ACT_UPLOADS) {
+        } else if (dataType == DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS) {
             Collection<Status<TransshipmentAct>> statuses =
                     transshipmentActMigrationImporter.doImport((Collection<TransshipmentActMigrationDto>) data);
 

@@ -57,7 +57,7 @@ public class FptParser extends AbstractParser {
 
             final int blockSize = size;
 
-            resultBuilder.addInfo("Конфигурация загрузки: individual");
+            resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
 
             uploadConfiguration.getValues()
                     .stream()

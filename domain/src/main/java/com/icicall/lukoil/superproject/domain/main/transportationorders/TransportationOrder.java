@@ -386,11 +386,10 @@ public class TransportationOrder {
     String scheduleOwnerName;
 
     /**
-     * Задания на платеж.
      * Тексты и реквизиты документов.
      */
     @OneToMany(mappedBy = "transportationOrder")
-    List<PaymentDocument> paymentDocuments = new ArrayList<>();
+    List<Document> documents = new ArrayList<>();
 
     /**
      * Список внешних кодов документов для заказа.

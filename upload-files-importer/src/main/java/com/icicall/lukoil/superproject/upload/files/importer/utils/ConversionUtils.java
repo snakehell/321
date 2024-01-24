@@ -1,12 +1,18 @@
 package com.icicall.lukoil.superproject.upload.files.importer.utils;
 
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import lombok.experimental.UtilityClass;
 import org.springframework.util.StringUtils;
 
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.nio.charset.Charset;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
+import java.util.UUID;
 
 @UtilityClass
 //TODO: refactor data parsers
@@ -50,5 +56,18 @@ public class ConversionUtils {
             return code;
         }
         return code.replaceAll("^[0]+", "");
+    }
+
+    public UploadDocumentDto convertToUploadDocument(@NotNull String text, @NotNull Charset charset) {
+        UploadDocumentHeaderDto uploadDocumentHeaderDto = UploadDocumentHeaderDto.builder()
+                .id(UUID.randomUUID())
+                .contentType("text/plain")
+                .state(UploadDocumentState.CREATED)
+                .build();
+
+        return UploadDocumentDto.builder()
+                .header(uploadDocumentHeaderDto)
+                .content(text.getBytes(charset))
+                .build();
     }
 }
