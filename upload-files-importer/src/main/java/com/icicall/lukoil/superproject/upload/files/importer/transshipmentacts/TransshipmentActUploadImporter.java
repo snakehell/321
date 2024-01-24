@@ -14,6 +14,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -40,13 +41,19 @@ public class TransshipmentActUploadImporter {
                 importConfiguration(Operation.RECEIPT);
         dtos.stream()
                 .collect(groupingBy(d -> new ActGroupKey(d.getDrainActNumber(), d.getDrainActDate()), toList()))
-                .forEach((key, value) -> statuses.add(importer.importData(value, receiptConfig)));
+                .entrySet()
+                .stream()
+                .filter(e -> e.getKey().isValid())
+                .forEach(e -> statuses.add(importer.importData(e.getValue(), receiptConfig)));
 
         Config<Collection<TransshipmentActUploadDto>, TransshipmentAct> dispatchConfig =
                 importConfiguration(Operation.DISPATCH);
         dtos.stream()
                 .collect(groupingBy(d -> new ActGroupKey(d.getLoadingVehicleNumber(), d.getLoadingActDate()), toList()))
-                .forEach((key, value) -> statuses.add(importer.importData(value, dispatchConfig)));
+                .entrySet()
+                .stream()
+                .filter(e -> e.getKey().isValid())
+                .forEach(e -> statuses.add(importer.importData(e.getValue(), dispatchConfig)));
 
         return statuses;
     }
@@ -63,5 +70,9 @@ public class TransshipmentActUploadImporter {
     private static class ActGroupKey {
         String number;
         String date;
+
+        boolean isValid() {
+            return StringUtils.hasText(number) && StringUtils.hasText(date);
+        }
     }
 }

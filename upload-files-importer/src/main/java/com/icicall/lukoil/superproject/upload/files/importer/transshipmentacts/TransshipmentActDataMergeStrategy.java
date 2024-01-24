@@ -41,6 +41,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.springframework.data.util.Optionals;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -62,8 +63,11 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentC
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.Operation.DISPATCH;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.Operation.RECEIPT;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.SHIPMENT_ALREADY_RECEIVED;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -103,7 +107,7 @@ public class TransshipmentActDataMergeStrategy
 
         LocalDate actDate = extractActDate(entity.getOperation(), transshipmentActUploadDto);
 
-        if (!StringUtils.hasText(number)) {
+        if (actDate == null) {
             status.addValidationError(TransshipmentActUploadDto.Fields.drainActDate,
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), actDate));
             return;
@@ -111,24 +115,11 @@ public class TransshipmentActDataMergeStrategy
         entity.setDate(actDate);
         entity.setCargoType(CargoType.OIL_PRODUCT);
 
-        Optional<MaterialTechnicalResource> foundMaterial =
-                Optional.ofNullable(transshipmentActUploadDto.getMaterialCode())
-                .map(String::trim)
-                .flatMap(mtrService::findByCode);
-        if (foundMaterial.isPresent()) {
-            entity.setMaterial(foundMaterial.get());
-        } else {
-            status.addValidationError(TransshipmentActUploadDto.Fields.materialCode,
-                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
-                            transshipmentActUploadDto.getMaterialCode()));
-        }
-
         ShipmentCondition shipmentCondition = resolveShipmentCondition(entity.getOperation());
 
         entity.setShipmentCondition(shipmentCondition);
         entity.setActType(resolveTransshipmentActType(shipmentCondition, entity.getOperation()));
 
-        fillRouteNodes(entity, shipmentCondition, transshipmentActUploadDto);
         fillTanker(entity, transshipmentActUploadDto);
 
         Optional<Uom> foundUom = uomService.findByCode(KsssCodeConstants.Uom.TON);
@@ -146,16 +137,14 @@ public class TransshipmentActDataMergeStrategy
                     Optional<Shipment> shipment = shipmentService.find(ShipmentSearchCriteria.builder()
                             .shippingDocumentNumber(p.getWaybillNumber())
                             .vehicleNumber(p.getVehicleNumber())
+                            .shipmentDateTill(entity.getDate())
                             .shipmentCondition(railwayShipmentConditionFilter)
                             .build());
                     if (shipment.isPresent()) {
                         TransshipmentActPosition position = new TransshipmentActPosition();
                         position.setShipment(shipment.get());
                         position.setAmount(new Amount(extractAmount(entity.getOperation(), p), uom));
-
-                        if (StringUtils.hasText(p.getCustomsCargoDeclaration())) {
-                            position.setCustomsCargoDeclaration(p.getCustomsCargoDeclaration());
-                        }
+                        position.setCustomsCargoDeclaration(extractCustomsCargoDeclaration(p, position.getShipment()));
 
                         UUID transshipmentPointFilter = position.getShipment().getDestinationStation() == null
                                 ? null
@@ -189,14 +178,21 @@ public class TransshipmentActDataMergeStrategy
                         } else if (entity.getOperation() == Operation.RECEIPT) {
                             Optional<TransshipmentAct> foundReceiptAct =
                                     transshipmentActService.find(TransshipmentActSearchCriteria.builder()
-                                            .operation(RECEIPT)
-                                            .transshipmentPointId(transshipmentPointFilter)
-                                            .cargoType(OIL_PRODUCT)
-                                            .shipmentCondition(railwayShipmentConditionFilter)
-                                            .shipmentCode(position.getShipment().getCode())
-                                            .onlyFirstTransportLeg(true)
-                                            .build());
+                                                .operation(RECEIPT)
+                                                .transshipmentPointId(transshipmentPointFilter)
+                                                .cargoType(OIL_PRODUCT)
+                                                .shipmentCondition(railwayShipmentConditionFilter)
+                                                .shipmentCode(position.getShipment().getCode())
+                                                .onlyFirstTransportLeg(true)
+                                                .build())
+                                            .filter(found -> !Objects.equals(found.getDate(), entity.getDate())
+                                                    && !Objects.equals(found.getNumber(), entity.getNumber()));
                             if (foundReceiptAct.isPresent()) {
+                                TransshipmentAct found = foundReceiptAct.get();
+                                status.addInfo(format(filesImporterMessagesBundle.getString(SHIPMENT_ALREADY_RECEIVED),
+                                        p.getVehicleNumber(),
+                                        found.getNumber(),
+                                        found.getDate()));
                                 return null;
                             }
                         }
@@ -220,11 +216,12 @@ public class TransshipmentActDataMergeStrategy
                 .map(Amount::getValue)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         entity.setAmount(new Amount(amount, uom));
-
-        tankerloadService.findTankerloadPosition(entity)
-                .ifPresent(tp -> positions.forEach(pos -> pos.setTankerloadPosition(tp)));
-
         entity.setPositions(positions);
+
+        fillMaterial(entity, transshipmentActUploadDto, status);
+        fillRouteNodes(entity, transshipmentActUploadDto);
+        fillTankerloadPosition(entity);
+
         entity.setApproval(new Approval());
         checkExistedAct(entity, status);
     }
@@ -274,6 +271,17 @@ public class TransshipmentActDataMergeStrategy
         return parse(date);
     }
 
+    private String extractCustomsCargoDeclaration(TransshipmentActUploadDto dto, Shipment shipment) {
+        return Optionals.firstNonEmpty(
+                () -> Optional.ofNullable(dto.getCustomsCargoDeclaration())
+                        .map(String::strip)
+                        .filter(StringUtils::hasText),
+                () -> Optional.ofNullable(shipment.getCcd())
+                        .map(String::strip)
+                        .filter(StringUtils::hasText))
+            .orElse(null);
+    }
+
     private LocalDate parse(String date) {
         LocalDate parsed = tryParse(date);
         if (parsed == null) {
@@ -304,22 +312,47 @@ public class TransshipmentActDataMergeStrategy
         }
     }
 
+    private void fillMaterial(TransshipmentAct entity,
+                              TransshipmentActUploadDto dto,
+                              Builder<TransshipmentAct> status) {
+        Optional<MaterialTechnicalResource> foundMaterial =
+                Optional.ofNullable(dto.getMaterialCode())
+                        .map(String::strip)
+                        .flatMap(mtrService::findByCode);
+        if (foundMaterial.isPresent()) {
+            entity.setMaterial(foundMaterial.get());
+        } else if (StringUtils.hasText(dto.getMaterialCode())) {
+            status.addValidationError(TransshipmentActUploadDto.Fields.materialCode,
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
+                            dto.getMaterialCode()));
+        } else {
+            Shipment shipment = entity.getPositions()
+                    .stream()
+                    .map(TransshipmentActPosition::getShipment)
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .get();
+
+            entity.setMaterial(shipment.getMaterialTechnicalResource());
+        }
+    }
+
     private void fillRouteNodes(TransshipmentAct entity,
-                                ShipmentCondition shipmentCondition,
                                 TransshipmentActUploadDto dto) {
-        Shipment shipment = shipmentService.find(ShipmentSearchCriteria.builder()
-                    .shippingDocumentNumber(dto.getWaybillNumber())
-                    .vehicleNumber(dto.getVehicleNumber())
-                    .build())
-                .orElseThrow();
+        Shipment shipment = entity.getPositions()
+                .stream()
+                .map(TransshipmentActPosition::getShipment)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .get();
 
         if (entity.getOperation() == Operation.RECEIPT) {
             entity.setTransshipmentPoint(shipment.getDestinationStation());
-            entity.setDestinationPoint(entity.getTransshipmentPoint());
+            entity.setDestinationPoint(shipment.getDestinationStation());
         } else {
             if (shipment.getDestinationStation() != null) {
                 RouteNode routeNode = transportHubService.findTransshipmentUnitFor(shipment.getDestinationStation(),
-                                shipmentCondition.getCode(),
+                                entity.getShipmentCondition().getCode(),
                                 CargoType.OIL_PRODUCT)
                         .orElseGet(shipment::getDestinationStation);
                 entity.setTransshipmentPoint(routeNode);
@@ -347,6 +380,14 @@ public class TransshipmentActDataMergeStrategy
         }
     }
 
+    private void fillTankerloadPosition(TransshipmentAct entity) {
+        if (SEA.equals(entity.getShipmentCondition().getCode())) {
+            tankerloadService.findTankerloadPosition(entity)
+                    .ifPresent(tp -> entity.getPositions()
+                            .forEach(pos -> pos.setTankerloadPosition(tp)));
+        }
+    }
+
     private void checkExistedAct(TransshipmentAct transshipmentAct, Builder<TransshipmentAct> status) {
         transshipmentActService.find(TransshipmentActSearchCriteria.builder()
                         .number(transshipmentAct.getNumber())
@@ -371,13 +412,20 @@ public class TransshipmentActDataMergeStrategy
                     if (existed.getApproval() != null
                             && existed.getApproval().getStatus() == Approval.Status.APPROVED) {
                         status.addValidationError("actNumber",
-                                "Already existed approved act " + existed.getId());
+                                format(filesImporterMessagesBundle.getString(ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT),
+                                        existed.getNumber(),
+                                        existed.getDate(),
+                                        existed.getId()));
                     } else {
                         transshipmentAct.setId(existed.getId());
                         transshipmentAct.setLastChangeTimestamp(existed.getLastChangeTimestamp());
                         transshipmentAct.setApproval(existed.getApproval());
                         transshipmentAct.setAdditionalDocuments(existed.getAdditionalDocuments());
-                        status.addInfo("Update already existed act " + existed.getId());
+                        status.addInfo(
+                                format(filesImporterMessagesBundle.getString(UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT),
+                                        existed.getNumber(),
+                                        existed.getDate(),
+                                        existed.getId()));
                     }
                 });
     }
