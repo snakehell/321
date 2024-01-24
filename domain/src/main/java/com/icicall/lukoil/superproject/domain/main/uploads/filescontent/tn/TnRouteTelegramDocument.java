@@ -51,10 +51,17 @@ public class TnRouteTelegramDocument extends UploadDocumentContent {
     String documentType;
 
     /**
-     * Текст документа.
+     * Поле с текстом документа.
      * Поле DOCUMENT.
      */
     @Column(name = "DOCUMENT")
+    String documentField;
+
+    /**
+     * Текст документа.
+     * Данные FPT.
+     */
+    @Column(name = "document_text")
     String text;
 
     /**

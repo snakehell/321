@@ -8,8 +8,10 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.RouteTelegramDocument;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.parser.FileType;
 import com.icicall.lukoil.superproject.parser.Parser;
@@ -28,6 +30,7 @@ import java.util.Collections;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
 import static org.springframework.util.StringUtils.getFilenameExtension;
 
@@ -109,6 +112,14 @@ public class UploadDocumentParseProcessor {
                         DocumentsExtractor.get(transportationOrder.getDocuments(), PaymentDocument.class),
                         PaymentAssignmentDocumentDto.Fields.text,
                         () -> (T) new PaymentAssignmentDocumentDto(transportationOrder.getExternalCode()));
+            }
+
+            if (dataType == TN_MPDOC) {
+                return uploadConfigurationService.buildFptUploadConfigurations(
+                        uploadDocumentEventDto.getDataType(),
+                        DocumentsExtractor.get(transportationOrder.getDocuments(), RouteTelegramDocument.class),
+                        RouteTelegramDocumentDto.Fields.text,
+                        () -> (T) new RouteTelegramDocumentDto(transportationOrder.getExternalCode()));
             }
         }
         return Collections.emptyList();
