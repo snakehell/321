@@ -13,8 +13,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * Заказ на транспорт.
- * Содержит стоимость поставки и тариф по каждой транспортной услуге для каждого исполнителя (ОАО МН) на маршруте.
+ * Задание на платеж.
+ * Содержит текст документа «Задание на платеж» в формате ASCII и атрибуты документа.
  */
 @Data
 @NoArgsConstructor
@@ -111,6 +111,10 @@ public class PaymentAssignmentDocumentDto implements UploadDocumentContentDto {
     @TemplateField(Fields.paymentAssignmentOrderNumber)
     String paymentAssignmentOrderNumber;
 
+    /**
+     * Текст документа.
+     * Данные FPT.
+     */
     @TemplateField(Fields.text)
     String text;
 

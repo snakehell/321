@@ -4,8 +4,6 @@ import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
-import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
@@ -20,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -56,11 +53,10 @@ public class PaymentDocumentMergeStrategy
                     dto.getText(),
                     paymentDocument::setDocumentPostfix);
 
-            UploadDocumentDto document = buildUploadDocument(dto.getText().getBytes(StandardCharsets.UTF_8),
-                    buildFileName(paymentDocument));
-            paymentDocument.setDocumentHeaderId(document.getHeader().getId());
-
+            UploadDocumentDto document = buildUploadDocument(dto.getText(), buildFileName(paymentDocument));
             publisher.publishEvent(new SaveUploadedFileEvent(document));
+
+            paymentDocument.setDocumentHeaderId(document.getHeader().getId());
         } else {
             paymentDocument.setDocumentType(dto.getDocumentType());
 
@@ -89,18 +85,11 @@ public class PaymentDocumentMergeStrategy
                 paymentDocument.getDocumentPostfix());
     }
 
-    private UploadDocumentDto buildUploadDocument(byte[] content, String fileName) {
-        UploadDocumentHeaderDto uploadDocumentHeaderDto = UploadDocumentHeaderDto.builder()
-                .id(UUID.randomUUID())
-                .fileName(fileName)
-                .contentType("text/plain")
-                .state(UploadDocumentState.CREATED)
-                .build();
+    private UploadDocumentDto buildUploadDocument(String text, String fileName) {
+        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text, StandardCharsets.UTF_8);
+        uploadDocument.getHeader().setFileName(fileName);
 
-        return UploadDocumentDto.builder()
-                .header(uploadDocumentHeaderDto)
-                .content(content)
-                .build();
+        return uploadDocument;
     }
 
     private void extractText(String pattern, int group, String text, Consumer<String> setter) {

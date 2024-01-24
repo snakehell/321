@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 import com.icicall.ideal.integrator.importer.api.EntitySaveStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.transportationorders.paymentdocuments.PaymentDocumentService;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.Document;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
@@ -33,7 +34,8 @@ public class PaymentDocumentSaveStrategy implements EntitySaveStrategy<PaymentDo
                 .collect(Collectors.toList());
 
         TransportationOrder transportationOrder = entity.getTransportationOrder();
-        transportationOrder.setPaymentDocuments(updated);
+        transportationOrder.getDocuments().removeIf(d -> d.getType() == Document.Type.PAYMENT_ASSIGNMENT);
+        transportationOrder.getDocuments().addAll(updated);
 
         return Optional.of(new PaymentDocumentsData(transportationOrder, updated));
     }

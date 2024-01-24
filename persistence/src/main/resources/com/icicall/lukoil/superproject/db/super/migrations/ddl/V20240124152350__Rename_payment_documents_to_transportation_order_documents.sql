@@ -1,0 +1,10 @@
+alter table payment_documents rename to transportation_order_documents;
+alter table transportation_order_documents rename constraint payment_documents_pk to transportation_order_documents_pk;
+alter table transportation_order_documents
+    rename constraint payment_documents_transportation_order_id_fk to transportation_order_documents_transportation_order_id_fk;
+
+alter table payment_documents_aud rename to transportation_order_documents_aud;
+alter table transportation_order_documents_aud
+    rename constraint payment_documents_aud_pk to transportation_order_documents_aud_pk;
+alter table transportation_order_documents_aud
+    rename constraint payment_documents_rev_fk to transportation_order_documents_aud_rev_fk;

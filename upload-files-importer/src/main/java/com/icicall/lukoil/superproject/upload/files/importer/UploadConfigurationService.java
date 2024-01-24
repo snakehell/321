@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer;
 import com.icicall.lukoil.superproject.application.uploads.UploadConfigurations;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.Document;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadConfiguration;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Service
@@ -56,5 +58,37 @@ public class UploadConfigurationService {
                 "Cp866",
                 dataType.getNewEntitySupplier(),
                 values);
+    }
+
+    //TODO: refactor
+    /**
+     * Метод помогает сгенерировать конфигурацию загрузки fpt составляющей файла dbf,
+     * в котором содержится текст документа.
+     */
+    public <T extends UploadDocumentContentDto> Collection<UploadConfigurationDto<T>> buildFptUploadConfigurations(
+            DataType dataType,
+            Collection<? extends Document> documents,
+            String fieldName,
+            Supplier<T> newEntitySupplier) {
+        Collection<UploadConfigurationValueDto> values = documents.stream()
+                .map(pd -> new UploadConfigurationValueDto(
+                        fieldName,
+                        UploadConfigurationValueDto.Placement.ROWS,
+                        UploadConfigurationValueDto.SearchBinding.HEADER,
+                        pd.getDocumentField() == null
+                                ? null
+                                : Integer.valueOf(pd.getDocumentField()),
+                        null,
+                        null,
+                        Collections.emptyList()))
+                .collect(Collectors.toList());
+
+        return List.of(new UploadConfigurationDto<>(
+                dataType,
+                dataType.name() + " FPT version",
+                dataType.getClazz(),
+                "Cp866",
+                newEntitySupplier,
+                values));
     }
 }

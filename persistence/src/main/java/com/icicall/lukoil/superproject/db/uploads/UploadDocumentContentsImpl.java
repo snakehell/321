@@ -13,7 +13,6 @@ import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 @Repository
@@ -39,7 +38,7 @@ public class UploadDocumentContentsImpl implements UploadDocumentContents {
                             + "   and ((:statuses) is null or sp.processingStatus.status in (:statuses)) ",
                         UploadDocumentContent.class)
                 .setParameter("uploadDocumentEventId", uploadDocumentEventId)
-                .setParameter("statuses", Objects.requireNonNullElse(statuses, List.<ProcessingStatus.Status>of()))
+                .setParameter("statuses", statuses)
                 .getResultList();
     }
 }
