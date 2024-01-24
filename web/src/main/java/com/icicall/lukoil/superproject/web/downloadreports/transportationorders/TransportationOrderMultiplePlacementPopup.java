@@ -173,7 +173,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
         var placedOrders = orderPlacementService.placeOrders(planBatches, placementConfig);
 
-        val matches = getRouteNodeDescriptions(planBatches);
+        val matches = getTransportationOrdersDescriptions(planBatches);
 
         transportationOrderHelper.displayMatchesWarningMessages(matches, planBatches);
 
@@ -188,24 +188,37 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         closePopup();
     }
 
-    private Map<ExternalEncodingDictionaryDocumentType,
-            Map<String, List<ExternalEncodingDictionaryDto>>> getRouteNodeDescriptions(List<PlanBatchDto> planBatches) {
+    private Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>>
+            getTransportationOrdersDescriptions(List<PlanBatchDto> planBatches) {
+
+        Map<String, List<ExternalEncodingDictionaryDto>> materials = new HashMap<>();
+
+        Map<ExternalEncodingDictionaryDocumentType,
+                Map<String, List<ExternalEncodingDictionaryDto>>> result = new HashMap<>();
+
+        if (!planBatches.isEmpty() && planBatches.get(0).getCargoType() == CargoType.OIL_PRODUCT) {
+            materials = getDescriptions(planBatches, ExternalEncodingDictionaryDocumentType.PRODUCT);
+            result.put(ExternalEncodingDictionaryDocumentType.PRODUCT, materials);
+        }
+
+        val routeNodes = getDescriptions(
+                planBatches, ExternalEncodingDictionaryDocumentType.ROUTE_NODE);
+
+        result.put(ExternalEncodingDictionaryDocumentType.ROUTE_NODE, routeNodes);
+
+        return result;
+    }
+
+    private Map<String, List<ExternalEncodingDictionaryDto>> getDescriptions(
+            List<PlanBatchDto> planBatches, ExternalEncodingDictionaryDocumentType type) {
         ExternalEncodingDictionarySearchCriteria searchCriteria =
-                transportationOrderHelper.getRouteNodeSearchCriteria(planBatches);
+                transportationOrderHelper.getSearchCriteria(planBatches, type);
 
         if (searchCriteria == null) {
             return Collections.emptyMap();
         }
 
-        Map<ExternalEncodingDictionaryDocumentType,
-                Map<String, List<ExternalEncodingDictionaryDto>>> result = new HashMap<>();
-
-        val routeNodes =
-                externalEncodingDictionaryService.getGroupedByDictionaryCodes(searchCriteria);
-
-        result.put(ExternalEncodingDictionaryDocumentType.ROUTE_NODE, routeNodes);
-
-        return result;
+        return externalEncodingDictionaryService.getGroupedByDictionaryCodes(searchCriteria);
     }
 
     public void unloadMultipleTransportationOrdersAsDraft() {
@@ -224,7 +237,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
                         planBatch, getLastOrderFromSelectedPlanBatches(planBatch.getId()), placementConfig))
                 .collect(Collectors.toList());
 
-        val matches = getRouteNodeDescriptions(planBatches);
+        val matches = getTransportationOrdersDescriptions(planBatches);
 
         transportationOrderHelper.displayMatchesWarningMessages(matches, planBatches);
 

@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
@@ -156,7 +157,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .salesOrder(transportationOrder.getNumber())
                 .changeNumber(transportationOrder.getChangeNumber())
                 .contractNumber(transportationOrder.getTransportationContract().getFullNumber())
-                .material(transportationOrder.getMaterial().getName())
+                .material(setMaterial(transportationOrder))
                 .materialQuantity(transportationOrder.getQuantity())
                 .materialQuantityFormatted(formatDecimalValue("#,###.###", ',', transportationOrder.getQuantity()))
                 .materialQuantityBefore(materialQuantityBefore)
@@ -184,14 +185,24 @@ public class TransportationOrderPrintedFormBuilder {
                 .build();
     }
 
-    private String setDeparturePoint(TransportationOrderDto transportationOrder) {
-        String description = null;
+    private String setMaterial(TransportationOrderDto transportationOrder) {
+        String code = extractField(transportationOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getCode);
 
-        if (transportationOrder.getDeparturePoint() != null
-                && transportationOrder.getDeparturePoint().getCode() != null) {
-            description = matchingHelper.getDescription(transportationOrder.getDeparturePoint().getCode(),
-                    ExternalEncodingDictionaryDocumentType.ROUTE_NODE);
-        }
+        String description = code != null
+                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
+                : null;
+
+        return description == null
+                ? extractField(transportationOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getName)
+                : description;
+    }
+
+    private String setDeparturePoint(TransportationOrderDto transportationOrder) {
+        String code = extractField(transportationOrder.getDeparturePoint(), RouteNodeDto::getCode);
+
+        String description = code != null
+                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
+                : null;
 
         return description == null
                 ? extractField(transportationOrder.getDeparturePoint(), RouteNodeDto::getName)
@@ -199,13 +210,11 @@ public class TransportationOrderPrintedFormBuilder {
     }
 
     private String setDestinationPoint(TransportationOrderDto transportationOrder) {
-        String description = null;
+        String code = extractField(transportationOrder.getDestinationPoint(), RouteNodeDto::getCode);
 
-        if (transportationOrder.getDestinationPoint() != null
-                && transportationOrder.getDestinationPoint().getCode() != null) {
-            description = matchingHelper.getDescription(transportationOrder.getDestinationPoint().getCode(),
-                    ExternalEncodingDictionaryDocumentType.ROUTE_NODE);
-        }
+        String description = code != null
+                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
+                : null;
 
         CargoType cargoType = transportationOrder.getPlanBatch().getCargoType();
 
