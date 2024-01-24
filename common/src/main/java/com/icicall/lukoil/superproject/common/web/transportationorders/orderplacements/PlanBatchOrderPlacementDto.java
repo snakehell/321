@@ -13,8 +13,6 @@ import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
-
 @Data
 @Builder
 @NoArgsConstructor
@@ -40,13 +38,10 @@ public class PlanBatchOrderPlacementDto {
 
     boolean selected;
 
-    public PlanBatchOrderPlacementGroupRow getGroupKey() {
-        Integer transportationOrderOutgoingNumber =
-                extractField(lastUnloadedOrder, TransportationOrderDto::getOutgoingNumber);
-
-        return new PlanBatchOrderPlacementGroupRow(
-                this.consignor, this.tariffPayer, this.headLossCalculated, transportationOrderOutgoingNumber);
-    }
+    /**
+     * Поле используется только в чузере множественного заказа.
+     */
+    PlanBatchOrderPlacementGroupRow groupKey;
 
     public boolean isDraft() {
         return getReadinessStatus() == ReadinessStatus.DRAFT;
