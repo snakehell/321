@@ -1,12 +1,14 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
 import com.icicall.ideal.idealfaces.el.Functions;
+import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
@@ -42,6 +44,7 @@ public class TransportationOrderPrintedFormBuilder {
     List<TransportationOrderPrintedFormHolder> holders;
     ResourceBundle transportationOrderPlacementBundle;
     ConsigneeNamingHelper consigneeNamingHelper;
+    ExternalDescriptionsMatchingHelper matchingHelper;
 
     public TransportationOrderPrintedForm generatePrintedForm() {
         var builder = TransportationOrderPrintedForm.builder();
@@ -148,11 +151,6 @@ public class TransportationOrderPrintedFormBuilder {
             materialQuantityBefore = holder.getMaterialQuantityBefore();
         }
 
-        CargoType cargoType = transportationOrder.getPlanBatch().getCargoType();
-        String destination = cargoType == CargoType.OIL
-                ? extractField(transportationOrder.getSalesPlace(), SalesPlaceDto::getName, "")
-                : extractField(transportationOrder.getDestinationPoint(), RouteNodeDto::getName, "");
-
         return TransportationOrderPrintedFormItem.builder()
                 .consignor(transportationOrder.getConsignor().getName())
                 .salesOrder(transportationOrder.getNumber())
@@ -163,9 +161,8 @@ public class TransportationOrderPrintedFormBuilder {
                 .materialQuantityFormatted(formatDecimalValue("#,###.###", ',', transportationOrder.getQuantity()))
                 .materialQuantityBefore(materialQuantityBefore)
                 .producer(extractField(transportationOrder.getProducer(), CounterpartyDto::getName))
-                .departurePoint(extractField(transportationOrder.getDeparturePoint(), RouteNodeDto::getName))
-                // На текущий момент выводим данные по Району сбыта в поле Пункт назначения
-                .destinationPoint(destination)
+                .departurePoint(setDeparturePoint(transportationOrder))
+                .destinationPoint(setDestinationPoint(transportationOrder))
                 .destinationCountry(extractField(transportationOrder.getDestinationCountry(), CountryDto::getName, ""))
                 .consignee(consigneeNamingHelper.getConsigneeFullName(transportationOrder))
                 .tariffPayer(extractField(transportationOrder.getTariffPayer(), CounterpartyDto::getName))
@@ -185,6 +182,40 @@ public class TransportationOrderPrintedFormBuilder {
                 .conditions(buildConditions(transportationOrder.getCompoundType()))
                 .scheduleOwnerName(transportationOrder.getScheduleOwnerName())
                 .build();
+    }
+
+    private String setDeparturePoint(TransportationOrderDto transportationOrder) {
+        String description = null;
+
+        if (transportationOrder.getDeparturePoint() != null
+                && transportationOrder.getDeparturePoint().getCode() != null) {
+            description = matchingHelper.getDescription(transportationOrder.getDeparturePoint().getCode(),
+                    ExternalEncodingDictionaryDocumentType.ROUTE_NODE);
+        }
+
+        return description == null
+                ? extractField(transportationOrder.getDeparturePoint(), RouteNodeDto::getName)
+                : description;
+    }
+
+    private String setDestinationPoint(TransportationOrderDto transportationOrder) {
+        String description = null;
+
+        if (transportationOrder.getDestinationPoint() != null
+                && transportationOrder.getDestinationPoint().getCode() != null) {
+            description = matchingHelper.getDescription(transportationOrder.getDestinationPoint().getCode(),
+                    ExternalEncodingDictionaryDocumentType.ROUTE_NODE);
+        }
+
+        CargoType cargoType = transportationOrder.getPlanBatch().getCargoType();
+
+        if (description == null) {
+            return cargoType == CargoType.OIL
+                    ? extractField(transportationOrder.getSalesPlace(), SalesPlaceDto::getName, "")
+                    : extractField(transportationOrder.getDestinationPoint(), RouteNodeDto::getName, "");
+        } else {
+            return description;
+        }
     }
 
     private List<TransportationOrderPrintedFormItem> buildItems(List<TransportationOrderPrintedFormHolder> holders) {

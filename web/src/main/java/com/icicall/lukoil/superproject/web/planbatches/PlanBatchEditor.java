@@ -8,6 +8,7 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
+import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
@@ -30,6 +31,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
 import com.icicall.lukoil.superproject.common.contracts.Division;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
+import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
@@ -49,6 +51,9 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySea
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
@@ -74,6 +79,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
+import com.icicall.lukoil.superproject.web.externalencodingdictionaries.TransportationOrderHelper;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.tankerloads.TankerloadOrderPositionSorter;
@@ -92,6 +98,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
@@ -107,7 +114,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
@@ -173,6 +182,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final User currentUser;
     final SalesPlaceService salesPlaceService;
     final TankerloadOrderPositionSorter tankerloadOrderPositionSorter;
+    final TransportationOrderHelper transportationOrderHelper;
+    final ExternalEncodingDictionaryService externalEncodingDictionaryService;
 
     @Getter
     PlanBatchDto planBatch;
@@ -1414,32 +1425,68 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
 
-        performOrderDownloading(placedOrder);
+        val matches = getRouteNodeDescriptions(List.of(planBatch));
+
+        transportationOrderHelper.displayMatchesWarningMessages(matches, List.of(planBatch));
+
+        performOrderDownloading(placedOrder, new ExternalDescriptionsMatchingHelper(matches));
+    }
+
+    private Map<ExternalEncodingDictionaryDocumentType,
+            Map<String, List<ExternalEncodingDictionaryDto>>> getRouteNodeDescriptions(List<PlanBatchDto> planBatches) {
+        ExternalEncodingDictionarySearchCriteria searchCriteria =
+                transportationOrderHelper.getRouteNodeSearchCriteria(planBatches);
+
+        if (searchCriteria == null) {
+            return Collections.emptyMap();
+        }
+
+        Map<ExternalEncodingDictionaryDocumentType,
+                Map<String, List<ExternalEncodingDictionaryDto>>> result = new HashMap<>();
+
+        val routeNodes =
+                externalEncodingDictionaryService.getGroupedByDictionaryCodes(searchCriteria);
+
+        result.put(ExternalEncodingDictionaryDocumentType.ROUTE_NODE, routeNodes);
+
+        return result;
     }
 
     private void updateSelectedOrderWithLastVersion(PlanBatchDto planBatch) {
         var placedOrder = orderPlacementService.placeOrderWithLastVersion(
                 planBatch, selectedTransportationOrder, placementConfig);
 
-        performOrderDownloading(List.of(placedOrder));
+        performOrderDownloading(List.of(placedOrder), new ExternalDescriptionsMatchingHelper(Collections.emptyMap()));
     }
 
     public void unloadTransportationOrderDraft() {
         TransportationOrderDto transportationOrderDto =
                 orderPlacementService.buildDraftTransportationOrder(planBatch, placementConfig);
 
-        performOrderDownloading(List.of(transportationOrderDto), true);
+        val matches = getRouteNodeDescriptions(List.of(planBatch));
+
+        transportationOrderHelper.displayMatchesWarningMessages(matches, List.of(planBatch));
+
+        performOrderDownloading(
+                List.of(transportationOrderDto),
+                true,
+                new ExternalDescriptionsMatchingHelper(matches));
     }
 
-    private void performOrderDownloading(List<TransportationOrderDto> placedOrder) {
-        performOrderDownloading(placedOrder, false);
+    private void performOrderDownloading(List<TransportationOrderDto> placedOrder,
+                                         ExternalDescriptionsMatchingHelper matchingHelper) {
+        performOrderDownloading(placedOrder, false, matchingHelper);
     }
 
-    private void performOrderDownloading(List<TransportationOrderDto> placedOrder, boolean isDraft) {
-        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrder,
+    private void performOrderDownloading(List<TransportationOrderDto> placedOrder,
+                                         boolean isDraft,
+                                         ExternalDescriptionsMatchingHelper matchingHelper) {
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(
+                placedOrder,
                 placementConfig,
                 consigneeNamingHelper,
-                isDraft);
+                isDraft,
+                matchingHelper);
 
         clickHiddenDownloadButton();
     }
