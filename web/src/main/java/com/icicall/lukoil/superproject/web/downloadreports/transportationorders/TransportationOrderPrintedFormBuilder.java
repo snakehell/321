@@ -189,7 +189,7 @@ public class TransportationOrderPrintedFormBuilder {
         String code = extractField(transportationOrder.getMaterial(), MaterialTechnicalResourceNodeDto::getCode);
 
         String description = code != null
-                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.ROUTE_NODE)
+                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.PRODUCT)
                 : null;
 
         return description == null
