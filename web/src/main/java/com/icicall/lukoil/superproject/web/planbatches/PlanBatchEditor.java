@@ -1800,6 +1800,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     uom,
                     null);
 
+            position.setPrimaryPosition(true);
+
             chosenTransshipmentAct.getPositions().add(position);
             return;
         }
