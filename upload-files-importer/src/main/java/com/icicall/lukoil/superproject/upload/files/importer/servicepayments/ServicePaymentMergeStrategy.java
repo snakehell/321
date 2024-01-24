@@ -101,16 +101,19 @@ public class ServicePaymentMergeStrategy
 
         OrderService orderService = foundOrderService.get();
 
-        Optional<MaterialTechnicalResource> service = ConversionUtils.convertToInteger(dto.getFinancialServiceId())
-                .map(String::valueOf)
-                .flatMap(c -> mtrService.findByCode(c, ExternalEncodingDictionaryBelonging.TN));
+        Optional<String> sourceServiceCode = ConversionUtils.convertToInteger(dto.getFinancialServiceId())
+                .map(String::valueOf);
+        Optional<MaterialTechnicalResource> service =
+                sourceServiceCode.flatMap(c -> mtrService.findByCode(c, ExternalEncodingDictionaryBelonging.TN));
         if (service.isEmpty()) {
             status.addValidationError(ServicePaymentDto.Fields.financialServiceId,
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getFinancialServiceId()));
             return;
         }
 
-        ServicePayment servicePayment = entity.find(service.get(), orderService);
+        ServicePayment servicePayment = entity.find(sourceServiceCode.get(), orderService);
+
+        servicePayment.setService(service.get());
         fillServicePayment(servicePayment, dto, entity.getCargoVolumeMultiplier(), status, true);
 
         if (orderService.getServiceType().getAttendantService() != null) {
@@ -174,20 +177,12 @@ public class ServicePaymentMergeStrategy
 
         servicePayment.setStartDate(ConversionUtils.convertToExistLocalDate(dto.getStartDate(), dateFormatter));
 
-        Optional<Integer> documentTypeId = ConversionUtils.convertToInteger(dto.getDocumentTypeId());
-        if (documentTypeId.isPresent()) {
-            servicePayment.setDocumentTypeId(documentTypeId.get());
-        } else {
-            servicePayment.setDocumentTypeId(null);
-        }
+        ConversionUtils.convertToInteger(dto.getDocumentTypeId())
+                .ifPresent(servicePayment::setDocumentTypeId);
 
-        Optional<Integer> paymentAssignmentOrderNumber =
-                ConversionUtils.convertToInteger(dto.getPaymentAssignmentOrderNumber());
-        if (paymentAssignmentOrderNumber.isPresent()) {
-            servicePayment.setPaymentAssignmentOrderNumber(paymentAssignmentOrderNumber.get());
-        } else {
-            servicePayment.setPaymentAssignmentOrderNumber(null);
-        }
+        ConversionUtils.convertToInteger(dto.getPaymentAssignmentOrderNumber())
+                .ifPresent(servicePayment::setPaymentAssignmentOrderNumber);
+
         servicePayment.setDeleted(false);
     }
 

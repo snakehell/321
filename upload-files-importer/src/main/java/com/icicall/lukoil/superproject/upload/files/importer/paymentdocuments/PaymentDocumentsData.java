@@ -42,15 +42,14 @@ public class PaymentDocumentsData {
         if (StringUtils.hasText(dto.getText())) {
             return Objects.equals(paymentDocument.getDocumentField(), dto.getLineNumber().toString());
         } else {
-            return Objects.equals(
-                    paymentDocument.getPaymentAssignmentOrderNumber(), convert(dto.getPaymentAssignmentOrderNumber()));
+            return Objects.equals(paymentDocument.getDocumentTypeId(), convert(dto.getDocumentTypeId()));
         }
     }
 
     private PaymentDocument create(PaymentAssignmentDocumentDto dto) {
         PaymentDocument paymentDocument = new PaymentDocument();
         paymentDocument.setTransportationOrder(transportationOrder);
-        paymentDocument.setPaymentAssignmentOrderNumber(convert(dto.getPaymentAssignmentOrderNumber()));
+        paymentDocument.setDocumentTypeId(convert(dto.getDocumentTypeId()));
         return paymentDocument;
     }
 

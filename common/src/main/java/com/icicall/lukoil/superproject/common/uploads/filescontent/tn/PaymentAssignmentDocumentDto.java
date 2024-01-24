@@ -94,21 +94,21 @@ public class PaymentAssignmentDocumentDto implements UploadDocumentContentDto {
      * Код задания на платеж.
      * Поле ZPCODE.
      */
-    @TemplateField(Fields.paymentAssignmentCode)
+    @TemplateField(value = Fields.paymentAssignmentCode, required = false)
     String paymentAssignmentCode;
 
     /**
      * Номер задания на платеж.
      * Поле ZPPAYNUM.
      */
-    @TemplateField(Fields.paymentAssignmentNumber)
+    @TemplateField(value = Fields.paymentAssignmentNumber, required = false)
     String paymentAssignmentNumber;
 
     /**
      * Порядковый номер ЗП.
      * Поле ZPORDNUM.
      */
-    @TemplateField(Fields.paymentAssignmentOrderNumber)
+    @TemplateField(value = Fields.paymentAssignmentOrderNumber, required = false)
     String paymentAssignmentOrderNumber;
 
     /**
