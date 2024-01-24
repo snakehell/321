@@ -1425,31 +1425,44 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         var placedOrder = orderPlacementService.placeOrders(List.of(planBatch), placementConfig);
 
-        val matches = getRouteNodeDescriptions(List.of(planBatch));
+        val matches = getTransportationOrdersDescriptions(List.of(planBatch));
 
         transportationOrderHelper.displayMatchesWarningMessages(matches, List.of(planBatch));
 
         performOrderDownloading(placedOrder, new ExternalDescriptionsMatchingHelper(matches));
     }
 
-    private Map<ExternalEncodingDictionaryDocumentType,
-            Map<String, List<ExternalEncodingDictionaryDto>>> getRouteNodeDescriptions(List<PlanBatchDto> planBatches) {
+    private Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>>
+            getTransportationOrdersDescriptions(List<PlanBatchDto> planBatches) {
+
+        Map<String, List<ExternalEncodingDictionaryDto>> materials = new HashMap<>();
+
+        Map<ExternalEncodingDictionaryDocumentType,
+                Map<String, List<ExternalEncodingDictionaryDto>>> result = new HashMap<>();
+
+        if (!planBatches.isEmpty() && planBatches.get(0).getCargoType() == CargoType.OIL_PRODUCT) {
+            materials = getDescriptionsByType(planBatches, ExternalEncodingDictionaryDocumentType.PRODUCT);
+            result.put(ExternalEncodingDictionaryDocumentType.PRODUCT, materials);
+        }
+
+        val routeNodes = getDescriptionsByType(
+                planBatches, ExternalEncodingDictionaryDocumentType.ROUTE_NODE);
+
+        result.put(ExternalEncodingDictionaryDocumentType.ROUTE_NODE, routeNodes);
+
+        return result;
+    }
+
+    private Map<String, List<ExternalEncodingDictionaryDto>> getDescriptionsByType(
+            List<PlanBatchDto> planBatches, ExternalEncodingDictionaryDocumentType type) {
         ExternalEncodingDictionarySearchCriteria searchCriteria =
-                transportationOrderHelper.getRouteNodeSearchCriteria(planBatches);
+                transportationOrderHelper.getSearchCriteria(planBatches, type);
 
         if (searchCriteria == null) {
             return Collections.emptyMap();
         }
 
-        Map<ExternalEncodingDictionaryDocumentType,
-                Map<String, List<ExternalEncodingDictionaryDto>>> result = new HashMap<>();
-
-        val routeNodes =
-                externalEncodingDictionaryService.getGroupedByDictionaryCodes(searchCriteria);
-
-        result.put(ExternalEncodingDictionaryDocumentType.ROUTE_NODE, routeNodes);
-
-        return result;
+        return externalEncodingDictionaryService.getGroupedByDictionaryCodes(searchCriteria);
     }
 
     private void updateSelectedOrderWithLastVersion(PlanBatchDto planBatch) {
@@ -1463,7 +1476,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         TransportationOrderDto transportationOrderDto =
                 orderPlacementService.buildDraftTransportationOrder(planBatch, placementConfig);
 
-        val matches = getRouteNodeDescriptions(List.of(planBatch));
+        val matches = getTransportationOrdersDescriptions(List.of(planBatch));
 
         transportationOrderHelper.displayMatchesWarningMessages(matches, List.of(planBatch));
 
