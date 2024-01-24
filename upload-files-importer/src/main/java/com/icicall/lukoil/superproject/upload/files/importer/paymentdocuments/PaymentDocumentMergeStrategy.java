@@ -60,17 +60,19 @@ public class PaymentDocumentMergeStrategy
         } else {
             paymentDocument.setDocumentType(dto.getDocumentType());
 
-            ConversionUtils.convertToInteger(dto.getDocumentTypeId())
-                    .ifPresent(paymentDocument::setDocumentTypeId);
-
             ConversionUtils.convertToLocalDate(dto.getCreateDate(), dateFormatter)
                     .ifPresent(paymentDocument::setCreateDate);
 
             ConversionUtils.convertToLocalDate(dto.getChangeDate(), dateFormatter)
                     .ifPresent(paymentDocument::setModifiedDate);
 
-            paymentDocument.setPaymentCode(dto.getPaymentAssignmentCode());
-            paymentDocument.setPaymentAssignmentNumber(dto.getPaymentAssignmentNumber());
+            if (StringUtils.hasText(dto.getPaymentAssignmentCode())) {
+                paymentDocument.setPaymentCode(dto.getPaymentAssignmentCode().strip());
+            }
+
+            if (StringUtils.hasText(dto.getPaymentAssignmentNumber())) {
+                paymentDocument.setPaymentAssignmentNumber(dto.getPaymentAssignmentNumber().strip());
+            }
 
             ConversionUtils.convertToInteger(dto.getPaymentAssignmentOrderNumber())
                     .ifPresent(paymentDocument::setPaymentAssignmentOrderNumber);

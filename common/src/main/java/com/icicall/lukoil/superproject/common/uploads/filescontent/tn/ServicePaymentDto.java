@@ -197,20 +197,20 @@ public class ServicePaymentDto implements UploadDocumentContentDto {
      * ID типа документа.
      * Поле TYPEDOCID.
      */
-    @TemplateField(Fields.documentTypeId)
+    @TemplateField(value = Fields.documentTypeId, required = false)
     String documentTypeId;
 
     /**
      * Номер задания на платеж.
      * Поле ZPPAYNUM.
      */
-    @TemplateField(Fields.paymentAssignmentNumber)
+    @TemplateField(value = Fields.paymentAssignmentNumber, required = false)
     String paymentAssignmentNumber;
 
     /**
      * Порядковый номер ЗП.
      * Поле ZPORDNUM.
      */
-    @TemplateField(Fields.paymentAssignmentOrderNumber)
+    @TemplateField(value = Fields.paymentAssignmentOrderNumber, required = false)
     String paymentAssignmentOrderNumber;
 }

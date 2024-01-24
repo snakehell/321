@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.upload.files.importer.servicepayments;
 
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
-import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.ServicePayment;
@@ -49,14 +48,14 @@ public class ServicePaymentsData {
                 .findFirst();
     }
 
-    public ServicePayment find(MaterialTechnicalResource service, OrderService orderService) {
+    public ServicePayment find(String sourceServiceCode, OrderService orderService) {
         ServicePayment servicePayment = orderService.getPayments()
                 .stream()
-                .filter(p -> Objects.equals(p.getService(), service))
+                .filter(p -> Objects.equals(p.getSourceServiceCode(), sourceServiceCode))
                 .findFirst()
                 .orElseGet(() -> {
                     ServicePayment newServicePayment = new ServicePayment();
-                    newServicePayment.setService(service);
+                    newServicePayment.setSourceServiceCode(sourceServiceCode);
                     newServicePayment.setOrderService(orderService);
                     return newServicePayment;
                 });

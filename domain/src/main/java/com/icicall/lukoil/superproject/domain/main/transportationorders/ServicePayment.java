@@ -50,6 +50,12 @@ public class ServicePayment {
     OrderService orderService;
 
     /**
+     * Исходный код услуги (ТН).
+     */
+    @Column(name = "source_service_code")
+    String sourceServiceCode;
+
+    /**
      * Услуга (справочник КССС «ТМЦ и услуги»).
      */
     @ManyToOne
@@ -159,7 +165,6 @@ public class ServicePayment {
      * Внешний код S/4HANA.
      */
     @Column(name = "external_code")
-    @EqualsAndHashCode.Include
     @ToString.Include
     String externalCode;
 
