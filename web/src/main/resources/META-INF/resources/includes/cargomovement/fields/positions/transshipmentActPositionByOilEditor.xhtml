@@ -122,7 +122,7 @@
                                  label="#{applicationBundle['massNet']}, #{applicationBundle['tonnShort']}"
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  required="true"
-                                 styleClass="col s12 volume-component-equal-width">
+                                 styleClass="col s12 m2">
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
                                 partialSubmit="true"
@@ -135,13 +135,13 @@
                                  value="#{uomLabelNamingHelper.getUomLabel(transshipmentActPositionEditor.volumeTonUom)}"
                                  label="#{applicationBundle['measurementSystem']}"
                                  disabled="true"
-                                 styleClass="col s12 volume-component-equal-width">
+                                 styleClass="col s12 m2">
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeTonGross}"
                                  label="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
-                                 styleClass="col s12 volume-component-equal-width">
+                                 styleClass="col s12 m2">
                         <f:converter for="input" converterId="super.amountConverter"/>
                     </i:inputText>
 
@@ -151,20 +151,21 @@
                                  disabled="#{position.deleted
                                     or cargoMovementEditor.approved
                                     or transshipmentActPositionEditor.isVolumeTonUomGost()}"
-                                 styleClass="col s12 volume-component-equal-width">
+                                 styleClass="col s12 m2">
                         <f:converter for="input" converterId="super.amountConverter"/>
                     </i:inputText>
 
                     <i:inputText value="#{transshipmentActPositionEditor.volumeBarrels}"
                                  label="#{applicationBundle['volumeBarrels']}"
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
-                                 styleClass="col s12 volume-component-equal-width">
+                                 styleClass="col s12 m2">
                         <f:converter for="input" converterId="super.barrelConverter"/>
                     </i:inputText>
 
                     <i:selectBooleanCheckbox value="#{position.primaryPosition}"
                                              label="#{applicationBundle['primary']}"
-                                             styleClass="col s12 m4">
+                                             disabled="#{position.deleted or cargoMovementEditor.approved}"
+                                             styleClass="col s12 m2">
                         <p:ajax event="change"
                                 process="@this"
                                 update="@this"
