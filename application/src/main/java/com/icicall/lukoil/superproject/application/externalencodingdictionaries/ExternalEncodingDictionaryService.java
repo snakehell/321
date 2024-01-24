@@ -11,7 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.toList;
 
@@ -30,6 +32,15 @@ public class ExternalEncodingDictionaryService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public Map<String, List<ExternalEncodingDictionaryDto>> getGroupedByDictionaryCodes(
+            @NonNull ExternalEncodingDictionarySearchCriteria searchCriteria) {
+
+        return externalEncodingDictionaries.getAll(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(Collectors.groupingBy(ExternalEncodingDictionaryDto::getDictionaryCode, toList()));
     }
 
     public ExternalEncodingDictionaryDto get(UUID id) {

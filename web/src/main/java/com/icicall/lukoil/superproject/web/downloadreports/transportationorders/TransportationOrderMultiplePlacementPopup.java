@@ -2,12 +2,18 @@ package com.icicall.lukoil.superproject.web.downloadreports.transportationorders
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
+import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
+import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
+import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
@@ -15,6 +21,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.OrderPlacementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementGroupRow;
+import com.icicall.lukoil.superproject.web.externalencodingdictionaries.TransportationOrderHelper;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchToFormOrderModifyDeterminer;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
@@ -25,6 +32,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -35,8 +43,11 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.function.Predicate;
@@ -59,6 +70,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
     final ConsigneeNamingHelper consigneeNamingHelper;
+    final TransportationOrderHelper transportationOrderHelper;
+    final ExternalEncodingDictionaryService externalEncodingDictionaryService;
 
     String currentUserId;
     String currentUsername;
@@ -160,13 +173,39 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
         var placedOrders = orderPlacementService.placeOrders(planBatches, placementConfig);
 
-        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(placedOrders,
+        val matches = getRouteNodeDescriptions(planBatches);
+
+        transportationOrderHelper.displayMatchesWarningMessages(matches, planBatches);
+
+        orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(
+                placedOrders,
                 placementConfig,
-                consigneeNamingHelper);
+                consigneeNamingHelper,
+                new ExternalDescriptionsMatchingHelper(matches));
 
         clickHiddenDownloadButton();
 
         closePopup();
+    }
+
+    private Map<ExternalEncodingDictionaryDocumentType,
+            Map<String, List<ExternalEncodingDictionaryDto>>> getRouteNodeDescriptions(List<PlanBatchDto> planBatches) {
+        ExternalEncodingDictionarySearchCriteria searchCriteria =
+                transportationOrderHelper.getRouteNodeSearchCriteria(planBatches);
+
+        if (searchCriteria == null) {
+            return Collections.emptyMap();
+        }
+
+        Map<ExternalEncodingDictionaryDocumentType,
+                Map<String, List<ExternalEncodingDictionaryDto>>> result = new HashMap<>();
+
+        val routeNodes =
+                externalEncodingDictionaryService.getGroupedByDictionaryCodes(searchCriteria);
+
+        result.put(ExternalEncodingDictionaryDocumentType.ROUTE_NODE, routeNodes);
+
+        return result;
     }
 
     public void unloadMultipleTransportationOrdersAsDraft() {
@@ -176,16 +215,25 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
             return;
         }
 
+        var planBatches = planBatchService.getAll(buildSearchCriteria());
+
         var placementConfig = getPlacementConfig(operationType);
 
-        var draftOrders = planBatchService.getAll(buildSearchCriteria())
-                .stream()
+        var draftOrders = planBatches.stream()
                 .map(planBatch -> orderPlacementService.buildDraftTransportationOrder(
                         planBatch, getLastOrderFromSelectedPlanBatches(planBatch.getId()), placementConfig))
                 .collect(Collectors.toList());
 
+        val matches = getRouteNodeDescriptions(planBatches);
+
+        transportationOrderHelper.displayMatchesWarningMessages(matches, planBatches);
+
         orderPlacementHolder = placementProcessor.prepareToDownloadTransportationOrders(
-                draftOrders, placementConfig, consigneeNamingHelper, true);
+                draftOrders,
+                placementConfig,
+                consigneeNamingHelper,
+                true,
+                new ExternalDescriptionsMatchingHelper(matches));
 
         clickHiddenDownloadButton();
     }

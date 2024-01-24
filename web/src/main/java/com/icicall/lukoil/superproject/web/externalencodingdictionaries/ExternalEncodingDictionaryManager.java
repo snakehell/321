@@ -145,11 +145,15 @@ public class ExternalEncodingDictionaryManager {
         }
 
         public ExternalEncodingDictionarySearchCriteria toSearchCriteria() {
+            List<String> dictionaryCodes = dictionaryCode != null
+                    ? List.of(dictionaryCode)
+                    : null;
+
             return ExternalEncodingDictionarySearchCriteria.builder()
                     .belonging(belonging)
                     .externalCode(externalCode)
                     .documentType(documentType)
-                    .dictionaryCode(dictionaryCode)
+                    .dictionaryCodes(dictionaryCodes)
                     .build();
         }
     }

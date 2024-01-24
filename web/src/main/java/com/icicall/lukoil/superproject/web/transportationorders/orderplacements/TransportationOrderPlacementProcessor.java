@@ -4,6 +4,7 @@ import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
+import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
@@ -31,19 +32,29 @@ public class TransportationOrderPlacementProcessor {
     public TransportationOrderPlacementHolder prepareToDownloadTransportationOrders(
             List<TransportationOrderDto> placedOrders,
             TransportationOrderPlacementConfig placementConfig,
-            ConsigneeNamingHelper consigneeNamingHelper) {
-        return prepareToDownloadTransportationOrders(placedOrders, placementConfig, consigneeNamingHelper, false);
+            ConsigneeNamingHelper consigneeNamingHelper,
+            ExternalDescriptionsMatchingHelper matchingHelper) {
+        return prepareToDownloadTransportationOrders(
+                placedOrders,
+                placementConfig,
+                consigneeNamingHelper,
+                false,
+                matchingHelper);
     }
 
     public TransportationOrderPlacementHolder prepareToDownloadTransportationOrders(
             List<TransportationOrderDto> placedOrders,
             TransportationOrderPlacementConfig placementConfig,
             ConsigneeNamingHelper consigneeNamingHelper,
-            boolean isDraft) {
+            boolean isDraft,
+            ExternalDescriptionsMatchingHelper matchingHelper) {
         var holders = buildHolders(placedOrders, placementConfig, isDraft);
 
         var transportationOrderPrintedFormBuilder = new TransportationOrderPrintedFormBuilder(
-                holders, placementConfig.getTransportationOrderPlacementBundle(), consigneeNamingHelper);
+                holders,
+                placementConfig.getTransportationOrderPlacementBundle(),
+                consigneeNamingHelper,
+                matchingHelper);
 
         var printedForm = transportationOrderPrintedFormBuilder.generatePrintedForm();
 
