@@ -130,6 +130,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
                 .divide(ConversionUtils.THOUSAND, 3, RoundingMode.HALF_UP);
 
         entity.setAmount(new Amount(amount, uom));
+        entity.setDocumentValue(amount);
 
         TransshipmentActPosition position = new TransshipmentActPosition();
         position.setTransshipmentAct(entity);
