@@ -146,14 +146,13 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     private void checkSelectedItemFromGeneralTable(Integer planBatchId) {
-        var selectedItem = items.stream()
+        items.stream()
                 .filter(item -> item.getId().equals(planBatchId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Selected plan batch " + planBatchId + " not found"));
-
-        selectedItem.setSelected(true);
-
-        onGroupItemSelected(selectedItem.getGroupKey());
+                .ifPresent(item -> {
+                    item.setSelected(true);
+                    onGroupItemSelected(item.getGroupKey());
+                });
     }
 
     public void update() {
