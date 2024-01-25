@@ -141,6 +141,11 @@ public class TankerloadService {
                 tankerload.getTankerloadPositions().remove(sp);
             }
         });
+
+        tankerload.getTankerloadPositions()
+                .stream()
+                .filter(p -> !tankerload.getLoadingInstructions().contains(p.getLoadingInstruction()))
+                .forEach(p -> p.setLoadingInstruction(null));
     }
 
     private void saveTankerload(TankerloadDto tankerload) {
