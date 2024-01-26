@@ -75,6 +75,7 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                 .leftJoin(SUPPLY_DIRECTIONS)
                     .on(SUPPLY_DIRECTIONS.ID.eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_DIRECTION_ID))
                 .where(buildCondition(searchCriteria, availableMtrClasses))
+                .orderBy(CONTRACTS.FULL_NUMBER.desc(), CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.desc())
                 .fetch(r -> ContractDataDto.builder()
                         .contractId(r.get(CONTRACTS.ID))
                         .registryNumber(r.get(CONTRACTS.REGISTRY_NUMBER))
