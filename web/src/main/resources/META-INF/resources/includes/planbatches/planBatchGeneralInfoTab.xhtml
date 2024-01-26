@@ -182,12 +182,8 @@
                                        value="#{planBatchEditor.salesContractData}"
                                        label="#{applicationBundle['salesAgencyContract']}"
                                        contractType="#{ContractType.SD}"
-                                       cargoType="#{planBatchType eq PlanBatchType.AGENT_OIL
-                                                        ? null
-                                                        : planBatch.cargoType}"
-                                       tradeDocumentTypes="#{planBatchType eq PlanBatchType.AGENT_OIL
-                                                        ? [TradeDocumentType.SERVICES]
-                                                        : null}"
+                                       cargoType="#{planBatchEditor.salesContractCargoType}"
+                                       tradeDocumentTypes="#{planBatchEditor.tradeDocumentTypes}"
                                        customer="#{planBatchEditor.salesContractCustomer}"
                                        period="#{planBatch.shippingPeriod}"
                                        required="true"
