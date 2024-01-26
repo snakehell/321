@@ -51,9 +51,12 @@ public class RabbitConfig {
     public static final String PAYMENT_ASSIGNMENTS_QUEUE = "super.integration_payment_assignments_queue";
     public static final String ROUTE_TELEGRAMS_QUEUE = "super.integration_route_telegrams_queue";
     public static final String TARIFF_SECTIONS_QUEUE = "super.integration_tariff_sections_queue";
+    public static final String FREIGHT_COSTS_QUEUE = "super.integration_freight_costs_queue";
     public static final String INVENTORY_ACTS_QUEUE = "super.integration_inventory_acts_queue";
     public static final String INCOMING_PROCESSING_STATUSES_QUEUE =
             "super.integration_incoming_processing_statuses_queue";
+    public static final String RECONCILIATION_QUEUE = "super.integration_reconciliation_queue";
+
     public static final String KSSS_COUNTERPARTIES_QUEUE = "super.ksss_counterparties_queue";
     public static final String KSSS_ROUTE_NODES_QUEUE = "super.ksss_route_nodes_queue";
     public static final String KSSS_SUPPLY_DIRECTIONS_QUEUE = "super.ksss_supply_directions_queue";
@@ -263,6 +266,11 @@ public class RabbitConfig {
     }
 
     @Bean
+    public Queue freightCostsQueue() {
+        return new Queue(FREIGHT_COSTS_QUEUE);
+    }
+
+    @Bean
     public Queue inventoryActQueue() {
         return new Queue(INVENTORY_ACTS_QUEUE);
     }
@@ -270,6 +278,11 @@ public class RabbitConfig {
     @Bean
     public Queue incomingProcessingStatusesQueue() {
         return new Queue(INCOMING_PROCESSING_STATUSES_QUEUE);
+    }
+
+    @Bean
+    public Queue reconcilationQueue() {
+        return new Queue(RECONCILIATION_QUEUE);
     }
 
     @Bean(name = "rabbitListenerContainerFactory")
