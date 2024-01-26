@@ -129,11 +129,16 @@ public class PlanBatchService {
 
     @Transactional
     public RequestResult<PlanBatch> markDeleted(@NonNull Integer id) {
+        PlanBatch planBatch = planBatches.get(id);
+
+        if (planBatch.isDeleted()) {
+            return RequestResult.buildFailureRequestResult("selectedRecordHasAlreadyBeenDeleted");
+        }
+
         if (planBatchHasLinkedDocumentsQuery.perform(id)) {
             return RequestResult.buildFailureRequestResult("unableToDeletePlanBatchThereAreRelatedDocuments");
         }
 
-        PlanBatch planBatch = planBatches.get(id);
         planBatch.setDeleted(true);
 
         getLinkedTankerloadPositionsToPlanBatch(planBatch.getId())
