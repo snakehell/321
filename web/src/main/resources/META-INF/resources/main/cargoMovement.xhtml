@@ -378,12 +378,14 @@
 
                             <i:inputText label="#{applicationBundle['shipmentVehicleNumber']}"
                                          value="#{filters.shipmentVehicleNumber}"
-                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                          styleClass="col s12 m6 xl12"/>
 
                             <i:inputText label="#{applicationBundle['shipmentDocumentNumber']}"
                                          value="#{filters.shipmentDocumentNumber}"
-                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                          styleClass="col s12 m6 xl12"/>
 
                             <i:selectOneMenu value="#{filters.approvalStatus}"
@@ -432,7 +434,8 @@
 
                             <i:inputText label="#{applicationBundle['planBatch']}"
                                          value="#{filters.planBatch}"
-                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
+                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                          styleClass="col s12 m6 xl12"/>
 
                             <i:inputText label="#{portalBundle['id']}"
