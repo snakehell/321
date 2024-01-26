@@ -123,6 +123,13 @@
                             <h:outputText value="#{item.type}"/>
                         </p:column>
 
+                        <p:column headerText="#{applicationBundle['maxVolume']}"
+                                  styleClass="amount">
+                            <h:outputText value="#{item.dwt}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
                         <p:column headerText="#{applicationBundle['owner']}"
                                   styleClass="long-text">
                             <h:outputText value="#{item.owner}"/>
