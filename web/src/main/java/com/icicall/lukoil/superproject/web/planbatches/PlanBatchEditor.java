@@ -30,6 +30,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
 import com.icicall.lukoil.superproject.common.contracts.Division;
+import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
@@ -757,6 +758,26 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return planBatch.getPlanBatchType() != COMMISSION_OIL_WITHOUT_TRANSPORTATION
                 || (!shipmentCondition.isPipe() && !shipmentCondition.isRailway());
     }
+
+    public CargoType getSalesContractCargoType() {
+        if (isInternalOilProductsOrAgentOil()) {
+            return null;
+        }
+        return planBatch.getCargoType();
+    }
+
+    public List<TradeDocumentType> getTradeDocumentTypes() {
+        if (isInternalOilProductsOrAgentOil()) {
+            return List.of(TradeDocumentType.SERVICES);
+        }
+        return null;
+    }
+
+    private boolean isInternalOilProductsOrAgentOil() {
+        return (planBatch.getPlanBatchType() == OIL_PRODUCTS && planBatch.getMarket() == INTERNAL)
+                || planBatch.getPlanBatchType() == AGENT_OIL;
+    }
+
 
     public CounterpartyDto getSalesContractCustomer() {
         if (planBatch.getPlanBatchType() == AGENT_OIL) {
