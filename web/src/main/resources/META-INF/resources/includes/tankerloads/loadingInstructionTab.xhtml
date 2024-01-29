@@ -44,6 +44,7 @@
 
             <p:remoteCommand name="onInstructionTankerChange"
                              process="@this instructionTankerChooser"
+                             actionListener="#{tankerloadEditor.onTankerChange()}"
                              ignoreComponentNotFound="true"
                              update="@this
                                      tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser

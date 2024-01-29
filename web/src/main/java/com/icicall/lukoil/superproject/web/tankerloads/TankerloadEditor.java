@@ -211,6 +211,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
     }
 
+    public void onTankerChange() {
+        tankerload.setFlag(tankerload.getTanker().getFlag());
+    }
+
     private void fillLoadingInstructionsTable() {
         List<CounterpartyDto> uniqueSortedBuyers = tankerload.getTankerloadPositions()
                 .stream()
