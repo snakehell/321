@@ -120,6 +120,12 @@ public class Tankerload {
     String berth;
 
     /**
+     * Флаг.
+     */
+    @Column(name = "flag")
+    String flag;
+
+    /**
      * Список связанных партий отгрузок.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "tankerload", orphanRemoval = true)
