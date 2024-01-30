@@ -13,7 +13,7 @@
         <i:editor id="tankerloadEditor"
                   title="#{applicationBundle['tankerload']}"
                   controller="#{tankerloadEditor}"
-                  editable="#{accessLevels.canWrite()}"
+                  editable="#{accessLevels.canWrite() and not tankerloadEditor.tankerload.deleted}"
                   validator="#{tankerloadEditor.validate()}"
                   styleClass="wide-container tankerload-editor">
 

@@ -126,6 +126,12 @@ public class Tankerload {
     String flag;
 
     /**
+     * Признак удаления.
+     */
+    @Column(name = "deleted", nullable = false)
+    boolean deleted;
+
+    /**
      * Список связанных партий отгрузок.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "tankerload", orphanRemoval = true)

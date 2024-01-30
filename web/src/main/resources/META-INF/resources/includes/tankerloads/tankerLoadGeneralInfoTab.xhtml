@@ -199,7 +199,8 @@
                      tableStyleClass="if-data-table highlight"
                      emptyMessage="#{dataTableBundle['noData']}">
 
-            <p:column styleClass="action">
+            <p:column styleClass="action"
+                      rendered="#{not tankerload.deleted}">
                 <f:facet name="header">
                     <p:commandLink action="#{tankerloadEditor.createEmptyRelatedShipment()}"
                                    process="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:cargoType
@@ -362,7 +363,7 @@
             <p:columnGroup type="footer">
                 <p:row>
 
-                    <p:column colspan="5"/>
+                    <p:column colspan="#{tankerload.deleted ? 4 : 5}"/>
 
                     <p:column styleClass="total">
                         <f:facet name="footer">

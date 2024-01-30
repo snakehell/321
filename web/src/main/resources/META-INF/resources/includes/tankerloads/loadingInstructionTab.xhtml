@@ -79,7 +79,8 @@
                              tableStyleClass="if-data-table highlight"
                              emptyMessage="#{dataTableBundle['noData']}">
 
-                    <p:column styleClass="action">
+                    <p:column styleClass="action"
+                              rendered="#{not tankerload.deleted}">
                         <f:facet name="header">
                             <p:commandLink action="#{tankerloadEditor.addLoadingInstructionRow()}"
                                            process="loadingInstructionsRows"
@@ -155,7 +156,8 @@
                         <h:outputText value="#{row.loadingInstruction.oilType.englishName}"/>
                     </p:column>
 
-                    <p:column styleClass="action">
+                    <p:column styleClass="action"
+                              rendered="#{not tankerload.deleted}">
                         <p:commandLink
                                 action="#{tankerloadEditor.removeLoadingInstructionRow(row)}"
                                 process="@this"

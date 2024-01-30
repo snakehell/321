@@ -46,7 +46,8 @@ public class TankerloadsForAddingToPlanBatchQueryImpl implements TankerloadsForA
 
     private Condition buildCondition(PlanBatchDto planBatch,
                                      Select<? extends Record> actualLoadingData) {
-        Condition condition = actualLoadingData.field(LOADING_DATE).isNull();
+        Condition condition = actualLoadingData.field(LOADING_DATE).isNull()
+                .and(TANKERLOADS.DELETED.isFalse());
 
         if (planBatch.getShippingPeriod() == null || planBatch.getCargoType() == null) {
             return falseCondition();

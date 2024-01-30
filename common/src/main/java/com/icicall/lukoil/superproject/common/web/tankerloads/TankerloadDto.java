@@ -39,6 +39,7 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     String loadingOrderPosition;
     String berth;
     String flag;
+    boolean deleted;
     @Builder.Default
     List<TankerloadPositionDto> tankerloadPositions = new ArrayList<>();
     @Builder.Default

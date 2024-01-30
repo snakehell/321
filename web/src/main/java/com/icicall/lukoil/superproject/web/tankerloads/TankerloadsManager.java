@@ -1,10 +1,12 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.InspectionResult;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -17,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.LoadingStatusFilterConverter;
@@ -110,6 +113,15 @@ public class TankerloadsManager implements Serializable {
         Ajax.oncomplete(request);
     }
 
+    public void delete(UUID tankerload) {
+        RequestResult<Tankerload> result = tankerloadService.markDeleted(tankerload);
+
+        if (result.isFailure() && !result.getMessages().isEmpty()) {
+            result.getMessages()
+                    .forEach(m -> Toasts.showError(messagesBundle.getString(m)));
+        }
+    }
+
     public InspectionResult validateBeforeTankerloadEditing() {
         InspectionResult result = InspectionResult.createEmpty();
 
@@ -164,12 +176,14 @@ public class TankerloadsManager implements Serializable {
         WorkplaceFilter<CargoType> cargoTypeFilter;
         WorkplaceFilter<RouteNodeDto> portFilter;
         WorkplaceFilter<LoadingStatus> loadingStatusFilter;
+        WorkplaceFilter<Boolean> showDeletedFilter;
 
         String userName;
         YearMonth month;
         CargoType cargoType;
         RouteNodeDto port;
         LoadingStatus loadingStatus;
+        boolean showDeleted;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -195,6 +209,7 @@ public class TankerloadsManager implements Serializable {
             cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
             portFilter = new WorkplaceFilter<>("portFilter", routeNodeFilterConverter);
             loadingStatusFilter = new WorkplaceFilter<>("loadingStatusFilter", loadingStatusFilterConverter);
+            showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
         }
 
         private void setFiltersValues() {
@@ -206,6 +221,8 @@ public class TankerloadsManager implements Serializable {
                     .orElse(null);
             loadingStatus = workplaceSettings.getFilterValue(loadingStatusFilter)
                     .orElse(null);
+            showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
+                    .orElse(false);
         }
 
         void save() {
@@ -213,6 +230,7 @@ public class TankerloadsManager implements Serializable {
             workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
             workplaceSettings.setFilterValue(portFilter, port);
             workplaceSettings.setFilterValue(loadingStatusFilter, loadingStatus);
+            workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.save();
         }
 
@@ -223,6 +241,7 @@ public class TankerloadsManager implements Serializable {
                     .cargoType(cargoType)
                     .port(port)
                     .loadingStatus(loadingStatus)
+                    .showDeleted(showDeleted)
                     .build();
         }
     }
