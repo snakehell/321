@@ -137,6 +137,8 @@
                                    value="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CREATION ? applicationBundle['formTransportationOrder'] : applicationBundle['correctTransportationOrder']}"
                                    action="#{transportationOrderMultiplePlacementPopup.placeOrders()}"
                                    process="@this"
+                                   onclick="jQuery(this).attr('disabled', 'true')"
+                                   update="@this"
                                    styleClass="btn waves-effect waves-light">
                         <p:confirm header="#{messagesBundle['planBatchesInDraftStatusCannotBeSelectedToFormMultipleTransportationOrder']}"
                                    message="#{messagesBundle['areYouSureToContinueFormMultipleTransportationOrder']}"
