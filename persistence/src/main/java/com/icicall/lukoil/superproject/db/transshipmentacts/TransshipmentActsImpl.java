@@ -180,14 +180,14 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getDateTill()));
         }
 
-        if (searchCriteria.getActType() != null) {
+        if (searchCriteria.getActTypeId() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(
-                    searchCriteria.getActType().getId()));
+                    searchCriteria.getActTypeId()));
         }
 
-        if (searchCriteria.getShipmentCondition() != null) {
+        if (searchCriteria.getShipmentConditionId() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(
-                    searchCriteria.getShipmentCondition().getId()));
+                    searchCriteria.getShipmentConditionId()));
         }
 
         if (searchCriteria.getTankerloadId() != null) {

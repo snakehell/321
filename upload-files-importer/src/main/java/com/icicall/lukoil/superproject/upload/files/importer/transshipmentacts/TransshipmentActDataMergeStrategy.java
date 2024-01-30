@@ -17,7 +17,6 @@ import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
@@ -130,7 +129,7 @@ public class TransshipmentActDataMergeStrategy
             return;
         }
         final Uom uom = foundUom.get();
-        val railwayShipmentConditionFilter = shipmentConditionService.getByCode(RAILWAY);
+        val railwayShipmentConditionFilter = shipmentConditionService.getByCode(RAILWAY).getId();
 
         Collection<TransshipmentActPosition> positions = dtos.stream()
                 .map(p -> {
@@ -138,7 +137,7 @@ public class TransshipmentActDataMergeStrategy
                             .shippingDocumentNumber(p.getWaybillNumber())
                             .vehicleNumber(p.getVehicleNumber())
                             .shipmentDateTill(entity.getDate())
-                            .shipmentCondition(railwayShipmentConditionFilter)
+                            .shipmentConditionId(railwayShipmentConditionFilter)
                             .build());
                     if (shipment.isPresent()) {
                         TransshipmentActPosition position = new TransshipmentActPosition();
@@ -160,7 +159,7 @@ public class TransshipmentActDataMergeStrategy
                                                 .dateTill(entity.getDate())
                                                 .transshipmentPointId(transshipmentPointFilter)
                                                 .cargoType(OIL_PRODUCT)
-                                                .shipmentCondition(railwayShipmentConditionFilter)
+                                                .shipmentConditionId(railwayShipmentConditionFilter)
                                                 .shipmentCode(position.getShipment().getCode())
                                                 .onlyFirstTransportLeg(true)
                                                 .build());
@@ -181,7 +180,7 @@ public class TransshipmentActDataMergeStrategy
                                                 .operation(RECEIPT)
                                                 .transshipmentPointId(transshipmentPointFilter)
                                                 .cargoType(OIL_PRODUCT)
-                                                .shipmentCondition(railwayShipmentConditionFilter)
+                                                .shipmentConditionId(railwayShipmentConditionFilter)
                                                 .shipmentCode(position.getShipment().getCode())
                                                 .onlyFirstTransportLeg(true)
                                                 .build())
@@ -393,9 +392,7 @@ public class TransshipmentActDataMergeStrategy
                         .number(transshipmentAct.getNumber())
                         .operation(mapOperation(transshipmentAct.getOperation()))
                         .actDate(transshipmentAct.getDate())
-                        .actType(TransshipmentActTypeDto.builder()
-                                .id(transshipmentAct.getActType().getId())
-                                .build())
+                        .actTypeId(transshipmentAct.getActType().getId())
                         .transshipmentPointId(transshipmentAct.getTransshipmentPoint() != null
                                 ? transshipmentAct.getTransshipmentPoint().getId()
                                 : null)
@@ -403,10 +400,7 @@ public class TransshipmentActDataMergeStrategy
                                 ? List.of(transshipmentAct.getDestinationPoint().getId())
                                 : null)
                         .cargoType(OIL_PRODUCT)
-                        .shipmentCondition(ShipmentConditionDto.builder()
-                                .id(transshipmentAct.getShipmentCondition().getId())
-                                .code(transshipmentAct.getShipmentCondition().getCode())
-                                .build())
+                        .shipmentConditionId(transshipmentAct.getShipmentCondition().getId())
                         .build())
                 .ifPresent(existed -> {
                     if (existed.getApproval() != null

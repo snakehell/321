@@ -7,7 +7,7 @@ import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderFieldMapper;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -29,6 +29,7 @@ import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_EXISTS;
@@ -97,6 +98,8 @@ public class TransshipmentActValidationStrategy implements DtoValidationStrategy
             return;
         }
 
+        UUID pipeShipmentConditionFilter = shipmentConditionService.getByCode(ShipmentCondition.PIPE).getId();
+
         boolean actExists = transshipmentActService.isExists(
                 TransshipmentActSearchCriteria.builder()
                         .number(dto.getReceiptActNumber().trim())
@@ -105,7 +108,7 @@ public class TransshipmentActValidationStrategy implements DtoValidationStrategy
                         .cargoType(OIL_PRODUCT)
                         .actDate(actDate)
                         .transshipmentPointId(transshipmentPoint.get().getId())
-                        .shipmentCondition(shipmentConditionService.getByCode(KsssCodeConstants.ShipmentCondition.PIPE))
+                        .shipmentConditionId(pipeShipmentConditionFilter)
                         .build());
 
         if (actExists) {

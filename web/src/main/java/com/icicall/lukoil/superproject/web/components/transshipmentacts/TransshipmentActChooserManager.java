@@ -33,8 +33,8 @@ public class TransshipmentActChooserManager {
         if (searchCriteria.getCargoType() == null
                 && searchCriteria.getDateSince() == null
                 && searchCriteria.getDateTill() == null
-                && searchCriteria.getActType() == null
-                && searchCriteria.getShipmentCondition() == null
+                && searchCriteria.getActTypeId() == null
+                && searchCriteria.getShipmentConditionId() == null
                 && !StringUtils.hasText(searchCriteria.getNumber())) {
 
             Toasts.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));

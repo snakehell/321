@@ -75,9 +75,8 @@ public class ShipmentsImpl implements Shipments {
             condition = condition.and(SHIPMENTS.WAYBILL_NUMBER.equalIgnoreCase(
                     searchCriteria.getShippingDocumentNumber().trim()));
         }
-        if (searchCriteria.getShipmentCondition() != null) {
-            condition = condition.and(
-                    SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
+        if (searchCriteria.getShipmentConditionId() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentConditionId()));
         }
         if (searchCriteria.getShipmentDateSince() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getShipmentDateSince()));
@@ -180,8 +179,8 @@ public class ShipmentsImpl implements Shipments {
                     .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(pattern)));
         }
 
-        if (searchCriteria.getShipmentCondition() != null) {
-            condition = condition.and(SHIPMENT_CONDITIONS.ID.eq(searchCriteria.getShipmentCondition().getId()));
+        if (searchCriteria.getShipmentConditionId() != null) {
+            condition = condition.and(SHIPMENT_CONDITIONS.ID.eq(searchCriteria.getShipmentConditionId()));
         }
 
         if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {

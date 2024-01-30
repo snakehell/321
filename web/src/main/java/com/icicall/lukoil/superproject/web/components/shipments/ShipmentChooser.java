@@ -28,6 +28,7 @@ public class ShipmentChooser extends UINamingContainer {
         RouteNodeDto destinationStation = getDestinationStation();
         CounterpartyDto refinery = getRefinery();
         MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
+        ShipmentConditionDto shipmentCondition = getShipmentConditionType();
 
         return ShipmentSearchCriteria.builder()
                 .destinationStationId(destinationStation == null
@@ -48,7 +49,9 @@ public class ShipmentChooser extends UINamingContainer {
                 .materialTechnicalResourceName(mtrNode == null
                         ? getMaterialTechnicalResourceNameTemplateValue()
                         : null)
-                .shipmentCondition(getShipmentConditionType())
+                .shipmentConditionId(shipmentCondition == null
+                        ? null
+                        : shipmentCondition.getId())
                 .vehicleNumber(getVehicleNumberTemplate())
                 .shippingDocumentNumber(getShippingDocumentNumberTemplate())
                 .shipmentDateSince(getShipmentDateSince())

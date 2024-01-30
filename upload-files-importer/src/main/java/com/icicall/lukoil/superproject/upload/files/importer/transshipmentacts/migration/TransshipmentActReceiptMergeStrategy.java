@@ -17,7 +17,6 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
@@ -215,7 +214,7 @@ public class TransshipmentActReceiptMergeStrategy
                                             .operation(mapOperation(entity.getOperation()).getNextOperation())
                                             .actDate(parsed)
                                             .cargoType(OIL_PRODUCT)
-                                            .shipmentCondition(resolvePreviousActShipmentConditionFilter(entity))
+                                            .shipmentConditionId(resolvePreviousActShipmentConditionFilter(entity))
                                             .shipmentCode(p.getShipmentCode())
                                             .destinationPointIds(resolvePreviousActDestinationPointFilter(entity))
                                             .build());
@@ -328,12 +327,9 @@ public class TransshipmentActReceiptMergeStrategy
                 .collect(Collectors.toList());
     }
 
-    private ShipmentConditionDto resolvePreviousActShipmentConditionFilter(TransshipmentAct currentAct) {
+    private UUID resolvePreviousActShipmentConditionFilter(TransshipmentAct currentAct) {
         if (currentAct.getOperation() == Operation.RECEIPT) {
-            return ShipmentConditionDto.builder()
-                    .id(currentAct.getShipmentCondition().getId())
-                    .code(currentAct.getShipmentCondition().getCode())
-                    .build();
+            return currentAct.getShipmentCondition().getId();
         }
         return null;
     }
@@ -343,9 +339,7 @@ public class TransshipmentActReceiptMergeStrategy
                 .number(transshipmentAct.getNumber())
                 .operation(mapOperation(transshipmentAct.getOperation()))
                 .actDate(transshipmentAct.getDate())
-                .actType(TransshipmentActTypeDto.builder()
-                        .id(transshipmentAct.getActType().getId())
-                        .build())
+                .actTypeId(transshipmentAct.getActType().getId())
                 .transshipmentPointId(transshipmentAct.getTransshipmentPoint() != null
                         ? transshipmentAct.getTransshipmentPoint().getId()
                         : null)
@@ -353,10 +347,7 @@ public class TransshipmentActReceiptMergeStrategy
                         ? List.of(transshipmentAct.getDestinationPoint().getId())
                         : null)
                 .cargoType(OIL_PRODUCT)
-                .shipmentCondition(ShipmentConditionDto.builder()
-                        .id(transshipmentAct.getShipmentCondition().getId())
-                        .code(transshipmentAct.getShipmentCondition().getCode())
-                        .build())
+                .shipmentConditionId(transshipmentAct.getShipmentCondition().getId())
                 .build())
                 .ifPresent(existed -> {
                     if (existed.getApproval() != null
