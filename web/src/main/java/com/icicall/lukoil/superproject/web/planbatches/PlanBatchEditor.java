@@ -79,6 +79,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.externalencodingdictionaries.TransportationOrderHelper;
 import com.icicall.lukoil.superproject.web.oiltypes.OilTypes;
@@ -111,6 +112,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -185,6 +187,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final TankerloadOrderPositionSorter tankerloadOrderPositionSorter;
     final TransportationOrderHelper transportationOrderHelper;
     final ExternalEncodingDictionaryService externalEncodingDictionaryService;
+    final RefineryConfirmationPrintedFormExporter refineryConfirmationExporter;
 
     @Getter
     PlanBatchDto planBatch;
@@ -1451,6 +1454,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         transportationOrderHelper.displayMatchesWarningMessages(matches, List.of(planBatch));
 
         performOrderDownloading(placedOrder, new ExternalDescriptionsMatchingHelper(matches));
+
+        if (isRefineryConfirmationCanBeFormed()) {
+            String message = messagesBundle.getString("refineryConfirmationHasBeenFormed");
+            Toasts.show(message, Duration.ofSeconds(3L), "success");
+        }
     }
 
     private Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>>
@@ -1534,6 +1542,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         var uploadDocument =
                 uploadDocuments.getDocumentByHeader(selectedTransportationOrder.getUploadDocumentHeaderId());
         Faces.sendFile(uploadDocument.getContent(), uploadDocument.getHeader().getFileName(), true);
+    }
+
+    public void downloadRefineryConfirmation() throws IOException {
+        refineryConfirmationExporter.downloadReport(planBatch, selectedTransportationOrder);
+    }
+
+    public boolean isRefineryConfirmationCanBeFormed() {
+        return planBatch != null
+                && planBatch.getPlanBatchType() == AGENT_OIL
+                && planBatch.getSubConsignee() != null
+                && planBatch.getSubConsignee().hasRole(Role.NPZ)
+                && selectedTransportationOrder != null;
     }
 
     private void clickHiddenDownloadButton() {

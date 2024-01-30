@@ -55,13 +55,13 @@ public final class DateUtils {
         }
     }
 
-
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
     @Getter
     public enum DatePattern {
         DEFAULT("dd.MM.yyyy"),
         DEFAULT_WITHOUT_DOTS("ddMMyyyy"),
+        DEFAULT_WITH_DASHES("dd-MM-yyyy"),
         MM("MM"),
         MONTH_WORD("MMMM"),
         DD("dd"),

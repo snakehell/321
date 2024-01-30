@@ -38,6 +38,14 @@
                                        style="display: none"
                                        action="#{planBatchEditor.downloadTransportationOrderHistoryVersion()}"/>
                     </li>
+                    <li jsf:rendered="#{planBatchEditor.activeTabIndex eq 1
+                                            and planBatchEditor.isRefineryConfirmationCanBeFormed()
+                                            and not empty planBatchEditor.selectedTransportationOrder.id}">
+                        <p:commandLink value="#{applicationBundle['formRefineryConfirmation']}"
+                                       ajax="false"
+                                       immediate="true"
+                                       action="#{planBatchEditor.downloadRefineryConfirmation()}"/>
+                    </li>
                 </f:facet>
 
                 <div class="row">
