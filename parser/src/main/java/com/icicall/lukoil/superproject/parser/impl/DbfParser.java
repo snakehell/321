@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
@@ -28,6 +29,8 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto.Placement.CONSTANT;
 
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -51,6 +54,11 @@ public class DbfParser extends AbstractParser {
                 DtoFieldsMapper<T> fieldsMapper = buildDtoFieldsMapper(uploadConfiguration);
                 if (isMatchedToParse(headers, fieldsMapper)) {
                     resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
+
+
+                    Collection<Constant> constants = fieldsMapper.findSettings(CONSTANT)
+                            .map(s -> new Constant(s.getField(), s.getValue()))
+                            .collect(Collectors.toList());
 
                     boolean continueReading = true;
                     do {
@@ -84,6 +92,11 @@ public class DbfParser extends AbstractParser {
                                 setField(entity, field.get(), cell.getString(uploadConfiguration.getCharset()));
                             }
                         }
+
+                        for (Constant constant : constants) {
+                            setField(entity, constant.getField(), constant.getValue());
+                        }
+
                         resultBuilder.add(entity);
                     } while (continueReading);
                     return resultBuilder.build();
@@ -249,5 +262,11 @@ public class DbfParser extends AbstractParser {
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("Unknown dbf column type"));
         }
+    }
+
+    @Value
+    private static class Constant {
+        Field field;
+        String value;
     }
 }

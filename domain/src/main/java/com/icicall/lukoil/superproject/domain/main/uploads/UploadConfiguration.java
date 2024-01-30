@@ -44,6 +44,9 @@ public class UploadConfiguration {
     @NotNull
     DataType dataType;
 
+    @Column(name = "charset")
+    String charset;
+
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "upload_configuration_id", nullable = false)
     @NotAudited

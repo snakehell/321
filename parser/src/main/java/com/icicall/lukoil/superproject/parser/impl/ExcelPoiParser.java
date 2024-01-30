@@ -5,11 +5,13 @@ import com.icicall.lukoil.superproject.parser.AbstractParser;
 import com.icicall.lukoil.superproject.parser.DtoFieldsMapper;
 import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
+import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto;
 import lombok.AccessLevel;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DateUtil;
@@ -23,11 +25,21 @@ import org.springframework.util.StringUtils;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+
+import static java.util.Objects.requireNonNullElse;
 
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -49,13 +61,12 @@ public abstract class ExcelPoiParser extends AbstractParser {
                 Sheet sheet = workbook.getSheetAt(0);
                 Iterator<Row> rowIterator = sheet.rowIterator();
 
-                Collection<ColumnHeader> headers;
-                boolean fieldsMappingDefine = false;
+                ParsedDataHelper helper = new ParsedDataHelper();
 
                 while (rowIterator.hasNext()) {
                     Row row = rowIterator.next();
 
-                    if (fieldsMappingDefine) {
+                    if (helper.isFieldsMappingDefine()) {
                         if (isEmptyRow(row, fieldsMapper)) {
                             continue;
                         }
@@ -65,10 +76,15 @@ public abstract class ExcelPoiParser extends AbstractParser {
 
                         fieldsMapper.getSettings()
                                 .stream()
-                                .filter(s -> s.getIndex() != null)
                                 .forEach(s -> {
                                     try {
-                                        setField(entity, s.getField(), getStringValue(row.getCell(s.getIndex())));
+                                        if (s.getPlacement() == UploadConfigurationValueDto.Placement.CONSTANT) {
+                                            setField(entity, s.getField(), s.getValue());
+                                        } else if (s.getPlacement() == UploadConfigurationValueDto.Placement.ROWS) {
+                                            setField(entity, s.getField(), helper.getFieldValue(s.getFieldName()));
+                                        } else if (s.getPlacement() == UploadConfigurationValueDto.Placement.COLUMNS) {
+                                            setField(entity, s.getField(), getStringValue(row.getCell(s.getIndex())));
+                                        }
                                     } catch (IllegalAccessException e) {
                                         log.error("Exception while setting entity field: ", e);
                                         resultBuilder.addSystemError(
@@ -77,21 +93,23 @@ public abstract class ExcelPoiParser extends AbstractParser {
                                 });
                         resultBuilder.add(entity);
                     } else {
-                        headers = tryParseHeaders(row);
+                        boolean foundMapping = tryBuildMapping(row, helper, fieldsMapper);
 
-                        if (headers.isEmpty()) {
-                            continue;
+                        if (foundMapping) {
+                            helper.setFieldsMappingDefine(false);
                         }
-                        if (isMatchedToParse(headers, fieldsMapper)) {
+
+                        if (isMatchedToParse(helper, fieldsMapper)) {
                             resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
 
-                            headers.forEach(h -> fieldsMapper.addIndex(h.getName(), h.getIndex()));
-                            fieldsMappingDefine = true;
+                            helper.getColumnHeaders()
+                                    .forEach(h -> fieldsMapper.addIndex(h.getName(), h.getIndex()));
+                            helper.setFieldsMappingDefine(true);
                         }
                     }
                 }
 
-                if (fieldsMappingDefine) {
+                if (helper.isFieldsMappingDefine()) {
                     return resultBuilder.build();
                 }
             }
@@ -106,7 +124,103 @@ public abstract class ExcelPoiParser extends AbstractParser {
 
     protected abstract Workbook getWorkbook(InputStream is) throws IOException;
 
-    private Collection<ColumnHeader> tryParseHeaders(Row row) {
+    private <T extends UploadDocumentContentDto> boolean tryBuildMapping(Row row,
+                                                                         ParsedDataHelper helper,
+                                                                         DtoFieldsMapper<T> fieldsMapper) {
+        boolean foundMapping = false;
+
+        if (fieldsMapper.isRowsExists()) {
+            Collection<FieldValue> rowValues = tryParseRowValues(row, fieldsMapper);
+            if (!rowValues.isEmpty()) {
+                foundMapping = true;
+                helper.addRowValues(rowValues);
+            }
+        }
+
+        if (fieldsMapper.isColumnsExists()) {
+            Collection<ColumnHeader> columnHeaders = tryParseColumnHeaders(row);
+            if (!columnHeaders.isEmpty()) {
+                foundMapping = true;
+                helper.addColumnHeaders(columnHeaders);
+            }
+        }
+
+        return foundMapping;
+    }
+
+    private <T extends UploadDocumentContentDto> Collection<FieldValue> tryParseRowValues(
+            Row row, DtoFieldsMapper<T> fieldsMapper) {
+        String stringRow = StreamSupport.stream(row.spliterator(), false)
+                .map(this::getStringValue)
+                .filter(StringUtils::hasText)
+                .map(String::strip)
+                .collect(Collectors.joining(" "));
+
+        return fieldsMapper.findSettings(UploadConfigurationValueDto.Placement.ROWS)
+                .map(s -> {
+                    if (s.getIndex() != null && stringRow.toUpperCase().contains(s.getHeaderName())) {
+                        return new FieldValue(s.getFieldName(), getStringValue(row.getCell(s.getIndex())));
+                    }
+
+                    if (StringUtils.hasText(s.getRegexp())) {
+                        String value = extractText(s.getRegexp(),
+                                requireNonNullElse(s.getRegexpCapturingGroup(), 0),
+                                stringRow)
+                                .orElse(null);
+                        if (!s.getFormats().isEmpty()) {
+                            value = tryFormatDate(value, s.getFormats());
+                        }
+                        if (value != null) {
+                            return new FieldValue(s.getFieldName(), value);
+                        }
+                    }
+
+                    return null;
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+    }
+
+    private Optional<String> extractText(String pattern, int group, String text) {
+        return Optional.of(pattern)
+                .map(p -> findInText(pattern, group, text))
+                .filter(StringUtils::hasText)
+                .map(StringUtils::trimAllWhitespace);
+    }
+
+    private String findInText(String pattern, int group, String text) {
+        Pattern p = Pattern.compile(pattern);
+        Matcher m = p.matcher(text);
+        if (m.find()) {
+            return m.group(group);
+        }
+        return null;
+    }
+
+    private String tryFormatDate(String text, Collection<String> datePatterns) {
+        if (StringUtils.hasText(text)) {
+            for (String datePattern : datePatterns) {
+                try {
+                    LocalDate converted = convertToLocalDate(text, datePattern);
+                    if (converted != null) {
+                        return converted.atStartOfDay().toString();
+                    }
+                } catch (Exception e) {
+                    log.debug("Wrong date format {} for text {}", datePattern, text);
+                }
+            }
+        }
+        return null;
+    }
+
+    public LocalDate convertToLocalDate(String code, String datePattern) {
+        if (StringUtils.hasText(code)) {
+            return LocalDate.parse(code.strip(), DateTimeFormatter.ofPattern(datePattern));
+        }
+        return null;
+    }
+
+    private Collection<ColumnHeader> tryParseColumnHeaders(Row row) {
         return StreamSupport.stream(row.spliterator(), false)
                 .filter(cell -> cell.getCellType() == CellType.STRING)
                 .filter(cell -> StringUtils.hasText(cell.getStringCellValue()))
@@ -115,11 +229,8 @@ public abstract class ExcelPoiParser extends AbstractParser {
     }
 
     private <T extends UploadDocumentContentDto> boolean isMatchedToParse(
-            Collection<ColumnHeader> headers, DtoFieldsMapper<T> fieldsMapper) {
-        val headerNames = headers.stream()
-                .map(ColumnHeader::getName)
-                .collect(Collectors.toSet());
-        return fieldsMapper.containsAllRequiredHeaders(headerNames);
+            ParsedDataHelper helper, DtoFieldsMapper<T> fieldsMapper) {
+        return fieldsMapper.containsAllRequiredHeaders(helper.getAllNames());
     }
 
     private <T extends UploadDocumentContentDto> boolean isEmptyRow(Row row, DtoFieldsMapper<T> fieldsMapper) {
@@ -135,21 +246,70 @@ public abstract class ExcelPoiParser extends AbstractParser {
         if (cell == null) {
             return null;
         }
-        if (cell.getCellType() == CellType.STRING) {
+
+        CellType cellType;
+        if (cell.getCellType() == CellType.FORMULA) {
+            cellType = cell.getCachedFormulaResultType();
+        } else {
+            cellType = cell.getCellType();
+        }
+
+        if (cellType == CellType.STRING) {
             return cell.getStringCellValue();
         }
-        if (cell.getCellType() == CellType.NUMERIC) {
+        if (cellType == CellType.NUMERIC) {
             if (DateUtil.isCellDateFormatted(cell)) {
                 return cell.getLocalDateTimeCellValue().toString();
             }
             double numericValue = cell.getNumericCellValue();
             return NumberToTextConverter.toText(numericValue);
         }
-        if (cell.getCellType() == CellType.BOOLEAN) {
+        if (cellType == CellType.BOOLEAN) {
             return String.valueOf(cell.getBooleanCellValue());
         }
 
         return null;
+    }
+
+    @Data
+    @RequiredArgsConstructor
+    private static class ParsedDataHelper {
+        final Collection<FieldValue> rowValues = new ArrayList<>();
+        final Collection<ColumnHeader> columnHeaders = new ArrayList<>();
+
+        boolean fieldsMappingDefine = false;
+
+        Set<String> getAllNames() {
+            return Stream.concat(rowValues.stream().map(FieldValue::getName),
+                        columnHeaders.stream().map(ColumnHeader::getName))
+                    .collect(Collectors.toSet());
+        }
+
+        String getFieldValue(String name) {
+            return rowValues.stream()
+                    .filter(v -> Objects.equals(v.getName(), name))
+                    .findFirst()
+                    .map(FieldValue::getValue)
+                    .orElse(null);
+        }
+
+        void addRowValues(Collection<FieldValue> rowValues) {
+            rowValues.forEach(v -> {
+                this.rowValues.removeIf(s -> Objects.equals(s.getName(), v.getName()));
+                this.rowValues.add(v);
+            });
+        }
+
+        void addColumnHeaders(Collection<ColumnHeader> columnHeaders) {
+            this.columnHeaders.clear();
+            this.columnHeaders.addAll(columnHeaders);
+        }
+    }
+
+    @Value
+    private static class FieldValue {
+        String name;
+        String value;
     }
 
     @Value

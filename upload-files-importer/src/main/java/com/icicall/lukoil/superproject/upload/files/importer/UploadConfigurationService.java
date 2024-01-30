@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.Document;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadConfiguration;
+import com.icicall.lukoil.superproject.domain.main.uploads.UploadConfigurationValue;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto;
 import lombok.AccessLevel;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -41,23 +43,44 @@ public class UploadConfigurationService {
                                                                      UploadConfiguration configuration) {
         Collection<UploadConfigurationValueDto> values = configuration.getValues()
                 .stream()
-                .map(v -> new UploadConfigurationValueDto(
-                        v.getKey(),
-                        UploadConfigurationValueDto.Placement.COLUMNS,
-                        UploadConfigurationValueDto.SearchBinding.HEADER,
-                        null,
-                        v.getValue(),
-                        null,
-                        Collections.emptyList()
-                ))
+                .map(this::buildUploadConfigurationValueDto)
                 .collect(Collectors.toList());
         return new UploadConfigurationDto<>(
                 dataType,
                 configuration.getName(),
-                dataType.getClazz(),
-                "Cp866",
-                dataType.getNewEntitySupplier(),
+                configuration.getCharset(),
                 values);
+    }
+
+    private UploadConfigurationValueDto buildUploadConfigurationValueDto(
+            UploadConfigurationValue uploadConfigurationValue) {
+        String value = uploadConfigurationValue.getPlacement() == UploadConfigurationValue.Placement.CONSTANT
+                ? uploadConfigurationValue.getValue()
+                : null;
+
+        Integer index = uploadConfigurationValue.getSearchBinding() == UploadConfigurationValue.SearchBinding.INDEX
+                ? Integer.parseInt(uploadConfigurationValue.getValue())
+                : null;
+
+        String headerName = uploadConfigurationValue.getSearchBinding() == UploadConfigurationValue.SearchBinding.HEADER
+                ? uploadConfigurationValue.getValue()
+                : null;
+
+        Collection<String> formats = StringUtils.hasText(uploadConfigurationValue.getFormats())
+                ? List.of(uploadConfigurationValue.getFormats().split(";"))
+                : Collections.emptyList();
+
+        return new UploadConfigurationValueDto(
+                uploadConfigurationValue.getKey(),
+                value,
+                UploadConfigurationValueDto.Placement.valueOf(uploadConfigurationValue.getPlacement().name()),
+                UploadConfigurationValueDto.SearchBinding.valueOf(uploadConfigurationValue.getSearchBinding().name()),
+                index,
+                headerName,
+                uploadConfigurationValue.getRegexp(),
+                uploadConfigurationValue.getRegexpCapturingGroup(),
+                formats,
+                uploadConfigurationValue.isRequired());
     }
 
     //TODO: refactor
@@ -77,16 +100,12 @@ public class UploadConfigurationService {
                         UploadConfigurationValueDto.SearchBinding.HEADER,
                         pd.getDocumentField() == null
                                 ? null
-                                : Integer.valueOf(pd.getDocumentField()),
-                        null,
-                        null,
-                        Collections.emptyList()))
+                                : Integer.valueOf(pd.getDocumentField())))
                 .collect(Collectors.toList());
 
         return List.of(new UploadConfigurationDto<>(
                 dataType,
                 dataType.name() + " FPT version",
-                dataType.getClazz(),
                 "Cp866",
                 newEntitySupplier,
                 values));
