@@ -40,7 +40,7 @@ public class TransshipmentActUploadImporter {
         Config<Collection<TransshipmentActUploadDto>, TransshipmentAct> receiptConfig =
                 importConfiguration(Operation.RECEIPT);
         dtos.stream()
-                .collect(groupingBy(d -> new ActGroupKey(d.getDrainActNumber(), d.getDrainActDate()), toList()))
+                .collect(groupingBy(ActGroupKey::buildDrainKey, toList()))
                 .entrySet()
                 .stream()
                 .filter(e -> e.getKey().isValid())
@@ -49,7 +49,7 @@ public class TransshipmentActUploadImporter {
         Config<Collection<TransshipmentActUploadDto>, TransshipmentAct> dispatchConfig =
                 importConfiguration(Operation.DISPATCH);
         dtos.stream()
-                .collect(groupingBy(d -> new ActGroupKey(d.getLoadingVehicleNumber(), d.getLoadingActDate()), toList()))
+                .collect(groupingBy(ActGroupKey::buildLoadKey, toList()))
                 .entrySet()
                 .stream()
                 .filter(e -> e.getKey().isValid())
@@ -73,6 +73,17 @@ public class TransshipmentActUploadImporter {
 
         boolean isValid() {
             return StringUtils.hasText(number) && StringUtils.hasText(date);
+        }
+
+        static ActGroupKey buildDrainKey(TransshipmentActUploadDto dto) {
+            return new ActGroupKey(dto.getDrainActNumber(), dto.getDrainActDate());
+        }
+
+        static ActGroupKey buildLoadKey(TransshipmentActUploadDto dto) {
+            String number = StringUtils.hasText(dto.getLoadingActNumber())
+                    ? dto.getLoadingActNumber()
+                    : dto.getLoadingActNumberData();
+            return new ActGroupKey(number, dto.getLoadingActDate());
         }
     }
 }

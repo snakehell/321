@@ -70,6 +70,12 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     String shipmentDate;
 
     /**
+     * Вид транспорта.
+     */
+    @TemplateField(value = Fields.shipmentConditionCode)
+    String shipmentConditionCode;
+
+    /**
      * Номер акта слива (приемного акта).
      */
     @TemplateField(value = Fields.drainActNumber)
@@ -92,6 +98,12 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
      */
     @TemplateField(value = Fields.drainVehicleType)
     String drainVehicleType;
+
+    /**
+     * Условие отгрузки приемного акта.
+     */
+    @TemplateField(value = Fields.drainShipmentConditionCode)
+    String drainShipmentConditionCode;
 
     /**
      * Номер ТС погрузки / наименование танкера, в скобках номер коносамента.
@@ -130,6 +142,18 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     String loadingActDate;
 
     /**
+     * Условие отгрузки акта погрузки.
+     */
+    @TemplateField(value = Fields.loadingShipmentConditionCode)
+    String loadingShipmentConditionCode;
+
+    /**
+     * Данные документа погрузки (коносамента).
+     */
+    @TemplateField(value = Fields.loadingActNumberData)
+    String loadingActNumberData;
+
+    /**
      * Распределять все погружаемое кол-во относительно слива.
      * Если погружаемое кол-во меньше слива разница, уйдет в потери.
      */
@@ -159,6 +183,18 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
      */
     @TemplateField(value = Fields.inspectorReport)
     String inspectorReport;
+
+    /**
+     * Cargo manifest (дата штампа).
+     */
+    @TemplateField(value = Fields.cargoManifestStampDate)
+    String cargoManifestStampDate;
+
+    /**
+     * Номер контейнера (погрузка).
+     */
+    @TemplateField(value = Fields.loadingContainerNumber)
+    String loadingContainerNumber;
 
     /**
      * Порт отправления.
@@ -213,12 +249,6 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
      */
     @TemplateField(value = Fields.transshipmentPointCode)
     String transshipmentPointCode;
-
-    /**
-     * Вид транспорта.
-     */
-    @TemplateField(value = Fields.shipmentConditionCode, required = false)
-    String shipmentConditionCode;
 
     /**
      * Единица измерения.
