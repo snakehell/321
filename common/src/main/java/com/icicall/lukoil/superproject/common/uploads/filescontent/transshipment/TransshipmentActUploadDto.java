@@ -60,7 +60,7 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Отгружено, т.
      */
-    @TemplateField(value = Fields.shipmentAmount, required = false)
+    @TemplateField(value = Fields.shipmentAmount)
     String shipmentAmount;
 
     /**
@@ -72,13 +72,13 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Номер акта слива (приемного акта).
      */
-    @TemplateField(value = Fields.drainActNumber, required = false)
+    @TemplateField(value = Fields.drainActNumber)
     String drainActNumber;
 
     /**
      * Слито, т.
      */
-    @TemplateField(value = Fields.drainAmount, required = false)
+    @TemplateField(value = Fields.drainAmount)
     String drainAmount;
 
     /**
@@ -90,128 +90,128 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Вид ТС слива.
      */
-    @TemplateField(value = Fields.drainVehicleType, required = false)
+    @TemplateField(value = Fields.drainVehicleType)
     String drainVehicleType;
 
     /**
      * Номер ТС погрузки / наименование танкера, в скобках номер коносамента.
      */
-    @TemplateField(value = Fields.loadingVehicleNumber, required = false)
+    @TemplateField(value = Fields.loadingVehicleNumber)
     String loadingVehicleNumber;
 
     /**
      * Вид ТС погрузки.
      */
-    @TemplateField(value = Fields.loadingVehicleType, required = false)
+    @TemplateField(value = Fields.loadingVehicleType)
     String loadingVehicleType;
 
     /**
      * Номер документа погрузки (коносамента).
      */
-    @TemplateField(value = Fields.loadingActNumber, required = false)
+    @TemplateField(value = Fields.loadingActNumber)
     String loadingActNumber;
 
     /**
      * Погружено, т.
      */
-    @TemplateField(value = Fields.loadingAmount, required = false)
+    @TemplateField(value = Fields.loadingAmount)
     String loadingAmount;
 
     /**
      * Полный вес погрузки.
      */
-    @TemplateField(value = Fields.loadingAmountTotal, required = false)
+    @TemplateField(value = Fields.loadingAmountTotal)
     String loadingAmountTotal;
 
     /**
      * Дата акта погрузки (коносамета).
      */
-    @TemplateField(value = Fields.loadingActDate, required = false)
+    @TemplateField(value = Fields.loadingActDate)
     String loadingActDate;
 
     /**
      * Распределять все погружаемое кол-во относительно слива.
      * Если погружаемое кол-во меньше слива разница, уйдет в потери.
      */
-    @TemplateField(value = Fields.lossesExist, required = false)
+    @TemplateField(value = Fields.lossesExist)
     String lossesExist;
 
     /**
      * Номер погрузочной инструкции.
      */
-    @TemplateField(value = Fields.loadingInstruction, required = false)
+    @TemplateField(value = Fields.loadingInstruction)
     String loadingInstruction;
 
     /**
      * Дата погрузочной инструкции.
      */
-    @TemplateField(value = Fields.loadingInstructionDate, required = false)
+    @TemplateField(value = Fields.loadingInstructionDate)
     String loadingInstructionDate;
 
     /**
      * Номер грузовой таможенной декларации.
      */
-    @TemplateField(value = Fields.customsCargoDeclaration, required = false)
+    @TemplateField(value = Fields.customsCargoDeclaration)
     String customsCargoDeclaration;
 
     /**
      * Отчет инспектора.
      */
-    @TemplateField(value = Fields.inspectorReport, required = false)
+    @TemplateField(value = Fields.inspectorReport)
     String inspectorReport;
 
     /**
      * Порт отправления.
      */
-    @TemplateField(value = Fields.departurePortCode, required = false)
+    @TemplateField(value = Fields.departurePortCode)
     String departurePortCode;
 
     /**
      * Порт назначения.
      */
-    @TemplateField(value = Fields.destinationPortCode, required = false)
+    @TemplateField(value = Fields.destinationPortCode)
     String destinationPortCode;
 
     /**
      * Код КССС материала.
      */
-    @TemplateField(value = Fields.materialCode, required = false)
+    @TemplateField(value = Fields.materialCode)
     String materialCode;
 
     /**
      * Код КССС владельца ресурса.
      */
-    @TemplateField(value = Fields.resourceOwnerCode, required = false)
+    @TemplateField(value = Fields.resourceOwnerCode)
     String resourceOwnerCode;
 
     /**
      * Порядковый номер транспортного плеча.
      */
-    @TemplateField(value = Fields.transportLeg, required = false)
+    @TemplateField(value = Fields.transportLeg)
     String transportLeg;
 
     /**
      * Операция.
      */
-    @TemplateField(value = Fields.operation, required = false)
+    @TemplateField(value = Fields.operation)
     String operation;
 
     /**
      * Идентификатор документа отгрузки (ИСУ Поставки).
      */
-    @TemplateField(value = Fields.shipmentCode, required = false)
+    @TemplateField(value = Fields.shipmentCode)
     String shipmentCode;
 
     /**
      * Номер МП.
      */
-    @TemplateField(value = Fields.routeTelegram, required = false)
+    @TemplateField(value = Fields.routeTelegram)
     String routeTelegram;
 
     /**
      * Узел перевалки.
      */
-    @TemplateField(value = Fields.transshipmentPointCode, required = false)
+    @TemplateField(value = Fields.transshipmentPointCode)
     String transshipmentPointCode;
 
     /**
@@ -223,6 +223,6 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Единица измерения.
      */
-    @TemplateField(value = Fields.uomCode, required = false)
+    @TemplateField(value = Fields.uomCode)
     String uomCode;
 }
