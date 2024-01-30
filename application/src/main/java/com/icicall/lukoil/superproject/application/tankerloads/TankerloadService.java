@@ -193,7 +193,8 @@ public class TankerloadService {
     }
 
     public List<PlanBatchDto> getAllAvailableForAddingPlanBatches(LoadingInstructionDto loadingInstruction) {
-        return planBatchesForAddingToTankerloadPositionsQuery.perform(loadingInstruction).stream()
+        return planBatchesForAddingToTankerloadPositionsQuery.perform(loadingInstruction)
+                .stream()
                 .map(planBatchMapper::mapToDto)
                 .collect(Collectors.toList());
     }

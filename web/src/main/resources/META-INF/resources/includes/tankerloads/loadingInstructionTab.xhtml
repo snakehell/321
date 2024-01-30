@@ -62,8 +62,10 @@
             <p:remoteCommand name="onInstrucationPortChange"
                              process="@this instructionPortChooser"
                              ignoreComponentNotFound="true"
+                             actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
                              update="@this
-                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPortChooser"
+                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalPortChooser
+                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
                              partialSubmit="true"/>
 
             <div class="editor-block">

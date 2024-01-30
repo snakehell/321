@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -56,22 +57,12 @@ public class LoadingInstructionEditor {
 
     @Getter
     TankerloadEditor.LoadingInstructionRow row;
-
     @Getter
     List<TankerloadPositionDto> details = new ArrayList<>();
-
-    @Getter
-    @Setter
-    LoadingInstructionDto loadingInstruction;
-    OilTypeDto oilTypeFromInitialPlanBatch;
-    @Getter
-    @Setter
-    String defaultCopiesNumber;
     @Getter
     List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
     @Getter
-    List<PlanBatchDto> allAvailablePlantBatches = new ArrayList<>();
-    List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
+    final List<PlanBatchDto> allAvailablePlanBatches = new ArrayList<>();
     @Getter
     boolean opened;
     @Getter
@@ -79,19 +70,25 @@ public class LoadingInstructionEditor {
 
     @Getter
     @Setter
+    LoadingInstructionDto loadingInstruction;
+    @Getter
+    @Setter
+    String defaultCopiesNumber;
+    @Getter
+    @Setter
     boolean enableRepeatNumeration;
-
     @Getter
     @Setter
     String unloadPointManually;
-
     @Getter
     @Setter
     UnloadPointDto unloadPoint;
-
     @Getter
     @Setter
     UnloadPointRadioElement unloadPointRadioElement;
+
+    final List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
+    OilTypeDto oilTypeFromInitialPlanBatch;
 
     public void close() {
         opened = false;
@@ -101,7 +98,6 @@ public class LoadingInstructionEditor {
         this.row = row;
         this.loadingInstruction = copyStrategy.copy(row.getLoadingInstruction());
         this.allInstructionDocumentTypes = getAllDocumentTypes();
-        this.allAvailablePlantBatches = getAllPlanBatches();
         this.unloadPointRadioElement = UnloadPointRadioElement.FROM_DICTIONARY;
         opened = true;
         defaultCopiesNumber = null;
@@ -110,6 +106,7 @@ public class LoadingInstructionEditor {
         fillDetails();
         fillOilType();
         fillUnloadPoint();
+        updateAllAvailablePlanBatches();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
@@ -133,7 +130,7 @@ public class LoadingInstructionEditor {
                 .collect(Collectors.toList()));
 
         if (loadingInstruction.getNumber() == null) {
-            List<List<TankerloadPositionDto>> groups = new ArrayList<>(details.stream()
+            val groups = new ArrayList<>(details.stream()
                     .collect(Collectors.groupingBy(dto -> Arrays.asList(
                             dto.getPlanBatch().getProducer(),
                             dto.getPlanBatch().getPurchaseContract(),
@@ -175,6 +172,12 @@ public class LoadingInstructionEditor {
         }
     }
 
+    public void updateAllAvailablePlanBatches() {
+        allAvailablePlanBatches.clear();
+
+        allAvailablePlanBatches.addAll(tankerloadService.getAllAvailableForAddingPlanBatches(loadingInstruction));
+    }
+
     public boolean isOilCargoType() {
         return this.loadingInstruction.getTankerload().getCargoType() == CargoType.OIL;
     }
@@ -191,9 +194,7 @@ public class LoadingInstructionEditor {
 
         saveUnloadPoint();
 
-        details.forEach(d -> {
-            d.setLoadingInstruction(loadingInstruction);
-        });
+        details.forEach(d -> d.setLoadingInstruction(loadingInstruction));
 
         TankerloadDto tankerload = loadingInstruction.getTankerload();
         List<LoadingInstructionDto> loadingInstructions = tankerload.getLoadingInstructions();
@@ -260,10 +261,6 @@ public class LoadingInstructionEditor {
         return tankerloadService.getAllDocumentTypes();
     }
 
-    private List<PlanBatchDto> getAllPlanBatches() {
-        return tankerloadService.getAllAvailableForAddingPlanBatches(loadingInstruction);
-    }
-
     public BigDecimal getTotalQuantity() {
         return details.stream()
                 .map(TankerloadPositionDto::getNetVolume)
@@ -295,14 +292,15 @@ public class LoadingInstructionEditor {
     public String getPlanBatchFormattedValue(PlanBatchDto planBatch) {
         if (planBatch.getTransportationOrder() != null
                 && StringUtils.hasText(planBatch.getTransportationOrder().getRouteTelegramNumber())) {
+
             TransportationOrderDto transportationOrder = planBatch.getTransportationOrder();
             return MessageFormat.format(loadingInstructionsBundle.getString("planBatchLabel"),
                     transportationOrder.getRouteTelegramNumber(),
                     DateUtils.getDateFormatter().format(transportationOrder.getRouteTelegramDate()),
                     FormatUtils.formatDecimalValue("#,##0.####", transportationOrder.getQuantityIn()));
-        } else {
-            return planBatch.getId().toString();
         }
+
+        return planBatch.getId().toString();
     }
 
     public boolean isExistingPosition(TankerloadPositionDto tankerloadPosition) {

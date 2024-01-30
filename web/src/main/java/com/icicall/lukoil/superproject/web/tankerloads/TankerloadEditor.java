@@ -462,6 +462,19 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         return tankerloadService.getAllCargoAcceptanceTypes();
     }
 
+    public void onCargoTypeChange() {
+        loadingInstructionEditor.close();
+        loadingInstructionsRows.clear();
+    }
+
+    public void updateInstructionDependentFields() {
+        if (tankerload.getCargoType() == CargoType.OIL
+                && loadingInstructionEditor.isOpened()) {
+
+            loadingInstructionEditor.updateAllAvailablePlanBatches();
+        }
+    }
+
     public List<NotifyPartyDto> getNotifyParties() {
         return tankerloadService.getAllNotifyParties();
     }

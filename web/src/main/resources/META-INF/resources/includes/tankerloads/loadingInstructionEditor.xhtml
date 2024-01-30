@@ -108,7 +108,7 @@
                                             <f:selectItem itemLabel=""/>
                                             <f:selectItems value="#{loadingInstructionEditor.isExistingPosition(detail)
                                                                     ? [detail.planBatch]
-                                                                    : loadingInstructionEditor.allAvailablePlantBatches}"
+                                                                    : loadingInstructionEditor.allAvailablePlanBatches}"
                                                            var="planBatch"
                                                            itemLabel="#{loadingInstructionEditor.getPlanBatchFormattedValue(planBatch)}"/>
                                             <p:ajax event="change"
@@ -223,6 +223,11 @@
                         <f:selectItems value="#{oilTypes.values}"
                                        var="oilType"
                                        itemLabel="#{oilType.englishName}"/>
+                        <p:ajax event="change"
+                                process="@this"
+                                listener="#{loadingInstructionEditor.updateAllAvailablePlanBatches()}"
+                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
+                                partialSubmit="true"/>
                     </i:selectOneMenu>
 
                     <super:counterpartyChooser id="expeditor"
