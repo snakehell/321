@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.tankerloads;
 
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
@@ -17,6 +18,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
@@ -25,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -95,6 +98,30 @@ public class TankerloadService {
         saveUnloadPoints(tankerload.getLoadingInstructions());
         saveTankerload(tankerload);
         saveOutsideActs(relatedShipmentsToSave);
+    }
+
+    @Transactional
+    public RequestResult<Tankerload> markDeleted(@NonNull UUID id) {
+        Tankerload tankerload = tankerloads.get(id);
+
+        if (tankerload.isDeleted()) {
+            return RequestResult.buildFailureRequestResult("selectedRecordHasAlreadyBeenDeleted");
+        }
+
+        if (hasLinkedDocuments(tankerload)) {
+            return RequestResult.buildFailureRequestResult("unableToDeleteRecordThereAreRelatedDocuments");
+        }
+
+        tankerload.setDeleted(true);
+
+        Tankerload savedTankerload = tankerloads.add(tankerload);
+
+        return RequestResult.buildSuccessRequestResult(savedTankerload);
+    }
+
+    private boolean hasLinkedDocuments(Tankerload tankerload) {
+        return !CollectionUtils.isEmpty(tankerload.getTankerloadPositions())
+                || !CollectionUtils.isEmpty(tankerload.getLoadingInstructions());
     }
 
     private void processLoadingInstructions(TankerloadDto tankerload) {

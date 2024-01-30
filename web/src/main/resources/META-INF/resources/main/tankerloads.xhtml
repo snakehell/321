@@ -100,6 +100,15 @@
                                                var="loadingStatusEnum"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
                             </i:selectOneMenu>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['deletedRecords']}"
+                                             value="#{filters.showDeleted}">
+                                <f:selectItem itemLabel="#{applicationBundle['hide']}"
+                                              itemValue="false"/>
+                                <f:selectItem itemLabel="#{applicationBundle['show']}"
+                                              itemValue="true"/>
+                            </i:selectOneMenu>
                         </div>
                     </f:facet>
 
@@ -122,6 +131,12 @@
                                 oncomplete="updateTankerloadsTable();"/>
                     </p:columnToggler>
 
+                    <p:remoteCommand name="updateTankerloads"
+                                     process="@this"
+                                     update="tankerloadsForm"
+                                     actionListener="#{tankerloadsManager.update}"
+                                     partialSubmit="true"/>
+
                     <p:remoteCommand name="updateTankerloadsTable"
                                      process="@this"
                                      update="tankerloadsTable"
@@ -135,6 +150,7 @@
                                  paginator="true"
                                  pageLinks="5"
                                  rows="100"
+                                 rowStyleClass="#{reportItem.deleted ? 'deleted' : ''}"
                                  draggableColumns="true"
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
@@ -144,6 +160,8 @@
                         <p:ajax event="colReorder"
                                 listener="#{columnOrderController.onColumnReorder}"
                                 update="@form"/>
+                        <p:ajax event="sort"
+                                oncomplete="initDropdowns()"/>
 
                         <p:column id="action"
                                   draggable="false"
@@ -170,8 +188,12 @@
                                     parentComponent="tankerloadsContainer"
                                     afterSave="#{tankerloadsManager.update()}"
                                     renderAfterSave="tankerloadsForm"
-                                    icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
-                                    title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                    icon="fa #{accessLevels.canWrite() and not reportItem.deleted
+                                               ? 'fa-pencil'
+                                               : 'fa-info-circle'}"
+                                    title="#{portalBundle[accessLevels.canWrite() and not reportItem.deleted
+                                             ? 'edit'
+                                             : 'view']}"
                                     styleClass="btn-flat"/>
                             <h:outputText value="#{reportItem.id}"
                                           styleClass="ui-helper-hidden"/>
@@ -201,6 +223,16 @@
                                             renderAfterSave="tankerloadsForm"
                                             label="#{portalBundle['copy']}"
                                             icon="fa fa-copy"/>
+                                </li>
+                                <li jsf:rendered="#{accessLevels.canDelete() and reportItem.canBeDeleted()}">
+                                    <p:commandLink action="#{tankerloadsManager.delete(reportItem.id)}"
+                                                   oncomplete="updateTankerloads();"
+                                                   value="#{portalBundle['delete']}"
+                                                   process="@this">
+                                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                   message="#{portalBundle['deleteConfirmation']}"/>
+                                        <i class="fa fa-trash-o"/>
+                                    </p:commandLink>
                                 </li>
                             </super:dropdown>
                         </p:column>
@@ -363,6 +395,25 @@
                             <h:outputText value="#{reportItem.loadingInstructionDestination}"/>
                         </p:column>
                     </p:dataTable>
+
+                    <script>
+                        function initDropdowns() {
+                            const options = {
+                                container: document.body,
+                                coverTrigger: false,
+                                hover: false,
+                                constrainWidth: false,
+                            };
+
+                            $('.menu-dropdown-trigger').each(function () {
+                                M.Dropdown.init($(this), options);
+                            })
+                        }
+
+                        $(document).ready(function () {
+                            initDropdowns();
+                        });
+                    </script>
                 </i:dataComponentWrapper>
             </h:form>
         </div>

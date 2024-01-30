@@ -15,4 +15,5 @@ public class SearchCriteria {
     CargoType cargoType;
     RouteNodeDto port;
     LoadingStatus loadingStatus;
+    boolean showDeleted;
 }

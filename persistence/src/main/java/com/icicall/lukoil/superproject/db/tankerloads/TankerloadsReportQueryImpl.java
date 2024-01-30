@@ -37,9 +37,11 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoa
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.trunc;
 
@@ -51,6 +53,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
     Jooq jooq;
     private static final Field<BigDecimal> LOADING_INSTRUCTION_VOLUME = field(
             "loading_instruction_volume", BigDecimal.class);
+    private static final Field<Boolean> HAS_LINKED_POSITIONS = field("has_linked_positions", Boolean.class);
 
     @Override
     public List<TankerloadReportDto> perform(SearchCriteria searchCriteria) {
@@ -66,6 +69,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         TANKERLOADS.SHIPPING_DATE_SINCE,
                         TANKERLOADS.SHIPPING_DATE_TILL,
                         TANKERLOADS.LOADING_ORDER_POSITION,
+                        TANKERLOADS.DELETED,
                         TANKERS.NAME,
                         TANKERS.NAME_RU,
                         TANKERS.IMO,
@@ -78,7 +82,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         LOADING_INSTRUCTIONS.NUMBER,
                         UNLOAD_POINTS.DESTINATION,
                         volume.field(LOADING_INSTRUCTION_VOLUME),
-                        LOADING_INSTRUCTIONS.CREATION_DATE)
+                        LOADING_INSTRUCTIONS.CREATION_DATE,
+                        field(exists(checkTankerloadPositionsExists(TANKERLOADS.ID))).as(HAS_LINKED_POSITIONS))
                 .from(TANKERLOADS)
                 .join(availableCargoTypes).on(TANKERLOADS.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
                 .join(ROUTE_NODES).on(TANKERLOADS.DEPARTURE_POINT_ID.eq(ROUTE_NODES.ID))
@@ -110,6 +115,8 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .shippingDateTill(r.get(TANKERLOADS.SHIPPING_DATE_TILL))
                             .loadingOrderPosition(r.get(TANKERLOADS.LOADING_ORDER_POSITION))
                             .tanker(tanker)
+                            .deleted(r.get(TANKERLOADS.DELETED))
+                            .hasLinkedPositions(r.get(HAS_LINKED_POSITIONS))
                             .actualLoadingDate(actualLoadingDate)
                             .loadingStatus(loadingStatus)
                             .plannedGrossVolume(r.get(TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME))
@@ -158,6 +165,17 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                 condition = condition.and(actualLoadingData.field(LOADING_DATE).isNotNull());
             }
         }
+
+        if (!searchCriteria.isShowDeleted()) {
+            condition = condition.and(TANKERLOADS.DELETED.isFalse());
+        }
+
         return condition;
+    }
+
+    private Select<? extends Record> checkTankerloadPositionsExists(@NotNull Field<UUID> tankerload) {
+        return selectOne()
+                .from(TANKERLOAD_POSITIONS)
+                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(tankerload));
     }
 }
