@@ -164,6 +164,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         String validationMessage = getValidationMessage();
         if (validationMessage != null) {
             Toasts.showError(validationMessage);
+            processOncompleteToRemoveDisabledButtonAttribute();
+
             return;
         }
 
@@ -186,6 +188,14 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         clickHiddenDownloadButton();
 
         closePopup();
+    }
+
+    private void processOncompleteToRemoveDisabledButtonAttribute() {
+        String disabledBlock = "document.getElementById("
+                + "'transportationOrderMultiplePlacementPopup"
+                + ":transportationOrderMultiplePlacementPopupForm"
+                + ":unloadTransportationOrders').attr('disabled', 'false')";
+        Ajax.oncomplete(disabledBlock);
     }
 
     private Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>>

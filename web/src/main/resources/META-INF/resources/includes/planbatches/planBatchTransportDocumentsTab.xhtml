@@ -104,6 +104,7 @@
                        action="#{planBatchEditor.placeOrder(planBatch)}"
                        rendered="#{planBatchEditor.canPlaceOrder}"
                        partialSubmit="true"
+                       onclick="jQuery(this).attr('disabled', 'true')"
                        oncomplete="updateTransportDocumentsTab();">
             <p:confirm header="#{applicationBundle['correctOrder']}"
                        message="#{planBatchEditor.formattedConfirmationLabelForOrderCorrection}"
