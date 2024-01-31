@@ -44,6 +44,8 @@ public class RouteTelegramDocumentMergeStrategy
             publisher.publishEvent(new SaveUploadedFileEvent(document));
 
             routeTelegramDocument.setDocumentHeaderId(document.getHeader().getId());
+            routeTelegramDocument.setRouteTelegramNumber(
+                    routeTelegramDocument.getTransportationOrder().getRouteTelegramNumber());
         } else {
             ConversionUtils.convertToInteger(dto.getDocumentTypeId())
                     .ifPresent(routeTelegramDocument::setDocumentTypeId);

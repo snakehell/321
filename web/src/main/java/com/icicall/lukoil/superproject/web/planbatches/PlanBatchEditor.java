@@ -71,6 +71,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transportationorders.DocumentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -79,6 +80,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.domain.docs.UploadDocument;
 import com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPlacementExcelExporter;
 import com.icicall.lukoil.superproject.web.externalencodingdictionaries.TransportationOrderHelper;
@@ -407,6 +409,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .sorted(Comparator.comparing(TransportationOrderDto::getChangeNumber)
                         .reversed())
                 .collect(Collectors.toList());
+
+        transportationOrders.forEach(t -> {
+            if (t.getDocuments() != null) {
+                t.getDocuments()
+                        .sort(Comparator.comparing(DocumentDto::getType, nullsLast(naturalOrder()))
+                                .thenComparing(DocumentDto::getModifiedDate, nullsLast(naturalOrder()))
+                                .thenComparing(DocumentDto::getCreateDate, nullsLast(naturalOrder())));
+            }
+        });
     }
 
     private void fillSelectedTransportationOrder() {
@@ -1545,11 +1556,19 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void downloadTransportationOrderHistoryVersion() throws IOException {
         var uploadDocument =
                 uploadDocuments.getDocumentByHeader(selectedTransportationOrder.getUploadDocumentHeaderId());
-        Faces.sendFile(uploadDocument.getContent(), uploadDocument.getHeader().getFileName(), true);
+        downloadFile(uploadDocument);
     }
 
     public void downloadRefineryConfirmation() throws IOException {
         refineryConfirmationExporter.downloadReport(selectedTransportationOrder);
+    }
+
+    public void downloadDocument(DocumentDto document) throws IOException {
+        downloadFile(uploadDocuments.getDocumentByHeader(document.getDocumentHeaderId()));
+    }
+
+    private void downloadFile(UploadDocument uploadDocument) throws IOException {
+        Faces.sendFile(uploadDocument.getContent(), uploadDocument.getHeader().getFileName(), true);
     }
 
     public boolean isRefineryConfirmationCanBeFormed() {
