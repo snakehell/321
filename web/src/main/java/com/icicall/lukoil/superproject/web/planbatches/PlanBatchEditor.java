@@ -1444,6 +1444,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void placeOrder(PlanBatchDto planBatch) {
         if (selectedTransportationOrder.equals(getLastOrderExceptPreview())) {
             updateSelectedOrderWithLastVersion(planBatch);
+            if (isRefineryConfirmationCanBeFormed()) {
+                String message = messagesBundle.getString("refineryConfirmationHasBeenCorrected");
+                Toasts.show(message, Duration.ofSeconds(3L), "success");
+            }
             return;
         }
 
@@ -1545,15 +1549,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void downloadRefineryConfirmation() throws IOException {
-        refineryConfirmationExporter.downloadReport(planBatch, selectedTransportationOrder);
+        refineryConfirmationExporter.downloadReport(selectedTransportationOrder);
     }
 
     public boolean isRefineryConfirmationCanBeFormed() {
         return planBatch != null
                 && planBatch.getPlanBatchType() == AGENT_OIL
-                && planBatch.getSubConsignee() != null
-                && planBatch.getSubConsignee().hasRole(Role.NPZ)
-                && selectedTransportationOrder != null;
+                && selectedTransportationOrder != null
+                && selectedTransportationOrder.getSubConsignee() != null
+                && selectedTransportationOrder.getSubConsignee().hasRole(Role.NPZ);
     }
 
     private void clickHiddenDownloadButton() {

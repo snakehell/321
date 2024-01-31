@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmation
 
 import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import lombok.AccessLevel;
@@ -29,8 +28,8 @@ public class RefineryConfirmationPrintedFormExporter {
     final PrintedFormHelper printedFormHelper;
     final RefineryConfirmationPrintedFormMapper mapper;
 
-    public void downloadReport(PlanBatchDto planBatch, TransportationOrderDto transportationOrder) throws IOException {
-        RefineryConfirmationPrintedForm printedForm = mapper.mapToPrintedForm(planBatch, transportationOrder);
+    public void downloadReport(TransportationOrderDto transportationOrder) throws IOException {
+        RefineryConfirmationPrintedForm printedForm = mapper.mapToPrintedForm(transportationOrder);
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
         ExcelProcessor excelProcessor = new ExcelProcessor(REFINERY_CONFIRMATION_TEMPLATE_PATH);
