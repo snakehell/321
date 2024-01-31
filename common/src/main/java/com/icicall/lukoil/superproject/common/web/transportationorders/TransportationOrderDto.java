@@ -87,6 +87,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID>,
     CompoundType compoundType;
     String scheduleOwnerName;
     TransportationOrderDto previousTransportationOrder;
+    List<DocumentDto> documents;
 
     @Override
     public BigDecimal getQuantityIn() {

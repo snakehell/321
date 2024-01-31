@@ -25,7 +25,8 @@ import java.util.UUID;
         RouteNodeMapper.class,
         CountryMapper.class,
         CounterpartyMapper.class,
-        SalesPlacesMapper.class
+        SalesPlacesMapper.class,
+        DocumentMapper.class
 })
 public abstract class TransportationOrderMapper
         extends AbstractEntityMapper<TransportationOrder, TransportationOrderDto, UUID>
@@ -38,6 +39,7 @@ public abstract class TransportationOrderMapper
     @Override
     @Mapping(target = "planBatch", ignore = true)
     @Mapping(target = "services", ignore = true)
+    @Mapping(target = "documents", ignore = true)
     public abstract TransportationOrder mapToEntity(TransportationOrderDto dto);
 
     @Override

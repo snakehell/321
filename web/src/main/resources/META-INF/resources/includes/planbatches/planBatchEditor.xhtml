@@ -7,7 +7,8 @@
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
-                xmlns:f="http://xmlns.jcp.org/jsf/core">
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:of="http://omnifaces.org/functions">
 
     <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
 
@@ -46,6 +47,22 @@
                                        immediate="true"
                                        action="#{planBatchEditor.downloadRefineryConfirmation()}"/>
                     </li>
+
+                    <!--@elvariable id="transportationOrderDocument" type="com.icicall.lukoil.superproject.common.web.transportationorders.DocumentDto"-->
+                    <ui:repeat value="#{planBatchEditor.selectedTransportationOrder.documents}"
+                               var="transportationOrderDocument"
+                               rendered="#{planBatchEditor.activeTabIndex eq 1
+                                            and not empty planBatchEditor.selectedTransportationOrder.id
+                                            and not empty planBatchEditor.selectedTransportationOrder.documents}">
+                        <li>
+                            <p:commandLink value="#{of:format2(applicationBundle['unloadTransportationOrderDocument'],
+                                                        if:getEnumDescriptionFromBundle(enumsBundle, transportationOrderDocument.type),
+                                                        transportationOrderDocument.name)}"
+                                           ajax="false"
+                                           immediate="true"
+                                           action="#{planBatchEditor.downloadDocument(transportationOrderDocument)}"/>
+                        </li>
+                    </ui:repeat>
                 </f:facet>
 
                 <div class="row">
