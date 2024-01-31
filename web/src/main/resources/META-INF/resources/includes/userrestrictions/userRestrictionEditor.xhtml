@@ -1,9 +1,11 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:if="http://icicall.com/idealfaces/functions">
 
@@ -34,13 +36,65 @@
                                    itemLabel="#{username}"/>
                 </i:selectOneMenu>
 
-                <i:selectManyMenu value="#{userRestrictionEditor.cargoTypes}"
+                <i:selectManyMenu value="#{userRestriction.permittedCargoTypes}"
                                   label="#{applicationBundle['cargoType']}"
                                   styleClass="col s12 m6">
                     <f:selectItems value="#{CargoType.values()}"
                                    var="cargoType"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                 </i:selectManyMenu>
+            </div>
+
+            <div class="editor-block">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['producers']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+
+                <div class="row">
+                    <!--@elvariable id="producer" type="com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto"-->
+                    <p:dataTable id="producersTable"
+                                 value="#{userRestriction.permittedProducers}"
+                                 var="producer"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 tableStyleClass="if-data-table highlight">
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <super:counterpartyLinkChooser id="producerLinkChooser"
+                                                               value="#{userRestrictionEditor.chosenProducer}"
+                                                               linkStyleClass="btn-flat"
+                                                               icon="fa fa-plus-circle"
+                                                               onChange="onProducerChosen()"
+                                                               title="#{portalBundle['add']}"/>
+
+                                <p:remoteCommand name="onProducerChosen"
+                                                 process="@this producerLinkChooser"
+                                                 update="producersTable"
+                                                 actionListener="#{userRestrictionEditor.addChosenProducer()}"
+                                                 partialSubmit="true"/>
+                            </f:facet>
+
+                            <p:commandLink action="#{userRestrictionEditor.removeProducer(producer)}"
+                                           process="@this"
+                                           update="producersTable"
+                                           styleClass="btn-flat">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['name']}"
+                                  styleClass="long-text">
+                            <h:outputText value="#{producer.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['ksssCode']}"
+                                  styleClass="code">
+                            <h:outputText value="#{producer.code}"/>
+                        </p:column>
+                    </p:dataTable>
+                </div>
             </div>
         </i:editor>
     </h:form>

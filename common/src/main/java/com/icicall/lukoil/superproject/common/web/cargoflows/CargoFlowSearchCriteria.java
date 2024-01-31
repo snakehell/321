@@ -21,4 +21,5 @@ public class CargoFlowSearchCriteria {
     String departurePointNameTemplate;
     String destinationPointNameTemplate;
     String salesPlaceNameTemplate;
+    String username;
 }

@@ -2,8 +2,6 @@ package com.icicall.lukoil.superproject.web.userrestrictions;
 
 import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionDto;
-import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionElementDto;
-import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionType;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionsSearchCriteria;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -18,8 +16,6 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Component
 @ViewScoped
@@ -29,7 +25,8 @@ public class UserRestrictionsManager implements Serializable {
     final UserRestrictionService userRestrictionService;
 
     @Getter
-    final UserRestrictionsManager.Filters filters;
+    final Filters filters;
+
     @Getter
     List<UserRestrictionDto> items = Collections.emptyList();
 
@@ -45,16 +42,6 @@ public class UserRestrictionsManager implements Serializable {
 
     public UserRestrictionDto get(@NonNull String username) {
         return userRestrictionService.get(username);
-    }
-
-    public String getUserRestrictionCargoTypes(UserRestrictionDto userRestriction) {
-        return userRestriction.getElements()
-                .stream()
-                .filter(e -> e.getType() == UserRestrictionType.CARGO_TYPE)
-                .map(UserRestrictionElementDto::getValue)
-                .filter(Objects::nonNull)
-                .sorted()
-                .collect(Collectors.joining(", "));
     }
 
     @Component

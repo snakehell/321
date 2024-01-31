@@ -15,4 +15,6 @@ public class CounterpartySearchCriteria {
     @Singular
     List<Role> roles;
     List<UUID> ids;
+    String username;
+    boolean restricted;
 }

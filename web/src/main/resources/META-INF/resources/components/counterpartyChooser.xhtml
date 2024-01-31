@@ -21,6 +21,7 @@
                       shortDescription="JS code executed when chooser value changed"/>
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="roles" type="java.util.List"/>
+        <cc:attribute name="restricted" type="java.lang.Boolean" default="false"/>
     </cc:interface>
 
     <cc:implementation>
@@ -28,7 +29,7 @@
             <i:chooser id="chooser"
                        value="#{cc.attrs.value}"
                        label="#{cc.attrs.label}"
-                       searchAction="#{counterpartyChooserManager.search(cc.getSearchCriteria())}"
+                       searchAction="#{counterpartyChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
                        required="#{cc.attrs.required}"

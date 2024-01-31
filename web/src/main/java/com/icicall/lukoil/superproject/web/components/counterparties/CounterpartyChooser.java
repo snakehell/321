@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.validation.constraints.NotBlank;
 import java.util.List;
 
 @FacesComponent(CounterpartyChooser.COMPONENT_TYPE)
@@ -12,11 +13,13 @@ public class CounterpartyChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.counterparties.CounterpartyChooser";
 
-    public CounterpartySearchCriteria getSearchCriteria() {
+    public CounterpartySearchCriteria getSearchCriteria(@NotBlank String username) {
         return CounterpartySearchCriteria.builder()
                 .nameTemplate(getNameTemplate())
                 .code(getCode())
                 .roles(getRoleList())
+                .username(username)
+                .restricted(isRestricted())
                 .build();
     }
 
@@ -47,6 +50,10 @@ public class CounterpartyChooser extends UINamingContainer {
         }
 
         return (List<Role>) getStateHelper().eval(PropertyKeys.roleList);
+    }
+
+    private boolean isRestricted() {
+        return (boolean) getAttributes().get("restricted");
     }
 
     private enum PropertyKeys {

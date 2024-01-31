@@ -24,6 +24,7 @@ import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
+import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -65,6 +66,10 @@ public class CargoFlowsImpl implements CargoFlows {
 
     private Condition buildCondition(CargoFlowSearchCriteria searchCriteria) {
         Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getUsername())) {
+            condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), COUNTERPARTIES.ID));
+        }
 
         if (searchCriteria.getProducer() != null) {
             condition = condition.and(CARGO_FLOWS.PRODUCER_ID.eq(searchCriteria.getProducer().getId()));

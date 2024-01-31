@@ -18,4 +18,5 @@ public class CustomCargoDeclarationSearchCriteria {
     UUID recipientId;
     UUID supplyConditionId;
     LocalDate startDate;
+    String username;
 }

@@ -1,15 +1,23 @@
 package com.icicall.lukoil.superproject.common.web.userrestrictions;
 
-import lombok.AllArgsConstructor;
+import com.icicall.lukoil.superproject.common.Identifiable;
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.util.UUID;
 
 @Data
 @Builder
-@AllArgsConstructor
-public class UserRestrictionElementDto implements Serializable {
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class UserRestrictionElementDto implements Serializable, Identifiable<UUID> {
+    @EqualsAndHashCode.Include
+    @Builder.Default
+    UUID id = UUID.randomUUID();
     UserRestrictionType type;
     String value;
 }

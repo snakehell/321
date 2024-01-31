@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriter
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
 
 @FacesComponent(ShipmentChooser.COMPONENT_TYPE)
@@ -23,7 +24,7 @@ public class ShipmentChooser extends UINamingContainer {
         setShipmentDateTill(dateTill);
     }
 
-    public ShipmentSearchCriteria getSearchCriteria() {
+    public ShipmentSearchCriteria getSearchCriteria(@NotBlank String username) {
         RouteNodeDto destinationStation = getDestinationStation();
         CounterpartyDto refinery = getRefinery();
         MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
@@ -53,6 +54,7 @@ public class ShipmentChooser extends UINamingContainer {
                 .shipmentDateSince(getShipmentDateSince())
                 .shipmentDateTill(getShipmentDateTill())
                 .shipmentRequest(getShipmentRequestTemplate())
+                .username(username)
                 .build();
     }
 

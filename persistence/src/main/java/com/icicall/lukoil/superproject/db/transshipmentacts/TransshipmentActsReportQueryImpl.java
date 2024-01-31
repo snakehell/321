@@ -67,6 +67,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGR
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -77,6 +78,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
+import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
@@ -468,17 +470,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(searchCriteria.getDestinationPoint().getId()));
         }
 
-        if (searchCriteria.getOilType() != null
-                || searchCriteria.getManufacturer() != null
-                || !CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())
-                || !CollectionUtils.isEmpty(searchCriteria.getShipmentVehicleNumbers())
-                || !CollectionUtils.isEmpty(searchCriteria.getShipmentDocumentNumbers())
-                || !CollectionUtils.isEmpty(searchCriteria.getPlanBatches())
-                || searchCriteria.getDeparturePoint() != null
-                || searchCriteria.getCustomsCargoDeclaration() != null) {
-            condition = condition.and(addPositionCondition(searchCriteria));
-        }
-
         List<TransshipmentActTypeDto> transshipmentActTypeCriteria = searchCriteria.getTransshipmentActTypes();
         if (!CollectionUtils.isEmpty(transshipmentActTypeCriteria)) {
             List<UUID> transshipmentActTypes = transshipmentActTypeCriteria.stream()
@@ -515,11 +506,17 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
             condition = condition.and(buildTransshipmentStatusesCondition(searchCriteria));
         }
 
+        condition = condition.and(addPositionCondition(searchCriteria));
+
         return condition;
     }
 
     public Condition addPositionCondition(CargoMovementSearchCriteria searchCriteria) {
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
+
+        condition = condition.and(permittedProducersCondition(
+                searchCriteria.getUsername(),
+                coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID)));
 
         if (searchCriteria.getOilType() != null) {
             condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
@@ -602,8 +599,12 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
 
         return exists(selectOne()
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .leftJoin(SHIPMENTS).on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
-                .leftJoin(PLAN_BATCHES).on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(SHIPMENTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .leftJoin(PLAN_BATCHES)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(INVENTORY_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
                 .where(condition));
     }
 

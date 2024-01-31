@@ -25,4 +25,5 @@ public class ShipmentSearchCriteria {
     String shipmentRequest;
     Collection<UUID> ids;
     String code;
+    String username;
 }

@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.web.dictionaries.customcargodeclaration;
 
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationSearchCriteria;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -42,16 +42,22 @@ public class CustomCargoDeclarationManager implements Serializable {
 
     @Component
     @ViewScoped
-    @NoArgsConstructor
     @Getter
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
         String template;
 
+        final String username;
+
+        public Filters(User currentUser) {
+            this.username = currentUser.getUsername();
+        }
+
         public CustomCargoDeclarationSearchCriteria toSearchCriteria() {
             return CustomCargoDeclarationSearchCriteria.builder()
                     .template(template)
+                    .username(username)
                     .build();
         }
     }
