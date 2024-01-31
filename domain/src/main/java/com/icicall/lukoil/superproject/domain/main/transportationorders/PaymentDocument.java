@@ -65,4 +65,9 @@ public class PaymentDocument extends Document {
     public Type getType() {
         return Type.PAYMENT_ASSIGNMENT;
     }
+
+    @Override
+    public String getName() {
+        return String.format("%s/%s", paymentAssignmentNumber, documentPostfix);
+    }
 }

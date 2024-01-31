@@ -65,13 +65,13 @@ public abstract class Document {
     String documentField;
 
     /**
-     * Дата начала действия тарифа.
+     * Дата создания.
      */
     @Column(name = "create_date")
     LocalDate createDate;
 
     /**
-     * Дата начала действия тарифа.
+     * Дата изменения.
      */
     @Column(name = "modified_date")
     LocalDate modifiedDate;
@@ -83,6 +83,8 @@ public abstract class Document {
     UUID documentHeaderId;
 
     public abstract Type getType();
+
+    public abstract String getName();
 
     public enum Type {
         /**

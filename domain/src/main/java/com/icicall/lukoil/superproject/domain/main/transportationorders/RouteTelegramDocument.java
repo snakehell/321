@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 
+import javax.persistence.Column;
 import javax.persistence.DiscriminatorValue;
 import javax.persistence.Entity;
 
@@ -19,8 +20,19 @@ import javax.persistence.Entity;
 @DiscriminatorValue("ROUTE_TELEGRAM")
 public class RouteTelegramDocument extends Document {
 
+    /**
+     * Номер маршрутного поручения.
+     */
+    @Column(name = "route_telegram_number")
+    String routeTelegramNumber;
+
     @Override
     public Type getType() {
         return Type.ROUTE_TELEGRAM;
+    }
+
+    @Override
+    public String getName() {
+        return routeTelegramNumber;
     }
 }
