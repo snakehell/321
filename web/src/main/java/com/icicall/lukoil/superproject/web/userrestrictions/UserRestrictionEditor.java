@@ -3,10 +3,8 @@ package com.icicall.lukoil.superproject.web.userrestrictions;
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.UserRepresentationService;
 import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionDto;
-import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionElementDto;
-import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionType;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -42,24 +40,14 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
 
     @Getter
     @Setter
-    List<CargoType> cargoTypes = Collections.emptyList();
+    CounterpartyDto chosenProducer;
 
     @Override
     public void prepare(UserRestrictionDto userRestriction) {
         this.userRestriction = userRestriction;
         newEntry = StringUtils.isBlank(userRestriction.getUsername());
 
-        updateCargoTypes();
         updateAvailableUsernames();
-    }
-
-    private void updateCargoTypes() {
-        cargoTypes = userRestriction.getElements()
-                .stream()
-                .filter(e -> e.getType() == UserRestrictionType.CARGO_TYPE)
-                .map(UserRestrictionElementDto::getValue)
-                .map(CargoType::valueOf)
-                .collect(toList());
     }
 
     private void updateAvailableUsernames() {
@@ -78,20 +66,16 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
 
     @Override
     public void save() {
-        fillCargoTypes();
-
         userRestrictionService.save(userRestriction);
 
         availableUsernames = Collections.emptyList();
-        cargoTypes = Collections.emptyList();
     }
 
-    private void fillCargoTypes() {
-        userRestriction.getElements()
-                .removeIf(e -> e.getType() == UserRestrictionType.CARGO_TYPE);
+    public void addChosenProducer() {
+        userRestriction.getPermittedProducers().add(chosenProducer);
+    }
 
-        cargoTypes.stream()
-                .map(c -> new UserRestrictionElementDto(UserRestrictionType.CARGO_TYPE, c.name()))
-                .forEach(c -> userRestriction.getElements().add(c));
+    public void removeProducer(CounterpartyDto producer) {
+        userRestriction.getPermittedProducers().remove(producer);
     }
 }

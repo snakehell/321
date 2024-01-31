@@ -39,6 +39,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
@@ -90,6 +91,11 @@ public class PlanBatchesImpl implements PlanBatches {
     private Condition buildCondition(@NonNull PlanBatchSearchCriteria searchCriteria,
                                      Table<? extends Record> availableMtrClasses) {
         Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getUsername())) {
+            condition = condition.and(
+                    permittedProducersCondition(searchCriteria.getUsername(), PLAN_BATCHES.PRODUCER_ID));
+        }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
             condition = condition.and(PLAN_BATCHES.ID.in(searchCriteria.getIds()));

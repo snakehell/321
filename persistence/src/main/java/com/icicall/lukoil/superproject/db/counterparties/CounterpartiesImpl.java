@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_ROLES;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
+import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectOne;
@@ -87,6 +88,10 @@ public class CounterpartiesImpl implements Counterparties {
 
     private Condition buildCondition(CounterpartySearchCriteria searchCriteria) {
         Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getUsername()) && searchCriteria.isRestricted()) {
+            condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), COUNTERPARTIES.ID));
+        }
 
         if (StringUtils.hasText(searchCriteria.getNameTemplate())) {
             val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());

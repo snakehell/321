@@ -27,6 +27,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
@@ -35,6 +36,7 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -64,7 +66,7 @@ class PlanBatchesGeneralInfoView {
                                               Table<? extends Record> lastUnloadOrders,
                                               Field<String> defaultStatus,
                                               Field<String> currentRequestStatus) {
-        Condition condition = noCondition();
+        Condition condition = permittedProducersCondition(searchCriteria.getUsername(), COUNTERPARTIES.ID);
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
             condition = condition.and(buildSearchTemplateCondition(searchCriteria.getTemplate(), lastUnloadOrders));

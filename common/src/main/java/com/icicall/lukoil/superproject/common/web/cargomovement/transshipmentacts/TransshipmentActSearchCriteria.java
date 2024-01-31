@@ -44,4 +44,5 @@ public class TransshipmentActSearchCriteria {
      * transshipmentFromShipment=true), который явялется дополнением к указываемым actionTypes.
      */
     Boolean transshipmentFromShipment;
+    String username;
 }

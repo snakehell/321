@@ -36,7 +36,7 @@
             <i:chooser id="chooser"
                        value="#{cc.attrs.value}"
                        label="#{cc.attrs.label}"
-                       searchAction="#{transshipmentActChooserManager.search(cc.getSearchCriteria())}"
+                       searchAction="#{transshipmentActChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        clearSearchResultBeforePopupOpen="true"
                        required="#{cc.attrs.required}"

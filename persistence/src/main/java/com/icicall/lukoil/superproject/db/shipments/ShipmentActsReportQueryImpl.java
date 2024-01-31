@@ -55,6 +55,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENT
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
+import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
@@ -204,6 +205,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
 
         Condition condition = SHIPMENTS.MOVE_CATEGORY.notIn(moveCategoriesForSkip)
                 .or(SHIPMENTS.MOVE_CATEGORY.isNull());
+
+        condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), SHIPMENTS.REFINERY_ID));
 
         if (searchCriteria.getCargoType() != null) {
             condition =

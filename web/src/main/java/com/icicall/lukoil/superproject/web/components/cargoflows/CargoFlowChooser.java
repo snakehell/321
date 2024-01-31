@@ -8,12 +8,13 @@ import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.validation.constraints.NotBlank;
 
 @FacesComponent(CargoFlowChooser.COMPONENT_TYPE)
 public class CargoFlowChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.cargoflows.CargoFlowChooser";
 
-    public CargoFlowSearchCriteria getSearchCriteria() {
+    public CargoFlowSearchCriteria getSearchCriteria(@NotBlank String username) {
         return CargoFlowSearchCriteria.builder()
                 .cargoType(getCargoType())
                 .market(getMarket())
@@ -21,6 +22,7 @@ public class CargoFlowChooser extends UINamingContainer {
                 .departurePointNameTemplate(getDeparturePointNameTemplate())
                 .destinationPointNameTemplate(getDestinationPointNameTemplate())
                 .salesPlaceNameTemplate(getSalesPlaceNameTemplate())
+                .username(username)
                 .build();
     }
 

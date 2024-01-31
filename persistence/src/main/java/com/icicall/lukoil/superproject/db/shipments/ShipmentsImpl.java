@@ -36,6 +36,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -142,6 +143,10 @@ public class ShipmentsImpl implements Shipments {
 
     private Condition buildCondition(ShipmentSearchCriteria searchCriteria) {
         Condition condition = noCondition();
+
+        if (StringUtils.hasText(searchCriteria.getUsername())) {
+            condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), SHIPMENTS.REFINERY_ID));
+        }
 
         if (searchCriteria.getDestinationStationId() != null) {
             condition = condition.and(SHIPMENTS.DESTINATION_STATION_ID.eq(searchCriteria.getDestinationStationId()));

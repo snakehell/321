@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -18,7 +19,7 @@ public class TransshipmentActChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.transshipmentacts.TransshipmentActChooser";
 
-    public TransshipmentActSearchCriteria getSearchCriteria() {
+    public TransshipmentActSearchCriteria getSearchCriteria(@NotBlank String username) {
         return TransshipmentActSearchCriteria.builder()
                 .number(getNumber())
                 .cargoType(getCargoType())
@@ -27,6 +28,7 @@ public class TransshipmentActChooser extends UINamingContainer {
                 .actType(getChosenActType())
                 .shipmentCondition(getChosenShipmentCondition())
                 .materialId(extractField(getMaterialTechnicalResource(), MaterialTechnicalResourceNodeDto::getId))
+                .username(username)
                 .build();
     }
 
