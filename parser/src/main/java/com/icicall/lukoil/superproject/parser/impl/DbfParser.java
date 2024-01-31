@@ -53,53 +53,57 @@ public class DbfParser extends AbstractParser {
             for (UploadConfigurationDto<T> uploadConfiguration : uploadConfigurations) {
                 DtoFieldsMapper<T> fieldsMapper = buildDtoFieldsMapper(uploadConfiguration);
                 if (isMatchedToParse(headers, fieldsMapper)) {
-                    resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
+                    try {
+                        Collection<Constant> constants = fieldsMapper.findSettings(CONSTANT)
+                                .map(s -> new Constant(s.getField(), s.getValue()))
+                                .collect(Collectors.toList());
 
+                        boolean continueReading = true;
+                        do {
+                            T entity = uploadConfiguration.getNewEntitySupplier().get();
 
-                    Collection<Constant> constants = fieldsMapper.findSettings(CONSTANT)
-                            .map(s -> new Constant(s.getField(), s.getValue()))
-                            .collect(Collectors.toList());
-
-                    boolean continueReading = true;
-                    do {
-                        T entity = uploadConfiguration.getNewEntitySupplier().get();
-
-                        int isDeletedByte = is.read();
-                        if (isDeletedByte == 32) {
-                            //continue parsing
-                        } else if (isDeletedByte == 42) {
-                            //asterisk
-                            continue;
-                        } else if (isDeletedByte == 26) {
-                            //marker for end of dbf file
-                            continue;
-                        } else if (isDeletedByte == -1) {
-                            //truncated file
-                            break;
-                        } else {
-                            throw new IllegalStateException(
-                                    "Expecting space or asterisk at beginning of record, not:" + isDeletedByte);
-                        }
-
-                        for (ColumnHeader columnHeader : headers) {
-                            Cell cell = new Cell(columnHeader);
-                            continueReading = cell.read(is);
-
-                            Optional<Field> field =
-                                    fieldsMapper.findField(columnHeader.getName(uploadConfiguration.getCharset()));
-
-                            if (field.isPresent()) {
-                                setField(entity, field.get(), cell.getString(uploadConfiguration.getCharset()));
+                            int isDeletedByte = is.read();
+                            if (isDeletedByte == 32) {
+                                //continue parsing
+                            } else if (isDeletedByte == 42) {
+                                //asterisk
+                                continue;
+                            } else if (isDeletedByte == 26) {
+                                //marker for end of dbf file
+                                continue;
+                            } else if (isDeletedByte == -1) {
+                                //truncated file
+                                break;
+                            } else {
+                                throw new IllegalStateException(
+                                        "Expecting space or asterisk at beginning of record, not:" + isDeletedByte);
                             }
-                        }
 
-                        for (Constant constant : constants) {
-                            setField(entity, constant.getField(), constant.getValue());
-                        }
+                            for (ColumnHeader columnHeader : headers) {
+                                Cell cell = new Cell(columnHeader);
+                                continueReading = cell.read(is);
 
-                        resultBuilder.add(entity);
-                    } while (continueReading);
-                    return resultBuilder.build();
+                                Optional<Field> field =
+                                        fieldsMapper.findField(columnHeader.getName(uploadConfiguration.getCharset()));
+
+                                if (field.isPresent()) {
+                                    setField(entity, field.get(), cell.getString(uploadConfiguration.getCharset()));
+                                }
+                            }
+
+                            for (Constant constant : constants) {
+                                setField(entity, constant.getField(), constant.getValue());
+                            }
+
+                            resultBuilder.add(entity);
+                        } while (continueReading);
+
+                        resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
+                        return resultBuilder.build();
+                    } catch (Exception e) {
+                        log.error("Конфигурация загрузки failed: " + uploadConfiguration.getName());
+                        log.error("Exception while parsing file content: ", e);
+                    }
                 }
             }
             resultBuilder.addSystemError("Не найдена конфигурация для загрузки файла");

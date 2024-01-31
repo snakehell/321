@@ -5,7 +5,7 @@ import com.icicall.lukoil.superproject.parser.AbstractParser;
 import com.icicall.lukoil.superproject.parser.DtoFieldsMapper;
 import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
-import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto;
+import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto.Placement;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -56,61 +56,66 @@ public abstract class ExcelPoiParser extends AbstractParser {
             Workbook workbook = getWorkbook(is);
 
             for (UploadConfigurationDto<T> uploadConfiguration : uploadConfigurations) {
-                DtoFieldsMapper<T> fieldsMapper = buildDtoFieldsMapper(uploadConfiguration);
+                try {
+                    DtoFieldsMapper<T> fieldsMapper = buildDtoFieldsMapper(uploadConfiguration);
 
-                Sheet sheet = workbook.getSheetAt(0);
-                Iterator<Row> rowIterator = sheet.rowIterator();
+                    Sheet sheet = workbook.getSheetAt(0);
+                    Iterator<Row> rowIterator = sheet.rowIterator();
 
-                ParsedDataHelper helper = new ParsedDataHelper();
+                    ParsedDataHelper helper = new ParsedDataHelper();
 
-                while (rowIterator.hasNext()) {
-                    Row row = rowIterator.next();
+                    while (rowIterator.hasNext()) {
+                        Row row = rowIterator.next();
 
-                    if (helper.isFieldsMappingDefine()) {
-                        if (isEmptyRow(row, fieldsMapper)) {
-                            continue;
-                        }
+                        if (helper.isFieldsMappingDefine()) {
+                            if (isEmptyRow(row, fieldsMapper)) {
+                                continue;
+                            }
 
-                        T entity = uploadConfiguration.getNewEntitySupplier().get();
-                        entity.setLineNumber(row.getRowNum() + 1);
+                            T entity = uploadConfiguration.getNewEntitySupplier().get();
+                            entity.setLineNumber(row.getRowNum() + 1);
 
-                        fieldsMapper.getSettings()
-                                .stream()
-                                .forEach(s -> {
-                                    try {
-                                        if (s.getPlacement() == UploadConfigurationValueDto.Placement.CONSTANT) {
-                                            setField(entity, s.getField(), s.getValue());
-                                        } else if (s.getPlacement() == UploadConfigurationValueDto.Placement.ROWS) {
-                                            setField(entity, s.getField(), helper.getFieldValue(s.getFieldName()));
-                                        } else if (s.getPlacement() == UploadConfigurationValueDto.Placement.COLUMNS) {
-                                            setField(entity, s.getField(), getStringValue(row.getCell(s.getIndex())));
+                            fieldsMapper.getSettings()
+                                    .forEach(s -> {
+                                        try {
+                                            if (s.getPlacement() == Placement.CONSTANT) {
+                                                setField(entity, s.getField(), s.getValue());
+                                            } else if (s.getPlacement() == Placement.ROWS) {
+                                                setField(entity, s.getField(), helper.getFieldValue(s.getFieldName()));
+                                            } else if (s.getPlacement() == Placement.COLUMNS) {
+                                                setField(entity,
+                                                        s.getField(),
+                                                        getStringValue(row.getCell(s.getIndex())));
+                                            }
+                                        } catch (IllegalAccessException e) {
+                                            log.error("Exception while setting entity field: ", e);
+                                            resultBuilder.addSystemError(
+                                                    "Exception while setting entity field: " + s.getField().getName());
                                         }
-                                    } catch (IllegalAccessException e) {
-                                        log.error("Exception while setting entity field: ", e);
-                                        resultBuilder.addSystemError(
-                                                "Exception while setting entity field: " + s.getField().getName());
-                                    }
-                                });
-                        resultBuilder.add(entity);
-                    } else {
-                        boolean foundMapping = tryBuildMapping(row, helper, fieldsMapper);
+                                    });
+                            resultBuilder.add(entity);
+                        } else {
+                            boolean foundMapping = tryBuildMapping(row, helper, fieldsMapper);
 
-                        if (foundMapping) {
-                            helper.setFieldsMappingDefine(false);
-                        }
+                            if (foundMapping) {
+                                helper.setFieldsMappingDefine(false);
+                            }
 
-                        if (isMatchedToParse(helper, fieldsMapper)) {
-                            resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
-
-                            helper.getColumnHeaders()
-                                    .forEach(h -> fieldsMapper.addIndex(h.getName(), h.getIndex()));
-                            helper.setFieldsMappingDefine(true);
+                            if (isMatchedToParse(helper, fieldsMapper)) {
+                                helper.getColumnHeaders()
+                                        .forEach(h -> fieldsMapper.addIndex(h.getName(), h.getIndex()));
+                                helper.setFieldsMappingDefine(true);
+                            }
                         }
                     }
-                }
 
-                if (helper.isFieldsMappingDefine()) {
-                    return resultBuilder.build();
+                    if (helper.isFieldsMappingDefine()) {
+                        resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
+                        return resultBuilder.build();
+                    }
+                } catch (Exception e) {
+                    log.error("Конфигурация загрузки failed: " + uploadConfiguration.getName());
+                    log.error("Exception while parsing file content: ", e);
                 }
             }
             resultBuilder.addSystemError("Не найдена конфигурация для загрузки файла");
@@ -156,7 +161,7 @@ public abstract class ExcelPoiParser extends AbstractParser {
                 .map(String::strip)
                 .collect(Collectors.joining(" "));
 
-        return fieldsMapper.findSettings(UploadConfigurationValueDto.Placement.ROWS)
+        return fieldsMapper.findSettings(Placement.ROWS)
                 .map(s -> {
                     if (s.getIndex() != null && stringRow.toUpperCase().contains(s.getHeaderName())) {
                         return new FieldValue(s.getFieldName(), getStringValue(row.getCell(s.getIndex())));
