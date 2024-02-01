@@ -27,7 +27,6 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
-import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
@@ -168,7 +167,8 @@ class PlanBatchesGeneralInfoView {
         }
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
-            condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), COUNTERPARTIES.ID));
+            condition = condition.and(
+                    permittedProducersCondition(searchCriteria.getUsername(), PLAN_BATCHES.PRODUCER_ID));
         }
 
         return condition;
