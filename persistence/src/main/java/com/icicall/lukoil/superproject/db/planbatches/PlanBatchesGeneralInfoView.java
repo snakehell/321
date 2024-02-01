@@ -66,7 +66,7 @@ class PlanBatchesGeneralInfoView {
                                               Table<? extends Record> lastUnloadOrders,
                                               Field<String> defaultStatus,
                                               Field<String> currentRequestStatus) {
-        Condition condition = permittedProducersCondition(searchCriteria.getUsername(), COUNTERPARTIES.ID);
+        Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
             condition = condition.and(buildSearchTemplateCondition(searchCriteria.getTemplate(), lastUnloadOrders));
@@ -165,6 +165,10 @@ class PlanBatchesGeneralInfoView {
 
         if (!searchCriteria.isShowDeleted()) {
             condition = condition.and(PLAN_BATCHES.DELETED.eq(false));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getUsername())) {
+            condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), COUNTERPARTIES.ID));
         }
 
         return condition;

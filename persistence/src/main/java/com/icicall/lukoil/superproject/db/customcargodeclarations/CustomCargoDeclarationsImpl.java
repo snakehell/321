@@ -26,6 +26,7 @@ import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_DECLARATION_TYPES;
 import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
+import static org.jooq.impl.DSL.noCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -83,8 +84,7 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
     }
 
     private Condition buildCondition(CustomCargoDeclarationSearchCriteria searchCriteria) {
-        Condition condition = permittedProducersCondition(
-                searchCriteria.getUsername(), CUSTOM_CARGO_DECLARATIONS.PRODUCER_ID);
+        Condition condition = noCondition();
 
         if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
             condition = condition.and(CUSTOM_CARGO_DECLARATIONS.ID
@@ -116,6 +116,11 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
         if (searchCriteria.getStartDate() != null) {
             condition = condition.and(
                     CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE.ge(searchCriteria.getStartDate()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getUsername())) {
+            condition = condition.and(permittedProducersCondition(
+                    searchCriteria.getUsername(), CUSTOM_CARGO_DECLARATIONS.PRODUCER_ID));
         }
 
         return condition;

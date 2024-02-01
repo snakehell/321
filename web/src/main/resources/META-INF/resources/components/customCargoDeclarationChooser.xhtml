@@ -29,7 +29,7 @@
                        value="#{cc.attrs.value}"
                        label="#{cc.attrs.label}"
                        clearSearchResultBeforePopupOpen="true"
-                       searchAction="#{customCargoDeclarationChooserManager.search(cc.getSearchCriteria())}"
+                       searchAction="#{customCargoDeclarationChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
                        eagerLoading="#{not empty cc.attrs.contract}"
