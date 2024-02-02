@@ -128,6 +128,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -336,6 +337,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (!isSumChildPlanBatchesValid()) {
             Toasts.showInfo(messagesBundle.getString("sumRelatedPlanBatchesMassesIsNotEqualToNetMass"));
+        }
+
+        if (isAnyTankerloadPositionMatchPredicate(TankerloadPositionDto::getNetVolume,
+                v -> v.compareTo(volumeTon) > 0)) {
+
+            Toasts.showError(messagesBundle.getString("volumeToBeShippedExceedsBatchVolume"));
+            Faces.validationFailed();
         }
     }
 
@@ -1678,8 +1686,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public boolean isRenderedTankerloadInfo() {
         return planBatch.getShipmentCondition() != null
                 && planBatch.getShipmentCondition().isSea()
-                && planBatchTankerloadPositions.stream()
-                .anyMatch(TankerloadPositionDto::isInitial);
+                && isAnyTankerloadPositionMatchPredicate(Function.identity(), TankerloadPositionDto::isInitial);
+    }
+
+    private <T> boolean isAnyTankerloadPositionMatchPredicate(Function<TankerloadPositionDto, T> mapper,
+                                                              Predicate<T> predicate) {
+        return planBatchTankerloadPositions.stream()
+                .map(mapper)
+                .anyMatch(predicate);
     }
 
     public String getTransportationOrderHeaderInfo() {
