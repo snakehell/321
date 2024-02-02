@@ -27,6 +27,7 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
@@ -170,7 +171,36 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
             condition = condition.and(TANKERLOADS.DELETED.isFalse());
         }
 
+        if (searchCriteria.getCustomer() != null
+                || searchCriteria.getMtrNode() != null
+                || searchCriteria.getOilType() != null) {
+
+            condition = condition.and(addPositionsCondition(searchCriteria));
+        }
+
         return condition;
+    }
+
+    private Condition addPositionsCondition(SearchCriteria searchCriteria) {
+        Condition condition = TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID);
+
+        if (searchCriteria.getCustomer() != null) {
+            condition = condition.and(PLAN_BATCHES.CUSTOMER_ID.eq(searchCriteria.getCustomer().getId()));
+        }
+
+        if (searchCriteria.getMtrNode() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
+        }
+
+        if (searchCriteria.getOilType() != null) {
+            condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
+        }
+
+        return exists(selectOne()
+                .from(TANKERLOAD_POSITIONS)
+                .leftJoin(PLAN_BATCHES)
+                    .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .where(condition));
     }
 
     private Select<? extends Record> checkTankerloadPositionsExists(@NotNull Field<UUID> tankerload) {

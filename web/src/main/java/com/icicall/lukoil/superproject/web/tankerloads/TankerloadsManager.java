@@ -10,7 +10,10 @@ import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
@@ -22,7 +25,10 @@ import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPres
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.LoadingStatusFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
@@ -91,6 +97,12 @@ public class TankerloadsManager implements Serializable {
                                 t2.getLoadingOrderPosition()));
 
         dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.TANKERLOADS, sorter, items, viewIsCreated);
+    }
+
+    public void onCargoTypeChange() {
+        filters.setCustomer(null);
+        filters.setMtrNode(null);
+        filters.setOilType(null);
     }
 
     public TankerloadDto create() {
@@ -176,6 +188,9 @@ public class TankerloadsManager implements Serializable {
         WorkplaceFilter<CargoType> cargoTypeFilter;
         WorkplaceFilter<RouteNodeDto> portFilter;
         WorkplaceFilter<LoadingStatus> loadingStatusFilter;
+        WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
+        WorkplaceFilter<OilTypeDto> oilTypeFilter;
+        WorkplaceFilter<CounterpartyDto> customerFilter;
         WorkplaceFilter<Boolean> showDeletedFilter;
 
         String userName;
@@ -183,12 +198,18 @@ public class TankerloadsManager implements Serializable {
         CargoType cargoType;
         RouteNodeDto port;
         LoadingStatus loadingStatus;
+        MaterialTechnicalResourceNodeDto mtrNode;
+        OilTypeDto oilType;
+        CounterpartyDto customer;
         boolean showDeleted;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
                        CargoTypeFilterConverter cargoTypeFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
+                       MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
+                       OilTypeFilterConverter oilTypeFilterConverter,
+                       CounterpartyFilterConverter counterpartyFilterConverter,
                        LoadingStatusFilterConverter loadingStatusFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
@@ -196,6 +217,9 @@ public class TankerloadsManager implements Serializable {
 
             createFilters(cargoTypeFilterConverter,
                     routeNodeFilterConverter,
+                    mtrNodeFilterConverter,
+                    oilTypeFilterConverter,
+                    counterpartyFilterConverter,
                     loadingStatusFilterConverter);
 
             setFiltersValues();
@@ -203,12 +227,18 @@ public class TankerloadsManager implements Serializable {
 
         private void createFilters(CargoTypeFilterConverter cargoTypeFilterConverter,
                                    RouteNodeFilterConverter routeNodeFilterConverter,
+                                   MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
+                                   OilTypeFilterConverter oilTypeFilterConverter,
+                                   CounterpartyFilterConverter counterpartyFilterConverter,
                                    LoadingStatusFilterConverter loadingStatusFilterConverter) {
 
             monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
             cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
             portFilter = new WorkplaceFilter<>("portFilter", routeNodeFilterConverter);
             loadingStatusFilter = new WorkplaceFilter<>("loadingStatusFilter", loadingStatusFilterConverter);
+            mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
+            oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
+            customerFilter = new WorkplaceFilter<>("customerFilter", counterpartyFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
         }
 
@@ -221,6 +251,12 @@ public class TankerloadsManager implements Serializable {
                     .orElse(null);
             loadingStatus = workplaceSettings.getFilterValue(loadingStatusFilter)
                     .orElse(null);
+            mtrNode = workplaceSettings.getFilterValue(mtrNodeFilter)
+                    .orElse(null);
+            oilType = workplaceSettings.getFilterValue(oilTypeFilter)
+                    .orElse(null);
+            customer = workplaceSettings.getFilterValue(customerFilter)
+                    .orElse(null);
             showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
                     .orElse(false);
         }
@@ -231,6 +267,9 @@ public class TankerloadsManager implements Serializable {
             workplaceSettings.setFilterValue(portFilter, port);
             workplaceSettings.setFilterValue(loadingStatusFilter, loadingStatus);
             workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
+            workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
+            workplaceSettings.setFilterValue(oilTypeFilter, oilType);
+            workplaceSettings.setFilterValue(customerFilter, customer);
             workplaceSettings.save();
         }
 
@@ -241,6 +280,9 @@ public class TankerloadsManager implements Serializable {
                     .cargoType(cargoType)
                     .port(port)
                     .loadingStatus(loadingStatus)
+                    .mtrNode(mtrNode)
+                    .oilType(oilType)
+                    .customer(customer)
                     .showDeleted(showDeleted)
                     .build();
         }
