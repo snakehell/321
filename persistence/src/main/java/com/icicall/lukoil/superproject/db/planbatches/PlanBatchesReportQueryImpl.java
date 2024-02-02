@@ -135,6 +135,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
     private static final Counterparties CONSIGNEE = COUNTERPARTIES.as("consignee");
     private static final Counterparties SUB_CONSIGNEE = COUNTERPARTIES.as("sub_consignee");
+    private static final Counterparties PRODUCER = COUNTERPARTIES.as("producer");
+    private static final Counterparties RESOURCE_OWNER = COUNTERPARTIES.as("resource_owner");
 
     Jooq jooq;
 
@@ -191,7 +193,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         BUSINESS_OPERATIONS.NAME,
                         BUSINESS_OPERATIONS.PLAN_BATCH_TYPE,
                         BUSINESS_OPERATIONS.TRANSPORTABLE,
-                        COUNTERPARTIES.NAME,
+                        PRODUCER.NAME,
+                        RESOURCE_OWNER.NAME,
                         SUPPLY_DIRECTIONS.NAME,
                         DESTINATION_POINT.NAME,
                         DEPARTURE_POINT.NAME,
@@ -262,7 +265,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     .on(PLAN_BATCHES.TRANSPORTATION_CONTRACT_ID.eq(TRANSPORTATION_CONTRACTS.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
-                .leftJoin(COUNTERPARTIES).on(PLAN_BATCHES.PRODUCER_ID.eq(COUNTERPARTIES.ID))
+                .leftJoin(PRODUCER)
+                    .on(PLAN_BATCHES.PRODUCER_ID.eq(PRODUCER.ID))
+                .leftJoin(RESOURCE_OWNER)
+                    .on(PLAN_BATCHES.RESOURCE_OWNER_ID.eq(RESOURCE_OWNER.ID))
                 .leftJoin(PURCHASE_CONTRACTS).on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(SALES_CONTRACTS).on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
                 .leftJoin(SHIPMENT_CONDITIONS).on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
@@ -375,7 +381,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .routeTelegramTransferStatus(
                         row.get(currentRouteTelegramRequestStatus.field(STATUS), transferStatusConverter))
                 .planBatchType(planBatchType)
-                .producerName(row.get(COUNTERPARTIES.NAME))
+                .producerName(row.get(PRODUCER.NAME))
+                .resourceOwner(row.get(RESOURCE_OWNER.NAME))
                 .supplyDirectionName(row.get(SUPPLY_DIRECTIONS.NAME))
                 .departurePointName(row.get(DEPARTURE_POINT.NAME))
                 .destinationPointName(row.get(DESTINATION_POINT.NAME))
