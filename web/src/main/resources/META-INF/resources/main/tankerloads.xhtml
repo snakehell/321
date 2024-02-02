@@ -16,6 +16,8 @@
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus"
                            var="LoadingStatusEnum"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                           var="CargoType"/>
 
         <div id="tankerloadsContainer" class="extra-wide-container">
             <h:form id="tankerloadsForm">
@@ -59,6 +61,25 @@
                                 <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, tankerloadsManager.filters.loadingStatus)}"
                                               styleClass="value"/>
                             </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.mtrNode
+                                                or not empty tankerloadsManager.filters.oilType}">
+                                <h:outputText value="#{applicationBundle['cargo']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{empty tankerloadsManager.filters.mtrNode
+                                                       ? tankerloadsManager.filters.oilType.name
+                                                       : tankerloadsManager.filters.mtrNode.name}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty tankerloadsManager.filters.customer}">
+                                <h:outputText value="#{applicationBundle['buyer']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{tankerloadsManager.filters.customer.name}"
+                                              styleClass="value"/>
+                            </div>
                         </div>
 
                         <div class="row info-row">
@@ -85,6 +106,11 @@
                                 <f:selectItems value="#{availableCargoTypes.values}"
                                                var="cargoType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                                <p:ajax event="change"
+                                        partialSubmit="true"
+                                        listener="#{tankerloadsManager.onCargoTypeChange()}"
+                                        process="@this"
+                                        update="tankerloadsForm:tankerloadsWrapper:dependentFieldsOnCargoType"/>
                             </i:selectOneMenu>
 
                             <super:routeNodeChooser value="#{filters.port}"
@@ -100,6 +126,35 @@
                                                var="loadingStatusEnum"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
                             </i:selectOneMenu>
+
+                            <div jsf:id="dependentFieldsOnCargoType">
+                                <super:counterpartyChooser id="customerChooser"
+                                                           value="#{filters.customer}"
+                                                           label="#{applicationBundle['buyer']}"
+                                                           rendered="#{filters.cargoType eq CargoType.OIL}"
+                                                           styleClass="col s12 m6 xl12"/>
+
+                                <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
+                                                                                  value="#{filters.mtrNode}"
+                                                                                  selectOnlyFinalProduct="true"
+                                                                                  label="#{applicationBundle['cargo']}"
+                                                                                  cargoType="#{filters.cargoType}"
+                                                                                  rendered="#{filters.cargoType eq CargoType.GAS_CONDENSATE
+                                                                                            or filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                                                                  styleClass="col s12 m6 xl12"/>
+
+                                <i:selectOneMenu id="oilTypeSelectOneMenu"
+                                                 value="#{filters.oilType}"
+                                                 label="#{applicationBundle['cargo']}"
+                                                 converter="#{selectItemsIdentifiableConverter}"
+                                                 rendered="#{filters.cargoType eq CargoType.OIL}"
+                                                 styleClass="col s12 m6 xl12">
+                                    <f:selectItem itemLabel=""/>
+                                    <f:selectItems value="#{oilTypes.values}"
+                                                   var="oilType"
+                                                   itemLabel="#{oilType.name}"/>
+                                </i:selectOneMenu>
+                            </div>
 
                             <i:selectOneMenu styleClass="col s12 m6 xl12"
                                              label="#{applicationBundle['deletedRecords']}"
