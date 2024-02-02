@@ -1140,6 +1140,14 @@
                             <br/>
                             <h:outputText value="#{item.initialTankerload.tanker.englishName}"/>
                         </p:column>
+
+                        <p:column id="resourceOwner"
+                                  headerText="#{applicationBundle['resourceOwner']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('resourceOwner')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.resourceOwner}">
+                            <h:outputText value="#{item.resourceOwner}"/>
+                        </p:column>
                     </p:dataTable>
                 </i:dataComponentWrapper>
             </h:form>
