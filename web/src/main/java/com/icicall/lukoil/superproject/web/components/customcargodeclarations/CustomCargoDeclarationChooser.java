@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
+import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.UUID;
@@ -18,7 +19,7 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.customcargodeclarations.CustomCargoDeclarationChooser";
 
-    public CustomCargoDeclarationSearchCriteria getSearchCriteria() {
+    public CustomCargoDeclarationSearchCriteria getSearchCriteria(@NotBlank String username) {
         ContractDto contract = getContract();
         CounterpartyDto recipient = getRecipient();
         LocalDate startDate = getSubmissionMonth() != null
@@ -36,6 +37,7 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
                         : null)
                 .supplyConditionId(getSupplyConditionId())
                 .startDate(startDate)
+                .username(username)
                 .build();
     }
 

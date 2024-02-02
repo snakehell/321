@@ -27,7 +27,6 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
-import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
@@ -66,7 +65,7 @@ class PlanBatchesGeneralInfoView {
                                               Table<? extends Record> lastUnloadOrders,
                                               Field<String> defaultStatus,
                                               Field<String> currentRequestStatus) {
-        Condition condition = permittedProducersCondition(searchCriteria.getUsername(), COUNTERPARTIES.ID);
+        Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getTemplate())) {
             condition = condition.and(buildSearchTemplateCondition(searchCriteria.getTemplate(), lastUnloadOrders));
@@ -165,6 +164,11 @@ class PlanBatchesGeneralInfoView {
 
         if (!searchCriteria.isShowDeleted()) {
             condition = condition.and(PLAN_BATCHES.DELETED.eq(false));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getUsername())) {
+            condition = condition.and(
+                    permittedProducersCondition(searchCriteria.getUsername(), PLAN_BATCHES.PRODUCER_ID));
         }
 
         return condition;
