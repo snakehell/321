@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.parser.impl;
 
+import com.icicall.lukoil.superproject.common.uploads.FieldType;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.parser.AbstractParser;
 import com.icicall.lukoil.superproject.parser.DtoFieldsMapper;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DateUtil;
@@ -26,10 +28,12 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -83,9 +87,10 @@ public abstract class ExcelPoiParser extends AbstractParser {
                                             } else if (s.getPlacement() == Placement.ROWS) {
                                                 setField(entity, s.getField(), helper.getFieldValue(s.getFieldName()));
                                             } else if (s.getPlacement() == Placement.COLUMNS) {
-                                                setField(entity,
-                                                        s.getField(),
-                                                        getStringValue(row.getCell(s.getIndex())));
+                                                val cellValue = getStringValue(row.getCell(s.getIndex()),
+                                                        s.getFieldType(),
+                                                        s.getFormats());
+                                                setField(entity, s.getField(), cellValue);
                                             }
                                         } catch (IllegalAccessException e) {
                                             log.error("Exception while setting entity field: ", e);
@@ -156,7 +161,7 @@ public abstract class ExcelPoiParser extends AbstractParser {
     private <T extends UploadDocumentContentDto> Collection<FieldValue> tryParseRowValues(
             Row row, DtoFieldsMapper<T> fieldsMapper) {
         String stringRow = StreamSupport.stream(row.spliterator(), false)
-                .map(this::getStringValue)
+                .map(c -> getStringValue(c, FieldType.STRING, List.of()))
                 .filter(StringUtils::hasText)
                 .map(String::strip)
                 .collect(Collectors.joining(" "));
@@ -164,7 +169,10 @@ public abstract class ExcelPoiParser extends AbstractParser {
         return fieldsMapper.findSettings(Placement.ROWS)
                 .map(s -> {
                     if (s.getIndex() != null && stringRow.toUpperCase().contains(s.getHeaderName())) {
-                        return new FieldValue(s.getFieldName(), getStringValue(row.getCell(s.getIndex())));
+                        val cellValue = getStringValue(row.getCell(s.getIndex()),
+                                s.getFieldType(),
+                                s.getFormats());
+                        return new FieldValue(s.getFieldName(), cellValue);
                     }
 
                     if (StringUtils.hasText(s.getRegexp())) {
@@ -206,23 +214,16 @@ public abstract class ExcelPoiParser extends AbstractParser {
         if (StringUtils.hasText(text)) {
             for (String datePattern : datePatterns) {
                 try {
-                    LocalDate converted = convertToLocalDate(text, datePattern);
+                    LocalDate converted = LocalDate.parse(text.strip(), DateTimeFormatter.ofPattern(datePattern));
                     if (converted != null) {
-                        return converted.atStartOfDay().toString();
+                        return converted.toString();
                     }
                 } catch (Exception e) {
                     log.debug("Wrong date format {} for text {}", datePattern, text);
                 }
             }
         }
-        return null;
-    }
-
-    public LocalDate convertToLocalDate(String code, String datePattern) {
-        if (StringUtils.hasText(code)) {
-            return LocalDate.parse(code.strip(), DateTimeFormatter.ofPattern(datePattern));
-        }
-        return null;
+        return text;
     }
 
     private Collection<ColumnHeader> tryParseColumnHeaders(Row row) {
@@ -247,7 +248,7 @@ public abstract class ExcelPoiParser extends AbstractParser {
                 .allMatch(c -> c == null || c.getCellType() == CellType.BLANK);
     }
 
-    private String getStringValue(Cell cell) {
+    private String getStringValue(Cell cell, FieldType fieldType, Collection<String> formats) {
         if (cell == null) {
             return null;
         }
@@ -260,11 +261,17 @@ public abstract class ExcelPoiParser extends AbstractParser {
         }
 
         if (cellType == CellType.STRING) {
+            if (fieldType == FieldType.LOCAL_DATE) {
+                return tryFormatDate(cell.getStringCellValue(), formats);
+            }
             return cell.getStringCellValue();
         }
         if (cellType == CellType.NUMERIC) {
             if (DateUtil.isCellDateFormatted(cell)) {
-                return cell.getLocalDateTimeCellValue().toString();
+                return Optional.ofNullable(cell.getLocalDateTimeCellValue())
+                        .map(LocalDateTime::toLocalDate)
+                        .map(LocalDate::toString)
+                        .orElse(null);
             }
             double numericValue = cell.getNumericCellValue();
             return NumberToTextConverter.toText(numericValue);

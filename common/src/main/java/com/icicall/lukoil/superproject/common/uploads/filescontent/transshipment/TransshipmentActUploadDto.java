@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment;
 
+import com.icicall.lukoil.superproject.common.uploads.FieldType;
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import lombok.AccessLevel;
@@ -66,7 +67,7 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Дата отгрузки.
      */
-    @TemplateField(Fields.shipmentDate)
+    @TemplateField(value = Fields.shipmentDate, type = FieldType.LOCAL_DATE)
     String shipmentDate;
 
     /**
@@ -90,7 +91,7 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Дата акта слива (приемного акта).
      */
-    @TemplateField(Fields.drainActDate)
+    @TemplateField(value = Fields.drainActDate, type = FieldType.LOCAL_DATE)
     String drainActDate;
 
     /**
@@ -138,7 +139,7 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Дата акта погрузки (коносамета).
      */
-    @TemplateField(value = Fields.loadingActDate)
+    @TemplateField(value = Fields.loadingActDate, type = FieldType.LOCAL_DATE)
     String loadingActDate;
 
     /**
@@ -169,7 +170,7 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Дата погрузочной инструкции.
      */
-    @TemplateField(value = Fields.loadingInstructionDate)
+    @TemplateField(value = Fields.loadingInstructionDate, type = FieldType.LOCAL_DATE)
     String loadingInstructionDate;
 
     /**
@@ -187,13 +188,13 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Cargo manifest (дата штампа).
      */
-    @TemplateField(value = Fields.cargoManifestStampDate)
+    @TemplateField(value = Fields.cargoManifestStampDate, type = FieldType.LOCAL_DATE)
     String cargoManifestStampDate;
 
     /**
      * Номер контейнера (погрузка).
      */
-    @TemplateField(value = Fields.loadingContainerNumber)
+    @TemplateField(value = Fields.loadingContainerNumber, type = FieldType.LOCAL_DATE)
     String loadingContainerNumber;
 
     /**

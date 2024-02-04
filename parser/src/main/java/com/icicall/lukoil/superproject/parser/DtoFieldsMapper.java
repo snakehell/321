@@ -8,11 +8,13 @@ import com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto.Search
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -127,7 +129,11 @@ public class DtoFieldsMapper<T extends UploadDocumentContentDto> {
             }
             this.regexp = configurationValue.getRegexp();
             this.regexpCapturingGroup = configurationValue.getRegexpCapturingGroup();
-            this.formats = configurationValue.getFormats();
+            this.formats = new HashSet<>(fieldType.getDefaultFormats());
+
+            if (!CollectionUtils.isEmpty(configurationValue.getFormats())) {
+                this.formats.addAll(configurationValue.getFormats());
+            }
         }
 
         void addMapping(Integer index) {

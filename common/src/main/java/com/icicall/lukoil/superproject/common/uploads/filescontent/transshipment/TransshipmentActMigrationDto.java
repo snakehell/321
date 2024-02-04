@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment;
 
+import com.icicall.lukoil.superproject.common.uploads.FieldType;
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
 import lombok.AccessLevel;
 import lombok.Data;
@@ -107,7 +108,7 @@ public class TransshipmentActMigrationDto extends TransshipmentActUploadDto {
     /**
      * Дата отгрузки.
      */
-    @TemplateField(value = Fields.shipmentDate)
+    @TemplateField(value = Fields.shipmentDate, type = FieldType.LOCAL_DATE)
     String shipmentDate;
 
     /**
@@ -125,7 +126,7 @@ public class TransshipmentActMigrationDto extends TransshipmentActUploadDto {
     /**
      * Дата акта слива (приемного акта).
      */
-    @TemplateField(value = Fields.drainActDate)
+    @TemplateField(value = Fields.drainActDate, type = FieldType.LOCAL_DATE)
     String drainActDate;
 
     /**
@@ -167,7 +168,7 @@ public class TransshipmentActMigrationDto extends TransshipmentActUploadDto {
     /**
      * Дата акта погрузки (коносамета).
      */
-    @TemplateField(value = Fields.loadingActDate)
+    @TemplateField(value = Fields.loadingActDate, type = FieldType.LOCAL_DATE)
     String loadingActDate;
 
     /**
@@ -186,7 +187,7 @@ public class TransshipmentActMigrationDto extends TransshipmentActUploadDto {
     /**
      * Дата погрузочной инструкции.
      */
-    @TemplateField(value = Fields.loadingInstructionDate)
+    @TemplateField(value = Fields.loadingInstructionDate, type = FieldType.LOCAL_DATE)
     String loadingInstructionDate;
 
     /**
