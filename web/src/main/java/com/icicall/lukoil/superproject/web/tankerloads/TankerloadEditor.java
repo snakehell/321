@@ -220,6 +220,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .stream()
                 .map(TankerloadPositionDto::getPlanBatch)
                 .filter(Objects::nonNull)
+                .filter(PlanBatchDto::isCommissionOilPlanBatch)
                 .map(PlanBatchDto::getCustomer)
                 .collect(Collectors.groupingBy(
                         Function.identity(),
@@ -680,7 +681,9 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             if (loadingInstruction != null) {
                 return loadingInstruction.getTankerload().getTankerloadPositions()
                         .stream()
-                        .filter(p -> p.getPlanBatch() != null && p.getPlanBatch().getCustomer().equals(buyer))
+                        .filter(p -> p.getPlanBatch() != null)
+                        .filter(p -> p.getPlanBatch().isCommissionOilPlanBatch())
+                        .filter(p -> p.getPlanBatch().getCustomer().equals(buyer))
                         .map(TankerloadPositionDto::getNetVolume)
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
             }

@@ -128,4 +128,9 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     public Instant getEntityIntegrationVersion() {
         return integrationVersion;
     }
+
+    public boolean isCommissionOilPlanBatch() {
+        return planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatchType == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
+    }
 }
