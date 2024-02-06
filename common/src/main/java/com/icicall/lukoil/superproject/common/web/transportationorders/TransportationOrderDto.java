@@ -88,6 +88,8 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID>,
     String scheduleOwnerName;
     TransportationOrderDto previousTransportationOrder;
     List<DocumentDto> documents;
+    BigDecimal reconciliationRouteTelegramMass;
+    BigDecimal reconciliationActualMass;
 
     @Override
     public BigDecimal getQuantityIn() {
