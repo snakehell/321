@@ -128,12 +128,6 @@
                             </i:selectOneMenu>
 
                             <div jsf:id="dependentFieldsOnCargoType">
-                                <super:counterpartyChooser id="customerChooser"
-                                                           value="#{filters.customer}"
-                                                           label="#{applicationBundle['buyer']}"
-                                                           rendered="#{filters.cargoType eq CargoType.OIL}"
-                                                           styleClass="col s12 m6 xl12"/>
-
                                 <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                                                   value="#{filters.mtrNode}"
                                                                                   selectOnlyFinalProduct="true"
@@ -154,6 +148,12 @@
                                                    var="oilType"
                                                    itemLabel="#{oilType.name}"/>
                                 </i:selectOneMenu>
+
+                                <super:counterpartyChooser id="customerChooser"
+                                                           value="#{filters.customer}"
+                                                           label="#{applicationBundle['buyer']}"
+                                                           rendered="#{filters.cargoType eq CargoType.OIL}"
+                                                           styleClass="col s12 m6 xl12"/>
                             </div>
 
                             <i:selectOneMenu styleClass="col s12 m6 xl12"
