@@ -392,6 +392,18 @@ public class TransportationOrder {
     List<Document> documents = new ArrayList<>();
 
     /**
+     * Масса по сверке МП.
+     */
+    @Column(name = "reconciliation_route_telegram_mass")
+    BigDecimal reconciliationRouteTelegramMass;
+
+    /**
+     * Масса по сверке факта.
+     */
+    @Column(name = "reconciliation_actual_mass")
+    BigDecimal reconciliationActualMass;
+
+    /**
      * Список внешних кодов документов для заказа.
      */
     @OneToMany(mappedBy = "transportationOrder")
