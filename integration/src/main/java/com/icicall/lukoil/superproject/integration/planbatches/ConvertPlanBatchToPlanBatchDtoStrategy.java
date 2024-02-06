@@ -52,7 +52,8 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                         dto.setSalesOrderPosition(t.getSalesOrderPosition().getPositionNumber());
                     }
 
-                    if (t.getPurchaseContract() != null) {
+                    boolean purchaseContractFilled = t.getPurchaseContract() != null;
+                    if (purchaseContractFilled) {
                         dto.setPurchaseContractCode(t.getPurchaseContract().getCode());
                     }
 
@@ -102,9 +103,21 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                     if (t.getConsignee() != null) {
                         partners.add(new PartnerDto(PartnerRole.CONSIGNEE.getCode(), t.getConsignee().getCode()));
                     }
+
                     if (t.getProducer() != null) {
                         partners.add(new PartnerDto(PartnerRole.PRODUCER.getCode(), t.getProducer().getCode()));
                     }
+
+                    PlanBatchType planBatchType = t.getBusinessOperation().getPlanBatchType();
+
+                    if ((planBatchType == PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                            || planBatchType == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION)
+                            && purchaseContractFilled) {
+
+                        partners.add(new PartnerDto(PartnerRole.PRINCIPAL.getCode(),
+                                t.getPurchaseContract().getCustomer().getCode()));
+                    }
+
                     //TODO: required collection workaround
                     if (partners.isEmpty()) {
                         partners.add(new PartnerDto("", ""));
@@ -155,7 +168,11 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
         /**
          * Производитель.
          */
-        PRODUCER("HR");
+        PRODUCER("HR"),
+        /**
+         * Комитент/Принципал.
+         */
+        PRINCIPAL("PR");
 
         String code;
     }
