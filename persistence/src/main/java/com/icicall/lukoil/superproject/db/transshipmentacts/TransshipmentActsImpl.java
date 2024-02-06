@@ -258,6 +258,7 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                     .join(SHIPMENTS).on(SHIPMENTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
                     .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false))
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
                         .and(SHIPMENTS.CODE.equalIgnoreCase(searchCriteria.getShipmentCode()));
 
             if (Boolean.TRUE.equals(searchCriteria.getOnlyFirstTransportLeg())) {

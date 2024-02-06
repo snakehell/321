@@ -14,4 +14,9 @@ public final class MessageKeys {
     public static final String ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT = "alreadyExistsApprovedTransshipmentAct";
     public static final String UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT = "updateAlreadyExistedTransshipmentAct";
     public static final String SHIPMENT_ALREADY_RECEIVED = "shipmentAlreadyReceived";
+    public static final String TOO_MANY_TRANSSHIPMENT_ACTS = "tooManyTransshipmentActs";
+    public static final String OF_RECEIPT = "ofReceipt";
+    public static final String OF_DISPATCH = "ofDispatch";
+    public static final String MISSING_TRANSSHIPMENT_ACTS = "missingTransshipmentActs";
+    public static final String DATES_MISMATCHED = "shipmentDateIsAfterActDate";
 }
