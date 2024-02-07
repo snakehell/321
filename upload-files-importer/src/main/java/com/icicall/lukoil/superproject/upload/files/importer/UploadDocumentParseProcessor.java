@@ -32,7 +32,9 @@ import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
+import static org.springframework.util.StringUtils.getFilename;
 import static org.springframework.util.StringUtils.getFilenameExtension;
+import static org.springframework.util.StringUtils.stripFilenameExtension;
 
 @Service
 @RequiredArgsConstructor
@@ -60,6 +62,12 @@ public class UploadDocumentParseProcessor {
             //TODO: refactor!!!
             if (parser.processedFileType() == FileType.FPT) {
                 uploadConfigurations = buildFptUploadConfigurations(uploadDocumentEventDto);
+                if (uploadConfigurations.isEmpty()) {
+                    String message = filesImporterMessagesBundle.getString("unknownObject")
+                                    + " " + stripFilenameExtension(getFilename(uploadDocumentEventDto.getFileName()))
+                                    + ".dbf";
+                    return parsingResultBuilder.addError(message).build();
+                }
             }
 
             Result<T> parsingResult = parser.parse(content, uploadConfigurations);
