@@ -21,6 +21,7 @@ import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKER_SUB_SUB_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.TANKER_TYPES;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
@@ -89,6 +90,7 @@ public class TankersImpl implements Tankers {
         val query = jooq.create()
                 .select()
                 .from(TANKERS)
+                .leftJoin(TANKER_TYPES).on(TANKERS.TANKER_TYPE_ID.eq(TANKER_TYPES.ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, Tanker.class);
     }
@@ -121,6 +123,10 @@ public class TankersImpl implements Tankers {
 
         if (searchCriteria.getDraft() != null) {
             condition = condition.and(TANKERS.DRAFT.eq(searchCriteria.getDraft()));
+        }
+
+        if (searchCriteria.getTypeCargoType() != null) {
+            condition = condition.and(TANKER_TYPES.CARGO_TYPE.eq(searchCriteria.getTypeCargoType().name()));
         }
         return condition;
     }

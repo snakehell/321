@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.components.tankers;
 
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -15,6 +16,7 @@ public class TankerChooser extends UINamingContainer {
                 .imo(getImo())
                 .mmsi(getMmsi())
                 .draft(isDraft())
+                .typeCargoType(getTypeCargoType())
                 .build();
     }
 
@@ -46,10 +48,15 @@ public class TankerChooser extends UINamingContainer {
         return (Boolean) getStateHelper().eval(PropertyKeys.draft);
     }
 
+    private CargoType getTypeCargoType() {
+        return (CargoType) getStateHelper().eval(PropertyKeys.typeCargoType);
+    }
+
     private enum PropertyKeys {
         nameTemplate,
         imo,
         mmsi,
-        draft
+        draft,
+        typeCargoType
     }
 }
