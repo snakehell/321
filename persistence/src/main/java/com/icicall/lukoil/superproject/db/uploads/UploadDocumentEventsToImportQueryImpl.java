@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.DataTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.UploadDocumentSourceConverter;
 import com.icicall.lukoil.superproject.db.converters.UploadDocumentStatusConverter;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -40,6 +41,8 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
                 .collect(Collectors.toList());
         val requiredStatuses = List.of(UploadDocumentEventStatus.PARSED.name(),
                 UploadDocumentEventStatus.PROCESSING_ERROR.name());
+        val fptRequiredStatuses = List.of(UploadDocumentEventStatus.PARSING_ERROR);
+        val fptSearchTemplate = QueryUtils.getPatternToLikeCondition(".fpt");
 
         return jooq.create()
                 .select(UPLOAD_DOCUMENT_EVENTS.ID,
@@ -60,7 +63,9 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
                 .where(UPLOAD_DOCUMENT_EVENTS.SOURCE.eq(UploadDocumentEventSource.OUTSIDE_LOAD.name())
                         .and(UPLOAD_DOCUMENT_EVENTS.SUSPENDED.isFalse())
                         .and(UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.in(requiredDataTypes))
-                        .and(UPLOAD_DOCUMENT_EVENTS.STATUS.in(requiredStatuses)))
+                        .and(UPLOAD_DOCUMENT_EVENTS.STATUS.in(requiredStatuses)
+                                .or(UPLOAD_DOCUMENT_EVENTS.STATUS.in(fptRequiredStatuses)
+                                        .and(UPLOAD_DOCUMENT_EVENTS.FILE_NAME.likeIgnoreCase(fptSearchTemplate)))))
                 .orderBy(UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.sortAsc(requiredDataTypes),
                         UPLOAD_DOCUMENT_EVENTS.UPLOAD_TIMESTAMP.asc())
                 .fetch(row -> UploadDocumentEventDto.builder()

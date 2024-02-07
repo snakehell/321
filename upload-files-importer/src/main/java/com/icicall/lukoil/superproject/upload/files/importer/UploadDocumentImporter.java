@@ -3,12 +3,14 @@ package com.icicall.lukoil.superproject.upload.files.importer;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContentMapper;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContents;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
+import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.uploads.ProcessingStatus;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
+import com.icicall.lukoil.superproject.parser.FileType;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,8 @@ import java.util.Optional;
 import java.util.StringJoiner;
 import java.util.UUID;
 
+import static org.springframework.util.StringUtils.getFilenameExtension;
+
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -34,6 +38,7 @@ public class UploadDocumentImporter {
     UploadConfigurationService uploadConfigurationService;
     UploadDocumentEventService uploadDocumentEventService;
     UploadDocumentContents uploadDocumentContents;
+    UploadDocuments uploadDocuments;
     UploadDocumentEventMapper mapper;
     UploadDocumentContentMapper uploadDocumentContentMapper;
     UploadDocumentParseProcessor parser;
@@ -61,8 +66,27 @@ public class UploadDocumentImporter {
     @Transactional
     public <T extends UploadDocumentContentDto> Collection<UploadResult.Message> reimportData(
             UploadDocumentEventDto uploadDocumentEventDto) {
-        Collection<? extends UploadDocumentContentDto> uploadData =
-                uploadDocumentEventService.getFileContentToProcess(uploadDocumentEventDto.getId());
+
+        Collection<? extends UploadDocumentContentDto> uploadData;
+
+        boolean fptFile = Optional.ofNullable(getFilenameExtension(uploadDocumentEventDto.getFileName()))
+                .flatMap(FileType::get)
+                .filter(f -> f == FileType.FPT)
+                .isPresent();
+
+        if (fptFile) {
+            byte[] content = uploadDocuments.getDocumentByHeader(uploadDocumentEventDto.getUploadDocumentHeaderId())
+                    .getContent();
+            UploadResult<Collection<T>> parsingResult = parser.process(uploadDocumentEventDto, List.of(), content);
+            if (parsingResult.hasErrors()) {
+                return List.of();
+            } else {
+                uploadData = parsingResult.getObject();
+            }
+        } else {
+            uploadData = uploadDocumentEventService.getFileContentToProcess(uploadDocumentEventDto.getId());
+        }
+
         return doReimport(uploadDocumentEventDto, uploadData);
     }
 
