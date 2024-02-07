@@ -703,15 +703,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                                 .orElse(null);
                     }
 
-                    boolean selectedByFifo = extractField(transshipmentAct,
-                            TransshipmentActDto::isSelectedByFifo,
-                            !commissionOilWithTransportationBySea());
-
                     return TankerloadPositionTransshipmentActDto.builder()
                             .transshipmentAct(transshipmentAct)
                             .tankerloadPosition(p)
                             .volume(getPositionVolume(transshipmentAct))
-                            .selectedByFifo(selectedByFifo)
                             .build();
                 })
                 .collect(Collectors.toList());
@@ -1824,11 +1819,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         return sumChildPlanBatches != null && sumChildPlanBatches.compareTo(volumeTon) == 0;
     }
 
-    private boolean commissionOilWithoutTransportationBySea() {
-        return planBatch.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                && planBatch.getBusinessOperation().getShipmentCondition().isSea();
-    }
-
     public boolean commissionOilWithTransportationBySea() {
         return planBatch != null
                 && planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
@@ -1839,9 +1829,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                                             ShipmentConditionDto shipmentCondition,
                                             RouteNodeDto transshipmentPoint,
                                             RouteNodeDto destinationPoint,
-                                            TankerloadPositionDto tankerloadPosition,
-                                            BigDecimal amount,
-                                            boolean selectedByFifo) {
+                                            TankerloadPositionDto tankerloadPosition) {
         TransshipmentActDto.TransshipmentActDtoBuilder actBuilder = TransshipmentActDto.builder();
 
         if (planBatch.getPlanBatchType() == AGENT_OIL) {
@@ -1857,7 +1845,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(transshipmentPoint)
                 .destinationPoint(destinationPoint)
-                .selectedByFifo(selectedByFifo)
                 .build();
 
         if (actType.getActionType() != ActionType.COMMISSION_ACCEPTANCE) {
@@ -1878,27 +1865,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        UomDto uom = uomService.getUomBy(chosenTransshipmentAct.getShipmentCondition(),
-                chosenTransshipmentAct.getCargoType());
+        TransshipmentActPositionDto position = buildTransshipmentActPosition(tankerloadPosition);
 
-        if (actType.getActionType() != ActionType.DISPATCH
-                || !planBatch.getShipmentCondition().isSea()
-                || commissionOilWithoutTransportationBySea()
-                || !selectedByFifo) {
+        position.setPrimaryPosition(true);
 
-            TransshipmentActPositionDto position = buildTransshipmentActPosition(tankerloadPosition,
-                    null,
-                    uom,
-                    null);
-
-            position.setPrimaryPosition(true);
-
-            chosenTransshipmentAct.getPositions().add(position);
-            return;
-        }
-
-        List<TransshipmentActPositionDto> positions = createTransshipmentActPositionsByFifo(tankerloadPosition, amount);
-        chosenTransshipmentAct.getPositions().addAll(positions);
+        chosenTransshipmentAct.getPositions().add(position);
     }
 
     private TransshipmentActDto.TransshipmentActDtoBuilder buildTransshipmentActFromAgentPlanBatch(
@@ -1942,65 +1913,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .additionalAmounts(additionalAmounts);
     }
 
-    private List<TransshipmentActPositionDto> createTransshipmentActPositionsByFifo(
-            TankerloadPositionDto tankerloadPosition, BigDecimal amount) {
-
-        UomDto uom = uomService.getUomBy(chosenTransshipmentAct.getShipmentCondition(),
-                chosenTransshipmentAct.getCargoType());
-        List<TransshipmentActPositionDto> positions = acceptanceActs.stream()
-                .map(p ->
-                        buildTransshipmentActPosition(tankerloadPosition, p.getVolume(), uom, p.getTransshipmentAct()))
-                .collect(Collectors.toList());
-
-        BigDecimal positionsTotalAmount = positions.stream()
-                .map(TransshipmentActPositionDto::getAmount)
-                .filter(Objects::nonNull)
-                .map(a -> a.getValue().multiply(UomUtils.getConversionRate(a.getUom().getCode(), TON)))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        if (amount == null || amount.compareTo(positionsTotalAmount) >= 0) {
-            return positions;
-        }
-
-        List<TransshipmentActPositionDto> positionsByFifo = new ArrayList<>();
-        BigDecimal positionsTotalAmountByFifo = BigDecimal.ZERO;
-
-        for (TransshipmentActPositionDto position : positions) {
-            BigDecimal nextIterationTotal = positionsTotalAmountByFifo.add(position.getAmount().getValue());
-
-            if (nextIterationTotal.compareTo(amount) > 0) {
-                position.setAmount(AmountDto.builder()
-                        .value(amount.subtract(positionsTotalAmountByFifo))
-                        .uom(position.getAmount().getUom())
-                        .build());
-                positionsByFifo.add(position);
-                break;
-            } else {
-                positionsTotalAmountByFifo = nextIterationTotal;
-                positionsByFifo.add(position);
-            }
-        }
-
-        return positionsByFifo;
-    }
-
-    private TransshipmentActPositionDto buildTransshipmentActPosition(TankerloadPositionDto tankerloadPosition,
-                                                                      BigDecimal volume,
-                                                                      UomDto uom,
-                                                                      TransshipmentActDto previousTransshipmentAct) {
-        AmountDto amount = volume == null
-                                ? null
-                                : AmountDto.builder()
-                                    .value(volume)
-                                    .uom(uom)
-                                    .build();
-
+    private TransshipmentActPositionDto buildTransshipmentActPosition(TankerloadPositionDto tankerloadPosition) {
         return TransshipmentActPositionDto.builder()
                 .transshipmentAct(chosenTransshipmentAct)
                 .planBatch(planBatch)
                 .tankerloadPosition(tankerloadPosition)
-                .previousTransshipmentAct(previousTransshipmentAct)
-                .amount(amount)
                 .build();
     }
 
@@ -2071,9 +1988,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 transshipmentActShipmentCondition,
                 transshipmentPoint,
                 destinationPoint,
-                null,
-                null,
-                false);
+                null);
 
         return chosenTransshipmentAct;
     }
@@ -2116,24 +2031,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             result.addError(messagesBundle.getString("needToSelectTankerWithoutDraftAttribute"));
         }
 
-        if (commissionOilWithoutTransportationBySea()) {
-            return result;
-        }
-
-        if (commissionOilWithTransportationBySea()) {
-            return result;
-        }
-
-        if (!isPlanBatchContained(position.getTransshipmentAct())
-                && position.isSelectedByFifo()
-                && CollectionUtils.isEmpty(acceptanceActs)) {
-            result.addError(messagesBundle.getString("needAddAcceptanceActs"));
-        }
-
-        if (position.isSelectedByFifo() && position.getVolume() == null) {
-            result.addError(messagesBundle.getString("needFillShippedVolume"));
-        }
-
         return result;
     }
 
@@ -2144,21 +2041,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             chosenTransshipmentAct = chosenTankerloadPosition.getTransshipmentAct();
 
             if (!isPlanBatchContained(chosenTransshipmentAct)) {
-                List<TransshipmentActPositionDto> transshipmentActPositions;
+                TransshipmentActPositionDto transshipmentActPosition =
+                        buildTransshipmentActPosition(position.getTankerloadPosition());
 
-                if (chosenTransshipmentAct.isSelectedByFifo()) {
-                    transshipmentActPositions = createTransshipmentActPositionsByFifo(position.getTankerloadPosition(),
-                                                                                      position.getVolume());
-                } else {
-                    UomDto uom = uomService.getUomBy(chosenTransshipmentAct.getShipmentCondition(),
-                            chosenTransshipmentAct.getCargoType());
-                    TransshipmentActPositionDto transshipmentActPosition =
-                            buildTransshipmentActPosition(position.getTankerloadPosition(), null, uom, null);
-
-                    transshipmentActPositions = List.of(transshipmentActPosition);
-                }
-
-                chosenTransshipmentAct.getPositions().addAll(transshipmentActPositions);
+                chosenTransshipmentAct.getPositions().add(transshipmentActPosition);
             }
 
             return chosenTransshipmentAct;
@@ -2192,9 +2078,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 seaShipmentCondition,
                 transshipmentPoint,
                 null,
-                position.getTankerloadPosition(),
-                position.getVolume(),
-                position.isSelectedByFifo());
+                position.getTankerloadPosition());
 
         return chosenTransshipmentAct;
     }
@@ -2235,9 +2119,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 planBatch.getShipmentCondition(),
                 transshipmentPoint,
                 destinationPoint,
-                null,
-                null,
-                false);
+                null);
 
         return chosenTransshipmentAct;
     }
@@ -2283,9 +2165,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 transshipmentActShipmentCondition,
                 planBatch.getDeparturePoint(),
                 destinationPoint,
-                null,
-                null,
-                false);
+                null);
 
         return chosenTransshipmentAct;
     }
@@ -2391,7 +2271,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         TankerloadPositionDto tankerloadPosition;
         TransshipmentActDto transshipmentAct;
         BigDecimal volume;
-        boolean selectedByFifo;
     }
 
     @Data

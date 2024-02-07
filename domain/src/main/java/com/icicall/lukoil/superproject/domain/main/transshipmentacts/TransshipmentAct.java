@@ -173,12 +173,6 @@ public class TransshipmentAct {
     Amount amount;
 
     /**
-     * Признак подбора по ФИФО.
-     */
-    @Column(name = "selected_by_fifo", nullable = false)
-    boolean selectedByFifo = false;
-
-    /**
      * Объемы по акту в доп. единицах измерения.
      */
     @ElementCollection
