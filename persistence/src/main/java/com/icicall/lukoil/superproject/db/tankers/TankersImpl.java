@@ -20,6 +20,7 @@ import java.util.Collection;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKER_SUB_SUB_TYPES;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
@@ -53,7 +54,8 @@ public class TankersImpl implements Tankers {
                     .or(TANKERS.NAME_RU.equalIgnoreCase(searchCriteria.getName().trim())));
         }
         if (StringUtils.hasText(searchCriteria.getSubSubType())) {
-            condition = condition.and(TANKERS.SUB_SUB_TYPE.equalIgnoreCase(searchCriteria.getSubSubType().trim()));
+            condition = condition.and(TANKER_SUB_SUB_TYPES.SUB_SUB_TYPE_NAME
+                    .equalIgnoreCase(searchCriteria.getSubSubType().trim()));
         }
         if (searchCriteria.isOnlyActive()) {
             condition = condition.and(TANKERS.DELETED.eq(false));
@@ -75,6 +77,7 @@ public class TankersImpl implements Tankers {
         val query = jooq.create()
                 .select(TANKERS.asterisk())
                 .from(TANKERS)
+                .leftJoin(TANKER_SUB_SUB_TYPES).on(TANKERS.TANKER_SUB_SUB_TYPE_ID.eq(TANKER_SUB_SUB_TYPES.ID))
                 .join(filteredTankersByCondition).on(filteredTankersByCondition.field(tankerId).eq(TANKERS.ID))
                 .where(filteredTankersByCondition.field(numberOfFound).eq(1));
 

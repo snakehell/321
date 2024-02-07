@@ -1,6 +1,9 @@
 package com.icicall.lukoil.superproject.common.tankers;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.tankertypes.TankerSubSubTypeDto;
+import com.icicall.lukoil.superproject.common.tankertypes.TankerSubTypeDto;
+import com.icicall.lukoil.superproject.common.tankertypes.TankerTypeDto;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -31,9 +34,9 @@ public class TankerDto implements Serializable, Identifiable<Integer>, ExportEnt
     String name;
     String nameHistory;
     String status;
-    String type;
-    String subType;
-    String subSubType;
+    TankerTypeDto type;
+    TankerSubTypeDto subType;
+    TankerSubSubTypeDto subSubType;
     BigDecimal dwt;
     BigDecimal loa;
     BigDecimal beam;
