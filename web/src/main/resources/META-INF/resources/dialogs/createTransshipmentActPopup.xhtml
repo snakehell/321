@@ -15,7 +15,7 @@
              title="#{createTransshipmentActPopup.preset
                         ? applicationBundle['createPrimaryDocumentBasedOnChosenRecords']
                         : applicationBundle['createPrimaryDocument']}"
-             styleClass="selection-popup">
+             styleClass="selection-popup transshipment-act-popup">
 
         <h:form id="createTransshipmentActPopupForm">
             <div class="row">
@@ -141,7 +141,10 @@
                                          styleClass="col s12 m6">
                     <p:ajax event="change"
                             process="@this"
-                            update="@this createTransshipmentActPopup:createTransshipmentActPopupForm:totalMassSection"
+                            listener="#{createTransshipmentActPopup.onSelectByFifoChange}"
+                            update="@this
+                                    createTransshipmentActPopup:createTransshipmentActPopupForm:totalMassSection
+                                    createTransshipmentActPopup:createTransshipmentActPopupForm:gtdSection"
                             partialSubmit="true"/>
                 </i:selectBooleanCheckbox>
 
@@ -149,16 +152,83 @@
                     <i:inputText id="mass"
                                  label="#{applicationBundle['mass']}, #{applicationBundle['tonnShort']}"
                                  value="#{createTransshipmentActPopup.totalMass}"
+                                 disabled="#{createTransshipmentActPopup.totalMassDisabled}"
                                  required="true"
                                  rendered="#{createTransshipmentActPopup.preset and createTransshipmentActPopup.selectedByFifo}"
                                  styleClass="col s12 m6">
                         <p:ajax event="change"
                                 process="@this"
-                                update="mass"
+                                listener="#{createTransshipmentActPopup.onTotalMassChange}"
+                                update="mass
+                                        createTransshipmentActPopup:createTransshipmentActPopupForm:gtdSection"
                                 partialSubmit="true"/>
                         <f:converter for="input" converterId="super.amountConverter"/>
-                        <f:validateDoubleRange for="input" minimum="0.001"/>
+                        <f:validateDoubleRange for="input" minimum="0.001" maximum="#{createTransshipmentActPopup.totalAvailableMass}"/>
                     </i:inputText>
+                </div>
+
+                <div jsf:id="gtdSection">
+                    <p:dataTable id="remainsTable"
+                                 value="#{createTransshipmentActPopup.ccdRows}"
+                                 var="row"
+                                 rendered="#{createTransshipmentActPopup.preset and createTransshipmentActPopup.selectedByFifo}"
+                                 tableStyleClass="if-data-table highlight remains-table"
+                                 emptyMessage= "#{dataTableBundle['noData']}">
+
+                        <p:column headerText="#{applicationBundle['gtd']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{row.customsCargoDeclaration}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['available']}, #{applicationBundle['tonnShort']}"
+                                  styleClass="amount">
+                            <h:outputText value="#{row.availableMass}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="selected"
+                                  headerText="#{applicationBundle['selected']}, #{applicationBundle['tonnShort']}"
+                                  styleClass="short-text selected-mass">
+                            <i:inputText id="selectedMass"
+                                         value="#{row.selectedMass}"
+                                         styleClass="col s12">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{createTransshipmentActPopup.onSelectedMassChange}"
+                                        update="selectedMass
+                                                createTransshipmentActPopup:createTransshipmentActPopupForm:gtdSection
+                                                createTransshipmentActPopup:createTransshipmentActPopupForm:totalMassSection"
+                                        partialSubmit="true"/>
+                                <f:converter for="input" converterId="super.amountConverter"/>
+                                <f:validator for="input" binding="#{selectedMassValidator}"/>
+                            </i:inputText>
+                        </p:column>
+
+                        <p:columnGroup type="footer">
+                            <p:column footerText="#{applicationBundle['total']}:"/>
+
+                            <p:column styleClass="total amount">
+                                <f:facet name="footer">
+                                    <h:outputText
+                                            styleClass="value"
+                                            value="#{createTransshipmentActPopup.totalAvailableMass}">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </f:facet>
+                            </p:column>
+
+                            <p:column styleClass="total amount">
+                                <f:facet name="footer">
+                                    <h:outputText
+                                            styleClass="value"
+                                            value="#{createTransshipmentActPopup.totalSelectedMass}">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </f:facet>
+                            </p:column>
+                        </p:columnGroup>
+                    </p:dataTable>
                 </div>
             </div>
 

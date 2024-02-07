@@ -8,17 +8,21 @@ import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.CustomCargoDeclarationRow;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -49,12 +53,16 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static java.text.MessageFormat.format;
@@ -74,6 +82,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     final TankerService tankerService;
     final ContractService contractService;
     final ShipmentService shipmentService;
+    final TransshipmentActService transshipmentActService;
 
     @Getter
     @Setter
@@ -137,6 +146,9 @@ public class CreateTransshipmentActPopup implements Serializable {
     @Setter
     List<CargoMovementReportDto> selectedItems;
 
+    @Getter
+    final List<CustomCargoDeclarationRow> ccdRows = new ArrayList<>();
+
     TransshipmentActDto draft;
 
     public boolean prepare() {
@@ -158,6 +170,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         shipmentConditionPreset = false;
         shipmentConditions = Collections.emptyList();
         transshipmentFromShipment = false;
+        ccdRows.clear();
         return true;
     }
 
@@ -174,6 +187,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         preset = true;
         selectedByFifo = false;
         totalMass = null;
+        ccdRows.clear();
 
         CargoMovementReportDto reportDto = selectedItems.get(0);
 
@@ -206,6 +220,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         }
 
         if (currentActionType == ActionType.RECEIPT) {
+            fillCustomsCargoDeclarationRows();
             transshipmentPoint = reportDto.getOperationPoint();
 
             shipmentConditionPreset = false;
@@ -282,6 +297,39 @@ public class CreateTransshipmentActPopup implements Serializable {
                 .build();
 
         return true;
+    }
+
+    private void fillCustomsCargoDeclarationRows() {
+        var actIds = selectedItems.stream()
+                .map(CargoMovementReportDto::getId)
+                .collect(Collectors.toSet());
+
+        TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
+                .ids(actIds)
+                .build();
+
+        // Получение неудаленных позиций выбранных актов с проставлением нынешнего акта
+        // в роли "предыдущего" плеча для группировки при расчете остатков.
+        var preprocessedPositions = transshipmentActService.getActs(searchCriteria)
+                .stream()
+                .flatMap(a -> a.getPositions().stream())
+                .filter(p -> !p.isDeleted())
+                .peek(p -> p.setPreviousTransshipmentAct(p.getTransshipmentAct()))
+                .collect(Collectors.toList());
+
+        preprocessedPositions = cargoMovementService.calculatePositionsVolumes(actIds, preprocessedPositions);
+
+        ccdRows.addAll(preprocessedPositions.stream()
+                .sorted(TransshipmentActPositionComparatorProvider.getPositionComparator())
+                .collect(Collectors.groupingBy(
+                        p -> Optional.ofNullable(p.getCustomsCargoDeclaration()),
+                        LinkedHashMap::new,
+                        Collectors.toList()
+                ))
+                .entrySet()
+                .stream()
+                .map(CustomCargoDeclarationRow::new)
+                .collect(Collectors.toList()));;
     }
 
     private <T> boolean hasUniqueFields(Collection<CargoMovementReportDto> selected,
@@ -551,7 +599,7 @@ public class CreateTransshipmentActPopup implements Serializable {
                     selectedItems,
                     tankerLoadPosition,
                     actType,
-                    totalMass,
+                    ccdRows,
                     shipmentCondition,
                     transshipmentFromShipment);
 
@@ -580,7 +628,54 @@ public class CreateTransshipmentActPopup implements Serializable {
                     .cargoType(cargoType)
                     .shipmentCondition(shipmentCondition)
                     .build();
-
         }
+    }
+
+    public boolean isTotalMassDisabled() {
+        return CollectionUtils.isEmpty(ccdRows)
+                || ccdRows.stream()
+                    .map(CustomCargoDeclarationRow::getSelectedMass)
+                    .anyMatch(Objects::nonNull);
+    }
+
+    public void onTotalMassChange() {
+        ccdRows.forEach(m -> m.setSelectedMass(null));
+
+        BigDecimal positionsTotalAmountByFifo = BigDecimal.ZERO;
+        for (CustomCargoDeclarationRow row : ccdRows) {
+            BigDecimal nextIterationTotal = positionsTotalAmountByFifo.add(row.getAvailableMass());
+
+            if (nextIterationTotal.compareTo(totalMass) >= 0) {
+                row.setSelectedMass(totalMass.subtract(positionsTotalAmountByFifo));
+                break;
+            } else {
+                positionsTotalAmountByFifo = nextIterationTotal;
+                row.setSelectedMass(row.getAvailableMass());
+            }
+        }
+    }
+
+    public void onSelectByFifoChange() {
+        ccdRows.forEach(m -> m.setSelectedMass(null));
+        totalMass = null;
+    }
+
+    public void onSelectedMassChange() {
+        totalMass = getTotalSelectedMass();
+    }
+
+    public BigDecimal getTotalAvailableMass() {
+        return getTotal(CustomCargoDeclarationRow::getAvailableMass);
+    }
+
+    public BigDecimal getTotalSelectedMass() {
+        return getTotal(CustomCargoDeclarationRow::getSelectedMass);
+    }
+
+    private BigDecimal getTotal(Function<CustomCargoDeclarationRow, BigDecimal> mapper) {
+        return ccdRows.stream()
+                .map(mapper)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }
