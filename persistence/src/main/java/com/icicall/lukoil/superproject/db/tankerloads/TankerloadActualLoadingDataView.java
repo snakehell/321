@@ -20,6 +20,10 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.BARREL_VOLUME;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GROSS_VOLUME;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.POSITION_ID;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.select;
@@ -40,9 +44,12 @@ public class TankerloadActualLoadingDataView {
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+        val positionsAmount = buildTransshipmentActPositionsAdditionalVolumes();
 
         return select(min(TRANSSHIPMENT_ACTS.DATE).as(LOADING_DATE),
-                        sum(convertedPositionAmount).as(SHIPPED_VOLUME))
+                        sum(convertedPositionAmount).as(SHIPPED_VOLUME),
+                        sum(positionsAmount.field(GROSS_VOLUME)).as(GROSS_VOLUME),
+                        sum(positionsAmount.field(BARREL_VOLUME)).as(BARREL_VOLUME))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
                     .on(TRANSSHIPMENT_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID))
@@ -52,6 +59,9 @@ public class TankerloadActualLoadingDataView {
                     .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
                 .join(SHIPMENT_CONDITIONS)
                     .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .leftJoin(positionsAmount)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID
+                            .eq(positionsAmount.field(POSITION_ID)))
                 .join(TANKERLOAD_POSITIONS)
                     .on(TANKERLOAD_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID))
                 .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(tankerloadId)
