@@ -35,6 +35,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
@@ -154,12 +155,13 @@ public class TransshipmentActDataMergeStrategy
                         .map(EntityField::getValue)
                         .orElse(shipmentCondition);
 
-        final Collection<UUID> allShipmentIds = transshipmentActsData.getTransshipmentActData()
+        final Collection<UniquePositionData> allShipmentIds = transshipmentActsData.getTransshipmentActData()
                 .stream()
-                .map(TransshipmentActData::getShipment)
-                .filter(Objects::nonNull)
-                .map(Shipment::getId)
+                .filter(pos -> pos.getShipment() != null)
+                .map(pos -> new UniquePositionData(pos.getShipment().getId(),
+                        getContainerNumber(entity.getOperation(), pos.getDto())))
                 .collect(Collectors.toSet());
+
         Map<UUID, TransshipmentAct> existedActs = new HashMap<>();
 
         final Collection<ProcessingPosition> processingPositions = transshipmentActsData.getTransshipmentActData()
@@ -195,7 +197,8 @@ public class TransshipmentActDataMergeStrategy
                         position.setAmount(new Amount(positionAmount, tonUom));
 
                         fillCustomsCargoDeclaration(processingPosition, p.getDto(), position.getShipment());
-                        fillContainerNumber(operation, processingPosition, p.getDto());
+                        String containerNumber = getContainerNumber(operation, p.getDto());
+                        processingPosition.setContainerNumber(containerNumber);
 
                         Collection<TransshipmentAct> foundReceiptActs = findExistedActs(entity.getOperation(),
                                 shipment.getCode(),
@@ -216,12 +219,15 @@ public class TransshipmentActDataMergeStrategy
                                     .findFirst()
                                     .get();
 
-                            final Collection<UUID> existedActShipmentIds = found.getPositions()
+                            final Collection<UniquePositionData> existedActShipmentIds = found.getPositions()
                                     .stream()
                                     .filter(pos -> !pos.isDeleted())
-                                    .map(pos -> pos.getInventoryPositionSurplus() != null
-                                            ? null
-                                            : pos.getShipment().getId())
+                                    .map(pos -> {
+                                        UUID shipmentId = pos.getInventoryPositionSurplus() != null
+                                                ? null
+                                                : pos.getShipment().getId();
+                                        return new UniquePositionData(shipmentId, pos.getContainerNumber());
+                                    })
                                     .collect(Collectors.toSet());
 
                             boolean sameAct = existedActShipmentIds.size() == allShipmentIds.size()
@@ -263,6 +269,8 @@ public class TransshipmentActDataMergeStrategy
                                         .filter(pos -> pos.getShipment() != null
                                                 && pos.getInventoryPositionSurplus() == null)
                                         .filter(pos -> Objects.equals(pos.getShipment().getId(), shipment.getId()))
+                                        .filter(pos -> Objects.equals(pos.getContainerNumber(),
+                                                processingPosition.getContainerNumber()))
                                         .findFirst();
                                 if (foundPosition.isPresent()) {
                                     TransshipmentActPosition fp = foundPosition.get();
@@ -483,12 +491,11 @@ public class TransshipmentActDataMergeStrategy
         }
     }
 
-    private void fillContainerNumber(Operation operation,
-                                     ProcessingPosition position,
-                                     TransshipmentActUploadDto dto) {
+    private String getContainerNumber(Operation operation, TransshipmentActUploadDto dto) {
         if (operation == Operation.DISPATCH && StringUtils.hasText(dto.getLoadingContainerNumber())) {
-            position.setContainerNumber(dto.getLoadingContainerNumber().strip());
+            return dto.getLoadingContainerNumber().strip();
         }
+        return null;
     }
 
     private void fillCustomsCargoDeclaration(ProcessingPosition position,
@@ -583,8 +590,10 @@ public class TransshipmentActDataMergeStrategy
         @Getter
         boolean existed;
         @Setter
+        @Getter
         String customsCargoDeclaration;
         @Setter
+        @Getter
         String containerNumber;
         @Setter
         TransshipmentAct previousAct;
@@ -596,5 +605,11 @@ public class TransshipmentActDataMergeStrategy
 
             return position;
         }
+    }
+
+    @Value
+    private static class UniquePositionData {
+        UUID shipmentId;
+        String containerNumber;
     }
 }
