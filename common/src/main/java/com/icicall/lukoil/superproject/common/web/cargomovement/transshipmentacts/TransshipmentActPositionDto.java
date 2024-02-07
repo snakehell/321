@@ -26,6 +26,7 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     UUID id = UUID.randomUUID();
     @ToString.Exclude
     TransshipmentActDto transshipmentAct;
+    @ToString.Exclude
     TransshipmentActDto previousTransshipmentAct;
     ShipmentDto shipment;
     String containerNumber;

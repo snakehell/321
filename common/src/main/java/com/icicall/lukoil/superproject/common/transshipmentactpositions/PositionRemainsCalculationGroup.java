@@ -12,6 +12,7 @@ import lombok.experimental.FieldDefaults;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -37,11 +38,10 @@ public class PositionRemainsCalculationGroup {
                 extractField(position.getInventoryPositionSurplus(), InventoryPositionDto::getId);
     }
 
-    public BigDecimal getShippedVolume() {
+    public Optional<BigDecimal> getShippedVolume() {
         return this.nextPositions
                 .stream()
                 .map(p -> p.getAmount().getValue())
-                .reduce(BigDecimal::add)
-                .orElse(null);
+                .reduce(BigDecimal::add);
     }
 }
