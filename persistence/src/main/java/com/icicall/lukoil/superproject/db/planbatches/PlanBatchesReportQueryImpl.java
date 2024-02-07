@@ -45,10 +45,8 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -73,7 +71,6 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.planbatches.LinkedPlanBatchesView.linkedPlanBatches;
@@ -96,6 +93,11 @@ import static com.icicall.lukoil.superproject.db.transportationorders.LastUnload
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.TRANSPORTATION_ORDER_TYPE;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.buildLastUnloadedTransportationOrderFromRecord;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.BARREL_VOLUME;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GOST_VOLUME;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GROSS_VOLUME;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.POSITION_ID;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
@@ -111,7 +113,6 @@ import static org.jooq.impl.DSL.jsonArray;
 import static org.jooq.impl.DSL.jsonArrayAgg;
 import static org.jooq.impl.DSL.jsonObject;
 import static org.jooq.impl.DSL.key;
-import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
@@ -126,11 +127,7 @@ import static org.jooq.impl.DSL.when;
 public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<Integer> ACCEPTANCE_TO_COMMISSION_COUNT
             = field("acceptance_to_commission_count", Integer.class);
-    private static final Field<UUID> POSITION_ID = field("position_id", UUID.class);
     private static final Field<BigDecimal> NET_VOLUME = field("net_volume", BigDecimal.class);
-    private static final Field<BigDecimal> GOST_VOLUME = field("gost_volume", BigDecimal.class);
-    private static final Field<BigDecimal> GROSS_VOLUME = field("gross_volume", BigDecimal.class);
-    private static final Field<BigDecimal> BARREL_VOLUME = field("barrel_volume", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
     private static final Field<Boolean> HAS_LINKED_PLAN_BATCHES = field("has_linked_plan_batches", Boolean.class);
     private static final Field<Boolean> MODIFIED = field("MODIFIED", Boolean.class);
@@ -426,7 +423,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val convertedNetAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
-        val additionalVolumes = buildAdditionalVolumes().asTable();
+        val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes();
 
         return select(sum(convertedNetAmount).as(NET_VOLUME),
                 sum(additionalVolumes.field(GOST_VOLUME)).as(GOST_VOLUME),
@@ -442,19 +439,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
                 .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                 .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(actionType.name()));
-    }
-
-    private Select<? extends Record> buildAdditionalVolumes() {
-        return select(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.POSITION_ID.as(POSITION_ID),
-                (max(when(UOMS.CODE.eq(TON),
-                        TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE))).as(GOST_VOLUME),
-                (max(when(UOMS.CODE.eq(TON_GROSS),
-                        TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE))).as(GROSS_VOLUME),
-                (max(when(UOMS.CODE.eq(BARREL),
-                        TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE))).as(BARREL_VOLUME))
-                .from(TRANSSHIPMENT_ACT_POSITION_AMOUNTS)
-                .join(UOMS).on(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.UOM_ID.eq(UOMS.ID))
-                .groupBy(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.POSITION_ID);
     }
 
     private Select<? extends Record> buildAcceptanceToCommissionActsInfo() {

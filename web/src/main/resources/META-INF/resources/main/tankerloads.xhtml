@@ -397,6 +397,24 @@
                             </h:outputText>
                         </p:column>
 
+                        <p:column id="shippedGross"
+                                  headerText="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('shippedGross')}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.shippedGross}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="shippedBarrels"
+                                  headerText="#{applicationBundle['actualLoadingVolumeBarrel']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('shippedBarrels')}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.shippedBarrels}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
                         <p:column id="actualLoadingDate"
                                   headerText="#{applicationBundle['actualLoadingDateShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('actualLoadingDate')}"
@@ -448,6 +466,20 @@
                                   displayPriority="#{columnOrderController.getColumnNumber('loadingInstructionsDestination')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}">
                             <h:outputText value="#{reportItem.loadingInstructionDestination}"/>
+                        </p:column>
+
+                        <p:column id="tankerFlag"
+                                  headerText="#{applicationBundle['tankerFlag']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('tankerFlag')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.tankerFlag}"/>
+                        </p:column>
+
+                        <p:column id="cargo"
+                                  headerText="#{applicationBundle['cargo']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('cargo')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.cargo}"/>
                         </p:column>
                     </p:dataTable>
 

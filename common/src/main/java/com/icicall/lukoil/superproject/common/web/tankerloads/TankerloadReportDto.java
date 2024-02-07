@@ -35,6 +35,8 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
 
     BigDecimal plannedGrossVolume;
     BigDecimal shippedVolume;
+    BigDecimal shippedGross;
+    BigDecimal shippedBarrels;
 
     UUID loadingInstructionId;
     String loadingInstructionCustomerName;
@@ -42,6 +44,8 @@ public class TankerloadReportDto implements Serializable, Identifiable<UUID> {
     LocalDate loadingInstructionCreationDate;
     String loadingInstructionDestination;
     BigDecimal loadingInstructionVolume;
+    String tankerFlag;
+    String cargo;
 
     public boolean canBeDeleted() {
         return !deleted && !hasLinkedPositions && loadingInstructionId == null;
