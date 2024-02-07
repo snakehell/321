@@ -161,25 +161,12 @@
                         <h:outputText value="#{position.transshipmentAct.transshipmentPoint.name}"/>
                     </p:column>
 
-                    <p:column headerText="#{applicationBundle['selectByFifo']}"
-                              rendered="#{not planBatchEditor.commissionOilWithTransportationBySea()}"
-                              styleClass="action">
-                        <i:selectBooleanCheckbox value="#{position.selectedByFifo}"
-                                                 disabled="#{not empty position.transshipmentAct}">
-                            <p:ajax event="change"
-                                    process="@this"
-                                    update=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable"
-                                    partialSubmit="true"/>
-                        </i:selectBooleanCheckbox>
-                    </p:column>
-
                     <p:column headerText="#{applicationBundle['shippedVolume']}, #{applicationBundle['tonnShort']}"
                               sortBy="#{position.volume}"
                               styleClass="amount">
                         <i:inputText value="#{position.volume}"
                                      rendered="#{not planBatchEditor.commissionOilWithTransportationBySea()}"
-                                     disabled="#{not position.selectedByFifo
-                                                 or planBatchEditor.isPlanBatchContained(position.transshipmentAct)}">
+                                     disabled="true">
                             <f:converter for="input" converterId="super.amountConverter"/>
                             <p:ajax event="change"
                                     process="@this"
@@ -192,7 +179,7 @@
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="#{not planBatchEditor.commissionOilWithTransportationBySea() ? '9' : '8'}">
+                        <p:column styleClass="total" colspan="8">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>
