@@ -21,6 +21,9 @@ import java.util.List;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TankerEditor implements EditorController<TankerDto> {
+    final TankerService service;
+    final TankerTypes tankerTypes;
+
     @Getter
     TankerDto tanker;
     @Getter
@@ -29,10 +32,6 @@ public class TankerEditor implements EditorController<TankerDto> {
     List<TankerSubTypeDto> tankerSubTypesList;
     @Getter
     List<TankerSubSubTypeDto> tankerSubSubTypesList;
-
-    final TankerService service;
-
-    final TankerTypes tankerTypes;
 
     @Override
     public void prepare(TankerDto tanker) {

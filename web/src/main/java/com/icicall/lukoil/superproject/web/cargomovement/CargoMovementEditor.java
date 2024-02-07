@@ -727,7 +727,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .map(pos -> findAmount(pos.getAdditionalAmounts(), Uom.BARREL, BigDecimal.ZERO))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        var primaryPositionBarrelAmount = volumeBarrels.subtract(barrelsSumNonPrimaryPositions);
+        var primaryPositionBarrelAmount = volumeBarrels.subtract(barrelsSumNonPrimaryPositions)
+                .setScale(3, RoundingMode.HALF_UP);
 
         primaryPosition.getAdditionalAmounts().add(AmountDto.builder()
                 .value(primaryPositionBarrelAmount)
