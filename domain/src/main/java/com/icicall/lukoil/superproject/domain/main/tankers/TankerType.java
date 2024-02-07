@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.tankers;
 
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -8,6 +9,8 @@ import lombok.experimental.FieldDefaults;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
@@ -66,4 +69,11 @@ public class TankerType {
             joinColumns = @JoinColumn(name = "type_id"),
             inverseJoinColumns = @JoinColumn(name = "sub_sub_type_id"))
     List<TankerSubSubType> subSubTypes = new ArrayList<>();
+
+    /**
+     * Тип груза.
+     */
+    @Column(name = "cargo_type")
+    @Enumerated(EnumType.STRING)
+    CargoType cargoType;
 }

@@ -72,6 +72,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.application.utils.Constants.TANKER_TYPE_TANKERS;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @ViewScoped
@@ -466,6 +467,17 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     public void onCargoTypeChange() {
         loadingInstructionEditor.close();
         loadingInstructionsRows.clear();
+        changeTankerAccordingToCargoType();
+    }
+
+    private void changeTankerAccordingToCargoType() {
+        if (tankerload.getCargoType() != null
+                && tankerload.getCargoType() == CargoType.OIL
+                && tankerload.getTanker() != null
+                && tankerload.getTanker().getType() != null
+                && !tankerload.getTanker().getType().getName().equals(TANKER_TYPE_TANKERS)) {
+            tankerload.setTanker(null);
+        }
     }
 
     public void updateInstructionDependentFields() {
