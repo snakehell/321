@@ -37,7 +37,6 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID>,
     UUID id;
     @ToString.Exclude
     PlanBatchDto planBatch;
-    String externalCode;
     LocalDate creationDate;
     ContractDto transportationContract;
     String number;
@@ -70,13 +69,8 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID>,
     StatusDto status;
     String paymentAssignmentNumber;
     LocalDate paymentAssignmentDate;
-    LocalDate planPaymentDate;
-    PaymentTypeDto paymentType;
     String routeTelegramNumber;
     LocalDate routeTelegramDate;
-    Boolean compounding;
-    String licence;
-    String declaration;
     RouteDto route;
     String portPositionNumber;
     LocalDate shippingDateSince;
