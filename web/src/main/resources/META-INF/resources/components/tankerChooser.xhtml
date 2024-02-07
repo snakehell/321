@@ -44,7 +44,7 @@
                                       rendered="#{not empty item.name}"/>
                         <h:outputText value="; #{applicationBundle['imo']}: #{item.imo}"
                                       rendered="#{not empty item.imo}"/>
-                        <h:outputText value="; #{portalBundle['type']}: #{item.type}"
+                        <h:outputText value="; #{portalBundle['type']}: #{item.type.name}"
                                       rendered="#{not empty item.type}"/>
                     </div>
                 </f:facet>
