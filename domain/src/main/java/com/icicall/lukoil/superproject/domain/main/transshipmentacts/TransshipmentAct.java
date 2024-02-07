@@ -15,6 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
@@ -57,6 +58,9 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @NoArgsConstructor
 public class TransshipmentAct {
+
+    private static final int DEFAULT_BATCH_SIZE = 5;
+
     /**
      * Уникальный идентификатор документа.
      */
@@ -199,18 +203,24 @@ public class TransshipmentAct {
      * Позиции акта.
      */
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "transshipmentAct", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<TransshipmentActPosition> positions = new HashSet<>();
 
     /**
      * Параметры объемно-массового пересчета (паспорт качества).
      */
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "transshipmentAct", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<VolumeWeightRecalculationParam> volumeWeightRecalculationParams = new HashSet<>();
 
     /**
      * Дополнительные документы к акту.
      */
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "transshipmentAct", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<AdditionalDocument> additionalDocuments = new HashSet<>();
 
     /**

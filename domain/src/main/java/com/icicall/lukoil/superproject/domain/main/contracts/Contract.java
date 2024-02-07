@@ -7,6 +7,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import javax.persistence.CascadeType;
@@ -40,6 +43,8 @@ import java.util.UUID;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Contract {
+
+    private static final int DEFAULT_BATCH_SIZE = 20;
 
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
@@ -146,7 +151,7 @@ public class Contract {
     String additionalAgreementNumber;
 
     /**
-     * Тип таблицы пересчета  в баррели (Группа клиентов 4).
+     * Тип таблицы пересчета в баррели (Группа клиентов 4).
      */
     @Column(name = "quantity_conversion_table")
     String quantityConversionTable;
@@ -155,12 +160,16 @@ public class Contract {
     @JoinTable(name = "contracts_oil_types",
             joinColumns = @JoinColumn(name = "contract_id"),
             inverseJoinColumns = @JoinColumn(name = "oil_type_id"))
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<OilType> oilTypes = new ArrayList<>();
 
     /**
      * Массив позиций договоров.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "contract", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<ContractPosition> positions = new ArrayList<>();
 
     public void setPositions(Collection<ContractPosition> positions) {

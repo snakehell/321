@@ -8,6 +8,9 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -44,6 +47,8 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString(onlyExplicitlyIncluded = true)
 public class Counterparty {
+
+    private static final int DEFAULT_BATCH_SIZE = 20;
 
     /**
      * ID.
@@ -146,12 +151,16 @@ public class Counterparty {
     @JoinTable(name = "counterparties_route_nodes",
             joinColumns = @JoinColumn(name = "counterparty_id"),
             inverseJoinColumns = @JoinColumn(name = "route_node_id"))
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<RouteNode> linkedRouteNodes;
 
     /**
      * Список дополнительных внешних кодов для записи контрагента.
      */
     @OneToMany(mappedBy = "counterparty")
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<CounterpartyCode> codes = new HashSet<>();
 
     /**

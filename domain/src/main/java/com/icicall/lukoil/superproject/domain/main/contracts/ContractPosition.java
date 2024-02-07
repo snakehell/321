@@ -7,6 +7,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -36,6 +39,8 @@ import java.util.UUID;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class ContractPosition {
+
+    private static final int DEFAULT_BATCH_SIZE = 20;
 
     @Id
     @Column(columnDefinition = "uuid", nullable = false)
@@ -87,6 +92,8 @@ public class ContractPosition {
      * Перечень условий инкотермс для позиции.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "contractPosition", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<IncotermsItem> incotermsItems = new ArrayList<>();
 
     public void setIncotermsItems(Collection<IncotermsItem> incotermsItems) {
