@@ -155,11 +155,16 @@
                         <f:converter for="input" converterId="super.amountConverter"/>
                     </i:inputText>
 
-                    <i:inputText value="#{transshipmentActPositionEditor.volumeBarrels}"
+                    <i:inputText id="volumeBarrel"
+                                 value="#{transshipmentActPositionEditor.volumeBarrels}"
                                  label="#{applicationBundle['volumeBarrels']}"
                                  disabled="#{position.deleted or cargoMovementEditor.approved}"
                                  styleClass="col s12 m2">
-                        <f:converter for="input" converterId="super.barrelConverter"/>
+                        <f:converter for="input" converterId="#{position.primaryPosition ? 'super.amountConverter' : 'super.barrelConverter'}"/>
+                        <p:ajax event="change"
+                                process="@this"
+                                update="volumeBarrel"
+                                partialSubmit="true"/>
                     </i:inputText>
 
                     <i:selectBooleanCheckbox value="#{position.primaryPosition}"
@@ -168,7 +173,7 @@
                                              styleClass="col s12 m2">
                         <p:ajax event="change"
                                 process="@this"
-                                update="@this"
+                                update="@this cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrel"
                                 listener="#{transshipmentActPositionEditor.onPrimaryPositionChange()}"
                                 partialSubmit="true"/>
                     </i:selectBooleanCheckbox>

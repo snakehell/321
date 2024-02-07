@@ -106,6 +106,10 @@ public class TransshipmentActValidator {
                 if (!isAllPositionsHaveUniquePlanBatches(activePositions)) {
                     return buildErrorMessage("allPositionsMustHaveUniquePlanBatches");
                 }
+
+                if (!isPresentAnyPrimaryPosition(activePositions)) {
+                    return buildErrorMessage("oneOfPositionsMustBePrimary");
+                }
             }
         }
 
@@ -297,6 +301,11 @@ public class TransshipmentActValidator {
         }
 
         return planBatches.size() == activePositions.size();
+    }
+
+    private boolean isPresentAnyPrimaryPosition(List<TransshipmentActPositionDto> activePositions) {
+        return activePositions.stream()
+                .anyMatch(TransshipmentActPositionDto::isPrimaryPosition);
     }
 
     @EqualsAndHashCode

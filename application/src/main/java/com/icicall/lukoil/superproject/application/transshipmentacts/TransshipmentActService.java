@@ -84,6 +84,7 @@ public class TransshipmentActService {
     IntegrationRequestHistoryQuery<TransshipmentAct> integrationRequestHistoryQuery;
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     VolumeWeightRecalcParamFindByAdditionalDocumentQuery volumeWeightRecalcParamFindByAdditionalDocumentQuery;
+    AlreadyReceivedTransshipmentActsFindQuery alreadyReceivedTransshipmentActsFindQuery;
     TransshipmentActHasLinkedDocumentsQuery transshipmentActHasLinkedDocumentsQuery;
     AvailableSurplusVolumeFindQuery availableSurplusVolumeFindQuery;
     TransshipmentActChooserSearchQuery transshipmentActChooserSearchQuery;
@@ -190,16 +191,19 @@ public class TransshipmentActService {
     }
 
     private String validate(TransshipmentActDto transshipmentAct) {
-        if (CargoType.OIL_PRODUCT != transshipmentAct.getCargoType()
-                || transshipmentAct.getActType().getActionType() != ActionType.RECEIPT) {
+        if (transshipmentAct.getActType().getActionType() != ActionType.RECEIPT) {
             return null;
         }
 
-        if (!transshipmentAct.getShipmentCondition().isPipe()
-                && !transshipmentAct.getActType().isOutside()
-                && isAllPositionsMustFillPreviousAct(transshipmentAct)
-                && isThereAnyPositionWithEmptyPreviousAct(transshipmentAct)) {
-            return "allPositionsDocumentMustHaveFilledPreviousTransshipmentAct";
+        if (!transshipmentAct.getShipmentCondition().isPipe() && !transshipmentAct.getActType().isOutside()) {
+            if (isAllPositionsMustFillPreviousAct(transshipmentAct)
+                    && isThereAnyPositionWithEmptyPreviousAct(transshipmentAct)) {
+                return "allPositionsDocumentMustHaveFilledPreviousTransshipmentAct";
+            }
+
+            if (isPresentPreviousActInAnyTransshipmentActWithReceiptType(transshipmentAct)) {
+                return "transshipmentActWasAlreadyReceived";
+            }
         }
 
         if (transshipmentAct.getShipmentCondition().isPipe()
@@ -227,7 +231,7 @@ public class TransshipmentActService {
 
     /**
      * Метод определяет, должны ли все позиции Первичного документа иметь заполненное поле
-     * отгрузки в {@link TransshipmentActPositionDto}.
+     * предыдущего плеча в {@link TransshipmentActPositionDto}.
      *
      * @return true - если был найден существующий Первичный документ с типом Акт-приема
      *         у которого позиция хранит отгрузку из коллекции {@code shipmentIds}
@@ -272,6 +276,30 @@ public class TransshipmentActService {
     private boolean isThereAnyPositionWithEmptyPreviousAct(TransshipmentActDto transshipmentAct) {
         return getActUndeletedPositions(transshipmentAct)
                 .anyMatch(this::isEmptyPreviousTransshipmentAct);
+    }
+
+    /**
+     * Метод пытается найти акты приема у которых позиции имеют хотя бы одно указанное предыдущее плечо из списка
+     * предыдущих плеч {@code prevActIds} с типом DISPATCH у сохраняемого акта приема.
+     * @param transshipmentAct Сохраняемый Акт приема
+     * @return true - если был найден хотя бы один акт
+     *         в котором указано предыдущее плечо из списка {@code prevActIds},
+     *         иначе false
+     */
+    private boolean isPresentPreviousActInAnyTransshipmentActWithReceiptType(TransshipmentActDto transshipmentAct) {
+        var prevActIds = getActUndeletedPositions(transshipmentAct)
+                .map(TransshipmentActPositionDto::getPreviousTransshipmentAct)
+                .filter(Objects::nonNull)
+                .map(TransshipmentActDto::getId)
+                .collect(Collectors.toSet());
+
+        var searchCriteria = TransshipmentActSearchCriteria.builder()
+                .actionType(ActionType.RECEIPT)
+                .excludedTransshipmentActId(transshipmentAct.getId())
+                .previousActIds(prevActIds)
+                .build();
+
+        return alreadyReceivedTransshipmentActsFindQuery.perform(searchCriteria);
     }
 
     private boolean isNeedToCreatePipeAcceptanceAct(TransshipmentActDto transshipmentAct) {
