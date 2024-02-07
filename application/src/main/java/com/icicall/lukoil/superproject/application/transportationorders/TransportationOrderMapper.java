@@ -40,6 +40,12 @@ public abstract class TransportationOrderMapper
     @Mapping(target = "planBatch", ignore = true)
     @Mapping(target = "services", ignore = true)
     @Mapping(target = "documents", ignore = true)
+    @Mapping(target = "status", ignore = true)
+    @Mapping(target = "paymentAssignmentNumber", ignore = true)
+    @Mapping(target = "paymentAssignmentDate", ignore = true)
+    @Mapping(target = "routeTelegramNumber", ignore = true)
+    @Mapping(target = "routeTelegramDate", ignore = true)
+    @Mapping(target = "route", ignore = true)
     public abstract TransportationOrder mapToEntity(TransportationOrderDto dto);
 
     @Override
