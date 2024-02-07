@@ -71,6 +71,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     boolean selected;
     boolean hasLinkedDocuments;
     boolean possibleToSendPlanBatchLinks;
+    boolean modified;
 
     public boolean isCompleteDocument() {
         return readinessStatus == ReadinessStatus.COMPLETE;

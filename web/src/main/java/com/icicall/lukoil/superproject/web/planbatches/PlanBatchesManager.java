@@ -95,7 +95,6 @@ import static java.util.Comparator.reverseOrder;
 public class PlanBatchesManager implements Serializable {
     final PlanBatchService planBatchService;
     final PlanBatchCopyStrategy copyStrategy;
-    final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
     final TransportationOrderIntegrationService transportationOrderIntegrationService;
@@ -116,8 +115,6 @@ public class PlanBatchesManager implements Serializable {
     @Setter
     boolean allSelected;
 
-    List<PlanBatchReportDto> modifiedPlanBatches = Collections.emptyList();
-
     @Getter
     List<CounterpartyDto> resourceOwners = Collections.emptyList();
 
@@ -131,7 +128,6 @@ public class PlanBatchesManager implements Serializable {
 
         if (filters.isFilledCorrectly()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
-            fillModifiedPlanBatches();
             fillLabelsForTransportationOrders();
             sortItems(items);
         }
@@ -149,7 +145,6 @@ public class PlanBatchesManager implements Serializable {
 
         allSelected = false;
         items = planBatchService.getReports(filters.toSearchCriteria());
-        fillModifiedPlanBatches();
         fillLabelsForTransportationOrders();
         sortItems();
         filters.save();
@@ -175,12 +170,6 @@ public class PlanBatchesManager implements Serializable {
         allSelected = items.stream()
                 .filter(PlanBatchReportDto::isCompleteDocument)
                 .allMatch(PlanBatchReportDto::isSelected);
-    }
-
-    private void fillModifiedPlanBatches() {
-        modifiedPlanBatches = items.stream()
-                .filter(modifyDeterminer::isModified)
-                .collect(Collectors.toUnmodifiableList());
     }
 
     private void fillLabelsForTransportationOrders() {
@@ -257,7 +246,7 @@ public class PlanBatchesManager implements Serializable {
                                 lastUnloadedOrder.getNumber(), lastUnloadedOrder.getChangeNumber()));
             }
 
-            if (modifiedPlanBatches.contains(planBatch)) {
+            if (planBatch.isModified()) {
                 hyperlinkLabelJoiner.add(applicationBundle.getString("correctOrder"));
             }
 
@@ -294,7 +283,7 @@ public class PlanBatchesManager implements Serializable {
 
         TransportationOrderDto lastUnloadedOrder = planBatch.getLastUnloadedOrder();
 
-        return lastUnloadedOrder == null || modifiedPlanBatches.contains(planBatch);
+        return lastUnloadedOrder == null || planBatch.isModified();
     }
 
     public Long getSelectedItems() {

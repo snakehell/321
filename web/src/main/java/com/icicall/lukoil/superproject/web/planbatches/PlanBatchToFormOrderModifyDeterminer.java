@@ -1,8 +1,6 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
-import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -10,7 +8,6 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -26,34 +23,20 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.UUID;
 import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
+/**
+ * При внесении изменений здесь, надо также поменять логику вьюшки
+ * {@link com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView PlanBatchesModifiedView}.
+ */
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PlanBatchToFormOrderModifyDeterminer {
-    TransportationOrderService transportationOrderService;
-    PlanBatchService planBatchService;
     TankerloadService tankerloadService;
-
-    public boolean isModified(PlanBatchReportDto planBatchReportDto) {
-        if (planBatchReportDto == null || planBatchReportDto.getLastUnloadedOrder() == null) {
-            return false;
-        }
-
-        return isModified(planBatchReportDto.getId(), planBatchReportDto.getLastUnloadedOrder().getId());
-    }
-
-    public boolean isModified(Integer planBatchId, UUID lastUnloadedOrderId) {
-        var planBatch = planBatchService.get(planBatchId);
-        var lastOrder = transportationOrderService.get(lastUnloadedOrderId);
-
-        return isModified(planBatch, lastOrder);
-    }
 
     public boolean isModified(PlanBatchDto planBatch, TransportationOrderDto lastOrder) {
         if (planBatch == null || lastOrder == null) {

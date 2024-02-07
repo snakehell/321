@@ -89,6 +89,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCargoName;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildPipeTransportationValuesSelect;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.modifiedPlanBatches;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
@@ -132,6 +133,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
     private static final Field<BigDecimal> BARREL_VOLUME = field("barrel_volume", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
     private static final Field<Boolean> HAS_LINKED_PLAN_BATCHES = field("has_linked_plan_batches", Boolean.class);
+    private static final Field<Boolean> MODIFIED = field("MODIFIED", Boolean.class);
     private static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
     private static final Counterparties CONSIGNEE = COUNTERPARTIES.as("consignee");
     private static final Counterparties SUB_CONSIGNEE = COUNTERPARTIES.as("sub_consignee");
@@ -181,6 +183,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 linkedTankerloadPositionsWithLoadingInstructions(PLAN_BATCHES.ID);
         val linkedTransshipmentActsView = linkedTransshipmentActs(PLAN_BATCHES.ID);
         val linkedPlanBatchesView = linkedPlanBatches(PLAN_BATCHES.ID);
+        val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -256,7 +259,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         field(exists(linkedPlanBatchesView)).as(HAS_LINKED_PLAN_BATCHES),
                         field(exists(linkedTankerloadPositionsWithLoadingInstructions)
                                 .or(exists(linkedTransshipmentActsView)))
-                                .as(HAS_LINKED_DOCUMENTS))
+                                .as(HAS_LINKED_DOCUMENTS),
+                        field(exists(modifiedPlanBatchesView)).as(MODIFIED))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -413,6 +417,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .subConsigneeName(row.get(SUB_CONSIGNEE.NAME))
                 .numberOfAcceptanceToCommissionActs(acceptanceToCommissionActs)
                 .initialTankerload(initialTankerload)
+                .modified(row.get(MODIFIED))
                 .build();
     }
 

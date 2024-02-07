@@ -42,6 +42,7 @@ import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.modifiedPlanBatches;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
@@ -54,6 +55,8 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.domain.main.enums.Market.INTERNAL;
 import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
+import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.field;
 
 /**
  * Запрос на выборку данных для размещения множественного Транспортного заказа.
@@ -70,6 +73,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     private static final RouteNodes DESTINATION_POINT = ROUTE_NODES.as("destination_point");
     private static final Counterparties CONSIGNEE = COUNTERPARTIES.as("consignee");
 
+    private static final Field<Boolean> MODIFIED = field("MODIFIED", Boolean.class);
+
     final Jooq jooq;
 
     @Override
@@ -80,6 +85,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         val planBatchTypeConverter = new PlanBatchTypeConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
         val readinessStatusConverter = new ReadinessStatusConverter();
+        val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -111,7 +117,8 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         lastUnloadedOrdersTable.field(MAX_CHANGE_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
+                        field(exists(modifiedPlanBatchesView)).as(MODIFIED)
                 )
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
@@ -169,6 +176,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .headLossCalculated(row.get(PLAN_BATCHES.HEAD_LOSS_CALCULATED))
                 .lastUnloadedOrder(lastUnloadedOrder)
                 .groupKey(buildGroupKey(row, outgoingNumber))
+                .modified(row.get(MODIFIED))
                 .build();
     }
 

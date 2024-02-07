@@ -35,6 +35,7 @@ public class PlanBatchOrderPlacementDto {
     boolean headLossCalculated;
     String outgoingNumber;
     TransportationOrderDto lastUnloadedOrder;
+    boolean modified;
 
     boolean selected;
 

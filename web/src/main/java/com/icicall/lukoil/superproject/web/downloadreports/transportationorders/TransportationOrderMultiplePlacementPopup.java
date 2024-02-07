@@ -22,7 +22,6 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.orderplac
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements.PlanBatchOrderPlacementGroupRow;
 import com.icicall.lukoil.superproject.web.externalencodingdictionaries.TransportationOrderHelper;
-import com.icicall.lukoil.superproject.web.planbatches.PlanBatchToFormOrderModifyDeterminer;
 import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
@@ -54,8 +53,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
-
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -66,7 +63,6 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final TransportationOrderPlacementQuery orderPlacementQuery;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
     final TransportationOrderPlacementProcessor placementProcessor;
-    final PlanBatchToFormOrderModifyDeterminer modifyDeterminer;
     final ResourceBundle transportationOrderPlacementBundle;
     final ResourceBundle messagesBundle;
     final ConsigneeNamingHelper consigneeNamingHelper;
@@ -127,8 +123,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     private void prepareItems() {
         Predicate<PlanBatchOrderPlacementDto> modifyDeterminerFilter =
                 operationType == TransportationOrderOperationType.CORRECTION
-                        ? planBatch -> modifyDeterminer.isModified(planBatch.getId(),
-                            extractField(planBatch.getLastUnloadedOrder(), TransportationOrderDto::getId))
+                        ? PlanBatchOrderPlacementDto::isModified
                         : planBatch -> true;
 
         var planBatches = orderPlacementQuery.perform(toSearchCriteria())

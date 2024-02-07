@@ -9,6 +9,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -41,6 +44,8 @@ import java.util.UUID;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class LoadingInstruction {
+
+    private static final int DEFAULT_BATCH_SIZE = 20;
 
     /**
      * ID.
@@ -162,6 +167,8 @@ public class LoadingInstruction {
      * Документы инструкции.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "loadingInstruction", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<LoadingInstructionDocument> documents = new ArrayList<>();
 
     public void setDocuments(Collection<LoadingInstructionDocument> documents) {

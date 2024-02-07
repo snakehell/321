@@ -6,6 +6,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 
 import javax.persistence.CascadeType;
@@ -31,6 +34,9 @@ import java.util.UUID;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class SubsoilTract {
+
+    private static final int DEFAULT_BATCH_SIZE = 20;
+
     /**
      * ID.
      */
@@ -57,6 +63,8 @@ public class SubsoilTract {
      * Лицензии на данном участке.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "subsoilTract", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<SubsoilLicence> subsoilLicences = new ArrayList<>();
 
     public void setSubsoilLicences(Collection<SubsoilLicence> subsoilLicences) {

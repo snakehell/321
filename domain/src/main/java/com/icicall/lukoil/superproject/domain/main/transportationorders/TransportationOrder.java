@@ -14,6 +14,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -47,6 +50,9 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString(onlyExplicitlyIncluded = true)
 public class TransportationOrder {
+
+    private static final int DEFAULT_BATCH_SIZE = 5;
+
     /**
      * ID.
      */
@@ -350,6 +356,8 @@ public class TransportationOrder {
      * Раскладка по сервисным участкам, плановый объем.
      */
     @OneToMany(mappedBy = "transportationOrder")
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<OrderService> services = new ArrayList<>();
 
     @Column(name = "transportation_order_type", nullable = false)
@@ -389,6 +397,8 @@ public class TransportationOrder {
      * Тексты и реквизиты документов.
      */
     @OneToMany(mappedBy = "transportationOrder")
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<Document> documents = new ArrayList<>();
 
     /**
@@ -407,5 +417,7 @@ public class TransportationOrder {
      * Список внешних кодов документов для заказа.
      */
     @OneToMany(mappedBy = "transportationOrder")
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<TransportationOrderCode> codes = new HashSet<>();
 }

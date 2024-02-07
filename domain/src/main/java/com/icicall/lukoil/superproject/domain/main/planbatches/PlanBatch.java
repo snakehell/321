@@ -24,6 +24,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 import org.springframework.data.annotation.CreatedDate;
@@ -67,6 +70,9 @@ import java.util.Set;
 @ToString(onlyExplicitlyIncluded = true)
 @EntityListeners(AuditingEntityListener.class)
 public class PlanBatch {
+
+    private static final int DEFAULT_BATCH_SIZE = 5;
+
     /**
      * ID.
      */
@@ -306,6 +312,8 @@ public class PlanBatch {
      * Массив участков недропользования с объемами.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "planBatch", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<SubsoilTractVolume> subsoilTractVolumes = new ArrayList<>();
 
     /**
@@ -435,6 +443,8 @@ public class PlanBatch {
     CargoFlow cargoFlow;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "parentPlanBatch", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<RelatedPlanBatch> childPlanBatches = new ArrayList<>();
 
     /**
@@ -457,6 +467,8 @@ public class PlanBatch {
      * Список внешних кодов документов для плановой партии.
      */
     @OneToMany(mappedBy = "planBatch")
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<PlanBatchCode> codes = new HashSet<>();
 
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {

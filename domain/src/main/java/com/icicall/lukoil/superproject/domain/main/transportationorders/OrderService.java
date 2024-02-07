@@ -4,6 +4,9 @@ import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -32,6 +35,9 @@ import java.util.UUID;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class OrderService {
+
+    private static final int DEFAULT_BATCH_SIZE = 20;
+
     /**
      * ID.
      */
@@ -112,5 +118,7 @@ public class OrderService {
      * Платежи по сервисным участкам.
      */
     @OneToMany(mappedBy = "orderService", cascade = CascadeType.REMOVE)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<ServicePayment> payments = new ArrayList<>();
 }

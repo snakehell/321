@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.config;
 
 import com.zaxxer.hikari.HikariDataSource;
+import org.hibernate.loader.BatchFetchStyle;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.flyway.FlywayProperties;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
@@ -45,6 +46,7 @@ public class SuperDatabaseConfiguration {
         HashMap<String, Object> properties = new HashMap<>();
         properties.put("hibernate.hbm2ddl.auto", "validate");
         properties.put("hibernate.dialect", "org.hibernate.dialect.PostgreSQL10Dialect");
+        properties.put("hibernate.batch_fetch_style", BatchFetchStyle.DYNAMIC.name());
 
         return builder.dataSource(dataSource())
                 .packages("com.icicall.lukoil.superproject.domain.main", "com.icicall.ideal.jobs.api")
