@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
@@ -21,12 +22,16 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -35,6 +40,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.count;
@@ -43,6 +49,8 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.sum;
+import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -63,6 +71,8 @@ public class ShipmentsImpl implements Shipments {
 
     @Override
     public Optional<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
+        final Field<BigDecimal> loadingVolume = field("loading_volume", BigDecimal.class);
+
         Condition condition = noCondition();
         if (searchCriteria.getRefineryId() != null) {
             condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getRefineryId()));
@@ -75,9 +85,8 @@ public class ShipmentsImpl implements Shipments {
             condition = condition.and(SHIPMENTS.WAYBILL_NUMBER.equalIgnoreCase(
                     searchCriteria.getShippingDocumentNumber().trim()));
         }
-        if (searchCriteria.getShipmentCondition() != null) {
-            condition = condition.and(
-                    SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
+        if (searchCriteria.getShipmentConditionId() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentConditionId()));
         }
         if (searchCriteria.getShipmentDateSince() != null) {
             condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getShipmentDateSince()));
@@ -87,6 +96,31 @@ public class ShipmentsImpl implements Shipments {
         }
         if (StringUtils.hasText(searchCriteria.getCode())) {
             condition = condition.and(SHIPMENTS.CODE.equalIgnoreCase(searchCriteria.getCode().trim()));
+        }
+        if (searchCriteria.getDestinationStationId() != null) {
+            condition = condition.and(SHIPMENTS.DESTINATION_STATION_ID.eq(searchCriteria.getDestinationStationId()));
+        }
+        if (Boolean.TRUE.equals(searchCriteria.getDrainVolumeExist()) && searchCriteria.getDrainDate() != null) {
+            val transshipmentInfo = buildTransshipmentInfo(loadingVolume);
+            val convertedPositionAmount =
+                    when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
+                            .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
+
+            condition = condition.and(exists(selectOne()
+                    .from(TRANSSHIPMENT_ACT_POSITIONS)
+                    .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                    .join(TRANSSHIPMENT_ACT_TYPES)
+                        .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                    .join(UOMS).on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
+                    .outerApply(transshipmentInfo)
+                    .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
+                        .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
+                        .and(transshipmentInfo.field(loadingVolume).isNull()
+                                .or(convertedPositionAmount.gt(transshipmentInfo.field(loadingVolume))))
+                        .and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getDrainDate()))));
         }
 
         val numberOfFound = field("number_of_found", Integer.class);
@@ -102,6 +136,27 @@ public class ShipmentsImpl implements Shipments {
                 .where(filteredShipmentsByCondition.field(numberOfFound).eq(1));
 
         return jooq.fetchOptional(query, Shipment.class);
+    }
+
+    private Select<? extends Record> buildTransshipmentInfo(Field<BigDecimal> loadingVolume) {
+        val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
+        val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
+        val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
+        val convertedPositionAmount =
+                when(UOMS.CODE.eq(KG), nextActPositions.VALUE.multiply(getConversionRate(KG, TON)))
+                        .otherwise(nextActPositions.VALUE);
+
+        return select(sum(convertedPositionAmount).as(loadingVolume))
+                .from(nextActPositions)
+                .join(nextActs).on(nextActPositions.ACT_ID.eq(nextActs.ID))
+                .join(nextActTypes).on(nextActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(nextActTypes.ID))
+                .join(UOMS).on(nextActPositions.UOM_ID.eq(UOMS.ID))
+                .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                    .and(nextActPositions.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                    .and(nextActPositions.DELETED.isFalse())
+                    .and(nextActPositions.INVENTORY_POSITION_ID.isNull())
+                    .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
+                    .and(nextActTypes.OUTSIDE.isFalse());
     }
 
     public Collection<Shipment> getAllByTicketCode(String ticketCode) {
@@ -180,8 +235,8 @@ public class ShipmentsImpl implements Shipments {
                     .or(MATERIAL_TECHNICAL_RESOURCES.FULL_NAME.likeIgnoreCase(pattern)));
         }
 
-        if (searchCriteria.getShipmentCondition() != null) {
-            condition = condition.and(SHIPMENT_CONDITIONS.ID.eq(searchCriteria.getShipmentCondition().getId()));
+        if (searchCriteria.getShipmentConditionId() != null) {
+            condition = condition.and(SHIPMENT_CONDITIONS.ID.eq(searchCriteria.getShipmentConditionId()));
         }
 
         if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {

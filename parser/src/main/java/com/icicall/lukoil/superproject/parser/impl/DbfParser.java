@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
@@ -28,6 +29,8 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.parser.UploadConfigurationValueDto.Placement.CONSTANT;
 
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -50,43 +53,57 @@ public class DbfParser extends AbstractParser {
             for (UploadConfigurationDto<T> uploadConfiguration : uploadConfigurations) {
                 DtoFieldsMapper<T> fieldsMapper = buildDtoFieldsMapper(uploadConfiguration);
                 if (isMatchedToParse(headers, fieldsMapper)) {
-                    resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
+                    try {
+                        Collection<Constant> constants = fieldsMapper.findSettings(CONSTANT)
+                                .map(s -> new Constant(s.getField(), s.getValue()))
+                                .collect(Collectors.toList());
 
-                    boolean continueReading = true;
-                    do {
-                        T entity = uploadConfiguration.getNewEntitySupplier().get();
+                        boolean continueReading = true;
+                        do {
+                            T entity = uploadConfiguration.getNewEntitySupplier().get();
 
-                        int isDeletedByte = is.read();
-                        if (isDeletedByte == 32) {
-                            //continue parsing
-                        } else if (isDeletedByte == 42) {
-                            //asterisk
-                            continue;
-                        } else if (isDeletedByte == 26) {
-                            //marker for end of dbf file
-                            continue;
-                        } else if (isDeletedByte == -1) {
-                            //truncated file
-                            break;
-                        } else {
-                            throw new IllegalStateException(
-                                    "Expecting space or asterisk at beginning of record, not:" + isDeletedByte);
-                        }
-
-                        for (ColumnHeader columnHeader : headers) {
-                            Cell cell = new Cell(columnHeader);
-                            continueReading = cell.read(is);
-
-                            Optional<Field> field =
-                                    fieldsMapper.findField(columnHeader.getName(uploadConfiguration.getCharset()));
-
-                            if (field.isPresent()) {
-                                setField(entity, field.get(), cell.getString(uploadConfiguration.getCharset()));
+                            int isDeletedByte = is.read();
+                            if (isDeletedByte == 32) {
+                                //continue parsing
+                            } else if (isDeletedByte == 42) {
+                                //asterisk
+                                continue;
+                            } else if (isDeletedByte == 26) {
+                                //marker for end of dbf file
+                                continue;
+                            } else if (isDeletedByte == -1) {
+                                //truncated file
+                                break;
+                            } else {
+                                throw new IllegalStateException(
+                                        "Expecting space or asterisk at beginning of record, not:" + isDeletedByte);
                             }
-                        }
-                        resultBuilder.add(entity);
-                    } while (continueReading);
-                    return resultBuilder.build();
+
+                            for (ColumnHeader columnHeader : headers) {
+                                Cell cell = new Cell(columnHeader);
+                                continueReading = cell.read(is);
+
+                                Optional<Field> field =
+                                        fieldsMapper.findField(columnHeader.getName(uploadConfiguration.getCharset()));
+
+                                if (field.isPresent()) {
+                                    setField(entity, field.get(), cell.getString(uploadConfiguration.getCharset()));
+                                }
+                            }
+
+                            for (Constant constant : constants) {
+                                setField(entity, constant.getField(), constant.getValue());
+                            }
+
+                            resultBuilder.add(entity);
+                        } while (continueReading);
+
+                        resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
+                        return resultBuilder.build();
+                    } catch (Exception e) {
+                        log.error("Конфигурация загрузки failed: " + uploadConfiguration.getName());
+                        log.error("Exception while parsing file content: ", e);
+                    }
                 }
             }
             resultBuilder.addSystemError("Не найдена конфигурация для загрузки файла");
@@ -249,5 +266,11 @@ public class DbfParser extends AbstractParser {
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("Unknown dbf column type"));
         }
+    }
+
+    @Value
+    private static class Constant {
+        Field field;
+        String value;
     }
 }

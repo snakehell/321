@@ -25,8 +25,8 @@ public class TransshipmentActChooser extends UINamingContainer {
                 .cargoType(getCargoType())
                 .dateSince(getChosenDateSince())
                 .dateTill(getChosenDateTill())
-                .actType(getChosenActType())
-                .shipmentCondition(getChosenShipmentCondition())
+                .actTypeId(extractField(getChosenActType(), TransshipmentActTypeDto::getId))
+                .shipmentConditionId(extractField(getChosenShipmentCondition(), ShipmentConditionDto::getId))
                 .materialId(extractField(getMaterialTechnicalResource(), MaterialTechnicalResourceNodeDto::getId))
                 .username(username)
                 .build();

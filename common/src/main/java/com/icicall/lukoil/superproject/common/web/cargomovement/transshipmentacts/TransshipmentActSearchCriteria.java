@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentac
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
-import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.Builder;
 import lombok.Value;
 
@@ -27,8 +26,8 @@ public class TransshipmentActSearchCriteria {
     ActionType actionType;
     LocalDate dateSince;
     LocalDate dateTill;
-    TransshipmentActTypeDto actType;
-    ShipmentConditionDto shipmentCondition;
+    UUID actTypeId;
+    UUID shipmentConditionId;
     Collection<UUID> shipmentIds;
     UUID excludedTransshipmentActId;
     LocalDate actDate;

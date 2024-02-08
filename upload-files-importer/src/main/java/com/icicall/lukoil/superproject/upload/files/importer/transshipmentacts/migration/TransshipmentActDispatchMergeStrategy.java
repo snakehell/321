@@ -17,7 +17,6 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
@@ -351,9 +350,7 @@ public class TransshipmentActDispatchMergeStrategy
                         .number(transshipmentAct.getNumber())
                         .operation(mapOperation(transshipmentAct.getOperation()))
                         .actDate(transshipmentAct.getDate())
-                        .actType(TransshipmentActTypeDto.builder()
-                                .id(transshipmentAct.getActType().getId())
-                                .build())
+                        .actTypeId(transshipmentAct.getActType().getId())
                         .transshipmentPointId(transshipmentAct.getTransshipmentPoint() != null
                                 ? transshipmentAct.getTransshipmentPoint().getId()
                                 : null)
@@ -361,10 +358,7 @@ public class TransshipmentActDispatchMergeStrategy
                                 ? List.of(transshipmentAct.getDestinationPoint().getId())
                                 : null)
                         .cargoType(OIL_PRODUCT)
-                        .shipmentCondition(ShipmentConditionDto.builder()
-                                .id(transshipmentAct.getShipmentCondition().getId())
-                                .code(transshipmentAct.getShipmentCondition().getCode())
-                                .build())
+                        .shipmentConditionId(transshipmentAct.getShipmentCondition().getId())
                         .build())
                 .ifPresent(existed -> {
                     if (existed.getApproval() != null

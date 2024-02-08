@@ -77,6 +77,12 @@ public class TransshipmentActUpload extends UploadDocumentContent {
     String drainVehicleType;
 
     /**
+     * Условие отгрузки приемного акта.
+     */
+    @Column(name = "drain_shipment_condition_code")
+    String drainShipmentConditionCode;
+
+    /**
      * Номер ТС погрузки / наименование танкера, в скобках номер коносамента.
      */
     @Column(name = "loading_vehicle_number")
@@ -113,6 +119,18 @@ public class TransshipmentActUpload extends UploadDocumentContent {
     String loadingActDate;
 
     /**
+     * Условие отгрузки акта погрузки.
+     */
+    @Column(name = "loading_shipment_condition_code")
+    String loadingShipmentConditionCode;
+
+    /**
+     * Данные документа погрузки (коносамента).
+     */
+    @Column(name = "loading_act_number_data")
+    String loadingActNumberData;
+
+    /**
      * Распределять все погружаемое кол-во относительно слива.
      * Если погружаемое кол-во меньше слива разница, уйдет в потери.
      */
@@ -142,6 +160,18 @@ public class TransshipmentActUpload extends UploadDocumentContent {
      */
     @Column(name = "inspector_report")
     String inspectorReport;
+
+    /**
+     * Cargo manifest (дата штампа).
+     */
+    @Column(name = "cargo_manifest_stamp_date")
+    String cargoManifestStampDate;
+
+    /**
+     * Номер контейнера (погрузка).
+     */
+    @Column(name = "loading_container_number")
+    String loadingContainerNumber;
 
     /**
      * Порт отправления.

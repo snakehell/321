@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.common.web.shipments;
 
-import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import lombok.Builder;
 import lombok.Value;
 
@@ -17,7 +16,7 @@ public class ShipmentSearchCriteria {
     String refineryName;
     UUID materialTechnicalResourceId;
     String materialTechnicalResourceName;
-    ShipmentConditionDto shipmentCondition;
+    UUID shipmentConditionId;
     String vehicleNumber;
     String shippingDocumentNumber;
     LocalDate shipmentDateSince;
@@ -26,4 +25,6 @@ public class ShipmentSearchCriteria {
     Collection<UUID> ids;
     String code;
     String username;
+    Boolean drainVolumeExist;
+    LocalDate drainDate;
 }

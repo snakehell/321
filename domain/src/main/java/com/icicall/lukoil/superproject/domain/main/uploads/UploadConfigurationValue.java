@@ -8,6 +8,8 @@ import org.hibernate.envers.Audited;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
@@ -32,4 +34,36 @@ public class UploadConfigurationValue {
     @Column(name = "value", nullable = false)
     @NotBlank
     String value;
+
+    @Column(name = "placement", nullable = false)
+    @Enumerated(EnumType.STRING)
+    Placement placement;
+
+    @Column(name = "search_binding", nullable = false)
+    @Enumerated(EnumType.STRING)
+    SearchBinding searchBinding;
+
+    @Column(name = "required", nullable = false)
+    boolean required;
+
+    @Column(name = "regexp")
+    String regexp;
+
+    @Column(name = "regexp_capturing_group")
+    Integer regexpCapturingGroup;
+
+    @Column(name = "formats")
+    String formats;
+
+    public enum Placement {
+        CONSTANT,
+        COLUMNS,
+        ROWS
+    }
+
+    public enum SearchBinding {
+        INDEX,
+        HEADER,
+        REGEXP
+    }
 }

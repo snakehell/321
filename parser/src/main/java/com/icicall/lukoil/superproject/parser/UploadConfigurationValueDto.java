@@ -6,20 +6,32 @@ import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
 
 @Getter
 @AllArgsConstructor
 public class UploadConfigurationValueDto {
     String fieldName;
+    String value;
     Placement placement;
     SearchBinding searchBinding;
     Integer index;
     String headerName;
     String regexp;
+    Integer regexpCapturingGroup;
     Collection<String> formats;
+    boolean required;
+
+    public UploadConfigurationValueDto(String fieldName,
+                                       Placement placement,
+                                       SearchBinding searchBinding,
+                                       Integer index) {
+        this(fieldName, null, placement, searchBinding, index, null, null, null, Collections.emptyList(), true);
+    }
 
     public enum Placement {
+        CONSTANT,
         COLUMNS,
         ROWS
     }
