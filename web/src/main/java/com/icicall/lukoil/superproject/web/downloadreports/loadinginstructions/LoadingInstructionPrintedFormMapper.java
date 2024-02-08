@@ -268,11 +268,16 @@ public abstract class LoadingInstructionPrintedFormMapper {
             return null;
         }
 
+        boolean isPresentAnyCountersign = documents.stream()
+                .map(LoadingInstructionDocumentDto::getIndependentInspectorsCountersign)
+                .anyMatch(Boolean.TRUE::equals);
+
         return DocumentaryInstructionPrintedForm.builder()
                 .billsOfLading(getBillOfLadingDocument(documents))
                 .certificates(getCertificateDocuments(documents))
                 .cargoManifest(getCargoManifestDocument(documents))
                 .others(getOtherDocuments(documents))
+                .isPresentAnyCountersign(isPresentAnyCountersign)
                 .build();
     }
 
