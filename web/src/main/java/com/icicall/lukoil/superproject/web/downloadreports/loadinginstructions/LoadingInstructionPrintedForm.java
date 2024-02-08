@@ -51,6 +51,7 @@ public class LoadingInstructionPrintedForm {
         List<DocumentaryInstructionItemPrintedForm> certificates;
         DocumentaryInstructionItemPrintedForm cargoManifest;
         List<DocumentaryInstructionItemPrintedForm> others;
+        boolean isPresentAnyCountersign;
     }
 
     @Value
