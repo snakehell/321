@@ -420,4 +420,10 @@ public class TransportationOrder {
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<TransportationOrderCode> codes = new HashSet<>();
+
+    /**
+     * Объем при закрытии, т.
+     */
+    @Column(name = "closure_quantity")
+    BigDecimal closureQuantity;
 }

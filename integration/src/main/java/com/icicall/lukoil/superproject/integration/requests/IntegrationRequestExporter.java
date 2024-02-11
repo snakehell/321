@@ -63,6 +63,10 @@ public class IntegrationRequestExporter {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,
                     configFactory.getRouteTelegramExportConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.FREIGHT_COSTS) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest,
+                    configFactory.getFreightCostExportConfig(integrationRequest));
         } else if (dataFlow == DataFlow.ACTS) {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest,

@@ -38,6 +38,7 @@ import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTanker
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
 import com.icicall.lukoil.superproject.integration.tariffsections.ConvertRouteToTariffSectionDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tariffsections.TariffSectionDto;
+import com.icicall.lukoil.superproject.integration.transportationorders.freightcosts.FreightCostDto;
 import com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.transportationorders.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
@@ -91,6 +92,10 @@ public class IntegrationRequestExporterConfigFactory {
     ConvertEntityToRequestDtoStrategy<Collection<PlanBatch>, Collection<PlanBatchLink>>
             convertPlanBatchToPlanBatchLinkStrategy;
     ResourceBundle messagesBundle;
+    ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<FreightCostDto>>
+            convertTransportationOrderToFreightCostDtoStrategy;
+    @Qualifier("transportationOrderToFreightCost")
+    EntityValidationStrategy<TransportationOrder> asFreightCostValidationStrategy;
     ObjectMapper objectMapper;
     RpcSender sender;
 
@@ -189,6 +194,29 @@ public class IntegrationRequestExporterConfigFactory {
                         return false;
                     }
                     return sender.send(RabbitConfig.ROUTE_TELEGRAMS_QUEUE, requestDto);
+                },
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)));
+    }
+
+    public ExportConfig<Collection<TransportationOrder>,
+                IntegrationRequest,
+                TransferDto<Collection<FreightCostDto>>,
+                Boolean>
+            getFreightCostExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
+                buildEntityValidationStrategy(asFreightCostValidationStrategy,
+                        Function.identity(),
+                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)),
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        convertTransportationOrderToFreightCostDtoStrategy),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject().isEmpty()) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.FREIGHT_COSTS_QUEUE, requestDto);
                 },
                 buildResponseHandleStrategy(Function.identity(),
                         (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)));
