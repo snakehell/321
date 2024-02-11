@@ -134,6 +134,16 @@ public class MessageImporter {
                                 transportationOrderService.getTransportationOrderFor(response.getEntityId())),
                         status);
                 break;
+            case FREIGHT_COSTS:
+                process(response,
+                        (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(
+                                integrationRequest, r),
+                        (e, c) -> {},
+                        () -> new TransportationOrderIntegrationRequestStatus(
+                                integrationRequest,
+                                transportationOrderService.getTransportationOrderFor(response.getEntityId())),
+                        status);
+                break;
             case INVENTORY_ACTS:
                 process(response,
                         (r) -> inventoryService.isIntegrationRequestResponseProcessable(integrationRequest, r),
