@@ -378,6 +378,14 @@ public class PlanBatchesManager implements Serializable {
         return getAcceptedVolumeSummaryOf(PlanBatchReportDto.VolumeInfo::getBarrelVolume);
     }
 
+    public BigDecimal getHeadMassNetSummary() {
+        return getVolumeSummary(items.stream(), PlanBatchReportDto::getQuantityIn);
+    }
+
+    public BigDecimal getTailMassNetSummary() {
+        return getVolumeSummary(items.stream(), PlanBatchReportDto::getQuantityOut);
+    }
+
     public void exportPlanBatch(Integer planBatchId) {
         planBatchService.exportPlanBatch(planBatchId);
     }
