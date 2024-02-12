@@ -458,10 +458,9 @@
                             </button>
                         </i:toolbarItem>
 
-                        <i:toolbarItem>
+                        <i:toolbarItem rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}">
                             <i:popupHandle id="transshipmentActCreationButton"
                                            popup=":createTransshipmentActPopup"
-                                           rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}"
                                            styleClass="btn-flat"
                                            listener="#{createTransshipmentActPopup.preparePreset(cargoMovementManager.selectedItems)}"
                                            render="createTransshipmentActPopup:content">
@@ -474,12 +473,11 @@
                             </i:popupHandle>
                         </i:toolbarItem>
 
-                        <i:toolbarItem>
+                        <i:toolbarItem rendered="#{accessLevels.canWrite()
+                                                        and filters.cargoType == CargoType.OIL_PRODUCT
+                                                        and filters.reportDataType == ReportDataType.SHIPMENT}">
                             <i:popupHandle id="shipmentActCreationButton"
                                            popup=":createTransshipmentActPopup"
-                                           rendered="#{accessLevels.canWrite()
-                                                        and filters.cargoType == CargoType.OIL_PRODUCT
-                                                        and filters.reportDataType == ReportDataType.SHIPMENT}"
                                            styleClass="btn-flat"
                                            listener="#{createTransshipmentActPopup.prepareTransshipmentFromShipmentPreset(cargoMovementManager.selectedItems)}"
                                            render="createTransshipmentActPopup:content"
@@ -508,6 +506,18 @@
                                            update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
                                            partialSubmit="true">
                                 <i class="fa fa-check-square-o"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                            <p:commandLink action="#{cargoMovementManager.moveSelectedDocumentsToDraft()}"
+                                           process="@this"
+                                           title="#{applicationBundle['moveSelectedRowsToDraft']}"
+                                           styleClass="btn-flat waves-effect"
+                                           update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                           partialSubmit="true">
+                                <i class="fa fa-pencil-square-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
                     </f:facet>

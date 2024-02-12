@@ -244,11 +244,28 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void approveSelectedDocuments() {
-        boolean isPresentAnyApprovedDocument = getSelected()
-                .anyMatch(actReport -> actReport.getApprovalStatus() == ApprovalStatus.APPROVED);
+        changeSelectedReportApprovalStatus(ApprovalStatus.APPROVED);
+    }
 
-        if (isPresentAnyApprovedDocument) {
-            Toasts.showError(messagesBundle.getString("allSelectedDocumentsMustBeDraft"));
+    public void moveSelectedDocumentsToDraft() {
+        changeSelectedReportApprovalStatus(ApprovalStatus.DRAFT);
+    }
+
+    private void changeSelectedReportApprovalStatus(ApprovalStatus approvalStatus) {
+        if (getSelected().findAny().isEmpty()) {
+            Toasts.showError(messagesBundle.getString("needChooseAtLeastOneDocument"));
+            return;
+        }
+
+        boolean isPresentAnyDocumentWithDesiredStatus = getSelected()
+                .anyMatch(actReport -> actReport.getApprovalStatus() == approvalStatus);
+
+        if (isPresentAnyDocumentWithDesiredStatus) {
+            if (approvalStatus == ApprovalStatus.APPROVED) {
+                Toasts.showError(messagesBundle.getString("allSelectedDocumentsMustBeDraft"));
+            } else {
+                Toasts.showError(messagesBundle.getString("allSelectedDocumentsMustBeApproved"));
+            }
             return;
         }
 
@@ -256,7 +273,7 @@ public class CargoMovementManager implements Serializable {
                 .sorted(Comparator.comparing(CargoMovementReportDto::getNumber, naturalOrder()))
                 .map(CargoMovementReportDto::getId)
                 .map(transshipmentActService::get)
-                .peek(act -> act.setApprovalStatus(ApprovalStatus.APPROVED))
+                .peek(act -> act.setApprovalStatus(approvalStatus))
                 .filter(this::isPassedValidation)
                 .map(transshipmentActService::save)
                 .filter(requestResult -> !CollectionUtils.isEmpty(requestResult.getMessages()))
