@@ -14,6 +14,7 @@
     <ui:define name="prContent">
         <ui:include src="/includes/cargomovement/cargoMovementEditor.xhtml"/>
         <ui:include src="/dialogs/createTransshipmentActPopup.xhtml"/>
+        <ui:include src="/dialogs/linkActsPopup.xhtml"/>
         <ui:include src="/includes/requests/requestHistoryPopup.xhtml"/>
 
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransferStatus"
@@ -484,6 +485,17 @@
                                            render="createTransshipmentActPopup:content"
                                            title="#{applicationBundle['createDispatchDocumentBasedOnChosenRecords']}">
                                 <i class="fa fa-sign-out"/>
+                            </i:popupHandle>
+                        </i:toolbarItem>
+
+                        <i:toolbarItem>
+                            <i:popupHandle popup=":linkActsPopup"
+                                           rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}"
+                                           listener="#{linkActsPopup.prepare()}"
+                                           render=":linkActsPopup:content"
+                                           styleClass="btn-flat"
+                                           title="#{applicationBundle['linkTransneftActs']}">
+                                <i class="fa fa-link" title="#{applicationBundle['linkTransneftActs']}"/>
                             </i:popupHandle>
                         </i:toolbarItem>
 

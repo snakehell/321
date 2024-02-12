@@ -34,6 +34,7 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
@@ -53,6 +54,7 @@ import org.springframework.util.CollectionUtils;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.YearMonth;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -88,6 +90,7 @@ public class TransshipmentActService {
     TransshipmentActHasLinkedDocumentsQuery transshipmentActHasLinkedDocumentsQuery;
     AvailableSurplusVolumeFindQuery availableSurplusVolumeFindQuery;
     TransshipmentActChooserSearchQuery transshipmentActChooserSearchQuery;
+    ActsDistributionInfoQuery actsDistributionInfoQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
     OperationService operationService;
@@ -667,5 +670,9 @@ public class TransshipmentActService {
 
     public Optional<TransshipmentAct> find(TransshipmentActSearchCriteria searchCriteria) {
         return transshipmentActs.find(searchCriteria);
+    }
+
+    public List<ActsDistributionInfo> getActsDistributionInfo(YearMonth month) {
+        return actsDistributionInfoQuery.perform(month);
     }
 }

@@ -1,0 +1,63 @@
+package com.icicall.lukoil.superproject.db.planbatches;
+
+import lombok.val;
+import org.jooq.Field;
+import org.jooq.Record;
+import org.jooq.Select;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
+import static org.jooq.impl.DSL.cast;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.firstValue;
+import static org.jooq.impl.DSL.lastValue;
+import static org.jooq.impl.DSL.name;
+import static org.jooq.impl.DSL.partitionBy;
+import static org.jooq.impl.DSL.round;
+import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.when;
+
+public class PipeTransportationValuesView {
+    public static final Field<BigDecimal> HEAD_VALUE = field("head_value", BigDecimal.class);
+    public static final Field<BigDecimal> TAIL_VALUE = field("tail_value", BigDecimal.class);
+    public static final Field<BigDecimal> LOSS_COEFFICIENT = field("loss_coefficient", BigDecimal.class);
+
+    //TODO: move to DB
+    public static Select<? extends Record> buildPipeTransportationValues(Field<UUID> transportationOrderId) {
+        val transportationOrderValuesGroup = name("transportationOrderValuesGroup")
+                .as(partitionBy(ORDER_SERVICES.TRANSPORTATION_ORDER_ID)
+                        .orderBy(ORDER_SERVICES.PROVIDER_SERIAL_NUMBER, ORDER_SERVICES.SERVICE_SERIAL_NUMBER)
+                        .rangeBetweenUnboundedPreceding()
+                        .andUnboundedFollowing());
+
+        val headValue = firstValue(ORDER_SERVICES.QUANTITY_IN)
+                .over(transportationOrderValuesGroup);
+        val tailValue = lastValue(ORDER_SERVICES.QUANTITY_OUT)
+                .over(transportationOrderValuesGroup);
+        val lossCoefficient = calculateLossCoefficient(headValue, tailValue);
+
+        return select(headValue.as(HEAD_VALUE),
+                tailValue.as(TAIL_VALUE),
+                lossCoefficient.as(LOSS_COEFFICIENT))
+                .from(ORDER_SERVICES)
+                .where(ORDER_SERVICES.TRANSPORTATION_ORDER_ID.eq(transportationOrderId))
+                .window(transportationOrderValuesGroup)
+                .limit(1);
+    }
+
+    /**
+     * Метод считает коэффициент потерь, используя объемы на "голове" и "хвосте".
+     * Аналогично методу getLossCoefficient() в PipeTransportation.
+     * @param  headValue Объем на "голове"
+     * @param  tailValue Объем на "хвосте"
+     * @return Коэффициент потерь
+     */
+    private static Field<BigDecimal> calculateLossCoefficient(Field<BigDecimal> headValue,
+                                                              Field<BigDecimal> tailValue) {
+        return when(tailValue.eq(BigDecimal.ZERO), BigDecimal.valueOf(100))
+                .otherwise(cast(BigDecimal.valueOf(100), BigDecimal.class)
+                        .subtract(round(tailValue.divide(headValue), 6).multiply(100)));
+    }
+}

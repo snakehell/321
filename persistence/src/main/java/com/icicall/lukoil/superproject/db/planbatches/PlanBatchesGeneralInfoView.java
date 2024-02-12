@@ -30,7 +30,6 @@ import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
-import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -39,13 +38,8 @@ import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsCondi
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.firstValue;
-import static org.jooq.impl.DSL.lastValue;
-import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
-import static org.jooq.impl.DSL.partitionBy;
-import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.trunc;
 
@@ -54,8 +48,6 @@ class PlanBatchesGeneralInfoView {
     protected static final Contracts SALES_CONTRACTS = CONTRACTS.as("sales_contracts");
     protected static final Contracts TRANSPORTATION_CONTRACTS = CONTRACTS.as("transportation_contracts");
     protected static final RouteNodes DEPARTURE_POINT = ROUTE_NODES.as("departure_point");
-    protected static final Field<BigDecimal> HEAD_VALUE = field("head_value", BigDecimal.class);
-    protected static final Field<BigDecimal> TAIL_VALUE = field("tail_value", BigDecimal.class);
     protected static final Field<BigDecimal> VALUE = field("value", BigDecimal.class);
     protected static final CustomCargoDeclarations TEMPORARY_CUSTOM_CARGO_DECLARATIONS
             = CUSTOM_CARGO_DECLARATIONS.as("temporary_custom_cargo_declarations");
@@ -172,26 +164,6 @@ class PlanBatchesGeneralInfoView {
         }
 
         return condition;
-    }
-
-    //TODO: move to DB
-    protected static Select<? extends Record> buildPipeTransportationValuesSelect(Field<UUID> transportationOrderId) {
-        val transportationOrderValuesGroup = name("transportationOrderValuesGroup")
-                .as(partitionBy(ORDER_SERVICES.TRANSPORTATION_ORDER_ID)
-                        .orderBy(ORDER_SERVICES.PROVIDER_SERIAL_NUMBER, ORDER_SERVICES.SERVICE_SERIAL_NUMBER)
-                        .rangeBetweenUnboundedPreceding()
-                        .andUnboundedFollowing());
-
-        return select(firstValue(ORDER_SERVICES.QUANTITY_IN)
-                        .over(transportationOrderValuesGroup)
-                        .as(HEAD_VALUE),
-                lastValue(ORDER_SERVICES.QUANTITY_OUT)
-                        .over(transportationOrderValuesGroup)
-                        .as(TAIL_VALUE))
-                .from(ORDER_SERVICES)
-                .where(ORDER_SERVICES.TRANSPORTATION_ORDER_ID.eq(transportationOrderId))
-                .window(transportationOrderValuesGroup)
-                .limit(1);
     }
 
     protected static String buildCargoName(Record row, CargoType cargoType) {
