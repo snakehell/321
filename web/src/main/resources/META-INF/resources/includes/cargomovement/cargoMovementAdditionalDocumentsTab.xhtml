@@ -9,14 +9,14 @@
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
-    <o:importConstants
-            type="com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType"
-            var="AdditionalDocumentType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType"
+                       var="AdditionalDocumentType"/>
 
     <c:set var="transshipmentAct"
            value="#{cargoMovementEditor.transshipmentAct}"/>
 
     <div class="editor-block">
+        <!--@elvariable id="additionalDocumentIndex" type="java.lang.Integer"-->
         <p:dataTable id="additionalDocumentsTable"
                      value="#{transshipmentAct.additionalDocuments}"
                      var="additionalDocument"
@@ -60,10 +60,7 @@
                     <p:ajax event="change"
                             process="@this"
                             listener="#{cargoMovementEditor.onAdditionalDocumentTypeChange(additionalDocument)}"
-                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docStampDate
-                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docNumber
-                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docDate
-                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable:#{additionalDocumentIndex}:docType"
+                            update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable"
                             partialSubmit="true"/>
                 </i:selectOneMenu>
             </p:column>
