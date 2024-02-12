@@ -3,7 +3,7 @@ package com.icicall.lukoil.superproject.upload.files.importer;
 import com.icicall.lukoil.superproject.application.uploads.UploadConfigurations;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.Document;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.DocumentText;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadConfiguration;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadConfigurationValue;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
@@ -90,7 +90,7 @@ public class UploadConfigurationService {
      */
     public <T extends UploadDocumentContentDto> Collection<UploadConfigurationDto<T>> buildFptUploadConfigurations(
             DataType dataType,
-            Collection<? extends Document> documents,
+            Collection<? extends DocumentText> documents,
             String fieldName,
             Supplier<T> newEntitySupplier) {
         Collection<UploadConfigurationValueDto> values = documents.stream()

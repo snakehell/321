@@ -32,12 +32,7 @@ public class LastUnloadedTransportationOrdersView {
                 TRANSPORTATION_ORDERS.QUANTITY,
                 TRANSPORTATION_ORDERS.NUMBER,
                 TRANSPORTATION_ORDERS.CREATION_DATE,
-                TRANSPORTATION_ORDERS.ROUTE_ID,
                 TRANSPORTATION_ORDERS.EXECUTIVE,
-                TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER,
-                TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE,
-                TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER,
-                TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE,
                 TRANSPORTATION_ORDERS.SERIAL_NUMBER,
                 max(TRANSPORTATION_ORDERS.SERIAL_NUMBER).over()
                         .partitionBy(TRANSPORTATION_ORDERS.PLAN_BATCH_ID)
@@ -58,15 +53,10 @@ public class LastUnloadedTransportationOrdersView {
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.SHIPPING_PERIOD),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.QUANTITY),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.CREATION_DATE),
-                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_ID),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.EXECUTIVE),
                 lastUnloadedOrders.field(MAX_SERIAL_NUMBER),
                 lastUnloadedOrders.field(MAX_CHANGE_NUMBER),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.NUMBER),
-                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER),
-                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE),
-                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER),
-                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
@@ -98,11 +88,6 @@ public class LastUnloadedTransportationOrdersView {
                 .quantity(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.QUANTITY)))
                 .serialNumber(row.get(lastUnloadedOrders.field(MAX_SERIAL_NUMBER)))
                 .changeNumber(row.get(lastUnloadedOrders.field(MAX_CHANGE_NUMBER)))
-                .paymentAssignmentNumber(row.get(
-                        lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER)))
-                .paymentAssignmentDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE)))
-                .routeTelegramNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)))
-                .routeTelegramDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE)))
                 .transportationOrderType(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE),
                         transportationOrderTypeConverter))
                 .outgoingNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER)))

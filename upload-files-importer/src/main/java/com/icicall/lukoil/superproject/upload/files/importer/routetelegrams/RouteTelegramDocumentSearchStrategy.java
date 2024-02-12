@@ -2,9 +2,9 @@ package com.icicall.lukoil.superproject.upload.files.importer.routetelegrams;
 
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ import static java.text.MessageFormat.format;
 public class RouteTelegramDocumentSearchStrategy implements
         EntitySearchStrategy<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData> {
     ResourceBundle filesImporterMessagesBundle;
-    TransportationOrderService transportationOrderService;
+    ShippingDocumentService shippingDocumentService;
 
     @Override
     public RouteTelegramDocumentsData findCorrespondingEntity(Collection<RouteTelegramDocumentDto> dto,
@@ -35,7 +35,7 @@ public class RouteTelegramDocumentSearchStrategy implements
                 .map(ConversionUtils::convertToExistInteger)
                 .map(String::valueOf);
 
-        Optional<TransportationOrder> found = orderId.flatMap(transportationOrderService::findByCode);
+        Optional<ShippingDocument> found = orderId.flatMap(shippingDocumentService::findByCode);
 
         if (found.isPresent()) {
             return new RouteTelegramDocumentsData(found.get());

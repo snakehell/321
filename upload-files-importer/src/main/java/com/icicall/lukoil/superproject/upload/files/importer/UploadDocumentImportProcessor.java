@@ -17,7 +17,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSect
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActMigrationDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
@@ -53,10 +53,10 @@ public class UploadDocumentImportProcessor {
         UploadResult.CollectionBuilder<UUID> importResultBuilder = UploadResult.collectionBuilder();
 
         if (dataType == DataType.TN_ORDERS) {
-            Config<OrderDto, TransportationOrder> config = importConfigFactory.transportationOrderImportConfiguration();
+            Config<OrderDto, ShippingDocument> config = importConfigFactory.shippingDocumentImportConfiguration();
 
             data.forEach(d -> {
-                Status<TransportationOrder> status = importer.importData((OrderDto) d, config);
+                Status<ShippingDocument> status = importer.importData((OrderDto) d, config);
                 status.getMessages().forEach(m -> addImportMessage(m, (d).getId(), importResultBuilder));
                 if (status.hasErrors()) {
                     importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, d.getId());

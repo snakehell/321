@@ -48,12 +48,11 @@
                                        action="#{planBatchEditor.downloadRefineryConfirmation()}"/>
                     </li>
 
-                    <!--@elvariable id="transportationOrderDocument" type="com.icicall.lukoil.superproject.common.web.transportationorders.DocumentDto"-->
-                    <ui:repeat value="#{planBatchEditor.selectedTransportationOrder.documents}"
+                    <!--@elvariable id="transportationOrderDocument" type="com.icicall.lukoil.superproject.common.web.shippingdocuments.DocumentTextDto"-->
+                    <ui:repeat value="#{planBatchEditor.shippingDocument.texts}"
                                var="transportationOrderDocument"
                                rendered="#{planBatchEditor.activeTabIndex eq 1
-                                            and not empty planBatchEditor.selectedTransportationOrder.id
-                                            and not empty planBatchEditor.selectedTransportationOrder.documents}">
+                                            and not empty planBatchEditor.shippingDocument.texts}">
                         <li>
                             <p:commandLink value="#{of:format2(applicationBundle['unloadTransportationOrderDocument'],
                                                         if:getEnumDescriptionFromBundle(enumsBundle, transportationOrderDocument.type),

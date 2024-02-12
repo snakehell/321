@@ -2,8 +2,6 @@ package com.icicall.lukoil.superproject.application.transportationorders;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
-import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
-import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -13,8 +11,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
-import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
-import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import lombok.AccessLevel;
 import lombok.NonNull;
@@ -25,7 +21,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -40,18 +35,12 @@ import static java.util.stream.Collectors.toList;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderService {
-    RequestedEntitiesFindQuery<TransportationOrder> requestedEntitiesFindQuery;
-    IntegrationResponseProcessableCheckQuery<TransportationOrder> integrationResponseProcessableCheckQuery;
     MultipleTransportationOrderWithPreviousChangeNumberFindQuery multipleOrderWithPreviousChangeNumberFindQuery;
     TransportationOrders transportationOrders;
     TransportationOrderMapper transportationOrderMapper;
     PlanBatchService planBatchService;
     PlanBatchMapper planBatchMapper;
     ApplicationEventPublisher publisher;
-
-    public Collection<TransportationOrder> getRequestedEntities(@NonNull UUID integrationRequestId) {
-        return requestedEntitiesFindQuery.perform(integrationRequestId);
-    }
 
     public List<TransportationOrderDto> getAll(@NonNull TransportationOrderSearchCriteria searchCriteria) {
         return transportationOrders.getAll(searchCriteria)
@@ -60,25 +49,10 @@ public class TransportationOrderService {
                 .collect(toList());
     }
 
-    public TransportationOrderDto get(UUID id) {
-        return transportationOrderMapper.mapToDto(transportationOrders.get(id));
-    }
-
-    public Optional<TransportationOrder> findByCode(String code) {
-        TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
-                .code(code)
-                .build();
-        return transportationOrders.find(searchCriteria);
-    }
-
     public Optional<TransportationOrder> findByNumber(String number) {
         TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
                 .number(number)
                 .build();
-        return transportationOrders.find(searchCriteria);
-    }
-
-    public Optional<TransportationOrder> find(TransportationOrderSearchCriteria searchCriteria) {
         return transportationOrders.find(searchCriteria);
     }
 
@@ -187,16 +161,6 @@ public class TransportationOrderService {
     }
 
     @Transactional
-    public void updateExternalCode(UUID id, String externalCode) {
-        //TODO: check message order
-        TransportationOrder transportationOrder = transportationOrders.get(id);
-        if (transportationOrder != null) {
-            transportationOrder.setRouteTelegramExternalCode(externalCode);
-            transportationOrders.add(transportationOrder);
-        }
-    }
-
-    @Transactional
     public void importPlacedTransportationOrders(List<TransportationOrderDto> placedOrders,
                                                  UploadDocumentDto uploadDocument) {
         publisher.publishEvent(new SaveUploadedFileEvent(uploadDocument));
@@ -208,17 +172,6 @@ public class TransportationOrderService {
         placedOrders.stream()
                 .peek(order -> order.setUploadDocumentHeaderId(headerId))
                 .forEach(this::save);
-    }
-
-    public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
-                                                           IntegrationRequestResponse response) {
-        return integrationResponseProcessableCheckQuery.perform(
-                integrationRequest, response.getEntityId(), response.getMessageTimestamp());
-    }
-
-    public TransportationOrder getTransportationOrderFor(@NonNull String servicePaymentId) {
-        return transportationOrders.findTransportationOrderBy(servicePaymentId)
-                .orElseThrow(() -> new NoSuchElementException("Unknown service payment id " + servicePaymentId));
     }
 
     /**

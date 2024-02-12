@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.upload.files.importer;
 
-import com.icicall.lukoil.superproject.application.transportationorders.DocumentsExtractor;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.DocumentsExtractor;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
@@ -9,10 +9,10 @@ import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.RouteTelegramDocument;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentDocument;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.RouteTelegramDocument;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.parser.FileType;
 import com.icicall.lukoil.superproject.parser.Parser;
 import com.icicall.lukoil.superproject.parser.Result;
@@ -42,7 +42,7 @@ import static org.springframework.util.StringUtils.stripFilenameExtension;
 public class UploadDocumentParseProcessor {
     ResourceBundle filesImporterMessagesBundle;
     ParsersFactory parsersFactory;
-    TransportationOrderService transportationOrderService;
+    ShippingDocumentService shippingDocumentService;
     UploadConfigurationService uploadConfigurationService;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -104,30 +104,30 @@ public class UploadDocumentParseProcessor {
 
     private <T extends UploadDocumentContentDto> Collection<UploadConfigurationDto<T>> buildFptUploadConfigurations(
             UploadDocumentEventDto uploadDocumentEventDto) {
-        Optional<TransportationOrder> found = Arrays.stream(uploadDocumentEventDto.getFileName()
+        Optional<ShippingDocument> found = Arrays.stream(uploadDocumentEventDto.getFileName()
                         .split("_"))
                 .findFirst()
-                .map(n -> TransportationOrderSearchCriteria.builder().paymentAssignmentNumber(n).build())
-                .flatMap(transportationOrderService::find);
+                .map(n -> ShippingDocumentSearchCriteria.builder().paymentAssignmentNumber(n).build())
+                .flatMap(shippingDocumentService::find);
 
         if (found.isPresent()) {
-            TransportationOrder transportationOrder = found.get();
+            ShippingDocument shippingDocument = found.get();
             DataType dataType = uploadDocumentEventDto.getDataType();
 
             if (dataType == TN_PAYMENT_DOCUMENT) {
                 return uploadConfigurationService.buildFptUploadConfigurations(
                         uploadDocumentEventDto.getDataType(),
-                        DocumentsExtractor.get(transportationOrder.getDocuments(), PaymentDocument.class),
+                        DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class),
                         PaymentAssignmentDocumentDto.Fields.text,
-                        () -> (T) new PaymentAssignmentDocumentDto(transportationOrder.getExternalCode()));
+                        () -> (T) new PaymentAssignmentDocumentDto(shippingDocument.getExternalCode()));
             }
 
             if (dataType == TN_MPDOC) {
                 return uploadConfigurationService.buildFptUploadConfigurations(
                         uploadDocumentEventDto.getDataType(),
-                        DocumentsExtractor.get(transportationOrder.getDocuments(), RouteTelegramDocument.class),
+                        DocumentsExtractor.get(shippingDocument.getTexts(), RouteTelegramDocument.class),
                         RouteTelegramDocumentDto.Fields.text,
-                        () -> (T) new RouteTelegramDocumentDto(transportationOrder.getExternalCode()));
+                        () -> (T) new RouteTelegramDocumentDto(shippingDocument.getExternalCode()));
             }
         }
         return Collections.emptyList();

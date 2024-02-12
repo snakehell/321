@@ -2,8 +2,8 @@ package com.icicall.lukoil.superproject.upload.files.importer.orderservices;
 
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.Value;
 
@@ -17,16 +17,16 @@ import static com.icicall.lukoil.superproject.upload.files.importer.utils.Conver
 
 @Value
 public class OrderServicesData {
-    TransportationOrder transportationOrder;
+    ShippingDocument shippingDocument;
     Collection<OrderService> currentServices;
     Collection<OrderService> updated;
 
-    public OrderServicesData(TransportationOrder transportationOrder) {
-        this(transportationOrder, transportationOrder.getServices());
+    public OrderServicesData(ShippingDocument shippingDocument) {
+        this(shippingDocument, shippingDocument.getServices());
     }
 
-    public OrderServicesData(TransportationOrder transportationOrder, Collection<OrderService> currentServices) {
-        this.transportationOrder = transportationOrder;
+    public OrderServicesData(ShippingDocument shippingDocument, Collection<OrderService> currentServices) {
+        this.shippingDocument = shippingDocument;
         this.currentServices = currentServices;
         this.updated = new ArrayList<>();
     }
@@ -43,14 +43,14 @@ public class OrderServicesData {
     }
 
     BigDecimal getCargoVolumeMultiplier() {
-        return transportationOrder.getPlanBatch().getCargoType() == CargoType.OIL
+        return shippingDocument.getPlanBatch().getCargoType() == CargoType.OIL
                 ? THOUSAND
                 : BigDecimal.ONE;
     }
 
     private OrderService create(ServiceDto serviceDto) {
         OrderService orderService = new OrderService();
-        orderService.setTransportationOrder(transportationOrder);
+        orderService.setShippingDocument(shippingDocument);
         orderService.setProviderSerialNumber(convert(serviceDto.getServiceProviderOrderNumber()));
         orderService.setServiceSerialNumber(convert(serviceDto.getServiceOrderNumber()));
         return orderService;

@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -14,7 +15,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -492,8 +492,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
 
         String routeTelegramNumbers = groupedPositions.stream()
                 .map(TankerloadPositionDto::getPlanBatch)
-                .map(pb -> extractField(pb.getTransportationOrder(),
-                        TransportationOrderDto::getRouteTelegramNumber))
+                .map(pb -> extractField(pb.getShippingDocument(),
+                        ShippingDocumentDto::getRouteTelegramNumber))
                 .filter(Objects::nonNull)
                 .map(number -> number.replaceAll("\\D+$", ""))
                 .sorted(String::compareTo)

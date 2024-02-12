@@ -50,6 +50,8 @@ import static com.icicall.lukoil.superproject.db.Tables.RELATED_PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_TRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
@@ -57,7 +59,6 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
@@ -83,7 +84,6 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NAME;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
@@ -120,17 +120,17 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 row(TransferStatus.UNAVAILABLE.name()))
                 .as("defaultStatuses", STATUS.getName());
         val lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
-        val pipeTransportationValues = buildPipeTransportationValues(lastUnloadedOrdersTable.field(ID));
+        val pipeTransportationValues = buildPipeTransportationValues(SHIPPING_DOCUMENTS.ID);
         val currentPaymentAssignmentRequestStatus =
-                buildCurrentRequestStatus(lastUnloadedOrdersTable.field(ID).cast(String.class),
+                buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
                         DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
-                        TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES,
+                        SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.PAYMENT_ASSIGNMENTS)
                         .asTable("payment_assignment_transfer_status");
         val currentRouteTelegramRequestStatus =
-                buildCurrentRequestStatus(lastUnloadedOrdersTable.field(ID).cast(String.class),
+                buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
                         DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
-                        TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES,
+                        SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.ROUTE_TELEGRAMS)
                         .asTable("route_telegram_transfer_status");
         val licenseAreaNames = buildLicenseAreaNames();
@@ -185,9 +185,9 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.CREATION_DATE),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.EXECUTIVE),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER),
+                        SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER,
                         currentPaymentAssignmentRequestStatus.field(STATUS),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER),
+                        SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
                         currentRouteTelegramRequestStatus.field(STATUS),
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.REGISTRATION_DATE,
@@ -238,7 +238,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .leftJoin(UNLOAD_POINTS).on(LOADING_INSTRUCTIONS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
                 .leftJoin(TANKERS).on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
-                .leftJoin(ROUTES).on(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.ROUTE_ID).eq(ROUTES.ID))
+                .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
+                .leftJoin(ROUTES).on(SHIPPING_DOCUMENTS.ROUTE_ID.eq(ROUTES.ID))
                 .leftJoin(CUSTOM_CARGO_DECLARATION_POSITIONS)
                     .on(CUSTOM_CARGO_DECLARATION_POSITIONS.CUSTOM_CARGO_DECLARATION_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS_POSITIONS)
@@ -320,12 +321,10 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                             r.get(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.CREATION_DATE)))
                     .executive(r.get(lastUnloadedOrdersTable
                             .field(TRANSPORTATION_ORDERS.EXECUTIVE)))
-                    .paymentAssignmentNumber(
-                            r.get(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER)))
+                    .paymentAssignmentNumber(r.get(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER))
                     .paymentAssignmentStatus(
                             r.get(currentPaymentAssignmentRequestStatus.field(STATUS), transferStatusConverter))
-                    .routeTelegramNumber(
-                            r.get(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)))
+                    .routeTelegramNumber(r.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER))
                     .routeTelegramStatus(
                             r.get(currentRouteTelegramRequestStatus.field(STATUS), transferStatusConverter))
                     .temporaryCustomCargoDeclarationNumber(r.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
@@ -370,12 +369,12 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
     }
 
     private Select<? extends Record> buildSumAgentOut() {
-        val pipeTransportationValues = buildPipeTransportationValues(TRANSPORTATION_ORDERS.ID);
+        val pipeTransportationValues = buildPipeTransportationValues(SHIPPING_DOCUMENTS.ID);
 
         return select(sum(TAIL_VALUE).as(SUM_AGENT_OUT))
                 .from(RELATED_PLAN_BATCHES)
-                .join(TRANSPORTATION_ORDERS)
-                    .on(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID.eq(TRANSPORTATION_ORDERS.PLAN_BATCH_ID))
+                .join(SHIPPING_DOCUMENTS)
+                    .on(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID.eq(SHIPPING_DOCUMENTS.PLAN_BATCH_ID))
                 .outerApply(pipeTransportationValues)
                 .where(PLAN_BATCHES.ID.eq(RELATED_PLAN_BATCHES.PLAN_BATCH_PARENT_ID))
                 .groupBy(RELATED_PLAN_BATCHES.PLAN_BATCH_PARENT_ID);

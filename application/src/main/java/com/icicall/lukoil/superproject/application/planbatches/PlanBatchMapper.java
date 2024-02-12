@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.application.oiltypes.OilTypeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlacesMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentMapper;
 import com.icicall.lukoil.superproject.application.subsoiltractvolumes.SubsoilTractVolumeMapper;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionMapper;
 import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
@@ -37,6 +38,7 @@ import org.mapstruct.MappingTarget;
         CounterpartyMapper.class,
         ShipmentConditionMapper.class,
         TransportationOrderMapper.class,
+        ShippingDocumentMapper.class,
         TankerMapper.class,
         AmountMapper.class,
         CustomCargoDeclarationMapper.class,

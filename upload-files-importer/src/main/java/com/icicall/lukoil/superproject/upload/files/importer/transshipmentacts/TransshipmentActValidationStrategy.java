@@ -4,8 +4,8 @@ import com.icicall.ideal.integrator.importer.api.DtoValidationStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderFieldMapper;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
@@ -13,9 +13,9 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -46,8 +46,8 @@ public class TransshipmentActValidationStrategy implements DtoValidationStrategy
     TransshipmentActService transshipmentActService;
     ShipmentConditionService shipmentConditionService;
     RouteNodeService routeNodeService;
-    TransportationOrderService transportationOrderService;
-    TransportationOrderFieldMapper transportationOrderFieldMapper;
+    ShippingDocumentService shippingDocumentService;
+    ShippingDocumentFieldMapper shippingDocumentFieldMapper;
 
     @Override
     public void validate(RouteTelegramReceiptDto dto, Status.Builder status) {
@@ -74,19 +74,19 @@ public class TransshipmentActValidationStrategy implements DtoValidationStrategy
 
         val actDate = LocalDate.from(LocalDateTime.parse(dto.getReceiptActDate()));
 
-        Optional<TransportationOrder> foundTransportationOrder =
-                transportationOrderService.find(TransportationOrderSearchCriteria.builder()
+        Optional<ShippingDocument> foundShippingDocument =
+                shippingDocumentService.find(ShippingDocumentSearchCriteria.builder()
                         .routeTelegramNumber(dto.getRouteTelegram().trim())
                         .routeTelegramPeriod(Year.from(actDate))
                         .build());
-        if (foundTransportationOrder.isEmpty()) {
+        if (foundShippingDocument.isEmpty()) {
             status.addValidationError(RouteTelegramReceiptDto.Fields.routeTelegram,
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getRouteTelegram()));
             return;
         }
 
         Optional<RouteNode> transshipmentPoint = Optionals.firstNonEmpty(
-                () -> transportationOrderFieldMapper.defineDestinationPoint(foundTransportationOrder.get()),
+                () -> shippingDocumentFieldMapper.defineDestinationPoint(foundShippingDocument.get()),
                 () -> Optional.ofNullable(dto.getDestinationPoint())
                         .map(String::trim)
                         .flatMap(s -> routeNodeService.findByCode(s, ExternalEncodingDictionaryBelonging.TN))

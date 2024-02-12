@@ -25,9 +25,9 @@ public class PipeTransportationValuesView {
     public static final Field<BigDecimal> LOSS_COEFFICIENT = field("loss_coefficient", BigDecimal.class);
 
     //TODO: move to DB
-    public static Select<? extends Record> buildPipeTransportationValues(Field<UUID> transportationOrderId) {
-        val transportationOrderValuesGroup = name("transportationOrderValuesGroup")
-                .as(partitionBy(ORDER_SERVICES.TRANSPORTATION_ORDER_ID)
+    public static Select<? extends Record> buildPipeTransportationValues(Field<UUID> shippingDocumentId) {
+        val transportationOrderValuesGroup = name("shippingDocumentValuesGroup")
+                .as(partitionBy(ORDER_SERVICES.SHIPPING_DOCUMENT_ID)
                         .orderBy(ORDER_SERVICES.PROVIDER_SERIAL_NUMBER, ORDER_SERVICES.SERVICE_SERIAL_NUMBER)
                         .rangeBetweenUnboundedPreceding()
                         .andUnboundedFollowing());
@@ -42,7 +42,7 @@ public class PipeTransportationValuesView {
                 tailValue.as(TAIL_VALUE),
                 lossCoefficient.as(LOSS_COEFFICIENT))
                 .from(ORDER_SERVICES)
-                .where(ORDER_SERVICES.TRANSPORTATION_ORDER_ID.eq(transportationOrderId))
+                .where(ORDER_SERVICES.SHIPPING_DOCUMENT_ID.eq(shippingDocumentId))
                 .window(transportationOrderValuesGroup)
                 .limit(1);
     }

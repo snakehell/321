@@ -8,7 +8,7 @@ import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSe
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderIntegrationService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPlacementResult;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPlacementService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
@@ -97,7 +97,7 @@ public class PlanBatchesManager implements Serializable {
     final PlanBatchCopyStrategy copyStrategy;
     final ResourceBundle messagesBundle;
     final ResourceBundle applicationBundle;
-    final TransportationOrderIntegrationService transportationOrderIntegrationService;
+    final ShippingDocumentIntegrationService shippingDocumentIntegrationService;
     final ResourceBundle enumsBundle;
     final BusinessOperations businessOperationsKeeper;
     final DataTableContextSorter<PlanBatchReportDto> dataTableContextSorter;
@@ -218,14 +218,14 @@ public class PlanBatchesManager implements Serializable {
 
     public Collection<RequestHistory> getPaymentAssignmentRequestHistory(UUID transportationOrderId) {
         if (transportationOrderId != null) {
-            return transportationOrderIntegrationService.getPaymentAssignmentRequestHistory(transportationOrderId);
+            return shippingDocumentIntegrationService.getPaymentAssignmentRequestHistory(transportationOrderId);
         }
         return Collections.emptyList();
     }
 
     public Collection<RequestHistory> getRouteTelegramRequestHistory(UUID transportationOrderId) {
         if (transportationOrderId != null) {
-            return transportationOrderIntegrationService.getRouteTelegramRequestHistory(transportationOrderId);
+            return shippingDocumentIntegrationService.getRouteTelegramRequestHistory(transportationOrderId);
         }
         return Collections.emptyList();
     }
@@ -395,11 +395,11 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void exportPaymentAssignment(UUID transportationOrderId) {
-        transportationOrderIntegrationService.exportPaymentAssignment(transportationOrderId);
+        shippingDocumentIntegrationService.exportPaymentAssignment(transportationOrderId);
     }
 
     public void exportRouteTelegram(UUID transportationOrderId) {
-        transportationOrderIntegrationService.exportRouteTelegram(transportationOrderId);
+        shippingDocumentIntegrationService.exportRouteTelegram(transportationOrderId);
     }
 
     public void delete(Integer planBatchId) {

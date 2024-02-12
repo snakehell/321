@@ -59,8 +59,8 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
@@ -293,10 +293,10 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     countDistinct(ROUTE_NODES.ID).as(DEPARTURE_POINTS_COUNT),
                     groupConcatDistinct(ROUTE_NODES.NAME).separator(System.lineSeparator()).as(DEPARTURE_POINTS),
                     groupConcatDistinct(SHIPMENTS.SALES_MARKET).separator("; ").as(MARKETS),
-                    min(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER).as(MIN_ROUTE_TELEGRAM_NUMBER),
-                    max(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER).as(MAX_ROUTE_TELEGRAM_NUMBER),
-                    groupConcatDistinct(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
-                        .orderBy(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
+                    min(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).as(MIN_ROUTE_TELEGRAM_NUMBER),
+                    max(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).as(MAX_ROUTE_TELEGRAM_NUMBER),
+                    groupConcatDistinct(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER)
+                        .orderBy(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER)
                         .separator("; ")
                         .as(PB_ROUTE_TELEGRAM_NUMBERS),
                     groupConcatDistinct(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION)
@@ -307,8 +307,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(PLAN_BATCHES)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
-                .leftJoin(TRANSPORTATION_ORDERS)
-                    .on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
+                .leftJoin(SHIPPING_DOCUMENTS)
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .leftJoin(COUNTERPARTIES)
                     .on(coalesce(PLAN_BATCHES.PRODUCER_ID, SHIPMENTS.REFINERY_ID).eq(COUNTERPARTIES.ID))
                 .leftJoin(previousAct)

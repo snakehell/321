@@ -22,7 +22,7 @@ import java.util.List;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus.COMPLETE;
 import static org.jooq.impl.DSL.falseCondition;
 
@@ -40,8 +40,8 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
         var query = jooq.create()
                 .select(PLAN_BATCHES.asterisk())
                 .from(PLAN_BATCHES)
-                .join(TRANSPORTATION_ORDERS)
-                .on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
+                .join(SHIPPING_DOCUMENTS)
+                .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .join(BUSINESS_OPERATIONS)
                 .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .leftJoin(SHIPMENT_CONDITIONS)
@@ -61,7 +61,7 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
 
         Condition condition = PLAN_BATCHES.CUSTOMER_ID.eq(loadingInstruction.getCustomer().getId())
                 .and(PLAN_BATCHES.READINESS_STATUS.eq(COMPLETE.name()))
-                .and(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER.isNotNull());
+                .and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull());
 
         LocalDate startRange = dateSince.withDayOfMonth(1).minusMonths(2);
         LocalDate endRange = YearMonth.from(dateTill).atEndOfMonth();

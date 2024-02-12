@@ -5,7 +5,7 @@ import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.RouteTelegramDocument;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.RouteTelegramDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +45,7 @@ public class RouteTelegramDocumentMergeStrategy
 
             routeTelegramDocument.setDocumentHeaderId(document.getHeader().getId());
             routeTelegramDocument.setRouteTelegramNumber(
-                    routeTelegramDocument.getTransportationOrder().getRouteTelegramNumber());
+                    routeTelegramDocument.getShippingDocument().getRouteTelegramNumber());
         } else {
             ConversionUtils.convertToInteger(dto.getDocumentTypeId())
                     .ifPresent(routeTelegramDocument::setDocumentTypeId);
@@ -63,7 +63,7 @@ public class RouteTelegramDocumentMergeStrategy
 
     //TODO: refactor
     private String buildFileName(RouteTelegramDocument routeTelegramDocument) {
-        return String.format("%s.txt", routeTelegramDocument.getTransportationOrder().getRouteTelegramNumber());
+        return String.format("%s.txt", routeTelegramDocument.getShippingDocument().getRouteTelegramNumber());
     }
 
     private UploadDocumentDto buildUploadDocument(String text, String fileName) {

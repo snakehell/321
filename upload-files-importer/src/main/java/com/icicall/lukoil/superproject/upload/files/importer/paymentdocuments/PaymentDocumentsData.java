@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
-import com.icicall.lukoil.superproject.application.transportationorders.DocumentsExtractor;
+import com.icicall.lukoil.superproject.application.shippingdocuments.DocumentsExtractor;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentDocument;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.Value;
 import org.springframework.util.StringUtils;
@@ -15,16 +15,16 @@ import java.util.Objects;
 
 @Value
 public class PaymentDocumentsData {
-    TransportationOrder transportationOrder;
+    ShippingDocument shippingDocument;
     Collection<PaymentDocument> paymentDocuments;
     Collection<PaymentDocument> updated;
 
-    public PaymentDocumentsData(TransportationOrder transportationOrder) {
-        this(transportationOrder, DocumentsExtractor.get(transportationOrder.getDocuments(), PaymentDocument.class));
+    public PaymentDocumentsData(ShippingDocument shippingDocument) {
+        this(shippingDocument, DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class));
     }
 
-    public PaymentDocumentsData(TransportationOrder transportationOrder, Collection<PaymentDocument> paymentDocuments) {
-        this.transportationOrder = transportationOrder;
+    public PaymentDocumentsData(ShippingDocument shippingDocument, Collection<PaymentDocument> paymentDocuments) {
+        this.shippingDocument = shippingDocument;
         this.paymentDocuments = paymentDocuments;
         this.updated = new ArrayList<>();
     }
@@ -48,7 +48,7 @@ public class PaymentDocumentsData {
 
     private PaymentDocument create(PaymentAssignmentDocumentDto dto) {
         PaymentDocument paymentDocument = new PaymentDocument();
-        paymentDocument.setTransportationOrder(transportationOrder);
+        paymentDocument.setShippingDocument(shippingDocument);
         paymentDocument.setDocumentTypeId(convert(dto.getDocumentTypeId()));
         return paymentDocument;
     }

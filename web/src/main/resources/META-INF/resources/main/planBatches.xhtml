@@ -790,22 +790,22 @@
                                     </p:commandLink>
                                 </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()
-                                                        and not empty item.lastUnloadedOrder
-                                                        and not empty item.lastUnloadedOrder.paymentAssignmentNumber}">
+                                                        and not empty item.shippingDocument
+                                                        and not empty item.shippingDocument.paymentAssignmentNumber}">
                                     <p:commandLink value="#{applicationBundle['paymentAssignment']} - #{applicationBundle['sendToLukoil']}"
                                                    process="@this"
                                                    partialSubmit="true"
-                                                   action="#{planBatchesManager.exportPaymentAssignment(item.lastUnloadedOrder.id)}">
+                                                   action="#{planBatchesManager.exportPaymentAssignment(item.shippingDocument.id)}">
                                         <i class="fa fa-paper-plane-o"/>
                                     </p:commandLink>
                                 </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()
-                                                        and not empty item.lastUnloadedOrder
-                                                        and not empty item.lastUnloadedOrder.routeTelegramNumber}">
+                                                        and not empty item.shippingDocument
+                                                        and not empty item.shippingDocument.routeTelegramNumber}">
                                     <p:commandLink value="#{applicationBundle['routeTelegram']} - #{applicationBundle['sendToLukoil']}"
                                                    process="@this"
                                                    partialSubmit="true"
-                                                   action="#{planBatchesManager.exportRouteTelegram(item.lastUnloadedOrder.id)}">
+                                                   action="#{planBatchesManager.exportRouteTelegram(item.shippingDocument.id)}">
                                         <i class="fa fa-paper-plane-o"/>
                                     </p:commandLink>
                                 </li>
@@ -836,7 +836,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.paymentAssignmentTransferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{not empty item.paymentAssignmentTransferStatus}"
-                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getPaymentAssignmentRequestHistory(item.lastUnloadedOrder.id))}"
+                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getPaymentAssignmentRequestHistory(item.shippingDocument.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.paymentAssignmentTransferStatus.styleClass}"/>
                             </i:popupHandle>
@@ -851,7 +851,7 @@
                                            title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.routeTelegramTransferStatus)}"
                                            styleClass="btn-flat"
                                            rendered="#{not empty item.routeTelegramTransferStatus}"
-                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getRouteTelegramRequestHistory(item.lastUnloadedOrder.id))}"
+                                           listener="#{requestHistoryPopup.prepare(planBatchesManager.getRouteTelegramRequestHistory(item.shippingDocument.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.routeTelegramTransferStatus.styleClass}"/>
                             </i:popupHandle>
@@ -1013,32 +1013,32 @@
                                   headerText="#{applicationBundle['paymentAssignmentNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentNumber')}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.lastUnloadedOrder.paymentAssignmentNumber}">
-                            <h:outputText value="#{item.lastUnloadedOrder.paymentAssignmentNumber}"/>
+                                  sortBy="#{item.shippingDocument.paymentAssignmentNumber}">
+                            <h:outputText value="#{item.shippingDocument.paymentAssignmentNumber}"/>
                         </p:column>
 
                         <p:column id="paymentAssignmentDate"
                                   headerText="#{applicationBundle['paymentAssignmentDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.lastUnloadedOrder.paymentAssignmentDate}">
-                            <h:outputText value="#{item.lastUnloadedOrder.paymentAssignmentDate}"/>
+                                  sortBy="#{item.shippingDocument.paymentAssignmentDate}">
+                            <h:outputText value="#{item.shippingDocument.paymentAssignmentDate}"/>
                         </p:column>
 
                         <p:column id="routeTelegramNumber"
                                   headerText="#{applicationBundle['routeTelegramNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('routeTelegramNumber')}"
                                   styleClass="number #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.lastUnloadedOrder.routeTelegramNumber}">
-                            <h:outputText value="#{item.lastUnloadedOrder.routeTelegramNumber}"/>
+                                  sortBy="#{item.shippingDocument.routeTelegramNumber}">
+                            <h:outputText value="#{item.shippingDocument.routeTelegramNumber}"/>
                         </p:column>
 
                         <p:column id="routeTelegramDate"
                                   headerText="#{applicationBundle['routeTelegramDate']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('routeTelegramDate')}"
                                   styleClass="date #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.lastUnloadedOrder.routeTelegramDate}">
-                            <h:outputText value="#{item.lastUnloadedOrder.routeTelegramDate}"/>
+                                  sortBy="#{item.shippingDocument.routeTelegramDate}">
+                            <h:outputText value="#{item.shippingDocument.routeTelegramDate}"/>
                         </p:column>
 
                         <p:column id="headVolume"

@@ -14,8 +14,6 @@ public interface TransportationOrders {
 
     Optional<TransportationOrder> find(TransportationOrderSearchCriteria searchCriteria);
 
-    TransportationOrder get(UUID id);
-
     TransportationOrder add(TransportationOrder transportationOrder);
 
     Collection<TransportationOrder> getAll(@NonNull TransportationOrderSearchCriteria searchCriteria);
@@ -25,8 +23,6 @@ public interface TransportationOrders {
     int getNextOutgoingNumber(CargoType cargoType);
 
     Optional<TransportationOrder> findLastLinkedTransportationOrder(@NonNull Integer planBatchId);
-
-    Optional<TransportationOrder> findTransportationOrderBy(@NonNull String servicePaymentId);
 
     Optional<Integer> findMaxChangeNumberFromRelatedOrder(@NonNull Integer outgoingNumber,
                                                           @NonNull LocalDate shippingPeriod);

@@ -7,10 +7,8 @@ import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
-import com.icicall.lukoil.superproject.common.web.planbatches.PipeTransportation;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
-import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,8 +21,6 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.Comparator;
-import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -32,7 +28,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class TransportationOrderDto implements Serializable, Identifiable<UUID>, PipeTransportation {
+public class TransportationOrderDto implements Serializable, Identifiable<UUID> {
     @EqualsAndHashCode.Include
     UUID id;
     @ToString.Exclude
@@ -66,47 +62,12 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID>,
     String executive;
     String executivePhoneNumber;
     UUID uploadDocumentHeaderId;
-    StatusDto status;
-    String paymentAssignmentNumber;
-    LocalDate paymentAssignmentDate;
-    String routeTelegramNumber;
-    LocalDate routeTelegramDate;
-    RouteDto route;
     String portPositionNumber;
     LocalDate shippingDateSince;
     LocalDate shippingDateTill;
-    boolean deleted;
-    List<OrderServiceDto> services;
     TransportationOrderType transportationOrderType;
     CompoundType compoundType;
     String scheduleOwnerName;
     TransportationOrderDto previousTransportationOrder;
-    List<DocumentDto> documents;
-    BigDecimal reconciliationRouteTelegramMass;
-    BigDecimal reconciliationActualMass;
     String monthlyRequestNumber;
-
-    @Override
-    public BigDecimal getQuantityIn() {
-        if (services == null || services.isEmpty()) {
-            return null;
-        }
-        return services.stream()
-                .min(Comparator.comparing(OrderServiceDto::getProviderSerialNumber)
-                        .thenComparing(OrderServiceDto::getServiceSerialNumber))
-                .map(OrderServiceDto::getQuantityIn)
-                .orElse(null);
-    }
-
-    @Override
-    public BigDecimal getQuantityOut() {
-        if (services == null || services.isEmpty()) {
-            return null;
-        }
-        return services.stream()
-                .max(Comparator.comparing(OrderServiceDto::getProviderSerialNumber)
-                        .thenComparing(OrderServiceDto::getServiceSerialNumber))
-                .map(OrderServiceDto::getQuantityOut)
-                .orElse(null);
-    }
 }

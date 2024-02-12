@@ -8,12 +8,12 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
@@ -146,8 +146,8 @@ public class LoadingInstructionEditor {
 
         details.sort(comparing(TankerloadPositionDto::getBillOfLadingPlanNumber, nullsLast(Integer::compareTo))
                 .thenComparing(pos ->
-                                extractField(pos.getPlanBatch().getTransportationOrder(),
-                                        TransportationOrderDto::getRouteTelegramNumber),
+                                extractField(pos.getPlanBatch().getShippingDocument(),
+                                        ShippingDocumentDto::getRouteTelegramNumber),
                         nullsLast(naturalOrder())));
 
         alreadyExistingPositions.addAll(details);
@@ -290,14 +290,14 @@ public class LoadingInstructionEditor {
     }
 
     public String getPlanBatchFormattedValue(PlanBatchDto planBatch) {
-        if (planBatch.getTransportationOrder() != null
-                && StringUtils.hasText(planBatch.getTransportationOrder().getRouteTelegramNumber())) {
+        if (planBatch.getShippingDocument() != null
+                && StringUtils.hasText(planBatch.getShippingDocument().getRouteTelegramNumber())) {
 
-            TransportationOrderDto transportationOrder = planBatch.getTransportationOrder();
+            ShippingDocumentDto shippingDocument = planBatch.getShippingDocument();
             return MessageFormat.format(loadingInstructionsBundle.getString("planBatchLabel"),
-                    transportationOrder.getRouteTelegramNumber(),
-                    DateUtils.getDateFormatter().format(transportationOrder.getRouteTelegramDate()),
-                    FormatUtils.formatDecimalValue("#,##0.####", transportationOrder.getQuantityIn()));
+                    shippingDocument.getRouteTelegramNumber(),
+                    DateUtils.getDateFormatter().format(shippingDocument.getRouteTelegramDate()),
+                    FormatUtils.formatDecimalValue("#,##0.####", shippingDocument.getQuantityIn()));
         }
 
         return planBatch.getId().toString();

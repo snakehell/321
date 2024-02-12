@@ -1,0 +1,59 @@
+package com.icicall.lukoil.superproject.common.web.shippingdocuments;
+
+import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.planbatches.PipeTransportation;
+import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+
+@Data
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class ShippingDocumentDto implements Serializable, Identifiable<UUID>, PipeTransportation {
+    @EqualsAndHashCode.Include
+    UUID id;
+    String orderNumber;
+    StatusDto status;
+    String paymentAssignmentNumber;
+    LocalDate paymentAssignmentDate;
+    String routeTelegramNumber;
+    LocalDate routeTelegramDate;
+    RouteDto route;
+    BigDecimal reconciliationRouteTelegramMass;
+    BigDecimal reconciliationActualMass;
+    boolean deleted;
+    List<OrderServiceDto> services;
+    List<DocumentTextDto> texts;
+
+    @Override
+    public BigDecimal getQuantityIn() {
+        if (services == null || services.isEmpty()) {
+            return null;
+        }
+        return services.stream()
+                .min(Comparator.comparing(OrderServiceDto::getProviderSerialNumber)
+                        .thenComparing(OrderServiceDto::getServiceSerialNumber))
+                .map(OrderServiceDto::getQuantityIn)
+                .orElse(null);
+    }
+
+    @Override
+    public BigDecimal getQuantityOut() {
+        if (services == null || services.isEmpty()) {
+            return null;
+        }
+        return services.stream()
+                .max(Comparator.comparing(OrderServiceDto::getProviderSerialNumber)
+                        .thenComparing(OrderServiceDto::getServiceSerialNumber))
+                .map(OrderServiceDto::getQuantityOut)
+                .orElse(null);
+    }
+}

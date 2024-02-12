@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.upload.files.importer;
 
 import com.icicall.ideal.integrator.importer.api.Config;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
@@ -11,7 +11,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceSaveStrategy;
@@ -32,8 +32,8 @@ import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.Ser
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
-import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderMergeStrategy;
-import com.icicall.lukoil.superproject.upload.files.importer.transportationorders.TransportationOrderSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.shippingdocuments.ShippingDocumentMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.shippingdocuments.ShippingDocumentSearchStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActValidationStrategy;
 import lombok.AccessLevel;
@@ -52,9 +52,9 @@ import java.util.Optional;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class UploadDocumentsImportConfig {
-    TransportationOrderSearchStrategy transportationOrderSearchStrategy;
-    TransportationOrderMergeStrategy transportationOrderMergeStrategy;
-    TransportationOrderService transportationOrderService;
+    ShippingDocumentSearchStrategy shippingDocumentSearchStrategy;
+    ShippingDocumentMergeStrategy shippingDocumentMergeStrategy;
+    ShippingDocumentService shippingDocumentService;
     RouteSearchStrategy routeSearchStrategy;
     RouteMergeStrategy routeMergeStrategy;
     RouteSaveStrategy routeSaveStrategy;
@@ -74,12 +74,12 @@ public class UploadDocumentsImportConfig {
     TransshipmentActMergeStrategy transshipmentActMergeStrategy;
     TransshipmentActService transshipmentActService;
 
-    public Config<OrderDto, TransportationOrder> transportationOrderImportConfiguration() {
+    public Config<OrderDto, ShippingDocument> shippingDocumentImportConfiguration() {
         return new Config<>((dto, status) -> {},
-                transportationOrderSearchStrategy,
+                shippingDocumentSearchStrategy,
                 () -> null,
-                transportationOrderMergeStrategy,
-                (entity, status) -> Optional.of(transportationOrderService.save(entity)));
+                shippingDocumentMergeStrategy,
+                (entity, status) -> Optional.of(shippingDocumentService.save(entity)));
     }
 
     public Config<Collection<TariffSectionDto>, Route> routeSectionImportConfiguration() {
