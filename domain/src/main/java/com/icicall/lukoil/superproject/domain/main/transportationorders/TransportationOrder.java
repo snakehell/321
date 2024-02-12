@@ -426,4 +426,10 @@ public class TransportationOrder {
      */
     @Column(name = "closure_quantity")
     BigDecimal closureQuantity;
+
+    /**
+     * Номер месячной заявки.
+     */
+    @Column(name = "monthly_request_number")
+    String monthlyRequestNumber;
 }

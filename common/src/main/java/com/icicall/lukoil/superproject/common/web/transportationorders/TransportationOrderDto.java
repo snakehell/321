@@ -84,6 +84,7 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID>,
     List<DocumentDto> documents;
     BigDecimal reconciliationRouteTelegramMass;
     BigDecimal reconciliationActualMass;
+    String monthlyRequestNumber;
 
     @Override
     public BigDecimal getQuantityIn() {

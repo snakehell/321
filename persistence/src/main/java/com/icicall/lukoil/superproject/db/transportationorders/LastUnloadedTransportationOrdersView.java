@@ -48,7 +48,8 @@ public class LastUnloadedTransportationOrdersView {
                         .as(MAX_CHANGE_NUMBER),
                 TRANSPORTATION_ORDERS.TRANSPORTATION_ORDER_TYPE.as(TRANSPORTATION_ORDER_TYPE),
                 TRANSPORTATION_ORDERS.OUTGOING_NUMBER,
-                TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)
+                TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE,
+                TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER)
                 .from(TRANSPORTATION_ORDERS);
 
         return select(
@@ -68,7 +69,8 @@ public class LastUnloadedTransportationOrdersView {
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDER_TYPE),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
-                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
+                lastUnloadedOrders.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER)
         )
                 .from(lastUnloadedOrders)
                 .where(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.SERIAL_NUMBER)
@@ -105,6 +107,7 @@ public class LastUnloadedTransportationOrdersView {
                         transportationOrderTypeConverter))
                 .outgoingNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER)))
                 .outgoingNumberDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)))
+                .monthlyRequestNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER)))
                 .build();
     }
 }

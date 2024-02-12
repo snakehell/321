@@ -76,7 +76,8 @@
                                     <h:outputText rendered="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CORRECTION}"
                                                   value="#{applicationBundle['outgoingNumberShort']}: " styleClass="label"/>
                                     <h:outputText rendered="#{transportationOrderMultiplePlacementPopup.operationType == OperationType.CORRECTION}"
-                                                  value="#{transportationOrderMultiplePlacementPopup.getOutgoingNumberDescription(item)}"/>
+                                                  value="#{transportationOrderMultiplePlacementPopup.getOutgoingNumberDescription(item)} "/>
+                                    <h:outputText value="#{applicationBundle['monthlyRequestNumber']}: " styleClass="label"/> #{item.monthlyRequestNumber}
                                 </p:column>
                             </p:headerRow>
                             <p:column styleClass="action">

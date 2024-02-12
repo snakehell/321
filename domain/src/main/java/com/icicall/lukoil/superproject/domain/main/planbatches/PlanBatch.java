@@ -471,6 +471,12 @@ public class PlanBatch {
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<PlanBatchCode> codes = new HashSet<>();
 
+    /**
+     * Номер месячной заявки.
+     */
+    @Column(name = "monthly_request_number")
+    String monthlyRequestNumber;
+
     public void setSubsoilTractVolumes(Collection<SubsoilTractVolume> subsoilTractVolumes) {
         this.subsoilTractVolumes.clear();
 
