@@ -1,0 +1,3 @@
+alter table transportation_order_integration_request_statuses rename to shipping_document_integration_request_statuses;
+alter table shipping_document_integration_request_statuses
+    rename constraint transportation_order_integration_request_statuses_pk to shipping_document_integration_request_statuses_pk;
