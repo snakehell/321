@@ -536,6 +536,12 @@
             <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
                          value="#{planBatch.attorneyRepresentative}"
                          styleClass="col s12 m6"/>
+
+            <i:inputText label="#{applicationBundle['monthlyRequestNumber']}"
+                         value="#{planBatch.monthlyRequestNumber}"
+                         rendered="#{planBatch.businessOperation.transportable}"
+                         required="#{planBatchEditor.complete}"
+                         styleClass="col s12 m6"/>
         </div>
 
             <div class="editor-block">

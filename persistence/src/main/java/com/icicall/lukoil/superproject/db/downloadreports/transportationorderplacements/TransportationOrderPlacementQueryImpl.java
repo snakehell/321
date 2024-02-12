@@ -104,6 +104,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         CONSIGNOR.NAME,
                         TARIFF_PAYER.NAME,
                         PLAN_BATCHES.HEAD_LOSS_CALCULATED,
+                        PLAN_BATCHES.MONTHLY_REQUEST_NUMBER,
                         availableMtrClasses.field(CARGO_TYPE),
                         lastUnloadedOrdersTable.field(ID),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.SHIPPING_PERIOD),
@@ -118,6 +119,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER),
                         field(exists(modifiedPlanBatchesView)).as(MODIFIED)
                 )
                 .from(PLAN_BATCHES)
@@ -160,10 +162,12 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         TransportationOrderDto lastUnloadedOrder = buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
                 transportationOrderTypeConverter);
         Integer outgoingNumber = extractField(lastUnloadedOrder, TransportationOrderDto::getOutgoingNumber);
+        String monthlyRequestNumber = row.get(PLAN_BATCHES.MONTHLY_REQUEST_NUMBER);
 
         return PlanBatchOrderPlacementDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
                 .planBatchType(planBatchType)
+                .outgoingNumber(outgoingNumber)
                 .readinessStatus(readinessStatus)
                 .volume(row.get(PLAN_BATCHES.QUANTITY_NET))
                 .cargoName(buildCargoName(row, cargoType))
@@ -175,8 +179,9 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .tariffPayer(row.get(TARIFF_PAYER.NAME))
                 .headLossCalculated(row.get(PLAN_BATCHES.HEAD_LOSS_CALCULATED))
                 .lastUnloadedOrder(lastUnloadedOrder)
-                .groupKey(buildGroupKey(row, outgoingNumber))
+                .groupKey(buildGroupKey(row, outgoingNumber, monthlyRequestNumber))
                 .modified(row.get(MODIFIED))
+                .monthlyRequestNumber(monthlyRequestNumber)
                 .build();
     }
 
@@ -188,12 +193,15 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         return row.get(MATERIAL_TECHNICAL_RESOURCES.NAME);
     }
 
-    private PlanBatchOrderPlacementGroupRow buildGroupKey(Record row, Integer outgoingNumber) {
+    private PlanBatchOrderPlacementGroupRow buildGroupKey(Record row,
+                                                          Integer outgoingNumber,
+                                                          String monthlyRequestNumber) {
         return new PlanBatchOrderPlacementGroupRow(
                 row.get(CONSIGNOR.NAME),
                 row.get(TARIFF_PAYER.NAME),
                 row.get(PLAN_BATCHES.HEAD_LOSS_CALCULATED),
-                outgoingNumber);
+                outgoingNumber,
+                monthlyRequestNumber);
     }
 
     private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria,

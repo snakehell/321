@@ -4,6 +4,7 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.transportationorders.MultipleTransportationOrderHasSameMonthRequestNumberQuery;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
@@ -61,6 +62,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final PlanBatchService planBatchService;
     final TransportationOrderPlacementService orderPlacementService;
     final TransportationOrderPlacementQuery orderPlacementQuery;
+    final MultipleTransportationOrderHasSameMonthRequestNumberQuery transportationOrderHasSameMonthRequestNumberQuery;
     final TransportationOrderPlacementExcelExporter orderPlacementExporter;
     final TransportationOrderPlacementProcessor placementProcessor;
     final ResourceBundle transportationOrderPlacementBundle;
@@ -256,18 +258,27 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     private String getValidationMessage() {
-        String result = null;
-
         List<PlanBatchOrderPlacementDto> selectedPlanBatches = getSelectedPlanBatches();
         if (CollectionUtils.isEmpty(selectedPlanBatches)) {
-            result = messagesBundle.getString("needChooseAtLeastOnePlanBatch");
+            return messagesBundle.getString("needChooseAtLeastOnePlanBatch");
         }
 
         if (isPresentInconsistentField(selectedPlanBatches)) {
-            result = messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups");
+            return messagesBundle.getString("selectedPlanBatchesAreInDifferentGroups");
         }
 
-        return result;
+        if (operationType == TransportationOrderOperationType.CORRECTION) {
+            var differentMonthlyRequestNumbers = selectedPlanBatches.stream()
+                    .limit(1)
+                    .map(PlanBatchOrderPlacementDto::getOutgoingNumber)
+                    .noneMatch(transportationOrderHasSameMonthRequestNumberQuery::perform);
+
+            if (differentMonthlyRequestNumbers) {
+                return messagesBundle.getString("allPlanBatchesFromFirstMultipleOrderMustHaveSameMonthRequestNumber");
+            }
+        }
+
+        return null;
     }
 
     private boolean isPresentInconsistentField(List<PlanBatchOrderPlacementDto> planBatches) {

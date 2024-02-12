@@ -244,6 +244,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER),
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         SALES_PLACES.NAME,

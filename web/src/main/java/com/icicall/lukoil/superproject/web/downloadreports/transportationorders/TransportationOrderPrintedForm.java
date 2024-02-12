@@ -364,6 +364,12 @@ public class TransportationOrderPrintedForm {
          */
         @Builder.Default
         String previousOrderOutgoingDate = DEFAULT_VALUE;
+
+        /**
+         * Номер месячной заявки.
+         */
+        @Builder.Default
+        String monthlyRequestNumber = DEFAULT_VALUE;
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

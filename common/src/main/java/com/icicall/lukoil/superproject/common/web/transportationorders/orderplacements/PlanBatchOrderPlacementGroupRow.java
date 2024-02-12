@@ -15,16 +15,21 @@ public class PlanBatchOrderPlacementGroupRow {
     private final boolean headLossCalculated;
     @EqualsAndHashCode.Include
     private final Integer transportationOrderOutgoingNumber;
+    @EqualsAndHashCode.Include
+    private final String monthlyRequestNumber;
+
     @Setter
     private boolean checkedGroup;
 
     public PlanBatchOrderPlacementGroupRow(String consignor,
                                            String tariffPayer,
                                            boolean headLossCalculated,
-                                           Integer transportationOrderOutgoingNumber) {
+                                           Integer transportationOrderOutgoingNumber,
+                                           String monthlyRequestNumber) {
         this.consignor = consignor;
         this.tariffPayer = tariffPayer;
         this.headLossCalculated = headLossCalculated;
         this.transportationOrderOutgoingNumber = transportationOrderOutgoingNumber;
+        this.monthlyRequestNumber = monthlyRequestNumber;
     }
 }

@@ -33,8 +33,9 @@ public class PlanBatchOrderPlacementDto {
     String consignor;
     String tariffPayer;
     boolean headLossCalculated;
-    String outgoingNumber;
+    Integer outgoingNumber;
     TransportationOrderDto lastUnloadedOrder;
+    String monthlyRequestNumber;
     boolean modified;
 
     boolean selected;

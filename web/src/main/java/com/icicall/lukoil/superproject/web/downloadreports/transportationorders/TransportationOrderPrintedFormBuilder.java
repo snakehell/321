@@ -85,7 +85,8 @@ public class TransportationOrderPrintedFormBuilder {
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .currentDate(getDateFormatter().format(LocalDate.now()))
-                .outgoingNumberFull(buildOutgoingNumberFull(cargoType, transportationOrder));
+                .outgoingNumberFull(buildOutgoingNumberFull(cargoType, transportationOrder))
+                .monthlyRequestNumber(transportationOrder.getMonthlyRequestNumber());
 
         if (transportationOrder.getTransportationOrderType() == TransportationOrderType.MULTIPLE) {
             var prevOrder = holder.getOrderWithPreviousChangeNumber();

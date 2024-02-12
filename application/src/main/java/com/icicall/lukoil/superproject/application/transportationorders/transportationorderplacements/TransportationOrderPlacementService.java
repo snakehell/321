@@ -123,6 +123,7 @@ public class TransportationOrderPlacementService {
                 .notes(planBatch.getNote())
                 .compoundType(planBatch.getCompoundType())
                 .scheduleOwnerName(planBatch.getScheduleOwnerName())
+                .monthlyRequestNumber(planBatch.getMonthlyRequestNumber())
                 .planBatch(planBatch);
 
         if (linkedTransportationOrder != null) {
@@ -165,6 +166,7 @@ public class TransportationOrderPlacementService {
         String executivePhoneNumber = extractField(userPresentation, LocalUserPresentation::getPhoneNumber);
 
         var builder = TransportationOrderDto.builder()
+                .monthlyRequestNumber(planBatch.getMonthlyRequestNumber())
                 .number(properties.getNumber())
                 .consignor(planBatch.getConsignor())
                 .transportationContract(planBatch.getTransportationContract())
