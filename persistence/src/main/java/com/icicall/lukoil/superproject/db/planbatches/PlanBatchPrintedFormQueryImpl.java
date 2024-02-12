@@ -64,16 +64,16 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITI
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.HEAD_VALUE;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.TAIL_VALUE;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.buildPipeTransportationValues;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.DEPARTURE_POINT;
-import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.HEAD_VALUE;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.PURCHASE_CONTRACTS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.SALES_CONTRACTS;
-import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.TAIL_VALUE;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.TEMPORARY_CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.TRANSPORTATION_CONTRACTS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.VALUE;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
-import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildPipeTransportationValuesSelect;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
@@ -120,7 +120,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 row(TransferStatus.UNAVAILABLE.name()))
                 .as("defaultStatuses", STATUS.getName());
         val lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
-        val pipeTransportationValues = buildPipeTransportationValuesSelect(lastUnloadedOrdersTable.field(ID));
+        val pipeTransportationValues = buildPipeTransportationValues(lastUnloadedOrdersTable.field(ID));
         val currentPaymentAssignmentRequestStatus =
                 buildCurrentRequestStatus(lastUnloadedOrdersTable.field(ID).cast(String.class),
                         DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
@@ -370,7 +370,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
     }
 
     private Select<? extends Record> buildSumAgentOut() {
-        val pipeTransportationValues = buildPipeTransportationValuesSelect(TRANSPORTATION_ORDERS.ID);
+        val pipeTransportationValues = buildPipeTransportationValues(TRANSPORTATION_ORDERS.ID);
 
         return select(sum(TAIL_VALUE).as(SUM_AGENT_OUT))
                 .from(RELATED_PLAN_BATCHES)
