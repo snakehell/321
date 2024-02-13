@@ -270,8 +270,9 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         if (operationType == TransportationOrderOperationType.CORRECTION) {
             var differentMonthlyRequestNumbers = selectedPlanBatches.stream()
                     .limit(1)
-                    .map(PlanBatchOrderPlacementDto::getOutgoingNumber)
-                    .noneMatch(transportationOrderHasSameMonthRequestNumberQuery::perform);
+                    .map(PlanBatchOrderPlacementDto::getLastUnloadedOrder)
+                    .noneMatch(lastOrder -> transportationOrderHasSameMonthRequestNumberQuery.perform(
+                            lastOrder.getOutgoingNumber(), lastOrder.getNumber()));
 
             if (differentMonthlyRequestNumbers) {
                 return messagesBundle.getString("allPlanBatchesFromFirstMultipleOrderMustHaveSameMonthRequestNumber");

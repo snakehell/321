@@ -163,7 +163,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
         return PlanBatchOrderPlacementDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
                 .planBatchType(planBatchType)
-                .outgoingNumber(outgoingNumber)
                 .readinessStatus(readinessStatus)
                 .volume(row.get(PLAN_BATCHES.QUANTITY_NET))
                 .cargoName(buildCargoName(row, cargoType))
