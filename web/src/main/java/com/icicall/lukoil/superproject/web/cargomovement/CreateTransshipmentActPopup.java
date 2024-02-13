@@ -64,7 +64,6 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -365,8 +364,7 @@ public class CreateTransshipmentActPopup implements Serializable {
                     .cargoType(cargoType)
                     .transshipmentPoint(operationPoint)
                     .material(mtr)
-                    .dateSince(date.minusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
-                    .dateTill(date.plusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
+                    .date(date)
                     .draft(false)
                     .build();
 

@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
-
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
@@ -14,6 +13,7 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 import static java.util.stream.Collectors.joining;
 
@@ -51,6 +51,7 @@ public class PlanBatchPrintedForm {
     BigDecimal volumeTon;
     BigDecimal sumTail;
     String departurePointName;
+    UUID tankerloadId;
     String loadingOrderPosition;
     LocalDate shippingDateSince;
     LocalDate shippingDateTill;
@@ -84,12 +85,11 @@ public class PlanBatchPrintedForm {
 
     @SuppressWarnings("unused")
     public String getNominationPositionName() {
-        if (shippingDateSince == null || shippingDateTill == null) {
+        if (tankerloadId == null) {
             return "";
         }
 
-        String dateInterval = DateUtils
-                .getDateInterval(shippingDateSince, shippingDateTill);
+        String dateInterval = DateUtils.getDateInterval(shippingDateSince, shippingDateTill);
 
         if (StringUtils.isBlank(loadingOrderPosition)) {
             return dateInterval;

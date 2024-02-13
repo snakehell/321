@@ -67,9 +67,9 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
                 .select()
                 .from(TANKERLOAD_POSITIONS)
                 .join(TANKERLOADS)
-                .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
+                    .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
                 .leftJoin(TANKERS)
-                .on(TANKERS.ID.eq(TANKERLOADS.TANKER_ID))
+                    .on(TANKERS.ID.eq(TANKERLOADS.TANKER_ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, TankerloadPosition.class);
     }
@@ -81,7 +81,7 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
      * currentTankerloadPositionId, если такая имеется в результирующей выборке
      *
      * @param searchCriteria Условия поиска
-     * @return               Позиция номинации.
+     * @return Позиция номинации.
      */
     @Override
     public Optional<TankerloadPosition> getSuitableTankerloadPosition(
@@ -100,7 +100,7 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
                 .select(TANKERLOAD_POSITIONS.asterisk())
                 .from(TANKERLOAD_POSITIONS)
                 .join(tankerloadPositionIds)
-                .on(tankerloadPositionIds.field(ID).eq(TANKERLOAD_POSITIONS.ID))
+                    .on(tankerloadPositionIds.field(ID).eq(TANKERLOAD_POSITIONS.ID))
                 .where(condition);
 
         if (currentTankerloadPositionId != null) {
@@ -116,23 +116,18 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         return select(TANKERLOAD_POSITIONS.ID.as(ID), count().over().as(COUNT))
                 .from(TANKERLOAD_POSITIONS)
                 .join(TANKERLOADS)
-                .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
+                    .on(TANKERLOADS.ID.eq(TANKERLOAD_POSITIONS.TANKERLOAD_ID))
                 .leftJoin(TANKERS)
-                .on(TANKERS.ID.eq(TANKERLOADS.TANKER_ID))
+                    .on(TANKERS.ID.eq(TANKERLOADS.TANKER_ID))
                 .where(buildCondition(searchCriteria));
     }
 
     private Condition buildCondition(@NonNull TankerloadPositionsSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
-        LocalDate dateSince = searchCriteria.getDateSince();
-        if (dateSince != null) {
-            condition = condition.and(TANKERLOADS.SHIPPING_DATE_SINCE.ge(dateSince));
-        }
-
-        LocalDate dateTill = searchCriteria.getDateTill();
-        if (dateTill != null) {
-            condition = condition.and(TANKERLOADS.SHIPPING_DATE_SINCE.le(dateTill));
+        LocalDate date = searchCriteria.getDate();
+        if (date != null) {
+            condition = condition.and(buildDateCondition(date));
         }
 
         if (searchCriteria.getMaterial() != null) {
@@ -183,11 +178,7 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         }
 
         if (transshipmentAct.getDate() != null) {
-            LocalDate dateSince = transshipmentAct.getDate().minusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS);
-            LocalDate dateTill = transshipmentAct.getDate().plusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS);
-
-            condition = condition.and(TANKERLOADS.SHIPPING_DATE_SINCE.ge(dateSince))
-                    .and(TANKERLOADS.SHIPPING_DATE_SINCE.le(dateTill));
+            condition = condition.and(buildDateCondition(transshipmentAct.getDate()));
         }
 
         if (transshipmentAct.getTransshipmentPoint() != null) {
@@ -200,6 +191,17 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
         }
 
         return condition;
+    }
+
+    private Condition buildDateCondition(LocalDate date) {
+        LocalDate month = date.withDayOfMonth(1);
+
+        return (TANKERLOADS.TRANSFERRING.isFalse()
+                .and(TANKERLOADS.SHIPPING_DATE_SINCE.ge(date.minusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS)))
+                .and(TANKERLOADS.SHIPPING_DATE_SINCE.le(date.plusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))))
+                .or(TANKERLOADS.TRANSFERRING.isTrue()
+                        .and(TANKERLOADS.PLAN_BATCH_SINCE.le(month))
+                        .and(TANKERLOADS.PLAN_BATCH_TILL.ge(month)));
     }
 
     @Override

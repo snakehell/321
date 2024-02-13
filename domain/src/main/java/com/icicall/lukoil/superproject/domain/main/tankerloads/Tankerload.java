@@ -28,6 +28,7 @@ import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -136,6 +137,26 @@ public class Tankerload {
      */
     @Column(name = "deleted", nullable = false)
     boolean deleted;
+
+    /**
+     * Партия с.
+     */
+    @Column(name = "plan_batch_since", nullable = false, columnDefinition = "date")
+    @NotNull
+    YearMonth planBatchSince;
+
+    /**
+     * Партия по.
+     */
+    @Column(name = "plan_batch_till", nullable = false, columnDefinition = "date")
+    @NotNull
+    YearMonth planBatchTill;
+
+    /**
+     * Признак переходящей номинации.
+     */
+    @Column(name = "transferring", nullable = false)
+    boolean transferring;
 
     /**
      * Список связанных партий отгрузок.

@@ -65,7 +65,7 @@
                      label="#{applicationBundle['loadingOrderPosition']}"
                      value="#{tankerload.loadingOrderPosition}"
                      disabled="#{tankerloadEditor.activeTabIndex eq 1}"
-                     styleClass="col s12 m6">
+                     styleClass="col s12 m3">
             <p:ajax event="change"
                     process="@this"
                     update="@this
@@ -74,6 +74,20 @@
                     partialSubmit="true"/>
         </i:inputText>
 
+        <i:selectBooleanCheckbox value="#{tankerload.transferring}"
+                                 label="#{applicationBundle['transferring']}"
+                                 styleClass="col s12 m3">
+            <p:ajax event="change"
+                    process="@this"
+                    listener="#{tankerloadEditor.onTransferringChange()}"
+                    update="@this
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:sinceDate
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:tillDate
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchSince
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchTill"
+                    partialSubmit="true"/>
+        </i:selectBooleanCheckbox>
+
         <i:inputText label="#{applicationBundle['berth']}"
                      value="#{tankerload.berth}"
                      styleClass="col s12 m6"/>
@@ -81,30 +95,32 @@
         <i:datepicker id="sinceDate"
                       label="#{applicationBundle['shippingDate']}, #{applicationBundle['sinceLowerCase']}"
                       value="#{tankerload.shippingDateSince}"
-                      required="true"
+                      required="#{not tankerload.transferring}"
                       styleClass="col s12 m3">
             <p:ajax event="change"
-                    process="@this"
-                    listener="#{tankerloadEditor.updateInstructionDependentFields()}"
+                    process="@this sinceDate"
+                    listener="#{tankerloadEditor.onShippingDateSinceChange()}"
                     ignoreComponentNotFound="true"
-                    update="@this sinceDate
+                    update="@this
                             tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
+                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable
+                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchSince"
                     partialSubmit="true"/>
         </i:datepicker>
 
         <i:datepicker id="tillDate"
                       label="#{applicationBundle['shippingDate']}, #{applicationBundle['tillLowerCase']}"
                       value="#{tankerload.shippingDateTill}"
-                      required="true"
+                      required="#{not tankerload.transferring}"
                       styleClass="col s12 m3">
             <p:ajax event="change"
-                    process="@this"
-                    listener="#{tankerloadEditor.updateInstructionDependentFields()}"
+                    process="@this tillDate"
+                    listener="#{tankerloadEditor.onShippingDateTillChange()}"
                     ignoreComponentNotFound="true"
                     update="@this tillDate
                             tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
+                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable
+                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchTill"
                     partialSubmit="true"/>
         </i:datepicker>
 
@@ -112,6 +128,32 @@
                       value="#{tankerloadEditor.actualLoadingDate}"
                       disabled="true"
                       styleClass="col s12 m6"/>
+
+        <i:yearMonthChooser id="planBatchSince"
+                            label="#{applicationBundle['planBatchSince']}"
+                            value="#{tankerload.planBatchSince}"
+                            disabled="#{not tankerload.transferring}"
+                            onChange="onPlanBatchSinceChange()"
+                            styleClass="col s12 m3"/>
+
+        <p:remoteCommand name="onPlanBatchSinceChange"
+                         process="@this planBatchSince"
+                         actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
+                         update="planBatchSince"
+                         partialSubmit="true"/>
+
+        <i:yearMonthChooser id="planBatchTill"
+                            label="#{applicationBundle['planBatchTill']}"
+                            value="#{tankerload.planBatchTill}"
+                            disabled="#{not tankerload.transferring}"
+                            onChange="onPlanBatchTillChange()"
+                            styleClass="col s12 m3"/>
+
+        <p:remoteCommand name="onPlanBatchTillChange"
+                         process="@this planBatchTill"
+                         actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
+                         update="planBatchTill"
+                         partialSubmit="true"/>
 
         <super:tankerChooser id="generalTankerChooser"
                              label="#{applicationBundle['tanker']}"
@@ -121,7 +163,7 @@
                                                 : null}"
                              required="true"
                              onChange="onGeneralTankerChange()"
-                             styleClass="col s12 m6"/>
+                             styleClass="col s12 m3"/>
 
         <p:remoteCommand name="onGeneralTankerChange"
                          process="@this generalTankerChooser"
@@ -133,7 +175,7 @@
                      label="#{applicationBundle['tankerFlag']}"
                      value="#{tankerload.flag}"
                      disabled="#{empty tankerload.tanker}"
-                     styleClass="col s12 m6">
+                     styleClass="col s12 m3">
             <p:ajax event="change"
                     process="@this"
                     update="@this"

@@ -59,6 +59,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -477,6 +478,33 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 && tankerload.getTanker().getType() != null
                 && !tankerload.getTanker().getType().getName().equals(TANKER_TYPE_TANKERS)) {
             tankerload.setTanker(null);
+        }
+    }
+
+    public void onTransferringChange() {
+        if (!tankerload.isTransferring()) {
+            if (tankerload.getShippingDateSince() != null) {
+                tankerload.setPlanBatchSince(YearMonth.from(tankerload.getShippingDateSince()));
+            }
+
+            if (tankerload.getShippingDateTill() != null) {
+                tankerload.setPlanBatchTill(YearMonth.from(tankerload.getShippingDateTill()));
+            }
+            updateInstructionDependentFields();
+        }
+    }
+
+    public void onShippingDateSinceChange() {
+        if (!tankerload.isTransferring()) {
+            tankerload.setPlanBatchSince(YearMonth.from(tankerload.getShippingDateSince()));
+            updateInstructionDependentFields();
+        }
+    }
+
+    public void onShippingDateTillChange() {
+        if (!tankerload.isTransferring()) {
+            tankerload.setPlanBatchTill(YearMonth.from(tankerload.getShippingDateTill()));
+            updateInstructionDependentFields();
         }
     }
 

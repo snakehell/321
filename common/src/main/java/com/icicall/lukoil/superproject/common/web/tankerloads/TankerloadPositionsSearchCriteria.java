@@ -20,8 +20,7 @@ public class TankerloadPositionsSearchCriteria {
     UUID tankerloadId;
     CargoType cargoType;
     MaterialTechnicalResourceNodeDto material;
-    LocalDate dateTill;
-    LocalDate dateSince;
+    LocalDate date;
     Boolean draft;
     UUID currentTankerloadPositionId;
 }

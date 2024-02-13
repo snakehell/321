@@ -151,19 +151,18 @@ public abstract class LoadingInstructionPrintedFormMapper {
         val dayFormatter = getDateFormatter(DateUtils.DatePattern.DD);
         val monthInWordFormatter = getDateFormatter(DateUtils.DatePattern.MONTH_WORD, Locale.ENGLISH);
 
-        String sinceMonth = monthInWordFormatter.format(tankerload.getShippingDateSince()).toUpperCase();
-        String tillMonth = monthInWordFormatter.format(tankerload.getShippingDateTill()).toUpperCase();
+        String month = monthInWordFormatter.format(tankerload.getPlanBatchTill()).toUpperCase();
+
+        if (tankerload.getShippingDateSince() == null || tankerload.getShippingDateTill() == null) {
+            return String.format("%s -", month);
+        }
 
         String sinceDay = dayFormatter.format(tankerload.getShippingDateSince());
         String tillDay = dayFormatter.format(tankerload.getShippingDateTill());
 
-        int year = tankerload.getShippingDateSince().getYear();
+        int year = tankerload.getPlanBatchTill().getYear();
 
-        if (sinceMonth.equals(tillMonth)) {
-            return String.format("%s %s - %s, %s", sinceMonth, sinceDay, tillDay, year);
-        }
-
-        return String.format("%s %s - %s %s, %s", sinceMonth, sinceDay, tillMonth, tillDay, year);
+        return String.format("%s %s - %s, %s", month, sinceDay, tillDay, year);
     }
 
     @Named(EXTRACT_QUANTITY)
