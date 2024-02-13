@@ -665,6 +665,12 @@
                                      update="planBatchesTable"
                                      partialSubmit="true"/>
 
+                    <p:remoteCommand name="updateHeader"
+                                     process="@this"
+                                     update="planBatchesTable:allSelectedCheckbox
+                                             planBatchesForm:planBatchesWrapper:info"
+                                     partialSubmit="true"/>
+
                     <i:stickyTableHeader for="planBatchesTable"/>
                     <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto"-->
                     <p:dataTable id="planBatchesTable"
@@ -695,19 +701,21 @@
                                     <p:ajax event="change"
                                             listener="#{planBatchesManager.onAllSelected}"
                                             process="@this"
-                                            update="planBatchesForm:planBatchesWrapper:planBatchesTable
-                                                    planBatchesForm:planBatchesWrapper:info"
+                                            onstart="toggleRowsSelection(event)"
+                                            update="planBatchesForm:planBatchesWrapper:info
+                                                    @this"
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </f:facet>
 
-                            <i:selectBooleanCheckbox value="#{item.selected}"
+                            <i:selectBooleanCheckbox id="rowSelectedCheckbox"
+                                                     value="#{item.selected}"
                                                      rendered="#{item.completeDocument}">
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{planBatchesManager.onItemSelected}"
-                                        update="planBatchesForm:planBatchesWrapper:planBatchesTable
-                                                planBatchesForm:planBatchesWrapper:info"
+                                        oncomplete="updateHeader()"
+                                        update="@this"
                                         partialSubmit="true"/>
                             </i:selectBooleanCheckbox>
                         </p:column>
@@ -1212,6 +1220,7 @@
                             <h:outputText value="#{item.resourceOwner}"/>
                         </p:column>
                     </p:dataTable>
+                    <h:outputScript name="js/datatable-utils.js"/>
                 </i:dataComponentWrapper>
             </h:form>
         </div>

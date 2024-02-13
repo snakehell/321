@@ -541,6 +541,12 @@
                                      update="cargoMovementTable"
                                      partialSubmit="true"/>
 
+                    <p:remoteCommand name="updateHeader"
+                                     process="@this"
+                                     update="cargoMovementTable:allSelectedCheckbox
+                                             cargoMovementForm:cargoMovementWrapper:info"
+                                     partialSubmit="true"/>
+
                     <i:stickyTableHeader for="cargoMovementTable"/>
                     <!--@elvariable id="item" type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto"-->
                     <p:dataTable id="cargoMovementTable"
@@ -571,18 +577,20 @@
                                     <p:ajax event="change"
                                             listener="#{cargoMovementManager.onAllSelected}"
                                             process="@this"
-                                            update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable
-                                            cargoMovementForm:cargoMovementWrapper:info"
+                                            onstart="toggleRowsSelection(event)"
+                                            update="cargoMovementForm:cargoMovementWrapper:info
+                                                    @this"
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </f:facet>
 
-                            <i:selectBooleanCheckbox value="#{item.selected}">
+                            <i:selectBooleanCheckbox id="rowSelectedCheckbox"
+                                                     value="#{item.selected}">
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{cargoMovementManager.onItemSelected}"
-                                        update="cargoMovementForm:cargoMovementWrapper:cargoMovementTable
-                                        cargoMovementForm:cargoMovementWrapper:info"
+                                        oncomplete="updateHeader()"
+                                        update="@this"
                                         partialSubmit="true"/>
                             </i:selectBooleanCheckbox>
                         </p:column>
@@ -835,6 +843,7 @@
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.salesOrder)}"/>
                         </p:column>
                     </p:dataTable>
+                    <h:outputScript name="js/datatable-utils.js"/>
                 </i:dataComponentWrapper>
             </h:form>
         </div>
