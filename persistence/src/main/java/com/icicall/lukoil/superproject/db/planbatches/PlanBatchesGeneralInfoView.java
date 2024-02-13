@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOpe
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
-import com.icicall.lukoil.superproject.db.Tables;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
@@ -33,6 +32,8 @@ import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.coalesce;
@@ -211,10 +212,8 @@ class PlanBatchesGeneralInfoView {
                 .or(SALES_CONTRACTS.REGISTRY_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(SALES_CONTRACTS.FULL_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(searchTemplate))
-                .or(lastUnloadOrders.field(Tables.TRANSPORTATION_ORDERS.NUMBER).likeIgnoreCase(searchTemplate))
-                .or(lastUnloadOrders.field(Tables.TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER)
-                        .likeIgnoreCase(searchTemplate))
-                .or(lastUnloadOrders.field(Tables.TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER)
-                        .likeIgnoreCase(searchTemplate));
+                .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.NUMBER).likeIgnoreCase(searchTemplate))
+                .or(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER.likeIgnoreCase(searchTemplate))
+                .or(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(searchTemplate));
     }
 }

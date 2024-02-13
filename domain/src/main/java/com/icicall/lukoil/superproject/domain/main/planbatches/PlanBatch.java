@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
@@ -334,6 +335,13 @@ public class PlanBatch {
     @OneToOne
     @JoinColumn(name = "transportation_order_id")
     TransportationOrder transportationOrder;
+
+    /**
+     * Комплект документов на транспортировку.
+     */
+    @OneToOne
+    @JoinColumn(name = "shipping_document_id")
+    ShippingDocument shippingDocument;
 
     /**
      * Полная грузовая таможенная декларация (ПГТД).

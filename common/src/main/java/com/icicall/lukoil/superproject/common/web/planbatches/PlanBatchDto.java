@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
@@ -83,6 +84,7 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     String executive;
     PlanBatchType planBatchType;
     TransportationOrderDto transportationOrder;
+    ShippingDocumentDto shippingDocument;
     String materialSupplyPlan;
     String oilProductSupplyPlan;
     String exportChart;

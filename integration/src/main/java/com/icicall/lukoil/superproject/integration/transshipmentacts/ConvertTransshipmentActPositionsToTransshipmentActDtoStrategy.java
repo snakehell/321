@@ -1,10 +1,8 @@
 package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
@@ -62,7 +60,6 @@ import static org.springframework.util.ObjectUtils.getDisplayString;
 public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>> {
     TransshipmentActService transshipmentActService;
-    TransportationOrderService transportationOrderService;
 
     @Override
     public Collection<TransshipmentActDto> convert(
@@ -121,9 +118,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         List<TransshipmentActPositionDto> dtos = allPositions.stream()
                 .collect(groupingBy(p -> getDisplayString(p.getExternalCode(OUTBOUND)),
                         groupingBy(p ->
-                                PositionGroup.of(p,
-                                        transshipmentActService.findPreviousStageActData(p.getId()),
-                                        transportationOrderService))))
+                                PositionGroup.of(p, transshipmentActService.findPreviousStageActData(p.getId())))))
                 .entrySet()
                 .stream()
                 .flatMap(e -> buildPosition(e.getKey(), externalCode, e.getValue(), changedPositionsRemains))
@@ -132,9 +127,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         if (!changedPositionsRemains.isEmpty()) {
             dtos.addAll(changedPositionsRemains.stream()
                     .collect(groupingBy(p -> getDisplayString(p.getExternalCode(OUTBOUND)),
-                            groupingBy(p -> PositionGroup.of(p,
-                                    transshipmentActService.findPreviousStageActData(p.getId()),
-                                    transportationOrderService))))
+                            groupingBy(p ->
+                                    PositionGroup.of(p, transshipmentActService.findPreviousStageActData(p.getId())))))
                     .entrySet()
                     .stream()
                     .flatMap(e -> buildPosition(e.getKey(), externalCode, e.getValue(), changedPositionsRemains))
@@ -314,7 +308,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         Boolean routeChangeIndicator;
         UUID uom;
         String uomCode;
-        UUID transportationOrder;
+        UUID shippingDocumentId;
         String routeTelegram;
         LocalDate routeTelegramDate;
         String containerNumber;
@@ -326,8 +320,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         String inventoryCode;
 
         static PositionGroup of(TransshipmentActPosition position,
-                                Optional<PreviousStageTransshipmentActData> previousActData,
-                                TransportationOrderService transportationOrderService) {
+                                Optional<PreviousStageTransshipmentActData> previousActData) {
             final boolean pipeTransportation =
                     Objects.equals(position.getTransshipmentAct().getShipmentCondition().getCode(), PIPE);
             final boolean waterShipmentCondition =
@@ -391,14 +384,10 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                 }
 
                 if (pipeTransportation) {
-                    TransportationOrderSearchCriteria transportationOrderSearchCriteria =
-                            TransportationOrderSearchCriteria.builder()
-                                    .planBatchId(position.getPlanBatch().getId())
-                                    .build();
-                    transportationOrderService.find(transportationOrderSearchCriteria)
-                            .ifPresent(transportationOrder -> builder.transportationOrder(transportationOrder.getId())
-                                    .routeTelegram(transportationOrder.getRouteTelegramNumber())
-                                    .routeTelegramDate(transportationOrder.getRouteTelegramDate()));
+                    Optional.ofNullable(position.getPlanBatch().getShippingDocument())
+                            .ifPresent(shippingDocument -> builder.shippingDocumentId(shippingDocument.getId())
+                                    .routeTelegram(shippingDocument.getRouteTelegramNumber())
+                                    .routeTelegramDate(shippingDocument.getRouteTelegramDate()));
                 }
             }
 

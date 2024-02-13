@@ -2,10 +2,10 @@ package com.icicall.lukoil.superproject.upload.files.importer.servicepayments;
 
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ import static java.text.MessageFormat.format;
 public class ServicePaymentSearchStrategy implements
         EntitySearchStrategy<Collection<ServicePaymentDto>, ServicePaymentsData> {
     ResourceBundle filesImporterMessagesBundle;
-    TransportationOrderService transportationOrderService;
+    ShippingDocumentService shippingDocumentService;
 
     @Override
     public ServicePaymentsData findCorrespondingEntity(Collection<ServicePaymentDto> dto,
@@ -38,14 +38,14 @@ public class ServicePaymentSearchStrategy implements
                 .map(ConversionUtils::convertToExistInteger)
                 .map(String::valueOf);
 
-        Optional<TransportationOrder> transportationOrder = orderId.flatMap(transportationOrderService::findByCode);
+        Optional<ShippingDocument> shippingDocument = orderId.flatMap(shippingDocumentService::findByCode);
 
-        Collection<OrderService> orderServices = transportationOrder.map(TransportationOrder::getServices)
+        Collection<OrderService> orderServices = shippingDocument.map(ShippingDocument::getServices)
                 .filter(c -> !c.isEmpty())
                 .orElse(Collections.emptyList());
 
         if (orderServices.isEmpty()) {
-            if (transportationOrder.isEmpty()) {
+            if (shippingDocument.isEmpty()) {
                 status.addValidationError(ServicePaymentDto.Fields.orderId,
                         format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), orderId.orElse(null)));
                 return null;

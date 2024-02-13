@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -24,8 +24,8 @@ public class PlanBatchNamingHelper {
         joiner.add(planBatch.getId().toString());
         joiner.add(planBatch.getShippingPeriod().toString());
 
-        String routeTelegramNumber = extractField(planBatch.getTransportationOrder(),
-                TransportationOrderDto::getRouteTelegramNumber);
+        String routeTelegramNumber = extractField(planBatch.getShippingDocument(),
+                ShippingDocumentDto::getRouteTelegramNumber);
         if (!StringUtils.isBlank(routeTelegramNumber)) {
             joiner.add(routeTelegramNumber);
         }

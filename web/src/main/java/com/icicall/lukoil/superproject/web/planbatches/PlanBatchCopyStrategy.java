@@ -27,6 +27,7 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
     @Mapping(target = "creationDate", expression = "java(java.time.LocalDate.now())")
     @Mapping(target = "amount", ignore = true)
     @Mapping(target = "transportationOrder", ignore = true)
+    @Mapping(target = "shippingDocument", ignore = true)
     @Mapping(target = "readinessStatus", ignore = true)
     @Mapping(target = "integrationVersion", ignore = true)
     @Mapping(target = "executive", ignore = true)

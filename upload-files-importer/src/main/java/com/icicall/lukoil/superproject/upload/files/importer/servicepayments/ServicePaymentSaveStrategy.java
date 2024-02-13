@@ -2,9 +2,9 @@ package com.icicall.lukoil.superproject.upload.files.importer.servicepayments;
 
 import com.icicall.ideal.integrator.importer.api.EntitySaveStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.application.transportationorders.servicepayments.ServicePaymentService;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.ServicePayment;
+import com.icicall.lukoil.superproject.application.shippingdocuments.servicepayments.ServicePaymentService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

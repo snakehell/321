@@ -2,10 +2,10 @@ package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
 import com.icicall.ideal.integrator.importer.api.EntitySaveStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.application.transportationorders.paymentdocuments.PaymentDocumentService;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.Document;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.PaymentDocument;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.application.shippingdocuments.paymentdocuments.PaymentDocumentService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.DocumentText;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentDocument;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -33,11 +33,11 @@ public class PaymentDocumentSaveStrategy implements EntitySaveStrategy<PaymentDo
                 .map(paymentDocumentService::save)
                 .collect(Collectors.toList());
 
-        TransportationOrder transportationOrder = entity.getTransportationOrder();
-        transportationOrder.getDocuments().removeIf(d -> d.getType() == Document.Type.PAYMENT_ASSIGNMENT);
-        transportationOrder.getDocuments().addAll(updated);
+        ShippingDocument shippingDocument = entity.getShippingDocument();
+        shippingDocument.getTexts().removeIf(d -> d.getType() == DocumentText.Type.PAYMENT_ASSIGNMENT);
+        shippingDocument.getTexts().addAll(updated);
 
-        return Optional.of(new PaymentDocumentsData(transportationOrder, updated));
+        return Optional.of(new PaymentDocumentsData(shippingDocument, updated));
     }
 
     private Collection<PaymentDocument> buildToDelete(PaymentDocumentsData entity) {

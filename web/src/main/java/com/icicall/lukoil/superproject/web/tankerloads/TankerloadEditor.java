@@ -24,6 +24,7 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -33,7 +34,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.RelatedShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -630,7 +630,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         public String getRouteTelegramNumber() {
             PlanBatchDto planBatch = tankerloadPosition.getPlanBatch();
             if (planBatch != null) {
-                return extractField(planBatch.getTransportationOrder(), TransportationOrderDto::getRouteTelegramNumber);
+                return extractField(planBatch.getShippingDocument(), ShippingDocumentDto::getRouteTelegramNumber);
             }
 
             if (cargoType == CargoType.OIL_PRODUCT

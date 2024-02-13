@@ -63,11 +63,11 @@
                         <h:outputText value="; #{applicationBundle['salesPlace']}: #{item.salesPlace.name}"
                                       rendered="#{not empty item.salesPlace}"/>
 
-                        <h:outputText value="; #{applicationBundle['routeTelegramNumber']}: #{item.transportationOrder.routeTelegramNumber}"
-                                      rendered="#{not empty item.transportationOrder.routeTelegramNumber}"/>
+                        <h:outputText value="; #{applicationBundle['routeTelegramNumber']}: #{item.shippingDocument.routeTelegramNumber}"
+                                      rendered="#{not empty item.shippingDocument.routeTelegramNumber}"/>
 
-                        <h:outputText value="; #{applicationBundle['paymentAssignmentNumber']}: #{item.transportationOrder.paymentAssignmentNumber}"
-                                      rendered="#{not empty item.transportationOrder.paymentAssignmentNumber}"/>
+                        <h:outputText value="; #{applicationBundle['paymentAssignmentNumber']}: #{item.shippingDocument.paymentAssignmentNumber}"
+                                      rendered="#{not empty item.shippingDocument.paymentAssignmentNumber}"/>
                     </div>
                 </f:facet>
 

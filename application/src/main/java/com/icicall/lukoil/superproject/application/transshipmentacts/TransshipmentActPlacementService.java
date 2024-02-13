@@ -20,7 +20,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
@@ -78,8 +78,8 @@ public class TransshipmentActPlacementService {
         }
 
         List<Integer> planBatchWithoutRouteTelegramIds = selectedPlanBatches.stream()
-                .filter(p -> p.getTransportationOrder() == null
-                        || StringUtils.isBlank(p.getTransportationOrder().getRouteTelegramNumber()))
+                .filter(p -> p.getShippingDocument() == null
+                        || StringUtils.isBlank(p.getShippingDocument().getRouteTelegramNumber()))
                 .map(PlanBatchDto::getId)
                 .filter(id -> !planBatchWithActIds.contains(id))
                 .collect(Collectors.toList());
@@ -159,11 +159,11 @@ public class TransshipmentActPlacementService {
                                                                @NonNull ShipmentConditionDto shipmentCondition,
                                                                @NonNull UomDto uom) {
 
-        BigDecimal quantityIn = extractField(planBatch.getTransportationOrder(),
-                TransportationOrderDto::getQuantityIn);
+        BigDecimal quantityIn = extractField(planBatch.getShippingDocument(),
+                ShippingDocumentDto::getQuantityIn);
 
-        BigDecimal quantityOut = extractField(planBatch.getTransportationOrder(),
-                TransportationOrderDto::getQuantityOut);
+        BigDecimal quantityOut = extractField(planBatch.getShippingDocument(),
+                ShippingDocumentDto::getQuantityOut);
 
         if (quantityIn == null || quantityOut == null) {
             return RequestResult.buildFailureRequestResult("Empty transportation order volumes");
@@ -207,8 +207,8 @@ public class TransshipmentActPlacementService {
                                                            @NonNull UomDto uom,
                                                            @NonNull BigDecimal volume) {
 
-        String routeTelegramNumber = extractField(planBatch.getTransportationOrder(),
-                TransportationOrderDto::getRouteTelegramNumber,
+        String routeTelegramNumber = extractField(planBatch.getShippingDocument(),
+                ShippingDocumentDto::getRouteTelegramNumber,
                 "");
 
         String numberTemplate = actType.getActionType() == ActionType.RECEIPT

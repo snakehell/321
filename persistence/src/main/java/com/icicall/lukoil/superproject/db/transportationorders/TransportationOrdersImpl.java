@@ -23,9 +23,7 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.db.Tables.ORDER_SERVICES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
-import static com.icicall.lukoil.superproject.db.Tables.SERVICE_PAYMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderType.MULTIPLE;
 import static org.jooq.impl.DSL.max;
@@ -49,11 +47,6 @@ public class TransportationOrdersImpl implements TransportationOrders {
                 .limit(1);
 
         return jooq.fetchOptional(query, TransportationOrder.class);
-    }
-
-    @Override
-    public TransportationOrder get(UUID id) {
-        return entityManager.find(TransportationOrder.class, id);
     }
 
     @Override
@@ -132,46 +125,14 @@ public class TransportationOrdersImpl implements TransportationOrders {
     private Condition buildCondition(TransportationOrderSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
-        if (StringUtils.hasText(searchCriteria.getCode())) {
-            condition = condition.and(TRANSPORTATION_ORDERS.EXTERNAL_CODE.equalIgnoreCase(searchCriteria.getCode()));
-        }
-
         if (StringUtils.hasText(searchCriteria.getNumber())) {
             condition = condition.and(TRANSPORTATION_ORDERS.NUMBER.equalIgnoreCase(searchCriteria.getNumber()));
-        }
-
-        if (StringUtils.hasText(searchCriteria.getRouteTelegramNumber())) {
-            condition = condition.and(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER
-                    .equalIgnoreCase(searchCriteria.getRouteTelegramNumber()));
-        }
-
-        if (searchCriteria.getRouteTelegramPeriod() != null) {
-            condition = condition.and(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE
-                    .ge(searchCriteria.getRouteTelegramPeriod().atDay(1))
-                    .and(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE.lt(
-                            searchCriteria.getRouteTelegramPeriod().plusYears(1).atDay(1))));
         }
 
         if (searchCriteria.getPlanBatchId() != null) {
             condition = condition.and(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
         }
 
-        if (StringUtils.hasText(searchCriteria.getPaymentAssignmentNumber())) {
-            condition = condition.and(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER
-                    .equalIgnoreCase(searchCriteria.getPaymentAssignmentNumber()));
-        }
-
         return condition;
-    }
-
-    @Override
-    public Optional<TransportationOrder> findTransportationOrderBy(@NonNull String servicePaymentId) {
-        val query = jooq.create()
-                .select(TRANSPORTATION_ORDERS.asterisk())
-                .from(TRANSPORTATION_ORDERS)
-                .join(ORDER_SERVICES).on(TRANSPORTATION_ORDERS.ID.eq(ORDER_SERVICES.TRANSPORTATION_ORDER_ID))
-                .join(SERVICE_PAYMENTS).on(ORDER_SERVICES.ID.eq(SERVICE_PAYMENTS.ORDER_SERVICE_ID))
-                .where(SERVICE_PAYMENTS.ID.cast(String.class).eq(servicePaymentId));
-        return jooq.fetchOptional(query, TransportationOrder.class);
     }
 }

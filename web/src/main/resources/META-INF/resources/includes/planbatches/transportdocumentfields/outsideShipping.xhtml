@@ -1,0 +1,27 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+
+    <div class="row">
+        <i:inputText id="routeTelegramNumber"
+                     label="#{applicationBundle['routeTelegramNumber']}"
+                     value="#{planBatchEditor.shippingDocument.routeTelegramNumber}"
+                     styleClass="col s12 m3">
+            <p:ajax event="change"
+                    process="@this"
+                    update="routeTelegramNumber"
+                    partialSubmit="true"/>
+        </i:inputText>
+
+        <i:datepicker id="routeTelegramDate"
+                      label="#{applicationBundle['routeTelegramDate']}"
+                      value="#{planBatchEditor.shippingDocument.routeTelegramDate}"
+                      styleClass="col s12 m3">
+            <p:ajax event="change"
+                    process="@this"
+                    update="routeTelegramDate"
+                    partialSubmit="true"/>
+        </i:datepicker>
+    </div>
+</ui:composition>

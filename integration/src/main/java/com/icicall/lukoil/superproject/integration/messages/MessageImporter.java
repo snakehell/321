@@ -8,9 +8,9 @@ import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.servicepayments.ServicePaymentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
-import com.icicall.lukoil.superproject.application.transportationorders.servicepayments.ServicePaymentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
@@ -18,8 +18,8 @@ import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.routes.RouteIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequestStatus;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.integration.config.RabbitConfig;
 import lombok.AccessLevel;
@@ -51,7 +51,7 @@ public class MessageImporter {
     TransshipmentActService transshipmentActService;
     InventoryService inventoryService;
     PlanBatchService planBatchService;
-    TransportationOrderService transportationOrderService;
+    ShippingDocumentService shippingDocumentService;
     ServicePaymentService servicePaymentService;
     RouteService routeService;
     TankerService tankerService;
@@ -117,31 +117,31 @@ public class MessageImporter {
                 break;
             case ROUTE_TELEGRAMS:
                 process(response,
-                        (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(
+                        (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
                                 integrationRequest, r),
-                        (e, c) -> transportationOrderService.updateExternalCode(UUID.fromString(e), c),
-                        () -> new TransportationOrderIntegrationRequestStatus(
+                        (e, c) -> shippingDocumentService.updateExternalCode(UUID.fromString(e), c),
+                        () -> new ShippingDocumentIntegrationRequestStatus(
                                 integrationRequest, response.getEntityId()),
                         status);
                 break;
             case PAYMENT_ASSIGNMENTS:
                 process(response,
-                        (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(
+                        (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
                                 integrationRequest, r),
                         (e, c) -> servicePaymentService.updateExternalCode(UUID.fromString(e), c),
-                        () -> new TransportationOrderIntegrationRequestStatus(
+                        () -> new ShippingDocumentIntegrationRequestStatus(
                                 integrationRequest,
-                                transportationOrderService.getTransportationOrderFor(response.getEntityId())),
+                                shippingDocumentService.getShippingDocumentFor(response.getEntityId())),
                         status);
                 break;
             case FREIGHT_COSTS:
                 process(response,
-                        (r) -> transportationOrderService.isIntegrationRequestResponseProcessable(
+                        (r) -> shippingDocumentService.isIntegrationRequestResponseProcessable(
                                 integrationRequest, r),
                         (e, c) -> {},
-                        () -> new TransportationOrderIntegrationRequestStatus(
+                        () -> new ShippingDocumentIntegrationRequestStatus(
                                 integrationRequest,
-                                transportationOrderService.getTransportationOrderFor(response.getEntityId())),
+                                shippingDocumentService.getShippingDocumentFor(response.getEntityId())),
                         status);
                 break;
             case INVENTORY_ACTS:

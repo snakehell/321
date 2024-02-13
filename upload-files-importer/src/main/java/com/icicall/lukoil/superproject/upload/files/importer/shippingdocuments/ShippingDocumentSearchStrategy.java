@@ -1,0 +1,70 @@
+package com.icicall.lukoil.superproject.upload.files.importer.shippingdocuments;
+
+import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
+import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
+import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.data.util.Optionals;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+
+import java.util.Optional;
+import java.util.ResourceBundle;
+
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
+import static java.text.MessageFormat.format;
+
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ShippingDocumentSearchStrategy implements EntitySearchStrategy<OrderDto, ShippingDocument> {
+    ResourceBundle filesImporterMessagesBundle;
+    ShippingDocumentService shippingDocumentService;
+    TransportationOrderService transportationOrderService;
+
+    @Override
+    public ShippingDocument findCorrespondingEntity(OrderDto dto, Status.Builder<ShippingDocument> status) {
+        Optional<ShippingDocument> found = Optionals.firstNonEmpty(
+                () -> Optional.of(dto.getOrderId())
+                        .map(ConversionUtils::convertToExistInteger)
+                        .map(String::valueOf)
+                        .flatMap(shippingDocumentService::findByCode),
+                () -> findByTransportationOrder(dto.getOrderNumber()));
+
+        if (found.isPresent()) {
+            return found.get();
+        }
+        status.addValidationError(OrderDto.Fields.orderNumber,
+                format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getOrderNumber()));
+        return null;
+    }
+
+    private Optional<ShippingDocument> findByTransportationOrder(String transportationOrderNumber) {
+        if (!StringUtils.hasText(transportationOrderNumber)) {
+            return Optional.empty();
+        }
+        Optional<TransportationOrder> transportationOrder =
+                transportationOrderService.findByNumber(transportationOrderNumber);
+
+        return transportationOrder.map(TransportationOrder::getPlanBatch)
+                .map(PlanBatch::getShippingDocument)
+                .or(() -> transportationOrder.map(this::buildShippingDocument));
+    }
+
+    private ShippingDocument buildShippingDocument(TransportationOrder transportationOrder) {
+        ShippingDocument shippingDocument = new ShippingDocument(transportationOrder.getPlanBatch());
+        shippingDocument.setOrderNumber(transportationOrder.getNumber());
+        shippingDocument.setDeparturePoint(transportationOrder.getDeparturePoint());
+        shippingDocument.setDestinationPoint(transportationOrder.getDestinationPoint());
+
+        return shippingDocument;
+    }
+}

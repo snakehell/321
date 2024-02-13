@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
@@ -38,7 +38,6 @@ import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationV
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.buildPipeTransportationValues;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.NextTransshipmentActsInfoView.buildNextActsInfo;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static java.util.stream.Collectors.toList;
 import static org.jooq.impl.DSL.cast;
@@ -55,7 +54,6 @@ import static org.jooq.impl.DSL.sum;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery {
-    private static final Field<String> ROUTE_TELEGRAM = field("route_telegram", String.class);
     private static final Field<BigDecimal> HEAD_DISTRIBUTED = field("head_distributed", BigDecimal.class);
     private static final Field<BigDecimal> TAIL_DISTRIBUTED = field("tail_distributed", BigDecimal.class);
     private static final Field<BigDecimal> UNAVAILABLE_HEAD_DISTRIBUTION =
@@ -74,8 +72,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
 
     @Override
     public List<ActsDistributionInfo> perform(YearMonth month) {
-        val transportationOrder = buildTransportationOrder();
-        val pipeTransportationValues = buildPipeTransportationValues(transportationOrder.field(ID));
+        val pipeTransportationValues = buildPipeTransportationValues(SHIPPING_DOCUMENTS.ID);
 
         val distributedOnHead = buildDistributedOnHead(pipeTransportationValues.field(LOSS_COEFFICIENT));
         val distributedOnTail = buildDistributedOnTail();
@@ -85,7 +82,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
         val availableForDistributionOnTail = buildAvailableForDistributionOnTail();
 
         val query = jooq.create()
-                .select(transportationOrder.field(ROUTE_TELEGRAM),
+                .select(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
                         distributedOnHead.field(HEAD_DISTRIBUTED),
                         distributedOnTail.field(TAIL_DISTRIBUTED),
                         unavailableForDistributionOnHead.field(UNAVAILABLE_HEAD_DISTRIBUTION),
@@ -94,7 +91,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         availableForDistributionOnTail.field(AVAILABLE_TAIL_DISTRIBUTION),
                         availableForDistributionOnTail.field(TAIL_DISTRIBUTION_ACT_ID))
                 .from(PLAN_BATCHES)
-                .crossApply(transportationOrder)
+                .join(SHIPPING_DOCUMENTS).on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .outerApply(pipeTransportationValues)
                 .outerApply(distributedOnHead)
                 .outerApply(distributedOnTail)
@@ -105,7 +102,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         .and(PLAN_BATCHES.SHIPPING_PERIOD.eq(month.atDay(1))));
 
         Field<?>[] keys = {
-                transportationOrder.field(ROUTE_TELEGRAM),
+                SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
                 distributedOnHead.field(HEAD_DISTRIBUTED),
                 distributedOnTail.field(TAIL_DISTRIBUTED),
                 unavailableForDistributionOnHead.field(UNAVAILABLE_HEAD_DISTRIBUTION),
@@ -143,7 +140,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .collect(Collectors.toList());
 
         return ActsDistributionInfo.builder()
-                .routeTelegramNumber(key.get(ROUTE_TELEGRAM))
+                .routeTelegramNumber(key.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER))
                 .headDistributed(key.get(HEAD_DISTRIBUTED))
                 .tailDistributed(key.get(TAIL_DISTRIBUTED))
                 .unavailableHeadDistribution(key.get(UNAVAILABLE_HEAD_DISTRIBUTION))
@@ -178,16 +175,6 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .volume(volume)
                 .type(type)
                 .build();
-    }
-
-    private Select<? extends Record> buildTransportationOrder() {
-        return select(TRANSPORTATION_ORDERS.ID.as(ID),
-                TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM))
-                .from(TRANSPORTATION_ORDERS)
-                .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID)
-                        .and(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER.isNotNull()))
-                .orderBy(TRANSPORTATION_ORDERS.SERIAL_NUMBER.desc(), TRANSPORTATION_ORDERS.CHANGE_NUMBER.desc())
-                .limit(1);
     }
 
     private Select<? extends Record> buildDistributedOnHead(Field<BigDecimal> lossCoefficient) {

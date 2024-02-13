@@ -32,7 +32,7 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -364,8 +364,8 @@ public class TransshipmentActService {
                 .map(TransshipmentActPositionDto::getPlanBatch)
                 .get();
 
-        String documentNumber = extractField(planBatch.getTransportationOrder(),
-                TransportationOrderDto::getRouteTelegramNumber);
+        String documentNumber = extractField(planBatch.getShippingDocument(),
+                ShippingDocumentDto::getRouteTelegramNumber);
         if (StringUtils.isBlank(documentNumber)) {
             documentNumber = String.valueOf(planBatch.getId());
         }

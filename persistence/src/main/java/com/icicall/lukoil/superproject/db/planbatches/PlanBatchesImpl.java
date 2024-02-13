@@ -34,6 +34,7 @@ import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.RELATED_PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
@@ -80,6 +81,7 @@ public class PlanBatchesImpl implements PlanBatches {
                 .leftJoin(PURCHASE_CONTRACTS).on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(SALES_CONTRACTS).on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
                 .leftJoin(TRANSPORTATION_ORDERS).on(PLAN_BATCHES.TRANSPORTATION_ORDER_ID.eq(TRANSPORTATION_ORDERS.ID))
+                .leftJoin(SHIPPING_DOCUMENTS).on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .leftJoin(COUNTERPARTIES).on(PLAN_BATCHES.PRODUCER_ID.eq(COUNTERPARTIES.ID))
                 .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
@@ -112,8 +114,8 @@ public class PlanBatchesImpl implements PlanBatches {
                     .or(SALES_CONTRACTS.FULL_NUMBER.likeIgnoreCase(pattern))
                     .or(SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.likeIgnoreCase(pattern))
                     .or(TRANSPORTATION_ORDERS.NUMBER.likeIgnoreCase(pattern))
-                    .or(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER.likeIgnoreCase(pattern))
-                    .or(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(pattern)));
+                    .or(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER.likeIgnoreCase(pattern))
+                    .or(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(pattern)));
         }
 
         if (searchCriteria.getCargoType() != null) {

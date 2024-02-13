@@ -5,8 +5,8 @@ import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
@@ -16,10 +16,10 @@ import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.routes.RouteIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequestStatus;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrderIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -34,13 +34,13 @@ import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.integration.planbatchlinks.PlanBatchLink;
+import com.icicall.lukoil.superproject.integration.shippingdocuments.freightcosts.FreightCostDto;
+import com.icicall.lukoil.superproject.integration.shippingdocuments.paymentassignments.PaymentAssignmentDto;
+import com.icicall.lukoil.superproject.integration.shippingdocuments.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
 import com.icicall.lukoil.superproject.integration.tariffsections.ConvertRouteToTariffSectionDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tariffsections.TariffSectionDto;
-import com.icicall.lukoil.superproject.integration.transportationorders.freightcosts.FreightCostDto;
-import com.icicall.lukoil.superproject.integration.transportationorders.paymentassignments.PaymentAssignmentDto;
-import com.icicall.lukoil.superproject.integration.transportationorders.routetelegrams.RouteTelegramDto;
 import com.icicall.lukoil.superproject.integration.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy;
 import com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo.TransshipmentActAdditionalInfo;
@@ -74,28 +74,28 @@ public class IntegrationRequestExporterConfigFactory {
     IntegrationRequestService integrationRequestService;
     TankerService tankerService;
     PlanBatchService planBatchService;
-    TransportationOrderService transportationOrderService;
+    ShippingDocumentService shippingDocumentService;
     TransshipmentActService transshipmentActService;
     InventoryService inventoryService;
     RouteService routeService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
     EntityValidationStrategy<TransshipmentActPosition> asTransshipmentActPositionValidationStrategy;
-    @Qualifier("transportationOrderToPaymentAssignment")
-    EntityValidationStrategy<TransportationOrder> asPaymentAssignmentValidationStrategy;
-    ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<PaymentAssignmentDto>>
-            convertTransportationOrderToPaymentAssignmentDtoStrategy;
-    @Qualifier("transportationOrderToRouteTelegram")
-    EntityValidationStrategy<TransportationOrder> asRouteTelegramValidationStrategy;
-    ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<RouteTelegramDto>>
-            convertTransportationOrderToRouteTelegramDtoStrategy;
+    @Qualifier("shippingDocumentToPaymentAssignment")
+    EntityValidationStrategy<ShippingDocument> asPaymentAssignmentValidationStrategy;
+    ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<PaymentAssignmentDto>>
+            convertShippingDocumentToPaymentAssignmentDtoStrategy;
+    @Qualifier("shippingDocumentToRouteTelegram")
+    EntityValidationStrategy<ShippingDocument> asRouteTelegramValidationStrategy;
+    ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<RouteTelegramDto>>
+            converShippingDocumentToRouteTelegramDtoStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<PlanBatch>, Collection<PlanBatchLink>>
             convertPlanBatchToPlanBatchLinkStrategy;
     ResourceBundle messagesBundle;
-    ConvertEntityToRequestDtoStrategy<Collection<TransportationOrder>, Collection<FreightCostDto>>
+    ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<FreightCostDto>>
             convertTransportationOrderToFreightCostDtoStrategy;
-    @Qualifier("transportationOrderToFreightCost")
-    EntityValidationStrategy<TransportationOrder> asFreightCostValidationStrategy;
+    @Qualifier("shippingDocumentToFreightCost")
+    EntityValidationStrategy<ShippingDocument> asFreightCostValidationStrategy;
     ObjectMapper objectMapper;
     RpcSender sender;
 
@@ -153,18 +153,18 @@ public class IntegrationRequestExporterConfigFactory {
                         (e) -> new PlanBatchIntegrationRequestStatus(integrationRequest, e)));
     }
 
-    public ExportConfig<Collection<TransportationOrder>,
+    public ExportConfig<Collection<ShippingDocument>,
                 IntegrationRequest,
                 TransferDto<Collection<PaymentAssignmentDto>>,
                 Boolean>
             getPaymentAssignmentExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
-                (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
+                (object, exportResult) -> shippingDocumentService.getRequestedEntities(object.getId()),
                 buildEntityValidationStrategy(asPaymentAssignmentValidationStrategy,
                         Function.identity(),
-                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)),
+                        (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)),
                 buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
-                        convertTransportationOrderToPaymentAssignmentDtoStrategy),
+                        convertShippingDocumentToPaymentAssignmentDtoStrategy),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
                         exportResult.skipExport("Empty export entities");
@@ -173,21 +173,21 @@ public class IntegrationRequestExporterConfigFactory {
                     return sender.send(RabbitConfig.PAYMENT_ASSIGNMENTS_QUEUE, requestDto);
                 },
                 buildResponseHandleStrategy(Function.identity(),
-                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)));
+                        (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)));
     }
 
-    public ExportConfig<Collection<TransportationOrder>,
+    public ExportConfig<Collection<ShippingDocument>,
                 IntegrationRequest,
                 TransferDto<Collection<RouteTelegramDto>>,
                 Boolean>
             getRouteTelegramExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
-                (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
+                (object, exportResult) -> shippingDocumentService.getRequestedEntities(object.getId()),
                 buildEntityValidationStrategy(asRouteTelegramValidationStrategy,
                         Function.identity(),
-                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)),
+                        (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)),
                 buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
-                        convertTransportationOrderToRouteTelegramDtoStrategy),
+                        converShippingDocumentToRouteTelegramDtoStrategy),
                 (requestDto, exportResult) -> {
                     if (requestDto.getExportObject().isEmpty()) {
                         exportResult.skipExport("Empty export entities");
@@ -196,19 +196,19 @@ public class IntegrationRequestExporterConfigFactory {
                     return sender.send(RabbitConfig.ROUTE_TELEGRAMS_QUEUE, requestDto);
                 },
                 buildResponseHandleStrategy(Function.identity(),
-                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)));
+                        (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)));
     }
 
-    public ExportConfig<Collection<TransportationOrder>,
+    public ExportConfig<Collection<ShippingDocument>,
                 IntegrationRequest,
                 TransferDto<Collection<FreightCostDto>>,
                 Boolean>
             getFreightCostExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
         return new ExportConfig<>(
-                (object, exportResult) -> transportationOrderService.getRequestedEntities(object.getId()),
+                (object, exportResult) -> shippingDocumentService.getRequestedEntities(object.getId()),
                 buildEntityValidationStrategy(asFreightCostValidationStrategy,
                         Function.identity(),
-                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)),
+                        (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)),
                 buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
                         convertTransportationOrderToFreightCostDtoStrategy),
                 (requestDto, exportResult) -> {
@@ -219,7 +219,7 @@ public class IntegrationRequestExporterConfigFactory {
                     return sender.send(RabbitConfig.FREIGHT_COSTS_QUEUE, requestDto);
                 },
                 buildResponseHandleStrategy(Function.identity(),
-                        (e) -> new TransportationOrderIntegrationRequestStatus(integrationRequest, e)));
+                        (e) -> new ShippingDocumentIntegrationRequestStatus(integrationRequest, e)));
     }
 
     public ExportConfig<Collection<TransshipmentActPosition>,

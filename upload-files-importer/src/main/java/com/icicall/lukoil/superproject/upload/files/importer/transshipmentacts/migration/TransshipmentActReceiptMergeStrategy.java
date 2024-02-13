@@ -6,8 +6,8 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypes;
@@ -20,7 +20,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
@@ -29,8 +29,8 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -82,7 +82,7 @@ public class TransshipmentActReceiptMergeStrategy
     TransshipmentActService transshipmentActService;
     TransshipmentActTypes transshipmentActTypes;
     RouteNodeService routeNodeService;
-    TransportationOrderService transportationOrderService;
+    ShippingDocumentService shippingDocumentService;
     TransportHubService transportHubService;
 
     @Override
@@ -186,13 +186,13 @@ public class TransshipmentActReceiptMergeStrategy
 
                         //TODO: replace with plan batches search
                         if (StringUtils.hasText(p.getRouteTelegram())) {
-                            Optional<TransportationOrder> foundTransportationOrder =
-                                    transportationOrderService.find(TransportationOrderSearchCriteria.builder()
+                            Optional<ShippingDocument> foundShippingDocument =
+                                    shippingDocumentService.find(ShippingDocumentSearchCriteria.builder()
                                             .routeTelegramNumber(p.getRouteTelegram().trim())
                                             .routeTelegramPeriod(Year.from(entity.getDate()))
                                             .build());
-                            if (foundTransportationOrder.isPresent()) {
-                                position.setPlanBatch(foundTransportationOrder.get().getPlanBatch());
+                            if (foundShippingDocument.isPresent()) {
+                                position.setPlanBatch(foundShippingDocument.get().getPlanBatch());
                             } else {
                                 status.addValidationError("routeTelegram",
                                         format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),

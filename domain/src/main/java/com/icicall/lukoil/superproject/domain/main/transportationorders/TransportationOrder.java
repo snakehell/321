@@ -8,15 +8,11 @@ import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
-import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import org.hibernate.annotations.BatchSize;
-import org.hibernate.annotations.Fetch;
-import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -27,16 +23,11 @@ import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -50,8 +41,6 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString(onlyExplicitlyIncluded = true)
 public class TransportationOrder {
-
-    private static final int DEFAULT_BATCH_SIZE = 5;
 
     /**
      * ID.
@@ -68,12 +57,6 @@ public class TransportationOrder {
     @JoinColumn(name = "plan_batch_id", nullable = false)
     @NotNull
     PlanBatch planBatch;
-
-    /**
-     * Внешний код.
-     */
-    @Column(name = "external_code")
-    String externalCode;
 
     /**
      * Дата создания.
@@ -256,77 +239,11 @@ public class TransportationOrder {
     @Column(name = "executive_phone_number")
     String executivePhoneNumber;
 
+    /**
+     * ID заголовка сохраненного файла печатной формы (бд docs).
+     */
     @Column(name = "order_document_header_id", columnDefinition = "uuid")
     UUID uploadDocumentHeaderId;
-
-    /**
-     * Статус (код справочника ТН «Статусы»).
-     */
-    @ManyToOne
-    @JoinColumn(name = "status_id")
-    Status status;
-
-    /**
-     * Номер ЗП.
-     */
-    @Column(name = "payment_assignment_number")
-    String paymentAssignmentNumber;
-
-    /**
-     * Дата ЗП.
-     */
-    @Column(name = "payment_assignment_date")
-    LocalDate paymentAssignmentDate;
-
-    /**
-     * Плановая дата платежа.
-     */
-    @Column(name = "plan_payment_date")
-    LocalDate planPaymentDate;
-
-    /**
-     * Тип оплаты (код справочника ТН «Типы оплаты»).
-     */
-    @ManyToOne
-    @JoinColumn(name = "payment_type_id")
-    PaymentType paymentType;
-
-    /**
-     * Номер МП.
-     */
-    @Column(name = "route_telegram_number")
-    String routeTelegramNumber;
-
-    /**
-     * Дата МП.
-     */
-    @Column(name = "route_telegram_date")
-    LocalDate routeTelegramDate;
-
-    /**
-     * Признак компаундирования.
-     */
-    @Column(name = "compounding")
-    Boolean compounding;
-
-    /**
-     * Лицензия.
-     */
-    @Column(name = "licence")
-    String licence;
-
-    /**
-     * Декларация.
-     */
-    @Column(name = "declaration")
-    String declaration;
-
-    /**
-     * Маршрут (справочник ТН «Маршруты»).
-     */
-    @ManyToOne
-    @JoinColumn(name = "route_id")
-    Route route;
 
     /**
      * Номер позиции в порту.
@@ -347,19 +264,8 @@ public class TransportationOrder {
     LocalDate shippingDateTill;
 
     /**
-     * Признак удаления.
+     * Тип выгрузки транспортного заказа.
      */
-    @Column(name = "deleted", nullable = false)
-    boolean deleted = false;
-
-    /**
-     * Раскладка по сервисным участкам, плановый объем.
-     */
-    @OneToMany(mappedBy = "transportationOrder")
-    @Fetch(FetchMode.SELECT)
-    @BatchSize(size = DEFAULT_BATCH_SIZE)
-    List<OrderService> services = new ArrayList<>();
-
     @Column(name = "transportation_order_type", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
@@ -373,14 +279,6 @@ public class TransportationOrder {
     CompoundType compoundType;
 
     /**
-     * Внешний код S/4HANA для МП.
-     */
-    @Column(name = "route_telegram_external_code")
-    @EqualsAndHashCode.Include
-    @ToString.Include
-    String routeTelegramExternalCode;
-
-    /**
      * Район сбыта (код справочника КССС "Районы сбыта").
      */
     @ManyToOne
@@ -392,40 +290,6 @@ public class TransportationOrder {
      */
     @Column(name = "schedule_owner_name")
     String scheduleOwnerName;
-
-    /**
-     * Тексты и реквизиты документов.
-     */
-    @OneToMany(mappedBy = "transportationOrder")
-    @Fetch(FetchMode.SELECT)
-    @BatchSize(size = DEFAULT_BATCH_SIZE)
-    List<Document> documents = new ArrayList<>();
-
-    /**
-     * Масса по сверке МП.
-     */
-    @Column(name = "reconciliation_route_telegram_mass")
-    BigDecimal reconciliationRouteTelegramMass;
-
-    /**
-     * Масса по сверке факта.
-     */
-    @Column(name = "reconciliation_actual_mass")
-    BigDecimal reconciliationActualMass;
-
-    /**
-     * Список внешних кодов документов для заказа.
-     */
-    @OneToMany(mappedBy = "transportationOrder")
-    @Fetch(FetchMode.SELECT)
-    @BatchSize(size = DEFAULT_BATCH_SIZE)
-    Set<TransportationOrderCode> codes = new HashSet<>();
-
-    /**
-     * Объем при закрытии, т.
-     */
-    @Column(name = "closure_quantity")
-    BigDecimal closureQuantity;
 
     /**
      * Номер месячной заявки.

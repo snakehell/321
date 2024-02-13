@@ -2,9 +2,9 @@ package com.icicall.lukoil.superproject.upload.files.importer.orderservices;
 
 import com.icicall.ideal.integrator.importer.api.EntitySaveStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.application.transportationorders.orderservices.OrderServiceService;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.application.shippingdocuments.orderservices.OrderServiceService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -31,10 +31,10 @@ public class OrderServiceSaveStrategy implements EntitySaveStrategy<OrderService
                 .map(orderServiceService::save)
                 .collect(Collectors.toList());
 
-        TransportationOrder transportationOrder = entity.getTransportationOrder();
-        transportationOrder.setServices(updated);
+        ShippingDocument shippingDocument = entity.getShippingDocument();
+        shippingDocument.setServices(updated);
 
-        return Optional.of(new OrderServicesData(transportationOrder, updated));
+        return Optional.of(new OrderServicesData(shippingDocument, updated));
     }
 
     private Collection<OrderService> buildToDelete(OrderServicesData entity) {

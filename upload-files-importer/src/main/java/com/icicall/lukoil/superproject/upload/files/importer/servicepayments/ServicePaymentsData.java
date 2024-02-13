@@ -3,10 +3,10 @@ package com.icicall.lukoil.superproject.upload.files.importer.servicepayments;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.OrderService;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.ServicePayment;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.ServiceType;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServiceType;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.Value;
 
 import javax.validation.constraints.NotNull;
@@ -28,8 +28,8 @@ public class ServicePaymentsData {
     public ServicePaymentsData(Collection<OrderService> services) {
         this.cargoType = services.stream()
                 .findFirst()
-                .map(OrderService::getTransportationOrder)
-                .map(TransportationOrder::getPlanBatch)
+                .map(OrderService::getShippingDocument)
+                .map(ShippingDocument::getPlanBatch)
                 .map(PlanBatch::getCargoType)
                 .orElseThrow(() -> new NoSuchElementException("No cargo type found"));
         this.services = services;

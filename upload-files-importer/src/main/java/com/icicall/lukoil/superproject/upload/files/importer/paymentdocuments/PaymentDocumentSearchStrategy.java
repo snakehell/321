@@ -2,9 +2,9 @@ package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
 import com.icicall.ideal.integrator.importer.api.EntitySearchStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ import static java.text.MessageFormat.format;
 public class PaymentDocumentSearchStrategy implements
         EntitySearchStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> {
     ResourceBundle filesImporterMessagesBundle;
-    TransportationOrderService transportationOrderService;
+    ShippingDocumentService shippingDocumentService;
 
     @Override
     public PaymentDocumentsData findCorrespondingEntity(Collection<PaymentAssignmentDocumentDto> dto,
@@ -35,7 +35,7 @@ public class PaymentDocumentSearchStrategy implements
                 .map(ConversionUtils::convertToExistInteger)
                 .map(String::valueOf);
 
-        Optional<TransportationOrder> found = orderId.flatMap(transportationOrderService::findByCode);
+        Optional<ShippingDocument> found = orderId.flatMap(shippingDocumentService::findByCode);
 
         if (found.isPresent()) {
             return new PaymentDocumentsData(found.get());

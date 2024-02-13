@@ -2,10 +2,10 @@ package com.icicall.lukoil.superproject.upload.files.importer.routetelegrams;
 
 import com.icicall.ideal.integrator.importer.api.EntitySaveStrategy;
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.application.transportationorders.routetelegramdocuments.RouteTelegramDocumentService;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.Document;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.RouteTelegramDocument;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.application.shippingdocuments.routetelegramdocuments.RouteTelegramDocumentService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.DocumentText;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.RouteTelegramDocument;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -33,11 +33,11 @@ public class RouteTelegramDocumentSaveStrategy implements EntitySaveStrategy<Rou
                 .map(routeTelegramDocumentService::save)
                 .collect(Collectors.toList());
 
-        TransportationOrder transportationOrder = entity.getTransportationOrder();
-        transportationOrder.getDocuments().removeIf(d -> d.getType() == Document.Type.ROUTE_TELEGRAM);
-        transportationOrder.getDocuments().addAll(updated);
+        ShippingDocument shippingDocument = entity.getShippingDocument();
+        shippingDocument.getTexts().removeIf(d -> d.getType() == DocumentText.Type.ROUTE_TELEGRAM);
+        shippingDocument.getTexts().addAll(updated);
 
-        return Optional.of(new RouteTelegramDocumentsData(transportationOrder, updated));
+        return Optional.of(new RouteTelegramDocumentsData(shippingDocument, updated));
     }
 
     private Collection<RouteTelegramDocument> buildToDelete(RouteTelegramDocumentsData entity) {

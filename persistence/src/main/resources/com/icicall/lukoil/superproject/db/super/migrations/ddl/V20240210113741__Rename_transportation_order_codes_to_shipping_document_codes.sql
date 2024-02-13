@@ -1,0 +1,9 @@
+alter table transportation_order_codes rename to shipping_document_codes;
+alter table shipping_document_codes rename constraint transportation_order_codes_pk to shipping_document_codes_pk;
+alter table shipping_document_codes drop constraint transportation_order_codes_transportation_order_id_fk;
+
+alter table transportation_order_codes_aud rename to shipping_document_codes_aud;
+alter table shipping_document_codes_aud
+    rename constraint transportation_order_codes_aud_pk to shipping_document_codes_aud_pk;
+alter table shipping_document_codes_aud
+    rename constraint transportation_order_codes_rev_fk to shipping_document_codes_aud_rev_fk;

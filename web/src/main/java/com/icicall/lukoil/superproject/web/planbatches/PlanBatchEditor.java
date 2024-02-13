@@ -64,6 +64,10 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.DocumentTextDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.OrderServiceDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.subsoiltractvolumes.SubsoilTractVolumeDto;
 import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
@@ -71,9 +75,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.transportationorders.DocumentDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.OrderServiceDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
@@ -196,6 +197,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     PlanBatchDto planBatch;
 
     @Getter
+    ShippingDocumentDto shippingDocument;
+
+    @Getter
     List<CargoType> cargoTypes = Collections.emptyList();
 
     @Getter
@@ -282,6 +286,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         previewMode = false;
         previousSalesPlace = planBatch.getSalesPlace();
 
+        prepareShippingDocumentData(planBatch);
         fillTankerloads();
         fillCargoTypes();
         fillBusinessOperationDependentFields();
@@ -293,7 +298,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillVolumeTon();
         fillOilTypes();
         fillSalesPlaces();
-        fillServicePayments();
         fillTransportationContract();
         fillCounterparties();
         fillAcceptanceActs();
@@ -311,8 +315,30 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         saveIncoterms();
         saveChildPlanBatches();
         updateTransportationOrder();
+        updateShippingDocument();
         updateSubsoilTractVolumes();
         planBatchService.save(planBatch, planBatchTankerloadPositions);
+    }
+
+    private void prepareShippingDocumentData(PlanBatchDto planBatch) {
+        if (isTransportationInfoAvailable()) {
+            shippingDocument = planBatch.getShippingDocument();
+
+            if (shippingDocument != null) {
+                fillServicePayments();
+
+                if (!CollectionUtils.isEmpty(shippingDocument.getTexts())) {
+                    shippingDocument.getTexts()
+                            .sort(Comparator.comparing(DocumentTextDto::getType, nullsLast(naturalOrder()))
+                                    .thenComparing(DocumentTextDto::getModifiedDate, nullsLast(naturalOrder()))
+                                    .thenComparing(DocumentTextDto::getCreateDate, nullsLast(naturalOrder())));
+                }
+            } else if (isOutsideTransportation()) {
+                shippingDocument = ShippingDocumentDto.builder()
+                        .deleted(false)
+                        .build();
+            }
+        }
     }
 
     private void fillScheduleOwnerName() {
@@ -417,15 +443,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .sorted(Comparator.comparing(TransportationOrderDto::getChangeNumber)
                         .reversed())
                 .collect(Collectors.toList());
-
-        transportationOrders.forEach(t -> {
-            if (t.getDocuments() != null) {
-                t.getDocuments()
-                        .sort(Comparator.comparing(DocumentDto::getType, nullsLast(naturalOrder()))
-                                .thenComparing(DocumentDto::getModifiedDate, nullsLast(naturalOrder()))
-                                .thenComparing(DocumentDto::getCreateDate, nullsLast(naturalOrder())));
-            }
-        });
     }
 
     private void fillSelectedTransportationOrder() {
@@ -558,13 +575,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillServicePayments() {
-        if (selectedTransportationOrder == null || CollectionUtils.isEmpty(selectedTransportationOrder.getServices())) {
+        if (shippingDocument == null || CollectionUtils.isEmpty(shippingDocument.getServices())) {
             orderServicePayments = Collections.emptyList();
             servicePaymentTotalSums = Collections.emptyList();
             return;
         }
 
-        orderServicePayments = selectedTransportationOrder.getServices()
+        orderServicePayments = shippingDocument.getServices()
                 .stream()
                 .flatMap(this::buildServicePayments)
                 .collect(Collectors.toList());
@@ -899,6 +916,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getTransportationOrder() != null
                 && modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview())) {
             planBatch.setTransportationOrder(null);
+        }
+    }
+
+    private void updateShippingDocument() {
+        if (isOutsideTransportation()
+                && StringUtils.isBlank(shippingDocument.getRouteTelegramNumber())
+                && shippingDocument.getRouteTelegramDate() == null) {
+            planBatch.setShippingDocument(null);
+        } else {
+            planBatch.setShippingDocument(shippingDocument);
         }
     }
 
@@ -1250,10 +1277,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
-    public void onSelectedTransportationOrderChange() {
-        fillServicePayments();
-    }
-
     public void onConsigneeChange() {
         if (planBatch.getPlanBatchType() == OIL_PRODUCTS) {
             salesContractData = null;
@@ -1385,16 +1408,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setCustomCargoDeclaration(fullDeclaration);
     }
 
-    public boolean isTransportOrderDataReceived() {
-        if (CollectionUtils.isEmpty(transportationOrders)) {
-            return false;
-        }
-
-        return transportationOrders.stream()
-                .anyMatch(o -> o.getPaymentAssignmentNumber() != null
-                        || o.getPaymentAssignmentDate() != null
-                        || o.getRouteTelegramNumber() != null
-                        || o.getRouteTelegramDate() != null);
+    public boolean isShippingDocumentReceived() {
+        return shippingDocument != null
+                && (shippingDocument.getPaymentAssignmentNumber() != null
+                        || shippingDocument.getPaymentAssignmentDate() != null
+                        || shippingDocument.getRouteTelegramNumber() != null
+                        || shippingDocument.getRouteTelegramDate() != null);
     }
 
     public boolean isComplete() {
@@ -1566,7 +1585,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         refineryConfirmationExporter.downloadReport(selectedTransportationOrder);
     }
 
-    public void downloadDocument(DocumentDto document) throws IOException {
+    public void downloadDocument(DocumentTextDto document) throws IOException {
         downloadFile(uploadDocuments.getDocumentByHeader(document.getDocumentHeaderId()));
     }
 
@@ -1877,8 +1896,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         String number = null;
         List<AmountDto> additionalAmounts = new ArrayList<>(Collections.emptyList());
 
-        String routeTelegramNumber = extractField(planBatch.getTransportationOrder(),
-                TransportationOrderDto::getRouteTelegramNumber);
+        String routeTelegramNumber = extractField(shippingDocument, ShippingDocumentDto::getRouteTelegramNumber);
         LocalDate date = planBatch.getShippingPeriod().atEndOfMonth();
 
         if (routeTelegramNumber != null) {
@@ -1889,8 +1907,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         MaterialTechnicalResourceNodeDto material = planBatch.getMaterial();
         BigDecimal volumeAmount = actType.getActionType() == ActionType.DISPATCH
-                ? extractField(planBatch.getTransportationOrder(), TransportationOrderDto::getQuantityIn)
-                : extractField(planBatch.getTransportationOrder(), TransportationOrderDto::getQuantityOut);
+                ? extractField(shippingDocument, ShippingDocumentDto::getQuantityIn)
+                : extractField(shippingDocument, ShippingDocumentDto::getQuantityOut);
 
         UomDto uom = uomService.getUomBy(planBatch.getShipmentCondition(), planBatch.getCargoType());
 
@@ -2218,6 +2236,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && planBatch.getProducer().hasRole(Role.THIRD_PARTY);
     }
 
+    public boolean isTransportationInfoAvailable() {
+        return planBatch != null
+                && planBatch.getId() != null
+                && planBatch.getPlanBatchType() != PURCHASING_BATCH;
+    }
+
+    public boolean isOutsideTransportation() {
+        return isTransportationInfoAvailable() && !planBatch.getBusinessOperation().isTransportable();
+    }
+
     @Getter
     @Builder
     @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -2298,10 +2326,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         public BigDecimal getQuantity() {
             if (planBatch.getPlanBatchType() == AGENT_OIL
-                    && planBatch.getTransportationOrder() != null
-                    && planBatch.getTransportationOrder().getQuantityOut() != null) {
+                    && planBatch.getShippingDocument() != null
+                    && planBatch.getShippingDocument().getQuantityOut() != null) {
 
-                return planBatch.getTransportationOrder().getQuantityOut();
+                return planBatch.getShippingDocument().getQuantityOut();
             }
 
             return AmountUtils.getVolumeByUomKsssCode(planBatch.getAmount(), TON);

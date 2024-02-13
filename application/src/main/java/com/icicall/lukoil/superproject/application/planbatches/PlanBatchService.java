@@ -6,11 +6,11 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHi
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocuments;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderIntegrationService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrders;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -20,15 +20,15 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -54,7 +54,7 @@ import static java.util.Comparator.reverseOrder;
 public class PlanBatchService {
     PlanBatches planBatches;
     TankerloadPositions tankerloadPositions;
-    TransportationOrders transportationOrders;
+    ShippingDocuments shippingDocuments;
     Entities entities;
     PlanBatchMapper mapper;
     TankerloadPositionMapper tankerloadPositionMapper;
@@ -64,7 +64,7 @@ public class PlanBatchService {
     IntegrationResponseProcessableCheckQuery<PlanBatch> integrationResponseProcessableCheckQuery;
     IntegrationRequestService integrationRequestService;
     TankerloadService tankerloadService;
-    TransportationOrderIntegrationService transportationOrderIntegrationService;
+    ShippingDocumentIntegrationService transportationOrderIntegrationService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
     PlanBatchIntegrationChangesTracker planBatchIntegrationChangesTracker;
     PlanBatchHasLinkedDocumentsQuery planBatchHasLinkedDocumentsQuery;
@@ -106,8 +106,33 @@ public class PlanBatchService {
             }
         }
 
-        PlanBatch savedPlanBatch = planBatches.add(mapper.mapToEntity(planBatchDto));
+        PlanBatch planBatch = mapper.mapToEntity(planBatchDto);
+        ShippingDocument shippingDocument = planBatch.getShippingDocument();
+
+        planBatch.setShippingDocument(null);
+        PlanBatch savedPlanBatch = planBatches.add(planBatch);
+
         saveTankerloadPositions(savedPlanBatch, positions);
+        saveShippingDocument(savedPlanBatch, shippingDocument, planBatchDto.getShippingDocument());
+    }
+
+    private void saveShippingDocument(PlanBatch planBatch,
+                                      ShippingDocument shippingDocument,
+                                      ShippingDocumentDto shippingDocumentDto) {
+        if (shippingDocumentDto != null) {
+            ShippingDocument saved = shippingDocument == null
+                    ? new ShippingDocument(planBatch)
+                    : shippingDocument;
+
+            saved.setRouteTelegramNumber(shippingDocumentDto.getRouteTelegramNumber());
+            saved.setRouteTelegramDate(shippingDocumentDto.getRouteTelegramDate());
+
+            saved = shippingDocuments.add(saved);
+
+            planBatch.setShippingDocument(saved);
+        } else if (shippingDocument != null) {
+            shippingDocuments.remove(shippingDocument);
+        }
     }
 
     private void saveTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positionDtos) {
@@ -130,6 +155,7 @@ public class PlanBatchService {
     @Transactional
     public RequestResult<PlanBatch> markDeleted(@NonNull Integer id) {
         PlanBatch planBatch = planBatches.get(id);
+        final ShippingDocument shippingDocument = planBatch.getShippingDocument();
 
         if (planBatch.isDeleted()) {
             return RequestResult.buildFailureRequestResult("selectedRecordHasAlreadyBeenDeleted");
@@ -150,15 +176,10 @@ public class PlanBatchService {
 
         save(planBatch);
 
-        TransportationOrderSearchCriteria searchCriteria = TransportationOrderSearchCriteria.builder()
-                .planBatchId(id)
-                .build();
-
-        transportationOrders.find(searchCriteria)
-                .ifPresent(to -> {
-                    processDeletionTransportationOrder(to);
-                    exportRouteTelegramAndPaymentAssignment(to.getId());
-                });
+        if (shippingDocument != null) {
+            processDeletionShippingDocument(shippingDocument);
+            exportRouteTelegramAndPaymentAssignment(shippingDocument.getId());
+        }
 
         if (hasSentRequestStatuses(id)) {
             exportPlanBatch(id);
@@ -191,9 +212,9 @@ public class PlanBatchService {
         exportPaymentAssignment(transportationOrderId);
     }
 
-    private void processDeletionTransportationOrder(TransportationOrder transportationOrder) {
-        transportationOrder.setDeleted(true);
-        transportationOrders.add(transportationOrder);
+    private void processDeletionShippingDocument(ShippingDocument shippingDocument) {
+        shippingDocument.setDeleted(true);
+        shippingDocuments.add(shippingDocument);
     }
 
     private void exportPaymentAssignment(UUID transportationOrderId) {

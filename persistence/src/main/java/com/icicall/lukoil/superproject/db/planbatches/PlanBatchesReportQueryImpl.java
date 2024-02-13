@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto.SubsoilTractVolumeWithLicenceInfo;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
@@ -61,6 +62,8 @@ import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_LICENCES;
 import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_TRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
@@ -68,7 +71,6 @@ import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
@@ -159,20 +161,20 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val readinessStatusConverter = new ReadinessStatusConverter();
 
         var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
-        val pipeTransportationValues = buildPipeTransportationValues(lastUnloadedOrdersTable.field(ID));
+        val pipeTransportationValues = buildPipeTransportationValues(SHIPPING_DOCUMENTS.ID);
         val subsoilTractsVolumesWithLicenceField = field("subsoil_tract_volume_with_licence_info", JSON.class);
         val subsoilTractsVolumesWithLicence = buildSubsoilTractVolumeWithLicence(PLAN_BATCHES.ID,
                 subsoilTractsVolumesWithLicenceField);
         val currentPaymentAssignmentRequestStatus =
-                buildCurrentRequestStatus(lastUnloadedOrdersTable.field(ID).cast(String.class),
+                buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
                         DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
-                        TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES,
+                        SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.PAYMENT_ASSIGNMENTS)
                 .asTable("payment_assignment_transfer_status");
         val currentRouteTelegramRequestStatus =
-                buildCurrentRequestStatus(lastUnloadedOrdersTable.field(ID).cast(String.class),
+                buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
                         DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
-                        TRANSPORTATION_ORDER_INTEGRATION_REQUEST_STATUSES,
+                        SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.ROUTE_TELEGRAMS)
                 .asTable("route_telegram_transfer_status");
 
@@ -235,16 +237,17 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.SHIPPING_PERIOD),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.QUANTITY),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_NUMBER),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.PAYMENT_ASSIGNMENT_DATE),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_NUMBER),
-                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.ROUTE_TELEGRAM_DATE),
                         lastUnloadedOrdersTable.field(MAX_SERIAL_NUMBER),
                         lastUnloadedOrdersTable.field(MAX_CHANGE_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDER_TYPE),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER),
+                        SHIPPING_DOCUMENTS.ID,
+                        SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER,
+                        SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE,
+                        SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                        SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE,
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         SALES_PLACES.NAME,
@@ -279,6 +282,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(DESTINATION_POINT).on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(DESTINATION_POINT.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
+                .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
                 .leftJoin(CUSTOM_CARGO_DECLARATIONS).on(PLAN_BATCHES.CCD_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS)
                     .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
@@ -402,6 +406,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .transportationContract(buildContract(row, TRANSPORTATION_CONTRACTS))
                 .lastUnloadedOrder(buildLastUnloadedTransportationOrderFromRecord(row, lastUnloadOrders,
                         transportationOrderTypeConverter))
+                .shippingDocument(buildShippingDocument(row))
                 .customCargoDeclaration(row.get(CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                 .temporaryCustomCargoDeclaration(row.get(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER))
                 .transportable(row.get(BUSINESS_OPERATIONS.TRANSPORTABLE))
@@ -527,5 +532,21 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 row.get(volume.field(GOST_VOLUME)),
                 row.get(volume.field(GROSS_VOLUME)),
                 row.get(volume.field(BARREL_VOLUME)));
+    }
+
+    private ShippingDocumentDto buildShippingDocument(Record row) {
+        UUID shippingDocumentId = row.get(SHIPPING_DOCUMENTS.ID);
+
+        if (shippingDocumentId == null) {
+            return null;
+        }
+
+        return ShippingDocumentDto.builder()
+                .id(shippingDocumentId)
+                .paymentAssignmentNumber(row.get(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER))
+                .paymentAssignmentDate(row.get(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE))
+                .routeTelegramNumber(row.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER))
+                .routeTelegramDate(row.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE))
+                .build();
     }
 }

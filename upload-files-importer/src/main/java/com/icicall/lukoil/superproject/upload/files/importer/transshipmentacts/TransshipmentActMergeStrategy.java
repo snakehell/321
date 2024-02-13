@@ -5,8 +5,8 @@ import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderFieldMapper;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
@@ -14,7 +14,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
@@ -22,7 +22,7 @@ import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -57,12 +57,12 @@ import static java.text.MessageFormat.format;
 public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTelegramReceiptDto, TransshipmentAct> {
     ResourceBundle filesImporterMessagesBundle;
     ShipmentConditionService shipmentConditionService;
-    TransportationOrderService transportationOrderService;
+    ShippingDocumentService shippingDocumentService;
     MaterialTechnicalResourceService mtrService;
     RouteNodeService routeNodeService;
     UomService uomService;
     TransshipmentActTypes transshipmentActTypes;
-    TransportationOrderFieldMapper transportationOrderFieldMapper;
+    ShippingDocumentFieldMapper shippingDocumentFieldMapper;
 
     @Override
     public void merge(RouteTelegramReceiptDto dto, TransshipmentAct entity, Builder<TransshipmentAct> status) {
@@ -84,19 +84,19 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
 
         entity.setActType(resolveTransshipmentActType(shipmentCondition));
 
-        Optional<TransportationOrder> foundTransportationOrder =
-                transportationOrderService.find(TransportationOrderSearchCriteria.builder()
+        Optional<ShippingDocument> foundShippingDocument =
+                shippingDocumentService.find(ShippingDocumentSearchCriteria.builder()
                         .routeTelegramNumber(dto.getRouteTelegram().trim())
                         .routeTelegramPeriod(Year.from(entity.getDate()))
                         .build());
-        if (foundTransportationOrder.isEmpty()) {
+        if (foundShippingDocument.isEmpty()) {
             status.addValidationError(RouteTelegramReceiptDto.Fields.routeTelegram,
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), dto.getRouteTelegram()));
             return;
         }
 
-        TransportationOrder transportationOrder = foundTransportationOrder.get();
-        PlanBatch planBatch = transportationOrder.getPlanBatch();
+        ShippingDocument shippingDocument = foundShippingDocument.get();
+        PlanBatch planBatch = shippingDocument.getPlanBatch();
 
         Optional<MaterialTechnicalResource> foundMaterial =
                 Optionals.firstNonEmpty(() -> Optional.ofNullable(planBatch.getMaterial()),
@@ -112,7 +112,7 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         }
 
         Optional<RouteNode> foundTransshipmentPoint = Optionals.firstNonEmpty(
-                () -> transportationOrderFieldMapper.defineDestinationPoint(foundTransportationOrder.get()),
+                () -> shippingDocumentFieldMapper.defineDestinationPoint(foundShippingDocument.get()),
                 () -> Optional.ofNullable(dto.getDestinationPoint())
                         .map(String::trim)
                         .flatMap(s -> routeNodeService.findByCode(s, ExternalEncodingDictionaryBelonging.TN)));

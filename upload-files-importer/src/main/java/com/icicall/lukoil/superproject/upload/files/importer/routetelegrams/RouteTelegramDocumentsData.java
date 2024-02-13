@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.upload.files.importer.routetelegrams;
 
-import com.icicall.lukoil.superproject.application.transportationorders.DocumentsExtractor;
+import com.icicall.lukoil.superproject.application.shippingdocuments.DocumentsExtractor;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.RouteTelegramDocument;
-import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.RouteTelegramDocument;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.Value;
 
 import java.util.ArrayList;
@@ -11,18 +11,18 @@ import java.util.Collection;
 
 @Value
 public class RouteTelegramDocumentsData {
-    TransportationOrder transportationOrder;
+    ShippingDocument shippingDocument;
     Collection<RouteTelegramDocument> routeTelegramDocuments;
     Collection<RouteTelegramDocument> updated;
 
-    public RouteTelegramDocumentsData(TransportationOrder transportationOrder) {
-        this(transportationOrder,
-                DocumentsExtractor.get(transportationOrder.getDocuments(), RouteTelegramDocument.class));
+    public RouteTelegramDocumentsData(ShippingDocument shippingDocument) {
+        this(shippingDocument,
+                DocumentsExtractor.get(shippingDocument.getTexts(), RouteTelegramDocument.class));
     }
 
-    public RouteTelegramDocumentsData(TransportationOrder transportationOrder,
+    public RouteTelegramDocumentsData(ShippingDocument shippingDocument,
                                       Collection<RouteTelegramDocument> routeTelegramDocuments) {
-        this.transportationOrder = transportationOrder;
+        this.shippingDocument = shippingDocument;
         this.routeTelegramDocuments = routeTelegramDocuments;
         this.updated = new ArrayList<>();
     }
@@ -37,7 +37,7 @@ public class RouteTelegramDocumentsData {
 
     private RouteTelegramDocument create(RouteTelegramDocumentDto dto) {
         RouteTelegramDocument routeTelegramDocument = new RouteTelegramDocument();
-        routeTelegramDocument.setTransportationOrder(transportationOrder);
+        routeTelegramDocument.setShippingDocument(shippingDocument);
         return routeTelegramDocument;
     }
 }

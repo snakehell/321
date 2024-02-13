@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.integration.planbatchlinks;
 
 import com.icicall.lukoil.superproject.application.Entities;
-import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderFieldMapper;
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType;
@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 public class ConvertPlanBatchToPlanBatchLinkStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<PlanBatch>, Collection<PlanBatchLink>> {
     Entities entities;
-    TransportationOrderFieldMapper transportationOrderFieldMapper;
+    ShippingDocumentFieldMapper shippingDocumentFieldMapper;
 
     @Override
     public Collection<PlanBatchLink> convert(Collection<PlanBatch> entity, ExportResult.Builder exportResult) {
@@ -88,8 +88,8 @@ public class ConvertPlanBatchToPlanBatchLinkStrategy implements
     private Quantity resolveLinkedQuantity(PlanBatch linkedPlanBatch) {
         return Optional.of(linkedPlanBatch)
                 .filter(p -> p.getBusinessOperation().getPlanBatchType() == PlanBatchType.AGENT_OIL)
-                .filter(p -> p.getTransportationOrder() != null)
-                .flatMap(p -> transportationOrderFieldMapper.defineQuantityOut(p.getTransportationOrder()))
+                .filter(p -> p.getShippingDocument() != null)
+                .flatMap(p -> shippingDocumentFieldMapper.defineQuantityOut(p.getShippingDocument()))
                 .map(v -> new Quantity(v, KsssCodeConstants.Uom.TON))
                 .orElseGet(() -> new Quantity(linkedPlanBatch.getAmount()));
     }
