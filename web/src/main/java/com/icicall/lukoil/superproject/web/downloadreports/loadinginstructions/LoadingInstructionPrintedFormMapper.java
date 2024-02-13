@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
@@ -68,6 +69,7 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY_DESCRIPTION;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_CREATION_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_POSITION_INFO;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.HAS_ROUTE_TELEGRAM;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.BILLS_OF_LADING;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CARGO_MANIFEST;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CERTIFICATE_OF_ORIGIN;
@@ -125,6 +127,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
             qualifiedByName = BUILD_EXECUTIVE)
     @Mapping(target = "details", source = "loadingInstruction",
             qualifiedByName = BUILD_DETAILS_TABLE)
+    @Mapping(target = "hasRouteTelegram", source = "loadingInstruction",
+            qualifiedByName = HAS_ROUTE_TELEGRAM)
     public abstract LoadingInstructionPrintedForm mapToPrintedForm(LoadingInstructionDto loadingInstruction,
                                                                    LocalUserPresentation userPresentation);
 
@@ -517,6 +521,23 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .build();
     }
 
+    @Named(HAS_ROUTE_TELEGRAM)
+    boolean hasRouteTelegram(LoadingInstructionDto loadingInstruction) {
+        List<TankerloadPositionDto> loadingInstructionPositions
+                = extractPositionsForCurrentLoadingInstruction(loadingInstruction);
+
+        if (CollectionUtils.isEmpty(loadingInstructionPositions)) {
+            return false;
+        }
+
+        return loadingInstructionPositions
+                .stream()
+                .map(TankerloadPositionDto::getPlanBatch)
+                .filter(Objects::nonNull)
+                .anyMatch(pb -> !(pb.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                                    && pb.getShipmentCondition().isSea()));
+    }
+
     private List<TankerloadPositionDto> extractPositionsForCurrentLoadingInstruction(
             LoadingInstructionDto loadingInstruction) {
         TankerloadDto tankerload = loadingInstruction.getTankerload();
@@ -548,6 +569,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String EXTRACT_DESTINATION = "extractDestination";
         static final String BUILD_EXECUTIVE = "buildExecutive";
         static final String BUILD_DETAILS_TABLE = "buildDetailsTable";
+        static final String HAS_ROUTE_TELEGRAM = "hasRouteTelegram";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
