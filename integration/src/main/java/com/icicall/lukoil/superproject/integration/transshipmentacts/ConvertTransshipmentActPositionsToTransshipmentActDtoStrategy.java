@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.SalesMarket;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
+import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -378,13 +379,15 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             }
 
             if (position.getPlanBatch() != null) {
-                if (position.getPlanBatch().getCargoType() == CargoType.OIL
-                        || position.getPlanBatch().getCargoType() == CargoType.GAS_CONDENSATE) {
-                    builder.planBatch(position.getPlanBatch().getId().toString());
+                PlanBatch positionPlanBatch = position.getPlanBatch();
+
+                if (positionPlanBatch.getCargoType() == CargoType.OIL
+                        || positionPlanBatch.getCargoType() == CargoType.GAS_CONDENSATE) {
+                    builder.planBatch(positionPlanBatch.getId().toString());
                 }
 
-                if (pipeTransportation) {
-                    Optional.ofNullable(position.getPlanBatch().getShippingDocument())
+                if (pipeTransportation && positionPlanBatch.getBusinessOperation().isTransportable()) {
+                    Optional.ofNullable(positionPlanBatch.getShippingDocument())
                             .ifPresent(shippingDocument -> builder.shippingDocumentId(shippingDocument.getId())
                                     .routeTelegram(shippingDocument.getRouteTelegramNumber())
                                     .routeTelegramDate(shippingDocument.getRouteTelegramDate()));
