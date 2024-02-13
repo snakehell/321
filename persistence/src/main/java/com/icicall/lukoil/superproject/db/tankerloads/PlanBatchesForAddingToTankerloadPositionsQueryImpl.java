@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -41,19 +42,26 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
                 .select(PLAN_BATCHES.asterisk())
                 .from(PLAN_BATCHES)
                 .join(SHIPPING_DOCUMENTS)
-                .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .join(BUSINESS_OPERATIONS)
-                .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
+                    .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .leftJoin(SHIPMENT_CONDITIONS)
-                .on(SHIPMENT_CONDITIONS.ID.eq(BUSINESS_OPERATIONS.SHIPMENT_CONDITION_ID))
+                    .on(SHIPMENT_CONDITIONS.ID.eq(BUSINESS_OPERATIONS.SHIPMENT_CONDITION_ID))
                 .where(buildCondition(loadingInstruction));
         return jooq.fetch(query, PlanBatch.class);
     }
 
     private Condition buildCondition(LoadingInstructionDto loadingInstruction) {
-        LocalDate dateSince = loadingInstruction.getTankerload().getShippingDateSince();
-        LocalDate dateTill = loadingInstruction.getTankerload().getShippingDateTill();
-        RouteNodeDto loadingInstructionPort = loadingInstruction.getTankerload().getDeparturePoint();
+        TankerloadDto tankerload = loadingInstruction.getTankerload();
+        RouteNodeDto loadingInstructionPort = tankerload.getDeparturePoint();
+
+        LocalDate dateSince = tankerload.isTransferring()
+                ? tankerload.getPlanBatchSince().atDay(1)
+                : tankerload.getShippingDateSince();
+
+        LocalDate dateTill = tankerload.isTransferring()
+                ? tankerload.getPlanBatchTill().atEndOfMonth()
+                : tankerload.getShippingDateTill();
 
         if (loadingInstructionPort == null || dateSince == null || dateTill == null) {
             return falseCondition();
@@ -78,7 +86,7 @@ public class PlanBatchesForAddingToTankerloadPositionsQueryImpl
                         .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.RIVER))
                         .and(PLAN_BATCHES.DESTINATION_POINT_ID.eq(loadingInstructionPort.getId()))));
 
-        if (loadingInstruction.getTankerload().getCargoType() == CargoType.OIL) {
+        if (tankerload.getCargoType() == CargoType.OIL) {
             if (loadingInstruction.getOilType() == null) {
                 return falseCondition();
             }

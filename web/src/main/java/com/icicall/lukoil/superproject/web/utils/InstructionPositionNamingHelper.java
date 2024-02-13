@@ -13,11 +13,15 @@ import javax.faces.view.ViewScoped;
 @Component
 @ViewScoped
 @RequiredArgsConstructor
+@SuppressWarnings("unused")
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class InstructionPositionNamingHelper {
 
     public String getPositionName(TankerloadDto tankerload) {
-        if (hasEmptyShippingDates(tankerload)) {
+        if (tankerload == null
+                || tankerload.getShippingDateSince() == null
+                || tankerload.getShippingDateTill() == null) {
+
             return null;
         }
 
@@ -32,7 +36,8 @@ public class InstructionPositionNamingHelper {
     }
 
     public String getNominationPosition(TankerloadDto tankerload) {
-        if (hasEmptyShippingDates(tankerload)) {
+        if (tankerload.getId() == null) {
+
             return null;
         }
 
@@ -44,11 +49,5 @@ public class InstructionPositionNamingHelper {
         }
 
         return String.format("%s, %s", tankerload.getLoadingOrderPosition(), dateInterval);
-    }
-
-    private boolean hasEmptyShippingDates(TankerloadDto tankerload) {
-        return tankerload == null
-                || tankerload.getShippingDateSince() == null
-                || tankerload.getShippingDateTill() == null;
     }
 }

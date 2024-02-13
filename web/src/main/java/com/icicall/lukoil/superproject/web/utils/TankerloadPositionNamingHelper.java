@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.utils;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -25,15 +26,26 @@ public class TankerloadPositionNamingHelper {
             return null;
         }
 
+        TankerloadDto tankerload = position.getTankerload();
+
+        String since = "";
+        String till = "";
+
+        if (tankerload.getShippingDateSince() != null && tankerload.getShippingDateTill() != null) {
+            since = DateUtils.getDateFormatter().format(position.getTankerload().getShippingDateSince());
+            till = DateUtils.getDateFormatter().format(position.getTankerload().getShippingDateTill());
+        }
+
         StringJoiner joiner = new StringJoiner(", ");
         joiner.add(MessageFormat.format(applicationBundle.getString("tankerloadLabel"),
                 FormatUtils.formatDecimalValue("#,##0.####", position.getNetVolume()),
-                DateUtils.getDateFormatter().format(position.getTankerload().getShippingDateSince()),
-                DateUtils.getDateFormatter().format(position.getTankerload().getShippingDateTill())));
+                since,
+                till));
 
-        if (position.getTankerload() != null && position.getTankerload().getTanker() != null) {
-            joiner.add(position.getTankerload().getTanker().getEnglishName());
+        if (tankerload.getTanker() != null) {
+            joiner.add(tankerload.getTanker().getEnglishName());
         }
+
         if (position.getBillOfLadingPlanNumber() != null) {
             joiner.add(position.getBillOfLadingPlanNumber().toString());
         }

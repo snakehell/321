@@ -44,6 +44,10 @@ public final class DateUtils {
     }
 
     public static String getDateInterval(LocalDate sinceDate, LocalDate tillDate) {
+        if (sinceDate == null || tillDate == null) {
+            return "-";
+        }
+
         if (sinceDate.getMonthValue() == tillDate.getMonthValue() && sinceDate.getYear() == tillDate.getYear()) {
             return getDateFormatter(DateUtils.DatePattern.DD).format(sinceDate) + "-"
                     + getDateFormatter().format(tillDate);

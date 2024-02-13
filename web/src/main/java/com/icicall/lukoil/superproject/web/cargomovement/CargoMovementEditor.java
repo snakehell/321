@@ -71,7 +71,6 @@ import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extra
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildMessageByStatus;
-import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 
@@ -991,8 +990,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .transshipmentPoint(transshipmentAct.getTransshipmentPoint())
                 .planBatchId(planBatchId)
                 .material(transshipmentAct.getMaterial())
-                .dateSince(transshipmentAct.getDate().minusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
-                .dateTill(transshipmentAct.getDate().plusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
+                .date(transshipmentAct.getDate())
                 .cargoType(transshipmentAct.getCargoType())
                 .currentTankerloadPositionId(currentTankerloadPositionId)
                 .draft(false)

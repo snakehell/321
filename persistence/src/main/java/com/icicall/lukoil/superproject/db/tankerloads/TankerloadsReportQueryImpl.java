@@ -178,12 +178,11 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
         Condition condition = noCondition();
 
         if (searchCriteria.getMonth() != null) {
-            LocalDate since = searchCriteria.getMonth().atDay(1);
-            LocalDate till = searchCriteria.getMonth().atEndOfMonth();
+            LocalDate month = searchCriteria.getMonth().atDay(1);
 
-            condition = condition.and(
-                    (TANKERLOADS.SHIPPING_DATE_SINCE.le(till).and(TANKERLOADS.SHIPPING_DATE_TILL.ge(since)))
-                    .or(trunc(actualLoadingData.field(LOADING_DATE), DatePart.MONTH).eq(since)));
+            condition = condition.and((TANKERLOADS.PLAN_BATCH_SINCE.le(month)
+                    .and(TANKERLOADS.PLAN_BATCH_TILL.ge(month)))
+                    .or(trunc(actualLoadingData.field(LOADING_DATE), DatePart.MONTH).eq(month)));
         }
 
         if (searchCriteria.getCargoType() != null) {

@@ -15,6 +15,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -40,6 +41,9 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     String berth;
     String flag;
     boolean deleted;
+    YearMonth planBatchSince;
+    YearMonth planBatchTill;
+    boolean transferring;
     @Builder.Default
     List<TankerloadPositionDto> tankerloadPositions = new ArrayList<>();
     @Builder.Default

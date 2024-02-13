@@ -176,6 +176,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         PLAN_BATCHES.QUANTITY_NET,
                         sumAgentOut.field(SUM_AGENT_OUT),
                         DEPARTURE_POINT.NAME,
+                        TANKERLOADS.ID,
                         TANKERLOADS.LOADING_ORDER_POSITION,
                         TANKERLOADS.SHIPPING_DATE_SINCE,
                         TANKERLOADS.SHIPPING_DATE_TILL,
@@ -310,6 +311,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .volumeTon(r.get(PLAN_BATCHES.QUANTITY_NET))
                     .sumTail(r.get(sumAgentOut.field(SUM_AGENT_OUT)))
                     .departurePointName(r.get(DEPARTURE_POINT.NAME))
+                    .tankerloadId(r.get(TANKERLOADS.ID))
                     .loadingOrderPosition(r.get(TANKERLOADS.LOADING_ORDER_POSITION))
                     .shippingDateSince(r.get(TANKERLOADS.SHIPPING_DATE_SINCE))
                     .shippingDateTill((r.get(TANKERLOADS.SHIPPING_DATE_TILL)))

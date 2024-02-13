@@ -221,6 +221,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         PURCHASE_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
                         SALES_CONTRACTS.ID,
                         SALES_CONTRACTS.REGISTRY_NUMBER,
+                        TANKERLOADS.ID,
                         TANKERLOADS.LOADING_ORDER_POSITION,
                         TANKERLOADS.SHIPPING_DATE_SINCE,
                         TANKERLOADS.SHIPPING_DATE_TILL,
@@ -328,6 +329,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     .build();
 
             TankerloadDto initialTankerload = TankerloadDto.builder()
+                    .id(r.get(TANKERLOADS.ID))
                     .shippingDateSince(r.get(TANKERLOADS.SHIPPING_DATE_SINCE))
                     .shippingDateTill(r.get(TANKERLOADS.SHIPPING_DATE_TILL))
                     .loadingOrderPosition(r.get(TANKERLOADS.LOADING_ORDER_POSITION))

@@ -42,7 +42,6 @@ import java.util.ResourceBundle;
 import java.util.function.Consumer;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
-import static com.icicall.lukoil.superproject.web.utils.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 
 @Component
 @ViewScoped
@@ -317,8 +316,7 @@ public class TransshipmentActPositionEditor {
                 .transshipmentPoint(actTransshipmentPoint)
                 .planBatchId(planBatchId)
                 .material(position.getTransshipmentAct().getMaterial())
-                .dateSince(documentDate.minusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
-                .dateTill(documentDate.plusDays(TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS))
+                .date(documentDate)
                 .cargoType(position.getTransshipmentAct().getCargoType())
                 .draft(false)
                 .build();
