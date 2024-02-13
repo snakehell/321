@@ -29,6 +29,7 @@ public class LoadingInstructionPrintedForm {
     DistributionPrintedForm distribution;
     ExecutivePrintedForm executive;
     List<DetailItemPrintedForm> details;
+    boolean hasRouteTelegram;
 
     @Value
     public static class BlToBeMarkedBlockPrintedForm {
