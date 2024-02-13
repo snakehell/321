@@ -315,21 +315,28 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         saveIncoterms();
         saveChildPlanBatches();
         updateTransportationOrder();
+        updateShippingDocument();
         updateSubsoilTractVolumes();
         planBatchService.save(planBatch, planBatchTankerloadPositions);
     }
 
     private void prepareShippingDocumentData(PlanBatchDto planBatch) {
-        shippingDocument = planBatch.getShippingDocument();
+        if (isTransportationInfoAvailable()) {
+            shippingDocument = planBatch.getShippingDocument();
 
-        if (shippingDocument != null) {
-            fillServicePayments();
+            if (shippingDocument != null) {
+                fillServicePayments();
 
-            if (!CollectionUtils.isEmpty(shippingDocument.getTexts())) {
-                shippingDocument.getTexts()
-                        .sort(Comparator.comparing(DocumentTextDto::getType, nullsLast(naturalOrder()))
-                                .thenComparing(DocumentTextDto::getModifiedDate, nullsLast(naturalOrder()))
-                                .thenComparing(DocumentTextDto::getCreateDate, nullsLast(naturalOrder())));
+                if (!CollectionUtils.isEmpty(shippingDocument.getTexts())) {
+                    shippingDocument.getTexts()
+                            .sort(Comparator.comparing(DocumentTextDto::getType, nullsLast(naturalOrder()))
+                                    .thenComparing(DocumentTextDto::getModifiedDate, nullsLast(naturalOrder()))
+                                    .thenComparing(DocumentTextDto::getCreateDate, nullsLast(naturalOrder())));
+                }
+            } else if (isOutsideTransportation()) {
+                shippingDocument = ShippingDocumentDto.builder()
+                        .deleted(false)
+                        .build();
             }
         }
     }
@@ -909,6 +916,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getTransportationOrder() != null
                 && modifyDeterminer.isModified(planBatch, getLastOrderExceptPreview())) {
             planBatch.setTransportationOrder(null);
+        }
+    }
+
+    private void updateShippingDocument() {
+        if (isOutsideTransportation()
+                && StringUtils.isBlank(shippingDocument.getRouteTelegramNumber())
+                && shippingDocument.getRouteTelegramDate() == null) {
+            planBatch.setShippingDocument(null);
+        } else {
+            planBatch.setShippingDocument(shippingDocument);
         }
     }
 
@@ -2217,6 +2234,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 || planBatch.getPlanBatchType() == PURCHASING_BATCH)
                 && planBatch.getProducer() != null
                 && planBatch.getProducer().hasRole(Role.THIRD_PARTY);
+    }
+
+    public boolean isTransportationInfoAvailable() {
+        return planBatch != null
+                && planBatch.getId() != null
+                && planBatch.getPlanBatchType() != PURCHASING_BATCH;
+    }
+
+    public boolean isOutsideTransportation() {
+        return isTransportationInfoAvailable() && !planBatch.getBusinessOperation().isTransportable();
     }
 
     @Getter

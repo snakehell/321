@@ -48,6 +48,7 @@ import java.util.UUID;
 public abstract class RelatedPlanBatchMapper extends AbstractEntityMapper<RelatedPlanBatch, RelatedPlanBatchDto, UUID>
         implements DtoMapper<RelatedPlanBatch, RelatedPlanBatchDto> {
     @Mapping(target = "parentPlanBatch", ignore = true)
+    @Mapping(target = "childPlanBatch.shippingDocument", ignore = true)
     public abstract RelatedPlanBatch mapToEntity(RelatedPlanBatchDto dto);
 
     @Mapping(target = "parentPlanBatch", ignore = true)

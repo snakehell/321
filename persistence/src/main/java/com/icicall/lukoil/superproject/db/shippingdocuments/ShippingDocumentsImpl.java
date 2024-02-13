@@ -49,6 +49,7 @@ public class ShippingDocumentsImpl implements ShippingDocuments {
     }
 
     @Override
+    @Transactional
     public ShippingDocument add(ShippingDocument shippingDocument) {
         return entityManager.merge(shippingDocument);
     }
@@ -82,6 +83,12 @@ public class ShippingDocumentsImpl implements ShippingDocuments {
         }
 
         return condition;
+    }
+
+    @Override
+    @Transactional
+    public void remove(ShippingDocument shippingDocument) {
+        entityManager.remove(shippingDocument);
     }
 
     @Override

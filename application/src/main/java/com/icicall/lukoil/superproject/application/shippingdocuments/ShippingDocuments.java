@@ -15,5 +15,7 @@ public interface ShippingDocuments {
 
     ShippingDocument add(ShippingDocument shippingDocument);
 
+    void remove(ShippingDocument shippingDocument);
+
     Optional<ShippingDocument> findShippingDocumentBy(@NonNull String servicePaymentId);
 }

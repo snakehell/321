@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
+import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
@@ -105,8 +106,33 @@ public class PlanBatchService {
             }
         }
 
-        PlanBatch savedPlanBatch = planBatches.add(mapper.mapToEntity(planBatchDto));
+        PlanBatch planBatch = mapper.mapToEntity(planBatchDto);
+        ShippingDocument shippingDocument = planBatch.getShippingDocument();
+
+        planBatch.setShippingDocument(null);
+        PlanBatch savedPlanBatch = planBatches.add(planBatch);
+
         saveTankerloadPositions(savedPlanBatch, positions);
+        saveShippingDocument(savedPlanBatch, shippingDocument, planBatchDto.getShippingDocument());
+    }
+
+    private void saveShippingDocument(PlanBatch planBatch,
+                                      ShippingDocument shippingDocument,
+                                      ShippingDocumentDto shippingDocumentDto) {
+        if (shippingDocumentDto != null) {
+            ShippingDocument saved = shippingDocument == null
+                    ? new ShippingDocument(planBatch)
+                    : shippingDocument;
+
+            saved.setRouteTelegramNumber(shippingDocumentDto.getRouteTelegramNumber());
+            saved.setRouteTelegramDate(shippingDocumentDto.getRouteTelegramDate());
+
+            saved = shippingDocuments.add(saved);
+
+            planBatch.setShippingDocument(saved);
+        } else if (shippingDocument != null) {
+            shippingDocuments.remove(shippingDocument);
+        }
     }
 
     private void saveTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positionDtos) {

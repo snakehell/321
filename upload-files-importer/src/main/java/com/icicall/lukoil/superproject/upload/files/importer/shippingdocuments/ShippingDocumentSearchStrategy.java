@@ -60,8 +60,7 @@ public class ShippingDocumentSearchStrategy implements EntitySearchStrategy<Orde
     }
 
     private ShippingDocument buildShippingDocument(TransportationOrder transportationOrder) {
-        ShippingDocument shippingDocument = new ShippingDocument();
-        shippingDocument.setPlanBatch(transportationOrder.getPlanBatch());
+        ShippingDocument shippingDocument = new ShippingDocument(transportationOrder.getPlanBatch());
         shippingDocument.setOrderNumber(transportationOrder.getNumber());
         shippingDocument.setDeparturePoint(transportationOrder.getDeparturePoint());
         shippingDocument.setDestinationPoint(transportationOrder.getDestinationPoint());

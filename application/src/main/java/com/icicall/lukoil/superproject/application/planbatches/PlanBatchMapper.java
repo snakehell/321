@@ -54,6 +54,10 @@ public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, Pl
     public abstract PlanBatchDto mapToDto(PlanBatch entity);
 
     @Override
+    @Mapping(target = "shippingDocument", ignore = true)
+    public abstract PlanBatch mapToEntity(PlanBatchDto dto);
+
+    @Override
     protected PlanBatch newInstance() {
         return new PlanBatch();
     }

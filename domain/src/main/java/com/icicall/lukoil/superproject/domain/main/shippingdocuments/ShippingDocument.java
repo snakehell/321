@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.annotations.BatchSize;
@@ -37,6 +38,7 @@ import java.util.UUID;
 @Entity
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
 @Table(name = "shipping_documents")
+@NoArgsConstructor
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -222,4 +224,8 @@ public class ShippingDocument {
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<ShippingDocumentCode> codes = new HashSet<>();
+
+    public ShippingDocument(PlanBatch planBatch) {
+        this.planBatch = planBatch;
+    }
 }
