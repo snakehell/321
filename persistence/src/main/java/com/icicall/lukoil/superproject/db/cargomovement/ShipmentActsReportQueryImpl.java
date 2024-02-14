@@ -1,6 +1,6 @@
-package com.icicall.lukoil.superproject.db.shipments;
+package com.icicall.lukoil.superproject.db.cargomovement;
 
-import com.icicall.lukoil.superproject.application.shipments.ShipmentActsReportQuery;
+import com.icicall.lukoil.superproject.application.cargomovement.ShipmentActsReportQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
@@ -8,33 +8,26 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsRe
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.db.Constants;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
-import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -49,21 +42,20 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
+import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
-import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
-import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.min;
-import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
@@ -73,7 +65,6 @@ import static org.jooq.impl.DSL.when;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
-    private static final Field<BigDecimal> RECEIPT_VALUE = field("receipt_value", BigDecimal.class);
     private static final Field<UUID> SHIPMENT_ID = field("SHIPMENT_ID", UUID.class);
     Jooq jooq;
 
@@ -195,122 +186,6 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                                     .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue()))))
                 .groupBy(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID)
                 .asTable("receipt_info");
-    }
-
-    private Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
-                                     Table<? extends Record> availableMtrClasses) {
-        val moveCategoriesForSkip = List.of(Constants.MoveCategories.RESPONSIBLE_STORAGE,
-                Constants.MoveCategories.FOR_OWN_NEEDS,
-                Constants.MoveCategories.FOR_FURTHER_TRANSPORTATION);
-
-        Condition condition = SHIPMENTS.MOVE_CATEGORY.notIn(moveCategoriesForSkip)
-                .or(SHIPMENTS.MOVE_CATEGORY.isNull());
-
-        condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), SHIPMENTS.REFINERY_ID));
-
-        if (searchCriteria.getCargoType() != null) {
-            condition =
-                    condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
-        }
-
-        if (searchCriteria.getMtrNode() != null) {
-            condition = condition.and(SHIPMENTS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
-        }
-
-        if (searchCriteria.getManufacturer() != null) {
-            condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getManufacturer().getId()));
-        }
-
-        if (searchCriteria.getShipmentCondition() != null) {
-            condition =
-                    condition.and(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(searchCriteria.getShipmentCondition().getId()));
-        }
-
-        if (searchCriteria.getSalesMarket() != null) {
-            condition = condition.and(SHIPMENTS.SALES_MARKET.eq(searchCriteria.getSalesMarket().name()));
-        }
-
-        if (!CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())) {
-            val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
-
-            if (routeTelegramsFilter.size() == 1) {
-                val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(routeTelegramsFilter.get(0).trim());
-                condition = condition.and(SHIPMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate));
-            } else {
-                val routeTelegrams = routeTelegramsFilter.stream()
-                        .map(s -> s.trim().toLowerCase())
-                        .distinct()
-                        .collect(Collectors.toList());
-                condition = condition.and(lower(SHIPMENTS.ROUTE_TELEGRAM_NUMBER).in(routeTelegrams));
-            }
-        }
-
-        if (!CollectionUtils.isEmpty(searchCriteria.getVehicleNumbers())) {
-            val vehicleNumbers = searchCriteria.getVehicleNumbers()
-                    .stream()
-                    .map(s -> s.trim().toLowerCase())
-                    .distinct()
-                    .collect(Collectors.toList());
-
-            condition = condition.and(lower(SHIPMENTS.VEHICLE_NUMBER).in(vehicleNumbers));
-        }
-
-        if (searchCriteria.getSinceDate() != null) {
-            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getSinceDate()));
-        }
-
-        if (searchCriteria.getTillDate() != null) {
-            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.le(searchCriteria.getTillDate()));
-        }
-
-        if (!CollectionUtils.isEmpty(searchCriteria.getDocumentNumbers())) {
-            val documentNumbersFilter = searchCriteria.getDocumentNumbers();
-
-            if (documentNumbersFilter.size() == 1) {
-                val documentNumberTemplate = QueryUtils.getPatternToLikeCondition(documentNumbersFilter.get(0).trim());
-                condition = condition.and(SHIPMENTS.WAYBILL_NUMBER.likeIgnoreCase(documentNumberTemplate));
-            } else {
-                val documentNumbers = documentNumbersFilter.stream()
-                        .map(s -> s.trim().toLowerCase())
-                        .distinct()
-                        .collect(Collectors.toList());
-                condition = condition.and(lower(SHIPMENTS.WAYBILL_NUMBER).in(documentNumbers));
-            }
-        }
-
-        if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
-            val customsCargoDeclarationTemplate =
-                    QueryUtils.getPatternToLikeCondition(searchCriteria.getCustomsCargoDeclaration().trim());
-            condition = condition.and(SHIPMENTS.CCD.likeIgnoreCase(customsCargoDeclarationTemplate));
-        }
-
-        if (searchCriteria.getDeparturePoint() != null) {
-            condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.eq(searchCriteria.getDeparturePoint().getId()));
-        }
-
-        if (searchCriteria.getDestinationPoint() != null) {
-            condition =
-                    condition.and(SHIPMENTS.DESTINATION_STATION_ID.eq(searchCriteria.getDestinationPoint().getId()));
-        }
-
-        if (!CollectionUtils.isEmpty(searchCriteria.getShipmentStatuses())
-                && searchCriteria.getShipmentStatuses().size() == 1) {
-            condition = condition.and(buildShipmentStatusesCondition(searchCriteria));
-        }
-
-        return condition;
-    }
-
-    private Condition buildShipmentStatusesCondition(CargoMovementSearchCriteria searchCriteria) {
-        List<ShipmentStatus> shipmentStatuses = searchCriteria.getShipmentStatuses();
-
-        if (shipmentStatuses.contains(ShipmentStatus.ACCEPTED)) {
-            return RECEIPT_VALUE.isNotNull();
-        } else if (shipmentStatuses.contains(ShipmentStatus.ON_THE_WAY)) {
-            return RECEIPT_VALUE.isNull();
-        }
-
-        return noCondition();
     }
 
     private ShipmentConditionDto buildShipmentCondition(Record record, TransportationTypeConverter converter) {

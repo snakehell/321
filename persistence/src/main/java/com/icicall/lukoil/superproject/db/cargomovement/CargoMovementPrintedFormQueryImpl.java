@@ -1,0 +1,421 @@
+package com.icicall.lukoil.superproject.db.cargomovement;
+
+import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementPrintedFormQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
+import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedFormPosition;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
+import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.tables.RouteNodes;
+import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
+import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Field;
+import org.jooq.Record;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS;
+import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.BARREL_VOLUME;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GOST_VOLUME;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GROSS_VOLUME;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.POSITION_ID;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static org.jooq.impl.DSL.castNull;
+import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.row;
+import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.values;
+import static org.jooq.impl.DSL.when;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFormQuery {
+
+    private static final RouteNodes SHIPMENT_STATIONS = ROUTE_NODES.as("SHIPMENT_STATIONS");
+    private static final RouteNodes OPERATION_STATIONS = ROUTE_NODES.as("OPERATION_STATIONS");
+    private static final RouteNodes DESTINATION_STATIONS = ROUTE_NODES.as("DESTINATION_STATIONS");
+    private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("PREVIOUS_ACTS");
+
+    private static final Field<String> APPROVAL_STATUS = field("APPROVAL_STATUS", String.class);
+    private static final Field<String> DOCUMENT_TYPE = field("DOCUMENT_TYPE", String.class);
+    private static final Field<String> DOCUMENT_NUMBER = field("DOCUMENT_NUMBER", String.class);
+    private static final Field<LocalDate> DOCUMENT_DATE = field("DOCUMENT_DATE", LocalDate.class);
+    private static final Field<String> SHIPMENT_CONDITION = field("SHIPMENT_CONDITION", String.class);
+    private static final Field<String> TANKER_NAME = field("TANKER_NAME", String.class);
+    private static final Field<String> CCD_NUMBER = field("CCD_NUMBER", String.class);
+    private static final Field<String> SHIPMENT_POINT = field("SHIPMENT_POINT", String.class);
+    private static final Field<String> OPERATION_POINT = field("OPERATION_POINT", String.class);
+    private static final Field<String> DESTINATION_POINT = field("DESTINATION_POINT", String.class);
+    private static final Field<String> PRODUCT_NAME = field("PRODUCT_NAME", String.class);
+    private static final Field<String> PREVIOUS_ACT_NUMBER = field("PREVIOUS_ACT_NUMBER", String.class);
+    private static final Field<LocalDate> PREVIOUS_ACT_DATE = field("PREVIOUS_ACT_DATE", LocalDate.class);
+    private static final Field<String> PREVIOUS_ACT_VEHICLE_NUMBER = field("PREVIOUS_ACT_VEHICLE_NUMBER", String.class);
+    private static final Field<BigDecimal> NET_MASS_IN_TONS = field("NET_MASS_IN_TONS", BigDecimal.class);
+    private static final Field<String> UOM_CODE = field("UOM_CODE", String.class);
+    private static final Field<BigDecimal> GROSS_MASS_IN_TONS = field("GROSS_MASS_IN_TONS", BigDecimal.class);
+    private static final Field<BigDecimal> NET_MASS_IN_TONS_BY_GOST =
+            field("NET_MASS_IN_TONS_BY_GOST", BigDecimal.class);
+    private static final Field<BigDecimal> GROSS_VOLUME_IN_BARRELS = field("GROSS_VOLUME_IN_BARRELS", BigDecimal.class);
+    private static final Field<String> SHIPMENT_DOCUMENT_NUMBER = field("SHIPMENT_DOCUMENT_NUMBER", String.class);
+    private static final Field<String> VEHICLE_ON_SHIPMENT = field("VEHICLE_ON_SHIPMENT", String.class);
+    private static final Field<LocalDate> SHIPMENT_DATE = field("SHIPMENT_DATE", LocalDate.class);
+    private static final Field<Integer> PLAN_BATCH_NUMBER = field("PLAN_BATCH_NUMBER", Integer.class);
+    private static final Field<LocalDate> PLAN_BATCH_DATE = field("PLAN_BATCH_DATE", LocalDate.class);
+    private static final Field<String> ROUTE_TELEGRAM_NUMBER = field("ROUTE_TELEGRAM_NUMBER", String.class);
+    private static final Field<String> CONVERSION_TABLE_NUMBER = field("CONVERSION_TABLE_NUMBER", String.class);
+    private static final Field<BigDecimal> OIL_DENSITY_AT_15_DEGREES =
+            field("OIL_DENSITY_AT_15_DEGREES", BigDecimal.class);
+    private static final Field<BigDecimal> OIL_DENSITY_AT_20_DEGREES =
+            field("OIL_DENSITY_AT_20_DEGREES", BigDecimal.class);
+    private static final Field<BigDecimal> WATER_MASS_PERCENTAGE = field("WATER_MASS_PERCENTAGE", BigDecimal.class);
+    private static final Field<BigDecimal> MECHANIC_IMPURITIES_MASS_PERCENTAGE =
+            field("MECHANIC_IMPURITIES_MASS_PERCENTAGE", BigDecimal.class);
+    private static final Field<BigDecimal> SULFUR_MASS_PERCENTAGE = field("SULFUR_MASS_PERCENTAGE", BigDecimal.class);
+    private static final Field<BigDecimal> CHLORINE_SALTS_MASS_PERCENTAGE =
+            field("CHLORINE_SALTS_MASS_PERCENTAGE", BigDecimal.class);
+    private static final Field<BigDecimal> CHLORINE_SALTS_MASS_CONCENTRATION =
+            field("CHLORINE_SALTS_MASS_CONCENTRATION", BigDecimal.class);
+
+    Jooq jooq;
+
+    @Override
+    public CargoMovementPrintedForm perform(@NonNull CargoMovementSearchCriteria searchCriteria) {
+
+        List<CargoMovementPrintedFormPosition> positions = searchCriteria.getReportDataType() == ReportDataType.SHIPMENT
+                ? getShipments(searchCriteria)
+                : getTransshipmentActs(searchCriteria);
+
+        return CargoMovementPrintedForm.builder()
+                .sinceDate(searchCriteria.getSinceDate())
+                .tillDate(searchCriteria.getTillDate())
+                .reportDataType(searchCriteria.getReportDataType())
+                .positions(positions)
+                .build();
+    }
+
+    private List<CargoMovementPrintedFormPosition> getShipments(@NonNull CargoMovementSearchCriteria searchCriteria) {
+        val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+
+        var query = jooq.create()
+                .withRecursive(availableMtrClasses)
+                .select(SHIPMENTS.ID.as(ID),
+                        availableMtrClasses.field(CARGO_TYPE).as(CARGO_TYPE),
+                        castNull(String.class).as(APPROVAL_STATUS),
+                        castNull(String.class).as(DOCUMENT_TYPE),
+                        SHIPMENTS.WAYBILL_NUMBER.as(DOCUMENT_NUMBER),
+                        SHIPMENTS.SHIPMENT_DATE.as(DOCUMENT_DATE),
+                        SHIPMENT_CONDITIONS.NAME.as(SHIPMENT_CONDITION),
+                        SHIPMENTS.VEHICLE_NUMBER.as(VEHICLE_NUMBER),
+                        TANKERS.NAME.as(TANKER_NAME),
+                        SHIPMENTS.CCD.as(CCD_NUMBER),
+                        SHIPMENT_STATIONS.NAME.as(SHIPMENT_POINT),
+                        SHIPMENT_STATIONS.NAME.as(OPERATION_POINT),
+                        DESTINATION_STATIONS.NAME.as(DESTINATION_POINT),
+                        MATERIAL_TECHNICAL_RESOURCES.NAME.as(PRODUCT_NAME),
+                        castNull(String.class).as(PREVIOUS_ACT_NUMBER),
+                        castNull(LocalDate.class).as(PREVIOUS_ACT_DATE),
+                        castNull(String.class).as(PREVIOUS_ACT_VEHICLE_NUMBER),
+                        SHIPMENTS.WEIGHT.as(NET_MASS_IN_TONS),
+                        castNull(String.class).as(UOM_CODE),
+                        castNull(BigDecimal.class).as(GROSS_MASS_IN_TONS),
+                        castNull(BigDecimal.class).as(NET_MASS_IN_TONS_BY_GOST),
+                        castNull(BigDecimal.class).as(GROSS_VOLUME_IN_BARRELS),
+                        castNull(String.class).as(SHIPMENT_DOCUMENT_NUMBER),
+                        castNull(String.class).as(VEHICLE_ON_SHIPMENT),
+                        castNull(LocalDate.class).as(SHIPMENT_DATE),
+                        castNull(String.class).as(PLAN_BATCH_NUMBER),
+                        castNull(LocalDate.class).as(PLAN_BATCH_DATE),
+                        SHIPMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
+                        castNull(String.class).as(CONVERSION_TABLE_NUMBER),
+                        castNull(BigDecimal.class).as(OIL_DENSITY_AT_15_DEGREES),
+                        castNull(BigDecimal.class).as(OIL_DENSITY_AT_20_DEGREES),
+                        castNull(BigDecimal.class).as(WATER_MASS_PERCENTAGE),
+                        castNull(BigDecimal.class).as(MECHANIC_IMPURITIES_MASS_PERCENTAGE),
+                        castNull(BigDecimal.class).as(SULFUR_MASS_PERCENTAGE),
+                        castNull(BigDecimal.class).as(CHLORINE_SALTS_MASS_PERCENTAGE),
+                        castNull(BigDecimal.class).as(CHLORINE_SALTS_MASS_CONCENTRATION))
+                .from(SHIPMENTS)
+                .join(SHIPMENT_CONDITIONS)
+                    .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .leftJoin(TANKERS)
+                    .on(SHIPMENTS.TANKER_ID.eq(TANKERS.ID))
+                .join(MATERIAL_TECHNICAL_RESOURCES)
+                    .on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .join(availableMtrClasses)
+                    .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
+                .join(DESTINATION_STATIONS)
+                    .on(DESTINATION_STATIONS.ID.eq(SHIPMENTS.DESTINATION_STATION_ID))
+                .join(SHIPMENT_STATIONS)
+                    .on(SHIPMENT_STATIONS.ID.eq(SHIPMENTS.DEPARTURE_STATION_ID))
+                .where(ShipmentsInfoView.buildCondition(searchCriteria, availableMtrClasses));
+
+        return query.fetch(this::convert);
+    }
+
+    private List<CargoMovementPrintedFormPosition> getTransshipmentActs(
+            @NonNull CargoMovementSearchCriteria searchCriteria) {
+
+        val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+
+        val currentRequestStatus = buildCurrentRequestStatus(TRANSSHIPMENT_ACTS.ID.cast(String.class),
+                TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP,
+                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
+                DataFlow.ACTS);
+        val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
+                row(TransferStatus.UNAVAILABLE.name()))
+                .as("defaultStatuses", STATUS.getName());
+
+        val positionDeparturePointId = coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
+                PLAN_BATCHES.DEPARTURE_POINT_ID,
+                SHIPMENTS.DEPARTURE_STATION_ID);
+
+        val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes();
+
+        val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
+
+        ReportDataType dataType = searchCriteria.getReportDataType();
+
+        var query = jooq.create()
+                .withRecursive(availableMtrClasses)
+                .select(TRANSSHIPMENT_ACTS.ID.as(ID),
+                        availableMtrClasses.field(CARGO_TYPE).as(CARGO_TYPE),
+                        TRANSSHIPMENT_ACTS.APPROVAL_STATUS.as(APPROVAL_STATUS),
+                        TRANSSHIPMENT_ACT_TYPES.NAME.as(DOCUMENT_TYPE),
+                        TRANSSHIPMENT_ACTS.NUMBER.as(DOCUMENT_NUMBER),
+                        TRANSSHIPMENT_ACTS.DATE.as(DOCUMENT_DATE),
+                        TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.as(VEHICLE_NUMBER),
+                        SHIPMENT_CONDITIONS.NAME.as(SHIPMENT_CONDITION),
+                        TANKERS.NAME.as(TANKER_NAME),
+                        MATERIAL_TECHNICAL_RESOURCES.NAME.as(PRODUCT_NAME),
+                        TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION.as(CCD_NUMBER),
+                        getShipmentStationForTransshipmentAct(dataType, availableMtrClasses.field(CARGO_TYPE))
+                                .as(SHIPMENT_POINT),
+                        OPERATION_STATIONS.NAME.as(OPERATION_POINT),
+                        DESTINATION_STATIONS.NAME.as(DESTINATION_POINT),
+                        PREVIOUS_ACTS.NUMBER.as(PREVIOUS_ACT_NUMBER),
+                        PREVIOUS_ACTS.DATE.as(PREVIOUS_ACT_DATE),
+                        PREVIOUS_ACTS.VEHICLE_NUMBER.as(PREVIOUS_ACT_VEHICLE_NUMBER),
+                        TRANSSHIPMENT_ACT_POSITIONS.VALUE.as(NET_MASS_IN_TONS),
+                        UOMS.CODE.as(UOM_CODE),
+                        additionalVolumes.field(GROSS_VOLUME).as(GROSS_MASS_IN_TONS),
+                        additionalVolumes.field(GOST_VOLUME).as(NET_MASS_IN_TONS_BY_GOST),
+                        additionalVolumes.field(BARREL_VOLUME).as(GROSS_VOLUME_IN_BARRELS),
+                        SHIPMENTS.WAYBILL_NUMBER.as(SHIPMENT_DOCUMENT_NUMBER),
+                        SHIPMENTS.VEHICLE_NUMBER.as(VEHICLE_ON_SHIPMENT),
+                        SHIPMENTS.SHIPMENT_DATE.as(SHIPMENT_DATE),
+                        PLAN_BATCHES.ID.as(PLAN_BATCH_NUMBER),
+                        PLAN_BATCHES.SHIPPING_PERIOD.as(PLAN_BATCH_DATE),
+                        SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.as(ROUTE_TELEGRAM_NUMBER),
+                        CONTRACTS.QUANTITY_CONVERSION_TABLE.as(CONVERSION_TABLE_NUMBER),
+                        getOilDensityAt15Degrees().as(OIL_DENSITY_AT_15_DEGREES),
+                        getOilDensityAt20Degrees().as(OIL_DENSITY_AT_20_DEGREES),
+                        getWaterMassPercentage().as(WATER_MASS_PERCENTAGE),
+                        getMechanicImpuritiesMassPercentage().as(MECHANIC_IMPURITIES_MASS_PERCENTAGE),
+                        getSulfurMassPercentage().as(SULFUR_MASS_PERCENTAGE),
+                        getChlorineSaltsMassPercentage().as(CHLORINE_SALTS_MASS_PERCENTAGE),
+                        getChlorineSaltsMassConcentration().as(CHLORINE_SALTS_MASS_CONCENTRATION),
+                        deletionInfo.field(DELETED))
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
+                .join(SHIPMENT_CONDITIONS)
+                    .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .join(MATERIAL_TECHNICAL_RESOURCES)
+                    .on(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .join(availableMtrClasses)
+                    .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
+                .join(defaultStatusValues)
+                    .on(defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
+                            .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name()))
+                            .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
+                                    .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
+                .outerApply(currentRequestStatus)
+                .crossApply(deletionInfo)
+                .leftJoin(TANKERS)
+                    .on(TRANSSHIPMENT_ACTS.TANKER_ID.eq(TANKERS.ID))
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .leftJoin(additionalVolumes)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(additionalVolumes.field(POSITION_ID)))
+                .leftJoin(SHIPMENTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .leftJoin(PLAN_BATCHES)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(SHIPPING_DOCUMENTS)
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
+                .leftJoin(DESTINATION_STATIONS)
+                    .on(DESTINATION_STATIONS.ID.eq(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID))
+                .leftJoin(COUNTERPARTIES)
+                    .on(coalesce(PLAN_BATCHES.PRODUCER_ID, SHIPMENTS.REFINERY_ID).eq(COUNTERPARTIES.ID))
+                .leftJoin(PREVIOUS_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(PREVIOUS_ACTS.ID))
+                .leftJoin(ROUTE_NODES)
+                    .on(positionDeparturePointId.eq(ROUTE_NODES.ID))
+                .leftJoin(OPERATION_STATIONS)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(OPERATION_STATIONS.ID))
+                .leftJoin(CONTRACTS)
+                    .on(CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
+                .leftJoin(UOMS)
+                    .on(UOMS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID))
+                .where(buildCondition(searchCriteria,
+                        availableMtrClasses,
+                        defaultStatusValues.field(STATUS),
+                        currentRequestStatus.field(STATUS),
+                        deletionInfo.field(DELETED),
+                        SHIPMENTS.SALES_MARKET));
+
+        return query.fetch(this::convert);
+    }
+
+    private Field<BigDecimal> getOilDensityAt15Degrees() {
+        return getRecalculationParamByCode(OilQualityIndicator.DENSITY_15);
+    }
+
+    private Field<BigDecimal> getOilDensityAt20Degrees() {
+        return getRecalculationParamByCode(OilQualityIndicator.DENSITY_20);
+    }
+
+    private Field<BigDecimal> getWaterMassPercentage() {
+        return getRecalculationParamByCode(OilQualityIndicator.MASS_FRACTION_WATER);
+    }
+
+    private Field<BigDecimal> getMechanicImpuritiesMassPercentage() {
+        return getRecalculationParamByCode(OilQualityIndicator.MASS_FRACTION_SEDIMENTS);
+    }
+
+    private Field<BigDecimal> getSulfurMassPercentage() {
+        return getRecalculationParamByCode(OilQualityIndicator.MASS_FRACTION_SULFUR);
+    }
+
+    private Field<BigDecimal> getChlorineSaltsMassPercentage() {
+        return getRecalculationParamByCode(OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS);
+    }
+
+    private Field<BigDecimal> getChlorineSaltsMassConcentration() {
+        return getRecalculationParamByCode(OilQualityIndicator.MASS_FRACTION_CHLORINE_SALTS_MG);
+    }
+
+    private Field<BigDecimal> getRecalculationParamByCode(OilQualityIndicator code) {
+        return select(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.VALUE)
+                .from(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS)
+                .where(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS.CODE.eq(code.name())))
+                .asField();
+    }
+
+    private Field<Object> getShipmentStationForTransshipmentAct(ReportDataType dataType,
+                                                                Field<String> cargoType) {
+        if (dataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
+            return when(cargoType.eq(CargoType.OIL_PRODUCT.name()),
+                    getShipmentStationForReceiptTransshipmentByOilProduct())
+                    .otherwise(getDefaultShipmentStationForTransshipmentAct(PREVIOUS_ACTS));
+        }
+
+        return getDefaultShipmentStationForTransshipmentAct(TRANSSHIPMENT_ACTS);
+    }
+
+    private Field<Object> getDefaultShipmentStationForTransshipmentAct(TransshipmentActs transshipmentActs) {
+        return select(SHIPMENT_STATIONS.NAME)
+                .from(SHIPMENT_STATIONS)
+                .where(SHIPMENT_STATIONS.ID.eq(transshipmentActs.TRANSSHIPMENT_POINT_ID))
+                .limit(1)
+                .asField();
+    }
+
+    private Field<Object> getShipmentStationForReceiptTransshipmentByOilProduct() {
+        var previousActQueryShipmentStation = select(SHIPMENT_STATIONS.NAME)
+                .from(SHIPMENT_STATIONS)
+                .where(SHIPMENT_STATIONS.ID.eq(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID))
+                .limit(1)
+                .asField();
+
+        var shipmentFromShipment = select(SHIPMENT_STATIONS.NAME)
+                .from(SHIPMENT_STATIONS)
+                .where(SHIPMENT_STATIONS.ID.eq(SHIPMENTS.DEPARTURE_STATION_ID))
+                .limit(1)
+                .asField();
+
+        return coalesce(previousActQueryShipmentStation, shipmentFromShipment);
+    }
+
+    private CargoMovementPrintedFormPosition convert(Record row) {
+        return CargoMovementPrintedFormPosition.builder()
+                .cargoMovementId(row.get(ID))
+                .cargoType(CargoType.valueOf(row.get(CARGO_TYPE)))
+                .status(row.get(APPROVAL_STATUS))
+                .documentType(row.get(DOCUMENT_TYPE))
+                .documentNumber(row.get(DOCUMENT_NUMBER))
+                .documentDate(row.get(DOCUMENT_DATE))
+                .shipmentCondition(row.get(SHIPMENT_CONDITION))
+                .vehicleNumber(row.get(VEHICLE_NUMBER))
+                .tankerName(row.get(TANKER_NAME))
+                .ccdNumber(row.get(CCD_NUMBER))
+                .shipmentPointName(row.get(SHIPMENT_POINT))
+                .operationPointName(row.get(OPERATION_POINT))
+                .destinationPointName(row.get(DESTINATION_POINT))
+                .productName(row.get(PRODUCT_NAME))
+                .previousActNumber(row.get(PREVIOUS_ACT_NUMBER))
+                .previousActDate(row.get(PREVIOUS_ACT_DATE))
+                .previousActVehicleNumber(row.get(PREVIOUS_ACT_VEHICLE_NUMBER))
+                .netMassInTons(row.get(NET_MASS_IN_TONS))
+                .uomCode(row.get(UOM_CODE))
+                .grossMassInTons(row.get(GROSS_MASS_IN_TONS))
+                .netMassInTonsByGost(row.get(NET_MASS_IN_TONS_BY_GOST))
+                .grossVolumeInBarrels(row.get(GROSS_VOLUME_IN_BARRELS))
+                .shipmentDocumentNumber(row.get(SHIPMENT_DOCUMENT_NUMBER))
+                .vehicleOnShipment(row.get(VEHICLE_ON_SHIPMENT))
+                .shipmentDate(row.get(SHIPMENT_DATE))
+                .planBatchNumber(row.get(PLAN_BATCH_NUMBER))
+                .planBatchDate(row.get(PLAN_BATCH_DATE))
+                .routeTelegramNumber(row.get(ROUTE_TELEGRAM_NUMBER))
+                .conversionTableNumber(row.get(CONVERSION_TABLE_NUMBER))
+                .oilDensityAt15Degrees(row.get(OIL_DENSITY_AT_15_DEGREES))
+                .oilDensityAt20Degrees(row.get(OIL_DENSITY_AT_20_DEGREES))
+                .waterMassPercentage(row.get(WATER_MASS_PERCENTAGE))
+                .mechanicImpuritiesMassPercentage(row.get(MECHANIC_IMPURITIES_MASS_PERCENTAGE))
+                .sulfurSaltsMassPercentage(row.get(SULFUR_MASS_PERCENTAGE))
+                .chlorineSaltsMassPercentage(row.get(CHLORINE_SALTS_MASS_PERCENTAGE))
+                .chlorineSaltsMassConcentration(row.get(CHLORINE_SALTS_MASS_CONCENTRATION))
+                .build();
+    }
+}
