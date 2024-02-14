@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
@@ -217,8 +218,9 @@ public class TankerloadService {
         return tankerloadPositions.findTankerloadPosition(transshipmentAct);
     }
 
-    public List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {
-        return tankerloadsForAddingToPlanBatchQuery.perform(planBatch)
+    public List<TankerloadDto> getAvailableTankerloads(
+            @NonNull TankerloadsForAddingToPlanBatchSearchCriteria searchCriteria) {
+        return tankerloadsForAddingToPlanBatchQuery.perform(searchCriteria)
                 .stream()
                 .map(tankerloadMapper::mapToDto)
                 .collect(Collectors.toList());
