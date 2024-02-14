@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.externalencodingdictionaries;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
@@ -11,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
@@ -36,6 +38,7 @@ import static java.text.MessageFormat.format;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportationOrderHelper {
     ResourceBundle messagesBundle;
+    ResourceBundle applicationBundle;
 
     private Set<String> getRouteNodesCodes(List<PlanBatchDto> planBatches) {
         Set<String> dictionaryCodes = new HashSet<>();
@@ -68,6 +71,8 @@ public class TransportationOrderHelper {
             codes = getMaterialsCodes(planBatches);
         } else if (type == ExternalEncodingDictionaryDocumentType.ROUTE_NODE) {
             codes = getRouteNodesCodes(planBatches);
+        } else if (type == ExternalEncodingDictionaryDocumentType.COUNTERPARTY) {
+            codes = getConsigneeCodes(planBatches);
         }
 
         if (codes.isEmpty()) {
@@ -81,75 +86,63 @@ public class TransportationOrderHelper {
                 .build();
     }
 
+    private Set<String> getConsigneeCodes(List<PlanBatchDto> planBatches) {
+        return planBatches.stream()
+                .map(PlanBatchDto::getConsignee)
+                .filter(Objects::nonNull)
+                .map(CounterpartyDto::getCode)
+                .collect(Collectors.toSet());
+    }
+
     public void displayMatchesWarningMessages(
             Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>> matches,
             List<PlanBatchDto> planBatches) {
-        if (matches.containsKey(ExternalEncodingDictionaryDocumentType.ROUTE_NODE)) {
-            displayDestinationPointsWarningMessages(
-                    matches.get(ExternalEncodingDictionaryDocumentType.ROUTE_NODE), planBatches);
 
-            displayDeparturePointsWarningMessages(
-                    matches.get(ExternalEncodingDictionaryDocumentType.ROUTE_NODE), planBatches);
+        if (matches.containsKey(ExternalEncodingDictionaryDocumentType.ROUTE_NODE)) {
+            Function<PlanBatchDto, String> extractDestinationCode =
+                    p -> extractField(p.getDestinationPoint(), RouteNodeDto::getCode);
+
+            displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.ROUTE_NODE), planBatches,
+                    extractDestinationCode, MessagesKeys.DESTINATION_POINT_FOR);
+
+            Function<PlanBatchDto, String> extractDepartureCode =
+                    p -> extractField(p.getDeparturePoint(), RouteNodeDto::getCode);
+
+            displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.ROUTE_NODE),
+                    planBatches, extractDepartureCode, MessagesKeys.DEPARTURE_POINT_FOR);
         }
 
         if (matches.containsKey(ExternalEncodingDictionaryDocumentType.PRODUCT)) {
-            getMaterialsWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.PRODUCT), planBatches);
+            Function<PlanBatchDto, String> extractMaterialCode =
+                    p -> extractField(p.getMaterial(), MaterialTechnicalResourceNodeDto::getCode);
+
+            displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.PRODUCT), planBatches,
+                    extractMaterialCode, MessagesKeys.PRODUCT_FOR);
+        }
+
+        if (matches.containsKey(ExternalEncodingDictionaryDocumentType.COUNTERPARTY)) {
+            Function<PlanBatchDto, String> extractConsigneeCode =
+                    p -> extractField(p.getConsignee(), CounterpartyDto::getCode);
+
+            displayWarningMessages(matches.get(ExternalEncodingDictionaryDocumentType.COUNTERPARTY), planBatches,
+                    extractConsigneeCode, MessagesKeys.CONSIGNEE_FOR);
         }
     }
 
-    public void getMaterialsWarningMessages(Map<String, List<ExternalEncodingDictionaryDto>> matches,
-                                            List<PlanBatchDto> planBatches) {
-        Function<PlanBatchDto, String> extractMaterialCode =
-                p -> extractField(p.getMaterial(), MaterialTechnicalResourceNodeDto::getCode);
+    private void displayWarningMessages(Map<String, List<ExternalEncodingDictionaryDto>> matches,
+                                        List<PlanBatchDto> planBatches,
+                                        Function<PlanBatchDto, String> extractCode,
+                                        String key) {
+        WarningMessage message = getWarningMessageData(extractCode, matches, planBatches);
 
-        WarningMessage message = getWarningMessageData(extractMaterialCode, matches, planBatches);
-
-        if (!message.getNoMatchesFound().isBlank()) {
-            Toasts.showInfo(format(messagesBundle.getString("productsDescriptionsNotFound"),
-                    message.getNoMatchesFound()), Duration.ofSeconds(10));
+        if (!message.getNoMatchesFound().isBlank() && !key.equals(MessagesKeys.CONSIGNEE_FOR)) {
+            Toasts.showInfo(format(messagesBundle.getString("descriptionsNotFound"),
+                    applicationBundle.getString(key), message.getNoMatchesFound()), Duration.ofSeconds(10));
         }
 
         if (!message.getTooManyMatchesFound().isBlank()) {
-            Toasts.showInfo(format(messagesBundle.getString("productsTooManyDescriptions"),
-                    message.getTooManyMatchesFound()), Duration.ofSeconds(10));
-        }
-    }
-
-    private void displayDeparturePointsWarningMessages(Map<String, List<ExternalEncodingDictionaryDto>> matches,
-                                                       List<PlanBatchDto> planBatches) {
-        Function<PlanBatchDto, String> extractDepartureCode =
-                p -> extractField(p.getDeparturePoint(), RouteNodeDto::getCode);
-
-        WarningMessage message = getWarningMessageData(extractDepartureCode, matches, planBatches);
-
-        if (!message.getNoMatchesFound().isBlank()) {
-            Toasts.showInfo(format(
-                    messagesBundle.getString("departurePointsDescriptionsNotFound"),
-                    message.getNoMatchesFound()), Duration.ofSeconds(10));
-        }
-
-        if (!message.getTooManyMatchesFound().isBlank()) {
-            Toasts.showInfo(format(messagesBundle.getString("departurePointsTooManyDescriptions"),
-                    message.getTooManyMatchesFound()), Duration.ofSeconds(10));
-        }
-    }
-
-    private void displayDestinationPointsWarningMessages(Map<String, List<ExternalEncodingDictionaryDto>> matches,
-                                                         List<PlanBatchDto> planBatches) {
-        Function<PlanBatchDto, String> extractDestinationCode =
-                p -> extractField(p.getDestinationPoint(), RouteNodeDto::getCode);
-
-        WarningMessage message = getWarningMessageData(extractDestinationCode, matches, planBatches);
-
-        if (!message.getNoMatchesFound().isBlank()) {
-            Toasts.showInfo(format(
-                    messagesBundle.getString("destinationPointsDescriptionsNotFound"),
-                    message.getNoMatchesFound()), Duration.ofSeconds(10));
-        }
-
-        if (!message.getTooManyMatchesFound().isBlank()) {
-            Toasts.showInfo(format(messagesBundle.getString("destinationPointsTooManyDescriptions"),
-                    message.getTooManyMatchesFound()), Duration.ofSeconds(10));
+            Toasts.showInfo(format(messagesBundle.getString("tooManyDescriptions"),
+                    applicationBundle.getString(key), message.getTooManyMatchesFound()), Duration.ofSeconds(10));
         }
     }
 
@@ -184,5 +177,14 @@ public class TransportationOrderHelper {
     private static class WarningMessage {
         String noMatchesFound;
         String tooManyMatchesFound;
+    }
+
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    private static final class MessagesKeys {
+        static final String DESTINATION_POINT_FOR = "destinationPointFor";
+        static final String DEPARTURE_POINT_FOR = "departurePointFor";
+        static final String PRODUCT_FOR = "productFor";
+        static final String CONSIGNEE_FOR = "consigneeFor";
     }
 }

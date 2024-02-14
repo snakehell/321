@@ -166,7 +166,7 @@ public class TransportationOrderPrintedFormBuilder {
                 .departurePoint(setDeparturePoint(transportationOrder))
                 .destinationPoint(setDestinationPoint(transportationOrder))
                 .destinationCountry(extractField(transportationOrder.getDestinationCountry(), CountryDto::getName, ""))
-                .consignee(consigneeNamingHelper.getConsigneeFullName(transportationOrder))
+                .consignee(setConsignee(transportationOrder))
                 .tariffPayer(extractField(transportationOrder.getTariffPayer(), CounterpartyDto::getName))
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .market(buildMarket(transportationOrder.getMarket()))
@@ -208,6 +208,23 @@ public class TransportationOrderPrintedFormBuilder {
         return description == null
                 ? extractField(transportationOrder.getDeparturePoint(), RouteNodeDto::getName)
                 : description;
+    }
+
+    private String setConsignee(TransportationOrderDto transportationOrder) {
+        String code = extractField(transportationOrder.getConsignee(), CounterpartyDto::getCode);
+
+        String description = code != null
+                ? matchingHelper.getDescription(code, ExternalEncodingDictionaryDocumentType.COUNTERPARTY)
+                : null;
+
+        if (description == null) {
+            return consigneeNamingHelper.getConsigneeFullName(transportationOrder);
+        }
+
+        return transportationOrder.getSubConsignee() == null
+                ? description
+                : consigneeNamingHelper
+                        .getConsigneeFullName(transportationOrder.getSubConsignee().getName(), description);
     }
 
     private String setDestinationPoint(TransportationOrderDto transportationOrder) {

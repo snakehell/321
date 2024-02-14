@@ -207,6 +207,11 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
             result.put(ExternalEncodingDictionaryDocumentType.PRODUCT, materials);
         }
 
+        val consignee = getDescriptions(
+                planBatches, ExternalEncodingDictionaryDocumentType.COUNTERPARTY);
+
+        result.put(ExternalEncodingDictionaryDocumentType.COUNTERPARTY, consignee);
+
         val routeNodes = getDescriptions(
                 planBatches, ExternalEncodingDictionaryDocumentType.ROUTE_NODE);
 
