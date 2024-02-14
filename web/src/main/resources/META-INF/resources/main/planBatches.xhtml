@@ -798,6 +798,7 @@
                                     </p:commandLink>
                                 </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()
+                                                        and item.transportable
                                                         and not empty item.shippingDocument
                                                         and not empty item.shippingDocument.paymentAssignmentNumber}">
                                     <p:commandLink value="#{applicationBundle['paymentAssignment']} - #{applicationBundle['sendToLukoil']}"
@@ -808,6 +809,7 @@
                                     </p:commandLink>
                                 </li>
                                 <li jsf:rendered="#{accessLevels.canWrite()
+                                                        and item.transportable
                                                         and not empty item.shippingDocument
                                                         and not empty item.shippingDocument.routeTelegramNumber}">
                                     <p:commandLink value="#{applicationBundle['routeTelegram']} - #{applicationBundle['sendToLukoil']}"

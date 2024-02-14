@@ -64,7 +64,7 @@ public class PlanBatchService {
     IntegrationResponseProcessableCheckQuery<PlanBatch> integrationResponseProcessableCheckQuery;
     IntegrationRequestService integrationRequestService;
     TankerloadService tankerloadService;
-    ShippingDocumentIntegrationService transportationOrderIntegrationService;
+    ShippingDocumentIntegrationService shippingDocumentIntegrationService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
     PlanBatchIntegrationChangesTracker planBatchIntegrationChangesTracker;
     PlanBatchHasLinkedDocumentsQuery planBatchHasLinkedDocumentsQuery;
@@ -178,7 +178,10 @@ public class PlanBatchService {
 
         if (shippingDocument != null) {
             processDeletionShippingDocument(shippingDocument);
-            exportRouteTelegramAndPaymentAssignment(shippingDocument.getId());
+
+            if (planBatch.getBusinessOperation().isTransportable()) {
+                exportRouteTelegramAndPaymentAssignment(shippingDocument.getId());
+            }
         }
 
         if (hasSentRequestStatuses(id)) {
@@ -203,13 +206,13 @@ public class PlanBatchService {
         return planBatchHasRequestStatusesQuery.perform(searchCriteria);
     }
 
-    private boolean hasSentRequestStatuses(UUID transportationOrderId, DataFlow dataFlow) {
-        return transportationOrderIntegrationService.hasSentRequestStatuses(transportationOrderId, dataFlow);
+    private boolean hasSentRequestStatuses(UUID shippingDocumentId, DataFlow dataFlow) {
+        return shippingDocumentIntegrationService.hasSentRequestStatuses(shippingDocumentId, dataFlow);
     }
 
-    private void exportRouteTelegramAndPaymentAssignment(UUID transportationOrderId) {
-        exportRouteTelegram(transportationOrderId);
-        exportPaymentAssignment(transportationOrderId);
+    private void exportRouteTelegramAndPaymentAssignment(UUID shippingDocumentId) {
+        exportRouteTelegram(shippingDocumentId);
+        exportPaymentAssignment(shippingDocumentId);
     }
 
     private void processDeletionShippingDocument(ShippingDocument shippingDocument) {
@@ -217,15 +220,15 @@ public class PlanBatchService {
         shippingDocuments.add(shippingDocument);
     }
 
-    private void exportPaymentAssignment(UUID transportationOrderId) {
-        if (hasSentRequestStatuses(transportationOrderId, DataFlow.PAYMENT_ASSIGNMENTS)) {
-            transportationOrderIntegrationService.exportPaymentAssignment(transportationOrderId);
+    private void exportPaymentAssignment(UUID shippingDocumentId) {
+        if (hasSentRequestStatuses(shippingDocumentId, DataFlow.PAYMENT_ASSIGNMENTS)) {
+            shippingDocumentIntegrationService.exportPaymentAssignment(shippingDocumentId);
         }
     }
 
-    private void exportRouteTelegram(UUID transportationOrderId) {
-        if (hasSentRequestStatuses(transportationOrderId, DataFlow.ROUTE_TELEGRAMS)) {
-            transportationOrderIntegrationService.exportRouteTelegram(transportationOrderId);
+    private void exportRouteTelegram(UUID shippingDocumentId) {
+        if (hasSentRequestStatuses(shippingDocumentId, DataFlow.ROUTE_TELEGRAMS)) {
+            shippingDocumentIntegrationService.exportRouteTelegram(shippingDocumentId);
         }
     }
 

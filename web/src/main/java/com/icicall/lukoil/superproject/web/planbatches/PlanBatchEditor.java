@@ -322,6 +322,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void prepareShippingDocumentData(PlanBatchDto planBatch) {
+        shippingDocument = null;
+
         if (isTransportationInfoAvailable()) {
             shippingDocument = planBatch.getShippingDocument();
 
@@ -2258,8 +2260,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isTransportationInfoAvailable() {
         return planBatch != null
-                && planBatch.getId() != null
-                && planBatch.getPlanBatchType() != PURCHASING_BATCH;
+                && planBatch.getPlanBatchType() != PURCHASING_BATCH
+                && (planBatch.getId() != null || !planBatch.getBusinessOperation().isTransportable());
     }
 
     public boolean isOutsideTransportation() {
