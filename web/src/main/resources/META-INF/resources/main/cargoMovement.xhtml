@@ -520,6 +520,19 @@
                                 <i class="fa fa-pencil-square-o"/>
                             </p:commandLink>
                         </i:toolbarItem>
+
+                        <i:toolbarItem>
+                            <p:commandLink id="prepareDownloadButton"
+                                           action="#{cargoMovementManager.prepareReport()}"
+                                           title="#{portalBundle['exportToExcel']}"
+                                           styleClass="btn-flat waves-effect">
+                                <i class="fa fa-file-excel-o"/>
+                            </p:commandLink>
+                            <button id="hiddenCargoMovementDownloadButton"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{cargoMovementManager.downloadReport()}"/>
+                        </i:toolbarItem>
                     </f:facet>
 
                     <p:columnToggler datasource="cargoMovementTable"

@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
+import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -49,6 +50,7 @@ import com.icicall.lukoil.superproject.web.converters.TankerFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransshipmentActTypesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransshipmentStatusesFilterConverter;
+import com.icicall.lukoil.superproject.web.downloadreports.CargoMovementExcelExporter;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
@@ -57,14 +59,17 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
+import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -94,6 +99,7 @@ public class CargoMovementManager implements Serializable {
     final TransshipmentActCopyStrategy copyStrategy;
     final DataTableContextSorter<CargoMovementReportDto> dataTableContextSorter;
     final ResourceBundle messagesBundle;
+    final CargoMovementExcelExporter excelExporter;
 
     TransshipmentActValidatorToastResolver toastResolver;
 
@@ -111,6 +117,8 @@ public class CargoMovementManager implements Serializable {
     boolean allSelected;
 
     boolean viewIsCreated = false;
+
+    CargoMovementPrintedForm printedForm;
 
     @PostConstruct
     private void init() {
@@ -313,6 +321,32 @@ public class CargoMovementManager implements Serializable {
                 Faces.validationFailed();
             }
         }
+    }
+
+    public void prepareReport() {
+        printedForm = cargoMovementService.getPrintedForms(filters.toSearchCriteria());
+
+        if (CollectionUtils.isEmpty(printedForm.getPositions())) {
+            String message = messagesBundle.getString("resultsNotFound");
+            Toasts.showError(message);
+            return;
+        }
+
+        if (printedForm.getPositions().size() > 15000) {
+            String message = messagesBundle.getString("excelFileContainsTooManyRows");
+            Toasts.showInfo(message, Duration.ofSeconds(10));
+        }
+
+        clickHiddenDownloadButton();
+    }
+
+    private void clickHiddenDownloadButton() {
+        String query = "document.getElementById('hiddenCargoMovementDownloadButton').click()";
+        Ajax.oncomplete(query);
+    }
+
+    public void downloadReport() throws IOException {
+        excelExporter.downloadReport(printedForm);
     }
 
     @Component

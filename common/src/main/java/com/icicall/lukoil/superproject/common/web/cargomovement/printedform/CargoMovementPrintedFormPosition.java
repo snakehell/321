@@ -1,0 +1,245 @@
+package com.icicall.lukoil.superproject.common.web.cargomovement.printedform;
+
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import lombok.Builder;
+import lombok.Setter;
+import lombok.Value;
+import lombok.experimental.NonFinal;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+
+/**
+ * Строка excel отчета из РМ "Движение грузов".
+ */
+@Value
+@Builder
+public class CargoMovementPrintedFormPosition {
+
+    /**
+     * Id.
+     */
+    UUID cargoMovementId;
+
+    /**
+     * Тип груза (enum).
+     */
+    CargoType cargoType;
+
+    /**
+     * Тип груза.
+     */
+    @NonFinal
+    @Setter
+    String cargoTypeRu;
+
+    /**
+     * TODO: добавить заполнение поля (сейчас значение не тянется)
+     * Статус передачи в ИСУ ЛУКОЙЛ.
+     */
+    String transferStatusToLukoil;
+
+    /**
+     * TODO: добавить заполнение поля (сейчас значение не тянется)
+     * Текст последнего ответа от ИСУ ЛУКОЙЛ.
+     */
+    String lastResponseMessageFromLukoil;
+
+    /**
+     * Статус.
+     */
+    String status;
+
+    /**
+     * Тип документа.
+     */
+    String documentType;
+
+    /**
+     * Номер документа.
+     */
+    String documentNumber;
+
+    LocalDate documentDate;
+
+    /**
+     * Дата документа.
+     */
+    @NonFinal
+    @Setter
+    String documentDateStr;
+
+    /**
+     * Условие отгрузки.
+     */
+    String shipmentCondition;
+
+    /**
+     * Транспортное средство.
+     */
+    String vehicleNumber;
+
+    /**
+     * Название танкера.
+     */
+    String tankerName;
+
+    /**
+     * Номер ГТД.
+     */
+    String ccdNumber;
+
+    /**
+     * Пункт отгрузки.
+     */
+    String shipmentPointName;
+
+    /**
+     * Узел операции.
+     */
+    String operationPointName;
+
+    /**
+     * Пункт назначения.
+     */
+    String destinationPointName;
+
+    /**
+     * Продукт.
+     */
+    String productName;
+
+    /**
+     * Номер документа предыдущего плеча.
+     */
+    String previousActNumber;
+
+
+    LocalDate previousActDate;
+    /**
+     * Дата документа предыдущего плеча.
+     */
+    @NonFinal
+    @Setter
+    String previousActDateStr;
+
+    /**
+     * Транспортное средство предыдущего плеча.
+     */
+    String previousActVehicleNumber;
+
+    /**
+     * Масса нетто, т.
+     */
+    BigDecimal netMassInTons;
+
+    /**
+     * Единица измерения.
+     */
+    String uomCode;
+
+    /**
+     * Система измерения.
+     */
+    @NonFinal
+    @Setter
+    String measurementSystem;
+
+    /**
+     * Масса брутто, т.
+     */
+    BigDecimal grossMassInTons;
+
+    /**
+     * Масса нетто ГОСТ, т.
+     */
+    BigDecimal netMassInTonsByGost;
+
+    /**
+     * Объем, баррели.
+     */
+    BigDecimal grossVolumeInBarrels;
+
+    /**
+     * Номер документа отгрузки.
+     */
+    String shipmentDocumentNumber;
+
+    /**
+     * Транспортное средство в отгрузке.
+     */
+    String vehicleOnShipment;
+
+
+    /**
+     * Дата отгрузки.
+     */
+    LocalDate shipmentDate;
+
+    @NonFinal
+    @Setter
+    String shipmentDateStr;
+
+    /**
+     * Номер плановой партии.
+     */
+    Integer planBatchNumber;
+
+    /**
+     * Дата плановой партии.
+     */
+    LocalDate planBatchDate;
+
+    /**
+     * Месяц поставки плановой партии.
+     */
+    @NonFinal
+    @Setter
+    String planBatchShippingPeriod;
+
+    /**
+     * Номер маршрутного поручения (МП).
+     */
+    String routeTelegramNumber;
+
+    /**
+     * Номер таблицы конвертации.
+     */
+    String conversionTableNumber;
+
+    /**
+     * Плотность нефти при 15 °C, г/куб. см.
+     */
+    BigDecimal oilDensityAt15Degrees;
+
+    /**
+     * Плотность нефти при 20 °C, г/куб. см.
+     */
+    BigDecimal oilDensityAt20Degrees;
+
+    /**
+     * Содержание воды (массовая доля), %.
+     */
+    BigDecimal waterMassPercentage;
+
+    /**
+     * Содержание механических примесей (массовая доля), %.
+     */
+    BigDecimal mechanicImpuritiesMassPercentage;
+
+    /**
+     * Содержание серы (массовая доля), %.
+     */
+    BigDecimal sulfurSaltsMassPercentage;
+
+    /**
+     * Содержание хлорсод. солей (массовая доля), %.
+     */
+    BigDecimal chlorineSaltsMassPercentage;
+
+    /**
+     * Содержание хлорсод. солей (массовая концентрация), мг/дм³.
+     */
+    BigDecimal chlorineSaltsMassConcentration;
+}

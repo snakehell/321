@@ -23,13 +23,21 @@ public class UomLabelNamingHelper {
             return "";
         }
 
-        switch (uom.getCode()) {
+        return getUomLabel(uom.getCode());
+    }
+
+    public String getUomLabel(String uomCode) {
+        if (uomCode == null) {
+            return "";
+        }
+
+        switch (uomCode) {
             case KsssCodeConstants.Uom.TON:
                 return applicationBundle.getString("gost");
             case KsssCodeConstants.Uom.TON_ASTM:
                 return applicationBundle.getString("astm");
             default:
-                return null;
+                return "";
         }
     }
 }

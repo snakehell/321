@@ -1,9 +1,7 @@
 package com.icicall.lukoil.superproject.application.cargomovement;
 
-import com.icicall.lukoil.superproject.application.shipments.ShipmentActsReportQuery;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActsReportQuery;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.CustomCargoDeclarationRow;
@@ -17,6 +15,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -56,9 +55,14 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 public class CargoMovementService {
     TransshipmentActsReportQuery transshipmentActsReportQuery;
     ShipmentActsReportQuery shipmentActsReportQuery;
+    CargoMovementPrintedFormQuery cargoMovementPrintedFormQuery;
     ShipmentService shipmentService;
     TransshipmentActService transshipmentActService;
     UomService uomService;
+
+    public CargoMovementPrintedForm getPrintedForms(@NotNull CargoMovementSearchCriteria searchCriteria) {
+        return cargoMovementPrintedFormQuery.perform(searchCriteria);
+    }
 
     public List<CargoMovementReportDto> getReports(@NotNull CargoMovementSearchCriteria cargoMovementSearchCriteria) {
         ReportDataType dataType = cargoMovementSearchCriteria.getReportDataType();
