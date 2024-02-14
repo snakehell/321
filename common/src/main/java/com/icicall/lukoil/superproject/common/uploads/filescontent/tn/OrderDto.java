@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.uploads.filescontent.tn;
 
+import com.icicall.lukoil.superproject.common.uploads.FieldType;
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import lombok.AccessLevel;
@@ -78,14 +79,14 @@ public class OrderDto implements UploadDocumentContentDto {
      * Дата заказа.
      * Поле DATEORDER.
      */
-    @TemplateField(Fields.orderDate)
+    @TemplateField(value = Fields.orderDate, type = FieldType.LOCAL_DATE)
     String orderDate;
 
     /**
      * Период транспортировки.
      * Поле DATEPERIOD.
      */
-    @TemplateField(Fields.transportationPeriod)
+    @TemplateField(value = Fields.transportationPeriod, type = FieldType.LOCAL_DATE)
     String transportationPeriod;
 
     /**
@@ -99,7 +100,7 @@ public class OrderDto implements UploadDocumentContentDto {
      * Дата создания МП.
      * Поле CREATEMP.
      */
-    @TemplateField(Fields.routeTelegramCreationDate)
+    @TemplateField(value = Fields.routeTelegramCreationDate, type = FieldType.LOCAL_DATE)
     String routeTelegramCreationDate;
 
     /**
@@ -288,7 +289,7 @@ public class OrderDto implements UploadDocumentContentDto {
      * Плановая дата платежа.
      * Поле PLANPAYDAT.
      */
-    @TemplateField(Fields.paymentPlanDate)
+    @TemplateField(value = Fields.paymentPlanDate, type = FieldType.LOCAL_DATE)
     String paymentPlanDate;
 
     /**

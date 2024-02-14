@@ -194,7 +194,7 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
     /**
      * Номер контейнера (погрузка).
      */
-    @TemplateField(value = Fields.loadingContainerNumber, type = FieldType.LOCAL_DATE)
+    @TemplateField(value = Fields.loadingContainerNumber)
     String loadingContainerNumber;
 
     /**
