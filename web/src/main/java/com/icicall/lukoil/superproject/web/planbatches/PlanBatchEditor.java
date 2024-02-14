@@ -1511,6 +1511,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             result.put(ExternalEncodingDictionaryDocumentType.PRODUCT, materials);
         }
 
+        val consignee = getDescriptionsByType(
+                planBatches, ExternalEncodingDictionaryDocumentType.COUNTERPARTY);
+
+        result.put(ExternalEncodingDictionaryDocumentType.COUNTERPARTY, consignee);
+
         val routeNodes = getDescriptionsByType(
                 planBatches, ExternalEncodingDictionaryDocumentType.ROUTE_NODE);
 
@@ -1535,7 +1540,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         var placedOrder = orderPlacementService.placeOrderWithLastVersion(
                 planBatch, selectedTransportationOrder, placementConfig);
 
-        performOrderDownloading(List.of(placedOrder), new ExternalDescriptionsMatchingHelper(Collections.emptyMap()));
+        val matches = getTransportationOrdersDescriptions(List.of(planBatch));
+
+        transportationOrderHelper.displayMatchesWarningMessages(matches, List.of(planBatch));
+
+        performOrderDownloading(List.of(placedOrder), new ExternalDescriptionsMatchingHelper(matches));
     }
 
     public void unloadTransportationOrderDraft() {
