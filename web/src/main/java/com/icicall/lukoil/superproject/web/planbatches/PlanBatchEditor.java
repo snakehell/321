@@ -60,6 +60,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.planbatches.RelatedPlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
@@ -399,7 +400,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatchTankerloadPositions.addAll(planBatch.getCopiedTankerloadPositions());
         }
 
-        availableTankerloads.addAll(tankerloadService.getAvailableTankerloads(planBatch));
+        availableTankerloads.addAll(getAvailableTankerloads(planBatch));
         planBatchTankerloadPositions
                 .stream()
                 .map(TankerloadPositionDto::getTankerload)
@@ -418,7 +419,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         availableTankerloads.clear();
         planBatchTankerloadPositions.clear();
 
-        availableTankerloads.addAll(tankerloadService.getAvailableTankerloads(planBatch));
+        availableTankerloads.addAll(getAvailableTankerloads(planBatch));
         if (planBatch.getId() != null) {
             availableTankerloads.addAll(getSavedTankerloadPositions()
                     .stream()
@@ -426,6 +427,22 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .filter(t -> !availableTankerloads.contains(t))
                     .collect(Collectors.toList()));
         }
+    }
+
+    private List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {
+        List<UUID> possibleTankerloadPorts = new ArrayList<>();
+
+        if (planBatch.getPlanBatchType() == OIL_PRODUCTS && planBatch.getDestinationPoint() != null) {
+
+            possibleTankerloadPorts.addAll(transportHubService.findTransshipmentUnitsFor(
+                            planBatch.getDestinationPoint(), SEA, planBatch.getCargoType())
+                    .stream()
+                    .map(RouteNodeDto::getId)
+                    .collect(Collectors.toList()));
+        }
+
+        return tankerloadService.getAvailableTankerloads(
+                new TankerloadsForAddingToPlanBatchSearchCriteria(planBatch, possibleTankerloadPorts));
     }
 
     private void fillTransportationOrders() {
@@ -1134,12 +1151,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         clearSubSubConsignee();
         updateTankerloads();
-    }
-
-    public void onMaterialChange() {
-        if (planBatch.getCargoType() == CargoType.OIL_PRODUCT) {
-            planBatchTankerloadPositions.forEach(p -> p.setMaterial(planBatch.getMaterial()));
-        }
     }
 
     private void clearSubSubConsignee() {

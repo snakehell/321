@@ -358,8 +358,9 @@
 
             <p:remoteCommand name="onMtrChooserChange"
                              process="@this mtrChooser"
-                             actionListener="#{planBatchEditor.onMaterialChange()}"
-                             update="mtrChooser"
+                             actionListener="#{planBatchEditor.updateTankerloads()}"
+                             update="mtrChooser
+                                     planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
                              partialSubmit="true"/>
 
             <i:inputText id="destinationPoint"
