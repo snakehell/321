@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.uploads.filescontent.tn;
 
+import com.icicall.lukoil.superproject.common.uploads.FieldType;
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import lombok.AccessLevel;
@@ -80,14 +81,14 @@ public class PaymentAssignmentDocumentDto implements UploadDocumentContentDto {
      * Дата создания.
      * Поле CREADATE.
      */
-    @TemplateField(Fields.createDate)
+    @TemplateField(value = Fields.createDate, type = FieldType.LOCAL_DATE)
     String createDate;
 
     /**
      * Дата изменения.
      * Поле MODIDATE.
      */
-    @TemplateField(Fields.changeDate)
+    @TemplateField(value = Fields.changeDate, type = FieldType.LOCAL_DATE)
     String changeDate;
 
     /**

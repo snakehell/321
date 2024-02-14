@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.uploads.filescontent.tn;
 
+import com.icicall.lukoil.superproject.common.uploads.FieldType;
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import lombok.AccessLevel;
@@ -57,7 +58,7 @@ public class ServiceDto implements UploadDocumentContentDto {
      * Период транспортировки.
      * Поле DATEPER.
      */
-    @TemplateField(Fields.period)
+    @TemplateField(value = Fields.period, type = FieldType.LOCAL_DATE)
     String period;
 
     /**
