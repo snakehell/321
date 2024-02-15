@@ -12,6 +12,9 @@ public class ShippingDocumentSearchCriteria {
     String transportationOrderNumber;
     Integer planBatchId;
     String routeTelegramNumber;
+    /**
+     * Год отгрузки по МП.
+     */
     Year routeTelegramPeriod;
     String paymentAssignmentNumber;
 }
