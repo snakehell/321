@@ -73,12 +73,12 @@ public class TankersImpl implements Tankers {
         val filteredTankersByCondition = select(TANKERS.ID.as(tankerId),
                     count().over().as(numberOfFound))
                 .from(TANKERS)
+                .leftJoin(TANKER_SUB_SUB_TYPES).on(TANKERS.TANKER_SUB_SUB_TYPE_ID.eq(TANKER_SUB_SUB_TYPES.ID))
                 .where(condition);
 
         val query = jooq.create()
                 .select(TANKERS.asterisk())
                 .from(TANKERS)
-                .leftJoin(TANKER_SUB_SUB_TYPES).on(TANKERS.TANKER_SUB_SUB_TYPE_ID.eq(TANKER_SUB_SUB_TYPES.ID))
                 .join(filteredTankersByCondition).on(filteredTankersByCondition.field(tankerId).eq(TANKERS.ID))
                 .where(filteredTankersByCondition.field(numberOfFound).eq(1));
 
