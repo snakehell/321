@@ -48,9 +48,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.Year;
-import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -72,7 +70,6 @@ import static java.text.MessageFormat.format;
 @Slf4j
 public class TransshipmentActReceiptMergeStrategy
         implements DtoMergeStrategy<Collection<TransshipmentActMigrationDto>, TransshipmentAct> {
-    DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
     ResourceBundle filesImporterMessagesBundle;
     ShipmentConditionService shipmentConditionService;
     MaterialTechnicalResourceService mtrService;
@@ -106,7 +103,7 @@ public class TransshipmentActReceiptMergeStrategy
                     format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE), actDto.getDrainActDate()));
             return;
         }
-        entity.setDate(parse(actDto.getDrainActDate()));
+        entity.setDate(ConversionUtils.convertUploadedToDate(actDto.getDrainActDate()));
 
         Optional<ShipmentCondition> foundShipmentCondition = Optional.ofNullable(actDto.getShipmentConditionCode())
                 .map(String::trim)
@@ -206,7 +203,7 @@ public class TransshipmentActReceiptMergeStrategy
 
                         if (StringUtils.hasText(p.getLoadingActNumber())
                                 && StringUtils.hasText(p.getLoadingActDate())) {
-                            LocalDate parsed = parse(p.getLoadingActDate());
+                            LocalDate parsed = ConversionUtils.convertUploadedToDate(p.getLoadingActDate());
 
                             Optional<TransshipmentAct> foundPreviousAct =
                                     transshipmentActService.find(TransshipmentActSearchCriteria.builder()
@@ -245,29 +242,6 @@ public class TransshipmentActReceiptMergeStrategy
         entity.setAmount(new Amount(amount, uom));
         entity.setApproval(new Approval());
         checkExistedAct(entity, status);
-    }
-
-    private LocalDate parse(String date) {
-        LocalDate parsed = tryParse(date);
-        if (parsed == null) {
-            parsed = tryExcelParse(date);
-        }
-        return parsed;
-    }
-
-    private LocalDate tryParse(String date) {
-        LocalDate result = null;
-        try {
-            result = ConversionUtils.convertToLocalDate(date, dateFormatter)
-                    .orElse(null);
-        } catch (Exception e) {
-            log.warn("Wrong date format");
-        }
-        return result;
-    }
-
-    private LocalDate tryExcelParse(String date) {
-        return LocalDate.from(LocalDateTime.parse(date));
     }
 
     private TransshipmentActType resolveTransshipmentActType(ShipmentCondition shipmentCondition) {
