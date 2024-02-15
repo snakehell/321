@@ -67,9 +67,9 @@ public class ShippingDocumentsImpl implements ShippingDocuments {
         }
 
         if (searchCriteria.getRouteTelegramPeriod() != null) {
-            condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE
+            condition = condition.and(SHIPPING_DOCUMENTS.SHIPPING_PERIOD
                     .ge(searchCriteria.getRouteTelegramPeriod().atDay(1))
-                    .and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE.lt(
+                    .and(SHIPPING_DOCUMENTS.SHIPPING_PERIOD.lt(
                             searchCriteria.getRouteTelegramPeriod().plusYears(1).atDay(1))));
         }
 
