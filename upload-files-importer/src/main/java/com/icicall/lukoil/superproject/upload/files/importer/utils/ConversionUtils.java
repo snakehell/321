@@ -17,6 +17,7 @@ import java.util.UUID;
 @UtilityClass
 //TODO: refactor data parsers
 public class ConversionUtils {
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MM/dd/yyyy");
     public static BigDecimal THOUSAND = new BigDecimal(1000);
     public static BigDecimal HUNDRED = new BigDecimal(100);
 
@@ -69,5 +70,28 @@ public class ConversionUtils {
                 .header(uploadDocumentHeaderDto)
                 .content(text.getBytes(charset))
                 .build();
+    }
+
+    public LocalDate convertUploadedToDate(String date) {
+        if (StringUtils.hasText(date)) {
+            LocalDate parsed = tryDbfDateParse(date);
+            if (parsed == null) {
+                parsed = tryExcelDateParse(date);
+            }
+            return parsed;
+        }
+        return null;
+    }
+
+    private LocalDate tryDbfDateParse(String date) {
+        try {
+            return convertToLocalDate(date, DATE_FORMATTER).orElse(null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private LocalDate tryExcelDateParse(String date) {
+        return LocalDate.parse(date);
     }
 }

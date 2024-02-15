@@ -29,7 +29,6 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Optional;
@@ -42,7 +41,6 @@ import static com.icicall.lukoil.superproject.domain.main.enums.CargoType.OIL_PR
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class TransshipmentActDataConverter {
-    DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
     ShipmentConditionService shipmentConditionService;
     MaterialTechnicalResourceService mtrService;
     UomService uomService;
@@ -95,7 +93,7 @@ public class TransshipmentActDataConverter {
                 .map(String::strip)
                 .flatMap(shipmentConditions::find);
 
-        LocalDate drainActDate = parse(dto.getDrainActDate());
+        LocalDate drainActDate = ConversionUtils.convertUploadedToDate(dto.getDrainActDate());
         String drainActNumber = strip(dto.getDrainActNumber());
         Optional<BigDecimal> drainActAmount = ConversionUtils.convertToBigDecimal(dto.getDrainAmount());
         Optional<ShipmentCondition> drainShipmentCondition = Optional.ofNullable(dto.getDrainShipmentConditionCode())
@@ -103,7 +101,7 @@ public class TransshipmentActDataConverter {
                 .flatMap(shipmentConditions::find)
                 .or(() -> shipmentCondition);
 
-        LocalDate loadingActDate = parse(dto.getLoadingActDate());
+        LocalDate loadingActDate = ConversionUtils.convertUploadedToDate(dto.getLoadingActDate());
         String loadingActNumber = extractLoadingActNumber(dto);
         Optional<BigDecimal> loadingActAmount = ConversionUtils.convertToBigDecimal(dto.getLoadingAmount());
         Optional<ShipmentCondition> loadingShipmentCondition =
@@ -133,7 +131,7 @@ public class TransshipmentActDataConverter {
                 .flatMap(materials::find)
                 .or(() -> shipment.map(Shipment::getMaterialTechnicalResource));
 
-        LocalDate cargoManifestStampDate = parse(dto.getCargoManifestStampDate());
+        LocalDate cargoManifestStampDate = ConversionUtils.convertUploadedToDate(dto.getCargoManifestStampDate());
         String tankerName = extractTankerName(dto);
 
         return TransshipmentActData.builder()
@@ -203,30 +201,5 @@ public class TransshipmentActDataConverter {
             consignmentNumber = consignmentNumber.substring(0, idx);
         }
         return strip(consignmentNumber);
-    }
-
-    private LocalDate parse(String date) {
-        if (StringUtils.hasText(date)) {
-            LocalDate parsed = tryParse(date);
-            if (parsed == null) {
-                parsed = tryExcelParse(date);
-            }
-            return parsed;
-        }
-        return null;
-    }
-
-    private LocalDate tryParse(String date) {
-        LocalDate result = null;
-        try {
-            result = ConversionUtils.convertToLocalDate(date, dateFormatter).orElse(null);
-        } catch (Exception e) {
-            log.debug("Wrong date format");
-        }
-        return result;
-    }
-
-    private LocalDate tryExcelParse(String date) {
-        return LocalDate.parse(date);
     }
 }

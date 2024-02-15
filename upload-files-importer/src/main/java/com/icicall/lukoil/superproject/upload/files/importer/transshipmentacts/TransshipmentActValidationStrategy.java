@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -24,8 +25,6 @@ import org.springframework.data.util.Optionals;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -72,7 +71,7 @@ public class TransshipmentActValidationStrategy implements DtoValidationStrategy
             return;
         }
 
-        val actDate = LocalDate.from(LocalDateTime.parse(dto.getReceiptActDate()));
+        val actDate = ConversionUtils.convertUploadedToDate(dto.getReceiptActDate());
 
         Optional<ShippingDocument> foundShippingDocument =
                 shippingDocumentService.find(ShippingDocumentSearchCriteria.builder()
