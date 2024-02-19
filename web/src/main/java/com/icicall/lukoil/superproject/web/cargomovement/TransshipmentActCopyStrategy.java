@@ -32,11 +32,26 @@ public abstract class TransshipmentActCopyStrategy implements CopyStrategy<Trans
     @AfterMapping
     protected TransshipmentActDto bind(@MappingTarget TransshipmentActDtoBuilder transshipmentActBuilder) {
         TransshipmentActDto transshipmentActDto = transshipmentActBuilder.build();
-        transshipmentActDto.getPositions()
-                .removeIf(TransshipmentActPositionDto::isDeleted);
+
+        // Копируем неудаленные позиции акта, если акт не удален
+        // иначе восстанавливаем все позиции
+        if (!isDeleted(transshipmentActDto)) {
+            transshipmentActDto.getPositions()
+                    .removeIf(TransshipmentActPositionDto::isDeleted);
+        } else {
+            transshipmentActDto.getPositions()
+                    .forEach(p -> p.setDeleted(false));
+        }
+
         transshipmentActDto.getPositions()
                 .forEach(p -> p.setTransshipmentAct(transshipmentActDto));
         return transshipmentActDto;
+    }
+
+    private boolean isDeleted(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .allMatch(TransshipmentActPositionDto::isDeleted);
     }
 
     @IterableMapping(nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT, qualifiedBy = CopyAsNew.class)

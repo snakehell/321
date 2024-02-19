@@ -14,7 +14,8 @@ import java.util.UUID;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AdditionalDocumentDto implements Serializable, Identifiable<UUID> {
-    UUID id;
+    @Builder.Default
+    UUID id = UUID.randomUUID();
     AdditionalDocumentType type;
     String number;
     LocalDate date;
