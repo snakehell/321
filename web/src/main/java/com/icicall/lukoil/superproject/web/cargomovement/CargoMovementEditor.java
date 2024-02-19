@@ -598,7 +598,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void addAdditionalDocument() {
         AdditionalDocumentDto additionalDocument = AdditionalDocumentDto.builder()
-                .id(UUID.randomUUID())
                 .build();
 
         transshipmentAct.getAdditionalDocuments()
