@@ -164,6 +164,12 @@ class PlanBatchesGeneralInfoView {
                     permittedProducersCondition(searchCriteria.getUsername(), PLAN_BATCHES.PRODUCER_ID));
         }
 
+        if (StringUtils.hasText(searchCriteria.getExecutive())) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getExecutive());
+
+            condition = condition.and(PLAN_BATCHES.EXECUTIVE.likeIgnoreCase(pattern));
+        }
+
         return condition;
     }
 

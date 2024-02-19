@@ -68,6 +68,7 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     String consigneeName;
     String subConsigneeName;
     TankerloadDto initialTankerload;
+    String executive;
 
     boolean transportable;
     boolean selected;
