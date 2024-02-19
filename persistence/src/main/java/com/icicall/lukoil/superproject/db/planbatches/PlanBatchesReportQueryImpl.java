@@ -258,6 +258,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         SUB_CONSIGNEE.NAME,
                         PLAN_BATCHES.DELETED,
                         PLAN_BATCH_CODES.VALUE,
+                        PLAN_BATCHES.EXECUTIVE,
                         field(exists(linkedPlanBatchesView)).as(HAS_LINKED_PLAN_BATCHES),
                         field(exists(linkedTankerloadPositionsWithLoadingInstructions)
                                 .or(exists(linkedTransshipmentActsView)))
@@ -417,6 +418,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .deleted(row.get(PLAN_BATCHES.DELETED))
                 .hasLinkedDocuments(hasLinkedOtherDocuments || hasLinkedPlanBatches)
                 .possibleToSendPlanBatchLinks(hasLinkedPlanBatches || StringUtils.hasText(planBatchLinkOutboundCode))
+                .executive(row.get(PLAN_BATCHES.EXECUTIVE))
                 .subsoilTractsVolumesWithLicence(subsoilTractsVolumesWithLicence)
                 .consigneeName(row.get(CONSIGNEE.NAME))
                 .subConsigneeName(row.get(SUB_CONSIGNEE.NAME))

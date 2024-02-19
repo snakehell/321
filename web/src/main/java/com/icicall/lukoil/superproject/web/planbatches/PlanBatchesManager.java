@@ -558,6 +558,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<Boolean> subsoilTractsIncludedFilter;
         WorkplaceFilter<Market> marketFilter;
         WorkplaceFilter<Boolean> showDeletedFilter;
+        WorkplaceFilter<String> executiveFilter;
 
         final String userId;
         final String userName;
@@ -581,6 +582,7 @@ public class PlanBatchesManager implements Serializable {
         Boolean subsoilTractsIncluded;
         Market market;
         boolean showDeleted;
+        String executive;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -662,6 +664,7 @@ public class PlanBatchesManager implements Serializable {
             subsoilTractsIncludedFilter = WorkplaceFilter.ofBoolean("subsoilTractsIncludedFilter");
             marketFilter = new WorkplaceFilter<>("marketFilter", marketFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
+            executiveFilter = new WorkplaceFilter<>("executiveFilter", stringFilterConverter);
         }
 
         private void setFiltersValues(AvailableCargoTypes availableCargoTypes) {
@@ -711,6 +714,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
                     .orElse(false);
+            executive = workplaceSettings.getFilterValue(executiveFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -734,6 +739,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(subsoilTractsIncludedFilter, subsoilTractsIncluded);
             workplaceSettings.setFilterValue(marketFilter, market);
             workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
+            workplaceSettings.setFilterValue(executiveFilter, executive);
             workplaceSettings.save();
         }
 
@@ -764,6 +770,7 @@ public class PlanBatchesManager implements Serializable {
                     .subsoilTractsIncluded(subsoilTractsIncluded)
                     .market(market)
                     .showDeleted(showDeleted)
+                    .executive(executive)
                     .build();
         }
 

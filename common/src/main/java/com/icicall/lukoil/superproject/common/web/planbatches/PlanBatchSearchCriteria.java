@@ -52,4 +52,5 @@ public class PlanBatchSearchCriteria {
     Boolean subsoilTractsIncluded;
     Market market;
     boolean showDeleted;
+    String executive;
 }

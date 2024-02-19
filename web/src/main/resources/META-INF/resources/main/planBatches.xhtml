@@ -544,6 +544,10 @@
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
                             </i:selectManyMenu>
 
+                            <i:inputText label="#{applicationBundle['executor']}"
+                                         value="#{filters.executive}"
+                                         styleClass="col s12 m6 xl12"/>
+
                             <i:selectOneMenu styleClass="col s12 m6 xl12"
                                              label="#{applicationBundle['containsSubsoilTracts']}"
                                              value="#{filters.subsoilTractsIncluded}">
@@ -1220,6 +1224,14 @@
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.resourceOwner}">
                             <h:outputText value="#{item.resourceOwner}"/>
+                        </p:column>
+
+                        <p:column id="executive"
+                                  headerText="#{applicationBundle['executor']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('executive')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.executive}">
+                            <h:outputText value="#{item.executive}"/>
                         </p:column>
                     </p:dataTable>
                     <h:outputScript name="js/datatable-utils.js"/>
