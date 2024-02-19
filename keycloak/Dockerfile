@@ -8,8 +8,6 @@ USER root
 RUN microdnf update -y && \
     microdnf install -y unzip
 
-USER jboss
-
 WORKDIR /opt/jboss/keycloak/certificates_setup
 
 COPY --chown=jboss:jboss cert.zip .
@@ -19,7 +17,6 @@ RUN unzip cert.zip -d certificates && \
 COPY --chown=jboss:jboss add-lukoil-certificates-to-cacerts.sh .
 RUN chmod +x add-lukoil-certificates-to-cacerts.sh
 
-USER root
 RUN ./add-lukoil-certificates-to-cacerts.sh
 
 USER jboss
