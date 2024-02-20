@@ -97,12 +97,20 @@ public class RouteCostProcessor {
     }
 
     public String getFormattedCost(Map<CurrencyDto, BigDecimal> summedByCurrency) {
+        return getFormattedCost(summedByCurrency, false);
+    }
+
+    public String getFormattedCost(Map<CurrencyDto, BigDecimal> summedByCurrency, boolean isHeaderInfo) {
+        final String delimiter = isHeaderInfo
+                ? " + "
+                : "<br/>";
+
         return summedByCurrency
                 .entrySet()
                 .stream()
                 .filter(e -> e.getValue().signum() != 0)
                 .map(e -> getFormattedCost(e.getValue(), e.getKey()))
-                .collect(Collectors.joining("<br/>"));
+                .collect(Collectors.joining(delimiter));
     }
 
     public String getFormattedCost(BigDecimal price, CurrencyDto currency) {

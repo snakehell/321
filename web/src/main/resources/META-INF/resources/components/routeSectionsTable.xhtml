@@ -18,44 +18,61 @@
         <div id="#{cc.clientId}"
              jsf:rendered="#{not empty cc.attrs.route}">
             <div class="editor-block">
-                <div class="row">
-                    <h:outputText value="#{applicationBundle['tariffSections']}"
-                                  styleClass="editor-block-title"/>
-                </div>
-
-                <div jsf:id="calculation"
-                     jsf:rendered="#{accessLevels.canWrite()}"
-                     class="route-cost-calculation">
-                    <div class="inline-info">
-                        <h:outputText value="#{applicationBundle['costEstimationOf']}"/>
-                        &#160;
-                        <i:datepicker id="calcDate"
-                                      label=""
-                                      value="#{routeSectionsTableManager.tariffStartDate}">
-                            <p:ajax event="change"
-                                    partialSubmit="true"
-                                    process="@this"
-                                    update="@this"/>
-                        </i:datepicker>
-                        &#160;
-                        <h:outputText value="#{applicationBundle['forTheNumberOfLowerCase']}"/>
-                        &#160;
-                        <i:inputText id="volumeTons"
-                                     value="#{routeSectionsTableManager.volume}">
-                            <p:ajax event="change"
-                                    partialSubmit="true"
-                                    process="@this"
-                                    update="@this"/>
-                        </i:inputText>
-                        &#160;
-                        <h:outputText value="#{applicationBundle['tonnShort']}:"/>
-                        &#160;
-                        <div>
-                            <h:outputText escape="false" value="#{routeSectionsTableManager.total}"/>
+                <div class="route-sections-table-header">
+                    <div jsf:id="calculation"
+                         jsf:rendered="#{accessLevels.canWrite()}"
+                         class="route-cost-calculation #{cc.attrs.readOnly ? 'equalize' : ''}">
+                        <div class="inline-info">
+                            <h:outputText value="#{applicationBundle['costEstimationOf']}"/>
+                            &#160;
+                            <i:datepicker id="calcDate"
+                                          label=""
+                                          styleClass="calc-date"
+                                          required="true"
+                                          value="#{routeSectionsTableManager.tariffStartDate}">
+                                <p:ajax event="change"
+                                        partialSubmit="true"
+                                        process="@this"
+                                        update="@this"/>
+                            </i:datepicker>
+                            &#160;
+                            <h:outputText value="#{applicationBundle['forTheNumberOfLowerCase']}"/>
+                            &#160;
+                            <i:inputText id="volumeTons"
+                                         value="#{routeSectionsTableManager.volume}">
+                                <p:ajax event="change"
+                                        partialSubmit="true"
+                                        process="@this"
+                                        update="@this"/>
+                            </i:inputText>
+                            &#160;
+                            <h:outputText value="#{applicationBundle['tonnShort']}:"/>
+                            &#160;
+                            <div>
+                                <h:outputText escape="false" value="#{routeSectionsTableManager.formattedCostForHeader}"/>
+                            </div>
                         </div>
+                    </div>
+
+                    <div class="row tariff-section">
+                        <super:tariffSectionLinkChooser id="tariffSectionLinkChooser"
+                                                        value="#{routeSectionsTableManager.chosenTariffSection}"
+                                                        linkStyleClass="btn-flat btn-outlined-neutral"
+                                                        styleClass="btn-add-tariff-section"
+                                                        cargoType="#{cc.attrs.route.cargoType}"
+                                                        onChange="onTariffSectionChosen()"
+                                                        rendered="#{not cc.attrs.readOnly}"
+                                                        existingTariffSections="#{routeSectionsTableManager.getExistingTariffSections()}"
+                                                        label="#{applicationBundle['addTariffSection']}"/>
+                        <p:remoteCommand name="onTariffSectionChosen"
+                                         process="@this tariffSectionLinkChooser"
+                                         actionListener="#{routeSectionsTableManager.addChosenTariffSection()}"
+                                         update="#{cc.clientId}:providersTable
+                                             #{cc.clientId}:calculation"
+                                         partialSubmit="true"/>
 
                         <div class="right">
-                            <p:commandLink styleClass="recalculate-button btn-flat btn-outlined-neutral"
+                            <p:commandLink styleClass="btn-flat btn-outlined"
                                            value="#{applicationBundle['recalculate']}"
                                            partialSubmit="true"
                                            process="@this"
@@ -65,23 +82,6 @@
                             </p:commandLink>
                         </div>
                     </div>
-                </div>
-
-                <div class="row">
-                    <super:tariffSectionLinkChooser id="tariffSectionLinkChooser"
-                                                    value="#{routeSectionsTableManager.chosenTariffSection}"
-                                                    linkStyleClass="btn-flat btn-outlined-neutral"
-                                                    cargoType="#{cc.attrs.route.cargoType}"
-                                                    onChange="onTariffSectionChosen()"
-                                                    rendered="#{not cc.attrs.readOnly}"
-                                                    existingTariffSections="#{routeSectionsTableManager.getExistingTariffSections()}"
-                                                    label="#{applicationBundle['addTariffSection']}"/>
-                    <p:remoteCommand name="onTariffSectionChosen"
-                                     process="@this tariffSectionLinkChooser"
-                                     actionListener="#{routeSectionsTableManager.addChosenTariffSection()}"
-                                     update="#{cc.clientId}:providersTable
-                                             #{cc.clientId}:calculation"
-                                     partialSubmit="true"/>
                 </div>
 
                 <!--@elvariable id="providerTable" type="com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto"-->
@@ -183,7 +183,7 @@
 
                         <p:column styleClass="total price">
                             <f:facet name="footer">
-                                <h:outputText escape="false" value="#{routeSectionsTableManager.total}"/>
+                                <h:outputText escape="false" value="#{routeSectionsTableManager.formattedCostForRoute}"/>
                             </f:facet>
                         </p:column>
                     </p:columnGroup>

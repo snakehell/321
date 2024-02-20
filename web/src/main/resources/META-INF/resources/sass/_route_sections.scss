@@ -1,42 +1,68 @@
-.route-sections-table {
+.route-sections-table-header {
+  .route-cost-calculation {
+    &.equalize {
+      position: absolute;
+      top: 16.5rem;
+    }
+
+    .inline-info {
+      font-weight: bold;
+
+      div {
+        display: inline-block;
+      }
+
+      input {
+        width: 90px;
+        text-align: right;
+
+        &.datepicker {
+          text-align: center;
+        }
+      }
+    }
+  }
+
+  .tariff-section {
+    margin-bottom: 10px;
+
+    .btn-add-tariff-section {
+      margin: 0;
+      position: absolute;
+    }
+  }
+}
+
+table.route-sections-table {
   thead th, tbody td, tfoot td, tfoot th {
-    &.short-text {
-      width: 160px;
-      word-wrap: break-word;
+    &.action {
+      min-width: 20px;
+      max-width: 20px;
+      width: 20px;
+    }
+
+    &.number {
+      min-width: 20px;
+      max-width: 20px;
+      width: 20px;
     }
 
     &.long-text {
-      width: 900px;
-      min-width: 900px;
-      max-width: 900px;
-      word-wrap: break-word;
+      width: 250px;
+    }
+
+    &.price {
+      min-width: 60px;
+      max-width: 60px;
+      width: 60px;
     }
 
     &.total {
       text-align: right;
     }
   }
-}
 
-table.route-sections-table tbody tr.ui-datatable-headerrow td.second-level-group-row.short-text.drag-selector:hover {
-  cursor: pointer;
-}
-
-.route-cost-calculation {
-  .inline-info {
-    div {
-      display: inline-block;
-    }
-
-    input {
-      &.datepicker {
-        text-align: center;
-      }
-    }
-
-    .recalculate-button {
-      width: 150px;
-      text-align: center;
-    }
+  tbody tr.ui-datatable-headerrow td.second-level-group-row.short-text.drag-selector:hover {
+    cursor: pointer;
   }
 }
