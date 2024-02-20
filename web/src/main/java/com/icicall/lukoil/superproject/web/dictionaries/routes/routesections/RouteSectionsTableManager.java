@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.routes.routesections;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.currencies.CurrencyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Unit;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSectionDto;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
@@ -53,7 +55,7 @@ public class RouteSectionsTableManager {
 
     @Getter
     @Setter
-    String total;
+    Map<CurrencyDto, BigDecimal> total;
 
     @Getter
     @Setter
@@ -80,12 +82,12 @@ public class RouteSectionsTableManager {
         this.volume = BigDecimal.ONE;
         this.routeCostProcessor = new RouteCostProcessor();
 
-        this.total = getFormattedCostForRoute();
+        this.total = calculateCostForRoute(routeSections, tariffStartDate, volume);
     }
 
     public void updateTotalValue() {
         validateRouteBeforeCalculation();
-        this.total = getFormattedCostForRoute();
+        this.total = calculateCostForRoute(routeSections, tariffStartDate, volume);
     }
 
     public void reorderTariffSection(ReorderEvent event) {
@@ -146,14 +148,26 @@ public class RouteSectionsTableManager {
         updateTotalValue();
     }
 
-    private String getFormattedCostForRoute() {
+    private Map<CurrencyDto, BigDecimal> calculateCostForRoute(List<RouteSectionDto> routeSections,
+                                                               LocalDate tariffStartDate,
+                                                               BigDecimal volume) {
+        return routeCostProcessor.calculateCostForRoute(routeSections, tariffStartDate, volume);
+    }
+
+    public String getFormattedCostForHeader() {
         if (route == null) {
             return "";
         }
 
-        var summedByCurrency = routeCostProcessor.calculateCostForRoute(routeSections, tariffStartDate, volume);
+        return routeCostProcessor.getFormattedCost(total, true);
+    }
 
-        return routeCostProcessor.getFormattedCost(summedByCurrency);
+    public String getFormattedCostForRoute() {
+        if (route == null) {
+            return "";
+        }
+
+        return routeCostProcessor.getFormattedCost(total);
     }
 
     public String getFormattedCostForServiceProvider(CounterpartyDto serviceProvider) {
