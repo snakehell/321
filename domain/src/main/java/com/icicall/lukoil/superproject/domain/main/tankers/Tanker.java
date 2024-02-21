@@ -8,6 +8,7 @@ import lombok.experimental.FieldDefaults;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
+import javax.persistence.CascadeType;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -15,12 +16,16 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Version;
 import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * Танкеры (Справочник "Танкеры").
@@ -198,4 +203,19 @@ public class Tanker {
     @Column(name = "last_change_timestamp", nullable = false)
     @EqualsAndHashCode.Include
     Instant lastChangeTimestamp;
+
+    /**
+     * Список названий танкера.
+     */
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "tanker", orphanRemoval = true)
+    List<TankerName> tankerNames = new ArrayList<>();
+
+    public void setTankerNames(Collection<TankerName> names) {
+        this.tankerNames.clear();
+
+        if (names != null) {
+            names.forEach(p -> p.setTanker(this));
+            this.tankerNames.addAll(names);
+        }
+    }
 }

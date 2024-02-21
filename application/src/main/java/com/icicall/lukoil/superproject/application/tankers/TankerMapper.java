@@ -9,7 +9,11 @@ import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import org.mapstruct.Mapper;
 
-@Mapper(uses = {TankerTypeMapper.class, TankerSubTypeMapper.class, TankerSubSubTypeMapper.class})
+@Mapper(uses = {
+        TankerTypeMapper.class,
+        TankerSubTypeMapper.class,
+        TankerSubSubTypeMapper.class,
+        TankerNameMapper.class})
 public abstract class TankerMapper extends AbstractEntityMapper<Tanker, TankerDto, Integer>
         implements DtoMapper<Tanker, TankerDto> {
     @Override

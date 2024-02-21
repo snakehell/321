@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.tankers;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerReportDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -36,11 +37,11 @@ public class TankersManager implements Serializable {
     final Filters filters;
 
     @Getter
-    List<TankerDto> items = Collections.emptyList();
+    List<TankerReportDto> items = Collections.emptyList();
 
     @PostConstruct
     public void update() {
-        items = tankerService.getAll(filters.toSearchCriteria());
+        items = tankerService.getReport(filters.toSearchCriteria());
     }
 
     public TankerDto get(@NonNull Integer id) {
@@ -53,8 +54,8 @@ public class TankersManager implements Serializable {
     }
 
     public void export() {
-        Collection<TankerDto> selectedTankers = items.stream()
-                .filter(TankerDto::isSelected)
+        Collection<TankerReportDto> selectedTankers = items.stream()
+                .filter(TankerReportDto::isSelected)
                 .collect(Collectors.toList());
         if (selectedTankers.isEmpty()) {
             Toasts.showError(messagesBundle.getString("selectEntitiesToExport"));
@@ -67,7 +68,11 @@ public class TankersManager implements Serializable {
             return;
         }
 
-        tankerService.export(selectedTankers);
+        var exportableTankers = selectedTankers.stream()
+                .map(TankerReportDto::toExportEntity)
+                .collect(Collectors.toList());
+
+        tankerService.export(exportableTankers);
         update();
     }
 
