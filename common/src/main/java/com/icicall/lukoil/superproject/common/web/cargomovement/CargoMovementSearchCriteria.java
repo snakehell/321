@@ -49,4 +49,6 @@ public class CargoMovementSearchCriteria {
     ApprovalStatus approvalStatus;
     List<ShipmentStatus> shipmentStatuses;
     List<TransshipmentStatus> transshipmentStatuses;
+    LocalDate shipmentDateSince;
+    LocalDate shipmentDateTill;
 }

@@ -354,6 +354,14 @@ class TransshipmentActsInfoView {
                     .likeIgnoreCase(customsCargoDeclarationTemplate));
         }
 
+        if (searchCriteria.getShipmentDateSince() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.ge(searchCriteria.getShipmentDateSince()));
+        }
+
+        if (searchCriteria.getShipmentDateTill() != null) {
+            condition = condition.and(SHIPMENTS.SHIPMENT_DATE.le(searchCriteria.getShipmentDateTill()));
+        }
+
         return exists(selectOne()
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .leftJoin(SHIPMENTS)

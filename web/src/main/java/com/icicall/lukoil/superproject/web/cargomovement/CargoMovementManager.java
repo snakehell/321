@@ -197,6 +197,7 @@ public class CargoMovementManager implements Serializable {
             filters.setRouteTelegram(null);
             filters.setOperationPoint(null);
             filters.setTransshipmentStatuses(null);
+            clearOilProductTransshipmentFilters();
         } else if (filters.getReportDataType() == ReportDataType.TRANSSHIPMENT) {
             filters.setTransshipmentStatuses(null);
         } else if (filters.getReportDataType() == ReportDataType.RECEIPT_TRANSSHIPMENT) {
@@ -211,6 +212,15 @@ public class CargoMovementManager implements Serializable {
         filters.setOilType(null);
         filters.setManufacturer(null);
         filters.setMarket(null);
+
+        clearOilProductTransshipmentFilters();
+    }
+
+    private void clearOilProductTransshipmentFilters() {
+        filters.setShipmentDateSince(null);
+        filters.setShipmentDateTill(null);
+        filters.setShipmentVehicleNumber(null);
+        filters.setShipmentDocumentNumber(null);
     }
 
     public void onShipmentConditionChange() {
@@ -228,6 +238,11 @@ public class CargoMovementManager implements Serializable {
 
     public boolean isShipmentConditionRiver() {
         return filters.getShipmentCondition() != null && filters.getShipmentCondition().isRiver();
+    }
+
+    public boolean isOilProductTransshipment() {
+        return filters.getCargoType() == CargoType.OIL_PRODUCT
+                && filters.getReportDataType() != ReportDataType.SHIPMENT;
     }
 
     public void exportTransshipmentActAdditionalInfo(UUID transshipmentActId) {
@@ -386,6 +401,8 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<Collection<ShipmentStatus>> shipmentStatusesFilter;
         WorkplaceFilter<Collection<TransshipmentStatus>> transshipmentStatusesFilter;
         WorkplaceFilter<String> salesOrderNumberFilter;
+        WorkplaceFilter<LocalDate> shipmentDateSinceFilter;
+        WorkplaceFilter<LocalDate> shipmentDateTillFilter;
 
         final User currentUser;
 
@@ -417,6 +434,8 @@ public class CargoMovementManager implements Serializable {
         List<ShipmentStatus> shipmentStatuses;
         List<TransshipmentStatus> transshipmentStatuses;
         String salesOrderNumber;
+        LocalDate shipmentDateSince;
+        LocalDate shipmentDateTill;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
@@ -507,6 +526,8 @@ public class CargoMovementManager implements Serializable {
             transshipmentStatusesFilter = new WorkplaceFilter<>("transshipmentStatusFilter",
                     transshipmentStatusesFilterConverter);
             salesOrderNumberFilter = new WorkplaceFilter<>("salesOrderNumberFilter", stringFilterConverter);
+            shipmentDateSinceFilter = WorkplaceFilter.ofLocalDate("shipmentDateSinceFilter");
+            shipmentDateTillFilter = WorkplaceFilter.ofLocalDate("shipmentDateTillFilter");
         }
 
         private void setFiltersValues() {
@@ -566,6 +587,10 @@ public class CargoMovementManager implements Serializable {
                     .orElse(new ArrayList<>()));
             salesOrderNumber = workplaceSettings.getFilterValue(salesOrderNumberFilter)
                     .orElse(null);
+            shipmentDateSince = workplaceSettings.getFilterValue(shipmentDateSinceFilter)
+                    .orElse(null);
+            shipmentDateTill = workplaceSettings.getFilterValue(shipmentDateTillFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -597,6 +622,8 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(shipmentStatusesFilter, shipmentStatuses);
             workplaceSettings.setFilterValue(transshipmentStatusesFilter, transshipmentStatuses);
             workplaceSettings.setFilterValue(salesOrderNumberFilter, salesOrderNumber);
+            workplaceSettings.setFilterValue(shipmentDateSinceFilter, shipmentDateSince);
+            workplaceSettings.setFilterValue(shipmentDateTillFilter, shipmentDateTill);
             workplaceSettings.save();
         }
 
@@ -649,6 +676,8 @@ public class CargoMovementManager implements Serializable {
                     .approvalStatus(approvalStatus)
                     .transshipmentStatuses(transshipmentStatuses)
                     .shipmentStatuses(shipmentStatuses)
+                    .shipmentDateSince(shipmentDateSince)
+                    .shipmentDateTill(shipmentDateTill)
                     .build();
         }
     }
