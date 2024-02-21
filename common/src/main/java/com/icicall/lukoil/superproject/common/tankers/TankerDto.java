@@ -17,6 +17,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -49,7 +51,8 @@ public class TankerDto implements Serializable, Identifiable<Integer>, ExportEnt
     BigDecimal draught;
     boolean deleted;
     boolean draft;
-    boolean selected;
+
+    List<TankerNameDto> tankerNames = new ArrayList<>();
 
     @Override
     public String getEntityId() {

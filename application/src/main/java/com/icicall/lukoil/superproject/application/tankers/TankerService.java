@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationResponseP
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerReportDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
@@ -30,6 +31,7 @@ import static java.util.stream.Collectors.toList;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerService {
     Tankers tankers;
+    TankersReportQuery tankersReportQuery;
     TankerMapper mapper;
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<Tanker> requestedEntitiesFindQuery;
@@ -46,6 +48,10 @@ public class TankerService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public List<TankerReportDto> getReport(@NonNull TankerSearchCriteria searchCriteria) {
+        return tankersReportQuery.perform(searchCriteria);
     }
 
     public TankerDto get(Integer id) {

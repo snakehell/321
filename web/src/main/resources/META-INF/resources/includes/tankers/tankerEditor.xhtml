@@ -9,6 +9,7 @@
         <i:editor id="editor"
                   controller="#{tankerEditor}"
                   title="#{applicationBundle['tanker']}"
+                  validator="#{tankerEditor.validate}"
                   editable="#{accessLevels.canWrite()}"
                   styleClass="container">
 
@@ -32,27 +33,6 @@
                              styleClass="col s12 m6">
                     <f:validateLongRange for="input" minimum="0"/>
                 </i:inputText>
-
-                <i:inputText value="#{tanker.englishName}"
-                             label="#{portalBundle['englishName']}"
-                             required="true"
-                             styleClass="col s12 m6">
-                    <f:validateLength for="input" maximum="60"/>
-                </i:inputText>
-
-                <i:inputText value="#{tanker.name}"
-                             label="#{portalBundle['name']}"
-                             styleClass="col s12 m6">
-                    <f:validateLength for="input" maximum="60"/>
-                </i:inputText>
-
-                <i:datepicker value="#{tanker.nameStartDate}"
-                             label="#{applicationBundle['nameStartDate']}"
-                             styleClass="col s12 m6"/>
-
-                <i:datepicker value="#{tanker.nameEndDate}"
-                             label="#{applicationBundle['nameEndDate']}"
-                             styleClass="col s12 m6"/>
 
                 <i:inputText value="#{tanker.nameHistory}"
                              label="#{applicationBundle['nameHistory']}"
@@ -145,13 +125,99 @@
 
                 <i:inputText value="#{tanker.owner}"
                              label="#{applicationBundle['owner']}"
-                             styleClass="col s12 m6">
+                             styleClass="col s12 m4">
                     <f:validateLength for="input" maximum="130"/>
                 </i:inputText>
 
                 <i:selectBooleanCheckbox value="#{tanker.deleted}"
                                          label="#{applicationBundle['deleted']}"
-                                         styleClass="col s12 m6"/>
+                                         styleClass="col s12 m2"/>
+            </div>
+
+            <div class="editor-block">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['tankerNames']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+
+                <div class="row">
+                    <p:dataTable id="tankerNames"
+                                 value="#{tankerEditor.tankerNames}"
+                                 var="nameRow"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 tableStyleClass="if-data-table highlight">
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <p:commandLink action="#{tankerEditor.createEmptyTankerNameRow()}"
+                                               process="tankerNames"
+                                               rendered="#{accessLevels.canWrite()}"
+                                               update="tankerNames"
+                                               partialSubmit="true"
+                                               styleClass="btn-flat"
+                                               title="#{portalBundle['add']}">
+                                    <i class="fa fa-plus-circle"/>
+                                </p:commandLink>
+                            </f:facet>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['englishName']}"
+                                  styleClass="long-text">
+                            <i:inputText id="englishNameRow"
+                                         value="#{nameRow.englishName}"
+                                         required="true">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="englishNameRow"
+                                        partialSubmit="true"/>
+                            </i:inputText>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['name']}"
+                                  styleClass="long-text">
+                            <i:inputText id="nameRow"
+                                         value="#{nameRow.name}">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="nameRow"
+                                        partialSubmit="true"/>
+                            </i:inputText>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['date']} #{applicationBundle['sinceLowerCase']}"
+                                  styleClass="date">
+                            <i:datepicker id="sinceDate"
+                                          label=""
+                                          value="#{nameRow.sinceDate}"
+                                          required="true">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="tankerEditorForm:editor:tankerNames"
+                                        listener="#{tankerEditor.onSinceDateChange(nameRow)}"
+                                        partialSubmit="true"/>
+                            </i:datepicker>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['date']} #{applicationBundle['tillLowerCase']}"
+                                  styleClass="date">
+                            <i:datepicker id="tillDate"
+                                          label=""
+                                          value="#{nameRow.tillDate}"
+                                          required="#{not nameRow.activeName}">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="tillDate"
+                                        listener="#{tankerEditor.validateTillDate(nameRow)}"
+                                        partialSubmit="true"/>
+                            </i:datepicker>
+                        </p:column>
+                    </p:dataTable>
+                </div>
             </div>
         </i:editor>
     </h:form>
