@@ -1200,13 +1200,31 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         updateTransportationTariffPayer();
 
         if (planBatch.getPlanBatchType() != PURCHASING_BATCH) {
+
+            if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                    && planBatch.getBusinessOperation().getShipmentCondition().isSea()) {
+
+                // Обновляем список номинаций, если выбор грузопотока изменил поле
+                // "Пункт отправления", влияющее на связку номинаций с плановой партией
+                tankerloadValidationFieldsChanged = !Objects.equals(planBatch.getDeparturePoint(),
+                        planBatch.getCargoFlow().getDeparturePoint());
+            }
+
             planBatch.setDeparturePoint(planBatch.getCargoFlow().getDeparturePoint());
-            tankerloadValidationFieldsChanged = true;
         }
 
         if (planBatch.getBusinessOperation().isDestinationPointRequired()) {
+
+            if ((planBatch.getPlanBatchType() == PURCHASING_BATCH
+                    && planBatch.getBusinessOperation().getShipmentCondition().isRiver())
+                        || planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+
+                // Обновляем список номинаций, если выбор грузопотока изменил поле
+                // "Пункт назначения", влияющее на связку номинаций с плановой партией
+                tankerloadValidationFieldsChanged = !Objects.equals(planBatch.getDestinationPoint(),
+                    planBatch.getCargoFlow().getDestinationPoint());
+            }
             planBatch.setDestinationPoint(planBatch.getCargoFlow().getDestinationPoint());
-            tankerloadValidationFieldsChanged = true;
         }
 
         if (producerChanged) {
