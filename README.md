@@ -58,7 +58,7 @@ pip3 install --user ansible
 файлы для Docker Compose, выполнив команду
 
 ```shell script
-ansible-playbook -i infrastructure/environments/dev/hosts.yml infrastructure/dev.yml
+ansible-playbook -i infrastructure/environments/dev/hosts.yml infrastructure/dev.yml --ask-vault-pass
 ```
 
 Для скачивания образов из реестра необходимо выполнить команду:
@@ -131,7 +131,7 @@ psql -U 'username' 'schema_name' < 'dump_file'
 файлы для Docker Compose, выполнив команду
 
 ```shell script
-ansible-playbook -i infrastructure/environments/local-test/hosts.yml infrastructure/local_test.yml
+ansible-playbook -i infrastructure/environments/local-test/hosts.yml infrastructure/local_test.yml --ask-vault-pass
 ```
 
 Далее требуется переключиться на ветку, содержащую необходимые изменения, и собрать проект:
