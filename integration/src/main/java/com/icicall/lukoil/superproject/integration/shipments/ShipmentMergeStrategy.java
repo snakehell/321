@@ -143,6 +143,7 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
 
         entity.setShippingDate(dto.getShipmentDate());
         entity.setSystemSender(dto.getSystemSender());
+        entity.setContractNumber(dto.getContractNumber());
 
         Tanker tanker;
         if (entity.getShipmentCondition() != null
