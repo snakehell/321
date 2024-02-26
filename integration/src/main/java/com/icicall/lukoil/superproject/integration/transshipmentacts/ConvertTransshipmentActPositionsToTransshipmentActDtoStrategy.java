@@ -357,9 +357,6 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                         }
                         builder.orderPosition(orderPosition);
                     }
-                    if (!inventorySurplus) {
-                        builder.ccd(shipment.getCcd());
-                    }
                 } else {
                     builder.order(shipment.getShipmentRequest());
                 }
