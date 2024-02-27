@@ -13,6 +13,7 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -39,6 +40,10 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     String customsCargoDeclaration;
     @Builder.Default
     List<AmountDto> additionalAmounts = new ArrayList<>();
+    /**
+     * Поле используется при расчете остатка к распределению при связке актов по трубе Транснефть.
+     */
+    BigDecimal remains;
     boolean deleted;
     boolean primaryPosition;
 }

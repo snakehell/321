@@ -486,14 +486,14 @@
                             </i:popupHandle>
                         </i:toolbarItem>
 
-                        <i:toolbarItem>
+                        <i:toolbarItem rendered="#{accessLevels.canWrite()
+                                                        and filters.cargoType == CargoType.OIL_PRODUCT}">
                             <i:popupHandle popup=":linkActsPopup"
-                                           rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}"
                                            listener="#{linkActsPopup.prepare()}"
                                            render=":linkActsPopup:content"
                                            styleClass="btn-flat"
                                            title="#{applicationBundle['linkTransneftActs']}">
-                                <i class="fa fa-link" title="#{applicationBundle['linkTransneftActs']}"/>
+                                <i class="fa fa-link"/>
                             </i:popupHandle>
                         </i:toolbarItem>
 
