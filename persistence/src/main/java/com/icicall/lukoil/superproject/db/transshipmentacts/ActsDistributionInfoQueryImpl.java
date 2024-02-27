@@ -41,8 +41,10 @@ import static com.icicall.lukoil.superproject.db.transshipmentacts.NextTransship
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static java.util.stream.Collectors.toList;
 import static org.jooq.impl.DSL.cast;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.nullif;
 import static org.jooq.impl.DSL.round;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectCount;
@@ -66,6 +68,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
             field("available_tail_distribution", BigDecimal.class);
     private static final Field<UUID> TAIL_DISTRIBUTION_ACT_ID =
             field("tail_distribution_act_id", UUID.class);
+    private static final Field<BigDecimal> SHIPPED_POSITIONS_VALUE =
+            field("shipped_positions_value", BigDecimal.class);
     private static final BigDecimal errorRate = BigDecimal.valueOf(0.001);
 
     Jooq jooq;
@@ -86,6 +90,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         distributedOnHead.field(HEAD_DISTRIBUTED),
                         distributedOnTail.field(TAIL_DISTRIBUTED),
                         unavailableForDistributionOnHead.field(UNAVAILABLE_HEAD_DISTRIBUTION),
+                        pipeTransportationValues.field(LOSS_COEFFICIENT),
                         availableForDistributionOnHead.field(AVAILABLE_HEAD_DISTRIBUTION),
                         availableForDistributionOnHead.field(HEAD_DISTRIBUTION_ACT_ID),
                         availableForDistributionOnTail.field(AVAILABLE_TAIL_DISTRIBUTION),
@@ -106,6 +111,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 distributedOnHead.field(HEAD_DISTRIBUTED),
                 distributedOnTail.field(TAIL_DISTRIBUTED),
                 unavailableForDistributionOnHead.field(UNAVAILABLE_HEAD_DISTRIBUTION),
+                pipeTransportationValues.field(LOSS_COEFFICIENT)
         };
 
         Field<?>[] values = {
@@ -144,6 +150,7 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .headDistributed(key.get(HEAD_DISTRIBUTED))
                 .tailDistributed(key.get(TAIL_DISTRIBUTED))
                 .unavailableHeadDistribution(key.get(UNAVAILABLE_HEAD_DISTRIBUTION))
+                .lossCoefficient(key.get(LOSS_COEFFICIENT))
                 .availableHeadDistribution(headDistributionValues)
                 .availableTailDistribution(tailDistributionValues)
                 .build();
@@ -249,21 +256,32 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
     }
 
     private Select<? extends Record> buildAvailableForDistributionOnTail() {
-        val nextActs = buildNextActsInfo();
+        val positionsWithShipment = buildPositionsWithShipment();
 
-        return select(TRANSSHIPMENT_ACTS.VALUE.as(AVAILABLE_TAIL_DISTRIBUTION),
+        return select(nullif(TRANSSHIPMENT_ACTS.DOCUMENT_VALUE
+                        .subtract(positionsWithShipment.field(SHIPPED_POSITIONS_VALUE)), BigDecimal.ZERO)
+                        .as(AVAILABLE_TAIL_DISTRIBUTION),
                 TRANSSHIPMENT_ACTS.ID.as(TAIL_DISTRIBUTION_ACT_ID))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .join(SHIPMENT_CONDITIONS)
                     .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
-                .outerApply(nextActs)
+                .outerApply(positionsWithShipment)
                 .where(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
                         .and(buildSamePlanBatchCondition())
                         .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name()))
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name()))
                         .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.PIPE)));
+    }
+
+    private Select<? extends Record> buildPositionsWithShipment() {
+        return select(coalesce(sum(TRANSSHIPMENT_ACT_POSITIONS.VALUE), BigDecimal.ZERO).as(SHIPPED_POSITIONS_VALUE))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.isNotNull())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
     }
 
     /**

@@ -7,13 +7,16 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 @ViewScoped
@@ -45,16 +48,39 @@ public class LinkActsPopup implements Serializable {
         items.addAll(service.getActsDistributionInfo(shippingPeriod));
     }
 
-    public void onShippingPeriodChange() {
+    private void update() {
+        selectedAll = false;
         fillDistributionInfo();
     }
 
+    public void onShippingPeriodChange() {
+        update();
+    }
+
     public void onSelectedAllChange() {
-        this.items.forEach(i -> i.setSelected(selectedAll));
+        items.forEach(i -> i.setSelected(selectedAll));
     }
 
     public void onSelectChange() {
         selectedAll = items.stream()
                 .allMatch(ActsDistributionInfo::isSelected);
+    }
+
+    public void linkPipeActs() {
+        val selectedItems = items.stream()
+                .filter(ActsDistributionInfo::isSelected)
+                .filter(i -> !CollectionUtils.isEmpty(i.getAvailableHeadDistribution()))
+                .filter(i -> !CollectionUtils.isEmpty(i.getAvailableTailDistribution()))
+                .collect(Collectors.toList());
+
+        if (!CollectionUtils.isEmpty(selectedItems)) {
+            service.linkPipeActs(selectedItems);
+            update();
+        }
+    }
+
+    public boolean hasAnySelectedRow() {
+        return items.stream()
+                .anyMatch(ActsDistributionInfo::isSelected);
     }
 }

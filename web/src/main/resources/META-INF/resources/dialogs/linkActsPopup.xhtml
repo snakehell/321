@@ -38,7 +38,8 @@
                                     <p:ajax event="change"
                                             process="@this"
                                             listener="#{linkActsPopup.onSelectedAllChange()}"
-                                            update="linkActsPopup:linkActsPopupForm:distributionTable"
+                                            update="linkActsPopup:linkActsPopupForm:distributionTable
+                                                    linkActsPopup:linkActsPopupForm:linkButton"
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </f:facet>
@@ -46,7 +47,8 @@
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{linkActsPopup.onSelectChange()}"
-                                        update="linkActsPopup:linkActsPopupForm:distributionTable"
+                                        update="linkActsPopup:linkActsPopupForm:distributionTable
+                                                linkActsPopup:linkActsPopupForm:linkButton"
                                         partialSubmit="true"/>
                             </i:selectBooleanCheckbox>
                         </p:column>
@@ -91,6 +93,17 @@
                             </h:outputText>
                         </p:column>
                     </p:dataTable>
+                </div>
+
+                <div class="action content-element-top-margin">
+                    <p:commandLink id="linkButton"
+                                   value="#{applicationBundle['link']}"
+                                   action="#{linkActsPopup.linkPipeActs()}"
+                                   disabled="#{!linkActsPopup.hasAnySelectedRow()}"
+                                   process="@this"
+                                   update="linkActsPopupForm"
+                                   styleClass="btn waves-effect waves-light">
+                    </p:commandLink>
                 </div>
             </div>
         </h:form>

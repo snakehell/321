@@ -8,6 +8,9 @@ import lombok.experimental.FieldDefaults;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Data
 @Builder
@@ -18,6 +21,7 @@ public class ActsDistributionInfo {
     BigDecimal headDistributed;
     BigDecimal tailDistributed;
     BigDecimal unavailableHeadDistribution;
+    BigDecimal lossCoefficient;
     @Builder.Default
     List<AvailableDistribution> availableHeadDistribution = new ArrayList<>();
     @Builder.Default
@@ -36,5 +40,11 @@ public class ActsDistributionInfo {
                 .map(AvailableDistribution::getVolume)
                 .reduce(BigDecimal::add)
                 .orElse(null);
+    }
+
+    public List<UUID> getAllAvailableDistributionActIds() {
+        return Stream.concat(availableHeadDistribution.stream(), availableTailDistribution.stream())
+                .map(AvailableDistribution::getActId)
+                .collect(Collectors.toList());
     }
 }

@@ -1,10 +1,15 @@
 package com.icicall.lukoil.superproject.db.transshipmentacts;
 
+import com.icicall.lukoil.superproject.db.tables.TransshipmentActPositions;
+import com.icicall.lukoil.superproject.db.tables.TransshipmentActTypes;
 import lombok.val;
+import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -23,6 +28,10 @@ import static org.jooq.impl.DSL.when;
 public class NextTransshipmentActsInfoView {
 
     public static Select<? extends Record> buildNextActsInfo() {
+        return buildNextActsInfo(null);
+    }
+
+    public static Select<? extends Record> buildNextActsInfo(Field<UUID> positionShipmentId) {
         val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
         val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
         val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
@@ -39,10 +48,22 @@ public class NextTransshipmentActsInfoView {
                     .on(nextActTypes.ID.eq(nextActs.TRANSSHIPMENT_ACT_TYPE_ID))
                 .join(UOMS)
                     .on(nextActPositions.UOM_ID.eq(UOMS.ID))
-                .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
-                        .and(nextActPositions.DELETED.isFalse())
-                        .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
-                        .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
-                        .and(nextActTypes.OUTSIDE.isFalse()));
+                .where(buildCondition(nextActPositions, nextActTypes, positionShipmentId));
+    }
+
+    private static Condition buildCondition(TransshipmentActPositions nextActPositions,
+                                            TransshipmentActTypes nextActTypes,
+                                            Field<UUID> positionShipmentId) {
+        Condition condition = nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                .and(nextActPositions.DELETED.isFalse())
+                .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
+                .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
+                .and(nextActTypes.OUTSIDE.isFalse());
+
+        if (positionShipmentId != null) {
+            condition = condition.and(nextActPositions.SHIPMENT_ID.eq(positionShipmentId));
+        }
+
+        return condition;
     }
 }

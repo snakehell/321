@@ -15,7 +15,9 @@ import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.application.volumeweightrecalculationparams.VolumeWeightRecalculationParamMapper;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
@@ -34,7 +36,9 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActComparatorProvider;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.AvailableDistribution;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
@@ -47,16 +51,19 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -91,6 +98,7 @@ public class TransshipmentActService {
     AvailableSurplusVolumeFindQuery availableSurplusVolumeFindQuery;
     TransshipmentActChooserSearchQuery transshipmentActChooserSearchQuery;
     ActsDistributionInfoQuery actsDistributionInfoQuery;
+    HeadActPositionShippedVolumeCalculationQuery headActPositionShippedVolumeCalculationQuery;
     TransshipmentActMapper mapper;
     IntegrationRequestService integrationRequestService;
     OperationService operationService;
@@ -674,5 +682,292 @@ public class TransshipmentActService {
 
     public List<ActsDistributionInfo> getActsDistributionInfo(YearMonth month) {
         return actsDistributionInfoQuery.perform(month);
+    }
+
+    /**
+     * Метод связывает акты "на голове" трубы и "на хвосте".
+     * @param  distributionInfo Информация по распределению объемов по актам
+     */
+    @Transactional
+    public void linkPipeActs(List<ActsDistributionInfo> distributionInfo) {
+        val allActIds = distributionInfo.stream()
+                .flatMap(d -> d.getAllAvailableDistributionActIds().stream())
+                .collect(Collectors.toSet());
+
+        val searchCriteria = TransshipmentActSearchCriteria.builder()
+                .ids(allActIds)
+                .build();
+
+        var acts = getActs(searchCriteria);
+
+        Set<TransshipmentActDto> allTailActs = new HashSet<>();
+
+        distributionInfo.forEach(d -> {
+            // Получаем списки актов, характеризующие доступный к распределению
+            // "на голове" и "хвосте" объемы
+            var headActs = resolveActGroup(acts, d.getAvailableHeadDistribution());
+            var tailActs = resolveActGroup(acts, d.getAvailableTailDistribution());
+
+            var headPositions = headActs.stream()
+                    .flatMap(act -> act.getPositions().stream())
+                    .filter(p -> !p.isDeleted())
+                    .peek(position -> {
+                        // Считаем предполагаемый объем позиции "на хвосте" по формуле:
+                        // [Объем позиции] * (100 - [Расчетный коэффициент потерь]) / 100
+                        BigDecimal expectedTailPositionVolume = position.getAmount().getValue()
+                                .multiply((BigDecimal.valueOf(100).subtract(d.getLossCoefficient())))
+                                .divide(BigDecimal.valueOf(100), 3, RoundingMode.HALF_UP);
+
+                        // Записываем остаток к распределению позиции "на голове" как предполагаемый объем "хвоста"
+                        // - сумма["Масса нетто, т" позиций из следующих актов с такой же отгрузкой]
+                        position.setRemains(expectedTailPositionVolume.subtract(
+                                headActPositionShippedVolumeCalculationQuery.perform(position.getId())));
+                    })
+                    .sorted(TransshipmentActPositionComparatorProvider.getHeadActPositionComparator())
+                    .collect(toList());
+
+            tailActs.forEach(tail -> {
+                // Считаем остаток для связки акта на хвосте как ["Масса нетто по документу, т" акта на хвосте]
+                // - [Сумма "Масса нетто, т" позиций акта на хвосте, содержащих непустое поле "Отгрузка"]
+                BigDecimal tailActRemains = tail.getDocumentValue().subtract(
+                        getActTotalVolume(tail, p -> p.getShipment() != null));
+
+                while (tailActRemains.compareTo(BigDecimal.ONE) >= 0
+                        && getPositionsTotalRemains(headPositions).compareTo(BigDecimal.ZERO) > 0) {
+
+                    for (TransshipmentActPositionDto headPosition : headPositions) {
+
+                        // Если [Остаток позиции на голове] > 1:
+                        // пытаемся распределить его в позиции на хвосте
+                        // Иначе:
+                        // [Остаток позиции на голове] = 0
+                        if (headPosition.getRemains().compareTo(BigDecimal.ONE) > 0) {
+
+                            // Для каждой позиции акта на голове с остатком к распределению > 1,
+                            // проверяем, есть ли в акте на хвосте позиция с той же отгрузкой
+                            // и актом на голове в поле "Номер документа предыдущего плеча"
+                            var matchingPositionOpt = tail.getPositions()
+                                    .stream()
+                                    .filter(p -> Objects.equals(p.getShipment(), headPosition.getShipment())
+                                            && Objects.equals(p.getPreviousTransshipmentAct(),
+                                                headPosition.getTransshipmentAct()))
+                                    .findFirst();
+
+                            if (matchingPositionOpt.isPresent()) {
+                                TransshipmentActPositionDto matchingPosition = matchingPositionOpt.get();
+
+                                // Если остаток на хвосте больше остатка позиции на голове:
+                                // Записываем в позицию объем = текущий объем + [Остаток позиции на голове]
+                                // Иначе:
+                                // Записываем в позицию объем = текущий объем + [Остаток на хвосте]
+                                if (tailActRemains.compareTo(headPosition.getRemains()) > 0) {
+
+                                    AmountDto newTailAmount = AmountDto.builder()
+                                            .value(matchingPosition.getAmount().getValue()
+                                                    .add(headPosition.getRemains()))
+                                            .uom(matchingPosition.getAmount().getUom())
+                                            .build();
+
+                                    tail.getPositions()
+                                            .stream()
+                                            .filter(p -> p.equals(matchingPosition))
+                                            .forEach(p -> p.setAmount(newTailAmount));
+
+                                    // [Остаток на хвосте] = [Остаток на хвосте] - [Остаток позиции на голове]
+                                    // [Остаток позиции на голове] = 0
+                                    tailActRemains = tailActRemains.subtract(headPosition.getRemains());
+                                    headPosition.setRemains(BigDecimal.ZERO);
+                                } else {
+                                    AmountDto newTailAmount = AmountDto.builder()
+                                            .value(matchingPosition.getAmount().getValue().add(tailActRemains))
+                                            .uom(matchingPosition.getAmount().getUom())
+                                            .build();
+
+                                    tail.getPositions()
+                                            .stream()
+                                            .filter(p -> p.equals(matchingPosition))
+                                            .forEach(p -> p.setAmount(newTailAmount));
+
+                                    // Если [Остаток позиции на голове] - [Остаток на хвосте] >= 1:
+                                    // [Остаток поз. на голове] = [Остаток поз. на голове] - [Остаток на хвосте]
+                                    // Иначе:
+                                    // [Остаток позиции на голове] = 0
+                                    if ((headPosition.getRemains().subtract(tailActRemains))
+                                            .compareTo(BigDecimal.ONE) >= 0) {
+
+                                        headPosition.setRemains(headPosition.getRemains().subtract(tailActRemains));
+                                    } else {
+                                        headPosition.setRemains(BigDecimal.ZERO);
+                                    }
+
+                                    // [Остаток на хвосте] = 0
+                                    tailActRemains = BigDecimal.ZERO;
+                                    break;
+                                }
+                            } else {
+                                // Если не нашли позицию с той же отгрузкой и актом на голове - проверяем:
+                                // Если [Остаток на хвосте] > [Остаток позиции на голове]:
+                                // Добавляем позицию объемом равным [Остаток позиции на голове]
+                                // Иначе:
+                                // Добавляем позицию объемом равным [Остаток на хвосте]
+                                if (tailActRemains.compareTo(headPosition.getRemains()) > 0) {
+                                    tail.getPositions()
+                                            .add(createTailPosition(headPosition, tail, headPosition.getRemains()));
+
+                                    // [Остаток на хвосте] = [Остаток на хвосте] - [Остаток позиции на голове]
+                                    // [Остаток позиции на голове] = 0
+                                    tailActRemains = tailActRemains.subtract(headPosition.getRemains());
+                                    headPosition.setRemains(BigDecimal.ZERO);
+                                } else {
+                                    tail.getPositions()
+                                            .add(createTailPosition(headPosition, tail, tailActRemains));
+
+                                    // Если [Остаток позиции на голове] - [Остаток на хвосте] >= 1:
+                                    // [Остаток позиции на голове] = [Остаток позиции на голове] - [Остаток на хвосте]
+                                    // Иначе:
+                                    // [Остаток позиции на голове] = 0
+                                    if ((headPosition.getRemains().subtract(tailActRemains))
+                                            .compareTo(BigDecimal.ONE) >= 0) {
+
+                                        headPosition.setRemains(headPosition.getRemains().subtract(tailActRemains));
+                                    } else {
+                                        headPosition.setRemains(BigDecimal.ZERO);
+                                    }
+
+                                    // [Остаток на хвосте] = 0
+                                    tailActRemains = BigDecimal.ZERO;
+                                    break;
+                                }
+                            }
+                        } else {
+                            headPosition.setRemains(BigDecimal.ZERO);
+                        }
+
+                        // Если [Остаток на хвосте] меньше 1:
+                        // Выходим из рассмотрения позиций на голове
+                        if (tailActRemains.compareTo(BigDecimal.ONE) < 0) {
+                            break;
+                        }
+                    }
+                }
+
+                // Если 0 < [Остаток на хвосте] < 1:
+                // В позицию акта на хвосте с отгрузкой
+                // и max(Дата пред. плеча, Номер пред. плеча, Дата отгрузки, Номер отгрузки, Объем)
+                // добавляем [Остаток на хвосте].
+                if (tailActRemains.compareTo(BigDecimal.ZERO) > 0
+                        && tailActRemains.compareTo(BigDecimal.ONE) < 0) {
+
+                    var maxTailPositionOpt = tail.getPositions()
+                            .stream()
+                            .filter(p -> p.getShipment() != null)
+                            .max(TransshipmentActPositionComparatorProvider.getTailActPositionComparator());
+
+                    if (maxTailPositionOpt.isPresent()) {
+                        var maxTailPosition = maxTailPositionOpt.get();
+
+                        AmountDto amount = AmountDto.builder()
+                                .uom(maxTailPosition.getAmount().getUom())
+                                .value(maxTailPosition.getAmount().getValue().add(tailActRemains))
+                                .build();
+
+                        tail.getPositions()
+                                .stream()
+                                .filter(p -> p.equals(maxTailPosition))
+                                .forEach(p -> p.setAmount(amount));
+                    }
+                }
+
+                // Если есть хотя бы одна позиция без отгрузки на хвосте,
+                // но при этом есть отгруженные позиции,
+                // то удаляем все позиции без отгрузки из хвоста
+                if (needToRemoveUnShippedPositions(tail)) {
+                    tail.getPositions()
+                            .removeIf(p -> p.getShipment() == null);
+                }
+            });
+            allTailActs.addAll(tailActs);
+        });
+
+        allTailActs.stream()
+                .peek(tailAct -> {
+                    AmountDto amount = AmountDto.builder()
+                            .value(getActTotalVolume(tailAct, p -> true))
+                            .uom(tailAct.getAmount().getUom())
+                            .build();
+
+                    tailAct.setAmount(amount);
+                })
+                .map(mapper::mapToEntity)
+                .forEach(this::save);
+    }
+
+    private List<TransshipmentActDto> resolveActGroup(List<TransshipmentActDto> acts,
+                                                      List<AvailableDistribution> distribution) {
+        return acts.stream()
+                .filter(act -> distribution.stream()
+                        .map(AvailableDistribution::getActId)
+                        .anyMatch(id -> id.equals(act.getId())))
+                .sorted(TransshipmentActComparatorProvider.getActDateNumberComparator())
+                .collect(toList());
+    }
+
+    private boolean isAmountValueEqualDocumentValue(BigDecimal documentValue, AmountDto amount) {
+        return documentValue != null
+                && amount.getValue().compareTo(documentValue) == 0;
+    }
+
+    private BigDecimal getActTotalVolume(TransshipmentActDto act,
+                                         Predicate<TransshipmentActPositionDto> positionPredicate) {
+        return act.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .filter(positionPredicate)
+                .map(TransshipmentActPositionDto::getAmount)
+                .map(AmountDto::getValue)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal getPositionsTotalRemains(List<TransshipmentActPositionDto> positions) {
+        return positions.stream()
+                .filter(p -> !p.isDeleted())
+                .map(TransshipmentActPositionDto::getRemains)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private TransshipmentActPositionDto createTailPosition(TransshipmentActPositionDto headPosition,
+                                                           TransshipmentActDto act,
+                                                           BigDecimal value) {
+        AmountDto amount = AmountDto.builder()
+                .uom(headPosition.getAmount().getUom())
+                .value(value)
+                .build();
+
+        return TransshipmentActPositionDto.builder()
+                .planBatch(headPosition.getPlanBatch())
+                .transshipmentAct(act)
+                .previousTransshipmentAct(headPosition.getTransshipmentAct())
+                .shipment(headPosition.getShipment())
+                .containerNumber(headPosition.getContainerNumber())
+                .inventorySurplus(headPosition.getInventorySurplus())
+                .inventoryPositionSurplus(headPosition.getInventoryPositionSurplus())
+                .customsCargoDeclaration(headPosition.getCustomsCargoDeclaration())
+                .amount(amount)
+                .build();
+    }
+
+    private boolean needToRemoveUnShippedPositions(TransshipmentActDto transshipmentAct) {
+        boolean hasShippedPositions = isAnyPositionMatchPredicate(transshipmentAct, p -> p.getShipment() != null);
+        boolean hasUnShippedPositions = isAnyPositionMatchPredicate(transshipmentAct, p -> p.getShipment() == null);
+
+        return hasShippedPositions && hasUnShippedPositions;
+    }
+
+    private boolean isAnyPositionMatchPredicate(TransshipmentActDto transshipmentAct,
+                                                Predicate<TransshipmentActPositionDto> predicate) {
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted())
+                .anyMatch(predicate);
     }
 }
