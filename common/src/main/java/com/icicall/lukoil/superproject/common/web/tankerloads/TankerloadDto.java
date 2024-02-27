@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -31,7 +32,7 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     UUID id;
     CargoType cargoType;
     RouteNodeDto departurePoint;
-    RouteNodeDto destinationPoint;
+    UnloadPointDto unloadPoint;
     LocalDate shippingDateSince;
     LocalDate shippingDateTill;
     TankerDto tanker;
