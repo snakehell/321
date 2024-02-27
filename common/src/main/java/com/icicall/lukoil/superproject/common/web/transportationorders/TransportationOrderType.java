@@ -9,5 +9,5 @@ public enum TransportationOrderType {
     /**
      * Множественная выгрузка заказа ТН.
      */
-    MULTIPLE;
+    MULTIPLE,
 }

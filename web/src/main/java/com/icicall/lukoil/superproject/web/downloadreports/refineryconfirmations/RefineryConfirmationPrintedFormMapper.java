@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations;
 
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.web.transportationorders.TransportationDocumentNumberBuilder;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.mapstruct.Mapper;
@@ -15,14 +16,17 @@ import java.time.YearMonth;
 import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormMapper.MethodNames.CONVERT_DATE_TO_YEAR_MONTH;
+import static com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormMapper.MethodNames.CONVERT_TO_CONFIRMATION_NUMBER;
 import static com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormMapper.MethodNames.GET_NET_VOLUME;
+import static com.icicall.lukoil.superproject.web.transportationorders.TransportationDocumentNumberBuilder.TransportationDocumentType.REFINERY_CONFIRMATION;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 
 @Mapper(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
         nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
 public abstract class RefineryConfirmationPrintedFormMapper {
 
-    @Mapping(target = "orderNumber", source = "number")
+    @Mapping(target = "confirmationNumber", source = "order",
+             qualifiedByName = CONVERT_TO_CONFIRMATION_NUMBER)
     @Mapping(target = "creationDate", source = "creationDate")
     @Mapping(target = "consignee", source = "consignee.name")
     @Mapping(target = "subConsignee", source = "subConsignee.name")
@@ -51,9 +55,16 @@ public abstract class RefineryConfirmationPrintedFormMapper {
                 : null;
     }
 
+    @Named(CONVERT_TO_CONFIRMATION_NUMBER)
+    protected String convertToConfirmationNumber(TransportationOrderDto order) {
+        return TransportationDocumentNumberBuilder
+                .buildFullNumber(order, REFINERY_CONFIRMATION);
+    }
+
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     static final class MethodNames {
         static final String CONVERT_DATE_TO_YEAR_MONTH = "convertDateToYearMonth";
         static final String GET_NET_VOLUME = "getNetVolume";
+        static final String CONVERT_TO_CONFIRMATION_NUMBER = "convertToConfirmationNumber";
     }
 }

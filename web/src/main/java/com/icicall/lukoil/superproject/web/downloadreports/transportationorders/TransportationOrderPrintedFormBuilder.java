@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.downloadreports.transportationorders
 
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
-import com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
@@ -18,6 +17,7 @@ import com.icicall.lukoil.superproject.common.web.transportationorders.Transport
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.AttorneyPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormHeaderInfo;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormItem;
+import com.icicall.lukoil.superproject.web.transportationorders.TransportationDocumentNumberBuilder;
 import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -35,6 +35,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.transportationorders.TransportationDocumentNumberBuilder.TransportationDocumentType.TRANSPORTATION_ORDER;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
@@ -85,15 +86,16 @@ public class TransportationOrderPrintedFormBuilder {
                 .tariffPayer(transportationOrder.getTariffPayer().getName())
                 .headLossCalculated(transportationOrder.isHeadLossCalculated())
                 .currentDate(getDateFormatter().format(LocalDate.now()))
-                .outgoingNumberFull(buildOutgoingNumberFull(cargoType, transportationOrder))
+                .outgoingNumberFull(TransportationDocumentNumberBuilder
+                        .buildFullNumber(cargoType, transportationOrder, TRANSPORTATION_ORDER))
                 .monthlyRequestNumber(transportationOrder.getMonthlyRequestNumber());
 
         if (transportationOrder.getTransportationOrderType() == TransportationOrderType.MULTIPLE) {
             var prevOrder = holder.getOrderWithPreviousChangeNumber();
 
             if (prevOrder != null) {
-                headerBuilder.previousOrderOutgoingNumberFull(
-                        buildOutgoingNumberFull(cargoType, prevOrder));
+                headerBuilder.previousOrderOutgoingNumberFull(TransportationDocumentNumberBuilder
+                        .buildFullNumber(cargoType, prevOrder, TRANSPORTATION_ORDER));
                 headerBuilder.previousOrderOutgoingDate(
                         getDateFormatter().format(prevOrder.getOutgoingNumberDate()));
             }
@@ -112,37 +114,6 @@ public class TransportationOrderPrintedFormBuilder {
 
     private String buildCargoType(CargoType cargoType) {
         return Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, cargoType).toLowerCase();
-    }
-
-    private String buildOutgoingNumberFull(CargoType cargoType, TransportationOrderDto transportationOrder) {
-        Integer outgoingNumber = transportationOrder.getOutgoingNumber();
-        YearMonth shippingPeriod = transportationOrder.getShippingPeriod();
-
-        if (outgoingNumber == null) {
-            return "";
-        }
-
-        String cargoTypeShort = cargoType == CargoType.OIL
-                ? transportationOrderPlacementBundle.getString("oilShort")
-                : transportationOrderPlacementBundle.getString("oilProductOutgoingNumber");
-
-        String orderChangeNumber = transportationOrder.getChangeNumber() > 0
-                ? String.format("/%s", transportationOrder.getChangeNumber())
-                : "";
-
-        if (transportationOrder.getTransportationOrderType() == TransportationOrderType.MULTIPLE) {
-            return String.format("%s - %s - %s%s",
-                    cargoTypeShort.toLowerCase(),
-                    getDateFormatter(DatePattern.MM).format(shippingPeriod),
-                    outgoingNumber,
-                    orderChangeNumber);
-        }
-
-        return String.format("%s-%s-%s%s",
-                cargoTypeShort,
-                getDateFormatter(DatePattern.MM).format(shippingPeriod),
-                outgoingNumber,
-                orderChangeNumber);
     }
 
     private TransportationOrderPrintedFormItem buildItem(TransportationOrderPrintedFormHolder holder) {

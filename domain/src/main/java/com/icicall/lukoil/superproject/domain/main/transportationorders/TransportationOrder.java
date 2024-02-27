@@ -92,6 +92,12 @@ public class TransportationOrder {
     int changeNumber = 0;
 
     /**
+     * Порядковый номер изменения подтверждения.
+     */
+    @Column(name = "confirmation_change_number", nullable = false)
+    int confirmationChangeNumber = 0;
+
+    /**
      * Исходящий номер письма (с началом каждого года заказы создаются с номером 1).
      */
     @Column(name = "outgoing_number")
