@@ -265,6 +265,29 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         loadingInstructions.forEach(p -> p.setTankerload(tankerload));
         tankerload.setLoadingInstructions(loadingInstructions);
+
+        updateUnloadPoint();
+    }
+
+    private void updateUnloadPoint() {
+        if (isSingleUnloadPoint()) {
+            var unloadPoint = tankerload.getLoadingInstructions()
+                    .stream()
+                    .map(LoadingInstructionDto::getUnloadPoint)
+                    .filter(Objects::nonNull)
+                    .findFirst()
+                    .orElse(null);
+
+            tankerload.setUnloadPoint(unloadPoint);
+        }
+    }
+
+    private boolean isSingleUnloadPoint() {
+        return tankerload.getLoadingInstructions()
+                .stream()
+                .map(LoadingInstructionDto::getUnloadPoint)
+                .distinct()
+                .count() == 1;
     }
 
     private void saveRelatedShipments() {
@@ -561,7 +584,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .cargoType(tankerload.getCargoType())
                 .shipmentCondition(shipmentCondition)
                 .transshipmentPoint(tankerload.getDeparturePoint())
-                .destinationPoint(tankerload.getDestinationPoint())
                 .tanker(tankerload.getTanker())
                 .build();
     }

@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
+import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -71,11 +72,11 @@ public class Tankerload {
     RouteNode departurePoint;
 
     /**
-     * Порт назначения (справочник КССС «Транспортные узлы»).
+     * Пункт разгрузки.
      */
     @ManyToOne
-    @JoinColumn(name = "destination_point_id")
-    RouteNode destinationPoint;
+    @JoinColumn(name = "unload_point_id")
+    UnloadPoint unloadPoint;
 
     /**
      * Дата начала погрузки.
