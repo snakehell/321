@@ -41,6 +41,7 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
 
+import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Component
@@ -270,9 +271,21 @@ public class TransshipmentActPositionEditor {
             }
 
             cargoMovementEditor.updateDataWithinOilDensityMassConversionTable(quantityConversionTable);
+
+            if (isCommissionOilWithoutTransportationBySea()) {
+                previousTransshipmentAct = null;
+            }
         }
 
         updateTankerloadPositions();
+    }
+
+    public boolean isCommissionOilWithoutTransportationBySea() {
+        PlanBatchDto planBatch = position.getPlanBatch();
+
+        return planBatch != null
+                && planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                && planBatch.getBusinessOperation().getShipmentCondition().isSea();
     }
 
     private boolean canBeUpdatedQuantityConversionTable(String quantityConversionTable) {
