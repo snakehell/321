@@ -72,7 +72,9 @@
                                                    label="#{applicationBundle['actNumberPrevious']}"
                                                    value="#{transshipmentActPositionEditor.previousTransshipmentAct}"
                                                    cargoType="#{CargoType.OIL}"
-                                                   disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
+                                                   disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside
+                                                               or (cargoMovementEditor.seaShipment
+                                                                   and transshipmentActPositionEditor.commissionOilWithoutTransportationBySea)}"
                                                    dateTill="#{position.transshipmentAct.date}"
                                                    availableActTypes="#{cargoMovementEditor.previousActAvailableTypes}"
                                                    shipmentCondition="#{cargoMovementEditor.previousActShipmentCondition}"
