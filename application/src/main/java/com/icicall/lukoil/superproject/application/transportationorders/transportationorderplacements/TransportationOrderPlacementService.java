@@ -77,6 +77,8 @@ public class TransportationOrderPlacementService {
 
         updatedTransportationOrderWithLastVersion.setId(lastVersion.getId());
         updatedTransportationOrderWithLastVersion.setChangeNumber(lastVersion.getChangeNumber());
+        updatedTransportationOrderWithLastVersion
+                .setConfirmationChangeNumber(lastVersion.getConfirmationChangeNumber());
 
         return updatedTransportationOrderWithLastVersion;
     }
@@ -132,7 +134,8 @@ public class TransportationOrderPlacementService {
                     .number(linkedTransportationOrder.getNumber())
                     .outgoingNumber(linkedTransportationOrder.getOutgoingNumber())
                     .outgoingNumberDate(LocalDate.now())
-                    .previousTransportationOrder(linkedTransportationOrder);
+                    .previousTransportationOrder(linkedTransportationOrder)
+                    .confirmationChangeNumber(buildConfirmationChangeNumber(planBatch, linkedTransportationOrder));
         }
 
         var newTransportationOrder = builder.build();
@@ -140,6 +143,22 @@ public class TransportationOrderPlacementService {
         planBatch.setTransportationOrder(newTransportationOrder);
 
         return newTransportationOrder;
+    }
+
+    private int buildConfirmationChangeNumber(PlanBatchDto planBatch,
+                                              TransportationOrderDto linkedTransportationOrder) {
+        return isFieldsForRefineryConfirmationChanged(planBatch, linkedTransportationOrder)
+                ? linkedTransportationOrder.getConfirmationChangeNumber() + 1
+                : linkedTransportationOrder.getConfirmationChangeNumber();
+    }
+
+    private boolean isFieldsForRefineryConfirmationChanged(PlanBatchDto planBatch,
+                                                           TransportationOrderDto lastTransportationOrder) {
+        return planBatch.getAmount().getValue().compareTo(lastTransportationOrder.getQuantity()) != 0
+                || !Objects.equals(planBatch.getSubConsignee(), lastTransportationOrder.getSubConsignee())
+                || !Objects.equals(planBatch.getShippingPeriod(), lastTransportationOrder.getShippingPeriod())
+                || !Objects.equals(planBatch.getProducer(), lastTransportationOrder.getProducer())
+                || !Objects.equals(planBatch.getConsignee(), lastTransportationOrder.getConsignee());
     }
 
     public TransportationOrderDto buildPreviewTransportationOrder(PlanBatchDto planBatch,

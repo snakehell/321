@@ -30,18 +30,30 @@ public class RefineryConfirmationPrintedFormExporter {
 
     public void downloadReport(TransportationOrderDto transportationOrder) throws IOException {
         RefineryConfirmationPrintedForm printedForm = mapper.mapToPrintedForm(transportationOrder);
+
         Map<String, Object> data = new HashMap<>();
+
         data.put("report", printedForm);
+
         ExcelProcessor excelProcessor = new ExcelProcessor(REFINERY_CONFIRMATION_TEMPLATE_PATH);
+
+        excelProcessor.addPrintArea(0, 45, 3);
+
         byte[] excelContent = excelProcessor.process(data);
-        Faces.sendFile(excelContent, generateFileName(printedForm), true);
+
+        Faces.sendFile(excelContent, generateFileName(printedForm, transportationOrder), true);
     }
 
-    private String generateFileName(RefineryConfirmationPrintedForm printedForm) {
-        String orderNumber = printedForm.getOrderNumber();
+    private String generateFileName(RefineryConfirmationPrintedForm printedForm,
+                                    TransportationOrderDto transportationOrder) {
+
+        String orderNumber = transportationOrder.getNumber();
+
         String currentDate = DateUtils.getDateFormatter(DateUtils.DatePattern.DEFAULT_WITH_DASHES)
                 .format(printedForm.getCreationDate());
+
         List<String> params = List.of(orderNumber, currentDate);
+
         return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, params);
     }
 }
