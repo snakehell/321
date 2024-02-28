@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
@@ -22,6 +23,7 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.routeteleramreconciliations.RouteTelegramReconciliationImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActUploadImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.migration.TransshipmentActMigrationImporter;
@@ -46,6 +48,7 @@ public class UploadDocumentImportProcessor {
     Importer importer;
     TransshipmentActUploadImporter transshipmentActUploadImporter;
     TransshipmentActMigrationImporter transshipmentActMigrationImporter;
+    RouteTelegramReconciliationImporter routeTelegramReconciliationImporter;
 
     @Transactional
     public Collection<UploadResult<UUID>> process(Collection<? extends UploadDocumentContentDto> data,
@@ -141,6 +144,9 @@ public class UploadDocumentImportProcessor {
                     importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, d.getId());
                 }
             });
+        } else if (dataType == DataType.TN_ROUTE_TELEGRAM_RECONCILIATION) {
+            routeTelegramReconciliationImporter.doImport((Collection<RouteTelegramReconciliationDto>) data,
+                    importResultBuilder);
         } else if (dataType == DataType.TRANSSHIPMENT_ACT_UPLOADS) {
             Collection<Status<TransshipmentAct>> statuses =
                     transshipmentActUploadImporter.doImport((Collection<TransshipmentActUploadDto>) data);

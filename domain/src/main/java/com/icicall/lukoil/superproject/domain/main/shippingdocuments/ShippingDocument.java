@@ -176,6 +176,12 @@ public class ShippingDocument {
     BigDecimal reconciliationActualMass;
 
     /**
+     * Дата отчета по сверке.
+     */
+    @Column(name = "reconciliation_report_date")
+    LocalDate reconciliationReportDate;
+
+    /**
      * Объем при закрытии, т.
      */
     @Column(name = "closure_quantity")
