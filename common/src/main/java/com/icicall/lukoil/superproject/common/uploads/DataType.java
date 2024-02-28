@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffCatalogItemDto;
@@ -147,6 +148,22 @@ public enum DataType {
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
             return () -> (T) new RouteTelegramReceiptDto();
+        }
+    },
+
+    /**
+     * Сверка МП.
+     * Содержит данные по заявленным и отгруженным объемам МП накопленным итогом на дату.
+     */
+    TN_ROUTE_TELEGRAM_RECONCILIATION {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) RouteTelegramReconciliationDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> (T) new RouteTelegramReconciliationDto();
         }
     },
 

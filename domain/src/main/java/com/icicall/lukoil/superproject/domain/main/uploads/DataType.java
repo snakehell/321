@@ -50,6 +50,12 @@ public enum DataType {
     TN_ROUTE_TELEGRAM_RECEIPTS,
 
     /**
+     * Сверка МП.
+     * Содержит данные по заявленным и отгруженным объемам МП накопленным итогом на дату.
+     */
+    TN_ROUTE_TELEGRAM_RECONCILIATION,
+
+    /**
      * Данные по актам слива/погрузки из пунктов перевалки/терминалов.
      */
     TRANSSHIPMENT_ACT_UPLOADS,
