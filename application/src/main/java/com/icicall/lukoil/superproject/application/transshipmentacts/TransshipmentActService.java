@@ -69,6 +69,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
@@ -1055,5 +1056,21 @@ public class TransshipmentActService {
                 .stream()
                 .filter(p -> !p.isDeleted())
                 .anyMatch(predicate);
+    }
+
+    public Map<PlanBatchDto, List<TransshipmentActPositionDto>> getPositionsGroupedByPlanBatch(
+            UUID actTypeId,
+            UUID operationPointId,
+            List<PlanBatchDto> planBatches,
+            List<UUID> positionsIdsToExclude) {
+
+        List<Integer> planBatchesIds = planBatches.stream()
+                .map(PlanBatchDto::getId)
+                .collect(toList());
+
+        return transshipmentActs.getPositionsBy(actTypeId, operationPointId, planBatchesIds, positionsIdsToExclude)
+                .stream()
+                .map(positionMapper::mapToDto)
+                .collect(Collectors.groupingBy(TransshipmentActPositionDto::getPlanBatch, toList()));
     }
 }

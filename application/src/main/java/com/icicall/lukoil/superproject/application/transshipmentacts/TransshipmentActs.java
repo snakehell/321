@@ -56,4 +56,9 @@ public interface TransshipmentActs {
                                                               boolean transshipmentFromShipment);
 
     boolean oppositeActPositionsExist(Collection<UUID> shipmentIds, boolean transshipmentFromShipment);
+
+    Collection<TransshipmentActPosition> getPositionsBy(UUID actTypeId,
+                                                        UUID operationPointId,
+                                                        List<Integer> planBatchesIds,
+                                                        List<UUID> positionsIdsToExclude);
 }

@@ -57,4 +57,20 @@ public class KsssCodeConstants {
     public static final class OilTypes {
         public static final String OIL_GOST_TU = "5604";
     }
+
+    //планируется рефакторинг, просьба не использовать
+    @Deprecated
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    public static final class BusinessOperation {
+        public static final String EXPORT_TRANSPORTABLE_COM_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO = "102010";
+        public static final String EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO = "102020";
+        public static final String EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO = "102030";
+        public static final String INTERNAL_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO = "301010";
+        public static final String EXPORT_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO = "302010";
+        public static final String EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO = "302020";
+        public static final String EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO = "302030";
+        public static final String EXPORT_NOT_TRANSPORTABLE_COM_OIL_PIPE_BO = "102040";
+        public static final String EXPORT_NOT_TRANSPORTABLE_COM_OIL_SEA_BO = "102050";
+        public static final String EXPORT_NOT_TRANSPORTABLE_COM_OIL_RAILWAY_BO = "102060";
+    }
 }

@@ -8,16 +8,22 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -26,11 +32,27 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.StringJoiner;
+import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_NOT_TRANSPORTABLE_COM_OIL_PIPE_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_NOT_TRANSPORTABLE_COM_OIL_RAILWAY_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_NOT_TRANSPORTABLE_COM_OIL_SEA_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_TRANSPORTABLE_COM_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.BusinessOperation.INTERNAL_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildErrorMessage;
 import static com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage.buildInfoMessage;
+import static java.util.stream.Collectors.toList;
 
 @Component
 @RequiredArgsConstructor
@@ -110,6 +132,12 @@ public class TransshipmentActValidator {
                 if (!isPresentAnyPrimaryPosition(activePositions)) {
                     return buildErrorMessage("oneOfPositionsMustBePrimary");
                 }
+
+                String planBatchesMassCorrespondValidationResult = validatePlanBatchesMassCorrespond(transshipmentAct);
+                if (!StringUtils.isBlank(planBatchesMassCorrespondValidationResult)) {
+                    return buildErrorMessage(
+                            "planBatchesMassWasExceeded", List.of(planBatchesMassCorrespondValidationResult));
+                }
             }
         }
 
@@ -118,6 +146,15 @@ public class TransshipmentActValidator {
                     && isAmountValueNotEqualDocumentValue(transshipmentAct.getDocumentValue(), holder.getAmount())) {
 
                 return buildInfoMessage("massNetNotEqualToValueDocumentMassNet");
+            }
+
+            if (transshipmentAct.getCargoType() == CargoType.OIL) {
+                String planBatchesMassCorrespondValidationResult = validatePlanBatchesMassCorrespond(transshipmentAct);
+
+                if (!StringUtils.isBlank(planBatchesMassCorrespondValidationResult)) {
+                    return buildInfoMessage(
+                            "planBatchesMassWasExceeded", List.of(planBatchesMassCorrespondValidationResult));
+                }
             }
         }
 
@@ -306,6 +343,223 @@ public class TransshipmentActValidator {
     private boolean isPresentAnyPrimaryPosition(List<TransshipmentActPositionDto> activePositions) {
         return activePositions.stream()
                 .anyMatch(TransshipmentActPositionDto::isPrimaryPosition);
+    }
+
+    private String validatePlanBatchesMassCorrespond(TransshipmentActDto act) {
+        List<TransshipmentActPositionDto> positionsToValidate = act.getPositions()
+                .stream()
+                .filter(p -> !p.isDeleted() && isPositionShouldBeValidatedByCorrespondingToPbVolume(p))
+                .collect(toList());
+
+        List<UUID> positionsIdsToExclude = positionsToValidate
+                .stream()
+                .map(TransshipmentActPositionDto::getId)
+                .collect(toList());
+
+        List<PlanBatchDto> planBatches = positionsToValidate
+                .stream()
+                .map(TransshipmentActPositionDto::getPlanBatch)
+                .filter(Objects::nonNull)
+                .collect(toList());
+
+        if (positionsToValidate.isEmpty()) {
+            return null;
+        }
+
+        val positionsGroupedByPlanBatch = transshipmentActService.getPositionsGroupedByPlanBatch(
+                extractField(act.getActType(), TransshipmentActTypeDto::getId),
+                extractField(act.getTransshipmentPoint(), RouteNodeDto::getId),
+                planBatches,
+                positionsIdsToExclude);
+
+        StringJoiner joiner = new StringJoiner(", ");
+
+        for (TransshipmentActPositionDto position : positionsToValidate) {
+            PlanBatchDto planBatch = position.getPlanBatch();
+
+            BigDecimal volumeDifference = countVolumeDifference(
+                    planBatch,
+                    position,
+                    positionsGroupedByPlanBatch.get(planBatch));
+
+            if (volumeDifference.signum() == -1) {
+                joiner.add(position.getPlanBatch().getId().toString());
+            }
+        }
+
+        return joiner.toString();
+    }
+
+    private BigDecimal countVolumeDifference(PlanBatchDto planBatch,
+                                             TransshipmentActPositionDto position,
+                                             List<TransshipmentActPositionDto> positionsWithSamePlanBatch) {
+        BigDecimal planBatchVolume = planBatch != null
+                ? extractField(planBatch.getAmount(), AmountDto::getValue, BigDecimal.ZERO)
+                : BigDecimal.ZERO;
+
+        BigDecimal currentPositionNetVolumeGost = countPositionNetVolumeGost(position);
+
+        if (positionsWithSamePlanBatch == null || positionsWithSamePlanBatch.isEmpty()) {
+            return planBatchVolume.subtract(currentPositionNetVolumeGost);
+        }
+
+        BigDecimal existingPositionsNetVolumeGost = positionsWithSamePlanBatch
+                .stream()
+                .map(this::countPositionNetVolumeGost)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        return planBatchVolume.subtract(currentPositionNetVolumeGost.add(existingPositionsNetVolumeGost));
+    }
+
+    private BigDecimal countPositionNetVolumeGost(TransshipmentActPositionDto position) {
+        return position.getAdditionalAmounts().stream()
+                .filter(am -> TON.equals(extractField(am.getUom(), UomDto::getCode)))
+                .map(AmountDto::getValue)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+
+    private boolean isPositionShouldBeValidatedByCorrespondingToPbVolume(TransshipmentActPositionDto position) {
+
+        boolean headLossCalculated = position.getPlanBatch() != null && position.getPlanBatch().isHeadLossCalculated();
+        val businessOperation = extractField(position.getPlanBatch(), PlanBatchDto::getBusinessOperation);
+        val actType = extractField(position.getTransshipmentAct(), TransshipmentActDto::getActType);
+        val previousAct = position.getPreviousTransshipmentAct();
+
+        //для партий с ХО 102010, 102020, 102030, 301010, 302010, 302020, 302030
+        if (PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION.equals(businessOperation.getPlanBatchType())
+                || PlanBatchType.AGENT_OIL.equals(businessOperation.getPlanBatchType())) {
+
+            //для партий с режимом расчета на "голове"
+            if (headLossCalculated) {
+                // Проверка на соответствие того, что ХО = 102010,
+                // Тип документа = Прием на комиссию/Акт приема первого плеча
+                if (EXPORT_TRANSPORTABLE_COM_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
+                        || isAcceptanceActOfFirstShoulder(actType, previousAct))) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 102020, Тип документа = Прием на комиссию/Коносамент
+                if (EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
+                        || actType.isConsignment())) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 102030,
+                // Тип документа = Прием на комиссию/Акт приема с заполенным предыдщим плечом и условием отгрузки = SEA
+                if (EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
+                        || isAcceptanceActWithPreviousActAndSeaCondition(actType, previousAct))) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 301010,
+                // Тип документа = Акт приема-сдачи в трубу/Акт приема первого плеча
+                if (INTERNAL_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && (actType.isPipeDispatch() || isAcceptanceActOfFirstShoulder(actType, previousAct))) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 302010,
+                // Тип документа = Акт приема-сдачи в трубу/Акт приема первого плеча
+                if (EXPORT_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && (actType.isPipeDispatch() || isAcceptanceActOfFirstShoulder(actType, previousAct))) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 302020,
+                // Тип документа = Акт приема-сдачи в трубу/Коносамент
+                if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && (actType.isPipeDispatch() || actType.isConsignment())) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 302030,
+                // Тип документа = Акт приема-сдачи в трубу
+                // /Акт приема с заполенным предыдщим плечом и условием отгрузки = SEA
+                if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && (actType.isPipeDispatch()
+                        || isAcceptanceActWithPreviousActAndSeaCondition(actType, previousAct))) {
+                    return true;
+                }
+
+            //для партий с режимом расчета на "хвосте"
+            } else {
+                // Проверка на соответствие того, что ХО = 102010, Тип документа = Акт приема первого плеча
+                if (EXPORT_TRANSPORTABLE_COM_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && isAcceptanceActOfFirstShoulder(actType, previousAct)) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 102020, Тип документа = Коносамент
+                if (EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && actType.isConsignment()) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 102030,
+                // Тип документа = Акт приема с заполенным предыдущим плечом и условием отгрузки = SEA
+                if (EXPORT_TRANSPORTABLE_COM_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && isAcceptanceActWithPreviousActAndSeaCondition(actType, previousAct)) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 301010, Тип документа = Акт приема первого плеча
+                if (INTERNAL_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && isAcceptanceActOfFirstShoulder(actType, previousAct)) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 302010, Тип документа = Акт приема первого плеча
+                if (EXPORT_AGENT_OIL_PIPE_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && isAcceptanceActOfFirstShoulder(actType, previousAct)) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 302020, Тип документа = Коносамент
+                if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_NOT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && actType.isConsignment()) {
+                    return true;
+                }
+                // Проверка на соответствие того, что ХО = 302030,
+                // Тип документа = Акт приема с заполенным предыдущим плечом и условием отгрузки = SEA
+                if (EXPORT_AGENT_OIL_SEA_WITH_DEP_POINT_REQUIRED_BO.equals(businessOperation.getCode())
+                        && isAcceptanceActWithPreviousActAndSeaCondition(actType, previousAct)) {
+                    return true;
+                }
+            }
+        }
+
+        //для партий с ХО 102040, 102050, 102060
+        if (PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION.equals(businessOperation.getPlanBatchType())) {
+            // Проверка на соответствие того, что ХО = 102040,
+            // Тип документа = Прием на комиссию/Акт приема первого плеча
+            if (EXPORT_NOT_TRANSPORTABLE_COM_OIL_PIPE_BO.equals(businessOperation.getCode())
+                    && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
+                    || isAcceptanceActOfFirstShoulder(actType, previousAct))) {
+                return true;
+            }
+            // Проверка на соответствие того, что ХО = 102050,
+            // Тип документа = Прием на комиссию/Акт приема первого плеча/Коносамент
+            if (EXPORT_NOT_TRANSPORTABLE_COM_OIL_SEA_BO.equals(businessOperation.getCode())
+                    && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
+                    || isAcceptanceActOfFirstShoulder(actType, previousAct)
+                    || actType.isConsignment())) {
+                return true;
+            }
+            // Проверка на соответствие того, что ХО = 102060,
+            // Тип документа = Прием на комиссию/Акт приема первого плеча
+            if (EXPORT_NOT_TRANSPORTABLE_COM_OIL_RAILWAY_BO.equals(businessOperation.getCode())
+                    && (ActionType.COMMISSION_ACCEPTANCE.equals(actType.getActionType())
+                    || isAcceptanceActOfFirstShoulder(actType, previousAct))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean isAcceptanceActOfFirstShoulder(TransshipmentActTypeDto actType, TransshipmentActDto previousAct) {
+        return ActionType.RECEIPT.equals(actType.getActionType()) && previousAct == null;
+    }
+
+    private boolean isAcceptanceActWithPreviousActAndSeaCondition(TransshipmentActTypeDto actType,
+                                                                  TransshipmentActDto previousAct) {
+        return ActionType.RECEIPT.equals(actType.getActionType())
+                && previousAct != null
+                && actType.isShipmentConditionPresent(SEA);
     }
 
     @EqualsAndHashCode

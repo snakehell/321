@@ -11,6 +11,9 @@ import java.io.Serializable;
 import java.util.List;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+
 @Value
 @Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -21,4 +24,25 @@ public class TransshipmentActTypeDto implements Serializable, Identifiable<UUID>
     ActionType actionType;
     boolean outside;
     List<ShipmentConditionDto> shipmentConditions;
+
+    public boolean isShipmentConditionPresent(String shipmentConditionCode) {
+        if (shipmentConditionCode == null || shipmentConditions == null) {
+            return false;
+        }
+
+        return shipmentConditions.stream()
+                .map(ShipmentConditionDto::getCode)
+                .anyMatch(shipmentConditionCode::equals);
+    }
+
+    public boolean isConsignment() {
+        return ActionType.DISPATCH.equals(actionType)
+                && !outside
+                && isShipmentConditionPresent(SEA);
+    }
+
+    public boolean isPipeDispatch() {
+        return ActionType.DISPATCH.equals(actionType)
+                && isShipmentConditionPresent(PIPE);
+    }
 }
