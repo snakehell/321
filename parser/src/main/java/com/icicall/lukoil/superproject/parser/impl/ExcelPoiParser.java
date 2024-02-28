@@ -34,12 +34,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -49,6 +51,7 @@ import static java.util.Objects.requireNonNullElse;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public abstract class ExcelPoiParser extends AbstractParser {
+    Locale localeRu = new Locale("ru");
 
     @Override
     public <T extends UploadDocumentContentDto> Result<T> parse(
@@ -60,61 +63,66 @@ public abstract class ExcelPoiParser extends AbstractParser {
             Workbook workbook = getWorkbook(is);
 
             for (UploadConfigurationDto<T> uploadConfiguration : uploadConfigurations) {
+                boolean fieldsMappingDefine = false;
                 try {
                     DtoFieldsMapper<T> fieldsMapper = buildDtoFieldsMapper(uploadConfiguration);
 
-                    Sheet sheet = workbook.getSheetAt(0);
-                    Iterator<Row> rowIterator = sheet.rowIterator();
+                    for (Sheet sheet : getSheets(workbook, uploadConfiguration.getSheetIndex())) {
+                        Iterator<Row> rowIterator = sheet.rowIterator();
 
-                    ParsedDataHelper helper = new ParsedDataHelper();
+                        ParsedDataHelper helper = new ParsedDataHelper();
 
-                    while (rowIterator.hasNext()) {
-                        Row row = rowIterator.next();
+                        while (rowIterator.hasNext()) {
+                            Row row = rowIterator.next();
 
-                        if (helper.isFieldsMappingDefine()) {
-                            if (isEmptyRow(row, fieldsMapper)) {
-                                continue;
-                            }
+                            if (helper.isFieldsMappingDefine()) {
+                                if (isEmptyRow(row, fieldsMapper)) {
+                                    continue;
+                                }
 
-                            T entity = uploadConfiguration.getNewEntitySupplier().get();
-                            entity.setLineNumber(row.getRowNum() + 1);
+                                T entity = uploadConfiguration.getNewEntitySupplier().get();
+                                entity.setLineNumber(row.getRowNum() + 1);
 
-                            fieldsMapper.getSettings()
-                                    .forEach(s -> {
-                                        try {
-                                            if (s.getPlacement() == Placement.CONSTANT) {
-                                                setField(entity, s.getField(), s.getValue());
-                                            } else if (s.getPlacement() == Placement.ROWS) {
-                                                setField(entity, s.getField(), helper.getFieldValue(s.getFieldName()));
-                                            } else if (s.getPlacement() == Placement.COLUMNS) {
-                                                val cellValue = getStringValue(row.getCell(s.getIndex()),
-                                                        s.getFieldType(),
-                                                        s.getFormats());
-                                                setField(entity, s.getField(), cellValue);
+                                fieldsMapper.getSettings()
+                                        .forEach(s -> {
+                                            try {
+                                                if (s.getPlacement() == Placement.CONSTANT) {
+                                                    setField(entity, s.getField(), s.getValue());
+                                                } else if (s.getPlacement() == Placement.ROWS) {
+                                                    setField(entity,
+                                                            s.getField(),
+                                                            helper.getFieldValue(s.getFieldName()));
+                                                } else if (s.getPlacement() == Placement.COLUMNS) {
+                                                    val cellValue = getStringValue(row.getCell(s.getIndex()),
+                                                            s.getFieldType(),
+                                                            s.getFormats());
+                                                    setField(entity, s.getField(), cellValue);
+                                                }
+                                            } catch (IllegalAccessException e) {
+                                                log.error("Exception while setting entity field: ", e);
+                                                resultBuilder.addSystemError("Exception while setting entity field: "
+                                                        + s.getField().getName());
                                             }
-                                        } catch (IllegalAccessException e) {
-                                            log.error("Exception while setting entity field: ", e);
-                                            resultBuilder.addSystemError(
-                                                    "Exception while setting entity field: " + s.getField().getName());
-                                        }
-                                    });
-                            resultBuilder.add(entity);
-                        } else {
-                            boolean foundMapping = tryBuildMapping(row, helper, fieldsMapper);
+                                        });
+                                resultBuilder.add(entity);
+                            } else {
+                                boolean foundMapping = tryBuildMapping(row, helper, fieldsMapper);
 
-                            if (foundMapping) {
-                                helper.setFieldsMappingDefine(false);
-                            }
+                                if (foundMapping) {
+                                    helper.setFieldsMappingDefine(false);
+                                }
 
-                            if (isMatchedToParse(helper, fieldsMapper)) {
-                                helper.getColumnHeaders()
-                                        .forEach(h -> fieldsMapper.addIndex(h.getName(), h.getIndex()));
-                                helper.setFieldsMappingDefine(true);
+                                if (isMatchedToParse(helper, fieldsMapper)) {
+                                    helper.getColumnHeaders()
+                                            .forEach(h -> fieldsMapper.addIndex(h.getName(), h.getIndex()));
+                                    helper.setFieldsMappingDefine(true);
+                                    fieldsMappingDefine = true;
+                                }
                             }
                         }
                     }
 
-                    if (helper.isFieldsMappingDefine()) {
+                    if (fieldsMappingDefine) {
                         resultBuilder.addInfo("Конфигурация загрузки: " + uploadConfiguration.getName());
                         return resultBuilder.build();
                     }
@@ -133,6 +141,17 @@ public abstract class ExcelPoiParser extends AbstractParser {
     }
 
     protected abstract Workbook getWorkbook(InputStream is) throws IOException;
+
+    private List<Sheet> getSheets(Workbook workbook, Integer customizedSheetIndex) {
+        if (customizedSheetIndex != null) {
+            return List.of(workbook.getSheetAt(customizedSheetIndex));
+        }
+
+        return IntStream.range(0, workbook.getNumberOfSheets())
+                .filter(i -> !workbook.isSheetHidden(i) && !workbook.isSheetVeryHidden(i))
+                .mapToObj(workbook::getSheetAt)
+                .collect(Collectors.toList());
+    }
 
     private <T extends UploadDocumentContentDto> boolean tryBuildMapping(Row row,
                                                                          ParsedDataHelper helper,
@@ -214,7 +233,8 @@ public abstract class ExcelPoiParser extends AbstractParser {
         if (StringUtils.hasText(text)) {
             for (String datePattern : datePatterns) {
                 try {
-                    LocalDate converted = LocalDate.parse(text.strip(), DateTimeFormatter.ofPattern(datePattern));
+                    LocalDate converted = LocalDate.parse(text.strip(),
+                            DateTimeFormatter.ofPattern(datePattern).withLocale(localeRu));
                     if (converted != null) {
                         return converted.toString();
                     }

@@ -49,6 +49,7 @@ public class UploadConfigurationService {
                 dataType,
                 configuration.getName(),
                 configuration.getCharset(),
+                configuration.getSheetIndex(),
                 values);
     }
 
@@ -107,6 +108,7 @@ public class UploadConfigurationService {
                 dataType,
                 dataType.name() + " FPT version",
                 "Cp866",
+                null,
                 newEntitySupplier,
                 values));
     }

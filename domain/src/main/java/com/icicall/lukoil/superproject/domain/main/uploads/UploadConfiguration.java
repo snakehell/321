@@ -47,6 +47,9 @@ public class UploadConfiguration {
     @Column(name = "charset")
     String charset;
 
+    @Column(name = "sheet_index")
+    Integer sheetIndex;
+
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "upload_configuration_id", nullable = false)
     @NotAudited

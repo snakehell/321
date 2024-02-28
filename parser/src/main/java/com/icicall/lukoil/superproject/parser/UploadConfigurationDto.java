@@ -20,6 +20,8 @@ public class UploadConfigurationDto<T extends UploadDocumentContentDto> {
     @Getter
     String charset;
     @Getter
+    Integer sheetIndex;
+    @Getter
     Supplier<T> newEntitySupplier;
     @Getter
     Collection<UploadConfigurationValueDto> values;
@@ -27,15 +29,17 @@ public class UploadConfigurationDto<T extends UploadDocumentContentDto> {
     public UploadConfigurationDto(DataType dataType,
                                   String name,
                                   String charset,
+                                  Integer sheetIndex,
                                   Supplier<T> newEntitySupplier,
                                   Collection<UploadConfigurationValueDto> values) {
-        this(dataType, name, dataType.getClazz(), charset, newEntitySupplier, values);
+        this(dataType, name, dataType.getClazz(), charset, sheetIndex, newEntitySupplier, values);
     }
 
     public UploadConfigurationDto(DataType dataType,
                                   String name,
                                   String charset,
+                                  Integer sheetIndex,
                                   Collection<UploadConfigurationValueDto> values) {
-        this(dataType, name, charset, dataType.getNewEntitySupplier(), values);
+        this(dataType, name, charset, sheetIndex, dataType.getNewEntitySupplier(), values);
     }
 }
