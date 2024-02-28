@@ -91,4 +91,11 @@ public class TnRouteTelegramReceipt extends UploadDocumentContent {
      */
     @Column(name = "consignor")
     String consignor;
+
+    /**
+     * Дата отчета.
+     * Поле в заголовочной части.
+     */
+    @Column(name = "report_date")
+    String reportDate;
 }

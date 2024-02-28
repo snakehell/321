@@ -109,4 +109,11 @@ public class RouteTelegramReceiptDto implements UploadDocumentContentDto {
      */
     @TemplateField(Fields.consignor)
     String consignor;
+
+    /**
+     * Дата отчета.
+     * Поле в заголовочной части.
+     */
+    @TemplateField(value = Fields.reportDate, type = FieldType.LOCAL_DATE)
+    String reportDate;
 }
