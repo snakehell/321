@@ -13,9 +13,11 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
+import static com.icicall.lukoil.superproject.db.tables.SalesPlacesSupplyDirections.SALES_PLACES_SUPPLY_DIRECTIONS;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -32,7 +34,9 @@ public class SalesPlacesForAddingToPlanBatchQueryImpl implements SalesPlacesForA
                 .selectDistinct(SALES_PLACES.asterisk())
                 .from(CARGO_FLOWS)
                 .join(SALES_PLACES)
-                .on(SALES_PLACES.ID.eq(CARGO_FLOWS.SALES_PLACES_ID))
+                    .on(SALES_PLACES.ID.eq(CARGO_FLOWS.SALES_PLACES_ID))
+                .leftJoin(SALES_PLACES_SUPPLY_DIRECTIONS)
+                    .on(SALES_PLACES_SUPPLY_DIRECTIONS.SALES_PLACE_ID.eq(SALES_PLACES.ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, SalesPlace.class);
     }
@@ -50,6 +54,11 @@ public class SalesPlacesForAddingToPlanBatchQueryImpl implements SalesPlacesForA
 
         if (searchCriteria.getCargoType() != null) {
             condition = condition.and(CARGO_FLOWS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+
+        UUID supplyDirectionId = searchCriteria.getSupplyDirectionId();
+        if (supplyDirectionId != null) {
+            condition = condition.and(SALES_PLACES_SUPPLY_DIRECTIONS.SUPPLY_DIRECTION_ID.eq(supplyDirectionId));
         }
         return condition;
     }

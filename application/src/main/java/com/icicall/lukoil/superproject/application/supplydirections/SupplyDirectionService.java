@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.supplydirections;
 
+import com.icicall.lukoil.superproject.application.salesplacessupplydirections.SalesPlacesSupplyDirectionsHasMatchQuery;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SupplyDirectionService {
     SupplyDirections supplyDirections;
+    SalesPlacesSupplyDirectionsHasMatchQuery salesPlacesSupplyDirectionsHasMatchQuery;
     SupplyDirectionMapper mapper;
 
     public Optional<SupplyDirection> findByCode(String code) {
@@ -41,5 +43,9 @@ public class SupplyDirectionService {
 
     public SupplyDirectionDto get(UUID id) {
         return mapper.mapToDto(supplyDirections.get(id));
+    }
+
+    public boolean isPresentInSalesPlacesSupplyDirections(@NonNull UUID supplyDirectionId) {
+        return salesPlacesSupplyDirectionsHasMatchQuery.perform(supplyDirectionId);
     }
 }

@@ -14,6 +14,7 @@ public class ContractSearchCriteria {
     String username;
     String numberTemplate;
     UUID customerId;
+    UUID salesPlaceId;
     String customerCode;
     String customerNameTemplate;
     ContractType contractType;
@@ -27,6 +28,8 @@ public class ContractSearchCriteria {
      * Признак, который игнорирует удаленные позиции контрактов.
      */
     boolean skipDeleted;
+
+    boolean searchBySupplyDirection;
 
     /**
      * Поле влияет на построения условия по периодам действия контрактов,

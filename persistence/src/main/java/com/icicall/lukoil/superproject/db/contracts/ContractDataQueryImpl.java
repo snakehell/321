@@ -27,6 +27,7 @@ import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
+import static com.icicall.lukoil.superproject.db.tables.SalesPlacesSupplyDirections.SALES_PLACES_SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
@@ -62,8 +63,10 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                         CONTRACTS.END_DATE
                 )
                 .from(CONTRACT_POSITIONS)
-                .join(CONTRACTS).on(CONTRACTS.ID.eq(CONTRACT_POSITIONS.CONTRACT_ID))
-                .join(COUNTERPARTIES).on(COUNTERPARTIES.ID.eq(CONTRACTS.CUSTOMER_ID))
+                .join(CONTRACTS)
+                    .on(CONTRACTS.ID.eq(CONTRACT_POSITIONS.CONTRACT_ID))
+                .join(COUNTERPARTIES)
+                    .on(COUNTERPARTIES.ID.eq(CONTRACTS.CUSTOMER_ID))
                 .leftJoin(MATERIAL_TECHNICAL_RESOURCES)
                     .on(MATERIAL_TECHNICAL_RESOURCES.ID.eq(CONTRACT_POSITIONS.MATERIAL_ID))
                 .leftJoin(availableMtrClasses)
@@ -74,6 +77,9 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                     .on(SUPPLY_CONDITIONS.ID.eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_CONDITION_ID))
                 .leftJoin(SUPPLY_DIRECTIONS)
                     .on(SUPPLY_DIRECTIONS.ID.eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_DIRECTION_ID))
+                .leftJoin(SALES_PLACES_SUPPLY_DIRECTIONS)
+                    .on(SALES_PLACES_SUPPLY_DIRECTIONS.SUPPLY_DIRECTION_ID
+                            .eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_DIRECTION_ID))
                 .where(buildCondition(searchCriteria, availableMtrClasses))
                 .orderBy(CONTRACTS.FULL_NUMBER.desc(), CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.desc())
                 .fetch(r -> ContractDataDto.builder()
@@ -147,6 +153,11 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                             .or(CONTRACTS.START_DATE.isNull().and(CONTRACTS.END_DATE.ge(searchCriteria.getEndDate())))
                             .or(CONTRACTS.START_DATE.le(searchCriteria.getEndDate())
                                     .and(CONTRACTS.END_DATE.ge(searchCriteria.getStartDate()))));
+        }
+
+        if (searchCriteria.isSearchBySupplyDirection()) {
+            condition = condition.and(SALES_PLACES_SUPPLY_DIRECTIONS.SALES_PLACE_ID
+                    .eq(searchCriteria.getSalesPlaceId()));
         }
 
         return condition;

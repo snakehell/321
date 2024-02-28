@@ -7,6 +7,8 @@ import com.icicall.lukoil.superproject.common.web.enums.Market;
 import lombok.Builder;
 import lombok.Value;
 
+import java.util.UUID;
+
 @Value
 @Builder
 public class SalesPlaceSearchCriteria {
@@ -18,4 +20,5 @@ public class SalesPlaceSearchCriteria {
     Market market;
     CounterpartyDto producer;
     CargoType cargoType;
+    UUID supplyDirectionId;
 }
