@@ -1408,6 +1408,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setCustomCargoDeclaration(null);
             planBatch.setTemporaryCustomCargoDeclaration(null);
             planBatch.setSalesPlace(null);
+            fillSalesPlaces();
+            fillSearchBySupplyDirection();
         }
 
         if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION) {
