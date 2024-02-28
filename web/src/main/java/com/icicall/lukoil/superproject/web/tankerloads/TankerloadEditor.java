@@ -34,7 +34,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.RelatedShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
@@ -553,20 +552,15 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private TankerloadPositionDto generateTankerloadPosition() {
-        MaterialTechnicalResourceNodeDto material = null;
-        TankerloadPositionShipmentStatus status = null;
-
-        if (tankerload.getCargoType() == CargoType.OIL) {
-            material = mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL);
-            status = TankerloadPositionShipmentStatus.UNSPECIFIED;
-        }
+        MaterialTechnicalResourceNodeDto material = tankerload.getCargoType() == CargoType.OIL
+                ? mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL)
+                : null;
 
         return TankerloadPositionDto.builder()
                 .id(UUID.randomUUID())
                 .tankerload(tankerload)
                 .netVolume(plannedNetLoadingVolumeTon)
                 .material(material)
-                .tankerloadPositionShipmentStatus(status)
                 .build();
     }
 
