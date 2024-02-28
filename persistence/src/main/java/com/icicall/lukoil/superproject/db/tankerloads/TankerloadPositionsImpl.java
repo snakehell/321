@@ -19,14 +19,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Constants.TANKERLOAD_SINCE_DATE_SEARCH_RANGE_IN_DAYS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.COUNT;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static org.jooq.impl.DSL.count;
@@ -221,5 +224,16 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
                 )
                 .limit(1);
         return jooq.fetchOptional(query, TankerloadPosition.class);
+    }
+
+    @Override
+    public Set<TankerloadPosition> getPositionsByTransshipmentAct(@NonNull UUID actId) {
+        val query = jooq.create()
+                .select()
+                .from(TANKERLOAD_POSITIONS)
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
+        return new HashSet<>(jooq.fetch(query, TankerloadPosition.class));
     }
 }

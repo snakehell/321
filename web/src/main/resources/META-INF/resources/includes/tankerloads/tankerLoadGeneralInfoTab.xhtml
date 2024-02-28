@@ -286,6 +286,12 @@
                 </p:column>
             </p:column>
 
+            <p:column headerText="#{applicationBundle['shipmentStatus']}"
+                      styleClass="short-text">
+                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, relatedShipment.tankerloadPosition.tankerloadPositionShipmentStatus)}"
+                              rendered="#{not empty relatedShipment.tankerloadPosition.tankerloadPositionShipmentStatus}"/>
+            </p:column>
+
             <p:column headerText="#{applicationBundle['batchNumber']}"
                       styleClass="short-text">
                 <h:outputText id="planBatch"
@@ -418,7 +424,7 @@
             <p:columnGroup type="footer">
                 <p:row>
 
-                    <p:column colspan="#{tankerload.deleted ? 4 : 5}"/>
+                    <p:column colspan="#{tankerload.deleted ? 5 : 6}"/>
 
                     <p:column styleClass="total">
                         <f:facet name="footer">

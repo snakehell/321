@@ -7,6 +7,7 @@ import lombok.NonNull;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface TankerloadPositions {
@@ -20,4 +21,6 @@ public interface TankerloadPositions {
             @NonNull TankerloadPositionsSearchCriteria searchCriteria);
 
     Optional<TankerloadPosition> findTankerloadPosition(@NonNull TransshipmentAct transshipmentAct);
+
+    Set<TankerloadPosition> getPositionsByTransshipmentAct(@NonNull UUID actId);
 }

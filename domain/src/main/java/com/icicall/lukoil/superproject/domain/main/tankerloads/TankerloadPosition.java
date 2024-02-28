@@ -12,6 +12,8 @@ import org.hibernate.envers.Audited;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
@@ -96,4 +98,11 @@ public class TankerloadPosition {
     @ManyToOne
     @JoinColumn(name = "sales_contract_id")
     Contract salesContract;
+
+    /**
+     * Статус отгрузки.
+     */
+    @Column(name = "tankerload_position_shipment_status")
+    @Enumerated(EnumType.STRING)
+    TankerloadPositionShipmentStatus tankerloadPositionShipmentStatus;
 }
