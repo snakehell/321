@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.salesplaces;
 
+import com.icicall.lukoil.superproject.application.salesplacessupplydirections.SalesPlacesSupplyDirectionsHasMatchQuery;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
@@ -22,6 +23,7 @@ import java.util.stream.Collectors;
 public class SalesPlaceService {
     SalesPlaces salesPlaces;
     SalesPlacesForAddingToPlanBatchQuery salesPlacesForAddingToPlanBatchQuery;
+    SalesPlacesSupplyDirectionsHasMatchQuery salesPlacesSupplyDirectionsHasMatchQuery;
     SalesPlacesMapper mapper;
 
     public Optional<SalesPlace> findByCode(String code) {
@@ -50,5 +52,9 @@ public class SalesPlaceService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    public boolean isPresentInSalesPlacesSupplyDirections(@NonNull UUID salesPlaceId) {
+        return salesPlacesSupplyDirectionsHasMatchQuery.perform(salesPlaceId);
     }
 }

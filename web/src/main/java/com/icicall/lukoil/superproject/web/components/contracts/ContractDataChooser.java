@@ -5,12 +5,14 @@ import com.icicall.lukoil.superproject.common.contracts.ContractType;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.UUID;
 
 @FacesComponent(ContractDataChooser.COMPONENT_TYPE)
 public class ContractDataChooser extends UINamingContainer {
@@ -28,11 +30,13 @@ public class ContractDataChooser extends UINamingContainer {
                 .customerNameTemplate(customer == null
                         ? getCustomerNameTemplateValue()
                         : null)
+                .salesPlaceId(getSalesPlaceId())
                 .contractType(getType())
                 .tradeDocumentTypes(getDocumentTypes())
                 .cargoType(getCargoType())
                 .skipDeleted(isSkipDeletedPositions())
-                .onlyActive(getOnlyActiveSign());
+                .onlyActive(getOnlyActiveSign())
+                .searchBySupplyDirection(searchBySupplyDirection());
 
         YearMonth period = getPeriod();
         if (period != null) {
@@ -103,6 +107,14 @@ public class ContractDataChooser extends UINamingContainer {
         return (CounterpartyDto) getStateHelper().eval(PropertyKeys.customer);
     }
 
+    private UUID getSalesPlaceId() {
+        SalesPlaceDto salesPlace = (SalesPlaceDto) getStateHelper().eval(PropertyKeys.salesPlace);
+
+        return salesPlace != null
+                ? salesPlace.getId()
+                : null;
+    }
+
     private ContractType getContractType() {
         return (ContractType) getStateHelper().eval(PropertyKeys.contractType);
     }
@@ -134,6 +146,12 @@ public class ContractDataChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.onlyActive, onlyActive);
     }
 
+    private boolean searchBySupplyDirection() {
+        var searchBySupplyDirection = (Boolean) getStateHelper().eval(PropertyKeys.searchBySupplyDirection);
+
+        return searchBySupplyDirection != null && searchBySupplyDirection;
+    }
+
     private enum PropertyKeys {
         numberTemplate,
         customer,
@@ -144,6 +162,8 @@ public class ContractDataChooser extends UINamingContainer {
         documentTypes,
         cargoType,
         period,
-        onlyActive
+        onlyActive,
+        salesPlace,
+        searchBySupplyDirection
     }
 }

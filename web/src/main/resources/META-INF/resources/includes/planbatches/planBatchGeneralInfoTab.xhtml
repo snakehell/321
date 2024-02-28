@@ -170,6 +170,7 @@
                              update="salesDataContract
                                      oilTypeSelectOneMenu
                                      mtrChooser
+                                     salesPlace
                                      incoterms1
                                      incoterms2
                                      consigneeChooser
@@ -186,7 +187,9 @@
                                        cargoType="#{planBatchEditor.salesContractCargoType}"
                                        tradeDocumentTypes="#{planBatchEditor.tradeDocumentTypes}"
                                        customer="#{planBatchEditor.salesContractCustomer}"
+                                       salesPlace="#{planBatch.salesPlace}"
                                        period="#{planBatch.shippingPeriod}"
+                                       searchBySupplyDirection="#{planBatchEditor.searchBySupplyDirection}"
                                        required="true"
                                        rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
@@ -201,6 +204,7 @@
                              actionListener="#{planBatchEditor.onSalesContractDataChange()}"
                              update="oilTypeSelectOneMenu
                                      mtrChooser
+                                     salesPlace
                                      incoterms1
                                      incoterms2
                                      customerChooser

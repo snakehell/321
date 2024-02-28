@@ -250,6 +250,9 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     ContractDataDto salesContractData;
 
     @Getter
+    boolean searchBySupplyDirection;
+
+    @Getter
     @Setter
     ContractDataDto purchaseContractData;
 
@@ -307,6 +310,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillAcceptanceToCommissionActs();
         fillRelatedPlanBatches();
         fillTransportationPlacementConfig();
+        fillSearchBySupplyDirection();
     }
 
     @Override
@@ -345,9 +349,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillScheduleOwnerName() {
-        if (StringUtils.isBlank(planBatch.getScheduleOwnerName())
-                && (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION)) {
+        if (StringUtils.isBlank(planBatch.getScheduleOwnerName()) && planBatch.isCommissionOilPlanBatch()) {
             planBatch.setScheduleOwnerName(getLukoilCounterparty().getName());
         }
     }
@@ -557,12 +559,28 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     private void fillSalesPlaces() {
         if (planBatch.getMarket() != null && planBatch.getProducer() != null) {
+            UUID supplyDirectionId = null;
+
+            if (planBatch.isCommissionOilPlanBatch()) {
+                var supplyDirectionIdLocal = extractField(salesContractData, ContractDataDto::getSupplyDirectionId);
+
+                if (supplyDirectionIdLocal != null
+                        && supplyDirectionService.isPresentInSalesPlacesSupplyDirections(supplyDirectionIdLocal)) {
+                    supplyDirectionId = supplyDirectionIdLocal;
+                }
+            }
+
             SalesPlaceSearchCriteria searchCriteria = SalesPlaceSearchCriteria.builder()
                     .market(planBatch.getMarket())
                     .producer(planBatch.getProducer())
                     .cargoType(planBatch.getCargoType())
+                    .supplyDirectionId(supplyDirectionId)
                     .build();
             availableSalesPlaces = salesPlaceService.getAllSalesPlacesForAddingToPlanBatch(searchCriteria);
+
+            if (!CollectionUtils.isEmpty(availableSalesPlaces) && availableSalesPlaces.size() == 1) {
+                planBatch.setSalesPlace(availableSalesPlaces.get(0));
+            }
         }
     }
 
@@ -850,8 +868,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+        if (planBatch.isCommissionOilPlanBatch()) {
 
             TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                     .planBatchId(planBatch.getId())
@@ -1055,8 +1072,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+        if (planBatch.isCommissionOilPlanBatch()) {
 
             SupplyConditionDto supplyCondition = salesContractData.getSupplyConditionId() != null
                     ? supplyConditionService.get(salesContractData.getSupplyConditionId())
@@ -1153,6 +1169,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         clearSubSubConsignee();
         updateTankerloads();
+        fillSearchBySupplyDirection();
     }
 
     private void clearSubSubConsignee() {
@@ -1272,9 +1289,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setCompoundType(null);
         planBatch.setSeller(null);
 
-        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PURCHASING_BATCH) {
+        boolean commissionOilPlanBatch = planBatch.isCommissionOilPlanBatch();
+        if (commissionOilPlanBatch) {
+            fillSearchBySupplyDirection();
+        }
+
+        if (commissionOilPlanBatch || planBatch.getPlanBatchType() == PURCHASING_BATCH) {
 
             purchaseContractData = null;
             planBatch.setPurchaseContract(null);
@@ -1326,9 +1346,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         ContractDto salesContract = contractService.get(salesContractData.getContractId());
         planBatch.setSalesContract(salesContract);
 
-        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+        boolean commissionOilPlanBatch = planBatch.isCommissionOilPlanBatch();
+        if (commissionOilPlanBatch) {
+            fillSalesPlaces();
+            fillSearchBySupplyDirection();
+        }
+
+        if (commissionOilPlanBatch || planBatch.getPlanBatchType() == OIL_PRODUCTS) {
 
             CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomerId());
 
@@ -1371,8 +1395,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onCustomerChange() {
-        if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION) {
+        if (planBatch.isCommissionOilPlanBatch()) {
 
             salesContractData = null;
             planBatch.setSalesContract(null);
@@ -1383,6 +1406,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             planBatch.setOilType(null);
             planBatch.setCustomCargoDeclaration(null);
             planBatch.setTemporaryCustomCargoDeclaration(null);
+            planBatch.setSalesPlace(null);
         }
 
         if (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION) {
@@ -2269,9 +2293,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isSellerFieldAvailable() {
         return planBatch != null
-                && (planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                || planBatch.getPlanBatchType() == PURCHASING_BATCH)
+                && (planBatch.isCommissionOilPlanBatch() || planBatch.getPlanBatchType() == PURCHASING_BATCH)
                 && planBatch.getProducer() != null
                 && planBatch.getProducer().hasRole(Role.THIRD_PARTY);
     }
@@ -2284,6 +2306,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isOutsideTransportation() {
         return isTransportationInfoAvailable() && !planBatch.getBusinessOperation().isTransportable();
+    }
+
+    private void fillSearchBySupplyDirection() {
+        SalesPlaceDto salesPlace = planBatch.getSalesPlace();
+
+        if (salesPlace == null || !planBatch.isCommissionOilPlanBatch()) {
+            searchBySupplyDirection = false;
+            return;
+        }
+
+        searchBySupplyDirection = salesPlaceService.isPresentInSalesPlacesSupplyDirections(salesPlace.getId());
     }
 
     @Getter
