@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ST_TRANSSHIPMENT_ACTS;
@@ -421,6 +422,29 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                         .and(currentActsTypes.OUTSIDE.isFalse())
                         .and(previousActsTypes.ACTION_TYPE.eq(ActionType.RECEIPT.name()))
                         .and(previousActsTypes.OUTSIDE.isFalse()));
+
+        return jooq.fetch(query, TransshipmentActPosition.class);
+    }
+
+    @Override
+    public Collection<TransshipmentActPosition> getPositionsBy(UUID actTypeId,
+                                                               UUID operationPointId,
+                                                               List<Integer> planBatchesIds,
+                                                               List<UUID> positionsIdsToExclude) {
+        val query = jooq.create()
+                .select(TRANSSHIPMENT_ACT_POSITIONS.asterisk())
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .join(PLAN_BATCHES)
+                    .on(PLAN_BATCHES.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID))
+                .where(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(operationPointId))
+                    .and(TRANSSHIPMENT_ACT_TYPES.ID.eq(actTypeId))
+                    .and(PLAN_BATCHES.ID.in(planBatchesIds))
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.ID.notIn(positionsIdsToExclude));
 
         return jooq.fetch(query, TransshipmentActPosition.class);
     }

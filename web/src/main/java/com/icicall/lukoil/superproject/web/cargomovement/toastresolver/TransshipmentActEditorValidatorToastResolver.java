@@ -16,21 +16,17 @@ public final class TransshipmentActEditorValidatorToastResolver extends Transshi
     @Override
     public void show(@NonNull TransshipmentActValidatorMessage validationMessage) {
         var detailedMessage = validationMessage.getDetailedMessage();
+        String message = !CollectionUtils.isEmpty(detailedMessage.getMessageParams())
+                ? MessageFormat.format(
+                        messagesBundle.getString(detailedMessage.getMessage()),
+                        detailedMessage.getMessageParams().toArray())
+                : messagesBundle.getString(detailedMessage.getMessage());
 
         if (!validationMessage.isError()) {
-            Toasts.showInfo(messagesBundle.getString(detailedMessage.getMessage()));
+            Toasts.showInfo(message);
             return;
         }
 
-        String errorMessage;
-        if (!CollectionUtils.isEmpty(detailedMessage.getMessageParams())) {
-            errorMessage = MessageFormat.format(
-                    messagesBundle.getString(detailedMessage.getMessage()),
-                    detailedMessage.getMessageParams().toArray());
-        } else {
-            errorMessage = messagesBundle.getString(detailedMessage.getMessage());
-        }
-
-        Toasts.showError(errorMessage);
+        Toasts.showError(message);
     }
 }
