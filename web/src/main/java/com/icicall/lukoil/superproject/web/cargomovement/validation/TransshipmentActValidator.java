@@ -133,6 +133,10 @@ public class TransshipmentActValidator {
                     return buildErrorMessage("oneOfPositionsMustBePrimary");
                 }
 
+                if (!isAllPositionsHaveMassGost(activePositions) && isSeaShipment(transshipmentAct)) {
+                    return buildErrorMessage("needToFillMassGostForAllPositionsInTransshipmentAct");
+                }
+
                 String planBatchesMassCorrespondValidationResult = validatePlanBatchesMassCorrespond(transshipmentAct);
                 if (!StringUtils.isBlank(planBatchesMassCorrespondValidationResult)) {
                     return buildErrorMessage(
@@ -343,6 +347,12 @@ public class TransshipmentActValidator {
     private boolean isPresentAnyPrimaryPosition(List<TransshipmentActPositionDto> activePositions) {
         return activePositions.stream()
                 .anyMatch(TransshipmentActPositionDto::isPrimaryPosition);
+    }
+
+    private boolean isAllPositionsHaveMassGost(List<TransshipmentActPositionDto> activePositions) {
+        return activePositions.stream()
+                .allMatch(ap -> AmountUtils.findAdditionalAmount(ap.getAdditionalAmounts(), KsssCodeConstants.Uom.TON)
+                        .isPresent());
     }
 
     private String validatePlanBatchesMassCorrespond(TransshipmentActDto act) {

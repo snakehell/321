@@ -115,6 +115,10 @@
                 <f:selectItems value="#{ApprovalStatus.values()}"
                                var="approvalStatus"
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGost"
+                        partialSubmit="true"/>
             </i:selectOneMenu>
         </div>
     </div>
