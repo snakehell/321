@@ -66,6 +66,10 @@ public class ShippingDocumentsImpl implements ShippingDocuments {
                     .equalIgnoreCase(searchCriteria.getRouteTelegramNumber()));
         }
 
+        if (searchCriteria.getRouteTelegramDate() != null) {
+            condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE.eq(searchCriteria.getRouteTelegramDate()));
+        }
+
         if (searchCriteria.getRouteTelegramPeriod() != null) {
             condition = condition.and(SHIPPING_DOCUMENTS.SHIPPING_PERIOD
                     .ge(searchCriteria.getRouteTelegramPeriod().atDay(1))

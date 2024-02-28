@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffCatalogItemDto;
@@ -15,6 +16,7 @@ import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnOrd
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnPaymentAssignmentDocument;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnRouteTelegramDocument;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnRouteTelegramReceipt;
+import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnRouteTelegramReconciliation;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnService;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnServicePayment;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnTariffCatalogItem;
@@ -38,6 +40,7 @@ public abstract class UploadDocumentContentMapper {
     @SubclassMapping(source = TnTariffCatalogItem.class, target = TariffCatalogItemDto.class)
     @SubclassMapping(source = TnTariffSection.class, target = TariffSectionDto.class)
     @SubclassMapping(source = TnRouteTelegramReceipt.class, target = RouteTelegramReceiptDto.class)
+    @SubclassMapping(source = TnRouteTelegramReconciliation.class, target = RouteTelegramReconciliationDto.class)
     @SubclassMapping(source = TransshipmentActUpload.class, target = TransshipmentActUploadDto.class)
     public abstract UploadDocumentContentDto mapToDto(UploadDocumentContent entity);
 
@@ -49,6 +52,7 @@ public abstract class UploadDocumentContentMapper {
     @SubclassMapping(source = TariffCatalogItemDto.class, target = TnTariffCatalogItem.class)
     @SubclassMapping(source = TariffSectionDto.class, target = TnTariffSection.class)
     @SubclassMapping(source = RouteTelegramReceiptDto.class, target = TnRouteTelegramReceipt.class)
+    @SubclassMapping(source = RouteTelegramReconciliationDto.class, target = TnRouteTelegramReconciliation.class)
     @SubclassMapping(source = TransshipmentActUploadDto.class, target = TransshipmentActUpload.class)
     public abstract UploadDocumentContent mapToEntity(UploadDocumentContentDto dto);
 }
