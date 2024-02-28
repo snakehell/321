@@ -1659,11 +1659,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean isRefineryConfirmationCanBeFormed() {
-        return planBatch != null
-                && planBatch.getPlanBatchType() == AGENT_OIL
-                && selectedTransportationOrder != null
-                && selectedTransportationOrder.getSubConsignee() != null
-                && selectedTransportationOrder.getSubConsignee().hasRole(Role.NPZ);
+        return orderPlacementService.isRefineryConfirmationCanBeFormed(planBatch, selectedTransportationOrder);
     }
 
     private void clickHiddenDownloadButton() {

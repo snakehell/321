@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
@@ -24,6 +25,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
@@ -135,14 +137,34 @@ public class TransportationOrderPlacementService {
                     .outgoingNumber(linkedTransportationOrder.getOutgoingNumber())
                     .outgoingNumberDate(LocalDate.now())
                     .previousTransportationOrder(linkedTransportationOrder)
-                    .confirmationChangeNumber(buildConfirmationChangeNumber(planBatch, linkedTransportationOrder));
+                    .confirmationChangeNumber(linkedTransportationOrder.getConfirmationChangeNumber());
         }
 
         var newTransportationOrder = builder.build();
 
+        if (isRefineryConfirmationCanBeFormed(planBatch, newTransportationOrder)) {
+            if (linkedTransportationOrder != null
+                    && linkedTransportationOrder.getConfirmationChangeNumber() != null) {
+                newTransportationOrder
+                        .setConfirmationChangeNumber(buildConfirmationChangeNumber(planBatch,
+                                linkedTransportationOrder));
+            } else {
+                newTransportationOrder.setConfirmationChangeNumber(0);
+            }
+        }
+
         planBatch.setTransportationOrder(newTransportationOrder);
 
         return newTransportationOrder;
+    }
+
+    public boolean isRefineryConfirmationCanBeFormed(PlanBatchDto planBatch,
+                                                     TransportationOrderDto createdTransportationOrder) {
+        return planBatch != null
+                && planBatch.getPlanBatchType() == AGENT_OIL
+                && createdTransportationOrder != null
+                && createdTransportationOrder.getSubConsignee() != null
+                && createdTransportationOrder.getSubConsignee().hasRole(Role.NPZ);
     }
 
     private int buildConfirmationChangeNumber(PlanBatchDto planBatch,
