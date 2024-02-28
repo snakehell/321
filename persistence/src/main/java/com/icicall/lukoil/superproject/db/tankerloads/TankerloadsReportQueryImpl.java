@@ -39,10 +39,10 @@ import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.BARREL_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GROSS_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
@@ -88,7 +88,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         actualLoadingData.field(LOADING_DATE),
                         TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME,
                         actualLoadingData.field(SHIPPED_VOLUME),
-                        actualLoadingData.field(GROSS_VOLUME),
+                        actualLoadingData.field(MASS_GROSS),
                         actualLoadingData.field(BARREL_VOLUME),
                         LOADING_INSTRUCTIONS.ID,
                         COUNTERPARTIES.NAME,
@@ -136,7 +136,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .loadingStatus(loadingStatus)
                             .plannedGrossVolume(r.get(TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME))
                             .shippedVolume(r.get(actualLoadingData.field(SHIPPED_VOLUME)))
-                            .shippedGross(r.get(actualLoadingData.field(GROSS_VOLUME)))
+                            .shippedGross(r.get(actualLoadingData.field(MASS_GROSS)))
                             .shippedBarrels(r.get(actualLoadingData.field(BARREL_VOLUME)))
                             .loadingInstructionId(r.get(LOADING_INSTRUCTIONS.ID))
                             .loadingInstructionDestination(r.get(UNLOAD_POINTS.DESTINATION))

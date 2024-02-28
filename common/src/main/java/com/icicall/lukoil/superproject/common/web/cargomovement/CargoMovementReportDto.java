@@ -56,6 +56,9 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     ChildDocumentsReportDto childDocuments;
     BigDecimal remains;
     BigDecimal documentValue;
+    BigDecimal grossVolume;
+    BigDecimal gostVolume;
+    BigDecimal barrelVolume;
 
     boolean selected;
 

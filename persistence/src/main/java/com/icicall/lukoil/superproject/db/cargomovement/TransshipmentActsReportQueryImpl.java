@@ -38,8 +38,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
@@ -54,6 +56,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
@@ -67,10 +70,13 @@ import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTra
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
 import static org.jooq.impl.DSL.coalesce;
@@ -130,6 +136,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val transportationTypeConverter = new TransportationTypeConverter();
         val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(TRANSSHIPMENT_ACTS.ID);
         val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
+        val additionalVolumes = buildAdditionalVolume();
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -157,6 +164,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         CONTRACTS.FULL_NUMBER,
                         CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
                         CONTRACT_POSITIONS.ID,
+                        additionalVolumes.field(MASS_GOST),
+                        additionalVolumes.field(MASS_GROSS),
+                        additionalVolumes.field(BARREL_VOLUME),
                         coalesce(TANKERS.NAME, TRANSSHIPMENT_ACTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
                         transshipmentPoint.ID,
                         transshipmentPoint.CODE,
@@ -193,6 +203,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .leftJoin(UOMS).on(TRANSSHIPMENT_ACTS.UOM_ID.eq(UOMS.ID))
                 .leftJoin(CONTRACTS).on(TRANSSHIPMENT_ACTS.SALES_ORDER_ID.eq(CONTRACTS.ID))
                 .leftJoin(CONTRACT_POSITIONS).on(TRANSSHIPMENT_ACTS.SALES_ORDER_POSITION_ID.eq(CONTRACT_POSITIONS.ID))
+                .outerApply(additionalVolumes)
                 .outerApply(positionsInfo)
                 .outerApply(transshipmentInfo)
                 .crossApply(deletionInfo)
@@ -266,6 +277,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .deleted(r.get(DELETED))
                             .childDocuments(childDocuments)
                             .remains(remains)
+                            .gostVolume(r.get(additionalVolumes.field(MASS_GOST)))
+                            .grossVolume(r.get(additionalVolumes.field(MASS_GROSS)))
+                            .barrelVolume(r.get(additionalVolumes.field(BARREL_VOLUME)))
                             .build();
                 });
     }
@@ -340,6 +354,16 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         return selectOne()
                 .from(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS)
                 .where(TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
+    }
+
+    private Select<? extends Record> buildAdditionalVolume() {
+        return select((max(when(UOMS.CODE.eq(TON), TRANSSHIPMENT_ACT_AMOUNTS.VALUE))).as(MASS_GOST),
+                (max(when(UOMS.CODE.eq(TON_GROSS), TRANSSHIPMENT_ACT_AMOUNTS.VALUE))).as(MASS_GROSS),
+                (max(when(UOMS.CODE.eq(BARREL), TRANSSHIPMENT_ACT_AMOUNTS.VALUE))).as(BARREL_VOLUME))
+                .from(TRANSSHIPMENT_ACT_AMOUNTS)
+                .join(UOMS)
+                    .on(TRANSSHIPMENT_ACT_AMOUNTS.UOM_ID.eq(UOMS.ID))
+                .where(TRANSSHIPMENT_ACT_AMOUNTS.TRANSSHIPMENT_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
     }
 
     private TransshipmentActTypeDto buildTransshipmentActType(Record record, ActionTypeConverter converter) {

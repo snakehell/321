@@ -45,18 +45,18 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.BARREL_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GOST_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GROSS_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static org.jooq.impl.DSL.castNull;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
@@ -237,8 +237,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         PREVIOUS_ACTS.VEHICLE_NUMBER.as(PREVIOUS_ACT_VEHICLE_NUMBER),
                         TRANSSHIPMENT_ACT_POSITIONS.VALUE.as(NET_MASS_IN_TONS),
                         UOMS.CODE.as(UOM_CODE),
-                        additionalVolumes.field(GROSS_VOLUME).as(GROSS_MASS_IN_TONS),
-                        additionalVolumes.field(GOST_VOLUME).as(NET_MASS_IN_TONS_BY_GOST),
+                        additionalVolumes.field(MASS_GROSS).as(GROSS_MASS_IN_TONS),
+                        additionalVolumes.field(MASS_GOST).as(NET_MASS_IN_TONS_BY_GOST),
                         additionalVolumes.field(BARREL_VOLUME).as(GROSS_VOLUME_IN_BARRELS),
                         SHIPMENTS.WAYBILL_NUMBER.as(SHIPMENT_DOCUMENT_NUMBER),
                         SHIPMENTS.VEHICLE_NUMBER.as(VEHICLE_ON_SHIPMENT),

@@ -23,4 +23,8 @@ public class JooqFields {
     public static final Field<LocalDate> MAX_CHILD_DOCUMENT_DATE = field("max_child_document_date", LocalDate.class);
     public static final Field<Integer> COUNT = field("count", Integer.class);
     public static final Field<Boolean> DELETED = field("deleted", Boolean.class);
+    public static final Field<UUID> POSITION_ID = field("position_id", UUID.class);
+    public static final Field<BigDecimal> MASS_GOST = field("gost_volume", BigDecimal.class);
+    public static final Field<BigDecimal> MASS_GROSS = field("gross_volume", BigDecimal.class);
+    public static final Field<BigDecimal> BARREL_VOLUME = field("barrel_volume", BigDecimal.class);
 }

@@ -95,17 +95,17 @@ import static com.icicall.lukoil.superproject.db.transportationorders.LastUnload
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.TRANSPORTATION_ORDER_TYPE;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.buildLastUnloadedTransportationOrderFromRecord;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.BARREL_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GOST_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GROSS_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode.EntityCodeType.PLAN_BATCH_LINK_OUTBOUND;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
@@ -206,12 +206,12 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         PLAN_BATCHES.QUANTITY_NET,
                         acceptanceToCommissionActsInfo.field(ACCEPTANCE_TO_COMMISSION_COUNT),
                         acceptedVolume.field(NET_VOLUME),
-                        acceptedVolume.field(GOST_VOLUME),
-                        acceptedVolume.field(GROSS_VOLUME),
+                        acceptedVolume.field(MASS_GOST),
+                        acceptedVolume.field(MASS_GROSS),
                         acceptedVolume.field(BARREL_VOLUME),
                         shippedVolume.field(NET_VOLUME),
-                        shippedVolume.field(GOST_VOLUME),
-                        shippedVolume.field(GROSS_VOLUME),
+                        shippedVolume.field(MASS_GOST),
+                        shippedVolume.field(MASS_GROSS),
                         shippedVolume.field(BARREL_VOLUME),
                         pipeTransportationValues.field(HEAD_VALUE),
                         pipeTransportationValues.field(TAIL_VALUE),
@@ -436,8 +436,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes();
 
         return select(sum(convertedNetAmount).as(NET_VOLUME),
-                sum(additionalVolumes.field(GOST_VOLUME)).as(GOST_VOLUME),
-                sum(additionalVolumes.field(GROSS_VOLUME)).as(GROSS_VOLUME),
+                sum(additionalVolumes.field(MASS_GOST)).as(MASS_GOST),
+                sum(additionalVolumes.field(MASS_GROSS)).as(MASS_GROSS),
                 sum(additionalVolumes.field(BARREL_VOLUME)).as(BARREL_VOLUME))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(UOMS).on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
@@ -533,8 +533,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         return new PlanBatchReportDto.VolumeInfo(
                 row.get(PLAN_BATCHES.QUANTITY_NET),
                 row.get(volume.field(NET_VOLUME)),
-                row.get(volume.field(GOST_VOLUME)),
-                row.get(volume.field(GROSS_VOLUME)),
+                row.get(volume.field(MASS_GOST)),
+                row.get(volume.field(MASS_GROSS)),
                 row.get(volume.field(BARREL_VOLUME)));
     }
 

@@ -55,6 +55,7 @@ import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -80,6 +81,7 @@ import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -113,6 +115,9 @@ public class CargoMovementManager implements Serializable {
     List<TransferStatus> actualTransferStatuses = Collections.emptyList();
 
     @Getter
+    SummaryAmountInfo summaryAmountInfo;
+
+    @Getter
     @Setter
     boolean allSelected;
 
@@ -125,6 +130,7 @@ public class CargoMovementManager implements Serializable {
         viewIsCreated = true;
         toastResolver = new TransshipmentActManagerValidatorToastResolver(messagesBundle);
         actualTransferStatuses = TransferStatus.getActualTransferStatuses();
+        summaryAmountInfo = new SummaryAmountInfo();
     }
 
     public void update() {
@@ -132,6 +138,7 @@ public class CargoMovementManager implements Serializable {
 
         allSelected = false;
         sortItems();
+        summaryAmountInfo.fillAmountFields(items);
         filters.save();
     }
 
@@ -168,16 +175,26 @@ public class CargoMovementManager implements Serializable {
         return getSelected().count();
     }
 
-    public BigDecimal getSummaryVolume() {
-        return getVolume(items.stream());
+    public BigDecimal getSummaryMassBySelectedItems() {
+        return getSummaryAmount(getSelected(), CargoMovementReportDto::getVolume);
     }
 
-    public BigDecimal getSummaryVolumeBySelectedItems() {
-        return getVolume(items.stream().filter(CargoMovementReportDto::isSelected));
+    public BigDecimal getSummaryMassGrossBySelectedItems() {
+        return getSummaryAmount(getSelected(), CargoMovementReportDto::getGrossVolume);
     }
 
-    private BigDecimal getVolume(Stream<CargoMovementReportDto> stream) {
-        return stream.map(CargoMovementReportDto::getVolume)
+    public BigDecimal getSummaryMassGostBySelectedItems() {
+        return getSummaryAmount(getSelected(), CargoMovementReportDto::getGostVolume);
+    }
+
+    public BigDecimal getSummaryBarrelVolumeBySelectedItems() {
+        return getSummaryAmount(getSelected(), CargoMovementReportDto::getBarrelVolume);
+    }
+
+    private static BigDecimal getSummaryAmount(Stream<CargoMovementReportDto> stream,
+                                               Function<CargoMovementReportDto, BigDecimal> volumeExtractor) {
+
+        return stream.map(volumeExtractor)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -205,6 +222,7 @@ public class CargoMovementManager implements Serializable {
         }
 
         items = Collections.emptyList();
+        summaryAmountInfo.fillAmountFields(items);
     }
 
     public void onCargoTypeChange() {
@@ -362,6 +380,30 @@ public class CargoMovementManager implements Serializable {
 
     public void downloadReport() throws IOException {
         excelExporter.downloadReport(printedForm);
+    }
+
+    @NoArgsConstructor
+    @Getter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class SummaryAmountInfo {
+        BigDecimal summaryMass = BigDecimal.ZERO;
+        BigDecimal summaryMassGross = BigDecimal.ZERO;
+        BigDecimal summaryMassGost = BigDecimal.ZERO;
+        BigDecimal summaryBarrelVolume = BigDecimal.ZERO;
+
+        private void fillAmountFields(List<CargoMovementReportDto> items) {
+            summaryMass = CargoMovementManager
+                    .getSummaryAmount(items.stream(), CargoMovementReportDto::getVolume);
+
+            summaryMassGross = CargoMovementManager
+                    .getSummaryAmount(items.stream(), CargoMovementReportDto::getGrossVolume);
+
+            summaryMassGost = CargoMovementManager
+                    .getSummaryAmount(items.stream(), CargoMovementReportDto::getGostVolume);
+
+            summaryBarrelVolume = CargoMovementManager
+                    .getSummaryAmount(items.stream(), CargoMovementReportDto::getBarrelVolume);
+        }
     }
 
     @Component
