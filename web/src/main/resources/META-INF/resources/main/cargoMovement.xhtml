@@ -186,28 +186,112 @@
                                               styleClass="value"/>
                             </div>
 
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['massTonGrossTotal']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMassGross}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['massTonGrossBySelectedItems']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.summaryMassGrossBySelectedItems}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['massSummary']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMass}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+                        </div>
+
+                        <div class="row info-row">
                             <div class="col s12 m4">
                                 <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{cargoMovementManager.selectedItemsNumber}"
                                               styleClass="value"/>
                             </div>
-                        </div>
 
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['massSummary']}, #{applicationBundle['tonnShort']}: "
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['massSelected']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryVolume}"
+                                <h:outputText value="#{cargoMovementManager.summaryMassBySelectedItems}"
                                               styleClass="value">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </div>
 
-                            <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['massSummaryBySelectedItems']}, #{applicationBundle['tonnShort']}: "
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['massNetTotal']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryVolumeBySelectedItems}"
+                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMass}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['massNetBySelectedItems']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.summaryMassBySelectedItems}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <!--Для добавления поля левее убрать или изменить значение offset-->
+                            <div class="col s12 m4 offset-m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['massTonGostTotal']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMassGost}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['massTonGostBySelectedItems']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.summaryMassGostBySelectedItems}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <!--Для добавления поля левее убрать или изменить значение offset-->
+                            <div class="col s12 m4 offset-m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['volumeBarrelsTotal']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryBarrelVolume}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['volumeBarrelsBySelectedItems']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.summaryBarrelVolumeBySelectedItems}"
                                               styleClass="value">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>

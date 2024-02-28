@@ -20,10 +20,10 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.BARREL_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.GROSS_VOLUME;
-import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.select;
@@ -48,7 +48,7 @@ public class TankerloadActualLoadingDataView {
 
         return select(min(TRANSSHIPMENT_ACTS.DATE).as(LOADING_DATE),
                         sum(convertedPositionAmount).as(SHIPPED_VOLUME),
-                        sum(positionsAmount.field(GROSS_VOLUME)).as(GROSS_VOLUME),
+                        sum(positionsAmount.field(MASS_GROSS)).as(MASS_GROSS),
                         sum(positionsAmount.field(BARREL_VOLUME)).as(BARREL_VOLUME))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
