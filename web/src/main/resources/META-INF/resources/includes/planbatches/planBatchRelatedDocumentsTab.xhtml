@@ -6,10 +6,15 @@
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:f="http://xmlns.jcp.org/jsf/core">
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:if="http://icicall.com/idealfaces/functions">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
                        var="PlanBatchType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus"
+                       var="TankerloadPositionShipmentStatus"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                       var="CargoType"/>
 
     <c:set var="planBatch"
            value="#{planBatchEditor.planBatch}"/>
@@ -131,6 +136,19 @@
                                 value="#{instructionPositionNamingHelper.getPositionName(position.tankerloadPosition.tankerload)}"/>
                     </p:column>
 
+                    <p:column headerText="#{applicationBundle['shipmentStatus']}"
+                              rendered="#{planBatch.cargoType eq CargoType.OIL}"
+                              styleClass="long-text">
+                        <i:selectOneMenu value="#{position.tankerloadPosition.tankerloadPositionShipmentStatus}"
+                                         converter="#{selectItemsIdentifiableConverter}">
+                            <f:selectItem itemLabel=""/>
+                            <f:selectItems value="#{TankerloadPositionShipmentStatus.values()}"
+                                           var="status"
+                                           itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
+                        </i:selectOneMenu>
+                    </p:column>
+
+
                     <p:column headerText="#{applicationBundle['loadingInstruction']}"
                               sortBy="#{position.tankerloadPosition.loadingInstruction.number}"
                               styleClass="short-text">
@@ -179,7 +197,7 @@
                     </p:column>
 
                     <p:columnGroup type="footer">
-                        <p:column styleClass="total" colspan="8">
+                        <p:column styleClass="total" colspan="9">
                             <f:facet name="footer">
                                 <h:outputText value="#{applicationBundle['total']}:"/>
                             </f:facet>

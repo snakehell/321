@@ -75,6 +75,7 @@ import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirecti
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
@@ -1783,13 +1784,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void createEmptyTankerloadPosition() {
         MaterialTechnicalResourceNodeDto material;
         ContractDto salesContract;
+        TankerloadPositionShipmentStatus status;
 
         if (planBatch.getCargoType() == CargoType.OIL) {
             material = mtrNodeService.getByCode(KsssCodeConstants.MaterialTechnicalResources.OIL);
             salesContract = planBatch.getSalesContract();
+            status = TankerloadPositionShipmentStatus.UNSPECIFIED;
         } else {
             material = planBatch.getMaterial();
             salesContract = null;
+            status = null;
         }
 
         TankerloadPositionDto tankerloadPosition = TankerloadPositionDto.builder()
@@ -1799,6 +1803,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .initial(planBatchTankerloadPositions.isEmpty())
                 .material(material)
                 .salesContract(salesContract)
+                .tankerloadPositionShipmentStatus(status)
                 .build();
 
         planBatchTankerloadPositions.add(tankerloadPosition);
@@ -2172,6 +2177,21 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         chosenTankerloadPosition.setTransshipmentAct(chosenTransshipmentAct);
         chosenTankerloadPosition.setVolume(getPositionVolume(chosenTransshipmentAct));
+
+        if (planBatch.getCargoType() == CargoType.OIL) {
+            // Проверка, что после сохранения акта позиция номинации присутствует в неудаленных позициях акта
+            var status = chosenTransshipmentAct.getPositions()
+                    .stream()
+                    .filter(p -> !p.isDeleted())
+                    .map(TransshipmentActPositionDto::getTankerloadPosition)
+                    .filter(Objects::nonNull)
+                    .anyMatch(p -> Objects.equals(p, chosenTankerloadPosition.getTankerloadPosition()))
+                    ? TankerloadPositionShipmentStatus.LOADED
+                    : TankerloadPositionShipmentStatus.UNSPECIFIED;
+
+            chosenTankerloadPosition.getTankerloadPosition()
+                    .setTankerloadPositionShipmentStatus(status);
+        }
     }
 
     public TransshipmentActDto createShipmentAct() {

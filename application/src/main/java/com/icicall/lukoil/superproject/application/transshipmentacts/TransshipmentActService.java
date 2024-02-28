@@ -9,6 +9,8 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationResponseP
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionHasLinkedActPositionsQuery;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.application.utils.Constants;
@@ -44,6 +46,8 @@ import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestResponse;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPositionShipmentStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -76,6 +80,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -87,6 +92,7 @@ import static java.util.stream.Collectors.toList;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransshipmentActService {
     TransshipmentActs transshipmentActs;
+    TankerloadPositions tankerloadPositions;
     RequestedEntitiesFindQuery<TransshipmentActPosition> requestedPositionsFindQuery;
     RequestedEntitiesFindQuery<TransshipmentAct> requestedActsFindQuery;
     IntegrationResponseProcessableCheckQuery<TransshipmentAct> integrationResponseProcessableCheckQuery;
@@ -97,6 +103,7 @@ public class TransshipmentActService {
     TransshipmentActHasLinkedDocumentsQuery transshipmentActHasLinkedDocumentsQuery;
     AvailableSurplusVolumeFindQuery availableSurplusVolumeFindQuery;
     TransshipmentActChooserSearchQuery transshipmentActChooserSearchQuery;
+    TankerloadPositionHasLinkedActPositionsQuery tankerloadPositionHasLinkedActPositionsQuery;
     ActsDistributionInfoQuery actsDistributionInfoQuery;
     HeadActPositionShippedVolumeCalculationQuery headActPositionShippedVolumeCalculationQuery;
     TransshipmentActMapper mapper;
@@ -127,6 +134,69 @@ public class TransshipmentActService {
 
     @Transactional
     public TransshipmentAct save(TransshipmentAct transshipmentAct) {
+        return save(transshipmentAct, Collections.emptySet());
+    }
+
+    /**
+     * Метод сохраняет переданный акт и обновляет статусы связанных с ним позиций номинации.
+     * @param  transshipmentAct Акт, который необходимо сохранить
+     * @param  tankerloadPositionsBeforeSave Список позиций номинации до сохранения (возможно удаленные)
+     * @return Сохраненный акт
+     */
+    @Transactional
+    public TransshipmentAct save(TransshipmentAct transshipmentAct,
+                                 Set<TankerloadPosition> tankerloadPositionsBeforeSave) {
+        // Обновляем статусы связанных позиций номинации,
+        // если сохраняем документ с типом Коносамент и грузом Нефть
+        if (transshipmentAct.getCargoType()
+                    == com.icicall.lukoil.superproject.domain.main.enums.CargoType.OIL
+                && isBillOfLadingDocumentType(transshipmentAct)) {
+
+            // Сохраняем акт
+            TransshipmentAct savedEntity = transshipmentActs.add(transshipmentAct);
+
+            // Получаем список позиций номинации помеченных на удаление
+            var deleted = savedEntity.getPositions()
+                    .stream()
+                    .filter(TransshipmentActPosition::isDeleted)
+                    .map(TransshipmentActPosition::getTankerloadPosition)
+                    .collect(Collectors.toList());
+
+            var actId = savedEntity.getId();
+
+            // Получаем список позиций номинации которые мы сохранили только что
+            var tankerloadPositionsAfterSave = tankerloadPositions.getPositionsByTransshipmentAct(actId);
+
+            var requiredForProcessing = new HashSet<>(tankerloadPositionsAfterSave);
+            requiredForProcessing.addAll(tankerloadPositionsBeforeSave);
+
+            requiredForProcessing.stream()
+                    .peek(p -> {
+                        // Если позиция номинации присутствует в списке после или ссылается на другой акт,
+                        // ставим ей статус "Отгружен"
+                        // Иначе: позиция номинации больше не ссылается ни на один акт,
+                        // ставим ей статус "Не определен"
+                        if (tankerloadPositionsAfterSave.contains(p)
+                                || tankerloadPositionHasLinkedActPositionsQuery.perform(p.getId(), actId)) {
+
+                            p.setTankerloadPositionShipmentStatus(TankerloadPositionShipmentStatus.LOADED);
+                        } else {
+                            p.setTankerloadPositionShipmentStatus(TankerloadPositionShipmentStatus.UNSPECIFIED);
+                        }
+
+                        // Если позиция номинации помечена на удаление и не ссылается ни на один акт,
+                        // ставим ей статус "Не определен"
+                        if (deleted.contains(p)
+                                && !tankerloadPositionHasLinkedActPositionsQuery.perform(p.getId(), actId)) {
+
+                            p.setTankerloadPositionShipmentStatus(TankerloadPositionShipmentStatus.UNSPECIFIED);
+                        }
+                    })
+                    .forEach(tankerloadPositions::add);
+
+            return savedEntity;
+        }
+
         return transshipmentActs.add(transshipmentAct);
     }
 
@@ -172,7 +242,15 @@ public class TransshipmentActService {
             }
         }
 
-        TransshipmentActDto saved = mapper.mapToDto(transshipmentActs.add(mapper.mapToEntity(transshipmentActDto)));
+        // Если тип документа Коносамент по Нефти - получаем связанные с ним
+        // позиции номинации, хранящиеся в БД в данный момент
+        Set<TankerloadPosition> tankerloadPositionsBeforeSave = transshipmentActDto.getCargoType() == CargoType.OIL
+                && isBillOfLadingDocumentType(transshipmentActDto)
+                    ? tankerloadPositions.getPositionsByTransshipmentAct(transshipmentActDto.getId())
+                    : Collections.emptySet();
+
+        TransshipmentActDto saved =
+                mapper.mapToDto(save(mapper.mapToEntity(transshipmentActDto), tankerloadPositionsBeforeSave));
 
         if (statusChangedToApproval) {
             exportTransshipmentAct(saved);
@@ -314,7 +392,7 @@ public class TransshipmentActService {
     }
 
     private boolean isNeedToCreatePipeAcceptanceAct(TransshipmentActDto transshipmentAct) {
-        return isBillOfLandingDocumentType(transshipmentAct)
+        return isBillOfLadingDocumentType(transshipmentAct)
                 && isAllPositionsMatchPredicate(transshipmentAct,
                                                 TransshipmentActPositionDto::getPlanBatch,
                                                 this::isCommissionOilWithTransportationBySea)
@@ -347,11 +425,19 @@ public class TransshipmentActService {
                 && planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION;
     }
 
-    private boolean isBillOfLandingDocumentType(TransshipmentActDto transshipmentAct) {
+    private boolean isBillOfLadingDocumentType(TransshipmentActDto transshipmentAct) {
         return transshipmentAct != null
                 && transshipmentAct.getActType().getActionType() == ActionType.DISPATCH
                 && !transshipmentAct.getActType().isOutside()
                 && transshipmentAct.getShipmentCondition().isSea();
+    }
+
+    private boolean isBillOfLadingDocumentType(TransshipmentAct transshipmentAct) {
+        return transshipmentAct != null
+                && transshipmentAct.getActType().getActionType()
+                    == com.icicall.lukoil.superproject.domain.main.transshipmentacts.ActionType.DISPATCH
+                && !transshipmentAct.getActType().isOutside()
+                && transshipmentAct.getShipmentCondition().getCode().equals(SEA);
     }
 
     private TransshipmentActDto createPipeAcceptanceAct(TransshipmentActDto transshipmentAct) {

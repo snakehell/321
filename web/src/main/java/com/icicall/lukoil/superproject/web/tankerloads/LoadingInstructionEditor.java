@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
@@ -273,6 +274,7 @@ public class LoadingInstructionEditor {
                 .billOfLadingPlanNumber(getNextDetailNumber())
                 .loadingInstruction(loadingInstruction)
                 .tankerload(loadingInstruction.getTankerload())
+                .tankerloadPositionShipmentStatus(TankerloadPositionShipmentStatus.UNSPECIFIED)
                 .build());
     }
 
