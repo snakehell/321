@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMa
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.tankers.TankerMapper;
+import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointMapper;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
@@ -24,7 +25,8 @@ import java.util.UUID;
         CounterpartyMapper.class,
         TankerMapper.class,
         AmountMapper.class,
-        LoadingInstructionMapper.class
+        LoadingInstructionMapper.class,
+        UnloadPointMapper.class
 })
 public abstract class TankerloadMapper extends AbstractEntityMapper<Tankerload, TankerloadDto, UUID>
         implements DtoMapper<Tankerload, TankerloadDto> {
