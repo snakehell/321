@@ -96,7 +96,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                         availableForDistributionOnTail.field(AVAILABLE_TAIL_DISTRIBUTION),
                         availableForDistributionOnTail.field(TAIL_DISTRIBUTION_ACT_ID))
                 .from(PLAN_BATCHES)
-                .join(SHIPPING_DOCUMENTS).on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
+                .join(SHIPPING_DOCUMENTS)
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .outerApply(pipeTransportationValues)
                 .outerApply(distributedOnHead)
                 .outerApply(distributedOnTail)
@@ -104,7 +105,8 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .outerApply(availableForDistributionOnHead)
                 .outerApply(availableForDistributionOnTail)
                 .where(PLAN_BATCHES.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
-                        .and(PLAN_BATCHES.SHIPPING_PERIOD.eq(month.atDay(1))));
+                        .and(PLAN_BATCHES.SHIPPING_PERIOD.eq(month.atDay(1)))
+                        .and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull()));
 
         Field<?>[] keys = {
                 SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
