@@ -512,11 +512,18 @@ public class TransshipmentActService {
                 .map(p -> TransshipmentActPositionDto.builder()
                         .transshipmentAct(act)
                         .planBatch(p.getPlanBatch())
-                        .amount(findAmount(p.getAdditionalAmounts())
-                                .orElseThrow(() -> new IllegalArgumentException("Mass gost should not be empty")))
+                        .amount(resolvePositionAmount(p, act))
                         .additionalAmounts(p.getAdditionalAmounts())
                         .build())
                 .collect(Collectors.toList());
+    }
+
+    private AmountDto resolvePositionAmount(TransshipmentActPositionDto position,
+                                            TransshipmentActDto act) {
+        return act.getActType().getActionType() == ActionType.COMMISSION_ACCEPTANCE
+                ? position.getAmount()
+                : findAmount(position.getAdditionalAmounts())
+                    .orElseThrow(() -> new IllegalArgumentException("Mass gost should not be empty"));
     }
 
     private Stream<TransshipmentActPositionDto> getActUndeletedPositions(TransshipmentActDto transshipmentAct) {
