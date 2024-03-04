@@ -20,7 +20,7 @@ cache:
     - maven
   script:
     - 'mvn $MAVEN_CLI_OPTS verify'
-  image: maven:3.6.3-jdk-11
+  image: maven:3.9.6-amazoncorretto-11
 
 # Do not cache packaged jars
 verify:
