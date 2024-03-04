@@ -951,6 +951,25 @@
                                   sortBy="#{item.salesOrder}">
                             <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.salesOrder)}"/>
                         </p:column>
+
+                        <p:column id="loadingOrder"
+                                  headerText="#{applicationBundle['loadingOrder']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('loadingOrder')}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
+                                  sortFunction="#{cargoMovementSortHelper.sortLoadingOrders}"
+                                  sortBy="#{item.loadingOrders}">
+                            <h:outputText value="#{item.loadingOrders.loadingOrdersInfo}"/>
+                        </p:column>
+
+                        <p:column id="stampDate"
+                                  headerText="#{applicationBundle['stampDate']} #{applicationBundle['cargoManifestShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('stampDate')}"
+                                  styleClass="date #{columnVisibilityHelper.styleColumn}"
+                                  sortFunction="#{cargoMovementSortHelper.sortStampDates}"
+                                  sortBy="#{item.stampDates}">
+                            <h:outputText value="#{item.stampDates.stampDatesInfo}"
+                                          escape="false"/>
+                        </p:column>
                     </p:dataTable>
                     <h:outputScript name="js/datatable-utils.js"/>
                 </i:dataComponentWrapper>
