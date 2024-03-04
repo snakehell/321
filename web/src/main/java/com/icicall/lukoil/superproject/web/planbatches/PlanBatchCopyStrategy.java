@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.planbatches;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.web.CopyStrategy;
 import org.mapstruct.AfterMapping;
@@ -11,6 +12,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.YearMonth;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -48,6 +50,7 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
         planBatch.setCopiedTankerloadPositions(
                 tankerloadService.getAllTankerloadPositions(searchCriteria)
                         .stream()
+                        .filter(p -> isPositionSuitable(p.getTankerload(), planBatch))
                         .peek(p -> {
                             p.setId(UUID.randomUUID());
                             p.setPlanBatch(planBatch);
@@ -57,6 +60,20 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
         setEmptyFieldsForPlanBatch(initialPlanBatch, planBatch);
 
         return planBatch;
+    }
+
+    private boolean isPositionSuitable(TankerloadDto tankerloadDto, PlanBatchDto planBatch) {
+        YearMonth shippingPeriod = planBatch.getShippingPeriod();
+
+        if (tankerloadDto.isTransferring()) {
+            return !shippingPeriod.isBefore(tankerloadDto.getPlanBatchSince())
+                    && !shippingPeriod.isAfter(tankerloadDto.getPlanBatchTill());
+        }
+
+        var shippingDateTill = tankerloadDto.getShippingDateTill();
+
+        return !shippingDateTill.isBefore(shippingPeriod.atDay(1))
+                && !shippingDateTill.isAfter(shippingPeriod.atEndOfMonth());
     }
 
     private void setEmptyFieldsForPlanBatch(PlanBatchDto initialPlanBatch, PlanBatchDto planBatch) {
