@@ -59,6 +59,8 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     BigDecimal grossVolume;
     BigDecimal gostVolume;
     BigDecimal barrelVolume;
+    LoadingOrdersReportDto loadingOrders;
+    StampDatesReportDto stampDates;
 
     boolean selected;
 

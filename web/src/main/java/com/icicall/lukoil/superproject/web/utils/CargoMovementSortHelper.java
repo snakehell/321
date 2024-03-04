@@ -3,8 +3,10 @@ package com.icicall.lukoil.superproject.web.utils;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.LoadingOrdersReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.StampDatesReportDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -69,6 +71,20 @@ public class CargoMovementSortHelper {
                 : compareByField(RouteTelegramNumberReportDto::getMinNumber, routeTelegram1, routeTelegram2);
     }
 
+    public int sortLoadingOrders(LoadingOrdersReportDto item1,
+                                 LoadingOrdersReportDto item2) {
+        return resolveSortOrder(ColumnInfo.LOADING_ORDER.getColumnId()).isDescending()
+                ? compareByField(LoadingOrdersReportDto::getMaxOrderDate, item1, item2)
+                : compareByField(LoadingOrdersReportDto::getMinOrderDate, item1, item2);
+    }
+
+    public int sortStampDates(StampDatesReportDto item1,
+                              StampDatesReportDto item2) {
+        return resolveSortOrder(ColumnInfo.STAMP_DATE.getColumnId()).isDescending()
+                ? compareByField(StampDatesReportDto::getMaxStampDate, item1, item2)
+                : compareByField(StampDatesReportDto::getMinStampDate, item1, item2);
+    }
+
     private <T, U extends Comparable<? super U>> int compareByField(Function<T, U> keyExtractor,
                                                                     T object1,
                                                                     T object2) {
@@ -91,7 +107,11 @@ public class CargoMovementSortHelper {
         ROUTE_TELEGRAM_NUMBER(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT.getDataTableId()
                 + ":routeTelegramNumber"),
         CHILD_DOCUMENT(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT.getDataTableId()
-                + ":childDocument");
+                + ":childDocument"),
+        LOADING_ORDER(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT.getDataTableId()
+                + ":loadingOrder"),
+        STAMP_DATE(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT.getDataTableId()
+                + ":stampDate");
 
         String columnId;
     }

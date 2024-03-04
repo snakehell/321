@@ -7,9 +7,12 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.LoadingOrdersReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.StampDatesReportDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -34,6 +37,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -111,6 +115,12 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<String> MARKETS = field("markets", String.class);
     private static final Field<String> CUSTOMS_CARGO_DECLARATIONS = field("customs_cargo_declarations", String.class);
     private static final Field<Boolean> HAS_LINKED_DOCUMENTS = field("has_linked_documents", Boolean.class);
+    private static final Field<String> LOADING_ORDERS = field("loading_orders", String.class);
+    private static final Field<LocalDate> MIN_LOADING_ORDER_DATE = field("min_loading_order_date", LocalDate.class);
+    private static final Field<LocalDate> MAX_LOADING_ORDER_DATE = field("max_loading_order_date", LocalDate.class);
+    private static final Field<String> STAMP_DATES = field("stamp_dates", String.class);
+    private static final Field<LocalDate> MIN_STAMP_DATE = field("min_stamp_date", LocalDate.class);
+    private static final Field<LocalDate> MAX_STAMP_DATE = field("max_stamp_date", LocalDate.class);
 
     Jooq jooq;
 
@@ -137,6 +147,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(TRANSSHIPMENT_ACTS.ID);
         val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
         val additionalVolumes = buildAdditionalVolume();
+        val loadingOrdersInfo = buildLoadingOrdersInfo();
+        val stampDatesInfo = buildStampDatesInfo();
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -188,7 +200,13 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         positionsInfo.field(MAX_ROUTE_TELEGRAM_NUMBER),
                         positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS),
                         field(exists(linkedNextTransshipmentActPositions)).as(HAS_LINKED_DOCUMENTS),
-                        deletionInfo.field(DELETED))
+                        deletionInfo.field(DELETED),
+                        loadingOrdersInfo.field(LOADING_ORDERS),
+                        loadingOrdersInfo.field(MIN_LOADING_ORDER_DATE),
+                        loadingOrdersInfo.field(MAX_LOADING_ORDER_DATE),
+                        stampDatesInfo.field(STAMP_DATES),
+                        stampDatesInfo.field(MIN_STAMP_DATE),
+                        stampDatesInfo.field(MAX_STAMP_DATE))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(SHIPMENT_CONDITIONS).on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -207,6 +225,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .outerApply(positionsInfo)
                 .outerApply(transshipmentInfo)
                 .crossApply(deletionInfo)
+                .outerApply(loadingOrdersInfo)
+                .outerApply(stampDatesInfo)
                 .join(defaultStatusValues).on(
                         (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
                                 .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name())))
@@ -247,6 +267,18 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .maxDocumentDate(r.get(transshipmentInfo.field(MAX_CHILD_DOCUMENT_DATE)))
                             .build();
 
+                    LoadingOrdersReportDto loadingOrders = LoadingOrdersReportDto.builder()
+                            .loadingOrdersInfo(r.get(loadingOrdersInfo.field(LOADING_ORDERS)))
+                            .minOrderDate(r.get(loadingOrdersInfo.field(MIN_LOADING_ORDER_DATE)))
+                            .maxOrderDate(r.get(loadingOrdersInfo.field(MAX_LOADING_ORDER_DATE)))
+                            .build();
+
+                    StampDatesReportDto stampDates = StampDatesReportDto.builder()
+                            .stampDatesInfo(r.get(stampDatesInfo.field(STAMP_DATES)))
+                            .minStampDate(r.get(stampDatesInfo.field(MIN_STAMP_DATE)))
+                            .maxStampDate(r.get(stampDatesInfo.field(MAX_STAMP_DATE)))
+                            .build();
+
                     return CargoMovementReportDto.builder()
                             .id(r.get(TRANSSHIPMENT_ACTS.ID))
                             .approvalStatus(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatusConverter))
@@ -280,6 +312,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .gostVolume(r.get(additionalVolumes.field(MASS_GOST)))
                             .grossVolume(r.get(additionalVolumes.field(MASS_GROSS)))
                             .barrelVolume(r.get(additionalVolumes.field(BARREL_VOLUME)))
+                            .loadingOrders(loadingOrders)
+                            .stampDates(stampDates)
                             .build();
                 });
     }
@@ -348,6 +382,33 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
                     .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
                     .and(nextActTypes.OUTSIDE.isFalse());
+    }
+
+    private Select<? extends Record> buildLoadingOrdersInfo() {
+        val docs = TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.as("loading_orders_docs");
+
+        return select(groupConcatDistinct(concat(
+                                docs.NUMBER,
+                                inline(" от "),
+                                field("to_char({0}, 'DD.MM.YYYY')", docs.DATE)))
+                                .separator("; ").as(LOADING_ORDERS),
+                min(docs.DATE).as(MIN_LOADING_ORDER_DATE),
+                max(docs.DATE).as(MAX_LOADING_ORDER_DATE))
+                .from(docs)
+                .where(docs.TYPE.eq(AdditionalDocumentType.LOADING_ORDER.name()))
+                .and(docs.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
+    }
+
+    private Select<? extends Record> buildStampDatesInfo() {
+        val docs = TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.as("stamp_dates_docs");
+
+        return select(groupConcatDistinct(
+                field("to_char({0}, 'DD.MM.YYYY')", docs.STAMP_DATE)).separator("<br/>").as(STAMP_DATES),
+                min(docs.STAMP_DATE).as(MIN_STAMP_DATE),
+                max(docs.STAMP_DATE).as(MAX_STAMP_DATE))
+                .from(docs)
+                .where(docs.TYPE.eq(AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE.name()))
+                .and(docs.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
     }
 
     private Select<? extends Record> checkAdditionalDocumentsExist() {
