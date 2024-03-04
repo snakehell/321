@@ -267,4 +267,10 @@ public class Shipment {
      */
     @Column(name = "system_sender")
     String systemSender;
+
+    /**
+     * Номер контракта между Заказчиком и грузополучателем.
+     */
+    @Column(name = "contract_number")
+    String contractNumber;
 }

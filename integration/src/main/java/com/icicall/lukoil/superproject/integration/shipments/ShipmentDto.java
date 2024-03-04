@@ -186,4 +186,9 @@ public class ShipmentDto {
      * Идентификатор системы-отправителя.
      */
     String systemSender;
+
+    /**
+     * Номер контракта между Заказчиком и грузополучателем.
+     */
+    String contractNumber;
 }
