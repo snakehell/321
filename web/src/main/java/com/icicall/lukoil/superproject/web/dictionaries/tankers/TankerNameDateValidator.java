@@ -9,19 +9,21 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerNameDateValidator {
     List<TankerNameDto> tankerNames;
+    TankerNameDto activeTankerName;
 
     public TankerNameDateValidator(List<TankerNameDto> tankerNames) {
         this.tankerNames = tankerNames.stream()
-                .sorted(Comparator.comparing(TankerNameDto::getSinceDate, Comparator.naturalOrder())
-                        .thenComparing(TankerNameDto::getTillDate, Comparator.nullsLast(Comparator.naturalOrder())))
+                .sorted(Comparator.comparing(TankerNameDto::getSinceDate, Comparator.naturalOrder()))
                 .collect(Collectors.toList());
+
+        this.activeTankerName = CollectionUtils.lastElement(this.tankerNames);
     }
 
     public TankerNameDateValidatorResultMessage isValidTankerNameDates() {
@@ -29,19 +31,46 @@ public class TankerNameDateValidator {
             return TankerNameDateValidatorResultMessage.buildFailureResult("tankerNamesCannotBeEmpty");
         }
 
+        var activeTankerNameWithNullTillDateResultMessage = checkNullTillDates();
+        if (activeTankerNameWithNullTillDateResultMessage.isFailure()) {
+            return activeTankerNameWithNullTillDateResultMessage;
+        }
+
         var matchedDates = checkMatchedDates();
-        if (matchedDates != null) {
+        if (matchedDates.isFailure()) {
             return matchedDates;
         }
 
         var tankerNamesResultMessage = isValidAllTankerNameDates();
-        if (tankerNamesResultMessage != null) {
+        if (tankerNamesResultMessage.isFailure()) {
             return tankerNamesResultMessage;
         }
 
-        return Objects.requireNonNullElseGet(
-                checkIfTankerNameDatesOverlaps(),
-                TankerNameDateValidatorResultMessage::buildSuccessfulResult);
+        var tankerNameDateValidatorResultMessage = checkIfTankerNameDatesOverlaps();
+        if (tankerNameDateValidatorResultMessage.isFailure()) {
+            return tankerNameDateValidatorResultMessage;
+        }
+
+        return TankerNameDateValidatorResultMessage.buildSuccessfulResult();
+    }
+
+    private TankerNameDateValidatorResultMessage checkNullTillDates() {
+        if (isAnyTankerNameMatchPredicate(tn -> tn.equals(activeTankerName), tn -> tn.getTillDate() != null)) {
+            return TankerNameDateValidatorResultMessage.buildFailureResult("invalidActiveTankerNameWithFilledTillDate");
+        }
+
+        if (isAnyTankerNameMatchPredicate(tn -> !tn.equals(activeTankerName), tn -> tn.getTillDate() == null)) {
+            return TankerNameDateValidatorResultMessage.buildFailureResult("invalidHistoryTankerNameWithNullTillDate");
+        }
+
+        return TankerNameDateValidatorResultMessage.buildSuccessfulResult();
+    }
+
+    private boolean isAnyTankerNameMatchPredicate(Predicate<TankerNameDto> filterPredicate,
+                                                  Predicate<TankerNameDto> matchPredicate) {
+        return tankerNames.stream()
+                .filter(filterPredicate)
+                .anyMatch(matchPredicate);
     }
 
     /**
@@ -60,7 +89,7 @@ public class TankerNameDateValidator {
             return TankerNameDateValidatorResultMessage.buildFailureResult("tankerNamesTillDatesMustBeDifferent");
         }
 
-        return null;
+        return TankerNameDateValidatorResultMessage.buildSuccessfulResult();
     }
 
     private boolean isPresentMatchedDates(List<TankerNameDto> tankerNames,
@@ -71,48 +100,14 @@ public class TankerNameDateValidator {
                 .count() != tankerNames.size();
     }
 
+    @SuppressWarnings("all")
     private TankerNameDateValidatorResultMessage isValidAllTankerNameDates() {
-        for (TankerNameDto current : tankerNames) {
-            if (current.isActiveName()) {
-                var activeTankerNameResultMessage = isValidActiveTankerName(current);
-                if (activeTankerNameResultMessage != null) {
-                    return activeTankerNameResultMessage;
-                }
-
-                continue;
-            }
-
-            if (!isValidDates(current)) {
-                return TankerNameDateValidatorResultMessage.buildFailureResult(
-                        "invalidTankerNameDates");
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Метод позволяет провалидировать последнюю добавленную запись с признаком
-     * {@link TankerNameDto#isActiveName() activeName} на корректность.<br>
-     * В случае, если добавленной записи указали {@link TankerNameDto#getSinceDate() sinceDate}
-     * не самую позднюю, то требуется проверить,
-     * что у этой записи поле {@link TankerNameDto#getTillDate() tillDate} также заполнено.
-     * Также если заполнены обе даты, то проверка на их корректность.
-     * @return {@link TankerNameDateValidatorResultMessage} с сообщением ошибки<br>
-     *         иначе {@code null}
-     */
-    private TankerNameDateValidatorResultMessage isValidActiveTankerName(TankerNameDto tankerName) {
-        if (!isActiveTankerName(tankerNames, tankerName) && tankerName.getTillDate() == null) {
-            return TankerNameDateValidatorResultMessage.buildFailureResult("invalidActiveTankerNameWithNullTillDate");
-        }
-
-        return tankerName.getTillDate() != null && tankerName.getSinceDate().compareTo(tankerName.getTillDate()) > 0
-                ? TankerNameDateValidatorResultMessage.buildFailureResult("invalidTankerNameDates")
-                : null;
-    }
-
-    private boolean isActiveTankerName(List<TankerNameDto> tankerNames, TankerNameDto activeTankerName) {
-        return tankerNames.indexOf(activeTankerName) == tankerNames.size() - 1;
+        return tankerNames.stream()
+                .filter(tn -> !activeTankerName.equals(tn))
+                .filter(tn -> !isValidDates(tn))
+                .findAny()
+                .map(tn -> TankerNameDateValidatorResultMessage.buildFailureResult("invalidTankerNameDates"))
+                .orElse(TankerNameDateValidatorResultMessage.buildSuccessfulResult());
     }
 
     private boolean isValidDates(TankerNameDto tankerName) {
@@ -136,7 +131,7 @@ public class TankerNameDateValidator {
             }
         }
 
-        return null;
+        return TankerNameDateValidatorResultMessage.buildSuccessfulResult();
     }
 
     /**

@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.TankerNamingHelper;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class ShipmentChooserManager {
 
     final ShipmentService service;
     final ShipmentConditionService shipmentConditionService;
+    final TankerNamingHelper tankerNamingHelper;
 
     @Getter
     List<ShipmentConditionDto> shipmentConditions;
@@ -45,9 +47,8 @@ public class ShipmentChooserManager {
         if (shipment == null) {
             return EMPTY;
         }
-        String vehicleNumber = StringUtils.hasText(shipment.getVehicleNumber())
-                ? shipment.getVehicleNumber()
-                : EMPTY;
+
+        String vehicleNumber = tankerNamingHelper.getShipmentTankerName(shipment);
 
         String waybillNumber = StringUtils.hasText(shipment.getWaybillNumber())
                 ? " (" + shipment.getWaybillNumber() + ")"

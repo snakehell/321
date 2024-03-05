@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresources.Ma
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -27,6 +28,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.L
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DocumentaryInstructionPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.ExecutivePrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.NotifyParty;
+import com.icicall.lukoil.superproject.web.utils.TankerNamingHelper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.val;
@@ -67,6 +69,8 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_PRODUCT;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY_DESCRIPTION;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_VESSEL;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_VESSEL_RU;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_CREATION_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_POSITION_INFO;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.HAS_ROUTE_TELEGRAM;
@@ -94,13 +98,15 @@ public abstract class LoadingInstructionPrintedFormMapper {
     MaterialTechnicalResourceService mtrSerivce;
 
     @Mapping(target = "instr", source = "loadingInstruction.tankerload.departurePoint.name")
-    @Mapping(target = "vesselRu", source = "loadingInstruction.tankerload.tanker.name")
+    @Mapping(target = "vesselRu", source = "loadingInstruction.tankerload",
+            qualifiedByName = EXTRACT_VESSEL_RU)
     @Mapping(target = "to", source = "loadingInstruction.counterparty.englishName")
     @Mapping(target = "attn", source = "loadingInstruction.addressee")
     @Mapping(target = "date", source = "loadingInstruction.creationDate",
             qualifiedByName = FORMAT_CREATION_DATE)
     @Mapping(target = "ourRef", source = "loadingInstruction.number")
-    @Mapping(target = "vesselEn", source = "loadingInstruction.tankerload.tanker.englishName")
+    @Mapping(target = "vesselEn", source = "loadingInstruction.tankerload",
+            qualifiedByName = EXTRACT_VESSEL)
     @Mapping(target = "product", source = "loadingInstruction",
             qualifiedByName = EXTRACT_PRODUCT)
     @Mapping(target = "position", source = "loadingInstruction.tankerload",
@@ -135,6 +141,26 @@ public abstract class LoadingInstructionPrintedFormMapper {
     @Named(FORMAT_CREATION_DATE)
     String formatCreationDate(LocalDate creationDate) {
         return DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.ENGLISH).format(creationDate).toUpperCase();
+    }
+
+    @Named(EXTRACT_VESSEL)
+    String extractVessel(TankerloadDto tankerload) {
+        return extractField(
+                TankerNamingHelper.getTankerNameDto(
+                        tankerload.getTanker(),
+                        tankerload.resolveTankerloadDateToTankerName()),
+                TankerNameDto::getEnglishName,
+                "");
+    }
+
+    @Named(EXTRACT_VESSEL_RU)
+    String extractVesselRu(TankerloadDto tankerload) {
+        return extractField(
+                TankerNamingHelper.getTankerNameDto(
+                        tankerload.getTanker(),
+                        tankerload.resolveTankerloadDateToTankerName()),
+                TankerNameDto::getName,
+                "");
     }
 
     @Named(EXTRACT_PRODUCT)
@@ -555,6 +581,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     static final class MethodNames {
         static final String FORMAT_CREATION_DATE = "formatCreationDate";
+        static final String EXTRACT_VESSEL = "extractVessel";
+        static final String EXTRACT_VESSEL_RU = "extractVesselRu";
         static final String EXTRACT_PRODUCT = "extractProduct";
         static final String FORMAT_POSITION_INFO = "formatPositionInfo";
         static final String EXTRACT_QUANTITY = "extractQuantity";

@@ -148,12 +148,14 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
         Tanker tanker;
         if (entity.getShipmentCondition() != null
                 && Objects.equals(ShipmentCondition.RIVER, entity.getShipmentCondition().getCode())) {
-            //Если танкер не найден по параметрам, то останется то, что бьло указано ранее
+            //Если танкер не найден по параметрам, то останется то, что было указано ранее
             tanker = Optional.ofNullable(entity.getVehicleNumber())
                     .filter(StringUtils::hasText)
                     .map(vehicleNumber -> TankerSearchCriteria.builder()
                             .name(vehicleNumber.trim())
                             .subSubType(Constants.TANKER_COASTAL_SUB_SUB_TYPE)
+                            .tankerNameSearchDate(entity.getShipmentDate())
+                            .searchByActiveName(false)
                             .build())
                     .flatMap(tankerService::find)
                     .orElse(entity.getTanker());

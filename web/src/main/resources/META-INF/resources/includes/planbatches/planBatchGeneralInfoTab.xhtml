@@ -600,7 +600,7 @@
                             <f:selectItem itemLabel=""/>
                             <f:selectItems value="#{planBatchEditor.availableTankerloads}"
                                            var="tankerLoad"
-                                           itemLabel="#{tankerLoad}"/>
+                                           itemLabel="#{planBatchEditor.getTankerloadInfoDisplay(tankerLoad)}"/>
                             <p:ajax event="change"
                                     process="@this tankerload"
                                     listener="#{planBatchEditor.onTankerloadChange(tankerloadPosition)}"

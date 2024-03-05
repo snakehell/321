@@ -48,6 +48,7 @@
                              disabled="#{transshipmentAct.approved}"
                              rendered="#{transshipmentAct.shipmentCondition.transportationType eq TransportationType.WATER}"
                              draft="#{false}"
+                             dateToSearchTankerName="#{transshipmentAct.date}"
                              styleClass="col s12 m6"/>
 
         <i:inputText label="#{applicationBundle['vehicleNumber']}"

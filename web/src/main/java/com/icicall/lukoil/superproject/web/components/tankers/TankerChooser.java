@@ -17,6 +17,7 @@ public class TankerChooser extends UINamingContainer {
                 .mmsi(getMmsi())
                 .draft(isDraft())
                 .typeCargoType(getTypeCargoType())
+                .searchByActiveName(getActiveNameSign())
                 .build();
     }
 
@@ -52,11 +53,20 @@ public class TankerChooser extends UINamingContainer {
         return (CargoType) getStateHelper().eval(PropertyKeys.typeCargoType);
     }
 
+    public boolean getActiveNameSign() {
+        return (boolean) getStateHelper().eval(PropertyKeys.activeName, true);
+    }
+
+    public void setActiveNameSign(boolean onlyActive) {
+        getStateHelper().put(PropertyKeys.activeName, onlyActive);
+    }
+
     private enum PropertyKeys {
         nameTemplate,
         imo,
         mmsi,
         draft,
-        typeCargoType
+        typeCargoType,
+        activeName
     }
 }

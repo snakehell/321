@@ -18,8 +18,8 @@ import java.util.StringJoiner;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerloadPositionNamingHelper {
-
-    final ResourceBundle applicationBundle;
+    TankerNamingHelper tankerNamingHelper;
+    ResourceBundle applicationBundle;
 
     public String getPositionName(TankerloadPositionDto position) {
         if (position == null) {
@@ -43,7 +43,7 @@ public class TankerloadPositionNamingHelper {
                 till));
 
         if (tankerload.getTanker() != null) {
-            joiner.add(tankerload.getTanker().getEnglishName());
+            joiner.add(tankerNamingHelper.getTankerloadTankerName(tankerload));
         }
 
         if (position.getBillOfLadingPlanNumber() != null) {

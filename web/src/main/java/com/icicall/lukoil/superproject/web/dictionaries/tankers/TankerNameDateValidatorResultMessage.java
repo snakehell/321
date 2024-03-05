@@ -9,11 +9,11 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TankerNameDateValidatorResultMessage {
     @Getter
-    String messageFromBundle;
+    String bundleKey;
     boolean status;
 
-    public static TankerNameDateValidatorResultMessage buildFailureResult(String messageFromBundle) {
-        return new TankerNameDateValidatorResultMessage(messageFromBundle, false);
+    public static TankerNameDateValidatorResultMessage buildFailureResult(String bundleKey) {
+        return new TankerNameDateValidatorResultMessage(bundleKey, false);
     }
 
     public static TankerNameDateValidatorResultMessage buildSuccessfulResult() {

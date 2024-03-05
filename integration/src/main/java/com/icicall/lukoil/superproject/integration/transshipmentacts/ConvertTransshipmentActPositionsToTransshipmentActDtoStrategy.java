@@ -12,6 +12,8 @@ import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
+import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
+import com.icicall.lukoil.superproject.domain.main.tankers.TankerName;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -37,6 +39,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,6 +52,7 @@ import java.util.stream.Stream;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.common.tankers.TankerNameByDateMatcher.findByDate;
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.EXTERNAL;
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.OUTBOUND;
 import static java.util.stream.Collectors.groupingBy;
@@ -392,8 +396,11 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             }
 
             if (waterShipmentCondition && position.getTransshipmentAct().getTanker() != null) {
-                builder.vehicleCode(position.getTransshipmentAct().getTanker().getId().toString())
-                        .vehicleNumber(position.getTransshipmentAct().getTanker().getName());
+                Tanker tanker = position.getTransshipmentAct().getTanker();
+                String vehicleNumber = getTankerNameByDate(tanker, position.getTransshipmentAct().getDate());
+
+                builder.vehicleCode(tanker.getId().toString())
+                        .vehicleNumber(vehicleNumber);
             }
 
             if (StringUtils.hasText(position.getCustomsCargoDeclaration())) {
@@ -435,6 +442,30 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             }
 
             return builder.build();
+        }
+
+        private static String getTankerNameByDate(Tanker tanker, LocalDate date) {
+            if (tanker == null) {
+                return null;
+            }
+
+            List<TankerName> tankerNames = tanker.getTankerNames();
+
+            if (tankerNames == null || tankerNames.isEmpty()) {
+                return null;
+            }
+
+            TankerName lastElement = tankerNames.stream()
+                    .max(Comparator.comparing(TankerName::getSinceDate))
+                    .get();
+
+            if (date == null || lastElement.getSinceDate().compareTo(date) <= 0) {
+                return lastElement.getName();
+            }
+
+            return findByDate(tankerNames, TankerName::getSinceDate, TankerName::getTillDate, date)
+                    .map(TankerName::getName)
+                    .orElse(null);
         }
     }
 

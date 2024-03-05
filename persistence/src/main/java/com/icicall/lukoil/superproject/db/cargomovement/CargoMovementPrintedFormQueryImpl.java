@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +36,6 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
-import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -45,6 +45,7 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -135,6 +136,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
     private List<CargoMovementPrintedFormPosition> getShipments(@NonNull CargoMovementSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+        val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -146,7 +148,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         SHIPMENTS.SHIPMENT_DATE.as(DOCUMENT_DATE),
                         SHIPMENT_CONDITIONS.NAME.as(SHIPMENT_CONDITION),
                         SHIPMENTS.VEHICLE_NUMBER.as(VEHICLE_NUMBER),
-                        TANKERS.NAME.as(TANKER_NAME),
+                        tankerName.field(TANKER_NAME_ENGLISH).as(TANKER_NAME),
                         SHIPMENTS.CCD.as(CCD_NUMBER),
                         SHIPMENT_STATIONS.NAME.as(SHIPMENT_POINT),
                         SHIPMENT_STATIONS.NAME.as(OPERATION_POINT),
@@ -177,8 +179,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .from(SHIPMENTS)
                 .join(SHIPMENT_CONDITIONS)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
-                .leftJoin(TANKERS)
-                    .on(SHIPMENTS.TANKER_ID.eq(TANKERS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
@@ -187,6 +187,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(DESTINATION_STATIONS.ID.eq(SHIPMENTS.DESTINATION_STATION_ID))
                 .join(SHIPMENT_STATIONS)
                     .on(SHIPMENT_STATIONS.ID.eq(SHIPMENTS.DEPARTURE_STATION_ID))
+                .outerApply(tankerName)
                 .where(ShipmentsInfoView.buildCondition(searchCriteria, availableMtrClasses));
 
         return query.fetch(this::convert);
@@ -215,6 +216,9 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
         ReportDataType dataType = searchCriteria.getReportDataType();
 
+        val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
+        val shipmentTankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
+
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(TRANSSHIPMENT_ACTS.ID.as(ID),
@@ -225,7 +229,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         TRANSSHIPMENT_ACTS.DATE.as(DOCUMENT_DATE),
                         TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.as(VEHICLE_NUMBER),
                         SHIPMENT_CONDITIONS.NAME.as(SHIPMENT_CONDITION),
-                        TANKERS.NAME.as(TANKER_NAME),
+                        tankerName.field(TANKER_NAME_ENGLISH).as(TANKER_NAME),
                         MATERIAL_TECHNICAL_RESOURCES.NAME.as(PRODUCT_NAME),
                         TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION.as(CCD_NUMBER),
                         getShipmentStationForTransshipmentAct(dataType, availableMtrClasses.field(CARGO_TYPE))
@@ -241,7 +245,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         additionalVolumes.field(MASS_GOST).as(NET_MASS_IN_TONS_BY_GOST),
                         additionalVolumes.field(BARREL_VOLUME).as(GROSS_VOLUME_IN_BARRELS),
                         SHIPMENTS.WAYBILL_NUMBER.as(SHIPMENT_DOCUMENT_NUMBER),
-                        SHIPMENTS.VEHICLE_NUMBER.as(VEHICLE_ON_SHIPMENT),
+                        coalesce(shipmentTankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER)
+                                .as(VEHICLE_ON_SHIPMENT),
                         SHIPMENTS.SHIPMENT_DATE.as(SHIPMENT_DATE),
                         PLAN_BATCHES.ID.as(PLAN_BATCH_NUMBER),
                         PLAN_BATCHES.SHIPPING_PERIOD.as(PLAN_BATCH_DATE),
@@ -271,8 +276,6 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                                     .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
                 .outerApply(currentRequestStatus)
                 .crossApply(deletionInfo)
-                .leftJoin(TANKERS)
-                    .on(TRANSSHIPMENT_ACTS.TANKER_ID.eq(TANKERS.ID))
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                 .leftJoin(additionalVolumes)
@@ -297,6 +300,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(CONTRACTS.ID.eq(PLAN_BATCHES.SALES_CONTRACT_ID))
                 .leftJoin(UOMS)
                     .on(UOMS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID))
+                .outerApply(tankerName)
+                .outerApply(shipmentTankerName)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),

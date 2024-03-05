@@ -27,5 +27,4 @@ public class TankerNameDto implements Serializable, Identifiable<UUID> {
     String name;
     LocalDate sinceDate;
     LocalDate tillDate;
-    boolean activeName;
 }

@@ -25,6 +25,8 @@ import com.icicall.lukoil.superproject.db.tables.BusinessOperations;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.enums.LicenceStatus;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +44,7 @@ import org.springframework.util.StringUtils;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -69,7 +72,6 @@ import static com.icicall.lukoil.superproject.db.Tables.SUBSOIL_TRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -89,6 +91,8 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCargoName;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.modifiedPlanBatches;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_RU;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
@@ -184,6 +188,12 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         val linkedPlanBatchesView = linkedPlanBatches(PLAN_BATCHES.ID);
         val modifiedPlanBatchesView = modifiedPlanBatches(PLAN_BATCHES.ID, lastUnloadedOrdersTable.field(ID));
 
+        Field<LocalDate> dateForTankerName = when(
+                TANKERLOADS.TRANSFERRING,
+                QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
+                .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
+        val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID, dateForTankerName);
+
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(PLAN_BATCHES.ID,
@@ -225,7 +235,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         TANKERLOADS.LOADING_ORDER_POSITION,
                         TANKERLOADS.SHIPPING_DATE_SINCE,
                         TANKERLOADS.SHIPPING_DATE_TILL,
-                        TANKERS.NAME,
                         SALES_CONTRACTS.FULL_NUMBER,
                         SALES_CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER,
                         SHIPMENT_CONDITIONS.NAME,
@@ -263,7 +272,9 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         field(exists(linkedTankerloadPositionsWithLoadingInstructions)
                                 .or(exists(linkedTransshipmentActsView)))
                                 .as(HAS_LINKED_DOCUMENTS),
-                        field(exists(modifiedPlanBatchesView)).as(MODIFIED))
+                        field(exists(modifiedPlanBatchesView)).as(MODIFIED),
+                        tankerName.field(TANKER_NAME_ENGLISH),
+                        tankerName.field(TANKER_NAME_RU))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
@@ -294,8 +305,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         .and(TANKERLOAD_POSITIONS.INITIAL)
                 .leftJoin(TANKERLOADS)
                     .on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
-                .leftJoin(TANKERS)
-                    .on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
                 .outerApply(acceptedVolume)
                 .outerApply(shippedVolume)
                 .join(defaultStatusValues).on(
@@ -313,6 +322,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .outerApply(currentRouteTelegramRequestStatus)
                 .outerApply(pipeTransportationValues)
                 .outerApply(acceptanceToCommissionActsInfo)
+                .outerApply(tankerName)
                 .crossApply(subsoilTractsVolumesWithLicence)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
@@ -326,7 +336,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     SubsoilTractVolumeWithLicenceInfo[].class);
 
             TankerDto tanker = TankerDto.builder()
-                    .englishName(r.get(TANKERS.NAME))
+                    .englishName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
                     .build();
 
             TankerloadDto initialTankerload = TankerloadDto.builder()

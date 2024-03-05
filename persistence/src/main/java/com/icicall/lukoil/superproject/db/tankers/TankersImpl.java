@@ -11,21 +11,26 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKER_SUB_SUB_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.TANKER_TYPES;
+import static com.icicall.lukoil.superproject.db.tables.TankerNames.TANKER_NAMES;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.localDate;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -51,8 +56,10 @@ public class TankersImpl implements Tankers {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getName())) {
-            condition = condition.and(TANKERS.NAME.equalIgnoreCase(searchCriteria.getName().trim())
-                    .or(TANKERS.NAME_RU.equalIgnoreCase(searchCriteria.getName().trim())));
+            condition = condition.andExists(selectOne()
+                    .from(TANKER_NAMES)
+                    .where(TANKER_NAMES.TANKER_ID.eq(TANKERS.ID)
+                            .and(buildTankerNamesCondition(searchCriteria, TankerNameSearchStrategy.EQUALS))));
         }
         if (StringUtils.hasText(searchCriteria.getSubSubType())) {
             condition = condition.and(TANKER_SUB_SUB_TYPES.SUB_SUB_TYPE_NAME
@@ -90,7 +97,8 @@ public class TankersImpl implements Tankers {
         val query = jooq.create()
                 .select()
                 .from(TANKERS)
-                .leftJoin(TANKER_TYPES).on(TANKERS.TANKER_TYPE_ID.eq(TANKER_TYPES.ID))
+                .leftJoin(TANKER_TYPES)
+                    .on(TANKERS.TANKER_TYPE_ID.eq(TANKER_TYPES.ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, Tanker.class);
     }
@@ -99,10 +107,10 @@ public class TankersImpl implements Tankers {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getName())) {
-            val nameTemplate = QueryUtils.getPatternToLikeCondition(searchCriteria.getName().trim());
-
-            condition = condition.and(TANKERS.NAME.likeIgnoreCase(nameTemplate))
-                    .or(TANKERS.NAME_RU.likeIgnoreCase(nameTemplate));
+            condition = condition.andExists(selectOne()
+                    .from(TANKER_NAMES)
+                    .where(TANKER_NAMES.TANKER_ID.eq(TANKERS.ID)
+                            .and(buildTankerNamesCondition(searchCriteria, TankerNameSearchStrategy.LIKE))));
         }
 
         if (StringUtils.hasText(searchCriteria.getImo())) {
@@ -129,5 +137,45 @@ public class TankersImpl implements Tankers {
             condition = condition.and(TANKER_TYPES.CARGO_TYPE.eq(searchCriteria.getTypeCargoType().name()));
         }
         return condition;
+    }
+
+    private Condition buildTankerNamesCondition(TankerSearchCriteria searchCriteria,
+                                                TankerNameSearchStrategy tankerNameSearchStrategy) {
+        Condition condition = noCondition();
+
+        if (searchCriteria.isSearchByActiveName()) {
+            condition = condition.and(TANKER_NAMES.TILL_DATE.isNull());
+        }
+
+        LocalDate tankerNameSearchDate = searchCriteria.getTankerNameSearchDate();
+        if (tankerNameSearchDate != null) {
+            Field<LocalDate> convertedTankerNameSearchDate = localDate(tankerNameSearchDate);
+            condition = condition.and(convertedTankerNameSearchDate.ge(TANKER_NAMES.SINCE_DATE)
+                            .and(convertedTankerNameSearchDate.le(TANKER_NAMES.TILL_DATE)
+                                    .or(TANKER_NAMES.TILL_DATE.isNull())));
+        }
+
+        return condition.and(tankerNameSearchStrategy.getNameSearchingCondition(searchCriteria.getName().trim()));
+    }
+
+    private enum TankerNameSearchStrategy {
+        LIKE {
+            @Override
+            Condition getNameSearchingCondition(String searchingName) {
+                val nameTemplate = QueryUtils.getPatternToLikeCondition(searchingName);
+
+                return TANKER_NAMES.ENGLISH_NAME.likeIgnoreCase(nameTemplate)
+                        .or(TANKER_NAMES.NAME.likeIgnoreCase(nameTemplate));
+            }
+        },
+        EQUALS {
+            @Override
+            Condition getNameSearchingCondition(String searchingName) {
+                return TANKER_NAMES.ENGLISH_NAME.equalIgnoreCase(searchingName)
+                        .or(TANKER_NAMES.NAME.equalIgnoreCase(searchingName));
+            }
+        };
+
+        abstract Condition getNameSearchingCondition(String searchingName);
     }
 }
