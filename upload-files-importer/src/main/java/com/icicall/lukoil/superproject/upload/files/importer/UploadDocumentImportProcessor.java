@@ -16,7 +16,6 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActMigrationDto;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -25,7 +24,6 @@ import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.Pa
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.routeteleramreconciliations.RouteTelegramReconciliationImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
-import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.TransshipmentActUploadImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.migration.TransshipmentActMigrationImporter;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -46,7 +44,6 @@ public class UploadDocumentImportProcessor {
     UploadDocumentsImportConfig importConfigFactory;
     @com.icicall.ideal.integrator.importer.impl.Transactional
     Importer importer;
-    TransshipmentActUploadImporter transshipmentActUploadImporter;
     TransshipmentActMigrationImporter transshipmentActMigrationImporter;
     RouteTelegramReconciliationImporter routeTelegramReconciliationImporter;
 
@@ -147,21 +144,6 @@ public class UploadDocumentImportProcessor {
         } else if (dataType == DataType.TN_ROUTE_TELEGRAM_RECONCILIATION) {
             routeTelegramReconciliationImporter.doImport((Collection<RouteTelegramReconciliationDto>) data,
                     importResultBuilder);
-        } else if (dataType == DataType.TRANSSHIPMENT_ACT_UPLOADS) {
-            Collection<Status<TransshipmentAct>> statuses =
-                    transshipmentActUploadImporter.doImport((Collection<TransshipmentActUploadDto>) data);
-
-            statuses.forEach(status -> {
-                UUID id = status.getResult()
-                        .map(TransshipmentAct::getId)
-                        .orElse(null);
-                status.getMessages().forEach(m -> addImportMessage(m, id, importResultBuilder));
-                if (status.hasErrors()) {
-                    importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, id);
-                } else {
-                    importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, id);
-                }
-            });
         } else if (dataType == DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS) {
             Collection<Status<TransshipmentAct>> statuses =
                     transshipmentActMigrationImporter.doImport((Collection<TransshipmentActMigrationDto>) data);

@@ -1,0 +1,17 @@
+.transshipment-acts-data-processing {
+  .messages-panel {
+    .label {
+      font-weight: bold;
+    }
+  }
+
+  table {
+    td, th {
+      &.group-row {
+        background-color: #dbd9d9;
+        font-weight: bold;
+        white-space: pre-wrap;
+      }
+    }
+  }
+}

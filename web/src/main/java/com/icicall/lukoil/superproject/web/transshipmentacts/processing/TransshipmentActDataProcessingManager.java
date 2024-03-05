@@ -1,0 +1,476 @@
+package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
+
+import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
+import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventSource;
+import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.UploadResult;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
+import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
+import com.icicall.lukoil.superproject.upload.files.importer.UploadConfigurationService;
+import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentParseProcessor;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import lombok.Value;
+import lombok.experimental.FieldDefaults;
+import org.primefaces.model.file.UploadedFile;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
+
+import javax.faces.view.ViewScoped;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.StringJoiner;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TRANSSHIPMENT_ACT_UPLOADS;
+import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation.DISPATCH;
+import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation.RECEIPT;
+import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_IN_BYTES;
+import static java.util.stream.Collectors.groupingBy;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
+
+@Component
+@ViewScoped
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class TransshipmentActDataProcessingManager {
+    final UploadDocumentParseProcessor parser;
+    final TransshipmentActDataConverter transshipmentActDataConverter;
+    final TransshipmentActDataMergeHelper transshipmentActDataMergeHelper;
+    final TransshipmentActService transshipmentActService;
+    final CargoMovementService cargoMovementService;
+    final UploadDocumentEventService uploadDocumentEventService;
+    final User currentUser;
+    final List<UploadConfigurationDto<TransshipmentActUploadDto>> uploadConfigurations;
+    final TransshipmentActPositionMapper transshipmentActPositionMapper;
+    final TransshipmentActPositionSavedMapper transshipmentActPositionSavedMapper;
+
+    UploadDocumentEventDto event;
+    byte[] content;
+    SavingTransshipmentActsData receiptActs;
+    SavingTransshipmentActsData dispatchActs;
+    Collection<TransshipmentActUploadDto> dtos;
+    boolean savingAvailable = false;
+
+    @Getter
+    @Setter
+    UploadedFile file;
+
+    @Getter
+    boolean fileUploaded = false;
+    @Getter
+    UploadDocumentEventStatus parsingStatus;
+    @Getter
+    List<UploadResult.Message> parsingMessages;
+    @Getter
+    UploadDocumentEventStatus processingStatus;
+    @Getter
+    List<ProcessedActPosition> receipts;
+    @Getter
+    List<ProcessedActPosition> dispatches;
+
+    @Autowired
+    public TransshipmentActDataProcessingManager(UploadDocumentParseProcessor parser,
+                                                 TransshipmentActDataConverter transshipmentActDataConverter,
+                                                 TransshipmentActDataMergeHelper transshipmentActDataMergeHelper,
+                                                 UploadConfigurationService uploadConfigurationService,
+                                                 TransshipmentActService transshipmentActService,
+                                                 CargoMovementService cargoMovementService,
+                                                 UploadDocumentEventService uploadDocumentEventService,
+                                                 User currentUser,
+                                                 TransshipmentActPositionMapper transshipmentActPositionMapper,
+                                                 TransshipmentActPositionSavedMapper
+                                                             transshipmentActPositionSavedMapper) {
+        this.parser = parser;
+        this.transshipmentActDataConverter = transshipmentActDataConverter;
+        this.transshipmentActDataMergeHelper = transshipmentActDataMergeHelper;
+        this.transshipmentActService = transshipmentActService;
+        this.cargoMovementService = cargoMovementService;
+        this.uploadDocumentEventService = uploadDocumentEventService;
+        this.currentUser = currentUser;
+        this.uploadConfigurations = uploadConfigurationService.find(TRANSSHIPMENT_ACT_UPLOADS);
+        this.transshipmentActPositionMapper = transshipmentActPositionMapper;
+        this.transshipmentActPositionSavedMapper = transshipmentActPositionSavedMapper;
+    }
+
+    public String getFileName() {
+        return event == null
+                ? null
+                : event.getFileName();
+    }
+
+    public int maxSize() {
+        return MAX_FILE_SIZE_IN_BYTES;
+    }
+
+    public boolean isSavingAvailable() {
+        return parsingStatus == UploadDocumentEventStatus.PARSED && savingAvailable;
+    }
+
+    public void upload() {
+        reset();
+        uploadFile();
+
+        dtos = parsing();
+        Collection<TransshipmentActData> transshipmentActData = transshipmentActDataConverter.convert(dtos);
+
+        if (!CollectionUtils.isEmpty(transshipmentActData)) {
+            processing(transshipmentActData);
+        }
+    }
+
+    public void save() {
+        receiptActs.getActs()
+                .forEach(a -> receiptActs.addAct(transshipmentActService.save(a)));
+
+        dispatchActs.getActs()
+                .forEach(act -> {
+                    act.getPositions()
+                            .stream()
+                            .filter(p -> p.getPreviousTransshipmentAct() != null)
+                            .forEach(p -> receiptActs.findAct(p.getPreviousTransshipmentAct().getId())
+                                    .ifPresent(p::setPreviousTransshipmentAct));
+                    dispatchActs.addAct(transshipmentActService.save(act));
+                });
+
+        event.setProcessedTimestamp(LocalDateTime.now());
+        addProcessingTimestamp(dtos, event.getProcessedTimestamp());
+
+        uploadDocumentEventService.save(event, dtos);
+        uploadDocumentEventService.saveUploadedFile(event, content);
+        savingAvailable = false;
+    }
+
+    public void reset() {
+        fileUploaded = false;
+        savingAvailable = false;
+        parsingStatus = null;
+        parsingMessages = Collections.emptyList();
+        processingStatus = null;
+        receiptActs = SavingTransshipmentActsData.of(RECEIPT);
+        dispatchActs = SavingTransshipmentActsData.of(DISPATCH);
+    }
+
+    private void uploadFile() {
+        event = UploadDocumentEventDto.builder()
+                .fileName(file.getFileName())
+                .contentType(file.getContentType())
+                .size(file.getSize())
+                .dataType(TRANSSHIPMENT_ACT_UPLOADS)
+                .uploadUsername(currentUser.getUsername())
+                .uploadTimestamp(Instant.now().atZone(ZoneId.systemDefault()).toLocalDateTime())
+                .processedUsername(currentUser.getUsername())
+                .uploadDocumentHeaderId(UUID.randomUUID())
+                .source(UploadDocumentEventSource.MANUAL_LOAD)
+                .build();
+        content = file.getContent();
+
+        fileUploaded = true;
+        file = null;
+    }
+
+    private Collection<TransshipmentActUploadDto> parsing() {
+        UploadResult<Collection<TransshipmentActUploadDto>> parsingResult =
+                parser.process(event, uploadConfigurations, content);
+
+        parsingStatus = parsingResult.getStatus();
+        parsingMessages = new ArrayList<>(parsingResult.getMessages());
+
+        Collection<TransshipmentActUploadDto> dtos = parsingResult.getObject();
+        addParsingStatus(dtos, parsingResult.hasErrors(), parsingResult.getMessagesText());
+
+        return dtos;
+    }
+
+    private void processing(Collection<TransshipmentActData> transshipmentActsData) {
+        Collection<Status<TransshipmentAct>> statuses = new ArrayList<>();
+
+        UUID receiptTransshipmentPointId = transshipmentActsData.stream()
+                .map(TransshipmentActData::getLoadingTransshipmentPointToReceipt)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .map(RouteNode::getId)
+                .orElse(null);
+
+        final List<TransshipmentActPosition> preprocessedPositions = new ArrayList<>();
+
+        boolean enabledFifo = transshipmentActsData.stream()
+                .findFirst()
+                .map(TransshipmentActData::isEnabledFifo)
+                .orElse(false);
+
+        if (enabledFifo && receiptTransshipmentPointId != null) {
+            Collection<String> customsCargoDeclarations = transshipmentActsData.stream()
+                    .map(TransshipmentActData::getDto)
+                    .map(TransshipmentActUploadDto::getCustomsCargoDeclaration)
+                    .filter(StringUtils::hasText)
+                    .map(String::strip)
+                    .collect(toSet());
+
+            TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
+                    .actionType(ActionType.RECEIPT)
+                    .transshipmentPointId(receiptTransshipmentPointId)
+                    .customsCargoDeclarations(customsCargoDeclarations)
+                    .build();
+
+            var existedPositions = transshipmentActService.getActs(searchCriteria)
+                    .stream()
+                    .flatMap(a -> a.getPositions().stream())
+                    .filter(p -> !p.isDeleted())
+                    .peek(p -> p.setPreviousTransshipmentAct(p.getTransshipmentAct()))
+                    .collect(Collectors.toList());
+
+            Set<UUID> actIds = existedPositions.stream()
+                    .map(TransshipmentActPositionDto::getTransshipmentAct)
+                    .map(TransshipmentActDto::getId)
+                    .collect(toSet());
+
+            preprocessedPositions.addAll(cargoMovementService.calculatePositionsVolumes(actIds, existedPositions)
+                    .stream()
+                    .filter(p -> customsCargoDeclarations.contains(p.getCustomsCargoDeclaration()))
+                    .map(transshipmentActPositionMapper::mapToEntity)
+                    .peek(p -> p.setId(UUID.randomUUID()))
+                    .collect(toList()));
+        }
+
+        final Collection<TransshipmentActsData> receipts = transshipmentActsData.stream()
+                .collect(groupingBy(ActGroupKey::buildDrainKey, toList()))
+                .entrySet()
+                .stream()
+                .filter(e -> e.getKey().isValid())
+                .map(e -> new TransshipmentActsData(e.getKey(), e.getValue(), receiptActs))
+                .peek(data -> statuses.add(transshipmentActDataMergeHelper.merge(data, Collections.emptyList())))
+                .collect(toList());
+
+        final Collection<TransshipmentActsData> dispatches = transshipmentActsData.stream()
+                .collect(groupingBy(ActGroupKey::buildLoadKey, toList()))
+                .entrySet()
+                .stream()
+                .filter(e -> e.getKey().isValid())
+                .map(e -> new TransshipmentActsData(e.getKey(), e.getValue(), dispatchActs, receipts))
+                .peek(data -> statuses.add(transshipmentActDataMergeHelper.merge(data, preprocessedPositions)))
+                .collect(toList());
+
+        UploadResult.CollectionBuilder<UUID> importResultBuilder = UploadResult.collectionBuilder();
+
+        statuses.forEach(status -> {
+            UUID id = status.getResult()
+                    .map(TransshipmentAct::getId)
+                    .orElse(null);
+            status.getMessages().forEach(m -> addImportMessage(m, id, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, id);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, id);
+            }
+        });
+
+        Collection<UploadResult<UUID>> importResults = importResultBuilder.build();
+
+        processingStatus = resolveProcessingStatus(importResults);
+
+        event.setStatus(processingStatus);
+        event.setDescription(buildDescription(importResults));
+        addProcessingStatus(dtos, importResults);
+
+        this.receipts = buildProcessedActPositions(receipts);
+        this.dispatches = buildProcessedActPositions(dispatches);
+
+        if (!receiptActs.isEmpty() || !dispatchActs.isEmpty()) {
+            savingAvailable = true;
+        }
+    }
+
+    private List<ProcessedActPosition> buildProcessedActPositions(
+            Collection<TransshipmentActsData> transshipmentActData) {
+        return transshipmentActData.stream()
+                .flatMap(i -> {
+                    List<ProcessedActPosition> positions =
+                            transshipmentActPositionSavedMapper.map(i, this::buildImportResultMessage);
+                    return positions.stream();
+                })
+                .collect(toList());
+    }
+
+    private void addImportMessage(Status.Message message,
+                                  UUID id,
+                                  UploadResult.CollectionBuilder<UUID> importResultBuilder) {
+        switch (message.getType()) {
+            case INFO:
+                importResultBuilder.addInfo(buildImportResultMessage(message), id);
+                break;
+            case WARNING:
+                importResultBuilder.addWarning(buildImportResultMessage(message), id);
+                break;
+            case ERROR:
+                importResultBuilder.addError(buildImportResultMessage(message), id);
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown message type: " + message.getType());
+        }
+    }
+
+    private String buildImportResultMessage(Status.Message message) {
+        if (StringUtils.hasText(message.getMarker())) {
+            return message.getMarker() + ": " + message.getMessage();
+        }
+        return message.getMessage();
+    }
+
+    private UploadDocumentEventStatus resolveProcessingStatus(Collection<UploadResult<UUID>> importResults) {
+        if (isSysErrors(importResults)) {
+            return UploadDocumentEventStatus.SYS_ERROR;
+        } else if (hasErrors(importResults)) {
+            return UploadDocumentEventStatus.PROCESSING_ERROR;
+        } else {
+            return UploadDocumentEventStatus.SUCCESS;
+        }
+    }
+
+    private <T> boolean isSysErrors(Collection<UploadResult<T>> uploadResults) {
+        return Objects.requireNonNullElse(uploadResults, Collections.<UploadResult<T>>emptyList())
+                .stream()
+                .allMatch(s -> s.getStatus() == UploadDocumentEventStatus.SYS_ERROR);
+    }
+
+    private <T> boolean hasErrors(Collection<UploadResult<T>> uploadResults) {
+        return Objects.requireNonNullElse(uploadResults, Collections.<UploadResult<T>>emptyList())
+                .stream()
+                .anyMatch(UploadResult::hasErrors);
+    }
+
+    private String buildDescription(Collection<UploadResult<UUID>> importResult) {
+        StringJoiner descriptionBuilder = new StringJoiner(System.lineSeparator());
+
+        if (!CollectionUtils.isEmpty(parsingMessages)) {
+            descriptionBuilder.add(buildParsingMessagesText());
+        }
+        importResult.forEach(r -> descriptionBuilder.add(r.getMessagesText()));
+
+        return descriptionBuilder.toString();
+    }
+
+    private String buildParsingMessagesText() {
+        return parsingMessages.stream()
+                .map(m -> m.getType() + ": " + m.getMessage())
+                .collect(Collectors.joining(System.lineSeparator()));
+    }
+
+    private void addParsingStatus(Collection<TransshipmentActUploadDto> uploadData,
+                                  boolean parsingFailed,
+                                  String parsingMessage) {
+        UploadDocumentContentDto.Status status;
+
+        if (parsingFailed) {
+            status = UploadDocumentContentDto.Status.UPLOAD_FAILED;
+        } else {
+            status = UploadDocumentContentDto.Status.UPLOADED;
+        }
+
+        uploadData.forEach(f -> {
+            f.setProcessingStatus(status);
+            f.setProcessingDescription(parsingMessage);
+        });
+    }
+
+    private void addProcessingStatus(Collection<TransshipmentActUploadDto> uploadData,
+                                     Collection<UploadResult<UUID>> importResults) {
+        uploadData.forEach(f -> {
+            UploadDocumentContentDto.Status status;
+            String description = f.getProcessingDescription();
+
+            Optional<UploadResult<UUID>> dtoImportResult = importResults.stream()
+                    .filter(r -> Objects.equals(r.getObject(), f.getId()))
+                    .findFirst()
+                    .or(() -> importResults.stream().findFirst());
+            if (dtoImportResult.isEmpty()) {
+                status = UploadDocumentContentDto.Status.FAILED;
+            } else {
+                status = dtoImportResult.get().getStatus() == UploadDocumentEventStatus.PROCESSING_ERROR
+                        ? UploadDocumentContentDto.Status.FAILED
+                        : UploadDocumentContentDto.Status.PROCESSED;
+                if (StringUtils.hasText(description)) {
+                    description += System.lineSeparator();
+                }
+                description += dtoImportResult.get().getMessagesText();
+            }
+
+            f.setProcessingStatus(status);
+            f.setProcessingDescription(description);
+        });
+    }
+
+    private void addProcessingTimestamp(Collection<TransshipmentActUploadDto> uploadData,
+                                        LocalDateTime processingTimestamp) {
+        uploadData.forEach(f -> f.setProcessingTimestamp(processingTimestamp));
+    }
+
+    @Value
+    @Builder
+    @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+    public static class ProcessedAct {
+        Boolean created;
+        @EqualsAndHashCode.Include
+        UUID id;
+        String number;
+        LocalDate date;
+        @Builder.Default
+        List<String> messages = new ArrayList<>();
+
+        public String getMessage() {
+            return String.join(", ", messages);
+        }
+    }
+
+    @Value
+    @Builder
+    public static class ProcessedActPosition {
+        UUID id;
+        ShipmentDto shipment;
+        String containerNumber;
+        PlanBatchDto planBatch;
+        TankerloadPositionDto tankerloadPosition;
+        InventoryPositionDto inventoryPositionSurplus;
+        BigDecimal value;
+        String customsCargoDeclaration;
+        String previousActNumber;
+        LocalDate previousActDate;
+        ProcessedAct act;
+    }
+}

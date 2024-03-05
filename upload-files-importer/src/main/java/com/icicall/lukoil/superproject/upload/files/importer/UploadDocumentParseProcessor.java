@@ -80,6 +80,7 @@ public class UploadDocumentParseProcessor {
                 parsingResultBuilder.withStatus(UploadDocumentEventStatus.PARSING_ERROR);
             } else {
                 parsingResultBuilder.addInfo(filesImporterMessagesBundle.getString("successfullyParsed"));
+                parsingResultBuilder.withStatus(UploadDocumentEventStatus.PARSED);
             }
             return parsingResultBuilder.withObject(parsingResult.getResult()).build();
         } else {

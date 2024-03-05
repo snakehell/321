@@ -256,4 +256,10 @@ public class TransshipmentActUploadDto implements UploadDocumentContentDto {
      */
     @TemplateField(value = Fields.uomCode)
     String uomCode;
+
+    /**
+     * Подобрать отгрузки по FIFO.
+     */
+    @TemplateField(Fields.enabledFifo)
+    String enabledFifo;
 }

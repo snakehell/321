@@ -13,8 +13,10 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -31,6 +33,7 @@ public class UploadDocumentEventService {
     UploadDocumentEventsQuery uploadDocumentEventsQuery;
     UploadDocumentContents uploadDocumentContents;
     UploadDocumentContentMapper uploadDocumentContentMapper;
+    UploadDocumentEventMapper uploadDocumentEventMapper;
     ApplicationEventPublisher publisher;
 
     public List<UploadDocumentEventDto> getAll(SearchCriteria searchCriteria) {
@@ -54,6 +57,20 @@ public class UploadDocumentEventService {
     @Transactional
     public UploadDocumentEvent save(UploadDocumentEvent event) {
         return uploadDocumentEvents.add(event);
+    }
+
+    @Transactional
+    public void save(UploadDocumentEventDto event, Collection<? extends UploadDocumentContentDto> fileContent) {
+        UploadDocumentEvent savedEvent = uploadDocumentEvents.add(uploadDocumentEventMapper.mapToEntity(event));
+
+        if (!CollectionUtils.isEmpty(fileContent)) {
+            fileContent.stream()
+                    .map(uploadDocumentContentMapper::mapToEntity)
+                    .forEach(f -> {
+                        f.setUploadDocumentEvent(savedEvent);
+                        uploadDocumentContents.add(f);
+                    });
+        }
     }
 
     public void saveUploadedFile(UploadDocumentEventDto uploadDocumentEventDto, byte[] content) {

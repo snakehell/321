@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts;
+package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.lukoil.superproject.application.materialtechnicalresources.MaterialTechnicalResourceService;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
@@ -62,11 +62,12 @@ public class TransshipmentActDataConverter {
                         .onlyActive(true)
                         .build())
                 .orElse(null));
+        Cache<String, RouteNode> routeNodes = new Cache<>(code -> routeNodeService.findByCode(code).orElse(null));
         Cache<String, MaterialTechnicalResource> materials =
                 new Cache<>(code -> mtrService.findByCode(code).orElse(null));
 
         return transshipmentActUploadDtos.stream()
-                .map(dto -> convertDto(dto, uoms, shipmentConditions, transportHubUnits, ports, materials))
+                .map(dto -> convertDto(dto, uoms, shipmentConditions, transportHubUnits, ports, routeNodes, materials))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
     }
@@ -76,10 +77,20 @@ public class TransshipmentActDataConverter {
                                             Cache<String, ShipmentCondition> shipmentConditions,
                                             Cache<Pair<RouteNode, String>, RouteNode> transportHubUnits,
                                             Cache<String, RouteNode> ports,
+                                            Cache<String, RouteNode> routeNodes,
                                             Cache<String, MaterialTechnicalResource> materials) {
-        if (!StringUtils.hasText(dto.getVehicleNumber())
+        boolean enabledFifo = Boolean.parseBoolean(dto.getEnabledFifo());
+
+        boolean strictSelectionFailed = !enabledFifo
+                && !StringUtils.hasText(dto.getVehicleNumber())
                 && !StringUtils.hasText(dto.getWaybillNumber())
-                && !StringUtils.hasText(dto.getDrainActDate())) {
+                && !StringUtils.hasText(dto.getDrainActDate());
+
+        boolean fifoSelectionFailed = enabledFifo
+                && !StringUtils.hasText(dto.getCustomsCargoDeclaration())
+                && !StringUtils.hasText(dto.getLoadingActDate());
+
+        if (strictSelectionFailed || fifoSelectionFailed) {
             log.debug("Empty string #{}", dto.getLineNumber());
             return null;
         }
@@ -121,9 +132,20 @@ public class TransshipmentActDataConverter {
                                         : drainActDate)
                                 .build()));
 
-        Optional<RouteNode> loadingTransshipmentPoint = shipment.map(Shipment::getDestinationStation)
-                .filter(ds -> loadingShipmentCondition.isPresent())
-                .flatMap(ds -> transportHubUnits.find(Pair.of(ds, loadingShipmentCondition.get().getCode())));
+        Optional<RouteNode> loadingTransshipmentPoint = Optionals.firstNonEmpty(
+                () -> Optional.ofNullable(strip(dto.getTransshipmentPointCode()))
+                        .flatMap(routeNodes::find),
+                () -> shipment.map(Shipment::getDestinationStation)
+                        .filter(ds -> loadingShipmentCondition.isPresent())
+                        .flatMap(ds -> transportHubUnits.find(Pair.of(ds, loadingShipmentCondition.get().getCode()))));
+
+        Optional<RouteNode> loadingTransshipmentPointToReceipt = Optional.ofNullable(dto.getTransshipmentPointCode())
+                .map(this::strip)
+                .filter(p -> enabledFifo)
+                .filter(p -> drainShipmentCondition.isPresent())
+                .flatMap(routeNodes::find)
+                .flatMap(p -> transportHubUnits.find(Pair.of(p, drainShipmentCondition.get().getCode())));
+
         Optional<RouteNode> loadingDestinationPoint = Optional.ofNullable(dto.getDestinationPortCode())
                 .map(this::strip)
                 .flatMap(ports::find);
@@ -132,10 +154,15 @@ public class TransshipmentActDataConverter {
                 .or(() -> shipment.map(Shipment::getMaterialTechnicalResource));
 
         LocalDate cargoManifestStampDate = ConversionUtils.convertUploadedToDate(dto.getCargoManifestStampDate());
+
+        LocalDate loadingOrderDate = ConversionUtils.convertUploadedToDate(dto.getLoadingInstructionDate());
+        String loadingOrderNumber = strip(dto.getLoadingInstruction());
+
         String tankerName = extractTankerName(dto);
 
         return TransshipmentActData.builder()
                 .dto(dto)
+                .enabledFifo(enabledFifo)
                 .shipment(shipment.orElse(null))
                 .shipmentCondition(shipmentCondition.orElse(null))
                 .tonUom(tonUom.orElse(null))
@@ -149,10 +176,14 @@ public class TransshipmentActDataConverter {
                 .loadingActAmount(loadingActAmount.orElse(null))
                 .loadingShipmentCondition(loadingShipmentCondition.orElse(null))
                 .loadingTransshipmentPoint(loadingTransshipmentPoint.orElse(null))
+                .loadingTransshipmentPointToReceipt(loadingTransshipmentPointToReceipt.orElse(null))
                 .loadingDestinationPoint(loadingDestinationPoint.orElse(null))
                 .loadingMaterial(loadingMaterial.orElse(null))
                 .cargoManifestStampDate(cargoManifestStampDate)
+                .loadingOrderDate(loadingOrderDate)
+                .loadingOrderNumber(loadingOrderNumber)
                 .tankerName(tankerName)
+                .loadingVehicleNumber(strip(dto.getLoadingVehicleNumber()))
                 .build();
     }
 
