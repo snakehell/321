@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.shippingdocuments;
 
+import com.icicall.lukoil.superproject.domain.main.utils.AudClass;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,6 +25,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "shipping_document_codes")
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+@AudClass(technical = true)
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)

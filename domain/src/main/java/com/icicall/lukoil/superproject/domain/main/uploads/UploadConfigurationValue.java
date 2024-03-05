@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.uploads;
 
+import com.icicall.lukoil.superproject.domain.main.utils.AudClass;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -17,6 +18,7 @@ import java.util.UUID;
 
 @Entity
 @Audited
+@AudClass(technical = true)
 @Table(name = "upload_configuration_values")
 @Data
 @NoArgsConstructor
