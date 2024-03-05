@@ -26,6 +26,15 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.uploads.DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ORDERS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECEIPTS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECONCILIATION;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_SERVICE;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_SERVICE_PAYMENTS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_TARIFF_SECTIONS;
 import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_IN_BYTES;
 
 @Component
@@ -47,6 +56,22 @@ public class DocumentUploaderPopupManager {
     DataType dataType;
     @Getter
     List<UploadResult.Message> processingMessages;
+    List<DataType> availableDataTypes;
+
+    public List<DataType> getAvailableDataTypes() {
+        if (availableDataTypes == null) {
+            availableDataTypes = List.of(TN_ORDERS,
+                    TN_TARIFF_SECTIONS,
+                    TN_SERVICE,
+                    TN_SERVICE_PAYMENTS,
+                    TN_PAYMENT_DOCUMENT,
+                    TN_MPDOC,
+                    TN_ROUTE_TELEGRAM_RECEIPTS,
+                    TN_ROUTE_TELEGRAM_RECONCILIATION,
+                    MIGRATION_TRANSSHIPMENT_ACT_UPLOADS);
+        }
+        return availableDataTypes;
+    }
 
     public void upload() {
         if (file.getSize() > MAX_FILE_SIZE_IN_BYTES) {

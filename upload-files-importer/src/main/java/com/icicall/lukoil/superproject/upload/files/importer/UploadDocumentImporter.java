@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.upload.files.importer;
 
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContentMapper;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentContents;
+import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventMapper;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;

@@ -45,4 +45,6 @@ public class TransshipmentActSearchCriteria {
     Boolean transshipmentFromShipment;
     String username;
     Collection<UUID> previousActIds;
+    Collection<String> customsCargoDeclarations;
+    String vehicleNumber;
 }

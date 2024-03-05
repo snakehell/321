@@ -23,10 +23,19 @@ import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnTar
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnTariffSection;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.transshipment.TransshipmentActUpload;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
 import org.mapstruct.SubclassExhaustiveStrategy;
 import org.mapstruct.SubclassMapping;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
+import static com.icicall.lukoil.superproject.application.uploads.UploadDocumentContentMapper.MethodNames.CONVERT_TO_INSTANT;
 
 @Mapper(subclassExhaustiveStrategy = SubclassExhaustiveStrategy.RUNTIME_EXCEPTION)
 public abstract class UploadDocumentContentMapper {
@@ -44,6 +53,11 @@ public abstract class UploadDocumentContentMapper {
     @SubclassMapping(source = TransshipmentActUpload.class, target = TransshipmentActUploadDto.class)
     public abstract UploadDocumentContentDto mapToDto(UploadDocumentContent entity);
 
+    @Mapping(target = "processingStatus.status", source = "processingStatus")
+    @Mapping(target = "processingStatus.timestamp",
+            source = "processingTimestamp",
+            qualifiedByName = CONVERT_TO_INSTANT)
+    @Mapping(target = "processingStatus.description", source = "processingDescription")
     @SubclassMapping(source = ServicePaymentDto.class, target = TnServicePayment.class)
     @SubclassMapping(source = OrderDto.class, target = TnOrder.class)
     @SubclassMapping(source = PaymentAssignmentDocumentDto.class, target = TnPaymentAssignmentDocument.class)
@@ -55,4 +69,17 @@ public abstract class UploadDocumentContentMapper {
     @SubclassMapping(source = RouteTelegramReconciliationDto.class, target = TnRouteTelegramReconciliation.class)
     @SubclassMapping(source = TransshipmentActUploadDto.class, target = TransshipmentActUpload.class)
     public abstract UploadDocumentContent mapToEntity(UploadDocumentContentDto dto);
+
+    @Named(CONVERT_TO_INSTANT)
+    Instant convertToInstant(LocalDateTime localDateTime) {
+        if (localDateTime != null) {
+            return Instant.from(localDateTime.atZone(ZoneId.systemDefault()));
+        }
+        return null;
+    }
+
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    static final class MethodNames {
+        static final String CONVERT_TO_INSTANT = "convertToInstant";
+    }
 }

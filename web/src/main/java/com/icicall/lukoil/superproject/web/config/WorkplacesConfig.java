@@ -76,11 +76,25 @@ public class WorkplacesConfig {
                 .build();
     }
 
+    /**
+     * Загрузчик файлов.
+     */
     @Bean
     public Workplace documentsUploaderWorkplace() {
         return Workplace.builder()
                 .id("main.filesLoading")
                 .path("/filesloading/filesLoading.xhtml")
+                .build();
+    }
+
+    /**
+     * Загрузка актов перевалки.
+     */
+    @Bean
+    public Workplace transshipmentActsDataProcessingWorkplace() {
+        return Workplace.builder()
+                .id("main.transshipmentActsDataProcessing")
+                .path("/filesloading/transshipmentActsDataProcessing.xhtml")
                 .build();
     }
 

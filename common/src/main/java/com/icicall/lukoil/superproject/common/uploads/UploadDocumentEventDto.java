@@ -59,8 +59,10 @@ public class UploadDocumentEventDto {
         return joiner.toString();
     }
 
+    //TODO: get rid specific dataType check
     public boolean isReimportAvailable() {
         return status == UploadDocumentEventStatus.PROCESSING_ERROR
-                && !suspended;
+                && !suspended
+                && dataType != DataType.TRANSSHIPMENT_ACT_UPLOADS;
     }
 }

@@ -217,7 +217,7 @@ public abstract class ExcelPoiParser extends AbstractParser {
         return Optional.of(pattern)
                 .map(p -> findInText(pattern, group, text))
                 .filter(StringUtils::hasText)
-                .map(StringUtils::trimAllWhitespace);
+                .map(StringUtils::trimWhitespace);
     }
 
     private String findInText(String pattern, int group, String text) {

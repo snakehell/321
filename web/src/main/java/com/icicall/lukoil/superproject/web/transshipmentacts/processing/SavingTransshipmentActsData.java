@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts;
+package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -53,5 +53,9 @@ public class SavingTransshipmentActsData {
 
     public static SavingTransshipmentActsData of(Operation operation) {
         return new SavingTransshipmentActsData(operation);
+    }
+
+    public boolean isEmpty() {
+        return acts.isEmpty();
     }
 }

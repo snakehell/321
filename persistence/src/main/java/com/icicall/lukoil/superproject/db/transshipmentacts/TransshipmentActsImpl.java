@@ -274,6 +274,19 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                     TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.in(searchCriteria.getDestinationPointIds()));
         }
 
+        if (!CollectionUtils.isEmpty(searchCriteria.getCustomsCargoDeclarations())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
+                    select(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
+                            .from(TRANSSHIPMENT_ACT_POSITIONS)
+                            .where(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION.in(
+                                        searchCriteria.getCustomsCargoDeclarations())
+                                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)))));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.NUMBER.equalIgnoreCase(searchCriteria.getNumber().strip()));
+        }
+
         return condition;
     }
 

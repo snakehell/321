@@ -237,4 +237,10 @@ public class TransshipmentActUpload extends UploadDocumentContent {
      */
     @Column(name = "uom_code")
     String uomCode;
+
+    /**
+     * Подобрать отгрузки по FIFO.
+     */
+    @Column(name = "enabled_fifo")
+    String enabledFifo;
 }

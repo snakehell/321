@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts;
+package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
@@ -25,6 +25,8 @@ public class TransshipmentActData {
     @Getter
     TransshipmentActUploadDto dto;
     @Getter
+    boolean enabledFifo;
+    @Getter
     Shipment shipment;
     @Getter
     ShipmentCondition shipmentCondition;
@@ -44,12 +46,20 @@ public class TransshipmentActData {
     BigDecimal loadingActAmount;
     ShipmentCondition loadingShipmentCondition;
     RouteNode loadingTransshipmentPoint;
+    @Getter
+    RouteNode loadingTransshipmentPointToReceipt;
     RouteNode loadingDestinationPoint;
     MaterialTechnicalResource loadingMaterial;
     @Getter
     LocalDate cargoManifestStampDate;
     @Getter
     String tankerName;
+    @Getter
+    String loadingVehicleNumber;
+    @Getter
+    LocalDate loadingOrderDate;
+    @Getter
+    String loadingOrderNumber;
     @Getter
     TransshipmentAct existedDispatch;
 
