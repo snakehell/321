@@ -30,6 +30,9 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsLatestAdditionalAgreementView.MAX_ADDITIONAL_AGREEMENT_NUMBER;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsLatestAdditionalAgreementView.buildAdditionalAgreementCondition;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsLatestAdditionalAgreementView.buildAdditionalAgreementInfo;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.not;
@@ -71,6 +74,7 @@ public class ContractsImpl implements Contracts {
     @Override
     public Collection<Contract> getAll(@NonNull ContractSearchCriteria searchCriteria) {
         val allPositionDeletedQuery = buildDeletedPositionsStatus(CONTRACTS.ID);
+        val additionalAgreementInfo = buildAdditionalAgreementInfo();
 
         val query = jooq.create()
                 .select()
@@ -78,12 +82,16 @@ public class ContractsImpl implements Contracts {
                 .join(COUNTERPARTIES)
                     .on(CONTRACTS.CUSTOMER_ID.eq(COUNTERPARTIES.ID))
                 .outerApply(allPositionDeletedQuery)
-                .where(buildCondition(searchCriteria, allPositionDeletedQuery));
+                .outerApply(additionalAgreementInfo)
+                .where(buildCondition(searchCriteria,
+                        allPositionDeletedQuery,
+                        additionalAgreementInfo.field(MAX_ADDITIONAL_AGREEMENT_NUMBER)));
         return jooq.fetch(query, Contract.class);
     }
 
     private Condition buildCondition(ContractSearchCriteria searchCriteria,
-                                     Select<? extends Record> allPositionDeletedQuery) {
+                                     Select<? extends Record> allPositionDeletedQuery,
+                                     Field<String> maxAdditionalAgreementNumber) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getNumberTemplate())) {
@@ -138,6 +146,8 @@ public class ContractsImpl implements Contracts {
         if (searchCriteria.isSkipDeleted()) {
             condition = condition.and(not(allPositionDeletedQuery.field("is_all_deleted", Boolean.class)));
         }
+
+        condition = condition.and(buildAdditionalAgreementCondition(searchCriteria, maxAdditionalAgreementNumber));
 
         return condition;
     }

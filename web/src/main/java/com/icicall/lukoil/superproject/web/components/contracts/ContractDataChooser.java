@@ -18,6 +18,11 @@ import java.util.UUID;
 public class ContractDataChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.contracts.ContractDataChooser";
 
+    public void init() {
+        setOnlyActiveSign(true);
+        setDisplayLatestAgreement(true);
+    }
+
     public ContractSearchCriteria getSearchCriteria(String username) {
         CounterpartyDto customer = getCustomer();
 
@@ -35,6 +40,7 @@ public class ContractDataChooser extends UINamingContainer {
                 .tradeDocumentTypes(getDocumentTypes())
                 .cargoType(getCargoType())
                 .skipDeleted(isSkipDeletedPositions())
+                .displayLatestAgreement(getDisplayLatestAgreement())
                 .onlyActive(getOnlyActiveSign())
                 .searchBySupplyDirection(searchBySupplyDirection());
 
@@ -138,6 +144,14 @@ public class ContractDataChooser extends UINamingContainer {
         return (boolean) getAttributes().get("skipDeletedPositions");
     }
 
+    public boolean getDisplayLatestAgreement() {
+        return (boolean) getStateHelper().eval(PropertyKeys.displayLatestAgreement, true);
+    }
+
+    public void setDisplayLatestAgreement(boolean displayLatestVersion) {
+        getStateHelper().put(PropertyKeys.displayLatestAgreement, displayLatestVersion);
+    }
+
     public boolean getOnlyActiveSign() {
         return (boolean) getStateHelper().eval(PropertyKeys.onlyActive, true);
     }
@@ -162,6 +176,7 @@ public class ContractDataChooser extends UINamingContainer {
         documentTypes,
         cargoType,
         period,
+        displayLatestAgreement,
         onlyActive,
         salesPlace,
         searchBySupplyDirection

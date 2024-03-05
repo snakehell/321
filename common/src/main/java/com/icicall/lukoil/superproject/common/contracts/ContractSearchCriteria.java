@@ -38,6 +38,11 @@ public class ContractSearchCriteria {
     boolean onlyActive;
 
     /**
+     * Признак, указывающий на необходимость поиска контракта с последним номером доп. соглашения.
+     */
+    boolean displayLatestAgreement;
+
+    /**
      * Метод проверяет, можно ли создавать условие по датам при выборке контрактов.
      */
     public boolean canBeCreatedConditionByDate() {
