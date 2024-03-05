@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.domain.main.currencies.Currency;
 import com.icicall.lukoil.superproject.domain.main.enums.Unit;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
+import com.icicall.lukoil.superproject.domain.main.utils.AudClass;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -30,6 +31,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "tariffs")
 @Audited
+@AudClass(technical = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter

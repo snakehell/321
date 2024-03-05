@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.domain.main.transshipmentacts.integratio
 
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
+import com.icicall.lukoil.superproject.domain.main.utils.AudClass;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -31,6 +32,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "st_transshipment_act_positions")
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+@AudClass(technical = true, hidden = true)
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)

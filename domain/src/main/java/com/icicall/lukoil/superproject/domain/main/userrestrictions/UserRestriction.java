@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.userrestrictions;
 
+import com.icicall.lukoil.superproject.domain.main.utils.AudClass;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -23,6 +24,7 @@ import java.util.List;
 @Entity
 @Table(name = "user_restrictions")
 @Audited
+@AudClass(technical = true)
 @Data
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)

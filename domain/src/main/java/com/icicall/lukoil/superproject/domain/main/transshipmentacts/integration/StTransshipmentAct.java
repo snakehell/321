@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.domain.main.transshipmentacts.integratio
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
+import com.icicall.lukoil.superproject.domain.main.utils.AudClass;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -35,6 +36,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "st_transshipment_acts")
 @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+@AudClass(technical = true, hidden = true)
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
