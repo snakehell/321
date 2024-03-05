@@ -35,7 +35,7 @@
                        label="#{cc.attrs.label}"
                        clearSearchResultBeforePopupOpen="true"
                        searchAction="#{contractChooserManager.search(cc.getSearchCriteria())}"
-                       beforePopupOpen="#{cc.setOnlyActiveSign(true)}"
+                       beforePopupOpen="#{cc.init()}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        eagerLoading="#{not empty cc.attrs.customer}"
                        required="#{cc.attrs.required}"
@@ -88,7 +88,17 @@
                     <i:inputText value="#{cc.customerNameTemplate}"
                                  label="#{applicationBundle['counterparty']}"
                                  disabled="#{not empty cc.attrs.customer}"
-                                 styleClass="col s12 m4"/>
+                                 styleClass="col s12 m8"/>
+
+                    <i:selectOneMenu value="#{cc.displayLatestAgreement}"
+                                     label="#{applicationBundle['contractVersion']}"
+                                     styleClass="col s12 m4">
+                        <f:selectItem itemLabel=""
+                                      itemValue="false"/>
+                        <f:selectItem itemLabel="#{applicationBundle['latestAdditionalAgreement']}"
+                                      itemValue="true"/>
+                    </i:selectOneMenu>
+
 
                     <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                                        var="ContractType"/>
@@ -105,7 +115,7 @@
 
                     <i:selectBooleanCheckbox value="#{cc.onlyActiveSign}"
                                              label="#{applicationBundle['onlyActive']}"
-                                             styleClass="col s12 m2"/>
+                                             styleClass="col s12 m4"/>
                 </div>
             </i:chooser>
         </div>

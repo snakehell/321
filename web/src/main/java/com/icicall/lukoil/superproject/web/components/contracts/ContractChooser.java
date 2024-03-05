@@ -16,6 +16,11 @@ import java.util.List;
 public class ContractChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.contracts.ContractChooser";
 
+    public void init() {
+        setOnlyActiveSign(true);
+        setDisplayLatestAgreement(true);
+    }
+
     public ContractSearchCriteria getSearchCriteria() {
         CounterpartyDto customer = getCustomer();
 
@@ -31,6 +36,7 @@ public class ContractChooser extends UINamingContainer {
                 .tradeDocumentTypes(getDocumentTypes())
                 .division(getDivision())
                 .skipDeleted(isSkipDeletedPositions())
+                .displayLatestAgreement(getDisplayLatestAgreement())
                 .onlyActive(getOnlyActiveSign());
 
         YearMonth period = getPeriod();
@@ -125,6 +131,14 @@ public class ContractChooser extends UINamingContainer {
         return (boolean) getAttributes().get("skipDeletedPositions");
     }
 
+    public boolean getDisplayLatestAgreement() {
+        return (boolean) getStateHelper().eval(PropertyKeys.displayLatestAgreement, true);
+    }
+
+    public void setDisplayLatestAgreement(boolean displayLatestVersion) {
+        getStateHelper().put(PropertyKeys.displayLatestAgreement, displayLatestVersion);
+    }
+
     public boolean getOnlyActiveSign() {
         return (boolean) getStateHelper().eval(PropertyKeys.onlyActive, true);
     }
@@ -143,6 +157,7 @@ public class ContractChooser extends UINamingContainer {
         documentTypes,
         division,
         period,
+        displayLatestAgreement,
         onlyActive
     }
 }

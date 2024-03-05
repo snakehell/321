@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
@@ -27,6 +28,9 @@ import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsLatestAdditionalAgreementView.MAX_ADDITIONAL_AGREEMENT_NUMBER;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsLatestAdditionalAgreementView.buildAdditionalAgreementCondition;
+import static com.icicall.lukoil.superproject.db.contracts.ContractsLatestAdditionalAgreementView.buildAdditionalAgreementInfo;
 import static com.icicall.lukoil.superproject.db.tables.SalesPlacesSupplyDirections.SALES_PLACES_SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -38,11 +42,14 @@ import static org.jooq.impl.DSL.noCondition;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ContractDataQueryImpl implements ContractDataQuery {
+
     Jooq jooq;
 
     @Override
     public List<ContractDataDto> perform(ContractSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+        val additionalAgreementInfo = buildAdditionalAgreementInfo();
+
         return jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(
@@ -80,7 +87,10 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                 .leftJoin(SALES_PLACES_SUPPLY_DIRECTIONS)
                     .on(SALES_PLACES_SUPPLY_DIRECTIONS.SUPPLY_DIRECTION_ID
                             .eq(CONTRACT_POSITION_INCOTERMS.SUPPLY_DIRECTION_ID))
-                .where(buildCondition(searchCriteria, availableMtrClasses))
+                .outerApply(additionalAgreementInfo)
+                .where(buildCondition(searchCriteria,
+                        availableMtrClasses,
+                        additionalAgreementInfo.field(MAX_ADDITIONAL_AGREEMENT_NUMBER)))
                 .orderBy(CONTRACTS.FULL_NUMBER.desc(), CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.desc())
                 .fetch(r -> ContractDataDto.builder()
                         .contractId(r.get(CONTRACTS.ID))
@@ -103,7 +113,8 @@ public class ContractDataQueryImpl implements ContractDataQuery {
     }
 
     private Condition buildCondition(ContractSearchCriteria searchCriteria,
-                                     Table<? extends Record> availableMtrClasses) {
+                                     Table<? extends Record> availableMtrClasses,
+                                     Field<String> maxAdditionalAgreementNumber) {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getNumberTemplate())) {
@@ -159,6 +170,8 @@ public class ContractDataQueryImpl implements ContractDataQuery {
             condition = condition.and(SALES_PLACES_SUPPLY_DIRECTIONS.SALES_PLACE_ID
                     .eq(searchCriteria.getSalesPlaceId()));
         }
+
+        condition = condition.and(buildAdditionalAgreementCondition(searchCriteria, maxAdditionalAgreementNumber));
 
         return condition;
     }
