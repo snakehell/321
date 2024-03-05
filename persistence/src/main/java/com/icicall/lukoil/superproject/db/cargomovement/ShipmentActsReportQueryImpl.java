@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -37,19 +38,21 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.groupConcatDistinct;
@@ -66,6 +69,7 @@ import static org.jooq.impl.DSL.when;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
     private static final Field<UUID> SHIPMENT_ID = field("SHIPMENT_ID", UUID.class);
+
     Jooq jooq;
 
     @Override
@@ -76,22 +80,22 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val receiptInfo = buildReceiptInfo();
         val cargoTypeConverter = new CargoTypeConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
+        val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(SHIPMENTS.ID,
+                        SHIPMENTS.TANKER_ID,
                         SHIPMENT_CONDITIONS.ID,
                         SHIPMENT_CONDITIONS.CODE,
                         SHIPMENT_CONDITIONS.NAME,
                         SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE,
-                        TANKERS.ID,
                         SHIPMENTS.WAYBILL_NUMBER,
                         SHIPMENTS.SHIPMENT_DATE,
                         availableMtrClasses.field(CARGO_TYPE),
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         SHIPMENTS.WEIGHT,
-                        SHIPMENTS.VEHICLE_NUMBER,
                         SHIPMENTS.CCD,
                         SHIPMENTS.ROUTE_TELEGRAM_NUMBER,
                         destinationPoint.ID,
@@ -104,18 +108,24 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         receiptInfo.field(RECEIPT_VALUE).as(RECEIPT_VALUE),
                         receiptInfo.field(CHILD_DOCUMENTS),
                         receiptInfo.field(MIN_CHILD_DOCUMENT_DATE),
-                        receiptInfo.field(MAX_CHILD_DOCUMENT_DATE))
+                        receiptInfo.field(MAX_CHILD_DOCUMENT_DATE),
+                        coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER))
                 .from(SHIPMENTS)
-                .join(SHIPMENT_CONDITIONS).on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
-                .leftJoin(TANKERS).on(SHIPMENTS.TANKER_ID.eq(TANKERS.ID))
-                .join(MATERIAL_TECHNICAL_RESOURCES).on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+                .join(SHIPMENT_CONDITIONS)
+                    .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .join(MATERIAL_TECHNICAL_RESOURCES)
+                    .on(SHIPMENTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
-                .join(departurePoint).on(SHIPMENTS.DEPARTURE_STATION_ID.eq(departurePoint.ID))
-                .join(destinationPoint).on(SHIPMENTS.DESTINATION_STATION_ID.eq(destinationPoint.ID))
-                .join(COUNTERPARTIES).on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
+                .join(departurePoint)
+                    .on(SHIPMENTS.DEPARTURE_STATION_ID.eq(departurePoint.ID))
+                .join(destinationPoint)
+                    .on(SHIPMENTS.DESTINATION_STATION_ID.eq(destinationPoint.ID))
+                .join(COUNTERPARTIES)
+                    .on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
                 .leftJoin(receiptInfo)
-                .on(receiptInfo.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
+                    .on(receiptInfo.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
+                .outerApply(tankerName)
                 .where(buildCondition(searchCriteria, availableMtrClasses))
                 .fetch(r -> {
                     BigDecimal volume = r.get(SHIPMENTS.WEIGHT);
@@ -137,7 +147,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .id(r.get(SHIPMENTS.ID))
                             .dataType(ReportDataType.SHIPMENT)
                             .shipmentCondition(buildShipmentCondition(r, transportationTypeConverter))
-                            .tankerId(r.get(TANKERS.ID))
+                            .tankerId(r.get(SHIPMENTS.TANKER_ID))
                             .number(r.get(SHIPMENTS.WAYBILL_NUMBER))
                             .date(r.get(SHIPMENTS.SHIPMENT_DATE))
                             .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))
@@ -145,7 +155,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
                             .operation(Operation.DISPATCH)
                             .volume(volume)
-                            .vehicleNumber(r.get(SHIPMENTS.VEHICLE_NUMBER))
+                            .vehicleNumber(r.get(VEHICLE_NUMBER))
                             .operationPoint(buildRouteNode(r, destinationPoint))
                             .shipmentPoint(buildRouteNode(r, departurePoint))
                             .destinationPoint(buildRouteNode(r, destinationPoint))

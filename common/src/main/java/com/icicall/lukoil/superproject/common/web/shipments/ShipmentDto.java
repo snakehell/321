@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.shipments;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.SalesMarket;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -45,4 +46,5 @@ public class ShipmentDto implements Serializable, Identifiable<UUID> {
     String certificateOfQuality;
     String ticketCode;
     String routeTelegramNumber;
+    TankerDto tanker;
 }

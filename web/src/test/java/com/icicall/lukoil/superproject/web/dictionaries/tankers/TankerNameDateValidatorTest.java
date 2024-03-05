@@ -15,24 +15,24 @@ public class TankerNameDateValidatorTest {
     @Test
     public void givenEmptyTankerNames_whenValidate_thenReturnError() {
         // Given
-        var validatorWithEmptyTankerNames =
-                TankerNameDateValidatorTestHelper.getTankerNameDateValidator(Collections.emptyList());
         var errorMsg = "tankerNamesCannotBeEmpty";
+        var validator =
+                TankerNameDateValidatorTestHelper.getTankerNameDateValidator(Collections.emptyList());
 
         // When
-        var validTankerNameDates = validatorWithEmptyTankerNames.isValidTankerNameDates();
+        var validTankerNameDates = validator.isValidTankerNameDates();
 
         // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
     }
 
-    // SINGLE TANKER NAME VALIDATION
+    // Дата ПО = null тогда ОК
     @Test
-    public void givenValidSingleTankerName_whenValidate_thenReturnSuccessStatus() {
+    public void givenSingleTankerNameWithNullTillDate_whenValidate_thenReturnSuccessStatus() {
         // Given
         var date = TankerNameDateValidatorTestHelper.getCurrentDay();
 
-        var tankerNames = TankerNameDateValidatorTestHelper.getSingleTankerNames(date, date);
+        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames(1, date);
         var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
 
         // When
@@ -42,41 +42,29 @@ public class TankerNameDateValidatorTest {
         Assertions.assertFalse(validTankerNameDates.isFailure());
     }
 
+    // Дата ПО != null тогда ошибка
     @Test
-    public void givenValidSingleTankerNameWithoutTillDate_whenValidate_thenReturnSuccessStatus() {
+    public void givenSingleTankerNameWithNotNullTillDate_whenValidate_thenReturnError() {
         // Given
-        var sinceDate = TankerNameDateValidatorTestHelper.getCurrentDay();
+        var date = TankerNameDateValidatorTestHelper.getCurrentDay();
 
-        var tankerNames = TankerNameDateValidatorTestHelper.getSingleTankerNames(sinceDate, null);
+        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames(1, date);
+        var activeTankerName = tankerNames.get(0);
+        activeTankerName.setTillDate(LocalDate.now().plusDays(1));
+
         var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
+        var errorMsg = "invalidActiveTankerNameWithFilledTillDate";
 
         // When
         var validTankerNameDates = validator.isValidTankerNameDates();
 
         // Then
-        Assertions.assertFalse(validTankerNameDates.isFailure());
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
     }
 
+    // Дата ПО у активного наименования = null тогда ОК
     @Test
-    public void givenSingleTankerNameWithInvalidDates_whenValidate_thenReturnError() {
-        // Given
-        var sinceDate = TankerNameDateValidatorTestHelper.getCurrentDay();
-        var tillDate = sinceDate.minusDays(1);
-
-        var tankerNames = TankerNameDateValidatorTestHelper.getSingleTankerNames(sinceDate, tillDate);
-        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
-        var errorMsg = "invalidTankerNameDates";
-
-        // When
-        var validTankerNameDates = validator.isValidTankerNameDates();
-
-        // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
-    }
-
-    // ACTIVE TANKER NAME VALIDATION
-    @Test
-    public void givenTankerNamesWhereActiveOldAndTillDateNotNull_whenValidate_thenReturnSuccessStatus() {
+    public void givenTankerNamesWhereActiveNameHasNullTillDate_whenValidate_thenReturnSuccessStatus() {
         // Given
         var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
         var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
@@ -88,14 +76,16 @@ public class TankerNameDateValidatorTest {
         Assertions.assertFalse(validTankerNameDates.isFailure());
     }
 
+    // Дата ПО у активного наименования != null тогда ошибка
     @Test
-    public void givenTankerNamesWhereActiveOldAndTillDateNull_whenValidate_thenReturnError() {
+    public void givenTankerNamesWhereActiveNameHasFilledTillDate_whenValidate_thenReturnError() {
         // Given
         var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
-        var activeTankerName = TankerNameDateValidatorTestHelper.getActiveTankerName(tankerNames);
-        activeTankerName.setTillDate(null);
 
-        String errorMsg = "invalidActiveTankerNameWithNullTillDate";
+        var activeTankerName = tankerNames.get(0);
+        activeTankerName.setTillDate(activeTankerName.getSinceDate().plusDays(5));
+
+        var errorMsg = "invalidActiveTankerNameWithFilledTillDate";
 
         var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
 
@@ -103,36 +93,14 @@ public class TankerNameDateValidatorTest {
         var validTankerNameDates = validator.isValidTankerNameDates();
 
         // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
     }
 
+    // Дата ПО у исторических наименований != null тогда ОК
     @Test
-    public void givenTankerNamesWhereActiveLastAndTillDateNull_whenValidate_thenReturnSuccessStatus() {
+    public void givenTankerNamesWithFilledTillDateInHistoryName_whenValidate_thenReturnSuccessStatus() {
         // Given
         var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
-        var activeTankerName = TankerNameDateValidatorTestHelper.getActiveTankerName(tankerNames);
-        activeTankerName.setSinceDate(LocalDate.now().plusDays(3));
-        activeTankerName.setTillDate(null);
-
-        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
-
-        // When
-        var validTankerNameDates = validator.isValidTankerNameDates();
-
-        // Then
-        Assertions.assertFalse(validTankerNameDates.isFailure());
-    }
-
-    @Test
-    public void givenTankerNamesWhereActiveTankerNameLastAndTillDateNotNull_whenValidate_thenReturnSuccessStatus() {
-        // Given
-        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
-        var activeTankerName = TankerNameDateValidatorTestHelper.getActiveTankerName(tankerNames);
-
-        var date = TankerNameDateValidatorTestHelper.getCurrentDay().plusDays(3);
-        activeTankerName.setSinceDate(date);
-        activeTankerName.setTillDate(date);
-
         var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
 
         // When
@@ -142,17 +110,36 @@ public class TankerNameDateValidatorTest {
         Assertions.assertFalse(validTankerNameDates.isFailure());
     }
 
-    // TANKER NAME LIST ELEMENTS VALIDATION
+    // Дата ПО у исторических наименований = null тогда ошибка
+    @Test
+    public void givenTankerNamesWithNullTillDateInHistoryName_whenValidate_thenReturnError() {
+        // Given
+        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
+        var lastHistoryTankerName = tankerNames.get(tankerNames.size() - 1);
+        lastHistoryTankerName.setTillDate(null);
+        var errorMsg = "invalidHistoryTankerNameWithNullTillDate";
+
+        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
+        // When
+        var validTankerNameDates = validator.isValidTankerNameDates();
+
+        // Then
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
+    }
+
+    // Есть одинаковые поля Дата С тогда ошибка
     @Test
     public void givenTankerNamesWhereBothNamesHaveSameSinceDate_whenValidate_thenReturnError() {
         // Given
-        var date = TankerNameDateValidatorTestHelper.getCurrentDay();
+        var date = TankerNameDateValidatorTestHelper.getCurrentDay().minusDays(4);
 
-        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames(2, date, date);
-        var activeTankerName = TankerNameDateValidatorTestHelper.getActiveTankerName(tankerNames);
+        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
+        var activeTankerName = tankerNames.get(0);
 
-        var secondTankerName = tankerNames.get(1);
-        secondTankerName.setSinceDate(activeTankerName.getSinceDate());
+        tankerNames.stream()
+                .filter(tn -> !tn.equals(activeTankerName))
+                .forEach(tankerName -> tankerName.setSinceDate(date));
+
         String errorMsg = "tankerNamesSinceDatesMustBeDifferent";
 
         var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
@@ -161,19 +148,20 @@ public class TankerNameDateValidatorTest {
         var validTankerNameDates = validator.isValidTankerNameDates();
 
         // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
     }
 
+    // Есть одинаковые поля Дата ПО тогда ошибка
     @Test
     public void givenTankerNamesWhereBothNamesHaveSameTillDate_whenValidate_thenReturnError() {
         // Given
-        var date = TankerNameDateValidatorTestHelper.getCurrentDay();
+        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
+        var activeTankerName = tankerNames.get(0);
 
-        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames(2, date, date);
-        var activeTankerName = TankerNameDateValidatorTestHelper.getActiveTankerName(tankerNames);
+        tankerNames.stream()
+                .filter(tn -> !tn.equals(activeTankerName))
+                .forEach(tankerName -> tankerName.setTillDate(LocalDate.now().minusDays(3)));
 
-        var secondTankerName = tankerNames.get(1);
-        secondTankerName.setTillDate(activeTankerName.getTillDate());
         String errorMsg = "tankerNamesTillDatesMustBeDifferent";
 
         var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
@@ -182,94 +170,10 @@ public class TankerNameDateValidatorTest {
         var validTankerNameDates = validator.isValidTankerNameDates();
 
         // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
     }
 
-    @Test
-    public void givenTankerNamesWhereFirstOverlapsSecondByEqualitySinceAndTillDates_whenValidate_thenReturnError() {
-        // Given
-        List<TankerNameDto> tankerNames = new ArrayList<>();
-        var sinceDate = TankerNameDateValidatorTestHelper.getCurrentDay();
-        var tillDate = sinceDate.plusDays(3);
-
-        var first = TankerNameDateValidatorTestHelper.getTankerName("1", sinceDate, tillDate, true);
-        var second = TankerNameDateValidatorTestHelper.getTankerName(
-                "2", first.getTillDate(), first.getTillDate().plusDays(1));
-        tankerNames.add(first);
-        tankerNames.add(second);
-
-        String errorMsg = "tankerNameDatesOverlapped";
-
-        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
-
-        // When
-        var validTankerNameDates = validator.isValidTankerNameDates();
-
-        // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
-    }
-
-    @Test
-    public void givenTankerNamesWhereSecondTankerNameHasInvalidSinceDate_whenValidate_thenReturnError() {
-        // Given
-        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
-        var secondTankerName = tankerNames.get(1);
-        secondTankerName.setSinceDate(secondTankerName.getTillDate().plusDays(10));
-
-        String errorMsg = "invalidTankerNameDates";
-
-        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
-
-        // When
-        var validTankerNameDates = validator.isValidTankerNameDates();
-
-        // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
-    }
-
-    @Test
-    public void givenTankerNamesWhereSecondTankerNameHasInvalidTillDate_whenValidate_thenReturnError() {
-        // Given
-        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
-        var secondTankerName = tankerNames.get(1);
-        secondTankerName.setTillDate(secondTankerName.getSinceDate().minusDays(10));
-
-        String errorMsg = "invalidTankerNameDates";
-
-        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
-
-        // When
-        var validTankerNameDates = validator.isValidTankerNameDates();
-
-        // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
-    }
-
-    @Test
-    public void givenTankerNamesWhereFirstOverlapsSecond_whenValidate_thenReturnError() {
-        // Given
-        List<TankerNameDto> tankerNames = new ArrayList<>();
-        var sinceDate = TankerNameDateValidatorTestHelper.getCurrentDay();
-        var tillDate = sinceDate.plusDays(3);
-
-        var first = TankerNameDateValidatorTestHelper.getTankerName(
-                "1", sinceDate, tillDate, true);
-        var second = TankerNameDateValidatorTestHelper.getTankerName(
-                "2", first.getTillDate().minusDays(2), first.getTillDate().plusDays(1));
-        tankerNames.add(first);
-        tankerNames.add(second);
-
-        String errorMsg = "tankerNameDatesOverlapped";
-
-        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
-
-        // When
-        var validTankerNameDates = validator.isValidTankerNameDates();
-
-        // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
-    }
-
+    // Период между наименованиями равен 1 дню тогда ОК
     @Test
     public void givenTankerNamesWherePeriodBetweenNamesOneDay_whenValidate_thenReturnSuccessStatus() {
         // Given
@@ -277,12 +181,12 @@ public class TankerNameDateValidatorTest {
 
         var date = TankerNameDateValidatorTestHelper.getCurrentDay();
 
-        var first = TankerNameDateValidatorTestHelper.getTankerName(
-                "1", date, date, true);
-        var second = TankerNameDateValidatorTestHelper.getTankerName(
-                "2", first.getTillDate().minusDays(3), first.getSinceDate().minusDays(1));
-        tankerNames.add(first);
-        tankerNames.add(second);
+        var activeTankerName = TankerNameDateValidatorTestHelper.getTankerName(
+                "1", date, null);
+        var historyTankerName = TankerNameDateValidatorTestHelper.getTankerName(
+                "2", date.minusDays(3), date.minusDays(1));
+        tankerNames.add(activeTankerName);
+        tankerNames.add(historyTankerName);
 
         var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
 
@@ -293,6 +197,7 @@ public class TankerNameDateValidatorTest {
         Assertions.assertFalse(validTankerNameDates.isFailure());
     }
 
+    // Период между наименованиями больше 1 дня тогда ошибка
     @Test
     public void givenTankerNamesWherePeriodBetweenNamesMoreThanOneDay_whenValidate_thenReturnError() {
         // Given
@@ -300,12 +205,12 @@ public class TankerNameDateValidatorTest {
 
         var date = TankerNameDateValidatorTestHelper.getCurrentDay();
 
-        var first = TankerNameDateValidatorTestHelper.getTankerName(
-                "1", date, date, true);
-        var second = TankerNameDateValidatorTestHelper.getTankerName(
-                "2", first.getTillDate().minusDays(3), first.getSinceDate().minusDays(2));
-        tankerNames.add(first);
-        tankerNames.add(second);
+        var activeTankerName = TankerNameDateValidatorTestHelper.getTankerName(
+                "1", date, null);
+        var historyTankerName = TankerNameDateValidatorTestHelper.getTankerName(
+                "2", date.minusDays(3), date.minusDays(2));
+        tankerNames.add(activeTankerName);
+        tankerNames.add(historyTankerName);
 
         String errorMsg = "tankerNameDatesOverlapped";
 
@@ -315,7 +220,80 @@ public class TankerNameDateValidatorTest {
         var validTankerNameDates = validator.isValidTankerNameDates();
 
         // Then
-        Assertions.assertEquals(errorMsg, validTankerNameDates.getMessageFromBundle());
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
+    }
+
+    // Некорректные даты у наименования с признаком активная тогда ошибка
+    @Test
+    public void givenTankerNamesWhereTankerNameWithActiveSignHasInvalidDates_whenValidate_thenReturnError() {
+        // Given
+        var tankerNames = TankerNameDateValidatorTestHelper.getTankerNames();
+        var activeTankerName = tankerNames.get(0);
+        activeTankerName.setSinceDate(LocalDate.now().minusDays(tankerNames.size() + 1));
+        activeTankerName.setTillDate(LocalDate.now().minusDays(tankerNames.size() + 2));
+
+        TankerNameDto nextActiveTankerName = tankerNames.get(1);
+        nextActiveTankerName.setTillDate(null);
+
+        String errorMsg = "invalidTankerNameDates";
+
+        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
+
+        // When
+        var validTankerNameDates = validator.isValidTankerNameDates();
+
+        // Then
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
+    }
+
+    // Даты исторического наименования залезают в период другого наименования,
+    // где актуальное наименование лежит в диапазон предыдущего наименования тогда ошибка
+    @Test
+    public void givenTankerNamesWhereFirstOverlapsSecond_whenValidate_thenReturnError() {
+        // Given
+        List<TankerNameDto> tankerNames = new ArrayList<>();
+        var sinceDate = TankerNameDateValidatorTestHelper.getCurrentDay();
+
+        var activeTankerName = TankerNameDateValidatorTestHelper.getTankerName(
+                "1", sinceDate, null);
+        var historyTankerName = TankerNameDateValidatorTestHelper.getTankerName(
+                "2", sinceDate.minusDays(2), sinceDate.plusDays(1));
+        tankerNames.add(activeTankerName);
+        tankerNames.add(historyTankerName);
+
+        String errorMsg = "tankerNameDatesOverlapped";
+
+        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
+
+        // When
+        var validTankerNameDates = validator.isValidTankerNameDates();
+
+        // Then
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
+    }
+
+    // Даты исторического наименования залезают в период другого наименования,
+    // где Дата С предыдущего наименования равна Дате ПО следующего наименования тогда ошибка
+    @Test
+    public void givenTankerNamesWhereFirstOverlapsSecondByEqualitySinceAndTillDates_whenValidate_thenReturnError() {
+        // Given
+        List<TankerNameDto> tankerNames = new ArrayList<>();
+        var sinceDate = TankerNameDateValidatorTestHelper.getCurrentDay();
+
+        var activeTankerName = TankerNameDateValidatorTestHelper.getTankerName("1", sinceDate, null);
+        var historyTankerName = TankerNameDateValidatorTestHelper.getTankerName("2", sinceDate.minusDays(3), sinceDate);
+        tankerNames.add(activeTankerName);
+        tankerNames.add(historyTankerName);
+
+        String errorMsg = "tankerNameDatesOverlapped";
+
+        var validator = TankerNameDateValidatorTestHelper.getTankerNameDateValidator(tankerNames);
+
+        // When
+        var validTankerNameDates = validator.isValidTankerNameDates();
+
+        // Then
+        Assertions.assertEquals(errorMsg, validTankerNameDates.getBundleKey());
     }
 
     private static class TankerNameDateValidatorTestHelper {
@@ -323,37 +301,23 @@ public class TankerNameDateValidatorTest {
             return new TankerNameDateValidator(tankerNames);
         }
 
-        private static List<TankerNameDto> getSingleTankerNames(LocalDate sinceDate,
-                                                                LocalDate tillDate) {
-            List<TankerNameDto> tankerNames = new ArrayList<>();
-            var activeTankerName = getTankerName("name", sinceDate, tillDate, true);
-            tankerNames.add(activeTankerName);
-
-            return tankerNames;
-        }
-
         private static List<TankerNameDto> getTankerNames() {
-            return getTankerNames(3, getCurrentDay(), getCurrentDay());
+            return getTankerNames(3, getCurrentDay());
         }
 
-        private static List<TankerNameDto> getTankerNames(int quantity,
-                                                          LocalDate sinceDate,
-                                                          LocalDate tillDate) {
+        private static List<TankerNameDto> getTankerNames(int quantity, LocalDate date) {
             List<TankerNameDto> tankerNames = new ArrayList<>();
 
             String name = "name";
 
             for (int i = 0; i < quantity; i++) {
                 if (i == 0) {
-                    var activeTankerName = getTankerName(name, sinceDate, tillDate, true);
+                    var activeTankerName = getTankerName(name, date, null);
                     tankerNames.add(activeTankerName);
                     continue;
                 }
 
-                var localSinceDate = sinceDate.plusDays(i);
-                var localTillDate = tillDate.plusDays(i);
-
-                var tankerName = getTankerName(String.format("%s_%s", name, i), localSinceDate, localTillDate, false);
+                var tankerName = getTankerName(String.format("%s_%s", name, i), date.minusDays(i), date.minusDays(i));
                 tankerNames.add(tankerName);
             }
 
@@ -363,28 +327,12 @@ public class TankerNameDateValidatorTest {
         private static TankerNameDto getTankerName(String name,
                                                    LocalDate sinceDate,
                                                    LocalDate tillDate) {
-            return getTankerName(name, sinceDate, tillDate, false);
-        }
-
-        private static TankerNameDto getTankerName(String name,
-                                                   LocalDate sinceDate,
-                                                   LocalDate tillDate,
-                                                   boolean active) {
             return TankerNameDto.builder()
                     .name(name)
                     .englishName(String.format("%s_en", name))
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
-                    .activeName(active)
                     .build();
-        }
-
-        @SuppressWarnings("all")
-        private static TankerNameDto getActiveTankerName(List<TankerNameDto> tankerNames) {
-            return tankerNames.stream()
-                    .filter(TankerNameDto::isActiveName)
-                    .findFirst()
-                    .get();
         }
 
         private static LocalDate getCurrentDay() {

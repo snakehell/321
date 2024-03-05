@@ -5,6 +5,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -19,7 +22,6 @@ import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.persistence.Version;
-import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -38,6 +40,7 @@ import java.util.List;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Tanker {
+    private static final int DEFAULT_BATCH_SIZE = 5;
 
     /**
      * ID.
@@ -63,8 +66,7 @@ public class Tanker {
     /**
      * Название танкера на английском языке.
      */
-    @Column(name = "name", nullable = false)
-    @NotBlank
+    @Column(name = "name")
     String englishName;
 
     /**
@@ -208,6 +210,8 @@ public class Tanker {
      * Список названий танкера.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "tanker", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<TankerName> tankerNames = new ArrayList<>();
 
     public void setTankerNames(Collection<TankerName> names) {

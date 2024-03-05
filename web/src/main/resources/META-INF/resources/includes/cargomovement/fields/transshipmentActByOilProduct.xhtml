@@ -57,6 +57,7 @@
                              disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields() or cargoMovementEditor.approved}"
                              rendered="#{transshipmentAct.shipmentCondition.transportationType eq TransportationType.WATER}"
                              draft="#{false}"
+                             dateToSearchTankerName="#{transshipmentAct.date}"
                              onChange="onTankerChange()"
                              styleClass="col s12 m6"/>
 
@@ -177,7 +178,7 @@
 
                     <p:column headerText="#{applicationBundle['vehicleNumber']}"
                               styleClass="short-text">
-                        <h:outputText value="#{position.shipment.vehicleNumber}"/>
+                        <h:outputText value="#{tankerNamingHelper.getShipmentTankerName(position.shipment)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['waybillNumber']}"

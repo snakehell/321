@@ -2,12 +2,10 @@ package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
-import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -20,8 +18,6 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Data
 @Builder
@@ -50,15 +46,9 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     @Builder.Default
     List<LoadingInstructionDto> loadingInstructions = new ArrayList<>();
 
-    @Override
-    public String toString() {
-        String tankerName = tanker != null
-                ? tanker.getEnglishName()
-                : null;
-        return Stream.of(loadingOrderPosition,
-                        DateUtils.getDateInterval(shippingDateSince, shippingDateTill),
-                        tankerName)
-                .filter(s -> !StringUtils.isBlank(s))
-                .collect(Collectors.joining(", "));
+    public LocalDate resolveTankerloadDateToTankerName() {
+        return isTransferring()
+                ? getPlanBatchTill().atEndOfMonth()
+                : getShippingDateTill();
     }
 }

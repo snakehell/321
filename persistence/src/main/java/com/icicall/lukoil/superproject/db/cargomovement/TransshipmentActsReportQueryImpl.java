@@ -26,6 +26,7 @@ import com.icicall.lukoil.superproject.db.converters.OperationConverter;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.converters.TransportationTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -57,7 +58,6 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
-import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_ADDITIONAL_DOCS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_AMOUNTS;
@@ -70,6 +70,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VOLUME_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -146,6 +147,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val transportationTypeConverter = new TransportationTypeConverter();
         val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(TRANSSHIPMENT_ACTS.ID);
         val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
+        val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
         val additionalVolumes = buildAdditionalVolume();
         val loadingOrdersInfo = buildLoadingOrdersInfo();
         val stampDatesInfo = buildStampDatesInfo();
@@ -159,7 +161,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         SHIPMENT_CONDITIONS.CODE,
                         SHIPMENT_CONDITIONS.NAME,
                         SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE,
-                        TANKERS.ID,
+                        TRANSSHIPMENT_ACTS.TANKER_ID,
                         TRANSSHIPMENT_ACTS.NUMBER,
                         TRANSSHIPMENT_ACTS.DATE,
                         availableMtrClasses.field(CARGO_TYPE),
@@ -179,7 +181,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         additionalVolumes.field(MASS_GOST),
                         additionalVolumes.field(MASS_GROSS),
                         additionalVolumes.field(BARREL_VOLUME),
-                        coalesce(TANKERS.NAME, TRANSSHIPMENT_ACTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER),
                         transshipmentPoint.ID,
                         transshipmentPoint.CODE,
                         transshipmentPoint.NAME,
@@ -201,6 +202,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS),
                         field(exists(linkedNextTransshipmentActPositions)).as(HAS_LINKED_DOCUMENTS),
                         deletionInfo.field(DELETED),
+                        coalesce(tankerName.field(TANKER_NAME_ENGLISH), TRANSSHIPMENT_ACTS.VEHICLE_NUMBER)
+                                .as(VEHICLE_NUMBER),
                         loadingOrdersInfo.field(LOADING_ORDERS),
                         loadingOrdersInfo.field(MIN_LOADING_ORDER_DATE),
                         loadingOrdersInfo.field(MAX_LOADING_ORDER_DATE),
@@ -208,31 +211,37 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         stampDatesInfo.field(MIN_STAMP_DATE),
                         stampDatesInfo.field(MAX_STAMP_DATE))
                 .from(TRANSSHIPMENT_ACTS)
-                .join(SHIPMENT_CONDITIONS).on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .join(SHIPMENT_CONDITIONS)
+                    .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
-                .join(transshipmentPoint).on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(transshipmentPoint.ID))
+                .join(transshipmentPoint)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(transshipmentPoint.ID))
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .leftJoin(destinationPoint).on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
-                .leftJoin(TANKERS).on(TRANSSHIPMENT_ACTS.TANKER_ID.eq(TANKERS.ID))
-                .leftJoin(UOMS).on(TRANSSHIPMENT_ACTS.UOM_ID.eq(UOMS.ID))
-                .leftJoin(CONTRACTS).on(TRANSSHIPMENT_ACTS.SALES_ORDER_ID.eq(CONTRACTS.ID))
-                .leftJoin(CONTRACT_POSITIONS).on(TRANSSHIPMENT_ACTS.SALES_ORDER_POSITION_ID.eq(CONTRACT_POSITIONS.ID))
-                .outerApply(additionalVolumes)
-                .outerApply(positionsInfo)
-                .outerApply(transshipmentInfo)
-                .crossApply(deletionInfo)
-                .outerApply(loadingOrdersInfo)
-                .outerApply(stampDatesInfo)
                 .join(defaultStatusValues).on(
                         (defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
                                 .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name())))
                                 .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                         .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
+                .leftJoin(destinationPoint)
+                    .on(TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.eq(destinationPoint.ID))
+                .leftJoin(UOMS)
+                    .on(TRANSSHIPMENT_ACTS.UOM_ID.eq(UOMS.ID))
+                .leftJoin(CONTRACTS)
+                    .on(TRANSSHIPMENT_ACTS.SALES_ORDER_ID.eq(CONTRACTS.ID))
+                .leftJoin(CONTRACT_POSITIONS)
+                    .on(TRANSSHIPMENT_ACTS.SALES_ORDER_POSITION_ID.eq(CONTRACT_POSITIONS.ID))
+                .outerApply(additionalVolumes)
+                .outerApply(positionsInfo)
+                .outerApply(transshipmentInfo)
+                .outerApply(tankerName)
+                .outerApply(loadingOrdersInfo)
+                .outerApply(stampDatesInfo)
                 .outerApply(currentRequestStatus)
+                .crossApply(deletionInfo)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
@@ -286,7 +295,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .transferStatus(r.get(STATUS, transferStatusConverter))
                             .dataType(dataType)
                             .shipmentCondition(buildShipmentCondition(r, transportationTypeConverter))
-                            .tankerId(r.get(TANKERS.ID))
+                            .tankerId(r.get(TRANSSHIPMENT_ACTS.TANKER_ID))
                             .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
                             .date(r.get(TRANSSHIPMENT_ACTS.DATE))
                             .cargoType(r.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter))

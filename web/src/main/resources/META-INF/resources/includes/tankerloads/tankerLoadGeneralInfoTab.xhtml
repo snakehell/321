@@ -84,7 +84,9 @@
                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:sinceDate
                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:tillDate
                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchSince
-                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchTill"
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchTill
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
                     partialSubmit="true"/>
         </i:selectBooleanCheckbox>
 
@@ -120,7 +122,9 @@
                     update="@this tillDate
                             tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
                             tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchTill"
+                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchTill
+                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
+                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
                     partialSubmit="true"/>
         </i:datepicker>
 
@@ -152,7 +156,9 @@
         <p:remoteCommand name="onPlanBatchTillChange"
                          process="@this planBatchTill"
                          actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
-                         update="planBatchTill"
+                         update="planBatchTill
+                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
+                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
                          partialSubmit="true"/>
 
         <super:tankerChooser id="generalTankerChooser"
@@ -163,6 +169,7 @@
                                                 : null}"
                              required="true"
                              onChange="onGeneralTankerChange()"
+                             dateToSearchTankerName="#{tankerload.resolveTankerloadDateToTankerName()}"
                              styleClass="col s12 m3"/>
 
         <p:remoteCommand name="onGeneralTankerChange"

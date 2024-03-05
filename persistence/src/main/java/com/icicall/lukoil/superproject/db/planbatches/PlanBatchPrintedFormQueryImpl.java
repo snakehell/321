@@ -13,6 +13,8 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarationPositions;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -57,7 +59,6 @@ import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SUPPLY_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -77,6 +78,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
@@ -93,6 +95,7 @@ import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.values;
+import static org.jooq.impl.DSL.when;
 
 
 @Repository
@@ -144,6 +147,12 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
         val sumVolumeNetGostWhenAstm = buildSumVolume(TON).asTable("volume_gost");
         val tankerloadPositionWithMaxDate = buildTankerloadPositionWithMaxDate();
 
+        Field<LocalDate> dateForTankerName = when(
+                TANKERLOADS.TRANSFERRING,
+                QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
+                .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
+        val tankerName = TankerNamesView.getTankerNameByDate(TANKERLOADS.TANKER_ID, dateForTankerName);
+
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(PLAN_BATCHES.ID,
@@ -180,7 +189,6 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         TANKERLOADS.LOADING_ORDER_POSITION,
                         TANKERLOADS.SHIPPING_DATE_SINCE,
                         TANKERLOADS.SHIPPING_DATE_TILL,
-                        TANKERS.NAME,
                         UNLOAD_POINTS.DESTINATION,
                         ROUTES.NAME,
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER),
@@ -206,7 +214,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                         sumVolumeNetAstm.field(VALUE),
                         sumVolumeBarrel.field(VALUE),
                         sumVolumeNetGost.field(VALUE),
-                        sumVolumeNetGostWhenAstm.field(VALUE))
+                        sumVolumeNetGostWhenAstm.field(VALUE),
+                        tankerName.field(TANKER_NAME_ENGLISH))
                 .from(PLAN_BATCHES)
                 .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES).on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
@@ -237,7 +246,6 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .on(tankerloadPositionWithMaxDate.field(TANKERLOAD_POSITIONS.TANKERLOAD_ID).eq(TANKERLOADS.ID))
                 .leftJoin(LOADING_INSTRUCTIONS).on(TANKERLOADS.ID.eq(LOADING_INSTRUCTIONS.TANKERLOAD_ID))
                 .leftJoin(UNLOAD_POINTS).on(LOADING_INSTRUCTIONS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
-                .leftJoin(TANKERS).on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
                 .leftJoin(ROUTES).on(SHIPPING_DOCUMENTS.ROUTE_ID.eq(ROUTES.ID))
@@ -264,6 +272,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .outerApply(licenseAreaNames)
                 .outerApply(sumVolumeNetGost)
                 .outerApply(sumVolumeNetGostWhenAstm)
+                .outerApply(tankerName)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         lastUnloadedOrdersTable,
@@ -315,7 +324,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .loadingOrderPosition(r.get(TANKERLOADS.LOADING_ORDER_POSITION))
                     .shippingDateSince(r.get(TANKERLOADS.SHIPPING_DATE_SINCE))
                     .shippingDateTill((r.get(TANKERLOADS.SHIPPING_DATE_TILL)))
-                    .tankerName(r.get(TANKERS.NAME))
+                    .tankerName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
                     .unloadPointName(r.get(UNLOAD_POINTS.DESTINATION))
                     .route(r.get(ROUTES.NAME))
                     .transportationOrderNumber(r.get(lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.NUMBER)))

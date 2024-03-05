@@ -144,12 +144,6 @@
                     <p:dataTable id="tankerNames"
                                  value="#{tankerEditor.tankerNames}"
                                  var="nameRow"
-                                 paginator="true"
-                                 pageLinks="5"
-                                 rows="100"
-                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
-                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
-                                 paginatorAlwaysVisible="false"
                                  emptyMessage="#{dataTableBundle['noData']}"
                                  tableStyleClass="if-data-table highlight">
                         <p:column styleClass="action">
@@ -207,12 +201,11 @@
                                   styleClass="date">
                             <i:datepicker id="tillDate"
                                           label=""
-                                          value="#{nameRow.tillDate}"
-                                          required="#{not nameRow.activeName}">
+                                          value="#{nameRow.tillDate}">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="tillDate"
-                                        listener="#{tankerEditor.validateTillDate(nameRow)}"
+                                        listener="#{tankerEditor.isValidTillDate(nameRow)}"
                                         partialSubmit="true"/>
                             </i:datepicker>
                         </p:column>

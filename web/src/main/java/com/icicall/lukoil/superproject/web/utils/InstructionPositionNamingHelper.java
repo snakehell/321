@@ -37,7 +37,6 @@ public class InstructionPositionNamingHelper {
 
     public String getNominationPosition(TankerloadDto tankerload) {
         if (tankerload.getId() == null) {
-
             return null;
         }
 

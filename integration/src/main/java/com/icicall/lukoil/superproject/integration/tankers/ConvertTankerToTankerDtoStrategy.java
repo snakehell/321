@@ -1,10 +1,12 @@
 package com.icicall.lukoil.superproject.integration.tankers;
 
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
+import com.icicall.lukoil.superproject.domain.main.tankers.TankerName;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.stream.Collectors;
 
 public class ConvertTankerToTankerDtoStrategy implements
@@ -21,8 +23,10 @@ public class ConvertTankerToTankerDtoStrategy implements
                         dto.setImo(t.getImo().toString());
                     }
 
-                    dto.setNameRu(t.getName());
-                    dto.setNameEn(t.getEnglishName());
+                    TankerName activeTankerName = getActiveTankerName(t);
+                    dto.setNameRu(activeTankerName.getName());
+                    dto.setNameEn(activeTankerName.getEnglishName());
+
                     dto.setOwner(t.getOwner());
                     dto.setLength(t.getLoa());
                     dto.setWidth(t.getBeam());
@@ -32,5 +36,12 @@ public class ConvertTankerToTankerDtoStrategy implements
                     return dto;
                 })
                 .collect(Collectors.toList());
+    }
+
+    private TankerName getActiveTankerName(Tanker tanker) {
+        return tanker.getTankerNames()
+                .stream()
+                .max(Comparator.comparing(TankerName::getSinceDate))
+                .orElseThrow(() -> new IllegalStateException("Empty tanker names collection"));
     }
 }

@@ -40,6 +40,7 @@
                                  value="#{tankerload.tanker}"
                                  required="true"
                                  onChange="onInstructionTankerChange()"
+                                 dateToSearchTankerName="#{tankerload.resolveTankerloadDateToTankerName()}"
                                  styleClass="col s12 m3"/>
 
             <p:remoteCommand name="onInstructionTankerChange"

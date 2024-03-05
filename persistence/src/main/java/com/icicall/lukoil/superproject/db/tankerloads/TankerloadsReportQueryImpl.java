@@ -8,6 +8,8 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -39,6 +41,8 @@ import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_RU;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -71,6 +75,11 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
         val cargoTypeConverter = new CargoTypeConverter();
         val volume = buildLoadingInstructionVolumeInfo(LOADING_INSTRUCTIONS.ID);
         val cargoNames = buildCargoFromTankerloadPositions();
+        Field<LocalDate> dateForTankerName = when(
+                TANKERLOADS.TRANSFERRING,
+                QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
+                .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
+        val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, dateForTankerName);
 
         return jooq.create()
                 .select(TANKERLOADS.ID,
@@ -81,8 +90,6 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         TANKERLOADS.LOADING_ORDER_POSITION,
                         TANKERLOADS.DELETED,
                         TANKERLOADS.FLAG,
-                        TANKERS.NAME,
-                        TANKERS.NAME_RU,
                         TANKERS.IMO,
                         TANKERS.MMSI,
                         actualLoadingData.field(LOADING_DATE),
@@ -97,7 +104,9 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         volume.field(LOADING_INSTRUCTION_VOLUME),
                         LOADING_INSTRUCTIONS.CREATION_DATE,
                         cargoNames.field(CARGO_NAME),
-                        field(exists(checkTankerloadPositionsExists(TANKERLOADS.ID))).as(HAS_LINKED_POSITIONS))
+                        field(exists(checkTankerloadPositionsExists(TANKERLOADS.ID))).as(HAS_LINKED_POSITIONS),
+                        tankerName.field(TANKER_NAME_ENGLISH),
+                        tankerName.field(TANKER_NAME_RU))
                 .from(TANKERLOADS)
                 .join(availableCargoTypes).on(TANKERLOADS.CARGO_TYPE.eq(availableCargoTypes.field(CARGO_TYPE)))
                 .join(ROUTE_NODES).on(TANKERLOADS.DEPARTURE_POINT_ID.eq(ROUTE_NODES.ID))
@@ -108,11 +117,12 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                 .outerApply(volume)
                 .outerApply(cargoNames)
                 .outerApply(actualLoadingData)
+                .outerApply(tankerName)
                 .where(buildCondition(searchCriteria, actualLoadingData))
                 .fetch(r -> {
                     TankerDto tanker = TankerDto.builder()
-                            .name(r.get(TANKERS.NAME_RU))
-                            .englishName(r.get(TANKERS.NAME))
+                            .name(r.get(tankerName.field(TANKER_NAME_RU)))
+                            .englishName(r.get(tankerName.field(TANKER_NAME_ENGLISH)))
                             .imo(r.get(TANKERS.IMO))
                             .mmsi(r.get(TANKERS.MMSI))
                             .build();

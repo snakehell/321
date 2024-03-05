@@ -23,7 +23,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 @ViewScoped
@@ -52,7 +51,7 @@ public class TankerEditor implements EditorController<TankerDto> {
         this.tanker = tanker;
         fillTankerTypes();
 
-        prepareTankerNamesTable();
+        prepareTankerNames();
     }
 
     private void fillTankerTypes() {
@@ -61,21 +60,16 @@ public class TankerEditor implements EditorController<TankerDto> {
         tankerSubSubTypesList = tankerTypes.getSubSubTypesByType(tanker.getType(), tanker.getSubType());
     }
 
-    private void prepareTankerNamesTable() {
+    private void prepareTankerNames() {
         tankerNames.clear();
 
         if (CollectionUtils.isEmpty(tanker.getTankerNames())) {
-            var tankerName = new TankerNameDto();
-            tankerName.setActiveName(true);
-            tankerNames.add(tankerName);
+            createEmptyTankerNameRow();
             return;
         }
 
         tankerNames.addAll(tanker.getTankerNames());
         tankerNames.sort(getTankerNamesComparator());
-
-        TankerNameDto activeTankerName = tankerNames.get(0);
-        activeTankerName.setActiveName(true);
     }
 
     private Comparator<TankerNameDto> getTankerNamesComparator() {
@@ -87,37 +81,16 @@ public class TankerEditor implements EditorController<TankerDto> {
 
         var validationResult = tankerNameDateValidator.isValidTankerNameDates();
         if (validationResult.isFailure()) {
-            Toasts.showError(messagesBundle.getString(validationResult.getMessageFromBundle()), Duration.ofSeconds(5));
+            Toasts.showError(messagesBundle.getString(validationResult.getBundleKey()), Duration.ofSeconds(5));
             Faces.validationFailed();
         }
     }
 
     @Override
     public void save() {
-        tankerNames.sort(getTankerNamesComparator());
-
-        updateActiveNameSign();
-        setActualTankerNameInfo();
-
         tanker.setTankerNames(tankerNames);
 
         service.save(tanker);
-    }
-
-    private void setActualTankerNameInfo() {
-        var activeTankerName = tankerNames.get(0);
-
-        tanker.setEnglishName(activeTankerName.getEnglishName());
-        tanker.setName(activeTankerName.getName());
-        tanker.setNameStartDate(activeTankerName.getSinceDate());
-        tanker.setNameEndDate(activeTankerName.getTillDate());
-    }
-
-    private void updateActiveNameSign() {
-        resetActiveNameSign();
-
-        Optional.ofNullable(tankerNames.get(0))
-                .ifPresent(actual -> actual.setActiveName(true));
     }
 
     public void onTankerTypeChange() {
@@ -149,23 +122,11 @@ public class TankerEditor implements EditorController<TankerDto> {
     }
 
     public void createEmptyTankerNameRow() {
-        resetActiveNameSign();
-
-        TankerNameDto newTankerName = new TankerNameDto();
-        newTankerName.setActiveName(true);
-
-        tankerNames.add(0, newTankerName);
-    }
-
-    private void resetActiveNameSign() {
-        tankerNames.stream()
-                .filter(TankerNameDto::isActiveName)
-                .findAny()
-                .ifPresent(tankerName -> tankerName.setActiveName(false));
+        tankerNames.add(0, new TankerNameDto());
     }
 
     public void onSinceDateChange(TankerNameDto updatedTankerName) {
-        if (!validateSinceDate(updatedTankerName)) {
+        if (!isValidSinceDate(updatedTankerName)) {
             return;
         }
 
@@ -180,16 +141,20 @@ public class TankerEditor implements EditorController<TankerDto> {
 
         TankerNameDto nextTankerName = tankerNames.get(currentTankerNameIndex + 1);
 
-        if (updatedTankerName.getSinceDate().compareTo(nextTankerName.getSinceDate()) > 0) {
+        if (updatedTankerName.getSinceDate() == null || nextTankerName.getSinceDate() == null) {
+            return;
+        }
+
+        if (updatedTankerName.getSinceDate().isAfter(nextTankerName.getSinceDate())) {
             nextTankerName.setTillDate(updatedTankerName.getSinceDate().minusDays(1));
         }
     }
 
-    private boolean validateSinceDate(TankerNameDto updatedTankerName) {
+    private boolean isValidSinceDate(TankerNameDto updatedTankerName) {
         LocalDate updatedSinceDate = updatedTankerName.getSinceDate();
         LocalDate tillDate = updatedTankerName.getTillDate();
 
-        if (tillDate != null && updatedSinceDate.compareTo(tillDate) > 0) {
+        if ((updatedSinceDate != null && tillDate != null) && updatedSinceDate.isAfter(tillDate)) {
             Toasts.showError(messagesBundle.getString("invalidTankerNameSinceDateAfterTill"));
             updatedTankerName.setSinceDate(null);
             return false;
@@ -198,11 +163,11 @@ public class TankerEditor implements EditorController<TankerDto> {
         return true;
     }
 
-    public void validateTillDate(TankerNameDto updatedTankerName) {
+    public void isValidTillDate(TankerNameDto updatedTankerName) {
         LocalDate updatedTillDate = updatedTankerName.getTillDate();
         LocalDate sinceDate = updatedTankerName.getSinceDate();
 
-        if (sinceDate != null && updatedTillDate.compareTo(sinceDate) < 0) {
+        if ((sinceDate != null && updatedTillDate != null) && updatedTillDate.isBefore(sinceDate)) {
             Toasts.showError(messagesBundle.getString("invalidTankerNameTillDateBeforeSince"));
             updatedTankerName.setTillDate(null);
         }

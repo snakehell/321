@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.integration.transshipmentacts.Prev
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.OperationConverter;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_RU;
 import static org.springframework.util.StringUtils.hasText;
 
 @Repository
@@ -40,12 +42,18 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
         val previousActs = TRANSSHIPMENT_ACTS.as("previous_acts");
         val previousActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("previous_act_positions");
         val previousActTankers = TANKERS.as("previous_act_tankers");
+        val previousActTankerNameSubquery =
+                TankerNamesView.getTankerNameByDate(previousActTankers.ID, previousActs.DATE);
         val previousStageDispatchActs = TRANSSHIPMENT_ACTS.as("previous_stage_dispatch_acts");
         val previousStageDispatchActTankers = TANKERS.as("previous_stage_dispatch_act_tankers");
+        val previousStageDispatchActTankerNameSubquery =
+                TankerNamesView.getTankerNameByDate(previousStageDispatchActTankers.ID, previousStageDispatchActs.DATE);
         val previousStageDispatchActShipmentCondition =
                 SHIPMENT_CONDITIONS.as("previous_stage_dispatch_act_ship_conditions");
         val shipmentShipmentConditions = SHIPMENT_CONDITIONS.as("shipment_shipment_conditions");
         val shipmentTankers = TANKERS.as("shipment_tankers");
+        val shipmentTankerNameSubquery =
+                TankerNamesView.getTankerNameByDate(shipmentTankers.ID, SHIPMENTS.SHIPMENT_DATE);
         val operationConverter = new OperationConverter();
 
         return jooq.create()
@@ -54,19 +62,19 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                         SHIPMENTS.SHIPMENT_DATE,
                         shipmentShipmentConditions.CODE,
                         SHIPMENTS.VEHICLE_NUMBER,
-                        shipmentTankers.NAME_RU,
+                        shipmentTankerNameSubquery.field(TANKER_NAME_RU),
                         shipmentTankers.ID,
                         previousActs.NUMBER,
                         previousActs.DATE,
                         SHIPMENT_CONDITIONS.CODE,
                         previousActs.VEHICLE_NUMBER,
-                        previousActTankers.NAME_RU,
+                        previousActTankerNameSubquery.field(TANKER_NAME_RU),
                         previousActTankers.ID,
                         previousStageDispatchActs.NUMBER,
                         previousStageDispatchActs.DATE,
                         previousStageDispatchActShipmentCondition.CODE,
                         previousStageDispatchActs.VEHICLE_NUMBER,
-                        previousStageDispatchActTankers.NAME_RU,
+                        previousStageDispatchActTankerNameSubquery.field(TANKER_NAME_RU),
                         previousStageDispatchActTankers.ID)
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
@@ -89,6 +97,9 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                 .leftJoin(shipmentShipmentConditions)
                     .on(SHIPMENTS.SHIPMENT_CONDITION_ID.eq(shipmentShipmentConditions.ID))
                 .leftJoin(shipmentTankers).on(SHIPMENTS.TANKER_ID.eq(shipmentTankers.ID))
+                .outerApply(previousActTankerNameSubquery)
+                .outerApply(previousStageDispatchActTankerNameSubquery)
+                .outerApply(shipmentTankerNameSubquery)
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(transshipmentActPositionId))
                 .limit(1)
                 .fetchOptional(r -> {
@@ -98,14 +109,14 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                     val shipmentShipmentDate = r.get(SHIPMENTS.SHIPMENT_DATE);
                     val shipmentShipmentConditionCode = r.get(shipmentShipmentConditions.CODE);
                     val shipmentVehicleNumber = r.get(SHIPMENTS.VEHICLE_NUMBER);
-                    val shipmentTankerName = r.get(shipmentTankers.NAME_RU);
+                    val shipmentTankerName = r.get(shipmentTankerNameSubquery.field(TANKER_NAME_RU));
                     val shipmentTankerCode = r.get(shipmentTankers.ID);
 
                     val previousActNumber = r.get(previousActs.NUMBER);
                     val previousActDate = r.get(previousActs.DATE);
                     val previousActShipmentConditionCode = r.get(SHIPMENT_CONDITIONS.CODE);
                     val previousActVehicleNumber = r.get(previousActs.VEHICLE_NUMBER);
-                    val previousActTankerName = r.get(previousActTankers.NAME_RU);
+                    val previousActTankerName = r.get(previousActTankerNameSubquery.field(TANKER_NAME_RU));
                     val previousActTankerCode = r.get(previousActTankers.ID);
 
                     val previousStageDispatchActNumber = r.get(previousStageDispatchActs.NUMBER);
@@ -113,7 +124,8 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                     val previousStageDispatchActShipmentConditionCode =
                             r.get(previousStageDispatchActShipmentCondition.CODE);
                     val previousStageDispatchActVehicleNumber = r.get(previousStageDispatchActs.VEHICLE_NUMBER);
-                    val previousStageDispatchActTankerName = r.get(previousActTankers.NAME_RU);
+                    val previousStageDispatchActTankerName =
+                            r.get(previousStageDispatchActTankerNameSubquery.field(TANKER_NAME_RU));
                     val previousStageDispatchActTankerCode = r.get(previousActTankers.ID);
 
                     PreviousStageTransshipmentActData.PreviousStageTransshipmentActDataBuilder

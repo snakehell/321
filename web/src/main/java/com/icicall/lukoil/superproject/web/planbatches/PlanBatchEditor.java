@@ -35,6 +35,8 @@ import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCarg
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -150,6 +152,7 @@ import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchTy
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.PURCHASING_BATCH;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.formatDecimalValue;
+import static com.icicall.lukoil.superproject.web.utils.TankerNamingHelper.getTankerNameDto;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -2335,6 +2338,21 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         searchBySupplyDirection = salesPlaceService.isPresentInSalesPlacesSupplyDirections(salesPlace.getId());
+    }
+
+    public String getTankerloadInfoDisplay(TankerloadDto tankerload) {
+        if (tankerload == null) {
+            return "";
+        }
+
+        TankerNameDto tankerName =
+                getTankerNameDto(tankerload.getTanker(), tankerload.resolveTankerloadDateToTankerName());
+
+        return Stream.of(tankerload.getLoadingOrderPosition(),
+                        DateUtils.getDateInterval(tankerload.getShippingDateSince(), tankerload.getShippingDateTill()),
+                        tankerName.getEnglishName())
+                .filter(s -> !StringUtils.isBlank(s))
+                .collect(Collectors.joining(", "));
     }
 
     @Getter
