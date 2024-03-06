@@ -26,6 +26,8 @@
                            var="ContractType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Market"
                            var="Market"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType"
+                           var="ShippingPeriodType"/>
 
         <div id="planBatchesContainer" class="extra-wide-container">
             <h:form id="planBatchesForm">
@@ -38,11 +40,10 @@
                         <div class="row info-row row-marker">
                             <div class="col s12 m4"
                                  jsf:rendered="#{not empty planBatchesManager.filters.shippingPeriod}">
-                                <h:outputText value="#{applicationBundle['shippingMonth']}: "
+                                <h:outputText value="#{applicationBundle['shippingInterval']}: "
                                               styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.filters.shippingPeriod}"
+                                <h:outputText value="#{planBatchesManager.shippingPeriodName}"
                                               styleClass="value">
-                                    <f:converter converterId="LocalizedYearMonthConverter"/>
                                 </h:outputText>
                             </div>
 
@@ -477,9 +478,35 @@
                                          value="#{filters.template}"
                                          styleClass="col s12 m6 xl12"/>
 
-                            <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
-                                                value="#{filters.shippingPeriod}"
-                                                styleClass="col s12 m6 xl12"/>
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['range']}"
+                                             value="#{filters.shippingPeriodType}">
+                                <f:selectItems value="#{ShippingPeriodType.values()}"
+                                               var="shippingPeriodType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, shippingPeriodType)}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnShippingPeriodType
+                                                planBatchesForm:planBatchesWrapper:toolbarItems"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
+
+                            <div jsf:id="dependentFieldsOnShippingPeriodType">
+                                <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
+                                                    value="#{filters.shippingPeriod}"
+                                                    rendered="#{filters.shippingPeriodType eq ShippingPeriodType.MONTH}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                                <i:yearMonthChooser label="#{applicationBundle['shippingMonthSince']}"
+                                                    value="#{filters.shippingMonthSince}"
+                                                    rendered="#{filters.shippingPeriodType eq ShippingPeriodType.PERIOD}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                                <i:yearMonthChooser label="#{applicationBundle['shippingMonthTill']}"
+                                                    value="#{filters.shippingMonthTill}"
+                                                    rendered="#{filters.shippingPeriodType eq ShippingPeriodType.PERIOD}"
+                                                    styleClass="col s12 m6 xl12"/>
+                            </div>
 
                             <i:selectOneMenu styleClass="col s12 m6 xl12"
                                              label="#{applicationBundle['market']}"
@@ -683,7 +710,9 @@
                         <i:dropdown id="dropdownMenu"
                                     icon="fa fa-list-ol"
                                     title="#{applicationBundle['unloadMultipleOrder']}"
-                                    rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL_PRODUCT}"
+                                    rendered="#{accessLevels.canWrite()
+                                                and filters.cargoType == CargoType.OIL_PRODUCT
+                                                and filters.shippingPeriodType != ShippingPeriodType.PERIOD}"
                                     constrainWidth="false"
                                     handleStyleClass="btn-flat waves-effect">
                             <li>

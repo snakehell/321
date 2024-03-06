@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOpe
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -35,7 +36,10 @@ public class PlanBatchSearchCriteria {
     String producerNameTemplate;
     SupplyDirectionDto supplyDirection;
     String supplyDirectionNameTemplate;
+    ShippingPeriodType shippingPeriodType;
     YearMonth shippingPeriod;
+    YearMonth shippingMonthSince;
+    YearMonth shippingMonthTill;
     ContractDto purchaseContract;
     ContractDto salesContract;
     ShipmentConditionDto shipmentCondition;

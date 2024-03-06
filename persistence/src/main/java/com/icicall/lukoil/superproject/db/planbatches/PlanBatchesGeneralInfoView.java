@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.planbatches;
 
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
@@ -11,7 +12,6 @@ import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.NonNull;
 import lombok.val;
 import org.jooq.Condition;
-import org.jooq.DatePart;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
@@ -42,7 +42,6 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
-import static org.jooq.impl.DSL.trunc;
 
 class PlanBatchesGeneralInfoView {
     protected static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
@@ -92,9 +91,18 @@ class PlanBatchesGeneralInfoView {
             condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.eq(searchCriteria.getSalesPlace().getId()));
         }
 
-        if (searchCriteria.getShippingPeriod() != null) {
-            condition = condition.and(trunc(PLAN_BATCHES.SHIPPING_PERIOD, DatePart.MONTH)
-                    .eq(searchCriteria.getShippingPeriod().atDay(1)));
+        val shippingPeriodType = searchCriteria.getShippingPeriodType();
+
+        if (shippingPeriodType == ShippingPeriodType.MONTH
+                && searchCriteria.getShippingPeriod() != null) {
+
+            condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getShippingPeriod().atDay(1)));
+        } else if (shippingPeriodType == ShippingPeriodType.PERIOD
+                && searchCriteria.getShippingMonthSince() != null
+                && searchCriteria.getShippingMonthTill() != null) {
+
+            condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD.ge(searchCriteria.getShippingMonthSince().atDay(1))
+                    .and(PLAN_BATCHES.SHIPPING_PERIOD.le(searchCriteria.getShippingMonthTill().atDay(1))));
         }
 
         if (searchCriteria.getPurchaseContract() != null) {
