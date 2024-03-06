@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
@@ -258,6 +259,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE,
                         SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
                         SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE,
+                        SHIPPING_DOCUMENTS.RECONCILIATION_ROUTE_TELEGRAM_MASS,
+                        SHIPPING_DOCUMENTS.RECONCILIATION_ACTUAL_MASS,
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         SALES_PLACES.NAME,
@@ -392,6 +395,14 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
         boolean hasLinkedPlanBatches = row.get(HAS_LINKED_PLAN_BATCHES);
         boolean hasLinkedOtherDocuments = row.get(HAS_LINKED_DOCUMENTS);
 
+        val quantityOut = row.get(pipeTransportationValues.field(TAIL_VALUE));
+        val reconciliationRouteTelegramMass = row.get(SHIPPING_DOCUMENTS.RECONCILIATION_ROUTE_TELEGRAM_MASS);
+        val reconciliationActualMass = row.get(SHIPPING_DOCUMENTS.RECONCILIATION_ACTUAL_MASS);
+        CompareStatus reconciliationRouteTelegramStatus
+                = buildCompareStatus(reconciliationRouteTelegramMass, quantityOut);
+
+        CompareStatus reconciliationActualStatus = buildCompareStatus(reconciliationActualMass, quantityOut);
+
         return PlanBatchReportDto.builder()
                 .id(row.get(PLAN_BATCHES.ID))
                 .transferStatus(row.get(STATUS, transferStatusConverter))
@@ -412,7 +423,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .acceptedVolume(acceptedVolume)
                 .shippedVolume(shippedVolume)
                 .quantityIn(row.get(pipeTransportationValues.field(HEAD_VALUE)))
-                .quantityOut(row.get(pipeTransportationValues.field(TAIL_VALUE)))
+                .quantityOut(quantityOut)
                 .purchaseContract(buildContract(row, PURCHASE_CONTRACTS))
                 .salesContract(buildContract(row, SALES_CONTRACTS))
                 .shipmentConditionName(row.get(SHIPMENT_CONDITIONS.NAME))
@@ -433,6 +444,10 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .consigneeName(row.get(CONSIGNEE.NAME))
                 .subConsigneeName(row.get(SUB_CONSIGNEE.NAME))
                 .numberOfAcceptanceToCommissionActs(acceptanceToCommissionActs)
+                .reconciliationRouteTelegramMass(reconciliationRouteTelegramMass)
+                .reconciliationActualMass(reconciliationActualMass)
+                .reconciliationRouteTelegramStatus(reconciliationRouteTelegramStatus)
+                .reconciliationActualStatus(reconciliationActualStatus)
                 .initialTankerload(initialTankerload)
                 .modified(row.get(MODIFIED))
                 .build();
@@ -459,6 +474,14 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
                 .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                 .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(actionType.name()));
+    }
+
+    private CompareStatus buildCompareStatus(BigDecimal massToCompare, BigDecimal quantityOut) {
+        return quantityOut != null
+                && massToCompare != null
+                && quantityOut.compareTo(massToCompare) == 0
+                    ? CompareStatus.EQUAL
+                    : CompareStatus.UNEQUAL;
     }
 
     private Select<? extends Record> buildAcceptanceToCommissionActsInfo() {

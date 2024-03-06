@@ -297,7 +297,7 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public BigDecimal getSummaryVolumeBySelectedItems() {
-        return getVolumeSummary(items.stream().filter(PlanBatchReportDto::isSelected), PlanBatchReportDto::getVolume);
+        return getVolumeSummary(getSelectedStream(), PlanBatchReportDto::getVolume);
     }
 
     private <T> BigDecimal getVolumeSummary(Stream<T> volumesStream, Function<T, BigDecimal> mappingFunction) {
@@ -384,6 +384,27 @@ public class PlanBatchesManager implements Serializable {
 
     public BigDecimal getTailMassNetSummary() {
         return getVolumeSummary(items.stream(), PlanBatchReportDto::getQuantityOut);
+    }
+
+    public BigDecimal getReconciliationRouteTelegramMassSummary() {
+        return getVolumeSummary(items.stream(), PlanBatchReportDto::getReconciliationRouteTelegramMass);
+    }
+
+    public BigDecimal getReconciliationActualMassSummary() {
+        return getVolumeSummary(items.stream(), PlanBatchReportDto::getReconciliationActualMass);
+    }
+
+    public BigDecimal getReconciliationRouteTelegramMassSelected() {
+        return getVolumeSummary(getSelectedStream(), PlanBatchReportDto::getReconciliationRouteTelegramMass);
+    }
+
+    public BigDecimal getReconciliationActualMassSelected() {
+        return getVolumeSummary(getSelectedStream(), PlanBatchReportDto::getReconciliationActualMass);
+    }
+
+    private Stream<PlanBatchReportDto> getSelectedStream() {
+        return items.stream()
+                .filter(PlanBatchReportDto::isSelected);
     }
 
     public void exportPlanBatch(Integer planBatchId) {

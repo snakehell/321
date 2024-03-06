@@ -306,6 +306,16 @@
                                 </h:outputText>
                             </div>
 
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}">
+                                <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
                             <div class="row info-row"
                                  jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
                                 <div class="col s12 m4">
@@ -333,6 +343,16 @@
                                 <h:outputText value="#{applicationBundle['planByChosenItems']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.summaryVolumeBySelectedItems}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}">
+                                <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
                                               styleClass="value">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
@@ -395,6 +415,46 @@
                                 <h:outputText value="#{applicationBundle['tailMassNetTotal']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.tailMassNetSummary}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['totalLowerCase']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSummary}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4 offset-m4"
+                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['selectedLowerCase']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSelected}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
                                               styleClass="value">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
@@ -1232,6 +1292,46 @@
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.executive}">
                             <h:outputText value="#{item.executive}"/>
+                        </p:column>
+
+                        <p:column id="reconciliationRouteTelegramStatus"
+                                  headerText="#{applicationBundle['reconciliationRouteTelegramStatus']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('reconciliationRouteTelegramStatus')}"
+                                  styleClass="image"
+                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                            <i class="fa fa-circle #{item.reconciliationRouteTelegramStatus.styleClass} icon"/>
+                        </p:column>
+
+                        <p:column id="reconciliationActualMassStatus"
+                                  headerText="#{applicationBundle['reconciliationActualMassStatus']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('reconciliationActualMassStatus')}"
+                                  styleClass="image"
+                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL
+                                              or planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}">
+                            <i class="fa fa-circle #{item.reconciliationActualStatus.styleClass} icon"/>
+                        </p:column>
+
+                        <p:column id="reconciliationRouteTelegramMass"
+                                  headerText="#{applicationBundle['reconciliationRouteTelegramMass']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('reconciliationRouteTelegramMass')}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
+                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
+                                  sortBy="#{item.reconciliationRouteTelegramMass}">
+                            <h:outputText value="#{item.reconciliationRouteTelegramMass}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column id="reconciliationActualMass"
+                                  headerText="#{applicationBundle['reconciliationActualMass']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('reconciliationActualMass')}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
+                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL
+                                              or planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}"
+                                  sortBy="#{item.reconciliationActualMass}">
+                            <h:outputText value="#{item.reconciliationActualMass}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
                         </p:column>
                     </p:dataTable>
                     <h:outputScript name="js/datatable-utils.js"/>
