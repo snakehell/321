@@ -120,6 +120,11 @@ public class TransshipmentActDataConverter {
                         .map(String::strip)
                         .flatMap(shipmentConditions::find);
 
+        String customsCargoDeclaration = Optional.ofNullable(dto.getCustomsCargoDeclaration())
+                .map(String::strip)
+                .filter(StringUtils::hasText)
+                .orElse(null);
+
         Optional<Shipment> shipment = shipmentCondition.map(ShipmentCondition::getId)
                 .flatMap(shipmentConditionFilter -> shipmentService.find(
                         ShipmentSearchCriteria.builder()
@@ -130,6 +135,9 @@ public class TransshipmentActDataConverter {
                                 .drainDate(StringUtils.hasText(dto.getWaybillNumber())
                                         ? null
                                         : drainActDate)
+                                .customsCargoDeclaration(StringUtils.hasText(dto.getWaybillNumber())
+                                        ? null
+                                        : customsCargoDeclaration)
                                 .build()));
 
         Optional<RouteNode> loadingTransshipmentPoint = Optionals.firstNonEmpty(
