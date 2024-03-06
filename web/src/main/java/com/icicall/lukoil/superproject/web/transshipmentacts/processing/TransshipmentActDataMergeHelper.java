@@ -290,7 +290,8 @@ public class TransshipmentActDataMergeHelper {
                 false,
                 entity.getVehicleNumber(),
                 entity.getDate(),
-                entity.getNumber());
+                entity.getNumber(),
+                true);
 
         if (foundExistedActs.size() == 1) {
             TransshipmentAct found = foundExistedActs.stream()
@@ -667,7 +668,8 @@ public class TransshipmentActDataMergeHelper {
                             : null,
                     operation == Operation.DISPATCH
                             ? entity.getNumber()
-                            : null);
+                            : null,
+                    null);
 
             if (foundExistedActs.size() == 1) {
                 TransshipmentAct found = foundExistedActs.stream()
@@ -1019,6 +1021,7 @@ public class TransshipmentActDataMergeHelper {
                 onlyFirstTransportLeg,
                 null,
                 null,
+                null,
                 null);
     }
 
@@ -1031,7 +1034,8 @@ public class TransshipmentActDataMergeHelper {
                                                          Boolean onlyFirstTransportLeg,
                                                          String vehicleNumber,
                                                          LocalDate actDate,
-                                                         String number) {
+                                                         String number,
+                                                         Boolean onlyActive) {
         return transshipmentActs.getActs(
                 TransshipmentActSearchCriteria.builder()
                         .number(number)
@@ -1051,6 +1055,7 @@ public class TransshipmentActDataMergeHelper {
                         .shipmentCode(shipmentCode)
                         .onlyFirstTransportLeg(onlyFirstTransportLeg)
                         .vehicleNumber(vehicleNumber)
+                        .onlyActive(onlyActive)
                         .build());
     }
 

@@ -18,7 +18,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
+import org.jooq.Field;
 import org.jooq.Record;
+import org.jooq.Select;
 import org.jooq.SelectConditionStep;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,7 @@ import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -46,7 +49,9 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -116,12 +121,21 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
     @Override
     public Collection<TransshipmentAct> getActs(@NonNull TransshipmentActSearchCriteria searchCriteria) {
+        val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
+
+        Condition condition = buildCondition(searchCriteria);
+
+        if (Boolean.TRUE.equals(searchCriteria.getOnlyActive())) {
+            condition = condition.and(deletionInfo.field(DELETED).isFalse());
+        }
+
         val query = jooq.create()
                 .select()
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .where(buildCondition(searchCriteria));
+                .crossApply(deletionInfo)
+                .where(condition);
         return jooq.fetch(query, TransshipmentAct.class);
     }
 
@@ -292,6 +306,13 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         }
 
         return condition;
+    }
+
+    //TODO: move to common
+    private Select<? extends Record> buildDeletionInfo(@NotNull Field<UUID> actId) {
+        return select(boolAnd(TRANSSHIPMENT_ACT_POSITIONS.DELETED).as(DELETED))
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
     }
 
     @Override
