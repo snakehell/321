@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -48,28 +49,33 @@ import com.icicall.lukoil.superproject.web.converters.PlanBatchTypeFilterConvert
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SalesPlaceConverter;
 import com.icicall.lukoil.superproject.web.converters.ShipmentConditionConverter;
+import com.icicall.lukoil.superproject.web.converters.ShippingPeriodTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SubsoilTractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.planbatches.PlanBatchExcelExporter;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
+import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
+import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -126,7 +132,7 @@ public class PlanBatchesManager implements Serializable {
                 .role(Role.RESOURCE_OWNER)
                 .build());
 
-        if (filters.isFilledCorrectly()) {
+        if (filters.isCargoTypeFilled() && !filters.isPeriodMoreThanYear()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
             fillLabelsForTransportationOrders();
             sortItems(items);
@@ -138,8 +144,10 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void update() {
-        if (!filters.isFilledCorrectly()) {
-            Toasts.showError(messagesBundle.getString("needChooseCargoType"));
+        String validateMessage = filters.validateFilters();
+
+        if (!StringUtils.isBlank(validateMessage)) {
+            Toasts.showError(messagesBundle.getString(validateMessage));
             return;
         }
 
@@ -192,6 +200,18 @@ public class PlanBatchesManager implements Serializable {
     public PlanBatchDto get(Integer id) {
         clickHiddenRedirectOnGeneralInfoTabButton();
         return planBatchService.get(id);
+    }
+
+    public String getShippingPeriodName() {
+        val locale = FacesContext.getCurrentInstance().getViewRoot().getLocale();
+
+        if (filters.shippingPeriodType == ShippingPeriodType.MONTH) {
+            return FormatUtils.getLocalizedYearMonth(filters.shippingPeriod, locale);
+        }
+
+        return String.format("%s - %s", FormatUtils.getLocalizedYearMonth(filters.shippingMonthSince, locale),
+                FormatUtils.getLocalizedYearMonth(filters.shippingMonthTill, locale));
+
     }
 
     private void clickHiddenRedirectOnGeneralInfoTabButton() {
@@ -566,7 +586,10 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<OilTypeDto> oilTypeFilter;
         WorkplaceFilter<CounterpartyDto> producerFilter;
         WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
+        WorkplaceFilter<ShippingPeriodType> shippingPeriodTypeFilter;
         WorkplaceFilter<YearMonth> shippingPeriodFilter;
+        WorkplaceFilter<YearMonth> shippingMonthSinceFilter;
+        WorkplaceFilter<YearMonth> shippingMonthTillFilter;
         WorkplaceFilter<ContractDto> purchaseContractFilter;
         WorkplaceFilter<ContractDto> salesContractFilter;
         WorkplaceFilter<ShipmentConditionDto> shipmentConditionFilter;
@@ -590,7 +613,10 @@ public class PlanBatchesManager implements Serializable {
         OilTypeDto oilType;
         CounterpartyDto producer;
         SalesPlaceDto salesPlace;
+        ShippingPeriodType shippingPeriodType;
         YearMonth shippingPeriod;
+        YearMonth shippingMonthSince;
+        YearMonth shippingMonthTill;
         ContractDto purchaseContract;
         ContractDto salesContract;
         ShipmentConditionDto shipmentCondition;
@@ -609,6 +635,7 @@ public class PlanBatchesManager implements Serializable {
                        User currentUser,
                        AvailableCargoTypes availableCargoTypes,
                        StringFilterConverter stringFilterConverter,
+                       ShippingPeriodTypeFilterConverter shippingPeriodTypeFilterConverter,
                        PlanBatchTypeFilterConverter planBatchTypeFilterConverter,
                        CargoTypeFilterConverter cargoTypeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
@@ -629,6 +656,7 @@ public class PlanBatchesManager implements Serializable {
             this.userName = currentUser.getUsername();
 
             createFilters(stringFilterConverter,
+                    shippingPeriodTypeFilterConverter,
                     planBatchTypeFilterConverter,
                     cargoTypeFilterConverter,
                     mtrNodeFilterConverter,
@@ -648,6 +676,7 @@ public class PlanBatchesManager implements Serializable {
         }
 
         private void createFilters(StringFilterConverter stringFilterConverter,
+                                   ShippingPeriodTypeFilterConverter shippingPeriodTypeFilterConverter,
                                    PlanBatchTypeFilterConverter planBatchTypeFilterConverter,
                                    CargoTypeFilterConverter cargoTypeFilterConverter,
                                    MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
@@ -670,7 +699,11 @@ public class PlanBatchesManager implements Serializable {
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
             salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceConverter);
+            shippingPeriodTypeFilter
+                    = new WorkplaceFilter<>("shippingPeriodTypeFilter", shippingPeriodTypeFilterConverter);
             shippingPeriodFilter = WorkplaceFilter.ofYearMonth("shippingPeriodFilter");
+            shippingMonthSinceFilter = WorkplaceFilter.ofYearMonth("shippingMonthSinceFilter");
+            shippingMonthTillFilter = WorkplaceFilter.ofYearMonth("shippingMonthTillFilter");
             purchaseContractFilter = new WorkplaceFilter<>("purchaseContractFilter", contractFilterConverter);
             salesContractFilter = new WorkplaceFilter<>("salesContractFilter", contractFilterConverter);
             shipmentConditionFilter =
@@ -709,7 +742,13 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             salesPlace = workplaceSettings.getFilterValue(salesPlaceFilter)
                     .orElse(null);
+            shippingPeriodType = workplaceSettings.getFilterValue(shippingPeriodTypeFilter)
+                    .orElse(ShippingPeriodType.MONTH);
             shippingPeriod = workplaceSettings.getFilterValue(shippingPeriodFilter)
+                    .orElse(YearMonth.now());
+            shippingMonthSince = workplaceSettings.getFilterValue(shippingMonthSinceFilter)
+                    .orElse(YearMonth.now());
+            shippingMonthTill = workplaceSettings.getFilterValue(shippingMonthTillFilter)
                     .orElse(YearMonth.now());
             purchaseContract = workplaceSettings.getFilterValue(purchaseContractFilter)
                     .orElse(null);
@@ -747,7 +786,10 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
             workplaceSettings.setFilterValue(producerFilter, producer);
             workplaceSettings.setFilterValue(salesPlaceFilter, salesPlace);
+            workplaceSettings.setFilterValue(shippingPeriodTypeFilter, shippingPeriodType);
             workplaceSettings.setFilterValue(shippingPeriodFilter, shippingPeriod);
+            workplaceSettings.setFilterValue(shippingMonthSinceFilter, shippingMonthSince);
+            workplaceSettings.setFilterValue(shippingMonthTillFilter, shippingMonthTill);
             workplaceSettings.setFilterValue(purchaseContractFilter, purchaseContract);
             workplaceSettings.setFilterValue(salesContractFilter, salesContract);
             workplaceSettings.setFilterValue(shipmentConditionFilter, shipmentCondition);
@@ -778,7 +820,10 @@ public class PlanBatchesManager implements Serializable {
                     .oilType(oilType)
                     .producer(producer)
                     .salesPlace(salesPlace)
+                    .shippingPeriodType(shippingPeriodType)
                     .shippingPeriod(shippingPeriod)
+                    .shippingMonthSince(shippingMonthSince)
+                    .shippingMonthTill(shippingMonthTill)
                     .purchaseContract(purchaseContract)
                     .salesContract(salesContract)
                     .shipmentCondition(shipmentCondition)
@@ -795,8 +840,25 @@ public class PlanBatchesManager implements Serializable {
                     .build();
         }
 
-        boolean isFilledCorrectly() {
+        boolean isCargoTypeFilled() {
             return cargoType != null;
+        }
+
+        boolean isPeriodMoreThanYear() {
+            return shippingPeriodType == ShippingPeriodType.PERIOD
+                    && ChronoUnit.MONTHS.between(shippingMonthSince, shippingMonthTill) > 11;
+        }
+
+        String validateFilters() {
+            if (!isCargoTypeFilled()) {
+                return "needChooseCargoType";
+            }
+
+            if (isPeriodMoreThanYear()) {
+                return "shippingPeriodCannotBeMoreThanYear";
+            }
+
+            return null;
         }
     }
 }
