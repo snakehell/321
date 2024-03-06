@@ -10,6 +10,10 @@ import javax.faces.component.UINamingContainer;
 public class TankerChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.tankers.TankerChooser";
 
+    public void init() {
+        setActiveNameSign(true);
+    }
+
     public TankerSearchCriteria getSearchCriteria() {
         return TankerSearchCriteria.builder()
                 .name(getNameTemplate())
