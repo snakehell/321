@@ -1326,18 +1326,20 @@
                         <p:column id="reconciliationRouteTelegramStatus"
                                   headerText="#{applicationBundle['reconciliationRouteTelegramStatus']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('reconciliationRouteTelegramStatus')}"
-                                  styleClass="image"
+                                  styleClass="image reconciliation-status"
                                   rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
-                            <i class="fa fa-circle #{item.reconciliationRouteTelegramStatus.styleClass} icon"/>
+                            <i class="fa fa-circle #{item.reconciliationRouteTelegramStatus.styleClass}"
+                                jsf:rendered="#{item.transportable and item.reconciliationRouteTelegramMass != null}"/>
                         </p:column>
 
                         <p:column id="reconciliationActualMassStatus"
                                   headerText="#{applicationBundle['reconciliationActualMassStatus']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('reconciliationActualMassStatus')}"
-                                  styleClass="image"
+                                  styleClass="image reconciliation-status"
                                   rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL
                                               or planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}">
-                            <i class="fa fa-circle #{item.reconciliationActualStatus.styleClass} icon"/>
+                            <i class="fa fa-circle #{item.reconciliationActualStatus.styleClass} icon"
+                                jsf:rendered="#{item.transportable and item.reconciliationActualMass != null}"/>
                         </p:column>
 
                         <p:column id="reconciliationRouteTelegramMass"

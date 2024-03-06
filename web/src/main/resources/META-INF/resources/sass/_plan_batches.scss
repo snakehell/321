@@ -4,6 +4,11 @@ table.plan-batches {
       background-color: #faf1bd !important;
     }
 
+    &.reconciliation-status {
+      font-size: $icon-size;
+      line-height: inheritance;
+    }
+
     &.business-operation {
       width: 53px;
       min-width: 53px;
