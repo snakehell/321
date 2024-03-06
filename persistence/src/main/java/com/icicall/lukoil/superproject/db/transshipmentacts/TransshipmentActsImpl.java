@@ -287,6 +287,10 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.NUMBER.equalIgnoreCase(searchCriteria.getNumber().strip()));
         }
 
+        if (searchCriteria.getMaterialId() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(searchCriteria.getMaterialId()));
+        }
+
         return condition;
     }
 
