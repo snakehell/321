@@ -3,9 +3,7 @@ package com.icicall.lukoil.superproject.web.components.tankers;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
-import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
-import com.icicall.lukoil.superproject.web.utils.Constants;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -15,13 +13,12 @@ import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.function.Function;
-import java.util.function.Predicate;
+import java.util.function.BiPredicate;
+import java.util.stream.Collectors;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.web.components.tankers.TankerChooserNameHelper.getNameTemplateMatcher;
 
 @Component
 @ViewScoped
@@ -44,7 +41,10 @@ public class TankerChooserManager {
             Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return Collections.emptyList();
         }
-        return service.getAll(searchCriteria);
+        return service.getAll(searchCriteria)
+                .stream()
+                .sorted(TankerChooserNameHelper.getTankerComparator(name))
+                .collect(Collectors.toList());
     }
 
     /**
@@ -54,50 +54,25 @@ public class TankerChooserManager {
      * то выводим актуальное имя танкера с постфиксом (Переименован).<br>
      * @param tanker - Текущий танкер для которого требуется вывести соответствующее наименование
      * @param nameTemplate - Шаблон поиска, который использовался в запросе
-     * @param displayEnglishName - Признак, определяющий стратегию маппинга наименования танкера
-     * @return Соответствующее наименование танкера на основе шаблона имени {@code nameTemplate}
+     * @return Соответствующее наименование танкера.
      */
-    public String getChooserOutputDisplay(TankerDto tanker, String nameTemplate, boolean displayEnglishName) {
+    public String getChooserOutputDisplay(TankerDto tanker, String nameTemplate) {
         if (tanker == null) {
             return "";
         }
 
-        if (!StringUtils.hasText(nameTemplate)) {
+        BiPredicate<String, String> nameTemplateMatcher = getNameTemplateMatcher(nameTemplate);
+
+        if (!StringUtils.hasText(nameTemplate) || nameTemplateMatcher.test(tanker.getEnglishName(), tanker.getName())) {
             return tanker.getEnglishName();
         }
 
-        var tankerNames = tanker.getTankerNames();
-
-        if (tankerNames == null || tankerNames.isEmpty()) {
-            return "";
-        }
-
-        var lastElement = tankerNames.stream()
-                .max(Comparator.comparing(TankerNameDto::getSinceDate))
-                .get();
-
-        Predicate<TankerNameDto> nameTemplateMatcher =
-                tn -> tn.getEnglishName().matches(String.format(Constants.STRING_MATCHER_PATTERN_REGEX, nameTemplate))
-                        || extractField(tn.getName(), Function.identity(), "")
-                            .matches(String.format(Constants.STRING_MATCHER_PATTERN_REGEX, nameTemplate));
-
-        Function<TankerNameDto, String> tankerNameExtractor = tn -> displayEnglishName
-                ? lastElement.getEnglishName()
-                : lastElement.getName();
-
-        if (nameTemplateMatcher.test(lastElement)) {
-            return tankerNameExtractor.apply(lastElement);
-        }
-
-        Function<TankerNameDto, String> tankerNameFormatStyleFunc = tn -> displayEnglishName
-                ? getHistoryNameFormatter(tankerNameExtractor.apply(lastElement))
-                : tankerNameExtractor.apply(lastElement);
-
-        return tankerNames.stream()
-                .filter(nameTemplateMatcher)
+        return tanker.getTankerNames()
+                .stream()
+                .filter(tn -> nameTemplateMatcher.test(tn.getEnglishName(), tn.getName()))
                 .findAny()
-                .map(tankerNameFormatStyleFunc)
-                .orElse(tankerNameExtractor.apply(lastElement));
+                .map(tn -> getHistoryNameFormatter(tanker.getEnglishName()))
+                .orElse("");
     }
 
     private String getHistoryNameFormatter(String tankerName) {

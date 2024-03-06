@@ -29,6 +29,7 @@ public class TankerReportDto implements Serializable, Identifiable<Integer> {
     String owner;
     boolean deleted;
     boolean selected;
+    boolean foundByHistoryName;
 
     public TankerDto toExportEntity() {
         return TankerDto.builder()

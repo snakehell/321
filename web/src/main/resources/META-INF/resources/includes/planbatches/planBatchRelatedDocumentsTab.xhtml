@@ -124,9 +124,9 @@
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['tanker']}"
-                              sortBy="#{position.tankerloadPosition.tankerload.tanker.displayName}"
+                              sortBy="#{tankerNamingHelper.getTankerloadTankerName(position.tankerloadPosition.tankerload, true)}"
                               styleClass="short-text">
-                        <h:outputText value="#{tankerNamingHelper.getTankerloadTankerName(position.tankerloadPosition.tankerload)}"/>
+                        <h:outputText value="#{tankerNamingHelper.getTankerloadTankerName(position.tankerloadPosition.tankerload, true)}"/>
                     </p:column>
 
                     <p:column headerText="#{applicationBundle['loadingInstructionPosition']}"

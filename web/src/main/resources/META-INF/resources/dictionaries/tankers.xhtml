@@ -28,6 +28,15 @@
                             <i:inputText styleClass="col s12 m6 xl12"
                                          label="#{applicationBundle['mmsi']}"
                                          value="#{tankersManager.filters.mmsi}"/>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['relevanceName']}"
+                                             value="#{tankersManager.filters.searchByActiveName}">
+                                <f:selectItem itemLabel=""
+                                              itemValue="false"/>
+                                <f:selectItem itemLabel="#{applicationBundle['searchActual']}"
+                                              itemValue="true"/>
+                            </i:selectOneMenu>
                         </div>
                     </f:facet>
 
@@ -58,7 +67,8 @@
                                  paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
                                  currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
                                  paginatorAlwaysVisible="false"
-                                 tableStyleClass="if-data-table highlight"
+                                 tableStyleClass="if-data-table highlight tankers-table"
+                                 rowStyleClass="#{item.foundByHistoryName ? 'highlight-history' : ''}"
                                  emptyMessage="#{dataTableBundle['noData']}">
 
                         <p:column styleClass="action">

@@ -30,6 +30,10 @@ public class TankerNamingHelper {
     }
 
     public String getTankerloadTankerName(TankerloadDto tankerload) {
+        return getTankerloadTankerName(tankerload, false);
+    }
+
+    public String getTankerloadTankerName(TankerloadDto tankerload, boolean detailedInfo) {
         if (tankerload == null) {
             return "";
         }
@@ -37,7 +41,9 @@ public class TankerNamingHelper {
         var tanker = tankerload.getTanker();
         var date = tankerload.resolveTankerloadDateToTankerName();
 
-        return getTankerName(tanker, date);
+        return detailedInfo
+                ? tanker.getDisplayName(getTankerName(tanker, date))
+                : getTankerName(tanker, date);
     }
 
     public String getTankerName(TankerDto tanker, LocalDate date) {

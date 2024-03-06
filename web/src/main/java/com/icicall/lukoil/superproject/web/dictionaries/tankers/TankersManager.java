@@ -86,12 +86,14 @@ public class TankersManager implements Serializable {
         String name;
         String imo;
         String mmsi;
+        boolean searchByActiveName = true;
 
         public TankerSearchCriteria toSearchCriteria() {
             return TankerSearchCriteria.builder()
                     .name(name)
                     .imo(imo)
                     .mmsi(mmsi)
+                    .searchByActiveName(searchByActiveName)
                     .build();
         }
     }
