@@ -26,6 +26,7 @@
                        value="#{cc.attrs.value}"
                        label="#{cc.attrs.label}"
                        searchAction="#{tankerChooserManager.search(cc.getSearchCriteria())}"
+                       beforePopupOpen="#{cc.init()}"
                        popupTitle="#{cc.attrs.popupTitle}"
                        required="#{cc.attrs.required}"
                        valueFormatter="#{tanker -> tankerNamingHelper.getTankerName(tanker, cc.attrs.dateToSearchTankerName)}"
