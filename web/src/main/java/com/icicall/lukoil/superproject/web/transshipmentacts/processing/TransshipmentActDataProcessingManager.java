@@ -236,17 +236,9 @@ public class TransshipmentActDataProcessingManager {
                 .orElse(false);
 
         if (enabledFifo && receiptTransshipmentPointId != null) {
-            Collection<String> customsCargoDeclarations = transshipmentActsData.stream()
-                    .map(TransshipmentActData::getDto)
-                    .map(TransshipmentActUploadDto::getCustomsCargoDeclaration)
-                    .filter(StringUtils::hasText)
-                    .map(String::strip)
-                    .collect(toSet());
-
             TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                     .actionType(ActionType.RECEIPT)
                     .transshipmentPointId(receiptTransshipmentPointId)
-                    .customsCargoDeclarations(customsCargoDeclarations)
                     .build();
 
             var existedPositions = transshipmentActService.getActs(searchCriteria)
@@ -263,7 +255,6 @@ public class TransshipmentActDataProcessingManager {
 
             preprocessedPositions.addAll(cargoMovementService.calculatePositionsVolumes(actIds, existedPositions)
                     .stream()
-                    .filter(p -> customsCargoDeclarations.contains(p.getCustomsCargoDeclaration()))
                     .map(transshipmentActPositionMapper::mapToEntity)
                     .peek(p -> p.setId(UUID.randomUUID()))
                     .collect(toList()));

@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
@@ -274,20 +275,11 @@ public class TransshipmentActDataMergeHelper {
             return Collections.emptyList();
         }
 
-        Optional<String> customsCargoDeclarationUploaded =
-                Optional.ofNullable(transshipmentActData.getDto().getCustomsCargoDeclaration())
-                        .map(String::strip)
-                        .filter(StringUtils::hasText);
-
-        if (customsCargoDeclarationUploaded.isEmpty()) {
-            status.addValidationError(Fields.customsCargoDeclaration,
-                    filesImporterMessagesBundle.getString(REQUIRED_FIELD));
-            actsData.failed(transshipmentActData.getDto().getId());
-            return Collections.emptyList();
-        }
-
         BigDecimal loadingAmount = loadingAmountField.getValue();
-        String customsCargoDeclaration = customsCargoDeclarationUploaded.get();
+        String customsCargoDeclaration = Optional.ofNullable(transshipmentActData.getDto().getCustomsCargoDeclaration())
+                .map(String::strip)
+                .filter(StringUtils::hasText)
+                .orElse(null);
 
         Collection<TransshipmentAct> foundExistedActs = findExistedActs(entity.getOperation(),
                 null,
@@ -329,7 +321,6 @@ public class TransshipmentActDataMergeHelper {
                 List<TransshipmentActPosition> existedPositions = found.getPositions()
                         .stream()
                         .filter(pos -> !pos.isDeleted())
-                        .filter(pos -> Objects.equals(pos.getCustomsCargoDeclaration(), customsCargoDeclaration))
                         .collect(Collectors.toCollection(ArrayList::new));
 
                 BigDecimal total = existedPositions.stream()
@@ -387,7 +378,8 @@ public class TransshipmentActDataMergeHelper {
                         existedPositions.forEach(ep -> {
                             TransshipmentActPosition preprocessedPosition = preprocessedPositions.stream()
                                     .filter(p -> Objects.equals(
-                                            p.getCustomsCargoDeclaration(), ep.getCustomsCargoDeclaration()))
+                                            p.getCustomsCargoDeclaration(),
+                                            ObjectUtils.extractField(ep.getShipment(), Shipment::getCcd)))
                                     .filter(p -> p.getPreviousTransshipmentAct().getId()
                                             .equals(ep.getPreviousTransshipmentAct().getId()))
                                     .filter(p -> Objects.equals(p.getShipment(), ep.getShipment())
@@ -409,8 +401,7 @@ public class TransshipmentActDataMergeHelper {
 
                     if (loadingAmount.signum() > 0) {
                         for (TransshipmentActPosition position : preprocessedPositions) {
-                            if (Objects.equals(position.getCustomsCargoDeclaration(), customsCargoDeclaration)
-                                    && !position.getPreviousTransshipmentAct().getDate().isAfter(entity.getDate())) {
+                            if (!position.getPreviousTransshipmentAct().getDate().isAfter(entity.getDate())) {
                                 BigDecimal positionAmount = position.getAmount().getValue();
 
                                 if (loadingAmount.compareTo(positionAmount) >= 0) {
@@ -481,8 +472,7 @@ public class TransshipmentActDataMergeHelper {
             List<TransshipmentActPosition> updatedPositions = new ArrayList<>();
 
             for (TransshipmentActPosition position : preprocessedPositions) {
-                if (Objects.equals(position.getCustomsCargoDeclaration(), customsCargoDeclaration)
-                        && !position.getPreviousTransshipmentAct().getDate().isAfter(entity.getDate())) {
+                if (!position.getPreviousTransshipmentAct().getDate().isAfter(entity.getDate())) {
 
                     if (entity.getMaterial() == null) {
                         entity.setMaterial(position.getPreviousTransshipmentAct().getMaterial());
