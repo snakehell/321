@@ -497,7 +497,12 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void downloadReport() throws IOException {
-        excelExporter.downloadReport(report, filters.shippingPeriod);
+        if (filters.shippingPeriodType == ShippingPeriodType.MONTH) {
+            excelExporter.downloadReport(report, List.of(filters.shippingPeriod));
+        }
+
+        excelExporter.downloadReport(report, List.of(filters.shippingMonthSince, filters.shippingMonthTill));
+
     }
 
     private StringJoiner validateSelectedPlanBatches(Collection<PlanBatchReportDto> selected) {

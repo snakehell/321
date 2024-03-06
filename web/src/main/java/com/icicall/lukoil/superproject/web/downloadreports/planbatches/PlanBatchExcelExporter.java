@@ -31,7 +31,7 @@ public class PlanBatchExcelExporter {
 
     final PrintedFormHelper printedFormHelper;
 
-    public void downloadReport(List<PlanBatchPrintedForm> report, YearMonth shippingPeriod) throws IOException {
+    public void downloadReport(List<PlanBatchPrintedForm> report, List<YearMonth> shippingPeriod) throws IOException {
         Map<String, Object> data = new HashMap<>();
 
         data.put("report", report);
@@ -43,10 +43,19 @@ public class PlanBatchExcelExporter {
         Faces.sendFile(excelContent, generateFileName(shippingPeriod), true);
     }
 
-    private String generateFileName(YearMonth shippingPeriod) {
+    private String generateFileName(List<YearMonth> shippingPeriod) {
         String currentDate = PrintedFormHelper.getDateTimeFormatter().format(LocalDateTime.now());
 
-        String shippingDate = FormatUtils.getLocalizedYearMonth(shippingPeriod, new Locale("ru"));
+        String shippingDate;
+        Locale locale = new Locale("ru");
+
+        if (shippingPeriod.size() < 2) {
+            shippingDate = FormatUtils.getLocalizedYearMonth(shippingPeriod.get(0), locale);
+        } else {
+            shippingDate =
+                    FormatUtils.getLocalizedIntervalYearMonth(shippingPeriod.get(0), shippingPeriod.get(1), locale);
+        }
+
 
         return printedFormHelper.generateFileName(FILE_NAME_BUNDLE, List.of(shippingDate, currentDate));
     }
