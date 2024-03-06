@@ -92,8 +92,6 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCargoName;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.modifiedPlanBatches;
-import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_ENGLISH;
-import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_RU;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
@@ -111,6 +109,8 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
 import static com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode.EntityCodeType.PLAN_BATCH_LINK_OUTBOUND;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;

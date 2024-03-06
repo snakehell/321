@@ -64,18 +64,6 @@ public class Tanker {
     Integer mmsi;
 
     /**
-     * Название танкера на английском языке.
-     */
-    @Column(name = "name")
-    String englishName;
-
-    /**
-     * Название танкера.
-     */
-    @Column(name = "name_ru")
-    String name;
-
-    /**
      * История переименований.
      */
     @Column(name = "ex_name")

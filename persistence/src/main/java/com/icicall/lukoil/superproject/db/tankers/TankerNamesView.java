@@ -1,26 +1,107 @@
 package com.icicall.lukoil.superproject.db.tankers;
 
+import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import lombok.val;
+import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
+import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 
 import static com.icicall.lukoil.superproject.db.tables.TankerNames.TANKER_NAMES;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.localDate;
+import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.when;
 
 public class TankerNamesView {
-    public static final Field<String> TANKER_NAME_ENGLISH = field("tanker_name_english", String.class);
-    public static final Field<String> TANKER_NAME_RU = field("tanker_name_ru", String.class);
+    public static final Field<Boolean> FOUND_BY_HISTORY_NAME = field("found_by_history_name", Boolean.class);
 
     public static Select<? extends Record> getTankerNameByDate(Field<Integer> tankerId, Field<LocalDate> date) {
         return select(TANKER_NAMES.ENGLISH_NAME.as(TANKER_NAME_ENGLISH),
                 TANKER_NAMES.NAME.as(TANKER_NAME_RU))
                 .from(TANKER_NAMES)
-                .where(TANKER_NAMES.TANKER_ID.eq(tankerId))
-                .and(date.ge(TANKER_NAMES.SINCE_DATE)
-                        .and(date.le(TANKER_NAMES.TILL_DATE)
-                                .or(TANKER_NAMES.TILL_DATE.isNull())));
+                .where(TANKER_NAMES.TANKER_ID.eq(tankerId)).and(buildTankerNamesDateCondition(date));
+    }
+
+    @SuppressWarnings("all")
+    public static Condition existsTankerName(Field<Integer> tankerId,
+                                             TankerSearchCriteria searchCriteria,
+                                             TankerNameSearchStrategy searchStrategy) {
+        return exists(selectOne()
+                .from(TANKER_NAMES)
+                .where(TANKER_NAMES.TANKER_ID.eq(tankerId)
+                        .and(buildTankerNamesCondition(searchCriteria, searchStrategy))));
+    }
+
+    public static Field<Boolean> getFoundByHistoryNameField(Field<String> tankerEnglishName,
+                                                            Field<String> tankerName,
+                                                            String searchTankerName) {
+        if (!StringUtils.hasText(searchTankerName)) {
+            return inline(false);
+        }
+
+        val nameTemplate = QueryUtils.getPatternToLikeCondition(searchTankerName.trim());
+
+        return when(tankerEnglishName.likeIgnoreCase(nameTemplate)
+                .or(tankerName.likeIgnoreCase(nameTemplate)), false)
+                .otherwise(true);
+    }
+
+    private static Condition buildTankerNamesCondition(TankerSearchCriteria searchCriteria,
+                                                       TankerNameSearchStrategy tankerNameSearchStrategy) {
+        Condition condition = noCondition();
+
+        if (searchCriteria.isSearchByActiveName()) {
+            condition = condition.and(TANKER_NAMES.TILL_DATE.isNull());
+        }
+
+        LocalDate tankerNameSearchDate = searchCriteria.getTankerNameSearchDate();
+        if (tankerNameSearchDate != null) {
+            condition = condition.and(buildTankerNamesDateCondition(localDate(tankerNameSearchDate)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getName())) {
+            condition = condition.and(
+                    tankerNameSearchStrategy.getNameSearchingCondition(searchCriteria.getName().trim()));
+        }
+
+        return condition;
+    }
+
+    private static Condition buildTankerNamesDateCondition(Field<LocalDate> date) {
+        return date.ge(TANKER_NAMES.SINCE_DATE)
+                .and(date.le(TANKER_NAMES.TILL_DATE)
+                        .or(TANKER_NAMES.TILL_DATE.isNull()));
+    }
+
+    protected enum TankerNameSearchStrategy {
+        LIKE {
+            @Override
+            protected Condition getNameSearchingCondition(String searchingName) {
+                val nameTemplate = QueryUtils.getPatternToLikeCondition(searchingName);
+
+                return TANKER_NAMES.ENGLISH_NAME.likeIgnoreCase(nameTemplate)
+                        .or(TANKER_NAMES.NAME.likeIgnoreCase(nameTemplate));
+            }
+        },
+        EQUALS {
+            @Override
+            protected Condition getNameSearchingCondition(String searchingName) {
+                return TANKER_NAMES.ENGLISH_NAME.equalIgnoreCase(searchingName)
+                        .or(TANKER_NAMES.NAME.equalIgnoreCase(searchingName));
+            }
+        };
+
+        protected abstract Condition getNameSearchingCondition(String searchingName);
     }
 }

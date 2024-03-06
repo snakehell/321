@@ -1,0 +1,12 @@
+table.tankers-table {
+  tbody {
+    tr {
+      &.highlight-history,
+      &.highlight-history:hover {
+        td {
+          background-color: #faf1bd !important;
+        }
+      }
+    }
+  }
+}

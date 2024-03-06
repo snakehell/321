@@ -25,8 +25,8 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
-import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_RU;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerNameByDate;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
 import static org.springframework.util.StringUtils.hasText;
 
 @Repository

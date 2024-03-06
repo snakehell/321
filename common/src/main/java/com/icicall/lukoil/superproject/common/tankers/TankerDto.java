@@ -66,13 +66,23 @@ public class TankerDto implements Serializable, Identifiable<Integer>, ExportEnt
         return lastChangeTimestamp;
     }
 
+    /**
+     * Используется для отображения отформатированных данных танкера в рамках РМ Танкерные номинации.<br>
+     * Данные для отображения формируются в {@code TankerloadsReportQueryImpl}.
+     * <br>
+     * @return Форматированное отображение танкера с английским наименованием.
+     */
     public String getDisplayName() {
+        return getDisplayName(englishName);
+    }
+
+    public String getDisplayName(String tankerName) {
         if (imo != null) {
-            return String.format("%s (IMO %d)", englishName, imo);
+            return String.format("%s (IMO %d)", tankerName, imo);
         }
         if (mmsi != null) {
-            return String.format("%s (MMSI %d)", englishName, mmsi);
+            return String.format("%s (MMSI %d)", tankerName, mmsi);
         }
-        return englishName;
+        return tankerName;
     }
 }

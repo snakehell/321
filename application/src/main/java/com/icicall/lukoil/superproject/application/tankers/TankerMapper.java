@@ -6,8 +6,13 @@ import com.icicall.lukoil.superproject.application.tankertypes.TankerSubSubTypeM
 import com.icicall.lukoil.superproject.application.tankertypes.TankerSubTypeMapper;
 import com.icicall.lukoil.superproject.application.tankertypes.TankerTypeMapper;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+
+import java.util.Comparator;
 
 @Mapper(uses = {
         TankerTypeMapper.class,
@@ -16,6 +21,21 @@ import org.mapstruct.Mapper;
         TankerNameMapper.class})
 public abstract class TankerMapper extends AbstractEntityMapper<Tanker, TankerDto, Integer>
         implements DtoMapper<Tanker, TankerDto> {
+    @AfterMapping
+    protected TankerDto bind(@MappingTarget TankerDto.TankerDtoBuilder tankerDtoBuilder) {
+        TankerDto tankerDto = tankerDtoBuilder.build();
+
+        TankerNameDto activeTankerName = tankerDto.getTankerNames()
+                .stream()
+                .max(Comparator.comparing(TankerNameDto::getSinceDate))
+                .orElseThrow(() -> new IllegalStateException("Empty tanker names collection"));
+
+        tankerDto.setEnglishName(activeTankerName.getEnglishName());
+        tankerDto.setName(activeTankerName.getName());
+
+        return tankerDto;
+    }
+
     @Override
     protected Tanker newInstance() {
         return new Tanker();

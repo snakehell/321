@@ -27,4 +27,6 @@ public class JooqFields {
     public static final Field<BigDecimal> MASS_GOST = field("gost_volume", BigDecimal.class);
     public static final Field<BigDecimal> MASS_GROSS = field("gross_volume", BigDecimal.class);
     public static final Field<BigDecimal> BARREL_VOLUME = field("barrel_volume", BigDecimal.class);
+    public static final Field<String> TANKER_NAME_ENGLISH = field("tanker_name_english", String.class);
+    public static final Field<String> TANKER_NAME_RU = field("tanker_name_ru", String.class);
 }
