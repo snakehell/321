@@ -120,7 +120,11 @@ public class ShipmentsImpl implements Shipments {
                         .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
                         .and(transshipmentInfo.field(loadingVolume).isNull()
                                 .or(convertedPositionAmount.gt(transshipmentInfo.field(loadingVolume))))
-                        .and(TRANSSHIPMENT_ACTS.DATE.le(searchCriteria.getDrainDate()))));
+                        .and(TRANSSHIPMENT_ACTS.DATE.eq(searchCriteria.getDrainDate()))));
+        }
+        if (StringUtils.hasText(searchCriteria.getCustomsCargoDeclaration())) {
+            condition = condition.and(
+                    SHIPMENTS.CCD.equalIgnoreCase(searchCriteria.getCustomsCargoDeclaration().trim()));
         }
 
         val numberOfFound = field("number_of_found", Integer.class);

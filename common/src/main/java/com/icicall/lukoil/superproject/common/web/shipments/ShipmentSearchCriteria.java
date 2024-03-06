@@ -27,4 +27,5 @@ public class ShipmentSearchCriteria {
     String username;
     Boolean drainVolumeExist;
     LocalDate drainDate;
+    String customsCargoDeclaration;
 }
