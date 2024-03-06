@@ -68,7 +68,14 @@
                                      purchaseDataContract
                                      salesDataContract
                                      transportationContractChooser
-                                     planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                                     planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable
+                                     oilTypeSelectOneMenu
+                                     mtrChooser
+                                     salesPlace
+                                     incoterms1
+                                     incoterms2
+                                     customerChooser
+                                     consigneeChooser"
                              partialSubmit="true"/>
 
             <i:selectOneMenu id="marketSelectOneMenu"
@@ -114,7 +121,17 @@
                                      departurePoint
                                      destinationPoint
                                      compoundTypeSelectOneMenu
-                                     tankerloadPositionsTable"
+                                     tankerloadPositionsTable
+                                     oilTypeSelectOneMenu
+                                     mtrChooser
+                                     incoterms1
+                                     incoterms2
+                                     customerChooser
+                                     consigneeChooser
+                                     temporaryCustomCargoDeclarationChooser
+                                     temporaryCustomCargoDeclarationRegistrationDate
+                                     fullCustomCargoDeclarationChooser
+                                     fullCustomCargoDeclarationRegistrationDate"
                              partialSubmit="true"/>
 
             <div jsf:id="seller">
@@ -129,7 +146,9 @@
                 <p:remoteCommand name="onSellerChange"
                                  process="@this sellerChooser"
                                  actionListener="#{planBatchEditor.onSellerChange()}"
-                                 update="purchaseDataContract"
+                                 update="purchaseDataContract
+                                         oilTypeSelectOneMenu
+                                         mtrChooser"
                                  partialSubmit="true"/>
             </div>
 
@@ -234,7 +253,19 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:departurePoint
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:destinationPoint
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:compoundTypeSelectOneMenu
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable"
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionsTable
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:salesDataContract
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:incoterms1
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:incoterms2
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:customerChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:temporaryCustomCargoDeclarationChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:temporaryCustomCargoDeclarationRegistrationDate
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:fullCustomCargoDeclarationChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:fullCustomCargoDeclarationRegistrationDate
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace"
                         partialSubmit="true"/>
             </i:selectOneMenu>
 
@@ -425,7 +456,13 @@
                                     temporaryCustomCargoDeclarationChooser
                                     temporaryCustomCargoDeclarationRegistrationDate
                                     fullCustomCargoDeclarationChooser
-                                    fullCustomCargoDeclarationRegistrationDate"
+                                    fullCustomCargoDeclarationRegistrationDate
+                                    oilTypeSelectOneMenu
+                                    mtrChooser
+                                    salesPlace
+                                    incoterms1
+                                    incoterms2
+                                    customerChooser"
                              partialSubmit="true"/>
 
             <super:counterpartyChooser value="#{planBatch.resourceOwner}"
