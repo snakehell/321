@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.subsoillicences.SubsoilLicenceContent;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractContent;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
+import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.SubsoilLicenceType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
@@ -62,6 +63,10 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     String transportationOrderHyperLinkLabel;
     BusinessOperationDto businessOperation;
     Integer numberOfAcceptanceToCommissionActs;
+    BigDecimal reconciliationRouteTelegramMass;
+    BigDecimal reconciliationActualMass;
+    CompareStatus reconciliationRouteTelegramStatus;
+    CompareStatus reconciliationActualStatus;
     ReadinessStatus readinessStatus;
     boolean deleted;
     String departurePointName;
