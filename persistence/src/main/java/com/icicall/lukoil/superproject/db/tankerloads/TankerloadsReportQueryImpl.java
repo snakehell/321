@@ -163,9 +163,9 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
     private Select<? extends Record> buildCargoFromTankerloadPositions() {
         return select(when(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name()),
                 groupConcatDistinct(OIL_TYPES.NAME)
-                        .separator(", "))
+                        .separator(", </br>"))
                 .otherwise(groupConcatDistinct(MATERIAL_TECHNICAL_RESOURCES.NAME)
-                        .separator(", "))
+                        .separator(", </br>"))
                 .as(CARGO_NAME))
                 .from(TANKERLOAD_POSITIONS)
                 .leftJoin(PLAN_BATCHES)

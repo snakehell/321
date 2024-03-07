@@ -846,7 +846,7 @@
                         <p:column id="product"
                                   headerText="#{applicationBundle['product']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('product')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.mtrName}">
                             <h:outputText value="#{item.mtrName}"/>
                         </p:column>
@@ -900,7 +900,7 @@
                         <p:column id="manufacturer"
                                   headerText="#{applicationBundle['producer']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('manufacturer')}"
-                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.manufacturerName}">
                             <h:outputText value="#{item.manufacturerName}"/>
                         </p:column>
