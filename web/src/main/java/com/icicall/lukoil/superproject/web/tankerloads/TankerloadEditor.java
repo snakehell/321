@@ -328,6 +328,19 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public void validate() {
+
+        if (tankerload.getShippingDateSince() != null && tankerload.getShippingDateTill() != null
+                && tankerload.getShippingDateSince().isAfter(tankerload.getShippingDateTill())) {
+
+            Toasts.showError(messagesBundle.getString("shippingDateTillCannotBeLessThanShippingDateSince"));
+            Faces.validationFailed();
+        }
+
+        if (tankerload.getPlanBatchSince().isAfter(tankerload.getPlanBatchTill())) {
+            Toasts.showError(messagesBundle.getString("planBatchTillCannotBeLessThanPlanBatchSince"));
+            Faces.validationFailed();
+        }
+
         List<RelatedShipment> manualShipments = relatedShipments.stream()
                 .filter(RelatedShipment::isManualRow)
                 .collect(Collectors.toList());
