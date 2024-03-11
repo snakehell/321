@@ -5,6 +5,8 @@ import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractSearchCr
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(SubsoilTractChooser.COMPONENT_TYPE)
 public class SubsoilTractChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -12,7 +14,7 @@ public class SubsoilTractChooser extends UINamingContainer {
 
     public SubsoilTractSearchCriteria getSearchCriteria() {
         return SubsoilTractSearchCriteria.builder()
-                .nameTemplate(getNameTemplate())
+                .nameTemplate(strip(getNameTemplate()))
                 .build();
     }
 

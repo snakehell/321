@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(TariffSectionLinkChooser.COMPONENT_TYPE)
 public class TariffSectionLinkChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -30,9 +32,9 @@ public class TariffSectionLinkChooser extends UINamingContainer {
         }
 
         return builder
-                .tariffSectionName(getTariffSectionNameTemplate())
-                .code(getCodeTemplate())
-                .serviceProviderName(getServiceProviderNameTemplate())
+                .tariffSectionName(strip(getTariffSectionNameTemplate()))
+                .code(strip(getCodeTemplate()))
+                .serviceProviderName(strip(getServiceProviderNameTemplate()))
                 .active(getActive())
                 .cargoType(getCargoType())
                 .build();

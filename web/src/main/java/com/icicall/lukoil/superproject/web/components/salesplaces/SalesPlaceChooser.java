@@ -5,6 +5,8 @@ import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCr
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(SalesPlaceChooser.COMPONENT_TYPE)
 public class SalesPlaceChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -12,9 +14,9 @@ public class SalesPlaceChooser extends UINamingContainer {
 
     public SalesPlaceSearchCriteria getSearchCriteria() {
         return SalesPlaceSearchCriteria.builder()
-                .nameTemplate(getNameTemplate())
-                .code(getCode())
-                .countryNameTemplate(getCountryNameTemplate())
+                .nameTemplate(strip(getNameTemplate()))
+                .code(strip(getCode()))
+                .countryNameTemplate(strip(getCountryNameTemplate()))
                 .build();
     }
 

@@ -14,6 +14,8 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(ContractDataChooser.COMPONENT_TYPE)
 public class ContractDataChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.contracts.ContractDataChooser";
@@ -28,12 +30,12 @@ public class ContractDataChooser extends UINamingContainer {
 
         var contractSearchCriteriaBuilder = ContractSearchCriteria.builder()
                 .username(username)
-                .numberTemplate(getNumberTemplate())
+                .numberTemplate(strip(getNumberTemplate()))
                 .customerId(customer == null
                         ? null
                         : customer.getId())
                 .customerNameTemplate(customer == null
-                        ? getCustomerNameTemplateValue()
+                        ? strip(getCustomerNameTemplateValue())
                         : null)
                 .salesPlaceId(getSalesPlaceId())
                 .contractType(getType())

@@ -67,4 +67,12 @@ public class StringUtils {
                 .map(String::trim)
                 .collect(Collectors.toList());
     }
+
+    public static String strip(String value) {
+        if (isBlank(value)) {
+            return null;
+        }
+
+        return value.strip();
+    }
 }

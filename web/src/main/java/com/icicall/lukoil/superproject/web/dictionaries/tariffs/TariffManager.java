@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.reverseOrder;
 
@@ -103,7 +104,7 @@ public class TariffManager {
                     .cargoType(cargoType)
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
-                    .tariffSectionTemplate(tariffSection)
+                    .tariffSectionTemplate(strip(tariffSection))
                     .serviceProvider(serviceProvider)
                     .active(active)
                     .build();

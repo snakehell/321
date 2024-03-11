@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDocumentType.DICTIONARY;
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @Component("mtrManager")
 @ViewScoped
@@ -93,8 +94,8 @@ public class MaterialTechnicalResourceManager {
 
         public MaterialTechnicalResourceNodeSearchCriteria toSearchCriteria() {
             return MaterialTechnicalResourceNodeSearchCriteria.builder()
-                    .nameTemplate(nameTemplate)
-                    .code(fullKsssCode)
+                    .nameTemplate(strip(nameTemplate))
+                    .code(strip(fullKsssCode))
                     .documentType(DICTIONARY)
                     .onlySelectable(onlySelectable)
                     .build();

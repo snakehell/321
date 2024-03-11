@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @FacesComponent(TransshipmentActChooser.COMPONENT_TYPE)
 public class TransshipmentActChooser extends UINamingContainer {
@@ -21,7 +22,7 @@ public class TransshipmentActChooser extends UINamingContainer {
 
     public TransshipmentActSearchCriteria getSearchCriteria(@NotBlank String username) {
         return TransshipmentActSearchCriteria.builder()
-                .number(getNumber())
+                .number(strip(getNumber()))
                 .cargoType(getCargoType())
                 .dateSince(getChosenDateSince())
                 .dateTill(getChosenDateTill())

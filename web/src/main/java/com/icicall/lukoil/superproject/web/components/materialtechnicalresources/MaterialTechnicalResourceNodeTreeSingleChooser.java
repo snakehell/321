@@ -5,6 +5,8 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(MaterialTechnicalResourceNodeTreeSingleChooser.TYPE)
 public class MaterialTechnicalResourceNodeTreeSingleChooser extends UINamingContainer {
     static final String TYPE = "com.icicall.lukoil.superproject.web.components.materialtechnicalresources."
@@ -32,8 +34,8 @@ public class MaterialTechnicalResourceNodeTreeSingleChooser extends UINamingCont
 
     public MaterialTechnicalResourceNodeTreeSingleChooserManager.Filters getFilters() {
         return MaterialTechnicalResourceNodeTreeSingleChooserManager.Filters.builder()
-                .nameTemplate(getNameSearchTemplate())
-                .code(getFullKsssCode())
+                .nameTemplate(strip(getNameSearchTemplate()))
+                .code(strip(getFullKsssCode()))
                 .cargoType(getCargoType())
                 .build();
     }

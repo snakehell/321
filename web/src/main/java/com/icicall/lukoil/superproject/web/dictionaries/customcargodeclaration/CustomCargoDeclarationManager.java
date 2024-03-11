@@ -19,6 +19,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -56,7 +58,7 @@ public class CustomCargoDeclarationManager implements Serializable {
 
         public CustomCargoDeclarationSearchCriteria toSearchCriteria() {
             return CustomCargoDeclarationSearchCriteria.builder()
-                    .template(template)
+                    .template(strip(template))
                     .username(username)
                     .build();
         }

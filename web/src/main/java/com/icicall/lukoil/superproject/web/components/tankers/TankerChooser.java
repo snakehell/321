@@ -6,6 +6,8 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(TankerChooser.COMPONENT_TYPE)
 public class TankerChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.tankers.TankerChooser";
@@ -16,9 +18,9 @@ public class TankerChooser extends UINamingContainer {
 
     public TankerSearchCriteria getSearchCriteria() {
         return TankerSearchCriteria.builder()
-                .name(getNameTemplate())
-                .imo(getImo())
-                .mmsi(getMmsi())
+                .name(strip(getNameTemplate()))
+                .imo(strip(getImo()))
+                .mmsi(strip(getMmsi()))
                 .draft(isDraft())
                 .typeCargoType(getTypeCargoType())
                 .searchByActiveName(getActiveNameSign())

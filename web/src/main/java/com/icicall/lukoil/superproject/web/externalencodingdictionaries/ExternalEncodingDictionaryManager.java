@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 
@@ -146,12 +147,12 @@ public class ExternalEncodingDictionaryManager {
 
         public ExternalEncodingDictionarySearchCriteria toSearchCriteria() {
             List<String> dictionaryCodes = dictionaryCode != null
-                    ? List.of(dictionaryCode)
+                    ? List.of(strip(dictionaryCode))
                     : null;
 
             return ExternalEncodingDictionarySearchCriteria.builder()
                     .belonging(belonging)
-                    .externalCode(externalCode)
+                    .externalCode(strip(externalCode))
                     .documentType(documentType)
                     .dictionaryCodes(dictionaryCodes)
                     .build();

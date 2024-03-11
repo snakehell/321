@@ -17,6 +17,8 @@ import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -53,7 +55,7 @@ public class UserRestrictionsManager implements Serializable {
         String username;
 
         public UserRestrictionsSearchCriteria toSearchCriteria() {
-            return new UserRestrictionsSearchCriteria(username);
+            return new UserRestrictionsSearchCriteria(strip(username));
         }
     }
 }

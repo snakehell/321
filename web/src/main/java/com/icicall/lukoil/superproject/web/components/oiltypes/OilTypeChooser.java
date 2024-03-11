@@ -5,6 +5,8 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeSearchCriteria;
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(OilTypeChooser.COMPONENT_TYPE)
 public class OilTypeChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -12,8 +14,8 @@ public class OilTypeChooser extends UINamingContainer {
 
     public OilTypeSearchCriteria getSearchCriteria() {
         return OilTypeSearchCriteria.builder()
-                .nameTemplate(getNameTemplate())
-                .code(getCode())
+                .nameTemplate(strip(getNameTemplate()))
+                .code(strip(getCode()))
                 .build();
     }
 
