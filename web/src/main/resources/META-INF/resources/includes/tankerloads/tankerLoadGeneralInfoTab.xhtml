@@ -95,7 +95,7 @@
                      styleClass="col s12 m6"/>
 
         <i:datepicker id="sinceDate"
-                      label="#{applicationBundle['shippingDate']}, #{applicationBundle['sinceLowerCase']}"
+                      label="#{applicationBundle['shippingDate']} #{applicationBundle['sinceLowerCase']}"
                       value="#{tankerload.shippingDateSince}"
                       required="#{not tankerload.transferring}"
                       styleClass="col s12 m3">
@@ -111,7 +111,7 @@
         </i:datepicker>
 
         <i:datepicker id="tillDate"
-                      label="#{applicationBundle['shippingDate']}, #{applicationBundle['tillLowerCase']}"
+                      label="#{applicationBundle['shippingDate']} #{applicationBundle['tillLowerCase']}"
                       value="#{tankerload.shippingDateTill}"
                       required="#{not tankerload.transferring}"
                       styleClass="col s12 m3">
