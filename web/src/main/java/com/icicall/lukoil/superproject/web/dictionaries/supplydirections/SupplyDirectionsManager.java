@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -63,8 +65,8 @@ public class SupplyDirectionsManager implements Serializable {
 
         public SupplyDirectionSearchCriteria toSearchCriteria() {
             return SupplyDirectionSearchCriteria.builder()
-                    .nameTemplate(template)
-                    .code(code)
+                    .nameTemplate(strip(template))
+                    .code(strip(code))
                     .build();
         }
     }

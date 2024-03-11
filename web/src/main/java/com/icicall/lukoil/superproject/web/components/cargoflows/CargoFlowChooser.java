@@ -10,6 +10,8 @@ import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import javax.validation.constraints.NotBlank;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(CargoFlowChooser.COMPONENT_TYPE)
 public class CargoFlowChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.cargoflows.CargoFlowChooser";
@@ -18,10 +20,10 @@ public class CargoFlowChooser extends UINamingContainer {
         return CargoFlowSearchCriteria.builder()
                 .cargoType(getCargoType())
                 .market(getMarket())
-                .producerNameTemplate(getProducerNameTemplate())
-                .departurePointNameTemplate(getDeparturePointNameTemplate())
-                .destinationPointNameTemplate(getDestinationPointNameTemplate())
-                .salesPlaceNameTemplate(getSalesPlaceNameTemplate())
+                .producerNameTemplate(strip(getProducerNameTemplate()))
+                .departurePointNameTemplate(strip(getDeparturePointNameTemplate()))
+                .destinationPointNameTemplate(strip(getDestinationPointNameTemplate()))
+                .salesPlaceNameTemplate(strip(getSalesPlaceNameTemplate()))
                 .username(username)
                 .build();
     }

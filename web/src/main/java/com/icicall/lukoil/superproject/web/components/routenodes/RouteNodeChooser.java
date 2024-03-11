@@ -10,6 +10,8 @@ import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(RouteNodeChooser.COMPONENT_TYPE)
 public class RouteNodeChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.routenodes.RouteNodeChooser";
@@ -17,8 +19,8 @@ public class RouteNodeChooser extends UINamingContainer {
     public RouteNodeSearchCriteria getSearchCriteria() {
         return RouteNodeSearchCriteria.builder()
                 .counterpartyLinkSearchCondition(getCounterpartyLinkCondition())
-                .nameOrKnoteTemplate(getNameOrKnoteTemplate())
-                .code(getCode())
+                .nameOrKnoteTemplate(strip(getNameOrKnoteTemplate()))
+                .code(strip(getCode()))
                 .transportationType(convertToTransportationType())
                 .cargoType(getCargoType())
                 .build();

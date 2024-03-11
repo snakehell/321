@@ -85,6 +85,7 @@ import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.sum;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
@@ -658,22 +659,22 @@ public class CargoMovementManager implements Serializable {
 
         public CargoMovementSearchCriteria toSearchCriteria() {
             //TODO: replace with faces converter
-            val vehicleNumbers = StringUtils.split(vehicleNumber,
-                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
-            val documentNumbers = StringUtils.split(documentNumber,
-                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
-            val routeTelegrams = StringUtils.split(routeTelegram,
-                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
-            val shipmentVehicleNumbers = StringUtils.split(shipmentVehicleNumber,
-                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
-            val shipmentDocumentNumbers = StringUtils.split(shipmentDocumentNumber,
-                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
-            val planBatches = StringUtils.split(planBatch,
-                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
-            val ids = StringUtils.split(id,
-                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
-            val salesOrderNumbers = StringUtils.split(salesOrderNumber,
-                    Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val vehicleNumbers = StringUtils.split(
+                    strip(vehicleNumber), Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val documentNumbers = StringUtils.split(
+                    strip(documentNumber), Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val routeTelegrams = StringUtils.split(
+                    strip(routeTelegram), Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val shipmentVehicleNumbers = StringUtils.split(
+                    strip(shipmentVehicleNumber), Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val shipmentDocumentNumbers = StringUtils.split(
+                    strip(shipmentDocumentNumber), Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val planBatches = StringUtils.split(
+                    strip(planBatch), Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val ids = StringUtils.split(
+                    strip(id), Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+            val salesOrderNumbers = StringUtils.split(
+                    strip(salesOrderNumber), Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
 
             return CargoMovementSearchCriteria.builder()
                     .reportDataType(reportDataType)
@@ -694,7 +695,7 @@ public class CargoMovementManager implements Serializable {
                     .sinceDate(sinceDate)
                     .salesOrderNumbers(salesOrderNumbers)
                     .tillDate(tillDate)
-                    .customsCargoDeclaration(customsCargoDeclaration)
+                    .customsCargoDeclaration(strip(customsCargoDeclaration))
                     .operationPoint(operationPoint)
                     .departurePoint(departurePoint)
                     .destinationPoint(destinationPoint)

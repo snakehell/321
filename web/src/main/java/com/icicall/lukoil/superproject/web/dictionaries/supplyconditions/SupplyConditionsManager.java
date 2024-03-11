@@ -19,6 +19,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -57,8 +59,8 @@ public class SupplyConditionsManager implements Serializable {
 
         public SupplyConditionSearchCriteria toSearchCriteria() {
             return SupplyConditionSearchCriteria.builder()
-                    .nameTemplate(template)
-                    .code(code)
+                    .nameTemplate(strip(template))
+                    .code(strip(code))
                     .build();
         }
     }

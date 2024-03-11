@@ -5,6 +5,8 @@ import com.icicall.lukoil.superproject.common.web.countries.CountrySearchCriteri
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(CountryChooser.COMPONENT_TYPE)
 public class CountryChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -12,8 +14,8 @@ public class CountryChooser extends UINamingContainer {
 
     public CountrySearchCriteria getSearchCriteria() {
         return CountrySearchCriteria.builder()
-                .nameTemplate(getNameTemplate())
-                .code(getCode())
+                .nameTemplate(strip(getNameTemplate()))
+                .code(strip(getCode()))
                 .build();
     }
 

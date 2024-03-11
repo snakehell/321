@@ -5,6 +5,8 @@ import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointSearch
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(UnloadPointChooser.COMPONENT_TYPE)
 public class UnloadPointChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -12,7 +14,7 @@ public class UnloadPointChooser extends UINamingContainer {
 
     public UnloadPointSearchCriteria getSearchCriteria() {
         return UnloadPointSearchCriteria.builder()
-                .nameTemplate(getNameTemplate())
+                .nameTemplate(strip(getNameTemplate()))
                 .build();
     }
 

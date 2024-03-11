@@ -5,6 +5,8 @@ import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirecti
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(SupplyDirectionChooser.COMPONENT_TYPE)
 public class SupplyDirectionChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -12,8 +14,8 @@ public class SupplyDirectionChooser extends UINamingContainer {
 
     public SupplyDirectionSearchCriteria getSearchCriteria() {
         return SupplyDirectionSearchCriteria.builder()
-                .nameTemplate(getNameTemplate())
-                .code(getCode())
+                .nameTemplate(strip(getNameTemplate()))
+                .code(strip(getCode()))
                 .build();
     }
 

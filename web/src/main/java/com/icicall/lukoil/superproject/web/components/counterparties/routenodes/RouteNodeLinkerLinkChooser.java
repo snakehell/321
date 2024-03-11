@@ -7,6 +7,8 @@ import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(RouteNodeLinkerLinkChooser.COMPONENT_TYPE)
 public class RouteNodeLinkerLinkChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -15,8 +17,8 @@ public class RouteNodeLinkerLinkChooser extends UINamingContainer {
     public RouteNodeSearchCriteria getSearchCriteria() {
         return RouteNodeSearchCriteria.builder()
                 .counterpartyLinkSearchCondition(getCounterpartyLinkCondition())
-                .nameOrKnoteTemplate(getNameOrKnoteTemplate())
-                .code(getCode())
+                .nameOrKnoteTemplate(strip(getNameOrKnoteTemplate()))
+                .code(strip(getCode()))
                 .build();
     }
 

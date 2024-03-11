@@ -37,6 +37,7 @@ import java.util.StringJoiner;
 import java.util.function.Consumer;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.nullsFirst;
 import static java.util.Comparator.nullsLast;
@@ -191,7 +192,7 @@ public class FilesLoadingManager {
 
         public SearchCriteria toSearchCriteria() {
             return SearchCriteria.builder()
-                    .template(template)
+                    .template(strip(template))
                     .uploadFrom(uploadFrom)
                     .uploadTo(uploadTo)
                     .processedFrom(processedFrom)

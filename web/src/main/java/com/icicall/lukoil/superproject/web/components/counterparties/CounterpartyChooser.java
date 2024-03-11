@@ -8,6 +8,8 @@ import javax.faces.component.UINamingContainer;
 import javax.validation.constraints.NotBlank;
 import java.util.List;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(CounterpartyChooser.COMPONENT_TYPE)
 public class CounterpartyChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -15,8 +17,8 @@ public class CounterpartyChooser extends UINamingContainer {
 
     public CounterpartySearchCriteria getSearchCriteria(@NotBlank String username) {
         return CounterpartySearchCriteria.builder()
-                .nameTemplate(getNameTemplate())
-                .code(getCode())
+                .nameTemplate(strip(getNameTemplate()))
+                .code(strip(getCode()))
                 .roles(getRoleList())
                 .username(username)
                 .restricted(isRestricted())

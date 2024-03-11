@@ -6,6 +6,8 @@ import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionSe
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(TariffSectionChooser.COMPONENT_TYPE)
 public class TariffSectionChooser extends UINamingContainer {
 
@@ -14,9 +16,9 @@ public class TariffSectionChooser extends UINamingContainer {
 
     public TariffSectionSearchCriteria getSearchCriteria() {
         return TariffSectionSearchCriteria.builder()
-                .tariffSectionName(getTariffSectionNameTemplate())
-                .code(getCodeTemplate())
-                .serviceProviderName(getServiceProviderNameTemplate())
+                .tariffSectionName(strip(getTariffSectionNameTemplate()))
+                .code(strip(getCodeTemplate()))
+                .serviceProviderName(strip(getServiceProviderNameTemplate()))
                 .active(getActive())
                 .cargoType(getCargoType())
                 .build();

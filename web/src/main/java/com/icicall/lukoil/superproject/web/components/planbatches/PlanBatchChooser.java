@@ -12,6 +12,8 @@ import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import java.time.YearMonth;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(PlanBatchChooser.COMPONENT_TYPE)
 public class PlanBatchChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.planbatches.PlanBatchChooser";
@@ -19,11 +21,11 @@ public class PlanBatchChooser extends UINamingContainer {
     public PlanBatchSearchCriteria getSearchCriteria(String userName) {
         CounterpartyDto producer = getProducer();
         SalesPlaceDto salesPlace = getSalesPlace();
-        String cargoNameTemplate = getCargoNameTemplate();
+        String cargoNameTemplate = strip(getCargoNameTemplate());
 
         return PlanBatchSearchCriteria.builder()
                 .username(userName)
-                .template(getTemplate())
+                .template(strip(getTemplate()))
                 .cargoType(getCargoType())
                 .cargoNameTemplate(cargoNameTemplate)
                 .mtrNode(cargoNameTemplate == null
@@ -35,11 +37,11 @@ public class PlanBatchChooser extends UINamingContainer {
                 .shippingPeriod(getShippingPeriod())
                 .producer(producer)
                 .producerNameTemplate(producer == null
-                        ? getProducerNameTemplateValue()
+                        ? strip(getProducerNameTemplateValue())
                         : null)
                 .salesPlace(salesPlace)
                 .salesPlaceNameTemplate(salesPlace == null
-                        ? getSalesPlaceNameTemplateValue()
+                        ? strip(getSalesPlaceNameTemplateValue())
                         : null)
                 .planBatchType(getPlanBatchType())
                 .parentless(isParentless())

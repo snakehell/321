@@ -6,6 +6,8 @@ import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import java.time.LocalDate;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(InventoryPositionChooser.COMPONENT_TYPE)
 public class InventoryPositionChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -13,9 +15,9 @@ public class InventoryPositionChooser extends UINamingContainer {
 
     public InventorySearchCriteria getSearchCriteria() {
         return InventorySearchCriteria.builder()
-                .numberTemplate(getNumberTemplate())
-                .transshipmentPointTemplate(getTransshipmentPointTemplate())
-                .mtrNodeTemplate(getMtrTemplate())
+                .numberTemplate(strip(getNumberTemplate()))
+                .transshipmentPointTemplate(strip(getTransshipmentPointTemplate()))
+                .mtrNodeTemplate(strip(getMtrTemplate()))
                 .sinceDate(getSinceDate())
                 .tillDate(getChosenTillDate())
                 .shortageIndicator(getChosenType())

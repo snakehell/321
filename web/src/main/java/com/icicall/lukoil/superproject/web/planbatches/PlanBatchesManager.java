@@ -91,6 +91,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.sum;
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
@@ -815,7 +816,7 @@ public class PlanBatchesManager implements Serializable {
 
             return PlanBatchSearchCriteria.builder()
                     .username(userName)
-                    .template(template)
+                    .template(strip(template))
                     .planBatchType(planBatchType)
                     .cargoType(cargoType)
                     .mtrNode(mtrNode)
@@ -838,7 +839,7 @@ public class PlanBatchesManager implements Serializable {
                     .subsoilTractsIncluded(subsoilTractsIncluded)
                     .market(market)
                     .showDeleted(showDeleted)
-                    .executive(executive)
+                    .executive(strip(executive))
                     .build();
         }
 

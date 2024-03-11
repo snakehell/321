@@ -12,6 +12,8 @@ import javax.faces.component.UINamingContainer;
 import javax.validation.constraints.NotBlank;
 import java.time.LocalDate;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(ShipmentChooser.COMPONENT_TYPE)
 public class ShipmentChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.shipments.ShipmentChooser";
@@ -35,28 +37,28 @@ public class ShipmentChooser extends UINamingContainer {
                         ? null
                         : destinationStation.getId())
                 .destinationStationName(destinationStation == null
-                        ? getDestinationStationNameTemplateValue()
+                        ? strip(getDestinationStationNameTemplateValue())
                         : null)
                 .refineryId(refinery == null
                         ? null
                         : refinery.getId())
                 .refineryName(refinery == null
-                        ? getRefineryNameTemplateValue()
+                        ? strip(getRefineryNameTemplateValue())
                         : null)
                 .materialTechnicalResourceId(mtrNode == null
                         ? null
                         : mtrNode.getId())
                 .materialTechnicalResourceName(mtrNode == null
-                        ? getMaterialTechnicalResourceNameTemplateValue()
+                        ? strip(getMaterialTechnicalResourceNameTemplateValue())
                         : null)
                 .shipmentConditionId(shipmentCondition == null
                         ? null
                         : shipmentCondition.getId())
-                .vehicleNumber(getVehicleNumberTemplate())
-                .shippingDocumentNumber(getShippingDocumentNumberTemplate())
+                .vehicleNumber(strip(getVehicleNumberTemplate()))
+                .shippingDocumentNumber(strip(getShippingDocumentNumberTemplate()))
                 .shipmentDateSince(getShipmentDateSince())
                 .shipmentDateTill(getShipmentDateTill())
-                .shipmentRequest(getShipmentRequestTemplate())
+                .shipmentRequest(strip(getShipmentRequestTemplate()))
                 .username(username)
                 .build();
     }

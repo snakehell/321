@@ -42,6 +42,7 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
@@ -209,7 +210,7 @@ public class InventoriesManager implements Serializable {
             return InventorySearchCriteria.builder()
                     .sinceDate(sinceDate)
                     .tillDate(tillDate)
-                    .numberTemplate(numberTemplate)
+                    .numberTemplate(strip(numberTemplate))
                     .transshipmentPoint(transshipmentPoint)
                     .mtrNode(mtrNode)
                     .salesContract(salesContract)

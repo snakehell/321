@@ -24,6 +24,8 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -98,7 +100,7 @@ public class RoutesManager implements Serializable {
         public RouteSearchCriteria toSearchCriteria() {
             return RouteSearchCriteria.builder()
                     .cargoType(cargoType)
-                    .template(route)
+                    .template(strip(route))
                     .active(active)
                     .username(username)
                     .build();

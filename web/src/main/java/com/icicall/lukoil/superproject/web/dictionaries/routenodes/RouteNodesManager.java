@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -63,8 +65,8 @@ public class RouteNodesManager implements Serializable {
 
         public RouteNodeSearchCriteria toSearchCriteria() {
             return RouteNodeSearchCriteria.builder()
-                    .nameOrKnoteTemplate(nameOrKnoteTemplate)
-                    .code(code)
+                    .nameOrKnoteTemplate(strip(nameOrKnoteTemplate))
+                    .code(strip(code))
                     .build();
         }
     }

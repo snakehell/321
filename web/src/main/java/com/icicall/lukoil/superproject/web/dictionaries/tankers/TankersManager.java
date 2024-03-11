@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static java.text.MessageFormat.format;
 
 @Component
@@ -90,9 +91,9 @@ public class TankersManager implements Serializable {
 
         public TankerSearchCriteria toSearchCriteria() {
             return TankerSearchCriteria.builder()
-                    .name(name)
-                    .imo(imo)
-                    .mmsi(mmsi)
+                    .name(strip(name))
+                    .imo(strip(imo))
+                    .mmsi(strip(mmsi))
                     .searchByActiveName(searchByActiveName)
                     .build();
         }

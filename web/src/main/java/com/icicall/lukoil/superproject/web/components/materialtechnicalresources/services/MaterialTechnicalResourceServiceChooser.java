@@ -5,6 +5,8 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresources.Mat
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @FacesComponent(MaterialTechnicalResourceServiceChooser.COMPONENT_TYPE)
 public class MaterialTechnicalResourceServiceChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
@@ -20,7 +22,7 @@ public class MaterialTechnicalResourceServiceChooser extends UINamingContainer {
     }
 
     public MaterialTechnicalResourceSearchCriteria getSearchCriteria() {
-        return new MaterialTechnicalResourceSearchCriteria(getNameSearchTemplate());
+        return new MaterialTechnicalResourceSearchCriteria(strip(getNameSearchTemplate()));
     }
 
     private enum PropertyKeys {

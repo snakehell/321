@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.web.utils.Constants.CUSTOM_DECLARATION_DEADLINE_IN_MONTHS;
 
 @FacesComponent(CustomCargoDeclarationChooser.COMPONENT_TYPE)
@@ -27,7 +28,7 @@ public class CustomCargoDeclarationChooser extends UINamingContainer {
                 : null;
 
         return CustomCargoDeclarationSearchCriteria.builder()
-                .template(getNumberTemplate())
+                .template(strip(getNumberTemplate()))
                 .contractId(contract != null
                         ? contract.getId()
                         : null)

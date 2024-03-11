@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+
 @Component
 @ViewScoped
 @RequiredArgsConstructor
@@ -68,8 +70,8 @@ public class SalesPlacesManager implements Serializable {
 
         public SalesPlaceSearchCriteria toSearchCriteria() {
             return SalesPlaceSearchCriteria.builder()
-                    .nameTemplate(template)
-                    .code(code)
+                    .nameTemplate(strip(template))
+                    .code(strip(code))
                     .country(country)
                     .active(active)
                     .build();
