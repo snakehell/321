@@ -108,6 +108,11 @@ table {
         font-weight: normal;
       }
     }
+
+    &.max-content {
+      white-space: nowrap;
+      max-width: max-content;
+    }
   }
 
   .deleted,

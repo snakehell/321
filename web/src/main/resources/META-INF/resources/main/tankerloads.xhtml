@@ -320,7 +320,7 @@
                         <p:column id="port"
                                   headerText="#{applicationBundle['port']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('port')}"
-                                  styleClass="route-node #{columnVisibilityHelper.styleColumn}"
+                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{reportItem.departurePointName}"
                                   sortOrder="desc"
                                   groupRow="true">
@@ -503,8 +503,9 @@
                         <p:column id="cargo"
                                   headerText="#{applicationBundle['cargo']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('cargo')}"
-                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}">
-                            <h:outputText value="#{reportItem.cargo}"/>
+                                  styleClass="max-content #{columnVisibilityHelper.styleColumn}">
+                            <h:outputText value="#{reportItem.cargo}"
+                                          escape="false"/>
                         </p:column>
                     </p:dataTable>
 
