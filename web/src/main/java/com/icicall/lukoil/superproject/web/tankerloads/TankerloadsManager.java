@@ -36,6 +36,7 @@ import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
@@ -46,12 +47,15 @@ import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
+
+import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.sum;
 
 @Component
 @ViewScoped
@@ -71,6 +75,9 @@ public class TankerloadsManager implements Serializable {
     final TankerloadOrderPositionSorter orderPositionSorter;
 
     @Getter
+    SummaryAmountInfo summaryAmountInfo;
+
+    @Getter
     final Filters filters;
 
     @Getter
@@ -80,6 +87,7 @@ public class TankerloadsManager implements Serializable {
 
     @PostConstruct
     private void init() {
+        summaryAmountInfo = new SummaryAmountInfo();
         update();
         viewIsCreated = true;
     }
@@ -87,6 +95,7 @@ public class TankerloadsManager implements Serializable {
     public void update() {
         items = tankerloadService.getReport(filters.toSearchCriteria());
         sortItems();
+        summaryAmountInfo.fillAmountFields(items);
         filters.save();
     }
 
@@ -174,6 +183,19 @@ public class TankerloadsManager implements Serializable {
         return items.stream()
                 .distinct()
                 .count();
+    }
+
+    @NoArgsConstructor
+    @Getter
+    @FieldDefaults(level = AccessLevel.PRIVATE)
+    public static class SummaryAmountInfo {
+        BigDecimal plannedGrossLoadingMass = BigDecimal.ZERO;
+        BigDecimal actualGrossLoadingMass = BigDecimal.ZERO;
+
+        private void fillAmountFields(List<TankerloadReportDto> items) {
+            plannedGrossLoadingMass = sum(items.stream().distinct(), TankerloadReportDto::getPlannedGrossVolume);
+            actualGrossLoadingMass = sum(items.stream().distinct(), TankerloadReportDto::getShippedGross);
+        }
     }
 
     @Component

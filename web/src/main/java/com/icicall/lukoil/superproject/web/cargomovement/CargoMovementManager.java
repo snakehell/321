@@ -77,14 +77,13 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.sum;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -176,27 +175,19 @@ public class CargoMovementManager implements Serializable {
     }
 
     public BigDecimal getSummaryMassBySelectedItems() {
-        return getSummaryAmount(getSelected(), CargoMovementReportDto::getVolume);
+        return sum(getSelected(), CargoMovementReportDto::getVolume);
     }
 
     public BigDecimal getSummaryMassGrossBySelectedItems() {
-        return getSummaryAmount(getSelected(), CargoMovementReportDto::getGrossVolume);
+        return sum(getSelected(), CargoMovementReportDto::getGrossVolume);
     }
 
     public BigDecimal getSummaryMassGostBySelectedItems() {
-        return getSummaryAmount(getSelected(), CargoMovementReportDto::getGostVolume);
+        return sum(getSelected(), CargoMovementReportDto::getGostVolume);
     }
 
     public BigDecimal getSummaryBarrelVolumeBySelectedItems() {
-        return getSummaryAmount(getSelected(), CargoMovementReportDto::getBarrelVolume);
-    }
-
-    private static BigDecimal getSummaryAmount(Stream<CargoMovementReportDto> stream,
-                                               Function<CargoMovementReportDto, BigDecimal> volumeExtractor) {
-
-        return stream.map(volumeExtractor)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return sum(getSelected(), CargoMovementReportDto::getBarrelVolume);
     }
 
     public TransshipmentActDto get(UUID id) {
@@ -392,17 +383,13 @@ public class CargoMovementManager implements Serializable {
         BigDecimal summaryBarrelVolume = BigDecimal.ZERO;
 
         private void fillAmountFields(List<CargoMovementReportDto> items) {
-            summaryMass = CargoMovementManager
-                    .getSummaryAmount(items.stream(), CargoMovementReportDto::getVolume);
+            summaryMass = sum(items.stream(), CargoMovementReportDto::getVolume);
 
-            summaryMassGross = CargoMovementManager
-                    .getSummaryAmount(items.stream(), CargoMovementReportDto::getGrossVolume);
+            summaryMassGross = sum(items.stream(), CargoMovementReportDto::getGrossVolume);
 
-            summaryMassGost = CargoMovementManager
-                    .getSummaryAmount(items.stream(), CargoMovementReportDto::getGostVolume);
+            summaryMassGost = sum(items.stream(), CargoMovementReportDto::getGostVolume);
 
-            summaryBarrelVolume = CargoMovementManager
-                    .getSummaryAmount(items.stream(), CargoMovementReportDto::getBarrelVolume);
+            summaryBarrelVolume = sum(items.stream(), CargoMovementReportDto::getBarrelVolume);
         }
     }
 

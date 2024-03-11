@@ -90,6 +90,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils.sum;
 import static java.text.MessageFormat.format;
 import static java.util.Comparator.nullsLast;
 import static java.util.Comparator.reverseOrder;
@@ -313,18 +314,11 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public BigDecimal getSummaryVolume() {
-        return getVolumeSummary(items.stream(), PlanBatchReportDto::getVolume);
+        return sum(items.stream(), PlanBatchReportDto::getVolume);
     }
 
     public BigDecimal getSummaryVolumeBySelectedItems() {
-        return getVolumeSummary(getSelectedStream(), PlanBatchReportDto::getVolume);
-    }
-
-    private <T> BigDecimal getVolumeSummary(Stream<T> volumesStream, Function<T, BigDecimal> mappingFunction) {
-        return volumesStream
-                .map(mappingFunction)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return sum(getSelectedStream(), PlanBatchReportDto::getVolume);
     }
 
     public void exportPlanBatches() {
@@ -347,7 +341,7 @@ public class PlanBatchesManager implements Serializable {
                 .map(PlanBatchReportDto::getShippedVolume)
                 .filter(Objects::nonNull);
 
-        return getVolumeSummary(volumesStream, mappingFunction);
+        return sum(volumesStream, mappingFunction);
     }
 
     private BigDecimal getAcceptedVolumeSummaryOf(Function<PlanBatchReportDto.VolumeInfo, BigDecimal> mappingFunction) {
@@ -355,7 +349,7 @@ public class PlanBatchesManager implements Serializable {
                 .map(PlanBatchReportDto::getAcceptedVolume)
                 .filter(Objects::nonNull);
 
-        return getVolumeSummary(volumesStream, mappingFunction);
+        return sum(volumesStream, mappingFunction);
     }
 
     public BigDecimal getShippedNetVolumeSummary() {
@@ -399,27 +393,27 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public BigDecimal getHeadMassNetSummary() {
-        return getVolumeSummary(items.stream(), PlanBatchReportDto::getQuantityIn);
+        return sum(items.stream(), PlanBatchReportDto::getQuantityIn);
     }
 
     public BigDecimal getTailMassNetSummary() {
-        return getVolumeSummary(items.stream(), PlanBatchReportDto::getQuantityOut);
+        return sum(items.stream(), PlanBatchReportDto::getQuantityOut);
     }
 
     public BigDecimal getReconciliationRouteTelegramMassSummary() {
-        return getVolumeSummary(items.stream(), PlanBatchReportDto::getReconciliationRouteTelegramMass);
+        return sum(items.stream(), PlanBatchReportDto::getReconciliationRouteTelegramMass);
     }
 
     public BigDecimal getReconciliationActualMassSummary() {
-        return getVolumeSummary(items.stream(), PlanBatchReportDto::getReconciliationActualMass);
+        return sum(items.stream(), PlanBatchReportDto::getReconciliationActualMass);
     }
 
     public BigDecimal getReconciliationRouteTelegramMassSelected() {
-        return getVolumeSummary(getSelectedStream(), PlanBatchReportDto::getReconciliationRouteTelegramMass);
+        return sum(getSelectedStream(), PlanBatchReportDto::getReconciliationRouteTelegramMass);
     }
 
     public BigDecimal getReconciliationActualMassSelected() {
-        return getVolumeSummary(getSelectedStream(), PlanBatchReportDto::getReconciliationActualMass);
+        return sum(getSelectedStream(), PlanBatchReportDto::getReconciliationActualMass);
     }
 
     private Stream<PlanBatchReportDto> getSelectedStream() {

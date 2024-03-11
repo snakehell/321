@@ -26,6 +26,9 @@
                                         searchAction="#{tankerloadsManager.update}"
                                         styleClass="card">
 
+                    <c:set var="summaryAmountInfo"
+                           value="#{tankerloadsManager.summaryAmountInfo}"/>
+
                     <f:facet name="info">
                         <div class="row info-row">
                             <div class="col s12 m4"
@@ -83,10 +86,32 @@
                         </div>
 
                         <div class="row info-row">
-                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
-                                          styleClass="label"/>
-                            <h:outputText value="#{tankerloadsManager.getItemsAmount()}"
-                                          styleClass="value"/>
+                            <div class="col s12 m4">
+                                <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{tankerloadsManager.itemsAmount}"
+                                              styleClass="value"/>
+                            </div>
+                        </div>
+
+                        <div class="row info-row">
+                            <div class="col s12 m4">
+                                <h:outputText value="#{applicationBundle['plannedGrossLoadingMass']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{summaryAmountInfo.plannedGrossLoadingMass}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4">
+                                <h:outputText value="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{summaryAmountInfo.actualGrossLoadingMass}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
                         </div>
                     </f:facet>
 
