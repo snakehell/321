@@ -596,16 +596,30 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         updateActFields();
     }
 
-    public void addAdditionalDocument() {
+    public void createAdditionalDocument() {
         AdditionalDocumentDto additionalDocument = AdditionalDocumentDto.builder()
                 .build();
 
-        transshipmentAct.getAdditionalDocuments()
-                .add(additionalDocument);
+        addAdditionalDocument(additionalDocument);
     }
 
     public void removeAdditionalDocument(AdditionalDocumentDto additionalDocument) {
         transshipmentAct.getAdditionalDocuments().remove(additionalDocument);
+    }
+
+    public void copyAdditionalDocument(AdditionalDocumentDto additionalDocument) {
+        AdditionalDocumentDto newAdditionalDocument = AdditionalDocumentDto.builder()
+                .date(additionalDocument.getDate())
+                .number(additionalDocument.getNumber())
+                .type(additionalDocument.getType())
+                .stampDate(additionalDocument.getStampDate())
+                .build();
+
+        addAdditionalDocument(newAdditionalDocument);
+    }
+
+    private void addAdditionalDocument(AdditionalDocumentDto additionalDocument) {
+        transshipmentAct.getAdditionalDocuments().add(additionalDocument);
     }
 
     public void onDensity20Change() {

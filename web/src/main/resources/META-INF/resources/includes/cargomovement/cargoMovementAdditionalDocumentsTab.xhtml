@@ -5,7 +5,8 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
-                xmlns:if="http://icicall.com/idealfaces/functions">
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:jsf="http://xmlns.jcp.org/jsf">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
@@ -27,7 +28,7 @@
             <p:column styleClass="action"
                       rendered="#{accessLevels.canWrite()}">
                 <f:facet name="header">
-                    <p:commandLink action="#{cargoMovementEditor.addAdditionalDocument()}"
+                    <p:commandLink action="#{cargoMovementEditor.createAdditionalDocument()}"
                                    process="@this additionalDocumentsTable"
                                    update="additionalDocumentsTable"
                                    styleClass="btn-flat"
@@ -36,16 +37,30 @@
                     </p:commandLink>
                 </f:facet>
 
-                <p:commandLink
-                        action="#{cargoMovementEditor.removeAdditionalDocument(additionalDocument)}"
-                        process="@this"
-                        update="additionalDocumentsTable"
-                        title="#{applicationBundle['deleteDocument']}"
-                        styleClass="btn-flat">
-                    <p:confirm header="#{portalBundle['deleteRecord']}"
-                               message="#{portalBundle['deleteConfirmation']}"/>
-                    <i class="fa fa-trash-o"/>
-                </p:commandLink>
+                <i:dropdown id="dropdownMenu"
+                            icon="fa fa-ellipsis-v"
+                            title="#{portalBundle['menu']}"
+                            constrainWidth="false"
+                            handleStyleClass="btn-flat">
+                    <li>
+                        <p:commandLink action="#{cargoMovementEditor.copyAdditionalDocument(additionalDocument)}"
+                                       process="@this"
+                                       update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable"
+                                       value="#{portalBundle['copy']}">
+                            <i class="fa fa-copy"/>
+                        </p:commandLink>
+                    </li>
+                    <li>
+                        <p:commandLink action="#{cargoMovementEditor.removeAdditionalDocument(additionalDocument)}"
+                                       process="@this"
+                                       update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:additionalDocumentsTable"
+                                       value="#{portalBundle['delete']}">
+                            <p:confirm header="#{portalBundle['deleteRecord']}"
+                                       message="#{portalBundle['deleteConfirmation']}"/>
+                            <i class="fa fa-trash-o"/>
+                        </p:commandLink>
+                    </li>
+                </i:dropdown>
             </p:column>
 
             <p:column headerText="#{applicationBundle['documentType']}">
