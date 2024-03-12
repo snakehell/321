@@ -198,154 +198,155 @@
 
     <div class="editor-block">
         <div class="row">
-            <i:elementHider classToHide="order-service-payments-info"
-                            hideButtonIcon="fa fa-angle-right"
-                            showButtonIcon="fa fa-angle-down"/>
-            <h:outputText value="#{applicationBundle['transportationDataTransneft']}"
-                          styleClass="editor-block-title"/>
-        </div>
+            <c:set var="orderServicePayments"
+                   value="#{planBatchEditor.orderServicePayments}"/>
 
-        <c:set var="orderServicePayments"
-               value="#{planBatchEditor.orderServicePayments}"/>
+            <i:elementHider hideButtonIcon="fa fa-angle-down"
+                            showButtonIcon="fa fa-angle-right"
+                            showButtonLabel="#{applicationBundle['transportationDataTransneft']}"
+                            showButtonLabelStyle="editor-block-title"
+                            hideButtonLabel="#{applicationBundle['transportationDataTransneft']}"
+                            hideButtonLabelStyle="editor-block-title">
+                <f:facet name="elementToHide">
+                    <!--@elvariable id="indexNumber" type="java.lang.Integer"-->
+                    <p:dataTable id="serviceCostTable"
+                                 value="#{orderServicePayments}"
+                                 var="payment"
+                                 rowIndexVar="indexNumber"
+                                 tableStyleClass="if-data-table highlight service-cost"
+                                 emptyMessage="#{dataTableBundle['noData']}">
 
-        <div class="order-service-payments-info hide">
-            <!--@elvariable id="indexNumber" type="java.lang.Integer"-->
-            <p:dataTable id="serviceCostTable"
-                         value="#{orderServicePayments}"
-                         var="payment"
-                         rowIndexVar="indexNumber"
-                         tableStyleClass="if-data-table highlight service-cost"
-                         emptyMessage="#{dataTableBundle['noData']}">
-
-                <p:column headerText="#{applicationBundle['ordinalNumber']}"
-                          styleClass="code">
-                    <h:outputText value="#{indexNumber + 1}"/>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['creditor']}"
-                          styleClass="short-text">
-                    <h:outputText value="#{payment.serviceProviderName}"/>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['service']}"
-                          styleClass="short-text">
-                    <h:outputText value="#{payment.serviceName}"/>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['receptionToUmn']}, #{applicationBundle['tonnShort']}"
-                          styleClass="amount">
-                    <h:outputText value="#{payment.quantityIn}">
-                        <f:converter converterId="super.amountConverter"/>
-                    </h:outputText>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['deliveryToUmn']}, #{applicationBundle['tonnShort']}"
-                          styleClass="amount">
-                    <h:outputText value="#{payment.quantityOut}">
-                        <f:converter converterId="super.amountConverter"/>
-                    </h:outputText>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['serviceCostForOneTonWithVat']}"
-                          styleClass="price">
-                    <h:outputText value="#{payment.serviceCostForOneTon}"/>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['amountByTariffForUmn']} #{applicationBundle['withoutVat']}"
-                          styleClass="price">
-                    <h:outputText value="#{payment.paymentSum}"/>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['vatAmountForUmn']}"
-                          styleClass="price">
-                    <h:outputText value="#{payment.taxSum}"/>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['vatRate']}"
-                          styleClass="price">
-                    <h:outputText value="#{payment.taxRate}"/>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['amountByTariffForUmn']} #{applicationBundle['withVat']}"
-                          styleClass="price">
-                    <h:outputText value="#{payment.totalSum}"/>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['currency']}"
-                          styleClass="code">
-                    <h:outputText value="#{payment.currency}"/>
-                </p:column>
-
-                <p:column headerText="#{applicationBundle['paymentSheetAssignmentNumber']}"
-                          styleClass="code">
-                    <h:outputText value="#{payment.paymentAssignmentOrderNumber}"/>
-                </p:column>
-
-                <p:columnGroup type="footer">
-                    <p:row>
-                        <p:column styleClass="medium total"
-                                  colspan="2">
-                            <f:facet name="footer">
-                                <h:outputText value="#{applicationBundle['total']}:"/>
-                            </f:facet>
+                        <p:column headerText="#{applicationBundle['ordinalNumber']}"
+                                  styleClass="code">
+                            <h:outputText value="#{indexNumber + 1}"/>
                         </p:column>
 
-                        <p:column styleClass="short-text"/>
-
-                        <p:column styleClass="amount total">
-                            <f:facet name="footer">
-                                <h:outputText value="#{orderServicePayments[0].quantityIn}">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </f:facet>
+                        <p:column headerText="#{applicationBundle['creditor']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{payment.serviceProviderName}"/>
                         </p:column>
 
-                        <p:column styleClass="amount total">
-                            <f:facet name="footer">
-                                <h:outputText
-                                        value="#{orderServicePayments[orderServicePayments.size()-1].quantityOut}">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </f:facet>
+                        <p:column headerText="#{applicationBundle['service']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{payment.serviceName}"/>
                         </p:column>
 
-                        <p:column styleClass="nested-table-holder" colspan="7">
-                            <f:facet name="footer">
-                                <p:dataTable id="serviceCostSumsTable"
-                                             value="#{planBatchEditor.servicePaymentTotalSums}"
-                                             var="row"
-                                             tableStyleClass="if-data-table service-cost hidden-thead-table"
-                                             emptyMessage="">
-
-                                    <p:column styleClass="price total">
-                                        <h:outputText value="#{row.serviceCostForOneTonTotal}"/>
-                                    </p:column>
-
-                                    <p:column styleClass="price total">
-                                        <h:outputText value="#{row.paymentSumTotal}"/>
-                                    </p:column>
-
-                                    <p:column styleClass="price total">
-                                        <h:outputText value="#{row.taxSumTotal}"/>
-                                    </p:column>
-
-                                    <p:column styleClass="price"/>
-
-                                    <p:column styleClass="price total">
-                                        <h:outputText value="#{row.totalSumTotal}"/>
-                                    </p:column>
-
-                                    <p:column styleClass="code">
-                                        <h:outputText value="#{row.currency}"/>
-                                    </p:column>
-
-                                    <p:column styleClass="code"/>
-                                </p:dataTable>
-                            </f:facet>
+                        <p:column headerText="#{applicationBundle['receptionToUmn']}, #{applicationBundle['tonnShort']}"
+                                  styleClass="amount">
+                            <h:outputText value="#{payment.quantityIn}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
                         </p:column>
-                    </p:row>
-                </p:columnGroup>
-            </p:dataTable>
+
+                        <p:column headerText="#{applicationBundle['deliveryToUmn']}, #{applicationBundle['tonnShort']}"
+                                  styleClass="amount">
+                            <h:outputText value="#{payment.quantityOut}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['serviceCostForOneTonWithVat']}"
+                                  styleClass="price">
+                            <h:outputText value="#{payment.serviceCostForOneTon}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['amountByTariffForUmn']} #{applicationBundle['withoutVat']}"
+                                  styleClass="price">
+                            <h:outputText value="#{payment.paymentSum}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['vatAmountForUmn']}"
+                                  styleClass="price">
+                            <h:outputText value="#{payment.taxSum}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['vatRate']}"
+                                  styleClass="price">
+                            <h:outputText value="#{payment.taxRate}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['amountByTariffForUmn']} #{applicationBundle['withVat']}"
+                                  styleClass="price">
+                            <h:outputText value="#{payment.totalSum}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['currency']}"
+                                  styleClass="code">
+                            <h:outputText value="#{payment.currency}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['paymentSheetAssignmentNumber']}"
+                                  styleClass="code">
+                            <h:outputText value="#{payment.paymentAssignmentOrderNumber}"/>
+                        </p:column>
+
+                        <p:columnGroup type="footer">
+                            <p:row>
+                                <p:column styleClass="medium total"
+                                          colspan="2">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{applicationBundle['total']}:"/>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="short-text"/>
+
+                                <p:column styleClass="amount total">
+                                    <f:facet name="footer">
+                                        <h:outputText value="#{orderServicePayments[0].quantityIn}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="amount total">
+                                    <f:facet name="footer">
+                                        <h:outputText
+                                                value="#{orderServicePayments[orderServicePayments.size()-1].quantityOut}">
+                                            <f:converter converterId="super.amountConverter"/>
+                                        </h:outputText>
+                                    </f:facet>
+                                </p:column>
+
+                                <p:column styleClass="nested-table-holder" colspan="7">
+                                    <f:facet name="footer">
+                                        <p:dataTable id="serviceCostSumsTable"
+                                                     value="#{planBatchEditor.servicePaymentTotalSums}"
+                                                     var="row"
+                                                     tableStyleClass="if-data-table service-cost hidden-thead-table"
+                                                     emptyMessage="">
+
+                                            <p:column styleClass="price total">
+                                                <h:outputText value="#{row.serviceCostForOneTonTotal}"/>
+                                            </p:column>
+
+                                            <p:column styleClass="price total">
+                                                <h:outputText value="#{row.paymentSumTotal}"/>
+                                            </p:column>
+
+                                            <p:column styleClass="price total">
+                                                <h:outputText value="#{row.taxSumTotal}"/>
+                                            </p:column>
+
+                                            <p:column styleClass="price"/>
+
+                                            <p:column styleClass="price total">
+                                                <h:outputText value="#{row.totalSumTotal}"/>
+                                            </p:column>
+
+                                            <p:column styleClass="code">
+                                                <h:outputText value="#{row.currency}"/>
+                                            </p:column>
+
+                                            <p:column styleClass="code"/>
+                                        </p:dataTable>
+                                    </f:facet>
+                                </p:column>
+                            </p:row>
+                        </p:columnGroup>
+                    </p:dataTable>
+                </f:facet>
+            </i:elementHider>
         </div>
     </div>
 </ui:composition>

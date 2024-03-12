@@ -90,7 +90,7 @@
                                         </f:facet>
                                     </p:column>
 
-                                    <p:column headerText="#{applicationBundle['ordinalNumberShort']}"
+                                    <p:column headerText="#{applicationBundle['ordinalNumberShort']} #{applicationBundle['asterisk']}"
                                               styleClass="number">
                                         <i:inputText value="#{detail.billOfLadingPlanNumber}"
                                                      required="true">
@@ -98,7 +98,7 @@
                                         </i:inputText>
                                     </p:column>
 
-                                    <p:column headerText="#{loadingInstructionsBundle['telegram']}"
+                                    <p:column headerText="#{loadingInstructionsBundle['telegram']} #{applicationBundle['asterisk']}"
                                               styleClass="short-text">
                                         <i:selectOneMenu id="telegram"
                                                          value="#{detail.planBatch}"
@@ -125,8 +125,8 @@
                                                       value="#{detail.planBatch.producer.englishName}"/>
                                     </p:column>
 
-                                    <p:column headerText="#{loadingInstructionsBundle['quantityMT']}"
-                                              styleClass="amount">
+                                    <p:column headerText="#{loadingInstructionsBundle['quantityMT']} #{applicationBundle['asterisk']}"
+                                              styleClass="amount no-overflow">
                                         <i:inputText id="quantity"
                                                      value="#{detail.netVolume}"
                                                      disabled="#{detail.planBatch eq null}"
@@ -399,7 +399,7 @@
                                         </i:selectOneMenu>
                                     </p:column>
 
-                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentOriginalsNumber']}"
+                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentOriginalsNumber']} #{applicationBundle['asterisk']}"
                                               styleClass="code">
                                         <i:inputText id="originalsNumber"
                                                      required="true"
@@ -411,7 +411,7 @@
                                         </i:inputText>
                                     </p:column>
 
-                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"
+                                    <p:column headerText="#{applicationBundle['loadingInstructionDocumentCopiesNumber']} #{applicationBundle['asterisk']}"
                                               styleClass="number">
                                         <f:facet name="header">
                                             <h:outputText value="#{applicationBundle['loadingInstructionDocumentCopiesNumber']}"/>

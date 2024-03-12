@@ -63,7 +63,7 @@
                 </i:dropdown>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['documentType']}">
+            <p:column headerText="#{applicationBundle['documentType']} #{applicationBundle['asterisk']}">
                 <i:selectOneMenu id="docType"
                                  value="#{additionalDocument.type}"
                                  required="true"
@@ -80,7 +80,7 @@
                 </i:selectOneMenu>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['documentNumber']}">
+            <p:column headerText="#{applicationBundle['documentNumber']} #{applicationBundle['asterisk']}">
                 <i:inputText id="docNumber"
                              value="#{additionalDocument.number}"
                              required="true">
@@ -91,7 +91,7 @@
                 </i:inputText>
             </p:column>
 
-            <p:column headerText="#{applicationBundle['documentDate']}">
+            <p:column headerText="#{applicationBundle['documentDate']} #{applicationBundle['asterisk']}">
                 <i:datepicker id="docDate"
                               label=""
                               value="#{additionalDocument.date}"
