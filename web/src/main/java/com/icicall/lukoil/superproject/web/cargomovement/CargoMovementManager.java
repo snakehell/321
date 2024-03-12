@@ -138,7 +138,7 @@ public class CargoMovementManager implements Serializable {
 
         allSelected = false;
         sortItems();
-        summaryAmountInfo.fillAmountFields(items);
+        summaryAmountInfo.fillAmountFields(items, filters.cargoType);
         filters.save();
     }
 
@@ -191,6 +191,10 @@ public class CargoMovementManager implements Serializable {
         return sum(getSelected(), CargoMovementReportDto::getBarrelVolume);
     }
 
+    public BigDecimal getSummaryRemainsBySelectedItems() {
+        return sum(getSelected(), CargoMovementReportDto::getRemains);
+    }
+
     public TransshipmentActDto get(UUID id) {
         return transshipmentActService.get(id);
     }
@@ -211,10 +215,11 @@ public class CargoMovementManager implements Serializable {
             filters.setTransshipmentStatuses(null);
         } else if (filters.getReportDataType() == ReportDataType.RECEIPT_TRANSSHIPMENT) {
             filters.setShipmentStatuses(null);
+            filters.setWithDeviations(null);
         }
 
         items = Collections.emptyList();
-        summaryAmountInfo.fillAmountFields(items);
+        summaryAmountInfo.fillAmountFields(items, filters.cargoType);
     }
 
     public void onCargoTypeChange() {
@@ -382,15 +387,21 @@ public class CargoMovementManager implements Serializable {
         BigDecimal summaryMassGross = BigDecimal.ZERO;
         BigDecimal summaryMassGost = BigDecimal.ZERO;
         BigDecimal summaryBarrelVolume = BigDecimal.ZERO;
+        BigDecimal summaryRemains = BigDecimal.ZERO;
 
-        private void fillAmountFields(List<CargoMovementReportDto> items) {
+        private void fillAmountFields(List<CargoMovementReportDto> items,
+                                      CargoType cargoType) {
             summaryMass = sum(items.stream(), CargoMovementReportDto::getVolume);
+            summaryRemains = sum(items.stream(), CargoMovementReportDto::getRemains);
+            summaryMassGross = BigDecimal.ZERO;
+            summaryMassGost = BigDecimal.ZERO;
+            summaryBarrelVolume = BigDecimal.ZERO;
 
-            summaryMassGross = sum(items.stream(), CargoMovementReportDto::getGrossVolume);
-
-            summaryMassGost = sum(items.stream(), CargoMovementReportDto::getGostVolume);
-
-            summaryBarrelVolume = sum(items.stream(), CargoMovementReportDto::getBarrelVolume);
+            if (cargoType == CargoType.OIL) {
+                summaryMassGross = sum(items.stream(), CargoMovementReportDto::getGrossVolume);
+                summaryMassGost = sum(items.stream(), CargoMovementReportDto::getGostVolume);
+                summaryBarrelVolume = sum(items.stream(), CargoMovementReportDto::getBarrelVolume);
+            }
         }
     }
 
@@ -430,6 +441,7 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<String> idFilter;
         WorkplaceFilter<Collection<ShipmentStatus>> shipmentStatusesFilter;
         WorkplaceFilter<Collection<TransshipmentStatus>> transshipmentStatusesFilter;
+        WorkplaceFilter<Boolean> withDeviationsFilter;
         WorkplaceFilter<String> salesOrderNumberFilter;
         WorkplaceFilter<LocalDate> shipmentDateSinceFilter;
         WorkplaceFilter<LocalDate> shipmentDateTillFilter;
@@ -463,6 +475,7 @@ public class CargoMovementManager implements Serializable {
         String id;
         List<ShipmentStatus> shipmentStatuses;
         List<TransshipmentStatus> transshipmentStatuses;
+        Boolean withDeviations;
         String salesOrderNumber;
         LocalDate shipmentDateSince;
         LocalDate shipmentDateTill;
@@ -555,6 +568,7 @@ public class CargoMovementManager implements Serializable {
                     shipmentStatusesFilterConverter);
             transshipmentStatusesFilter = new WorkplaceFilter<>("transshipmentStatusFilter",
                     transshipmentStatusesFilterConverter);
+            withDeviationsFilter = WorkplaceFilter.ofBoolean("withDeviationsFilter");
             salesOrderNumberFilter = new WorkplaceFilter<>("salesOrderNumberFilter", stringFilterConverter);
             shipmentDateSinceFilter = WorkplaceFilter.ofLocalDate("shipmentDateSinceFilter");
             shipmentDateTillFilter = WorkplaceFilter.ofLocalDate("shipmentDateTillFilter");
@@ -615,6 +629,8 @@ public class CargoMovementManager implements Serializable {
                     .orElse(new ArrayList<>()));
             transshipmentStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transshipmentStatusesFilter)
                     .orElse(new ArrayList<>()));
+            withDeviations = workplaceSettings.getFilterValue(withDeviationsFilter)
+                    .orElse(null);
             salesOrderNumber = workplaceSettings.getFilterValue(salesOrderNumberFilter)
                     .orElse(null);
             shipmentDateSince = workplaceSettings.getFilterValue(shipmentDateSinceFilter)
@@ -651,6 +667,7 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(idFilter, id);
             workplaceSettings.setFilterValue(shipmentStatusesFilter, shipmentStatuses);
             workplaceSettings.setFilterValue(transshipmentStatusesFilter, transshipmentStatuses);
+            workplaceSettings.setFilterValue(withDeviationsFilter, withDeviations);
             workplaceSettings.setFilterValue(salesOrderNumberFilter, salesOrderNumber);
             workplaceSettings.setFilterValue(shipmentDateSinceFilter, shipmentDateSince);
             workplaceSettings.setFilterValue(shipmentDateTillFilter, shipmentDateTill);
@@ -708,6 +725,7 @@ public class CargoMovementManager implements Serializable {
                     .shipmentStatuses(shipmentStatuses)
                     .shipmentDateSince(shipmentDateSince)
                     .shipmentDateTill(shipmentDateTill)
+                    .withDeviations(withDeviations)
                     .build();
         }
     }

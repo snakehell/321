@@ -48,7 +48,6 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON_GROSS;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
-import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
@@ -70,6 +69,8 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VOLUME_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildTransshipmentInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDeviation;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -96,7 +97,6 @@ import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
-import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
@@ -148,6 +148,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val linkedNextTransshipmentActPositions = getLinkedNextTransshipmentActPositions(TRANSSHIPMENT_ACTS.ID);
         val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
         val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
+        val actVolume = when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACTS.VALUE.multiply(getConversionRate(KG, TON)))
+                .otherwise(TRANSSHIPMENT_ACTS.VALUE);
         val additionalVolumes = buildAdditionalVolume();
         val loadingOrdersInfo = buildLoadingOrdersInfo();
         val stampDatesInfo = buildStampDatesInfo();
@@ -247,7 +249,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         defaultStatusValues.field(STATUS),
                         currentRequestStatus.field(STATUS),
                         deletionInfo.field(DELETED),
-                        positionsInfo.field(MARKETS)))
+                        positionsInfo.field(MARKETS),
+                        actVolume,
+                        coalesce(transshipmentInfo.field(VOLUME_VALUE), BigDecimal.ZERO)))
                 .fetch(r -> {
                     String uomCode = r.get(UOMS.CODE);
                     BigDecimal volume = Optional.ofNullable(r.get(TRANSSHIPMENT_ACTS.VALUE))
@@ -256,6 +260,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     BigDecimal transshipmentVolume = Optional.ofNullable(r.get(transshipmentInfo.field(VOLUME_VALUE)))
                             .orElse(BigDecimal.ZERO);
                     BigDecimal remains = volume.subtract(transshipmentVolume);
+                    BigDecimal deviation = calculateDeviation(remains, volume);
+
                     Operation operation = r.get(TRANSSHIPMENT_ACTS.OPERATION, operationConverter);
 
                     TransshipmentActTypeDto actType = buildTransshipmentActType(r, actionTypeConverter);
@@ -321,6 +327,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .gostVolume(r.get(additionalVolumes.field(MASS_GOST)))
                             .grossVolume(r.get(additionalVolumes.field(MASS_GROSS)))
                             .barrelVolume(r.get(additionalVolumes.field(BARREL_VOLUME)))
+                            .deviation(deviation)
                             .loadingOrders(loadingOrders)
                             .stampDates(stampDates)
                             .build();
@@ -363,44 +370,14 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
     }
 
-    private Select<? extends Record> buildTransshipmentInfo() {
-        val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
-        val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
-        val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
-        val convertedPositionAmount =
-                when(UOMS.CODE.eq(KG), nextActPositions.VALUE.multiply(getConversionRate(KG, TON)))
-                        .otherwise(nextActPositions.VALUE);
-
-        return select(sum(convertedPositionAmount).as(VOLUME_VALUE),
-                groupConcatDistinct(concat(
-                        nextActs.NUMBER,
-                        inline(" от "),
-                        field("to_char({0}, 'DD.MM.YYYY')", nextActs.DATE)))
-                        .separator("; ").as(CHILD_DOCUMENTS),
-                min(nextActs.DATE).as(MIN_CHILD_DOCUMENT_DATE),
-                max(nextActs.DATE).as(MAX_CHILD_DOCUMENT_DATE))
-                .from(nextActPositions)
-                .join(nextActs)
-                    .on(nextActPositions.ACT_ID.eq(nextActs.ID))
-                .join(nextActTypes)
-                    .on(nextActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(nextActTypes.ID))
-                .join(UOMS)
-                    .on(nextActPositions.UOM_ID.eq(UOMS.ID))
-                .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                    .and(nextActPositions.DELETED.isFalse())
-                    .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
-                    .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
-                    .and(nextActTypes.OUTSIDE.isFalse());
-    }
-
     private Select<? extends Record> buildLoadingOrdersInfo() {
         val docs = TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.as("loading_orders_docs");
 
         return select(groupConcatDistinct(concat(
-                                docs.NUMBER,
-                                inline(" от "),
-                                field("to_char({0}, 'DD.MM.YYYY')", docs.DATE)))
-                                .separator("; ").as(LOADING_ORDERS),
+                        docs.NUMBER,
+                        inline(" от "),
+                        field("to_char({0}, 'DD.MM.YYYY')", docs.DATE)))
+                        .separator("; ").as(LOADING_ORDERS),
                 min(docs.DATE).as(MIN_LOADING_ORDER_DATE),
                 max(docs.DATE).as(MAX_LOADING_ORDER_DATE))
                 .from(docs)
@@ -412,7 +389,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val docs = TRANSSHIPMENT_ACT_ADDITIONAL_DOCS.as("stamp_dates_docs");
 
         return select(groupConcatDistinct(
-                field("to_char({0}, 'DD.MM.YYYY')", docs.STAMP_DATE)).separator("<br/>").as(STAMP_DATES),
+                        field("to_char({0}, 'DD.MM.YYYY')", docs.STAMP_DATE)).separator("<br/>").as(STAMP_DATES),
                 min(docs.STAMP_DATE).as(MIN_STAMP_DATE),
                 max(docs.STAMP_DATE).as(MAX_STAMP_DATE))
                 .from(docs)
