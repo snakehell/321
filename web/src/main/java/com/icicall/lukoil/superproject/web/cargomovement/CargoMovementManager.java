@@ -672,6 +672,16 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(shipmentDateSinceFilter, shipmentDateSince);
             workplaceSettings.setFilterValue(shipmentDateTillFilter, shipmentDateTill);
             workplaceSettings.save();
+
+            updateFilterValues();
+        }
+
+        // Требуется для того, чтобы принудительно не перезагружать страницу, а по нажатию на кнопку обновить
+        // из БД подтягивались обновленные данные. (Пока что нужно для отображения актуального наименования танкера
+        // если он был изменен в другой сессии).
+        private void updateFilterValues() {
+            tanker = workplaceSettings.getFilterValue(tankerFilter)
+                    .orElse(null);
         }
 
         public CargoMovementSearchCriteria toSearchCriteria() {
