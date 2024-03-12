@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.val;
 import org.jooq.Condition;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
+import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
@@ -35,16 +37,25 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.groupConcatDistinct;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
+import static org.jooq.impl.DSL.max;
+import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.when;
 
 class TransshipmentActsInfoView {
@@ -58,12 +69,44 @@ class TransshipmentActsInfoView {
                 .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(actId));
     }
 
+    protected static Select<? extends Record> buildTransshipmentInfo() {
+        val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
+        val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
+        val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
+        val convertedPositionAmount =
+                when(UOMS.CODE.eq(KG), nextActPositions.VALUE.multiply(getConversionRate(KG, TON)))
+                        .otherwise(nextActPositions.VALUE);
+
+        return select(sum(convertedPositionAmount).as(VOLUME_VALUE),
+                groupConcatDistinct(concat(
+                        nextActs.NUMBER,
+                        inline(" от "),
+                        field("to_char({0}, 'DD.MM.YYYY')", nextActs.DATE)))
+                        .separator("; ").as(CHILD_DOCUMENTS),
+                min(nextActs.DATE).as(MIN_CHILD_DOCUMENT_DATE),
+                max(nextActs.DATE).as(MAX_CHILD_DOCUMENT_DATE))
+                .from(nextActPositions)
+                .join(nextActs)
+                .on(nextActPositions.ACT_ID.eq(nextActs.ID))
+                .join(nextActTypes)
+                .on(nextActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(nextActTypes.ID))
+                .join(UOMS)
+                .on(nextActPositions.UOM_ID.eq(UOMS.ID))
+                .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .and(nextActPositions.DELETED.isFalse())
+                .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
+                .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
+                .and(nextActTypes.OUTSIDE.isFalse());
+    }
+
     protected static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
                                               Table<? extends Record> availableMtrClasses,
                                               Field<String> defaultStatus,
                                               Field<String> currentRequestStatus,
                                               Field<Boolean> deleted,
-                                              Field<String> marketInfo) {
+                                              Field<String> marketInfo,
+                                              Field<BigDecimal> actVolume,
+                                              Field<BigDecimal> shippedVolume) {
         Condition condition = buildReportDataTypeCondition(searchCriteria.getReportDataType());
 
         if (searchCriteria.getCargoType() != null) {
@@ -202,6 +245,12 @@ class TransshipmentActsInfoView {
 
         if (!CollectionUtils.isEmpty(searchCriteria.getTransshipmentStatuses())) {
             condition = condition.and(buildTransshipmentStatusesCondition(searchCriteria));
+        }
+
+        if (searchCriteria.getWithDeviations() != null) {
+            condition = condition.and(searchCriteria.getWithDeviations()
+                    ? actVolume.ne(shippedVolume)
+                    : actVolume.eq(shippedVolume));
         }
 
         condition = condition.and(addPositionCondition(searchCriteria));
@@ -371,5 +420,19 @@ class TransshipmentActsInfoView {
                 .leftJoin(INVENTORY_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
                 .where(condition));
+    }
+
+    /**
+     * Метод считает процент отклонения по формуле: 100% * (Остаток / Масса нетто документа)
+     * с округлением до двух знаков после запятой.
+     * @param  remains Остаток доступный к распределению
+     * @param  volume Масса нетто документа отгрузки
+     * @return Процент отклонения
+     */
+    protected static BigDecimal calculateDeviation(BigDecimal remains, BigDecimal volume) {
+        if (!BigDecimalUtils.isNullOrZero(volume)) {
+            return BigDecimal.valueOf(100).multiply(BigDecimalUtils.divide(remains, volume, 4));
+        }
+        return null;
     }
 }

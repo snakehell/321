@@ -28,6 +28,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
+import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
+import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -42,9 +45,14 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITI
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.SHIPMENT_ID;
+import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VOLUME_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildTransshipmentInfo;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -137,6 +145,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
     private List<CargoMovementPrintedFormPosition> getShipments(@NonNull CargoMovementSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
+        val receiptInfo = buildReceiptInfo();
+        val receiptValue = getReceiptValue(receiptInfo);
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -187,8 +197,10 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(DESTINATION_STATIONS.ID.eq(SHIPMENTS.DESTINATION_STATION_ID))
                 .join(SHIPMENT_STATIONS)
                     .on(SHIPMENT_STATIONS.ID.eq(SHIPMENTS.DEPARTURE_STATION_ID))
+                .leftJoin(receiptInfo)
+                    .on(receiptInfo.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
                 .outerApply(tankerName)
-                .where(ShipmentsInfoView.buildCondition(searchCriteria, availableMtrClasses));
+                .where(ShipmentsInfoView.buildCondition(searchCriteria, availableMtrClasses, receiptValue));
 
         return query.fetch(this::convert);
     }
@@ -214,10 +226,14 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
         val deletionInfo = buildDeletionInfo(TRANSSHIPMENT_ACTS.ID);
 
+        val transshipmentInfo = buildTransshipmentInfo();
+
         ReportDataType dataType = searchCriteria.getReportDataType();
 
         val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
         val shipmentTankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
+        val actVolume = when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACTS.VALUE.multiply(getConversionRate(KG, TON)))
+                .otherwise(TRANSSHIPMENT_ACTS.VALUE);
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -275,6 +291,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                             .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                     .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
                 .outerApply(currentRequestStatus)
+                .outerApply(transshipmentInfo)
                 .crossApply(deletionInfo)
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
@@ -307,7 +324,9 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         defaultStatusValues.field(STATUS),
                         currentRequestStatus.field(STATUS),
                         deletionInfo.field(DELETED),
-                        SHIPMENTS.SALES_MARKET));
+                        SHIPMENTS.SALES_MARKET,
+                        actVolume,
+                        coalesce(transshipmentInfo.field(VOLUME_VALUE), BigDecimal.ZERO)));
 
         return query.fetch(this::convert);
     }

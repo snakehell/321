@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.db.cargomovement;
 
 import com.icicall.lukoil.superproject.application.cargomovement.ShipmentActsReportQuery;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
@@ -19,32 +18,25 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.jooq.Field;
 import org.jooq.Record;
-import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
-import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
-import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
-import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
+import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.SHIPMENT_ID;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildReceiptInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDeviation;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
@@ -53,23 +45,12 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCU
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.concat;
-import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.groupConcatDistinct;
-import static org.jooq.impl.DSL.inline;
-import static org.jooq.impl.DSL.max;
-import static org.jooq.impl.DSL.min;
-import static org.jooq.impl.DSL.select;
-import static org.jooq.impl.DSL.sum;
-import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
-    private static final Field<UUID> SHIPMENT_ID = field("SHIPMENT_ID", UUID.class);
-
     Jooq jooq;
 
     @Override
@@ -81,6 +62,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val cargoTypeConverter = new CargoTypeConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
+        val receiptValue = getReceiptValue(receiptInfo);
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
@@ -105,7 +87,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         departurePoint.CODE,
                         departurePoint.NAME,
                         COUNTERPARTIES.NAME,
-                        receiptInfo.field(RECEIPT_VALUE).as(RECEIPT_VALUE),
+                        receiptValue.as(RECEIPT_VALUE),
                         receiptInfo.field(CHILD_DOCUMENTS),
                         receiptInfo.field(MIN_CHILD_DOCUMENT_DATE),
                         receiptInfo.field(MAX_CHILD_DOCUMENT_DATE),
@@ -126,12 +108,11 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 .leftJoin(receiptInfo)
                     .on(receiptInfo.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
                 .outerApply(tankerName)
-                .where(buildCondition(searchCriteria, availableMtrClasses))
+                .where(buildCondition(searchCriteria, availableMtrClasses, receiptValue))
                 .fetch(r -> {
                     BigDecimal volume = r.get(SHIPMENTS.WEIGHT);
-                    BigDecimal shippedVolume = Optional.ofNullable(r.get(receiptInfo.field(RECEIPT_VALUE)))
-                            .orElse(BigDecimal.ZERO);
-                    BigDecimal remains = volume.subtract(shippedVolume);
+                    BigDecimal remains = volume.subtract(r.get(RECEIPT_VALUE));
+                    BigDecimal deviation = calculateDeviation(remains, volume);
 
                     RouteTelegramNumberReportDto routeTelegram = RouteTelegramNumberReportDto.builder()
                             .fullNumber(r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER))
@@ -164,38 +145,9 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .routeTelegramNumbers(routeTelegram)
                             .childDocuments(childDocuments)
                             .remains(remains)
+                            .deviation(deviation)
                             .build();
                 });
-    }
-
-    private Table<? extends Record> buildReceiptInfo() {
-        val convertedPositionAmount =
-                when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
-                        .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
-
-        return select(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID),
-                sum(convertedPositionAmount).as(RECEIPT_VALUE),
-                groupConcatDistinct(concat(
-                        TRANSSHIPMENT_ACTS.NUMBER,
-                        inline(" от "),
-                        field("to_char({0}, 'DD.MM.YYYY')", TRANSSHIPMENT_ACTS.DATE)))
-                        .separator("; ").as(CHILD_DOCUMENTS),
-                min(TRANSSHIPMENT_ACTS.DATE).as(MIN_CHILD_DOCUMENT_DATE),
-                max(TRANSSHIPMENT_ACTS.DATE).as(MAX_CHILD_DOCUMENT_DATE))
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(UOMS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
-                .join(TRANSSHIPMENT_ACTS)
-                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .join(TRANSSHIPMENT_ACT_TYPES)
-                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull()
-                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
-                    .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())
-                            .or(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
-                                    .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue()))))
-                .groupBy(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID)
-                .asTable("receipt_info");
     }
 
     private ShipmentConditionDto buildShipmentCondition(Record record, TransportationTypeConverter converter) {
