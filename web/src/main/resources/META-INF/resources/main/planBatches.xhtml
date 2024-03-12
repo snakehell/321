@@ -1338,7 +1338,7 @@
                                   styleClass="image reconciliation-status"
                                   rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL
                                               or planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}">
-                            <i class="fa fa-circle #{item.reconciliationActualStatus.styleClass} icon"
+                            <i class="fa fa-circle #{item.reconciliationActualStatus.styleClass}"
                                 jsf:rendered="#{item.transportable and item.reconciliationActualMass != null}"/>
                         </p:column>
 

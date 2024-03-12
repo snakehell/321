@@ -28,10 +28,10 @@
 
                 <p:column headerText="#{filesLoadingBundle['processingStatus']}"
                           styleClass="image">
-                    <i class="fa fa-check confirmed icon"
+                    <i class="fa fa-check confirmed"
                        jsf:rendered="#{position.processingStatus == 'PROCESSED'}"/>
 
-                    <i class="fa fa-times rejected icon"
+                    <i class="fa fa-times rejected"
                        jsf:rendered="#{position.processingStatus == 'FAILED'}"/>
                 </p:column>
 
