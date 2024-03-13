@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
+import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -84,7 +85,6 @@ import java.util.stream.Stream;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
-import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.stream.Collectors.toList;
 
@@ -397,7 +397,7 @@ public class TransshipmentActService {
         return isBillOfLadingDocumentType(transshipmentAct)
                 && isAllPositionsMatchPredicate(transshipmentAct,
                                                 TransshipmentActPositionDto::getPlanBatch,
-                                                this::isCommissionOilWithTransportationBySea)
+                                                PlanBatchTypeUtils::isCommissionOilWithTransportationBySea)
                 && isAllPositionsMatchPredicate(transshipmentAct,
                                                 Function.identity(),
                                                 this::isEmptyPreviousTransshipmentAct);
@@ -414,12 +414,6 @@ public class TransshipmentActService {
         return getActUndeletedPositions(transshipmentAct)
                 .map(mapper)
                 .allMatch(predicate);
-    }
-
-    private boolean isCommissionOilWithTransportationBySea(PlanBatchDto planBatch) {
-        return planBatch != null
-                && planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                && planBatch.getBusinessOperation().getShipmentCondition().isSea();
     }
 
     private boolean isCommissionOilWithoutTransportation(PlanBatchDto planBatch) {
