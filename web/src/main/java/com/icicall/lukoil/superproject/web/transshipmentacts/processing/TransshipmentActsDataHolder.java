@@ -18,11 +18,11 @@ import java.util.UUID;
 
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class SavingTransshipmentActsData {
+public class TransshipmentActsDataHolder {
     final Operation operation;
     final Set<TransshipmentAct> acts;
 
-    private SavingTransshipmentActsData(Operation operation) {
+    private TransshipmentActsDataHolder(Operation operation) {
         this.operation = operation;
         acts = new HashSet<>();
     }
@@ -51,8 +51,8 @@ public class SavingTransshipmentActsData {
         return new TransshipmentAct(operation);
     }
 
-    public static SavingTransshipmentActsData of(Operation operation) {
-        return new SavingTransshipmentActsData(operation);
+    public static TransshipmentActsDataHolder of(Operation operation) {
+        return new TransshipmentActsDataHolder(operation);
     }
 
     public boolean isEmpty() {

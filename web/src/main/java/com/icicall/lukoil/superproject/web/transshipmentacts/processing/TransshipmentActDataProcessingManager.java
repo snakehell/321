@@ -83,8 +83,8 @@ public class TransshipmentActDataProcessingManager {
 
     UploadDocumentEventDto event;
     byte[] content;
-    SavingTransshipmentActsData receiptActs;
-    SavingTransshipmentActsData dispatchActs;
+    TransshipmentActsDataHolder receiptActs;
+    TransshipmentActsDataHolder dispatchActs;
     Collection<TransshipmentActUploadDto> dtos;
     boolean savingAvailable = false;
 
@@ -183,8 +183,8 @@ public class TransshipmentActDataProcessingManager {
         parsingStatus = null;
         parsingMessages = Collections.emptyList();
         processingStatus = null;
-        receiptActs = SavingTransshipmentActsData.of(RECEIPT);
-        dispatchActs = SavingTransshipmentActsData.of(DISPATCH);
+        receiptActs = TransshipmentActsDataHolder.of(RECEIPT);
+        dispatchActs = TransshipmentActsDataHolder.of(DISPATCH);
     }
 
     private void uploadFile() {
@@ -436,7 +436,8 @@ public class TransshipmentActDataProcessingManager {
     @Builder
     @EqualsAndHashCode(onlyExplicitlyIncluded = true)
     public static class ProcessedAct {
-        Boolean created;
+        Boolean importFailed;
+        Action action;
         @EqualsAndHashCode.Include
         UUID id;
         String number;
