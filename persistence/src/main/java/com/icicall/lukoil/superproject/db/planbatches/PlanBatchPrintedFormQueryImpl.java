@@ -22,7 +22,6 @@ import lombok.val;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
-import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -89,6 +88,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.NAME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.listAgg;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.row;
@@ -96,7 +96,6 @@ import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
-
 
 @Repository
 @Transactional(readOnly = true)
@@ -126,13 +125,13 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
         val pipeTransportationValues = buildPipeTransportationValues(SHIPPING_DOCUMENTS.ID);
         val currentPaymentAssignmentRequestStatus =
                 buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
-                        DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        inline(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
                         SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.PAYMENT_ASSIGNMENTS)
                         .asTable("payment_assignment_transfer_status");
         val currentRouteTelegramRequestStatus =
                 buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
-                        DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        inline(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
                         SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.ROUTE_TELEGRAMS)
                         .asTable("route_telegram_transfer_status");

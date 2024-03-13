@@ -38,7 +38,6 @@ import org.jooq.JSON;
 import org.jooq.Record;
 import org.jooq.Select;
 import org.jooq.Table;
-import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -116,6 +115,7 @@ import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.jsonArray;
 import static org.jooq.impl.DSL.jsonArrayAgg;
 import static org.jooq.impl.DSL.jsonObject;
@@ -172,13 +172,13 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 subsoilTractsVolumesWithLicenceField);
         val currentPaymentAssignmentRequestStatus =
                 buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
-                        DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        inline(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
                         SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.PAYMENT_ASSIGNMENTS)
                 .asTable("payment_assignment_transfer_status");
         val currentRouteTelegramRequestStatus =
                 buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
-                        DSL.val(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
+                        inline(null, INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION),
                         SHIPPING_DOCUMENT_INTEGRATION_REQUEST_STATUSES,
                         DataFlow.ROUTE_TELEGRAMS)
                 .asTable("route_telegram_transfer_status");

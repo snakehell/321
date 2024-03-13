@@ -69,6 +69,23 @@ public class ShippingDocumentIntegrationService {
                 ShippingDocumentIntegrationRequestStatus::new);
     }
 
+    @Transactional
+    public void exportFreightCosts(@NotNull UUID shippingDocumentId) {
+        integrationRequestService.post(DataFlow.FREIGHT_COSTS,
+                new ExportEntity() {
+                    @Override
+                    public String getEntityId() {
+                        return shippingDocumentId.toString();
+                    }
+
+                    @Override
+                    public Instant getEntityIntegrationVersion() {
+                        return null;
+                    }
+                },
+                ShippingDocumentIntegrationRequestStatus::new);
+    }
+
     public Collection<RequestHistory> getPaymentAssignmentRequestHistory(UUID shippingDocumentId) {
         Collection<String> positionIds = shippingDocuments.get(shippingDocumentId)
                 .getServices()
