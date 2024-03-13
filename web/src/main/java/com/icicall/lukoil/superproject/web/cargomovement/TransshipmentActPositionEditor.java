@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
+import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
@@ -41,7 +42,6 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
 
-import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Component
@@ -210,6 +210,13 @@ public class TransshipmentActPositionEditor {
                 .orElse(defaultValue);
     }
 
+    public boolean isNeedToRequiredVolumeTonGost() {
+        return cargoMovementEditor.isSeaShipment()
+                && position.getTransshipmentAct().getCargoType() == CargoType.OIL
+                && cargoMovementEditor.getTransshipmentAct().isApproved()
+                && PlanBatchTypeUtils.isCommissionOilWithTransportationBySea(position.getPlanBatch());
+    }
+
     private void fillSurplusData() {
         if (position.getInventoryPositionSurplus() == null) {
             surplusData = null;
@@ -281,11 +288,7 @@ public class TransshipmentActPositionEditor {
     }
 
     public boolean isCommissionOilWithoutTransportationBySea() {
-        PlanBatchDto planBatch = position.getPlanBatch();
-
-        return planBatch != null
-                && planBatch.getPlanBatchType() == COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                && planBatch.getBusinessOperation().getShipmentCondition().isSea();
+        return PlanBatchTypeUtils.isCommissionOilWithoutTransportationBySea(position.getPlanBatch());
     }
 
     private boolean canBeUpdatedQuantityConversionTable(String quantityConversionTable) {

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.cargomovement.validation;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
+import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -133,7 +134,10 @@ public class TransshipmentActValidator {
                     return buildErrorMessage("oneOfPositionsMustBePrimary");
                 }
 
-                if (!isAllPositionsHaveMassGost(activePositions) && isSeaShipment(transshipmentAct)) {
+                if (isSeaShipment(transshipmentAct)
+                        && isPresentAnyCommissionOilPlanBatchWithTransportation(activePositions)
+                        && !isAllPositionsHaveMassGost(activePositions)) {
+
                     return buildErrorMessage("needToFillMassGostForAllPositionsInTransshipmentAct");
                 }
 
@@ -347,6 +351,13 @@ public class TransshipmentActValidator {
     private boolean isPresentAnyPrimaryPosition(List<TransshipmentActPositionDto> activePositions) {
         return activePositions.stream()
                 .anyMatch(TransshipmentActPositionDto::isPrimaryPosition);
+    }
+
+    private boolean isPresentAnyCommissionOilPlanBatchWithTransportation(
+            List<TransshipmentActPositionDto> activePositions) {
+        return activePositions.stream()
+                .map(TransshipmentActPositionDto::getPlanBatch)
+                .anyMatch(PlanBatchTypeUtils::isCommissionOilWithTransportationBySea);
     }
 
     private boolean isAllPositionsHaveMassGost(List<TransshipmentActPositionDto> activePositions) {
