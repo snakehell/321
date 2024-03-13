@@ -24,12 +24,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class TransshipmentActsData {
@@ -40,9 +40,11 @@ public class TransshipmentActsData {
     final MaterialTechnicalResource material;
     final String vehicleNumber;
     @Getter
-    final Collection<TransshipmentActDataUpload> transshipmentActData;
+    final Collection<TransshipmentActData> transshipmentActData;
     final Map<UUID, UUID> transshipmentActDataMapping;
-    final SavingTransshipmentActsData savingTransshipmentActs;
+    final TransshipmentActsDataHolder savingTransshipmentActs;
+    //TODO: refactor
+    final Collection<TransshipmentAct> foundTransshipmentActs;
     final Collection<TransshipmentActsData> previousActsData;
     @Getter
     List<TransshipmentActSaved> saved = new ArrayList<>();
@@ -52,13 +54,13 @@ public class TransshipmentActsData {
 
     public TransshipmentActsData(ActGroupKey actGroup,
                                  Collection<TransshipmentActData> transshipmentActData,
-                                 SavingTransshipmentActsData savingTransshipmentActs) {
+                                 TransshipmentActsDataHolder savingTransshipmentActs) {
         this(actGroup, transshipmentActData, savingTransshipmentActs, Collections.emptyList());
     }
 
     public TransshipmentActsData(ActGroupKey actGroup,
                                  Collection<TransshipmentActData> transshipmentActData,
-                                 SavingTransshipmentActsData savingTransshipmentActs,
+                                 TransshipmentActsDataHolder savingTransshipmentActs,
                                  Collection<TransshipmentActsData> previousActsData) {
         number = actGroup.getNumber();
         date = actGroup.getDate();
@@ -67,14 +69,9 @@ public class TransshipmentActsData {
         material = actGroup.getMaterial();
         vehicleNumber = actGroup.getVehicleNumber();
 
-        if (CollectionUtils.isEmpty(transshipmentActData)) {
-            this.transshipmentActData = Collections.emptyList();
-        } else {
-            this.transshipmentActData = transshipmentActData.stream()
-                    .map(TransshipmentActDataUpload::new)
-                    .collect(Collectors.toList());
-        }
+        this.transshipmentActData = transshipmentActData;
         this.savingTransshipmentActs = savingTransshipmentActs;
+        this.foundTransshipmentActs = new HashSet<>();
         this.previousActsData = previousActsData;
         transshipmentActDataMapping = new HashMap<>();
     }
@@ -108,6 +105,11 @@ public class TransshipmentActsData {
         savingTransshipmentActs.addAct(transshipmentAct);
     }
 
+    public void addFoundAct(UUID id, TransshipmentAct transshipmentAct) {
+        transshipmentActDataMapping.put(id, transshipmentAct.getId());
+        foundTransshipmentActs.add(transshipmentAct);
+    }
+
     public TransshipmentActSaved addSaved(TransshipmentActSaved saved) {
         return this.saved.stream()
                 .filter(p -> Objects.equals(p.getId(), saved.getId()))
@@ -127,6 +129,9 @@ public class TransshipmentActsData {
         UUID actId = transshipmentActDataMapping.get(id);
         if (actId != null) {
             return savingTransshipmentActs.findAct(actId)
+                    .or(() -> foundTransshipmentActs.stream()
+                            .filter(a -> actId.equals(a.getId()))
+                            .findFirst())
                     .orElse(null);
         }
         return null;
@@ -141,20 +146,9 @@ public class TransshipmentActsData {
 
     @Getter
     @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-    public static class TransshipmentActDataUpload {
-        @EqualsAndHashCode.Include
-        TransshipmentActData transshipmentActData;
-
-        public TransshipmentActDataUpload(TransshipmentActData transshipmentActData) {
-            this.transshipmentActData = transshipmentActData;
-        }
-    }
-
-    @Getter
-    @EqualsAndHashCode(onlyExplicitlyIncluded = true)
     public static class TransshipmentActSaved {
         @Setter
-        Boolean created;
+        Action action;
         @EqualsAndHashCode.Include
         UUID id;
         String number;

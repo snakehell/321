@@ -33,12 +33,12 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActData.EntityField;
-import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActsData.TransshipmentActDataUpload;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActsData.TransshipmentActPositionSaved;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActsData.TransshipmentActSaved;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.Value;
@@ -105,11 +105,10 @@ public class TransshipmentActDataMergeHelper {
 
     public Status<TransshipmentAct> merge(TransshipmentActsData transshipmentActsData,
                                           List<TransshipmentActPosition> preprocessedPositions) {
-        TransshipmentActDataUpload transshipmentActDataUpload = transshipmentActsData.getTransshipmentActData()
+        TransshipmentActData transshipmentActData = transshipmentActsData.getTransshipmentActData()
                 .stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Empty uploads"));
-        TransshipmentActData transshipmentActData = transshipmentActDataUpload.getTransshipmentActData();
 
         Status.Builder<TransshipmentAct> status = Status.builder();
         TransshipmentAct entity = transshipmentActsData.create();
@@ -186,7 +185,7 @@ public class TransshipmentActDataMergeHelper {
             processingPositions = buildProcessingPositions(entity,
                     preprocessedPositions,
                     transshipmentActsData,
-                    transshipmentActDataUpload,
+                    transshipmentActData,
                     existedActs,
                     actSaved,
                     status);
@@ -260,12 +259,11 @@ public class TransshipmentActDataMergeHelper {
     private Collection<ProcessingPosition> buildProcessingPositions(TransshipmentAct entity,
                                                                 List<TransshipmentActPosition> preprocessedPositions,
                                                                 TransshipmentActsData actsData,
-                                                                TransshipmentActDataUpload transshipmentActDataUpload,
+                                                                TransshipmentActData transshipmentActData,
                                                                 Map<UUID, TransshipmentAct> existedActs,
                                                                 TransshipmentActSaved transshipmentActSaved,
                                                                 Status.Builder<TransshipmentAct> status) {
         Operation operation = entity.getOperation();
-        TransshipmentActData transshipmentActData = transshipmentActDataUpload.getTransshipmentActData();
 
         val loadingAmountField = transshipmentActData.getActPositionAmount(operation);
         if (loadingAmountField.isEmpty()) {
@@ -302,7 +300,7 @@ public class TransshipmentActDataMergeHelper {
 
             actsData.getSaved().clear();
             TransshipmentActSaved actSaved = actsData.addSaved(new TransshipmentActSaved(found));
-            actSaved.setCreated(false);
+            actSaved.setAction(Action.UPDATE);
             actSaved.setImportStatusBuilder(status);
 
             boolean foundActApproved = found.getApproval() != null
@@ -547,7 +545,6 @@ public class TransshipmentActDataMergeHelper {
                                                                     Status.Builder<TransshipmentAct> status) {
         final Collection<UniquePositionData> allShipmentIds = actsData.getTransshipmentActData()
                 .stream()
-                .map(TransshipmentActDataUpload::getTransshipmentActData)
                 .filter(pos -> pos.getShipment() != null)
                 .map(pos -> new UniquePositionData(pos.getShipment().getId(),
                         getContainerNumber(entity.getOperation(), pos.getDto())))
@@ -555,7 +552,6 @@ public class TransshipmentActDataMergeHelper {
 
         return actsData.getTransshipmentActData()
                 .stream()
-                .filter(a -> a.getTransshipmentActData() != null)
                 .map(p -> buildProcessingPosition(entity,
                         actsData,
                         p,
@@ -598,7 +594,7 @@ public class TransshipmentActDataMergeHelper {
 
     private ProcessingPosition buildProcessingPosition(TransshipmentAct entity,
                                                        TransshipmentActsData actsData,
-                                                       TransshipmentActDataUpload transshipmentActDataUpload,
+                                                       TransshipmentActData transshipmentActData,
                                                        Collection<UniquePositionData> allShipmentIds,
                                                        Map<UUID, TransshipmentAct> existedActs,
                                                        Map<UUID, TransshipmentAct> updatedActs,
@@ -607,7 +603,6 @@ public class TransshipmentActDataMergeHelper {
                                                        ShipmentCondition drainShipmentConditionFilter,
                                                        TransshipmentActSaved transshipmentActSaved,
                                                        Status.Builder<TransshipmentAct> status) {
-        TransshipmentActData transshipmentActData = transshipmentActDataUpload.getTransshipmentActData();
         Shipment shipment = transshipmentActData.getShipment();
 
         if (shipment != null) {
@@ -677,7 +672,7 @@ public class TransshipmentActDataMergeHelper {
                         .get();
 
                 transshipmentActSaved = actsData.addSaved(new TransshipmentActSaved(found));
-                transshipmentActSaved.setCreated(false);
+                transshipmentActSaved.setAction(Action.UPDATE);
                 status = transshipmentActSaved.getImportStatusBuilder();
 
                 final Collection<UniquePositionData> existedActShipmentIds = found.getPositions()
@@ -722,7 +717,7 @@ public class TransshipmentActDataMergeHelper {
                             processingPosition.getCustomsCargoDeclaration(),
                             null));
                     return null;
-                } else if (foundActApproved) {
+                } else if (foundActApproved && operation == Operation.DISPATCH) {
                     status.addValidationError("actNumber",
                             format(filesImporterMessagesBundle.getString(ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT),
                                     found.getNumber(),
@@ -746,16 +741,47 @@ public class TransshipmentActDataMergeHelper {
                     if (foundPosition.isPresent()) {
                         TransshipmentActPosition fp = foundPosition.get();
 
-                        processingPosition.setPosition(fp);
-                        processingPosition.setExisted(true);
-                        updateExistedPosition(fp, found, new Amount(positionAmount, tonUom));
+                        if (foundActApproved) {
+                            String message = format(
+                                    filesImporterMessagesBundle.getString(ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT),
+                                    found.getNumber(),
+                                    found.getDate(),
+                                    found.getId());
+                            if (isSamePositions(fp, processingPosition)) {
+                                actsData.addFoundAct(transshipmentActData.getDto().getId(), found);
+                                status.addInfo(message);
+                                transshipmentActSaved.setAction(null);
+                            } else {
+                                status.addValidationError("actNumber", message);
+                                actsData.failed(transshipmentActData.getDto().getId());
+                            }
+                            transshipmentActSaved.addPosition(new TransshipmentActPositionSaved(position,
+                                    processingPosition.getCustomsCargoDeclaration(),
+                                    null));
+                            return null;
+                        } else {
+                            processingPosition.setPosition(fp);
+                            processingPosition.setExisted(true);
+                            updateExistedPosition(fp, found, new Amount(positionAmount, tonUom));
 
-                        updatedActs.put(transshipmentActData.getDto().getId(), found);
+                            updatedActs.put(transshipmentActData.getDto().getId(), found);
 
-                        String message =
-                                filesImporterMessagesBundle.getString(UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT);
-                        status.addInfo(
-                                format(message, found.getNumber(), found.getDate(), found.getId()));
+                            String message =
+                                    filesImporterMessagesBundle.getString(UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT);
+                            status.addInfo(
+                                    format(message, found.getNumber(), found.getDate(), found.getId()));
+                        }
+                    } else if (foundActApproved) {
+                        status.addValidationError("actNumber",
+                                format(filesImporterMessagesBundle.getString(ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT),
+                                        found.getNumber(),
+                                        found.getDate(),
+                                        found.getId()));
+                        actsData.failed(transshipmentActData.getDto().getId());
+                        transshipmentActSaved.addPosition(new TransshipmentActPositionSaved(position,
+                                processingPosition.getCustomsCargoDeclaration(),
+                                null));
+                        return null;
                     }
                 }
             } else if (foundExistedActs.size() > 1) {
@@ -778,7 +804,7 @@ public class TransshipmentActDataMergeHelper {
                     Optional<TransshipmentAct> previous =
                             actsData.findPreviousAct(transshipmentActData.getDto().getId());
                     if (previous.isPresent()) {
-                        position.setPreviousTransshipmentAct(previous.get());
+                        processingPosition.setPreviousAct(previous.get());
                     } else {
                         status.addValidationError("previousActNumber",
                                 filesImporterMessagesBundle.getString(UNKNOWN_OBJECT));
@@ -828,6 +854,20 @@ public class TransshipmentActDataMergeHelper {
                         transshipmentActData.getDto().getWaybillNumber()));
         transshipmentActSaved.addPosition(TransshipmentActPositionSaved.empty());
         return null;
+    }
+
+    private boolean isSamePositions(@NonNull TransshipmentActPosition source,
+                                    @NonNull ProcessingPosition compared) {
+        return Objects.equals(source, compared)
+                || (Objects.equals(source.getShipment(), compared.getPosition().getShipment())
+                    && Objects.equals(source.getContainerNumber(), compared.getContainerNumber())
+                    && !Boolean.TRUE.equals(source.getRouteChangeIndicator())
+                    && source.getInventoryPositionSurplus() == null
+                    && Objects.equals(source.getCustomsCargoDeclaration(), compared.getCustomsCargoDeclaration()))
+                    && source.getAmount() != null
+                    && compared.getPosition().getAmount() != null
+                    && source.getAmount().getValue().compareTo(compared.getPosition().getAmount().getValue()) == 0
+                    && Objects.equals(source.getAmount().getUom(), compared.getPosition().getAmount().getUom());
     }
 
     /**
@@ -1088,9 +1128,9 @@ public class TransshipmentActDataMergeHelper {
                 status.addInfo(
                         format(message, existed.getNumber(), existed.getDate(), existed.getId()));
             }
-            actSaved.setCreated(false);
+            actSaved.setAction(Action.UPDATE);
         } else {
-            actSaved.setCreated(true);
+            actSaved.setAction(Action.CREATE);
         }
     }
 
