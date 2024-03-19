@@ -109,6 +109,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Getter
     @Setter
     String customsCargoDeclaration;
+    @Getter
+    @Setter
+    TankerloadPositionDto tankerloadPosition;
 
     @Getter
     @Setter
@@ -160,6 +163,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     BigDecimal massFractionChlorineSaltsMg;
     @Getter
     List<AdditionalDocumentType> availableAdditionalDocumentTypes;
+    @Getter
+    List<TankerloadPositionDto> generalTankerloadPositions = new ArrayList<>();
 
     TransshipmentActPositionEditor positionEditor;
     TransshipmentActValidatorToastResolver toastResolver;
@@ -180,6 +185,9 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         fillVolumeWeightRecalculationParams();
         sortPositions();
         fillAvailableUoms();
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT && isSeaShipment()) {
+            fillGeneralTankerloadPositions();
+        }
         updateGeneralFields();
         fillAvailableAdditionalDocumentTypes();
         positionEditor.close();
@@ -208,9 +216,29 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
     }
 
+    private void fillGeneralTankerloadPositions() {
+        generalTankerloadPositions.clear();
+
+        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                .tanker(transshipmentAct.getTanker())
+                .transshipmentPoint(transshipmentAct.getTransshipmentPoint())
+                .material(transshipmentAct.getMaterial())
+                .date(transshipmentAct.getDate())
+                .cargoType(transshipmentAct.getCargoType())
+                .draft(false)
+                .build();
+
+        generalTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
+
+        if (generalTankerloadPositions.isEmpty()) {
+            tankerloadPosition = null;
+        }
+    }
+
     private void updateGeneralFields() {
         planBatch = null;
         customsCargoDeclaration = null;
+        tankerloadPosition = null;
 
         if (transshipmentAct.getCargoType() != CargoType.OIL
                 && isSinglePositionField(TransshipmentActPositionDto::getPlanBatch)) {
@@ -220,6 +248,13 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
         if (isSinglePositionField(TransshipmentActPositionDto::getCustomsCargoDeclaration)) {
             customsCargoDeclaration = getGeneralField(TransshipmentActPositionDto::getCustomsCargoDeclaration);
+        }
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
+                && isSeaShipment()
+                && isSinglePositionField(TransshipmentActPositionDto::getTankerloadPosition)) {
+
+            tankerloadPosition = getGeneralField(TransshipmentActPositionDto::getTankerloadPosition);
         }
     }
 
@@ -810,6 +845,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 || isNoActivePositionsPresent();
     }
 
+    public boolean isTankerloadPositionDisabled() {
+        return isApproved()
+                || isNoActivePositionsPresent();
+    }
+
     private boolean isNoActivePositionsPresent() {
         return activePositionsStream()
                 .findAny()
@@ -923,6 +963,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         updatePositions(p -> p.setCustomsCargoDeclaration(customsCargoDeclaration));
     }
 
+    public void onGeneralTankerloadPositionChange() {
+        updatePositions(p -> p.setTankerloadPosition(tankerloadPosition));
+    }
+
     private void updatePositions(Consumer<TransshipmentActPositionDto> setter) {
         activePositionsStream()
                 .forEach(setter);
@@ -932,6 +976,13 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
     }
 
+    public void onValidationFieldChange() {
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT && isSeaShipment()) {
+            fillGeneralTankerloadPositions();
+        }
+        positionEditor.updateValidationFields(transshipmentAct);
+    }
+
     public void onMaterialChange() {
         if (isSeaShipment()) {
             activePositionsStream()
@@ -939,6 +990,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
             if (isActivePositionEditorOpened()) {
                 positionEditor.updateTankerloadPositions();
+            }
+
+            if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+                fillGeneralTankerloadPositions();
+                updateGeneralFields();
             }
         }
     }
@@ -980,6 +1036,10 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                                 .filter(Objects::nonNull)
                                 .findFirst()
                                 .orElse(null));
+            }
+
+            if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+                fillGeneralTankerloadPositions();
             }
         }
     }

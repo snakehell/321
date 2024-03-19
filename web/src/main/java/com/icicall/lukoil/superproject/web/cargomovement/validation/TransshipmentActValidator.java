@@ -103,6 +103,10 @@ public class TransshipmentActValidator {
                     return buildErrorMessage("needToFillShipmentOrSurplusForAllPositionsInTransshipmentAct");
                 }
 
+                if (isSeaShipment(transshipmentAct) && !isFilledWithSameTankerloadPositions(activePositions)) {
+                    return buildErrorMessage("allBillOfLadingPositionsMushReferToOnlyOneTankerloadPosition");
+                }
+
                 if (isAmountValueNotEqualDocumentValue(transshipmentAct.getDocumentValue(), holder.getAmount())) {
                     return buildErrorMessage("massNetNotEqualToValueDocumentMassNet");
                 }
@@ -173,6 +177,16 @@ public class TransshipmentActValidator {
         return activePositions
                 .stream()
                 .allMatch(t -> t.getShipment() != null || t.getInventoryPositionSurplus() != null);
+    }
+
+    private boolean isFilledWithSameTankerloadPositions(List<TransshipmentActPositionDto> activePositions) {
+        return activePositions.stream()
+                    .map(TransshipmentActPositionDto::getTankerloadPosition)
+                    .allMatch(Objects::nonNull)
+                && activePositions.stream()
+                    .map(TransshipmentActPositionDto::getTankerloadPosition)
+                    .distinct()
+                    .count() == 1;
     }
 
     private boolean isAllPositionsDeleted(TransshipmentActDto transshipmentAct) {

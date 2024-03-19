@@ -51,9 +51,10 @@
                 <p:ajax event="change"
                         process="@this documentDate"
                         ignoreComponentNotFound="true"
-                        listener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
+                        listener="#{cargoMovementEditor.onValidationFieldChange()}"
                         update="documentDate
                                 generalPlanBatchChooser
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalTankerloadPosition
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionPlanBatchChooser
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tankerloadPosition
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker
@@ -77,7 +78,7 @@
 
             <p:remoteCommand name="onOperationPointChange"
                              process="@this operationPoint"
-                             actionListener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
+                             actionListener="#{cargoMovementEditor.onValidationFieldChange()}"
                              ignoreComponentNotFound="true"
                              update="operationPoint
                                      transshipmentActByOil:tankerloadPosition
@@ -120,7 +121,8 @@
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
                 <p:ajax event="change"
                         process="@this"
-                        update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGost"
+                        update="cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGost
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tankerloadPosition"
                         partialSubmit="true"/>
             </i:selectOneMenu>
         </div>

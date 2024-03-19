@@ -28,7 +28,7 @@
 
         <p:remoteCommand name="onTankerChange"
                          process="@this tanker"
-                         actionListener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
+                         actionListener="#{cargoMovementEditor.onValidationFieldChange()}"
                          ignoreComponentNotFound="true"
                          update="tanker tankerloadPosition"
                          partialSubmit="true"/>

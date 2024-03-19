@@ -5,11 +5,9 @@ import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementSe
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
-import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
@@ -29,8 +27,6 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
@@ -76,7 +72,6 @@ public class CreateTransshipmentActPopup implements Serializable {
     final ResourceBundle messagesBundle;
     final ShipmentConditions shipmentConditionsKeeper;
     final TransshipmentActTypes transshipmentActTypesKeeper;
-    final TankerloadService tankerloadService;
     final TransportHubService transportHubService;
     final TankerService tankerService;
     final ContractService contractService;
@@ -109,10 +104,6 @@ public class CreateTransshipmentActPopup implements Serializable {
 
     @Getter
     @Setter
-    TankerloadPositionDto tankerLoadPosition;
-
-    @Getter
-    @Setter
     MaterialTechnicalResourceNodeDto mtr;
 
     @Getter
@@ -139,9 +130,6 @@ public class CreateTransshipmentActPopup implements Serializable {
     List<TransshipmentActTypeDto> actTypes;
 
     @Getter
-    List<TankerloadPositionDto> availableTankerloadPositions = new ArrayList<>();
-
-    @Getter
     @Setter
     List<CargoMovementReportDto> selectedItems;
 
@@ -156,12 +144,10 @@ public class CreateTransshipmentActPopup implements Serializable {
         shipmentCondition = null;
         actType = null;
         date = null;
-        tankerLoadPosition = null;
         mtr = null;
         operationPoint = null;
         operationPoints = Collections.emptyList();
         selectedItems = Collections.emptyList();
-        availableTankerloadPositions.clear();
 
         preset = false;
         selectedByFifo = false;
@@ -349,26 +335,6 @@ public class CreateTransshipmentActPopup implements Serializable {
         } else if (operationPoints.size() == 0) {
             operationPoints = List.of(reportDto.getOperationPoint());
             operationPoint = operationPoints.get(0);
-        }
-
-        if (KsssCodeConstants.ShipmentCondition.SEA.equals(shipmentCondition.getCode())) {
-            updateTankerloadPositions();
-        }
-    }
-
-    private void updateTankerloadPositions() {
-        availableTankerloadPositions.clear();
-
-        if (cargoType != null && date != null && mtr != null && operationPoint != null) {
-            TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
-                    .cargoType(cargoType)
-                    .transshipmentPoint(operationPoint)
-                    .material(mtr)
-                    .date(date)
-                    .draft(false)
-                    .build();
-
-            availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
         }
     }
 
@@ -560,14 +526,6 @@ public class CreateTransshipmentActPopup implements Serializable {
         }
     }
 
-    public void onTankerLoadPositionInfluencingFieldsChange() {
-        tankerLoadPosition = null;
-
-        if (preset) {
-            updateTankerloadPositions();
-        }
-    }
-
     public boolean isAdditionalPresetFieldsAvailable() {
         if (actType == null || shipmentCondition == null) {
             return false;
@@ -584,7 +542,6 @@ public class CreateTransshipmentActPopup implements Serializable {
             if (actType.getActionType().equals(ActionType.DISPATCH)) {
                 if (shipmentCondition.isSea()) {
                     draft.setMaterial(mtr);
-                    draft.setTanker(tankerLoadPosition.getTankerload().getTanker());
                     draft.setDate(date);
                 }
 
@@ -595,7 +552,6 @@ public class CreateTransshipmentActPopup implements Serializable {
 
             val transshipmentActResult = cargoMovementService.buildPositions(
                     selectedItems,
-                    tankerLoadPosition,
                     actType,
                     ccdRows,
                     shipmentCondition,
