@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.cargoflows;
 
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
+import com.icicall.lukoil.superproject.application.businessoperations.BusinessOperationMapper;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlacesMapper;
@@ -14,7 +15,8 @@ import java.util.UUID;
 @Mapper(uses = {
         CounterpartyMapper.class,
         RouteNodeMapper.class,
-        SalesPlacesMapper.class
+        SalesPlacesMapper.class,
+        BusinessOperationMapper.class
 })
 public abstract class CargoFlowMapper
         extends AbstractEntityMapper<CargoFlow, CargoFlowDto, UUID>

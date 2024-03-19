@@ -83,6 +83,14 @@
                                    itemDisabled="#{not availableCargoTypes.isAvailable(cargoType)}"
                                    itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
                 </i:selectOneMenu>
+
+                <i:selectManyMenu value="#{cargoFlow.businessOperations}"
+                                  label="#{applicationBundle['businessOperation']}"
+                                  styleClass="col s12">
+                    <f:selectItems value="#{businessOperations.allValues}"
+                                   var="businessOperation"
+                                   itemLabel="#{businessOperation.documentNumber}"/>
+                </i:selectManyMenu>
             </div>
         </i:editor>
     </h:form>

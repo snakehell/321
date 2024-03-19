@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
+import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS_BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.tables.SalesPlacesSupplyDirections.SALES_PLACES_SUPPLY_DIRECTIONS;
 import static org.jooq.impl.DSL.noCondition;
@@ -37,6 +38,8 @@ public class SalesPlacesForAddingToPlanBatchQueryImpl implements SalesPlacesForA
                     .on(SALES_PLACES.ID.eq(CARGO_FLOWS.SALES_PLACES_ID))
                 .leftJoin(SALES_PLACES_SUPPLY_DIRECTIONS)
                     .on(SALES_PLACES_SUPPLY_DIRECTIONS.SALES_PLACE_ID.eq(SALES_PLACES.ID))
+                .leftJoin(CARGO_FLOWS_BUSINESS_OPERATIONS)
+                    .on(CARGO_FLOWS_BUSINESS_OPERATIONS.CARGO_FLOW_ID.eq(CARGO_FLOWS.ID))
                 .where(buildCondition(searchCriteria));
         return jooq.fetch(query, SalesPlace.class);
     }
@@ -60,6 +63,12 @@ public class SalesPlacesForAddingToPlanBatchQueryImpl implements SalesPlacesForA
         if (supplyDirectionId != null) {
             condition = condition.and(SALES_PLACES_SUPPLY_DIRECTIONS.SUPPLY_DIRECTION_ID.eq(supplyDirectionId));
         }
+
+        UUID businessOperationId = searchCriteria.getBusinessOperationId();
+        if (businessOperationId != null) {
+            condition = condition.and(CARGO_FLOWS_BUSINESS_OPERATIONS.BUSINESS_OPERATION_ID.eq(businessOperationId));
+        }
+
         return condition;
     }
 }

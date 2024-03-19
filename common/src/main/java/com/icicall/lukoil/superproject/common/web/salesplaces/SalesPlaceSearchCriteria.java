@@ -21,4 +21,5 @@ public class SalesPlaceSearchCriteria {
     CounterpartyDto producer;
     CargoType cargoType;
     UUID supplyDirectionId;
+    UUID businessOperationId;
 }

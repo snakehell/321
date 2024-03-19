@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.cargoflows;
 
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlows;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
@@ -14,18 +15,22 @@ import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
+import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS_BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -126,6 +131,18 @@ public class CargoFlowsImpl implements CargoFlows {
                     .or(SALES_PLACES.FULL_NAME.likeIgnoreCase(pattern))
                     .or(SALES_PLACES.ENGLISH_NAME.likeIgnoreCase(pattern))
                     .or(SALES_PLACES.EXTERNAL_CODE.likeIgnoreCase(pattern)));
+        }
+
+        List<BusinessOperationDto> businessOperations = searchCriteria.getBusinessOperations();
+        if (!CollectionUtils.isEmpty(businessOperations)) {
+            List<UUID> businessOperationIds = businessOperations.stream()
+                    .map(BusinessOperationDto::getId)
+                    .collect(Collectors.toList());
+
+            condition = condition.andExists(selectOne()
+                    .from(CARGO_FLOWS_BUSINESS_OPERATIONS)
+                    .where(CARGO_FLOWS_BUSINESS_OPERATIONS.CARGO_FLOW_ID.eq(CARGO_FLOWS.ID)
+                            .and(CARGO_FLOWS_BUSINESS_OPERATIONS.BUSINESS_OPERATION_ID.in(businessOperationIds))));
         }
 
         return condition;

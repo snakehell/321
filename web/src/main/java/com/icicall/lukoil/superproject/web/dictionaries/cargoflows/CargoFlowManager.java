@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.cargoflows;
 
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -22,6 +23,7 @@ import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Component
 @ViewScoped
@@ -54,6 +56,12 @@ public class CargoFlowManager implements Serializable {
                 .build();
     }
 
+    public String getBusinessOperationsDisplay(List<BusinessOperationDto> businessOperations) {
+        return businessOperations.stream()
+                .map(BusinessOperationDto::getCode)
+                .collect(Collectors.joining(", "));
+    }
+
     @Component
     @ViewScoped
     @Getter
@@ -65,6 +73,7 @@ public class CargoFlowManager implements Serializable {
         RouteNodeDto destinationPoint;
         SalesPlaceDto salesPlace;
         CargoType cargoType;
+        List<BusinessOperationDto> businessOperations;
 
         final String username;
 
@@ -80,6 +89,7 @@ public class CargoFlowManager implements Serializable {
                     .salesPlace(salesPlace)
                     .cargoType(cargoType)
                     .username(username)
+                    .businessOperations(businessOperations)
                     .build();
         }
     }

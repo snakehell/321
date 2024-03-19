@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.cargoflows;
 
+import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.CompoundType;
@@ -11,6 +12,9 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -20,9 +24,13 @@ import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -36,6 +44,9 @@ import java.util.UUID;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class CargoFlow {
+
+    private static final int DEFAULT_BATCH_SIZE = 5;
+
     /**
      * ID.
      */
@@ -95,4 +106,12 @@ public class CargoFlow {
     @Enumerated(EnumType.STRING)
     @NotNull
     CargoType cargoType;
+
+    @ManyToMany
+    @JoinTable(name = "cargo_flows_business_operations",
+            joinColumns = @JoinColumn(name = "cargo_flow_id"),
+            inverseJoinColumns = @JoinColumn(name = "business_operation_id"))
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
+    List<BusinessOperation> businessOperations = new ArrayList<>();
 }

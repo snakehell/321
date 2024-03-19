@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.components.cargoflows;
 
+import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -24,6 +25,7 @@ public class CargoFlowChooser extends UINamingContainer {
                 .departurePointNameTemplate(strip(getDeparturePointNameTemplate()))
                 .destinationPointNameTemplate(strip(getDestinationPointNameTemplate()))
                 .salesPlaceNameTemplate(strip(getSalesPlaceNameTemplate()))
+                .businessOperation(getBusinessOperation())
                 .username(username)
                 .build();
     }
@@ -80,6 +82,10 @@ public class CargoFlowChooser extends UINamingContainer {
         return (Market) getStateHelper().eval(PropertyKeys.market);
     }
 
+    private BusinessOperationDto getBusinessOperation() {
+        return (BusinessOperationDto) getStateHelper().eval(PropertyKeys.businessOperation);
+    }
+
     private enum PropertyKeys {
         cargoType,
         market,
@@ -88,6 +94,7 @@ public class CargoFlowChooser extends UINamingContainer {
         departurePointNameTemplate,
         destinationPointNameTemplate,
         salesPlaceNameTemplate,
-        salesPlace
+        salesPlace,
+        businessOperation
     }
 }
