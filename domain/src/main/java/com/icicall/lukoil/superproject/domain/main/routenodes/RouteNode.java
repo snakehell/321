@@ -57,6 +57,12 @@ public class RouteNode {
     String name;
 
     /**
+     * Наименование (англ).
+     */
+    @Column(name = "english_name")
+    String englishName;
+
+    /**
      * Поле KNOTE в таблице LTRANS.EL_K_ROUTE_NODE.
      */
     @Column(name = "knote")
