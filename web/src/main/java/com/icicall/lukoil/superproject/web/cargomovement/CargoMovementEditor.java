@@ -186,6 +186,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public void validate() {
+        if (positionEditor.isOpened()) {
+            toastResolver.show(buildErrorMessage("savePositionBeforeParent"));
+            Faces.validationFailed();
+        }
+
         var validatorValuesHolder = new TransshipmentActValidatorHolder(transshipmentAct, volumeTon, volumeTonUom);
         var message = transshipmentActValidator.validateTransshipmentAct(validatorValuesHolder);
 

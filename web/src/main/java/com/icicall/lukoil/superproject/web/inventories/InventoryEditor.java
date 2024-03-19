@@ -32,6 +32,7 @@ public class InventoryEditor implements EditorController<InventoryDto> {
     final InventoryService inventoryService;
     final CounterpartyService counterpartyService;
     final ResourceBundle messagesBundle;
+    final InventoryPositionEditor positionEditor;
 
     /**
      * Поле хранит статус на момент открытия редактора.
@@ -50,6 +51,8 @@ public class InventoryEditor implements EditorController<InventoryDto> {
         inventory.sortPositions();
         this.inventory = inventory;
         this.previousStatus = inventory.getApprovalStatus();
+
+        positionEditor.close();
 
         if (inventory.getId() != null) {
             this.hasSentRequestStatus = inventoryService.hasSentRequestStatuses(inventory.getId());
@@ -90,6 +93,11 @@ public class InventoryEditor implements EditorController<InventoryDto> {
     }
 
     public void validate() {
+        if (positionEditor.isOpened()) {
+            Toasts.showError(messagesBundle.getString("savePositionBeforeParent"));
+            Faces.validationFailed();
+        }
+
         if (isEmptyPositions()) {
             Toasts.showError(format(messagesBundle.getString("needAtLeastOnePositionInDocument")));
             Faces.validationFailed();
