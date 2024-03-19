@@ -328,6 +328,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public void validate() {
+        if (loadingInstructionEditor.isOpened()) {
+            Toasts.showError(messagesBundle.getString("saveLoadingInstructionBeforeParent"));
+            Faces.validationFailed();
+        }
 
         if (tankerload.getShippingDateSince() != null && tankerload.getShippingDateTill() != null
                 && tankerload.getShippingDateSince().isAfter(tankerload.getShippingDateTill())) {
