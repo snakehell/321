@@ -652,6 +652,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillSalesPlaces() {
+        availableSalesPlaces.clear();
+
         if (planBatch.getMarket() != null && planBatch.getProducer() != null) {
             UUID supplyDirectionId = null;
 
@@ -669,6 +671,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .producer(planBatch.getProducer())
                     .cargoType(planBatch.getCargoType())
                     .supplyDirectionId(supplyDirectionId)
+                    .businessOperationId(planBatch.getBusinessOperation().getId())
                     .build();
             availableSalesPlaces = salesPlaceService.getAllSalesPlacesForAddingToPlanBatch(searchCriteria);
 
