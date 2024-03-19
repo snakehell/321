@@ -1006,7 +1006,7 @@
                                   headerText="#{applicationBundle['salesPlace']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('salesPlace')}"
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.salesPlaceName}">
+                                  sortBy="#{item.salesPlaceNameWithoutPortPrefix}">
                             <h:outputText value="#{item.salesPlaceName}"/>
                         </p:column>
 

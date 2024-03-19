@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -210,5 +211,15 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
                     ? BigDecimal.ZERO
                     : netLeftVolume;
         }
+    }
+
+    public String getSalesPlaceNameWithoutPortPrefix() {
+        String shortPortNameRegex = "^[пП]\\.(\\s)*";
+
+        if (!StringUtils.isBlank(salesPlaceName)) {
+            return salesPlaceName.replaceFirst(shortPortNameRegex, "");
+        }
+
+        return salesPlaceName;
     }
 }
