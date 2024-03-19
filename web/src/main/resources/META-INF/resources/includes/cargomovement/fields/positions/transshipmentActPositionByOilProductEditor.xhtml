@@ -55,7 +55,7 @@
                     <i:selectOneMenu id="tankerloadPosition"
                                      value="#{position.tankerloadPosition}"
                                      label="#{applicationBundle['nominationPosition']}"
-                                     required="#{not position.transshipmentAct.actType.outside}"
+                                     required="#{not position.transshipmentAct.actType.outside and position.transshipmentAct.approved}"
                                      rendered="#{cargoMovementEditor.seaShipment}"
                                      hideNoSelectionOption="true"
                                      converter="#{selectItemsIdentifiableConverter}"
@@ -177,7 +177,8 @@
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalPlanBatchChooser
-                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalGtd">
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalGtd
+                                    cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalTankerloadPosition">
                 </p:commandLink>
             </div>
         </div>

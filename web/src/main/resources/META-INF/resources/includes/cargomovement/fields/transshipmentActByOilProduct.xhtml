@@ -31,7 +31,7 @@
                          process="@this material"
                          actionListener="#{cargoMovementEditor.onMaterialChange()}"
                          ignoreComponentNotFound="true"
-                         update="material positionsTable tankerloadPosition transshipmentActChooser"
+                         update="material positionsTable tankerloadPosition transshipmentActChooser generalTankerloadPosition"
                          partialSubmit="true"/>
 
         <super:planBatchChooser id="generalPlanBatchChooser"
@@ -63,7 +63,7 @@
 
         <p:remoteCommand name="onTankerChange"
                          process="@this tanker"
-                         actionListener="#{transshipmentActPositionEditor.updateValidationFields(transshipmentAct)}"
+                         actionListener="#{cargoMovementEditor.onValidationFieldChange()}"
                          ignoreComponentNotFound="true"
                          update="tanker tankerloadPosition"
                          partialSubmit="true"/>
@@ -87,6 +87,27 @@
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionGtd"
                     partialSubmit="true"/>
         </i:inputText>
+
+        <i:selectOneMenu id="generalTankerloadPosition"
+                         value="#{cargoMovementEditor.tankerloadPosition}"
+                         label="#{applicationBundle['nominationPosition']}"
+                         rendered="#{cargoMovementEditor.seaShipment}"
+                         hideNoSelectionOption="true"
+                         converter="#{selectItemsIdentifiableConverter}"
+                         disabled="#{cargoMovementEditor.tankerloadPositionDisabled}"
+                         styleClass="col s12 m6">
+            <f:selectItem itemLabel="" noSelectionOption="true"/>
+            <f:selectItems value="#{cargoMovementEditor.generalTankerloadPositions}"
+                           var="tankerloadPosition"
+                           itemLabel="#{tankerloadPositionNamingHelper.getPositionName(tankerloadPosition)}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    update="generalTankerloadPosition
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionsTable
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tankerloadPosition"
+                    listener="#{cargoMovementEditor.onGeneralTankerloadPositionChange()}"
+                    partialSubmit="true"/>
+        </i:selectOneMenu>
 
         <i:inputText id="volumeTon"
                      value="#{cargoMovementEditor.volumeTon}"
@@ -239,7 +260,8 @@
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:volumeTon
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalPlanBatchChooser
-                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalGtd"
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalGtd
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalTankerloadPosition"
                                        title="#{applicationBundle['deletePosition']}"
                                        styleClass="btn-flat">
                             <p:confirm header="#{portalBundle['deleteRecord']}"
