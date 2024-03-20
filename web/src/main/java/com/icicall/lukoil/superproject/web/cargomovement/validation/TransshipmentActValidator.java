@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
+import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -355,7 +356,13 @@ public class TransshipmentActValidator {
                 TransshipmentActPositionDto::getPlanBatch,
                 HashSet::new);
 
-        if (CollectionUtils.isEmpty(planBatches)) {
+        boolean disableUniquePlanBatchCheck = planBatches.stream()
+                .map(PlanBatchDto::getBusinessOperation)
+                .anyMatch(b -> b.getPlanBatchType() == PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
+                        && b.getShipmentCondition().isPipe()
+                        && b.getMarket() == Market.EXPORT);
+
+        if (CollectionUtils.isEmpty(planBatches) || disableUniquePlanBatchCheck) {
             return true;
         }
 
