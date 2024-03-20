@@ -12,5 +12,6 @@ public abstract class TankerloadCopyStrategy implements CopyStrategy<TankerloadD
     @Mapping(target = "tankerloadPositions", ignore = true)
     @Mapping(target = "loadingInstructions", ignore = true)
     @Mapping(target = "deleted", ignore = true)
+    @Mapping(target = "readinessStatus", ignore = true)
     public abstract TankerloadDto copy(TankerloadDto source);
 }
