@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.NonNull;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -61,4 +62,6 @@ public interface TransshipmentActs {
                                                         UUID operationPointId,
                                                         List<Integer> planBatchesIds,
                                                         List<UUID> positionsIdsToExclude);
+
+    BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId);
 }

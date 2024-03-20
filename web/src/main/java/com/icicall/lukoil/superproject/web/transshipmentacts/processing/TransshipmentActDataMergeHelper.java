@@ -58,11 +58,13 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -76,6 +78,7 @@ import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_UP_TO_DATE;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.DATES_MISMATCHED;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NOT_ENOUGH_ACT_VOLUME;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NOT_ENOUGH_VOLUME_BY_CCD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.OF_DISPATCH;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.OF_RECEIPT;
@@ -178,6 +181,7 @@ public class TransshipmentActDataMergeHelper {
                         .orElse(shipmentCondition);
         Map<UUID, TransshipmentAct> existedActs = new HashMap<>();
         Map<UUID, TransshipmentAct> updatedActs = new HashMap<>();
+        Set<UUID> remainsFailedActs = new HashSet<>();
 
         Collection<ProcessingPosition> processingPositions;
 
@@ -194,6 +198,7 @@ public class TransshipmentActDataMergeHelper {
                     transshipmentActsData,
                     existedActs,
                     updatedActs,
+                    remainsFailedActs,
                     tonUom,
                     conversionRate,
                     drainShipmentConditionFilter,
@@ -247,9 +252,21 @@ public class TransshipmentActDataMergeHelper {
             fillDocumentValue(entity, transshipmentActData.getDto(), conversionRate);
             fillAdditionalDocuments(entity, processingPositions);
 
-            processingPositions.stream()
-                    .filter(p -> updateExistedAct || !p.isExisted())
-                    .forEach(d -> transshipmentActsData.addUpdatedAct(d.getDtoId(), entity));
+            BigDecimal nextActsAmount = transshipmentActs.getNextActsAmount(entity.getId());
+
+            if (nextActsAmount.compareTo(entity.getAmount().getValue()) > 0) {
+                if (remainsFailedActs.add(entity.getId())) {
+                    status.addValidationError("actAmount",
+                            filesImporterMessagesBundle.getString(NOT_ENOUGH_ACT_VOLUME));
+
+                    transshipmentActsData.getDtoIdsForAct(entity)
+                            .forEach(transshipmentActsData::failed);
+                }
+            } else {
+                processingPositions.stream()
+                        .filter(p -> updateExistedAct || !p.isExisted())
+                        .forEach(d -> transshipmentActsData.addUpdatedAct(d.getDtoId(), entity));
+            }
         }
 
         transshipmentActsData.setImportStatus(status.build());
@@ -538,6 +555,7 @@ public class TransshipmentActDataMergeHelper {
                                                                     TransshipmentActsData actsData,
                                                                     Map<UUID, TransshipmentAct> existedActs,
                                                                     Map<UUID, TransshipmentAct> updatedActs,
+                                                                    Set<UUID> remainsFailedActs,
                                                                     Uom tonUom,
                                                                     BigDecimal conversionRate,
                                                                     ShipmentCondition drainShipmentConditionFilter,
@@ -558,6 +576,7 @@ public class TransshipmentActDataMergeHelper {
                         allShipmentIds,
                         existedActs,
                         updatedActs,
+                        remainsFailedActs,
                         tonUom,
                         conversionRate,
                         drainShipmentConditionFilter,
@@ -598,6 +617,7 @@ public class TransshipmentActDataMergeHelper {
                                                        Collection<UniquePositionData> allShipmentIds,
                                                        Map<UUID, TransshipmentAct> existedActs,
                                                        Map<UUID, TransshipmentAct> updatedActs,
+                                                       Set<UUID> remainsFailedActs,
                                                        Uom tonUom,
                                                        BigDecimal conversionRate,
                                                        ShipmentCondition drainShipmentConditionFilter,
@@ -764,12 +784,29 @@ public class TransshipmentActDataMergeHelper {
                             processingPosition.setExisted(true);
                             updateExistedPosition(fp, found, new Amount(positionAmount, tonUom));
 
-                            updatedActs.put(transshipmentActData.getDto().getId(), found);
+                            BigDecimal nextActsAmount = transshipmentActs.getNextActsAmount(found.getId());
 
-                            String message =
-                                    filesImporterMessagesBundle.getString(UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT);
-                            status.addInfo(
-                                    format(message, found.getNumber(), found.getDate(), found.getId()));
+                            if (nextActsAmount.compareTo(found.getAmount().getValue()) > 0) {
+                                if (remainsFailedActs.add(found.getId())) {
+                                    status.addValidationError("actAmount",
+                                            filesImporterMessagesBundle.getString(NOT_ENOUGH_ACT_VOLUME));
+
+                                    actsData.getDtoIdsForAct(found)
+                                            .forEach(actsData::failed);
+                                }
+                                actsData.failed(transshipmentActData.getDto().getId());
+                                transshipmentActSaved.addPosition(new TransshipmentActPositionSaved(position,
+                                        processingPosition.getCustomsCargoDeclaration(),
+                                        null));
+                                return null;
+                            } else {
+                                updatedActs.put(transshipmentActData.getDto().getId(), found);
+
+                                String message =
+                                        filesImporterMessagesBundle.getString(UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT);
+                                status.addInfo(
+                                        format(message, found.getNumber(), found.getDate(), found.getId()));
+                            }
                         }
                     } else if (foundActApproved) {
                         status.addValidationError("actNumber",
@@ -797,6 +834,14 @@ public class TransshipmentActDataMergeHelper {
                         null));
 
                 return null;
+            }
+
+            //TODO: refactor
+            Amount entityAmount = entity.getAmount();
+            if (entityAmount == null) {
+                entity.setAmount(new Amount(position.getAmount().getValue(), position.getAmount().getUom()));
+            } else {
+                entityAmount.setValue(entityAmount.getValue().add(positionAmount));
             }
 
             if (operation == Operation.DISPATCH) {
@@ -836,6 +881,23 @@ public class TransshipmentActDataMergeHelper {
                                 format(filesImporterMessagesBundle.getString(MISSING_TRANSSHIPMENT_ACTS),
                                         transshipmentActData.getDto().getVehicleNumber(),
                                         filesImporterMessagesBundle.getString(OF_RECEIPT)));
+                    }
+                }
+
+                if (processingPosition.getPreviousAct() != null) {
+                    TransshipmentAct previous = processingPosition.getPreviousAct();
+                    TransshipmentAct current =
+                            Objects.requireNonNullElse(processingPosition.getPosition().getTransshipmentAct(), entity);
+                    BigDecimal amount = current.getAmount().getValue();
+                    if (amount.compareTo(previous.getAmount().getValue()) > 0) {
+                        if (remainsFailedActs.add(current.getId())) {
+                            status.addValidationError("actAmount",
+                                    filesImporterMessagesBundle.getString(NOT_ENOUGH_ACT_VOLUME));
+
+                            actsData.getDtoIdsForAct(current)
+                                    .forEach(actsData::failed);
+                        }
+                        actsData.failed(transshipmentActData.getDto().getId());
                     }
                 }
             }

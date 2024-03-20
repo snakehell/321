@@ -30,6 +30,7 @@ import org.springframework.util.StringUtils;
 import javax.persistence.EntityManager;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -49,9 +50,12 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.transshipmentacts.NextTransshipmentActsInfoView.buildNextActsInfo;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static org.jooq.impl.DSL.boolAnd;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -526,5 +530,21 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         return TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name())
                 .and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_FROM_SHIPMENT.isTrue())
                 .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse());
+    }
+
+    @Override
+    public BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId) {
+        val nextActs = buildNextActsInfo();
+        val nextActsAmount = coalesce(nextActs.field(VALUE), BigDecimal.ZERO);
+
+        return jooq.create()
+                .select(nextActsAmount)
+                .from(TRANSSHIPMENT_ACTS)
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .crossApply(nextActs)
+                .where(TRANSSHIPMENT_ACTS.ID.eq(transshipmentActId))
+                .fetchOptional(nextActsAmount)
+                .orElse(BigDecimal.ZERO);
     }
 }
