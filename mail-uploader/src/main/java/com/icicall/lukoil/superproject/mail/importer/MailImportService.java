@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 import java.util.List;
 
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DOP_MP;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ORDERS;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
@@ -49,6 +50,7 @@ public class MailImportService {
                 TN_SERVICE_PAYMENTS,
                 TN_PAYMENT_DOCUMENT,
                 TN_MPDOC,
+                TN_DOP_MP,
                 TN_TARIFF_CATALOG,
                 TN_ROUTE_TELEGRAM_RECEIPTS);
     }
