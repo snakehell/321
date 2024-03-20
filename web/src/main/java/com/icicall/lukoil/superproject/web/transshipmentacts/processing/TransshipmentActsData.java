@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class TransshipmentActsData {
@@ -142,6 +143,14 @@ public class TransshipmentActsData {
             return false;
         }
         return transshipmentActDataMapping.containsKey(id);
+    }
+
+    Collection<UUID> getDtoIdsForAct(TransshipmentAct act) {
+        return transshipmentActDataMapping.entrySet()
+                .stream()
+                .filter(e -> Objects.equals(e.getValue(), act.getId()))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
     }
 
     @Getter
