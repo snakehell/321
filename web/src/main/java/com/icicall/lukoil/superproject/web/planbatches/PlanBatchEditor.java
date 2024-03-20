@@ -266,6 +266,12 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     boolean previewMode = false;
 
     @Getter
+    boolean planBatchHasPostStatus;
+
+    @Getter
+    boolean planBatchHasLinkedActPositionWithPostStatus;
+
+    @Getter
     @Setter
     Integer activeTabIndex;
 
@@ -315,6 +321,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillRelatedPlanBatches();
         fillTransportationPlacementConfig();
         fillSearchBySupplyDirection();
+        fillPlanBatchPostStatus();
+        fillPlanBatchLinkedActPositionPostStatus();
     }
 
     @Override
@@ -390,6 +398,25 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .build();
 
         planBatch.getSubsoilTractVolumes().add(subsoilTractVolume);
+    }
+
+    private void fillPlanBatchPostStatus() {
+        if (planBatch.getId() == null) {
+            planBatchHasPostStatus = false;
+            return;
+        }
+
+        planBatchHasPostStatus = planBatchService.hasPostedRequestStatuses(planBatch.getId());
+    }
+
+    private void fillPlanBatchLinkedActPositionPostStatus() {
+        if (planBatch.getId() == null) {
+            planBatchHasLinkedActPositionWithPostStatus = false;
+            return;
+        }
+
+        planBatchHasLinkedActPositionWithPostStatus
+                = planBatchService.hasLinkedActPositionsWithPostStatus(planBatch.getId());
     }
 
     private List<TankerloadPositionDto> getSavedTankerloadPositions() {
@@ -2189,11 +2216,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         acceptanceActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
+
+        updatePlanBatchLinkedActPositionPostStatus(chosenTransshipmentAct);
     }
 
     public void updateAcceptanceActs() {
         acceptanceActs.removeIf(act -> act.transshipmentAct.equals(chosenTransshipmentAct));
         acceptanceActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
+
+        updatePlanBatchLinkedActPositionPostStatus(chosenTransshipmentAct);
     }
 
     public boolean isPlanBatchContained(TransshipmentActDto transshipmentAct) {
@@ -2290,6 +2321,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             chosenTankerloadPosition.getTankerloadPosition()
                     .setTankerloadPositionShipmentStatus(status);
         }
+
+        updatePlanBatchLinkedActPositionPostStatus(chosenTankerloadPosition.getTransshipmentAct());
     }
 
     public TransshipmentActDto createShipmentAct() {
@@ -2330,6 +2363,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         shipmentActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
+
+        updatePlanBatchLinkedActPositionPostStatus(chosenTransshipmentAct);
     }
 
     public TransshipmentActDto createAcceptanceToCommissionAct() {
@@ -2376,15 +2411,25 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         acceptanceToCommissionActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
+
+        updatePlanBatchLinkedActPositionPostStatus(chosenTransshipmentAct);
     }
 
     public void updateAcceptanceToCommissionActs() {
         acceptanceToCommissionActs.removeIf(act -> act.transshipmentAct.equals(chosenTransshipmentAct));
         acceptanceToCommissionActs.add(buildPlanBatchTransshipmentAct(chosenTransshipmentAct));
+
+        updatePlanBatchLinkedActPositionPostStatus(chosenTransshipmentAct);
     }
 
     public BigDecimal getTotalAcceptanceActs() {
         return getTotal(acceptanceActs, PlanBatchTransshipmentActDto::getVolume);
+    }
+
+    private void updatePlanBatchLinkedActPositionPostStatus(TransshipmentActDto act) {
+        if (act.isApproved()) {
+            fillPlanBatchLinkedActPositionPostStatus();
+        }
     }
 
     public BigDecimal getTotalTankerloadPositionActs() {
@@ -2414,6 +2459,55 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && isPurchaseContractFieldAvailable()
                 && planBatch.getProducer() != null
                 && planBatch.getProducer().hasRole(Role.THIRD_PARTY);
+    }
+
+    public boolean isPurchaseContractDisabled() {
+        return planBatch != null
+                && (((planBatch.getPlanBatchType() == PURCHASING_BATCH && planBatchHasLinkedActPositionWithPostStatus)
+                        || planBatchHasPostStatus)
+                    || planBatch.getProducer() == null);
+    }
+
+    public boolean isProducerDisabled() {
+        if (planBatch != null
+                && planBatch.getPlanBatchType() != OIL_PRODUCTS
+                && !isExportAgentOil()) {
+
+            return planBatch.isCommissionOilPlanBatch()
+                    ? planBatchHasPostStatus
+                    : planBatchHasLinkedActPositionWithPostStatus;
+        }
+
+        return false;
+    }
+
+    public boolean isSellerDisabled() {
+        return planBatch != null
+                && ((planBatch.getPlanBatchType() == PURCHASING_BATCH && planBatchHasLinkedActPositionWithPostStatus)
+                    || planBatchHasPostStatus);
+    }
+
+    public boolean isSalesDataContractDisabled() {
+        return planBatch != null
+                && ((planBatchHasLinkedActPositionWithPostStatus && !isExportAgentOil())
+                    || (planBatch.getPlanBatchType() == AGENT_OIL && planBatch.getProducer() == null));
+    }
+
+    public boolean isSalesPlaceDisabled() {
+        return planBatch != null
+                && ((planBatch.isCommissionOilPlanBatch() && planBatchHasLinkedActPositionWithPostStatus)
+                    || planBatch.getProducer() == null);
+    }
+
+    public boolean isConsigneeChooserDisabled() {
+        return planBatch != null
+                && ((planBatch.getPlanBatchType() == OIL_PRODUCTS
+                        || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION)
+                    && planBatchHasLinkedActPositionWithPostStatus);
+    }
+
+    public boolean isExportAgentOil() {
+        return planBatch.getMarket() == EXPORT && planBatch.getPlanBatchType() == AGENT_OIL;
     }
 
     private boolean isPurchaseContractFieldAvailable() {

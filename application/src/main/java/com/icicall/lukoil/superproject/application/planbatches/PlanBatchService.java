@@ -69,6 +69,7 @@ public class PlanBatchService {
     PlanBatchIntegrationChangesTracker planBatchIntegrationChangesTracker;
     PlanBatchHasLinkedDocumentsQuery planBatchHasLinkedDocumentsQuery;
     PlanBatchHasRequestStatusesQuery planBatchHasRequestStatusesQuery;
+    PlanBatchHasLinkedActPositionsWithRequestStatusesQuery postedTransshipmentPositionsQuery;
     PlanBatchRelatedParentFindQuery planBatchRelatedParentFindQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
@@ -208,6 +209,21 @@ public class PlanBatchService {
 
     private boolean hasSentRequestStatuses(UUID shippingDocumentId, DataFlow dataFlow) {
         return shippingDocumentIntegrationService.hasSentRequestStatuses(shippingDocumentId, dataFlow);
+    }
+
+    public boolean hasPostedRequestStatuses(Integer id) {
+        return planBatchHasRequestStatusesQuery.perform(buildPlanBatchPostStatusSearchCriteria(id));
+    }
+
+    public boolean hasLinkedActPositionsWithPostStatus(Integer id) {
+        return postedTransshipmentPositionsQuery.perform(buildPlanBatchPostStatusSearchCriteria(id));
+    }
+
+    private PlanBatchIntegrationRequestSearchCriteria buildPlanBatchPostStatusSearchCriteria(Integer id) {
+        return PlanBatchIntegrationRequestSearchCriteria.builder()
+                .planBatchId(id)
+                .requestStatuses(List.of(RequestStatus.POSTED))
+                .build();
     }
 
     private void exportRouteTelegramAndPaymentAssignment(UUID shippingDocumentId) {

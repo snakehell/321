@@ -38,7 +38,14 @@
                                         object="#{planBatchEditor.createAcceptanceAct()}"
                                         parentComponent="planBatchEditorFormContainer"
                                         afterSave="#{planBatchEditor.addChosenAcceptanceAct()}"
-                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceActsTable"
+                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceActsTable
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:purchaseDataContract
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:producer
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:seller
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:salesDataContract
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:customerChooser
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace"
                                         icon="fa fa-plus-circle"
                                         title="#{portalBundle['add']}"
                                         styleClass="btn-flat"/>
@@ -48,7 +55,14 @@
                                     object="#{planBatchEditor.getTransshipmentAct(acceptanceAct.transshipmentAct.id)}"
                                     parentComponent="planBatchEditorFormContainer"
                                     afterSave="#{planBatchEditor.updateAcceptanceActs()}"
-                                    renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceActsTable"
+                                    renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceActsTable
+                                                     :planBatchEditorForm:planBatchEditor:planBatchTabs:purchaseDataContract
+                                                     :planBatchEditorForm:planBatchEditor:planBatchTabs:producer
+                                                     :planBatchEditorForm:planBatchEditor:planBatchTabs:seller
+                                                     :planBatchEditorForm:planBatchEditor:planBatchTabs:salesDataContract
+                                                     :planBatchEditorForm:planBatchEditor:planBatchTabs:customerChooser
+                                                     :planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
+                                                     :planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace"
                                     icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
                                     title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
                                     styleClass="btn-flat"/>
@@ -117,7 +131,14 @@
                                         parentComponent="planBatchEditorFormContainer"
                                         inspectBeforeShow="#{planBatchEditor.validateBeforeTransshipmentActEditing(position)}"
                                         afterSave="#{planBatchEditor.updateTankerloadPositionAct()}"
-                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable"
+                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:tankerloadPositionActsTable
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:purchaseDataContract
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:producer
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:seller
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:salesDataContract
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:customerChooser
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace"
                                         icon="fa #{(empty position.transshipmentAct ? 'fa-plus-circle' : 'fa-pencil')}"
                                         title="#{portalBundle[empty position.transshipmentAct ? 'create' : 'edit']}"
                                         styleClass="btn-flat"/>
@@ -227,7 +248,14 @@
                                             object="#{planBatchEditor.createShipmentAct()}"
                                             parentComponent="planBatchEditorFormContainer"
                                             afterSave="#{planBatchEditor.addChosenShipmentAct()}"
-                                            renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:shipmentActsTable"
+                                            renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:shipmentActsTable
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:purchaseDataContract
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:producer
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:seller
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:salesDataContract
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:customerChooser
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace"
                                             icon="fa fa-plus-circle"
                                             title="#{portalBundle['add']}"
                                             styleClass="btn-flat"/>
@@ -299,7 +327,14 @@
                                             object="#{planBatchEditor.createAcceptanceToCommissionAct()}"
                                             parentComponent="planBatchEditorFormContainer"
                                             afterSave="#{planBatchEditor.addChosenAcceptanceToCommissionAct()}"
-                                            renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceToCommissionActsTable"
+                                            renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceToCommissionActsTable
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:purchaseDataContract
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:producer
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:seller
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:salesDataContract
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:customerChooser
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
+                                                             :planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace"
                                             icon="fa fa-plus-circle"
                                             title="#{portalBundle['add']}"
                                             styleClass="btn-flat"/>
@@ -309,7 +344,14 @@
                                         object="#{planBatchEditor.getTransshipmentAct(act.transshipmentAct.id)}"
                                         parentComponent="planBatchEditorFormContainer"
                                         afterSave="#{planBatchEditor.updateAcceptanceToCommissionActs()}"
-                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceToCommissionActsTable"
+                                        renderAfterSave=":planBatchEditorForm:planBatchEditor:planBatchTabs:acceptanceToCommissionActsTable
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:purchaseDataContract
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:producer
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:seller
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:salesDataContract
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:customerChooser
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
+                                                         :planBatchEditorForm:planBatchEditor:planBatchTabs:salesPlace"
                                         icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
                                         title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
                                         styleClass="btn-flat"/>
