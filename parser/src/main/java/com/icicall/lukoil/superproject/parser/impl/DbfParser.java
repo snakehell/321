@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.parser.Result;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Getter;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
@@ -48,11 +49,11 @@ public class DbfParser extends AbstractParser {
 
         try {
             InputStream is = new ByteArrayInputStream(content);
-            Collection<ColumnHeader> headers = readHeaders(is);
+            FileHeader fileHeader = parseFileHeader(is);
 
             for (UploadConfigurationDto<T> uploadConfiguration : uploadConfigurations) {
                 DtoFieldsMapper<T> fieldsMapper = buildDtoFieldsMapper(uploadConfiguration);
-                if (isMatchedToParse(headers, fieldsMapper)) {
+                if (isMatchedToParse(fileHeader.getColumnHeaders(), fieldsMapper)) {
                     try {
                         Collection<Constant> constants = fieldsMapper.findSettings(CONSTANT)
                                 .map(s -> new Constant(s.getField(), s.getValue()))
@@ -62,24 +63,25 @@ public class DbfParser extends AbstractParser {
                         do {
                             T entity = uploadConfiguration.getNewEntitySupplier().get();
 
-                            int isDeletedByte = is.read();
-                            if (isDeletedByte == 32) {
-                                //continue parsing
-                            } else if (isDeletedByte == 42) {
+                            int signByte = is.read();
+                            if (signByte == 32) {
+                                //empty space - continue parsing
+                            } else if (signByte == 42) {
                                 //asterisk
+                                IOUtils.skipFully(is, fileHeader.getNumBytesInRecord() - 1);
                                 continue;
-                            } else if (isDeletedByte == 26) {
+                            } else if (signByte == 26) {
                                 //marker for end of dbf file
                                 continue;
-                            } else if (isDeletedByte == -1) {
+                            } else if (signByte == -1) {
                                 //truncated file
                                 break;
                             } else {
                                 throw new IllegalStateException(
-                                        "Expecting space or asterisk at beginning of record, not:" + isDeletedByte);
+                                        "Expecting space or asterisk at beginning of record, not:" + signByte);
                             }
 
-                            for (ColumnHeader columnHeader : headers) {
+                            for (ColumnHeader columnHeader : fileHeader.getColumnHeaders()) {
                                 Cell cell = new Cell(columnHeader);
                                 continueReading = cell.read(is);
 
@@ -123,11 +125,12 @@ public class DbfParser extends AbstractParser {
         return fieldsMapper.containsAllRequiredHeaders(headerNames);
     }
 
-    private Collection<ColumnHeader> readHeaders(InputStream is) throws IOException {
+    private FileHeader parseFileHeader(InputStream is) throws IOException {
         int version = is.read();
         log.info("Try to parse dbf file version: {}", version);
 
-        IOUtils.skipFully(is, 3 + 4);
+        IOUtils.skipFully(is, 3);
+        final int numberOfRecords = EndianUtils.readSwappedInteger(is);
         final short numBytesInHeader = EndianUtils.readSwappedShort(is);
         final short numBytesInRecord = EndianUtils.readSwappedShort(is);
 
@@ -155,7 +158,7 @@ public class DbfParser extends AbstractParser {
         long extraHeaderBytes = numBytesInHeader - totalReadSoFar;
         IOUtils.skipFully(is, extraHeaderBytes);
 
-        return headers;
+        return new FileHeader(numBytesInRecord, numberOfRecords, headers);
     }
 
     private ColumnHeader readColumnHeader(InputStream is) throws IOException {
@@ -174,6 +177,14 @@ public class DbfParser extends AbstractParser {
         header.setDecimalCount(fieldRecord[17] & 0xFF);
 
         return header;
+    }
+
+    @Value
+    @Getter(AccessLevel.PRIVATE)
+    private static class FileHeader {
+        short numBytesInRecord;
+        int numberOfRecords;
+        Collection<ColumnHeader> columnHeaders;
     }
 
     @Data
