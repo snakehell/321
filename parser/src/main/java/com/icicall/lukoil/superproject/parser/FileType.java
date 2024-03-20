@@ -14,7 +14,8 @@ public enum FileType {
     DBF,
     FPT,
     DOCX,
-    RAR;
+    RAR,
+    TXT;
 
     private static final Collection<FileType> VALUES = List.of(values());
 

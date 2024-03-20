@@ -29,7 +29,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -38,8 +37,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -195,12 +192,12 @@ public abstract class ExcelPoiParser extends AbstractParser {
                     }
 
                     if (StringUtils.hasText(s.getRegexp())) {
-                        String value = extractText(s.getRegexp(),
+                        String value = ParserUtils.extractText(s.getRegexp(),
                                 requireNonNullElse(s.getRegexpCapturingGroup(), 0),
                                 stringRow)
                                 .orElse(null);
                         if (!s.getFormats().isEmpty()) {
-                            value = tryFormatDate(value, s.getFormats());
+                            value = ParserUtils.tryFormatDate(value, s.getFormats(), localeRu);
                         }
                         if (value != null) {
                             return new FieldValue(s.getFieldName(), value);
@@ -211,39 +208,6 @@ public abstract class ExcelPoiParser extends AbstractParser {
                 })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-    }
-
-    private Optional<String> extractText(String pattern, int group, String text) {
-        return Optional.of(pattern)
-                .map(p -> findInText(pattern, group, text))
-                .filter(StringUtils::hasText)
-                .map(StringUtils::trimWhitespace);
-    }
-
-    private String findInText(String pattern, int group, String text) {
-        Pattern p = Pattern.compile(pattern);
-        Matcher m = p.matcher(text);
-        if (m.find()) {
-            return m.group(group);
-        }
-        return null;
-    }
-
-    private String tryFormatDate(String text, Collection<String> datePatterns) {
-        if (StringUtils.hasText(text)) {
-            for (String datePattern : datePatterns) {
-                try {
-                    LocalDate converted = LocalDate.parse(text.strip(),
-                            DateTimeFormatter.ofPattern(datePattern).withLocale(localeRu));
-                    if (converted != null) {
-                        return converted.toString();
-                    }
-                } catch (Exception e) {
-                    log.debug("Wrong date format {} for text {}", datePattern, text);
-                }
-            }
-        }
-        return text;
     }
 
     private Collection<ColumnHeader> tryParseColumnHeaders(Row row) {
@@ -282,7 +246,7 @@ public abstract class ExcelPoiParser extends AbstractParser {
 
         if (cellType == CellType.STRING) {
             if (fieldType == FieldType.LOCAL_DATE) {
-                return tryFormatDate(cell.getStringCellValue(), formats);
+                return ParserUtils.tryFormatDate(cell.getStringCellValue(), formats, localeRu);
             }
             return cell.getStringCellValue();
         }
