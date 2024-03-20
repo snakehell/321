@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.uploads;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramCorrectionDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto;
@@ -117,6 +118,22 @@ public enum DataType {
         @Override
         public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
             return () -> (T) new RouteTelegramDocumentDto();
+        }
+    },
+
+    /**
+     * Доп. МП.
+     * Содержит текст документа «Доп. МП».
+     */
+    TN_DOP_MP {
+        @Override
+        public <T extends UploadDocumentContentDto> Class<T> getClazz() {
+            return (Class<T>) RouteTelegramCorrectionDocumentDto.class;
+        }
+
+        @Override
+        public <T extends UploadDocumentContentDto> Supplier<T> getNewEntitySupplier() {
+            return () -> (T) new RouteTelegramCorrectionDocumentDto();
         }
     },
 

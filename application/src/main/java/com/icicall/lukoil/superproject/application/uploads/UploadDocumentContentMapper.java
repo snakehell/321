@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.application.uploads;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramCorrectionDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReceiptDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto;
@@ -14,6 +15,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.UploadDocumentContent;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnOrder;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnPaymentAssignmentDocument;
+import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnRouteTelegramCorrectionDocument;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnRouteTelegramDocument;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnRouteTelegramReceipt;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnRouteTelegramReconciliation;
@@ -22,7 +24,6 @@ import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnSer
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnTariffCatalogItem;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.tn.TnTariffSection;
 import com.icicall.lukoil.superproject.domain.main.uploads.filescontent.transshipment.TransshipmentActUpload;
-
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.mapstruct.Mapper;
@@ -45,6 +46,8 @@ public abstract class UploadDocumentContentMapper {
     @SubclassMapping(source = TnOrder.class, target = OrderDto.class)
     @SubclassMapping(source = TnPaymentAssignmentDocument.class, target = PaymentAssignmentDocumentDto.class)
     @SubclassMapping(source = TnRouteTelegramDocument.class, target = RouteTelegramDocumentDto.class)
+    @SubclassMapping(source = TnRouteTelegramCorrectionDocument.class,
+            target = RouteTelegramCorrectionDocumentDto.class)
     @SubclassMapping(source = TnService.class, target = ServiceDto.class)
     @SubclassMapping(source = TnTariffCatalogItem.class, target = TariffCatalogItemDto.class)
     @SubclassMapping(source = TnTariffSection.class, target = TariffSectionDto.class)
@@ -62,6 +65,8 @@ public abstract class UploadDocumentContentMapper {
     @SubclassMapping(source = OrderDto.class, target = TnOrder.class)
     @SubclassMapping(source = PaymentAssignmentDocumentDto.class, target = TnPaymentAssignmentDocument.class)
     @SubclassMapping(source = RouteTelegramDocumentDto.class, target = TnRouteTelegramDocument.class)
+    @SubclassMapping(source = RouteTelegramCorrectionDocumentDto.class,
+            target = TnRouteTelegramCorrectionDocument.class)
     @SubclassMapping(source = ServiceDto.class, target = TnService.class)
     @SubclassMapping(source = TariffCatalogItemDto.class, target = TnTariffCatalogItem.class)
     @SubclassMapping(source = TariffSectionDto.class, target = TnTariffSection.class)

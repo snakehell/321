@@ -27,6 +27,7 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DOP_MP;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ORDERS;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_PAYMENT_DOCUMENT;
@@ -66,6 +67,7 @@ public class DocumentUploaderPopupManager {
                     TN_SERVICE_PAYMENTS,
                     TN_PAYMENT_DOCUMENT,
                     TN_MPDOC,
+                    TN_DOP_MP,
                     TN_ROUTE_TELEGRAM_RECEIPTS,
                     TN_ROUTE_TELEGRAM_RECONCILIATION,
                     MIGRATION_TRANSSHIPMENT_ACT_UPLOADS);
