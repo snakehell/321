@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import lombok.Builder;
@@ -23,4 +24,5 @@ public class TankerloadPositionsSearchCriteria {
     LocalDate date;
     Boolean draft;
     UUID currentTankerloadPositionId;
+    ReadinessStatus readinessStatus;
 }

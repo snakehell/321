@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -335,6 +336,7 @@ public class TransshipmentActPositionEditor {
                 .date(documentDate)
                 .cargoType(position.getTransshipmentAct().getCargoType())
                 .draft(false)
+                .readinessStatus(ReadinessStatus.COMPLETE)
                 .build();
 
         availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));

@@ -133,6 +133,10 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
             condition = condition.and(buildDateCondition(date));
         }
 
+        if (searchCriteria.getReadinessStatus() != null) {
+            condition = condition.and(TANKERLOADS.READINESS_STATUS.eq(searchCriteria.getReadinessStatus().name()));
+        }
+
         if (searchCriteria.getMaterial() != null) {
             condition = condition.and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMaterial().getId()));
         }

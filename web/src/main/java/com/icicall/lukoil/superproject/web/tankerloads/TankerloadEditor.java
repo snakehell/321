@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -130,6 +131,9 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Setter
     Integer activeTabIndex;
 
+    @Getter
+    boolean isReadinessStatusDisabled;
+
     @Override
     public void prepare(TankerloadDto tankerload) {
         this.tankerload = tankerload;
@@ -141,6 +145,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         fillActualLoadingData();
         fillVolumes();
         fillRelatedShipments();
+
+        isReadinessStatusDisabled = tankerload.getId() == null
+                ? false
+                : tankerload.isComplete();
 
         if (tankerload.getCargoType() == CargoType.OIL) {
             fillLoadingInstructionsTable();
@@ -214,7 +222,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public void onTankerChange() {
-        tankerload.setFlag(tankerload.getTanker().getFlag());
+        tankerload.setFlag(extractField(tankerload.getTanker(), TankerDto::getFlag));
     }
 
     private void fillLoadingInstructionsTable() {
