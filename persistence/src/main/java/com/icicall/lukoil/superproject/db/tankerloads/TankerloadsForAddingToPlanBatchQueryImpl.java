@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadsForAddingToPlanBatchQuery;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
@@ -55,7 +56,8 @@ public class TankerloadsForAddingToPlanBatchQueryImpl implements TankerloadsForA
     private Condition buildCondition(TankerloadsForAddingToPlanBatchSearchCriteria searchCriteria,
                                      Select<? extends Record> actualLoadingData) {
         Condition condition = actualLoadingData.field(LOADING_DATE).isNull()
-                .and(TANKERLOADS.DELETED.isFalse());
+                .and(TANKERLOADS.DELETED.isFalse())
+                .and(TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name()));
 
         PlanBatchDto planBatch = searchCriteria.getPlanBatch();
         if (planBatch == null

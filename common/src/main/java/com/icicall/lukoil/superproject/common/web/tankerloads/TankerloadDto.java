@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import lombok.AccessLevel;
@@ -42,6 +43,8 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     YearMonth planBatchTill;
     boolean transferring;
     @Builder.Default
+    ReadinessStatus readinessStatus = ReadinessStatus.COMPLETE;
+    @Builder.Default
     List<TankerloadPositionDto> tankerloadPositions = new ArrayList<>();
     @Builder.Default
     List<LoadingInstructionDto> loadingInstructions = new ArrayList<>();
@@ -50,5 +53,9 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
         return isTransferring()
                 ? getPlanBatchTill().atEndOfMonth()
                 : getShippingDateTill();
+    }
+
+    public boolean isComplete() {
+        return readinessStatus == ReadinessStatus.COMPLETE;
     }
 }

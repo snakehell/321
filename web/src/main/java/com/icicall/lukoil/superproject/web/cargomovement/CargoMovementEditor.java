@@ -22,6 +22,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.oildensitymassconversiontables.OilDensityMassConversionTablePositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -1071,6 +1072,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .date(transshipmentAct.getDate())
                 .cargoType(transshipmentAct.getCargoType())
                 .currentTankerloadPositionId(currentTankerloadPositionId)
+                .readinessStatus(ReadinessStatus.COMPLETE)
                 .draft(false)
                 .build();
     }

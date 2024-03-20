@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.domain.main.tankerloads;
 
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
+import com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
@@ -103,7 +104,7 @@ public class Tankerload {
     @Embedded
     @AttributeOverride(name = "value", column = @Column(name = "planned_gross_loading_volume"))
     @AssociationOverride(name = "uom",
-            joinColumns = @JoinColumn(name = "planned_gross_loading_volume_uom_id", nullable = false))
+            joinColumns = @JoinColumn(name = "planned_gross_loading_volume_uom_id"))
     Amount plannedGrossLoadingVolume;
 
     /**
@@ -158,6 +159,10 @@ public class Tankerload {
      */
     @Column(name = "transferring", nullable = false)
     boolean transferring;
+
+    @Column(name = "readiness_status", nullable = false)
+    @Enumerated(EnumType.STRING)
+    ReadinessStatus readinessStatus = ReadinessStatus.DRAFT;
 
     /**
      * Список связанных партий отгрузок.
