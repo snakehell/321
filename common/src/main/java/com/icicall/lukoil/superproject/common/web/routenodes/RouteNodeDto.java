@@ -15,6 +15,7 @@ public class RouteNodeDto implements Serializable, Identifiable<UUID> {
     UUID id;
     String code;
     String name;
+    String englishName;
     String knote;
     String railwayName;
     boolean active;

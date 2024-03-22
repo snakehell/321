@@ -23,6 +23,11 @@ public class RouteNodeDto {
     String name;
 
     /**
+     * Наименование (англ).
+     */
+    String englishName;
+
+    /**
      * Поле KNOTE в таблице LTRANS.EL_K_ROUTE_NODE.
      */
     String knote;

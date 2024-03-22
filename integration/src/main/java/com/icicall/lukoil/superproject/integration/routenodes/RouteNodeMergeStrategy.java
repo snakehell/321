@@ -24,6 +24,7 @@ public class RouteNodeMergeStrategy implements DtoMergeStrategy<RouteNodeDto, Ro
     public void merge(RouteNodeDto dto, RouteNode entity, Status.Builder<RouteNode> status) {
         entity.setCode(dto.getCode());
         entity.setName(dto.getName());
+        entity.setEnglishName(dto.getEnglishName());
         entity.setKnote(dto.getKnote());
         entity.setRailwayName(dto.getRailwayName());
         entity.setActive(isActive(dto.getActive()));
