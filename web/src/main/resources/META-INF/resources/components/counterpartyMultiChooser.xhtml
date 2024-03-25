@@ -1,0 +1,70 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+    <cc:interface componentType="com.icicall.lukoil.superproject.web.components.counterparties.multichooser.CounterpartyMultiChooser">
+        <cc:attribute name="value" type="java.util.Collection" required="true"/>
+        <cc:attribute name="required" type="boolean" default="false"/>
+        <cc:attribute name="disabled" type="boolean" default="false"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="label" type="java.lang.String" required="false"/>
+        <cc:attribute name="popupTitle" type="java.lang.String" required="false" default="#{cc.attrs.label}"/>
+        <cc:attribute name="eagerLoading" type="boolean" default="false"/>
+        <cc:attribute name="instantSearch" type="boolean" default="false"/>
+        <cc:attribute name="onChange"
+                      type="java.lang.String"
+                      shortDescription="JS code executed when chooser value changed"/>
+        <cc:attribute name="roles" type="java.util.List"/>
+        <cc:attribute name="restricted" type="java.lang.Boolean" default="false"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <div id="#{cc.clientId}">
+            <i:multichooser id="chooser"
+                       value="#{cc.attrs.value}"
+                       label="#{cc.attrs.label}"
+                       searchAction="#{counterpartyMultiChooserManager.search(cc.getSearchCriteria(currentUser.username))}"
+                       popupTitle="#{cc.attrs.popupTitle}"
+                       eagerLoading="#{cc.attrs.eagerLoading or not empty cc.attrs.roles}"
+                       required="#{cc.attrs.required}"
+                       valueFormatter="#{counterparty -> counterparty.name}"
+                       disabled="#{cc.attrs.disabled}"
+                       onChange="#{cc.attrs.onChange}"
+                       styleClass="#{cc.attrs.styleClass}"
+                       instantSearch="#{cc.attrs.instantSearch}"
+                       rendered="#{cc.attrs.rendered}">
+
+                <div class="row">
+                    <div class="input-field col s12 m6">
+                        <p:inputText id="nameTemplate"
+                                     value="#{cc.nameTemplate}"
+                                     placeholder="#{portalBundle['name']}"/>
+                    </div>
+
+                    <div class="input-field col s12 m6">
+                        <p:inputText id="code"
+                                     value="#{cc.code}"
+                                     placeholder="#{applicationBundle['ksssCode']}"/>
+                    </div>
+
+                    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                                       var="Role"/>
+
+                    <i:selectManyMenu id="counterpartyRoles"
+                                      value="#{cc.roleList}"
+                                      styleClass="col s12 m6"
+                                      disabled="#{cc.attrs.roles != null}"
+                                      label="#{applicationBundle['roles']}">
+                        <f:selectItems value="#{Role.values()}"
+                                       var="role"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, role)}"/>
+                    </i:selectManyMenu>
+                </div>
+            </i:multichooser>
+        </div>
+    </cc:implementation>
+</ui:composition>
