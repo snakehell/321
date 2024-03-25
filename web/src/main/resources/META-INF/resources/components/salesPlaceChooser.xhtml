@@ -25,6 +25,8 @@
                        label="#{cc.attrs.label}"
                        searchAction="#{salesPlaceChooserManager.search(cc.getSearchCriteria())}"
                        popupTitle="#{cc.attrs.popupTitle}"
+                       beforePopupOpen="#{cc.init()}"
+                       clearSearchResultBeforePopupOpen="true"
                        required="#{cc.attrs.required}"
                        valueFormatter="#{salesPlace -> salesPlace.name}"
                        renderOnSearch="nameTemplate"
@@ -47,7 +49,7 @@
                     <i:inputText id="nameTemplate"
                                  value="#{cc.nameTemplate}"
                                  placeholder="#{portalBundle['name']}"
-                                 styleClass="col s12 m6"/>
+                                 styleClass="col s12 m3"/>
 
                     <i:inputText id="code"
                                  value="#{cc.code}"
@@ -57,7 +59,11 @@
                     <i:inputText id="countryNameTemplate"
                                  value="#{cc.countryNameTemplate}"
                                  placeholder="#{applicationBundle['country']}"
-                                 styleClass="col s12 m3"/>
+                                 styleClass="col s12 m2"/>
+
+                    <i:selectBooleanCheckbox value="#{cc.onlyActive}"
+                                             label="#{applicationBundle['onlyActive']}"
+                                             styleClass="col s12 m4"/>
                 </div>
             </i:chooser>
         </div>
