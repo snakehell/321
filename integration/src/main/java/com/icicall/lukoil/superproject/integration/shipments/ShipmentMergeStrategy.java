@@ -22,6 +22,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.math.RoundingMode;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -64,8 +65,12 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
                     ? SalesMarket.valueOf(dto.getSalesMarket())
                     : null);
 
-        entity.setWeight(dto.getWeight());
+        entity.setWeight(dto.getNetWeight() != null
+                    ? dto.getNetWeight().setScale(3, RoundingMode.HALF_UP)
+                    : dto.getWeight());
+
         entity.setNetWeight(dto.getNetWeight());
+        entity.setWeightWithImpurities(dto.getWeight());
         entity.setQuantity(dto.getQuantity());
         entity.setWaybillNumber(dto.getWaybillNumber());
         entity.setVehicleNumber(dto.getVehicleNumber());

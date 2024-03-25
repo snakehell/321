@@ -118,6 +118,12 @@ public class Shipment {
     BigDecimal netWeight;
 
     /**
+     * Вес с примесями, тонн.
+     */
+    @Column(name = "weight_with_impurities")
+    BigDecimal weightWithImpurities;
+
+    /**
      * При отгрузке фасованной продукции количество в штуках.
      */
     @Column(name = "quantity")
