@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.ResourceBundle;
 
 import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.utils.FormatUtils.getLocalizedYearMonth;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -49,10 +50,10 @@ public class CargoMovementExcelExporter {
 
     public void downloadReport(CargoMovementPrintedForm printedForm) throws IOException {
         printedForm.getPositions()
-                .stream()
-                .sorted(getPrintedFormPositionsComparator())
                 .forEach(p -> {
                     p.setCargoTypeRu(getEnumDescriptionFromBundle(enumsBundle, p.getCargoType()));
+                    p.setTransferStatusToLukoil(
+                            extractField(p.getTransferStatus(), (s) -> getEnumDescriptionFromBundle(enumsBundle, s)));
                     p.setMeasurementSystem(uomLabelNamingHelper.getUomLabel(p.getUomCode()));
                     p.setDocumentDateStr(convertLocalDateToString(p.getDocumentDate()));
                     p.setShipmentDateStr(convertLocalDateToString(p.getShipmentDate()));
@@ -63,6 +64,9 @@ public class CargoMovementExcelExporter {
                         p.setPlanBatchShippingPeriod(getLocalizedYearMonth(yearMonth, new Locale("ru")));
                     }
                 });
+
+        printedForm.getPositions().sort(getPrintedFormPositionsComparator());
+
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
         ExcelProcessor excelProcessor = printedForm.getReportDataType() == ReportDataType.SHIPMENT
@@ -89,7 +93,11 @@ public class CargoMovementExcelExporter {
         return Comparator.comparing(CargoMovementPrintedFormPosition::getDocumentDate, nullsLast(reverseOrder()))
                 .thenComparing(CargoMovementPrintedFormPosition::getShipmentCondition, nullsLast(naturalOrder()))
                 .thenComparing(CargoMovementPrintedFormPosition::getDocumentType, nullsLast(naturalOrder()))
-                .thenComparing(CargoMovementPrintedFormPosition::getDocumentNumber, nullsLast(reverseOrder()));
+                .thenComparing(CargoMovementPrintedFormPosition::getDocumentNumber, nullsLast(reverseOrder()))
+                .thenComparing(CargoMovementPrintedFormPosition::getShipmentDocumentNumber, nullsLast(naturalOrder()))
+                .thenComparing(CargoMovementPrintedFormPosition::getVehicleNumber, nullsLast(naturalOrder()))
+                .thenComparing(CargoMovementPrintedFormPosition::getPreviousActNumber, nullsLast(naturalOrder()))
+                .thenComparing(CargoMovementPrintedFormPosition::getPlanBatchNumber, nullsLast(naturalOrder()));
     }
 
     private String convertLocalDateToString(LocalDate date) {
