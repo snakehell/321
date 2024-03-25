@@ -294,11 +294,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     SalesPlaceDto previousSalesPlace;
 
+    @Getter
+    boolean isCompleteStatusDisabled;
+
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
         previewMode = false;
         previousSalesPlace = planBatch.getSalesPlace();
+        isCompleteStatusDisabled = planBatch.getId() != null && isComplete();
 
         prepareShippingDocumentData(planBatch);
         fillTankerloads();
