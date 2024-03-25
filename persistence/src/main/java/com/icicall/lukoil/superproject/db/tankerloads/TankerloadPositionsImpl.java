@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.tankerloads;
 
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
+import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
@@ -174,7 +175,7 @@ public class TankerloadPositionsImpl implements TankerloadPositions {
     }
 
     private Condition buildCondition(@NonNull TransshipmentAct transshipmentAct) {
-        Condition condition = noCondition();
+        Condition condition = TANKERLOADS.READINESS_STATUS.eq(ReadinessStatus.COMPLETE.name());
 
         if (transshipmentAct.getCargoType() != null) {
             condition = condition.and(TANKERLOADS.CARGO_TYPE.eq(transshipmentAct.getCargoType().name()));
