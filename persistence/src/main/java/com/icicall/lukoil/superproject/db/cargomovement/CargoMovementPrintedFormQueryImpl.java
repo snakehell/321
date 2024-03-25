@@ -11,9 +11,12 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.CargoTypeConverter;
+import com.icicall.lukoil.superproject.db.converters.TransferStatusConverter;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
+import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -21,18 +24,23 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Field;
 import org.jooq.Record;
+import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUESTS;
+import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -42,6 +50,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_VOLUME_WEIGHT_RECALC_PARAMS;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
@@ -56,7 +65,6 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
-import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
@@ -64,11 +72,22 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.ERROR;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.NOT_VALID_TO_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.POSTED;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SENT;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SKIPPED_TRANSFER;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SUCCESS;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.UNKNOWN;
+import static org.jooq.impl.DSL.boolOr;
 import static org.jooq.impl.DSL.castNull;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
+import static org.jooq.impl.DSL.name;
+import static org.jooq.impl.DSL.partitionBy;
 import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.values;
@@ -124,6 +143,13 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
             field("CHLORINE_SALTS_MASS_PERCENTAGE", BigDecimal.class);
     private static final Field<BigDecimal> CHLORINE_SALTS_MASS_CONCENTRATION =
             field("CHLORINE_SALTS_MASS_CONCENTRATION", BigDecimal.class);
+    private static final Field<String> ENTITY_ID = field("ENTITY_ID", String.class);
+    private static final Field<UUID> POSITION_ID = field("POSITION_ID", UUID.class);
+    private static final Field<LocalDateTime> INTEGRATION_VERSION = field("INTEGRATION_VERSION", LocalDateTime.class);
+    private static final Field<String> ACT_INTEGRATION_STATUS = field("ACT_INTEGRATION_STATUS", String.class);
+    private static final Field<String> POSITION_INTEGRATION_STATUS = field("POSITION_INTEGRATION_STATUS", String.class);
+    private static final Field<String> POSITION_INTEGRATION_MESSAGE =
+            field("POSITION_INTEGRATION_MESSAGE", String.class);
 
     Jooq jooq;
 
@@ -148,10 +174,15 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
         val receiptInfo = buildReceiptInfo();
         val receiptValue = getReceiptValue(receiptInfo);
 
+        val cargoTypeConverter = new CargoTypeConverter();
+        val transferStatusConverter = new TransferStatusConverter();
+
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(SHIPMENTS.ID.as(ID),
                         availableMtrClasses.field(CARGO_TYPE).as(CARGO_TYPE),
+                        castNull(String.class).as(POSITION_INTEGRATION_STATUS),
+                        castNull(String.class).as(POSITION_INTEGRATION_MESSAGE),
                         castNull(String.class).as(APPROVAL_STATUS),
                         castNull(String.class).as(DOCUMENT_TYPE),
                         SHIPMENTS.WAYBILL_NUMBER.as(DOCUMENT_NUMBER),
@@ -164,6 +195,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         SHIPMENT_STATIONS.NAME.as(OPERATION_POINT),
                         DESTINATION_STATIONS.NAME.as(DESTINATION_POINT),
                         MATERIAL_TECHNICAL_RESOURCES.NAME.as(PRODUCT_NAME),
+                        inline(false).as(DELETED),
                         castNull(String.class).as(PREVIOUS_ACT_NUMBER),
                         castNull(LocalDate.class).as(PREVIOUS_ACT_DATE),
                         castNull(String.class).as(PREVIOUS_ACT_VEHICLE_NUMBER),
@@ -202,7 +234,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .outerApply(tankerName)
                 .where(ShipmentsInfoView.buildCondition(searchCriteria, availableMtrClasses, receiptValue));
 
-        return query.fetch(this::convert);
+        return query.fetch(row -> convert(row, cargoTypeConverter, transferStatusConverter));
     }
 
     private List<CargoMovementPrintedFormPosition> getTransshipmentActs(
@@ -210,13 +242,14 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
 
-        val currentRequestStatus = buildCurrentRequestStatus(TRANSSHIPMENT_ACTS.ID.cast(String.class),
-                TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP,
-                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
-                DataFlow.ACTS);
+        val currentRequestStatus = buildIntegrationRequestStatuses();
         val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
                 row(TransferStatus.UNAVAILABLE.name()))
                 .as("defaultStatuses", STATUS.getName());
+        val versionStatus = when(
+                currentRequestStatus.field(INTEGRATION_VERSION).eq(TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP),
+                currentRequestStatus.field(POSITION_INTEGRATION_STATUS));
+        val positionIntegrationStatus = coalesce(versionStatus, defaultStatusValues.field(STATUS));
 
         val positionDeparturePointId = coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
                 PLAN_BATCHES.DEPARTURE_POINT_ID,
@@ -235,10 +268,15 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
         val actVolume = when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACTS.VALUE.multiply(getConversionRate(KG, TON)))
                 .otherwise(TRANSSHIPMENT_ACTS.VALUE);
 
+        val cargoTypeConverter = new CargoTypeConverter();
+        val transferStatusConverter = new TransferStatusConverter();
+
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
                 .select(TRANSSHIPMENT_ACTS.ID.as(ID),
                         availableMtrClasses.field(CARGO_TYPE).as(CARGO_TYPE),
+                        positionIntegrationStatus.as(POSITION_INTEGRATION_STATUS),
+                        currentRequestStatus.field(POSITION_INTEGRATION_MESSAGE).as(POSITION_INTEGRATION_MESSAGE),
                         TRANSSHIPMENT_ACTS.APPROVAL_STATUS.as(APPROVAL_STATUS),
                         TRANSSHIPMENT_ACT_TYPES.NAME.as(DOCUMENT_TYPE),
                         TRANSSHIPMENT_ACTS.NUMBER.as(DOCUMENT_NUMBER),
@@ -247,6 +285,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         SHIPMENT_CONDITIONS.NAME.as(SHIPMENT_CONDITION),
                         tankerName.field(TANKER_NAME_ENGLISH).as(TANKER_NAME),
                         MATERIAL_TECHNICAL_RESOURCES.NAME.as(PRODUCT_NAME),
+                        TRANSSHIPMENT_ACT_POSITIONS.DELETED.as(DELETED),
                         TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION.as(CCD_NUMBER),
                         getShipmentStationForTransshipmentAct(dataType, availableMtrClasses.field(CARGO_TYPE))
                                 .as(SHIPMENT_POINT),
@@ -274,8 +313,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         getMechanicImpuritiesMassPercentage().as(MECHANIC_IMPURITIES_MASS_PERCENTAGE),
                         getSulfurMassPercentage().as(SULFUR_MASS_PERCENTAGE),
                         getChlorineSaltsMassPercentage().as(CHLORINE_SALTS_MASS_PERCENTAGE),
-                        getChlorineSaltsMassConcentration().as(CHLORINE_SALTS_MASS_CONCENTRATION),
-                        deletionInfo.field(DELETED))
+                        getChlorineSaltsMassConcentration().as(CHLORINE_SALTS_MASS_CONCENTRATION))
                 .from(TRANSSHIPMENT_ACTS)
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACT_TYPES.ID.eq(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID))
@@ -285,16 +323,21 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .join(availableMtrClasses)
                     .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
-                .join(defaultStatusValues)
-                    .on(defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name())
-                            .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.DRAFT.name()))
-                            .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
-                                    .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.notEqual(ApprovalStatus.DRAFT.name()))))
-                .outerApply(currentRequestStatus)
                 .outerApply(transshipmentInfo)
                 .crossApply(deletionInfo)
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .leftJoin(currentRequestStatus)
+                    .on(currentRequestStatus.field(ENTITY_ID).eq(TRANSSHIPMENT_ACTS.ID.cast(String.class))
+                            .and(currentRequestStatus.field(POSITION_ID).eq(TRANSSHIPMENT_ACT_POSITIONS.ID)))
+                .leftJoin(defaultStatusValues)
+                    .on((TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
+                                    .or(currentRequestStatus.field(POSITION_INTEGRATION_STATUS).isNotNull()))
+                            .and((defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
+                                    .and(TRANSSHIPMENT_ACTS.APPROVAL_STATUS.eq(ApprovalStatus.APPROVED.name()))
+                                    .and(currentRequestStatus.field(INTEGRATION_VERSION)
+                                            .lt(TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP)))
+                                    .or(defaultStatusValues.field(STATUS).eq(TransferStatus.UNAVAILABLE.name()))))
                 .leftJoin(additionalVolumes)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(additionalVolumes.field(POSITION_ID)))
                 .leftJoin(SHIPMENTS)
@@ -322,13 +365,13 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
-                        currentRequestStatus.field(STATUS),
+                        currentRequestStatus.field(ACT_INTEGRATION_STATUS),
                         deletionInfo.field(DELETED),
                         SHIPMENTS.SALES_MARKET,
                         actVolume,
                         coalesce(transshipmentInfo.field(VOLUME_VALUE), BigDecimal.ZERO)));
 
-        return query.fetch(this::convert);
+        return query.fetch(row -> convert(row, cargoTypeConverter, transferStatusConverter));
     }
 
     private Field<BigDecimal> getOilDensityAt15Degrees() {
@@ -402,10 +445,14 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
         return coalesce(previousActQueryShipmentStation, shipmentFromShipment);
     }
 
-    private CargoMovementPrintedFormPosition convert(Record row) {
+    private CargoMovementPrintedFormPosition convert(Record row,
+                                                     CargoTypeConverter cargoTypeConverter,
+                                                     TransferStatusConverter transferStatusConverter) {
         return CargoMovementPrintedFormPosition.builder()
                 .cargoMovementId(row.get(ID))
-                .cargoType(CargoType.valueOf(row.get(CARGO_TYPE)))
+                .cargoType(row.get(CARGO_TYPE, cargoTypeConverter))
+                .transferStatus(row.get(POSITION_INTEGRATION_STATUS, transferStatusConverter))
+                .lastResponseMessageFromLukoil(row.get(POSITION_INTEGRATION_MESSAGE))
                 .status(row.get(APPROVAL_STATUS))
                 .documentType(row.get(DOCUMENT_TYPE))
                 .documentNumber(row.get(DOCUMENT_NUMBER))
@@ -418,6 +465,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .operationPointName(row.get(OPERATION_POINT))
                 .destinationPointName(row.get(DESTINATION_POINT))
                 .productName(row.get(PRODUCT_NAME))
+                .deleted(row.get(DELETED))
                 .previousActNumber(row.get(PREVIOUS_ACT_NUMBER))
                 .previousActDate(row.get(PREVIOUS_ACT_DATE))
                 .previousActVehicleNumber(row.get(PREVIOUS_ACT_VEHICLE_NUMBER))
@@ -441,5 +489,62 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .chlorineSaltsMassPercentage(row.get(CHLORINE_SALTS_MASS_PERCENTAGE))
                 .chlorineSaltsMassConcentration(row.get(CHLORINE_SALTS_MASS_CONCENTRATION))
                 .build();
+    }
+
+    //TODO: make as common query
+    private Select<? extends Record> buildIntegrationRequestStatuses() {
+        val positionIntegrationStatuses = select(
+                    TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID.as(ENTITY_ID),
+                    INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.as(INTEGRATION_VERSION),
+                    TRANSSHIPMENT_ACT_POSITIONS.ID.as(POSITION_ID),
+                    TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.STATUS.as(POSITION_INTEGRATION_STATUS),
+                    TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.MESSAGE.as(POSITION_INTEGRATION_MESSAGE))
+                .distinctOn(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID,
+                        TRANSSHIPMENT_ACT_POSITIONS.ID)
+                .from(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES)
+                .join(INTEGRATION_REQUESTS).on(INTEGRATION_REQUESTS.ID
+                        .eq(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.INTEGRATION_REQUEST_ID))
+                .join(INTEGRATION_REQUEST_ENTITIES)
+                    .on(INTEGRATION_REQUEST_ENTITIES.INTEGRATION_REQUEST_ID.eq(INTEGRATION_REQUESTS.ID))
+                .join(TRANSSHIPMENT_ACT_POSITIONS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.cast(String.class)
+                        .eq(INTEGRATION_REQUEST_ENTITIES.ENTITY_ID))
+                .join(TRANSSHIPMENT_ACT_POSITION_CODES)
+                    .on(TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID.eq(TRANSSHIPMENT_ACT_POSITIONS.ID)
+                            .and(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE.eq(EntityCodeType.OUTBOUND.name()))
+                            .and(TRANSSHIPMENT_ACT_POSITION_CODES.VALUE
+                                    .eq(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ANSWERED_ENTITY_ID)
+                                    .or(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ANSWERED_ENTITY_ID.isNull())))
+                .where(INTEGRATION_REQUESTS.DATA_FLOW.eq(DataFlow.ACTS.name()))
+                .orderBy(TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ENTITY_ID,
+                        TRANSSHIPMENT_ACT_POSITIONS.ID,
+                        INTEGRATION_REQUESTS.TIMESTAMP.desc(),
+                        TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.TIMESTAMP.desc(),
+                        INTEGRATION_REQUEST_ENTITIES.ENTITY_INTEGRATION_VERSION.desc(),
+                        TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES.ANSWERED_ENTITY_ID.asc().nullsLast());
+
+        val errors = List.of(ERROR.name(), NOT_VALID_TO_TRANSFER.name(), FAILED_TRANSFER.name(), UNKNOWN.name());
+        val sent = List.of(POSTED.name(), SENT.name());
+        val success = List.of(SKIPPED_TRANSFER.name(), SUCCESS.name());
+
+        val integrationEntityGroup = name("integration_entity_group")
+                .as(partitionBy(positionIntegrationStatuses.field(ENTITY_ID)));
+
+        return select(positionIntegrationStatuses.field(ENTITY_ID).as(ENTITY_ID),
+                positionIntegrationStatuses.field(INTEGRATION_VERSION).as(INTEGRATION_VERSION),
+                positionIntegrationStatuses.field(POSITION_ID).as(POSITION_ID),
+                positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).as(POSITION_INTEGRATION_STATUS),
+                positionIntegrationStatuses.field(POSITION_INTEGRATION_MESSAGE).as(POSITION_INTEGRATION_MESSAGE),
+                when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(errors))
+                                .over(integrationEntityGroup),
+                        inline(TransferStatus.ERROR.name()))
+                .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(sent))
+                                .over(integrationEntityGroup),
+                        inline(TransferStatus.SENT.name()))
+                .when(boolOr(positionIntegrationStatuses.field(POSITION_INTEGRATION_STATUS).in(success))
+                                .over(integrationEntityGroup),
+                        inline(TransferStatus.SUCCESS.name()))
+                .as(ACT_INTEGRATION_STATUS))
+                .from(positionIntegrationStatuses)
+                .window(integrationEntityGroup);
     }
 }

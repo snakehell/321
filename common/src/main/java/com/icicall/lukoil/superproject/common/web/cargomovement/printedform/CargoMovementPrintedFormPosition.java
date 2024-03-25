@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.cargomovement.printedform;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import lombok.Builder;
 import lombok.Setter;
 import lombok.Value;
@@ -35,13 +36,18 @@ public class CargoMovementPrintedFormPosition {
     String cargoTypeRu;
 
     /**
-     * TODO: добавить заполнение поля (сейчас значение не тянется)
      * Статус передачи в ИСУ ЛУКОЙЛ.
      */
+    TransferStatus transferStatus;
+
+    /**
+     * Статус передачи в ИСУ ЛУКОЙЛ.
+     */
+    @NonFinal
+    @Setter
     String transferStatusToLukoil;
 
     /**
-     * TODO: добавить заполнение поля (сейчас значение не тянется)
      * Текст последнего ответа от ИСУ ЛУКОЙЛ.
      */
     String lastResponseMessageFromLukoil;
@@ -109,6 +115,11 @@ public class CargoMovementPrintedFormPosition {
      * Продукт.
      */
     String productName;
+
+    /**
+     * Признак удаления позиции.
+     */
+    boolean deleted;
 
     /**
      * Номер документа предыдущего плеча.
