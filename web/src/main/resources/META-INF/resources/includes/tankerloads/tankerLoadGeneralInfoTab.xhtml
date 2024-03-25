@@ -21,242 +21,243 @@
     <c:set var="tankerload"
            value="#{tankerloadEditor.tankerload}"/>
 
-    <div class="row">
-        <i:inputText label="#{portalBundle['id']}"
-                     value="#{tankerload.id}"
-                     disabled="true"
-                     rendered="#{not empty tankerload.id}"
-                     styleClass="col s12"/>
+    <div class="editor-block">
+        <div class="row">
+            <i:inputText label="#{portalBundle['id']}"
+                         value="#{tankerload.id}"
+                         disabled="true"
+                         rendered="#{not empty tankerload.id}"
+                         styleClass="col s12"/>
 
-        <i:selectOneMenu id="cargoType"
-                         value="#{tankerload.cargoType}"
-                         label="#{applicationBundle['cargoType']}"
-                         disabled="#{not empty tankerload.id}"
-                         required="true"
-                         styleClass="col s12 m6">
-            <f:selectItem/>
-            <f:selectItems value="#{availableCargoTypes.values}"
-                           var="cargoType"
-                           itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
-            <p:ajax event="change"
-                    process="@this"
-                    listener="#{tankerloadEditor.onCargoTypeChange()}"
-                    update="cargoType
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs"
-                    partialSubmit="true"/>
-        </i:selectOneMenu>
+            <i:selectOneMenu id="cargoType"
+                             value="#{tankerload.cargoType}"
+                             label="#{applicationBundle['cargoType']}"
+                             disabled="#{not empty tankerload.id}"
+                             required="true"
+                             styleClass="col s12 m3">
+                <f:selectItem/>
+                <f:selectItems value="#{availableCargoTypes.values}"
+                               var="cargoType"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                <p:ajax event="change"
+                        process="@this"
+                        listener="#{tankerloadEditor.onCargoTypeChange()}"
+                        update="cargoType
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs"
+                        partialSubmit="true"/>
+            </i:selectOneMenu>
 
-        <super:routeNodeChooser id="generalPortChooser"
-                                label="#{applicationBundle['port']}"
-                                value="#{tankerload.departurePoint}"
-                                required="true"
-                                onChange="onGeneralPortChange()"
-                                shipmentCondition="#{tankerloadsManager.seaShipmentCondition}"
-                                styleClass="col s12 m6"/>
+            <super:routeNodeChooser id="generalPortChooser"
+                                    label="#{applicationBundle['port']}"
+                                    value="#{tankerload.departurePoint}"
+                                    required="true"
+                                    onChange="onGeneralPortChange()"
+                                    shipmentCondition="#{tankerloadsManager.seaShipmentCondition}"
+                                    styleClass="col s12 m3"/>
 
-        <p:remoteCommand name="onGeneralPortChange"
-                         process="@this generalPortChooser"
-                         actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
-                         ignoreComponentNotFound="true"
-                         update="@this generalPortChooser
-                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionPortChooser
-                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
-                         partialSubmit="true"/>
+            <p:remoteCommand name="onGeneralPortChange"
+                             process="@this generalPortChooser"
+                             actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
+                             ignoreComponentNotFound="true"
+                             update="@this generalPortChooser
+                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionPortChooser
+                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable"
+                             partialSubmit="true"/>
 
-        <i:inputText id="generalPosition"
-                     label="#{applicationBundle['loadingOrderPosition']}"
-                     value="#{tankerload.loadingOrderPosition}"
-                     disabled="#{tankerloadEditor.activeTabIndex eq 1}"
-                     styleClass="col s12 m3">
-            <p:ajax event="change"
-                    process="@this"
-                    update="@this
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionPosition
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition"
-                    partialSubmit="true"/>
-        </i:inputText>
+            <super:tankerChooser id="generalTankerChooser"
+                                 label="#{applicationBundle['tanker']}"
+                                 value="#{tankerload.tanker}"
+                                 typeCargoType="#{tankerload.cargoType == CargoType.OIL
+                                                    ? CargoType.OIL
+                                                    : null}"
+                                 required="#{tankerload.complete}"
+                                 onChange="onGeneralTankerChange()"
+                                 dateToSearchTankerName="#{tankerload.resolveTankerloadDateToTankerName()}"
+                                 styleClass="col s12 m3"/>
 
-        <i:selectBooleanCheckbox value="#{tankerload.transferring}"
-                                 label="#{applicationBundle['transferring']}"
-                                 styleClass="col s12 m3">
-            <p:ajax event="change"
-                    process="@this"
-                    listener="#{tankerloadEditor.onTransferringChange()}"
-                    update="@this
-                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:sinceDate
-                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:tillDate
-                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchSince
+            <p:remoteCommand name="onGeneralTankerChange"
+                             process="@this generalTankerChooser"
+                             actionListener="#{tankerloadEditor.onTankerChange()}"
+                             update="@this tankerFlag tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
+                             partialSubmit="true"/>
+
+            <i:inputText id="tankerFlag"
+                         label="#{applicationBundle['tankerFlag']}"
+                         value="#{tankerload.flag}"
+                         disabled="#{empty tankerload.tanker}"
+                         styleClass="col s12 m3">
+                <p:ajax event="change"
+                        process="@this"
+                        update="@this"
+                        partialSubmit="true"/>
+            </i:inputText>
+
+            <i:inputText id="generalPosition"
+                         label="#{applicationBundle['loadingOrderPosition']}"
+                         value="#{tankerload.loadingOrderPosition}"
+                         disabled="#{tankerloadEditor.activeTabIndex eq 1}"
+                         styleClass="col s12 m3">
+                <p:ajax event="change"
+                        process="@this"
+                        update="@this
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionPosition
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition"
+                        partialSubmit="true"/>
+            </i:inputText>
+
+            <i:selectBooleanCheckbox value="#{tankerload.transferring}"
+                                     label="#{applicationBundle['transferring']}"
+                                     styleClass="col s12 m3">
+                <p:ajax event="change"
+                        process="@this"
+                        listener="#{tankerloadEditor.onTransferringChange()}"
+                        update="@this
+                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:sinceDate
+                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:tillDate
+                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchSince
+                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchTill
+                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
+                                    tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
+                        partialSubmit="true"/>
+            </i:selectBooleanCheckbox>
+
+            <i:datepicker id="sinceDate"
+                          label="#{applicationBundle['shippingDate']} #{applicationBundle['sinceLowerCase']}"
+                          value="#{tankerload.shippingDateSince}"
+                          required="#{not tankerload.transferring}"
+                          styleClass="col s12 m3">
+                <p:ajax event="change"
+                        process="@this sinceDate"
+                        listener="#{tankerloadEditor.onShippingDateSinceChange()}"
+                        ignoreComponentNotFound="true"
+                        update="@this
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchSince"
+                        partialSubmit="true"/>
+            </i:datepicker>
+
+            <i:datepicker id="tillDate"
+                          label="#{applicationBundle['shippingDate']} #{applicationBundle['tillLowerCase']}"
+                          value="#{tankerload.shippingDateTill}"
+                          required="#{not tankerload.transferring}"
+                          styleClass="col s12 m3">
+                <p:ajax event="change"
+                        process="@this tillDate"
+                        listener="#{tankerloadEditor.onShippingDateTillChange()}"
+                        ignoreComponentNotFound="true"
+                        update="@this tillDate
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable
                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchTill
                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
-                    partialSubmit="true"/>
-        </i:selectBooleanCheckbox>
+                        partialSubmit="true"/>
+            </i:datepicker>
 
-        <i:inputText label="#{applicationBundle['berth']}"
-                     value="#{tankerload.berth}"
-                     styleClass="col s12 m6"/>
+            <i:yearMonthChooser id="planBatchSince"
+                                label="#{applicationBundle['planBatchSince']}"
+                                value="#{tankerload.planBatchSince}"
+                                disabled="#{not tankerload.transferring}"
+                                onChange="onPlanBatchSinceChange()"
+                                styleClass="col s12 m3"/>
 
-        <i:datepicker id="sinceDate"
-                      label="#{applicationBundle['shippingDate']} #{applicationBundle['sinceLowerCase']}"
-                      value="#{tankerload.shippingDateSince}"
-                      required="#{not tankerload.transferring}"
-                      styleClass="col s12 m3">
-            <p:ajax event="change"
-                    process="@this sinceDate"
-                    listener="#{tankerloadEditor.onShippingDateSinceChange()}"
-                    ignoreComponentNotFound="true"
-                    update="@this
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchSince"
-                    partialSubmit="true"/>
-        </i:datepicker>
+            <p:remoteCommand name="onPlanBatchSinceChange"
+                             process="@this planBatchSince"
+                             actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
+                             update="planBatchSince"
+                             partialSubmit="true"/>
 
-        <i:datepicker id="tillDate"
-                      label="#{applicationBundle['shippingDate']} #{applicationBundle['tillLowerCase']}"
-                      value="#{tankerload.shippingDateTill}"
-                      required="#{not tankerload.transferring}"
-                      styleClass="col s12 m3">
-            <p:ajax event="change"
-                    process="@this tillDate"
-                    listener="#{tankerloadEditor.onShippingDateTillChange()}"
-                    ignoreComponentNotFound="true"
-                    update="@this tillDate
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:extendedInstructionPosition
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:detailsTable
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:planBatchTill
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
-                    partialSubmit="true"/>
-        </i:datepicker>
+            <i:yearMonthChooser id="planBatchTill"
+                                label="#{applicationBundle['planBatchTill']}"
+                                value="#{tankerload.planBatchTill}"
+                                disabled="#{not tankerload.transferring}"
+                                onChange="onPlanBatchTillChange()"
+                                styleClass="col s12 m3"/>
 
-        <i:datepicker label="#{applicationBundle['actualLoadingDate']}"
-                      value="#{tankerloadEditor.actualLoadingDate}"
-                      disabled="true"
-                      styleClass="col s12 m6"/>
+            <p:remoteCommand name="onPlanBatchTillChange"
+                             process="@this planBatchTill"
+                             actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
+                             update="planBatchTill
+                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
+                                     tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
+                             partialSubmit="true"/>
 
-        <i:yearMonthChooser id="planBatchSince"
-                            label="#{applicationBundle['planBatchSince']}"
-                            value="#{tankerload.planBatchSince}"
-                            disabled="#{not tankerload.transferring}"
-                            onChange="onPlanBatchSinceChange()"
-                            styleClass="col s12 m3"/>
+            <i:datepicker label="#{applicationBundle['actualLoadingDate']}"
+                          value="#{tankerloadEditor.actualLoadingDate}"
+                          disabled="true"
+                          styleClass="col s12 m3"/>
 
-        <p:remoteCommand name="onPlanBatchSinceChange"
-                         process="@this planBatchSince"
-                         actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
-                         update="planBatchSince"
-                         partialSubmit="true"/>
+            <i:inputText label="#{applicationBundle['berth']}"
+                         value="#{tankerload.berth}"
+                         styleClass="col s12 m3"/>
 
-        <i:yearMonthChooser id="planBatchTill"
-                            label="#{applicationBundle['planBatchTill']}"
-                            value="#{tankerload.planBatchTill}"
-                            disabled="#{not tankerload.transferring}"
-                            onChange="onPlanBatchTillChange()"
-                            styleClass="col s12 m3"/>
+            <i:inputText id="plannedGrossLoadingMass"
+                         label="#{applicationBundle['plannedGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
+                         value="#{tankerloadEditor.plannedGrossLoadingVolumeTon}"
+                         required="#{tankerload.complete}"
+                         styleClass="col s12 m3">
+                <f:converter for="input" converterId="super.amountConverter"/>
+            </i:inputText>
 
-        <p:remoteCommand name="onPlanBatchTillChange"
-                         process="@this planBatchTill"
-                         actionListener="#{tankerloadEditor.updateInstructionDependentFields()}"
-                         update="planBatchTill
-                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
-                                 tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
-                         partialSubmit="true"/>
+            <i:inputText id="plannedNetLoadingVolumeTon"
+                         label="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}"
+                         value="#{tankerloadEditor.plannedNetLoadingVolumeTon}"
+                         styleClass="col s12 m3">
+                <f:converter for="input" converterId="super.amountConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="plannedNetLoadingVolumeTon"
+                        partialSubmit="true"/>
+            </i:inputText>
 
-        <super:tankerChooser id="generalTankerChooser"
-                             label="#{applicationBundle['tanker']}"
-                             value="#{tankerload.tanker}"
-                             typeCargoType="#{tankerload.cargoType == CargoType.OIL
-                                                ? CargoType.OIL
-                                                : null}"
-                             required="#{tankerload.complete}"
-                             onChange="onGeneralTankerChange()"
-                             dateToSearchTankerName="#{tankerload.resolveTankerloadDateToTankerName()}"
-                             styleClass="col s12 m3"/>
+            <super:unloadPointChooser value="#{tankerload.unloadPoint}"
+                                      label="#{applicationBundle['unloadingPoint']}"
+                                      styleClass="col s12 m6"/>
 
-        <p:remoteCommand name="onGeneralTankerChange"
-                         process="@this generalTankerChooser"
-                         actionListener="#{tankerloadEditor.onTankerChange()}"
-                         update="@this tankerFlag tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
-                         partialSubmit="true"/>
-
-        <i:inputText id="tankerFlag"
-                     label="#{applicationBundle['tankerFlag']}"
-                     value="#{tankerload.flag}"
-                     disabled="#{empty tankerload.tanker}"
-                     styleClass="col s12 m3">
-            <p:ajax event="change"
-                    process="@this"
-                    update="@this"
-                    partialSubmit="true"/>
-        </i:inputText>
-
-        <i:inputText id="plannedGrossLoadingMass"
-                     label="#{applicationBundle['plannedGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
-                     value="#{tankerloadEditor.plannedGrossLoadingVolumeTon}"
-                     required="#{tankerload.complete}"
-                     styleClass="col s12 m6">
-            <f:converter for="input" converterId="super.amountConverter"/>
-        </i:inputText>
-
-        <i:inputText id="plannedNetLoadingVolumeTon"
-                     label="#{applicationBundle['plannedNetLoadingMass']}, #{applicationBundle['tonnShort']}"
-                     value="#{tankerloadEditor.plannedNetLoadingVolumeTon}"
-                     styleClass="col s12 m6">
-            <f:converter for="input" converterId="super.amountConverter"/>
-            <p:ajax event="change"
-                    process="@this"
-                    update="plannedNetLoadingVolumeTon"
-                    partialSubmit="true"/>
-        </i:inputText>
-
-        <i:inputText id="actualGrossLoadingVolume"
-                     label="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
-                     value="#{tankerloadEditor.getTotalShippedGross()}"
-                     disabled="true"
-                     styleClass="col s12 m6">
-            <f:converter for="input" converterId="super.amountConverter"/>
-            <p:ajax event="change"
-                    process="@this"
-                    update="plannedNetLoadingVolumeTon"
-                    partialSubmit="true"/>
-        </i:inputText>
-
-        <i:inputText id="actualNetLoadingVolume"
-                     label="#{applicationBundle['actualNetLoadingMass']}, #{applicationBundle['tonnShort']}"
-                     value="#{tankerloadEditor.getTotalShippedNet()}"
-                     disabled="true"
-                     styleClass="col s12 m6">
-            <f:converter for="input" converterId="super.amountConverter"/>
-        </i:inputText>
-
-        <i:inputText id="actualLoadingVolumeBarrel"
-                     label="#{applicationBundle['actualLoadingVolumeBarrel']}"
-                     value="#{tankerloadEditor.getTotalShippedBarrels()}"
-                     disabled="true"
-                     styleClass="col s12 m6">
-            <f:converter for="input" converterId="super.amountConverter"/>
-        </i:inputText>
-
-        <i:selectOneMenu value="#{tankerloadEditor.loadingStatus}"
-                         label="#{applicationBundle['loadingStatus']}"
+            <i:inputText id="actualGrossLoadingVolume"
+                         label="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}"
+                         value="#{tankerloadEditor.getTotalShippedGross()}"
                          disabled="true"
-                         styleClass="col s12 m6">
-            <f:selectItems value="#{LoadingStatusEnum.values()}"
-                           var="loadingStatusEnum"
-                           itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
-        </i:selectOneMenu>
+                         styleClass="col s12 m3">
+                <f:converter for="input" converterId="super.amountConverter"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="plannedNetLoadingVolumeTon"
+                        partialSubmit="true"/>
+            </i:inputText>
 
-        <super:unloadPointChooser value="#{tankerload.unloadPoint}"
-                                  label="#{applicationBundle['unloadingPoint']}"
-                                  styleClass="col s12 m6"/>
-    </div>
+            <i:inputText id="actualNetLoadingVolume"
+                         label="#{applicationBundle['actualNetLoadingMass']}, #{applicationBundle['tonnShort']}"
+                         value="#{tankerloadEditor.getTotalShippedNet()}"
+                         disabled="true"
+                         styleClass="col s12 m3">
+                <f:converter for="input" converterId="super.amountConverter"/>
+            </i:inputText>
 
-    <div class="editor-block">
-            <div class="row">
-                <h:outputText value="#{applicationBundle['relatedShipments']}"
-                              styleClass="editor-block-title"/>
-            </div>
+            <i:inputText id="actualLoadingVolumeBarrel"
+                         label="#{applicationBundle['actualLoadingVolumeBarrel']}"
+                         value="#{tankerloadEditor.getTotalShippedBarrels()}"
+                         disabled="true"
+                         styleClass="col s12 m3">
+                <f:converter for="input" converterId="super.amountConverter"/>
+            </i:inputText>
+
+            <i:selectOneMenu value="#{tankerloadEditor.loadingStatus}"
+                             label="#{applicationBundle['loadingStatus']}"
+                             disabled="true"
+                             styleClass="col s12 m3">
+                <f:selectItems value="#{LoadingStatusEnum.values()}"
+                               var="loadingStatusEnum"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
+            </i:selectOneMenu>
+        </div>
+
+        <div class="row">
+            <h:outputText value="#{applicationBundle['relatedShipments']}"
+                          styleClass="editor-block-title"/>
+        </div>
+
         <div class="row">
             <p:dataTable id="relatedShipmentsTable"
                          value="#{tankerloadEditor.relatedShipments}"
@@ -487,25 +488,25 @@
                 </p:columnGroup>
             </p:dataTable>
         </div>
-    </div>
 
-    <div class="row">
-        <i:selectOneMenu id="status"
-                         value="#{tankerload.readinessStatus}"
-                         label="#{applicationBundle['status']}"
-                         disabled="#{tankerloadEditor.readinessStatusDisabled}"
-                         required="true"
-                         styleClass="col s12 m6">
-            <f:selectItems value="#{ReadinessStatus.values()}"
-                           var="readinessStatus"
-                           itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, readinessStatus)}"/>
-            <p:ajax event="change"
-                    process="@this"
-                    update="status
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:plannedGrossLoadingMass
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
-                            tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
-                    partialSubmit="true"/>
-        </i:selectOneMenu>
+        <div class="row">
+            <i:selectOneMenu id="status"
+                             value="#{tankerload.readinessStatus}"
+                             label="#{applicationBundle['status']}"
+                             disabled="#{tankerloadEditor.readinessStatusDisabled}"
+                             required="true"
+                             styleClass="col s12 m6">
+                <f:selectItems value="#{ReadinessStatus.values()}"
+                               var="readinessStatus"
+                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, readinessStatus)}"/>
+                <p:ajax event="change"
+                        process="@this"
+                        update="status
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:plannedGrossLoadingMass
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:generalTankerChooser
+                                tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:instructionTankerChooser"
+                        partialSubmit="true"/>
+            </i:selectOneMenu>
+        </div>
     </div>
 </ui:composition>
