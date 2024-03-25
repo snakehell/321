@@ -12,11 +12,16 @@ public class SalesPlaceChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.salesplaces.SalesPlaceChooser";
 
+    public void init() {
+        setOnlyActive(true);
+    }
+
     public SalesPlaceSearchCriteria getSearchCriteria() {
         return SalesPlaceSearchCriteria.builder()
                 .nameTemplate(strip(getNameTemplate()))
                 .code(strip(getCode()))
                 .countryNameTemplate(strip(getCountryNameTemplate()))
+                .onlyActive(getOnlyActive())
                 .build();
     }
 
@@ -44,9 +49,18 @@ public class SalesPlaceChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.countryNameTemplate, countryNameTemplate);
     }
 
+    public boolean getOnlyActive() {
+        return (boolean) getStateHelper().eval(PropertyKeys.onlyActive, true);
+    }
+
+    public void setOnlyActive(boolean onlyActive) {
+        getStateHelper().put(PropertyKeys.onlyActive, onlyActive);
+    }
+
     private enum PropertyKeys {
         nameTemplate,
         code,
-        countryNameTemplate
+        countryNameTemplate,
+        onlyActive
     }
 }

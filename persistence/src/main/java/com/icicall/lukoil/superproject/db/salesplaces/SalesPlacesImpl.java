@@ -20,9 +20,11 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.selectDistinct;
 
 @Repository
 @Transactional(readOnly = true)
@@ -92,6 +94,12 @@ public class SalesPlacesImpl implements SalesPlaces {
 
             condition = condition.and(COUNTRIES.NAME.likeIgnoreCase(pattern)
                     .or(COUNTRIES.ENGLISH_NAME.likeIgnoreCase(pattern)));
+        }
+
+        if (searchCriteria.isOnlyActive()) {
+            condition = condition.and(SALES_PLACES.ID.in(
+                    selectDistinct(CARGO_FLOWS.SALES_PLACES_ID)
+                            .from(CARGO_FLOWS)));
         }
 
         return condition;
