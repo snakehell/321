@@ -988,9 +988,15 @@ public class TransshipmentActDataMergeHelper {
     }
 
     private void fillTanker(TransshipmentAct entity, TransshipmentActData transshipmentActData) {
-        if (entity.getOperation() == Operation.DISPATCH && SEA.equals(entity.getShipmentCondition().getCode())) {
+        if (entity.getOperation() == Operation.DISPATCH
+                && SEA.equals(entity.getShipmentCondition().getCode())
+                && entity.getDate() != null) {
             Optional.ofNullable(transshipmentActData.getTankerName())
-                    .map(t -> TankerSearchCriteria.builder().name(t).build())
+                    .map(t -> TankerSearchCriteria.builder()
+                            .name(t)
+                            .tankerNameSearchDate(entity.getDate())
+                            .searchByActiveName(false)
+                            .build())
                     .flatMap(tankerService::find)
                     .ifPresent(entity::setTanker);
         }
