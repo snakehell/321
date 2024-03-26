@@ -108,32 +108,38 @@ public class PlanBatchService {
         }
 
         PlanBatch planBatch = mapper.mapToEntity(planBatchDto);
-        ShippingDocument shippingDocument = planBatch.getShippingDocument();
+        ShippingDocument currentShippingDocument = planBatch.getShippingDocument();
 
         planBatch.setShippingDocument(null);
         PlanBatch savedPlanBatch = planBatches.add(planBatch);
 
+        saveShippingDocument(savedPlanBatch, currentShippingDocument, planBatchDto.getShippingDocument());
         saveTankerloadPositions(savedPlanBatch, positions);
-        saveShippingDocument(savedPlanBatch, shippingDocument, planBatchDto.getShippingDocument());
     }
 
     private void saveShippingDocument(PlanBatch planBatch,
-                                      ShippingDocument shippingDocument,
-                                      ShippingDocumentDto shippingDocumentDto) {
-        if (shippingDocumentDto != null) {
-            ShippingDocument saved = shippingDocument == null
-                    ? new ShippingDocument(planBatch)
-                    : shippingDocument;
+                                      ShippingDocument currentShippingDocument,
+                                      ShippingDocumentDto changedShippingDocumentDto) {
+        ShippingDocument shippingDocument = null;
 
-            saved.setRouteTelegramNumber(shippingDocumentDto.getRouteTelegramNumber());
-            saved.setRouteTelegramDate(shippingDocumentDto.getRouteTelegramDate());
+        if (!planBatch.getBusinessOperation().isTransportable()) {
+            if (changedShippingDocumentDto != null) {
+                ShippingDocument saved = currentShippingDocument == null
+                        ? new ShippingDocument(planBatch)
+                        : currentShippingDocument;
 
-            saved = shippingDocuments.add(saved);
+                saved.setRouteTelegramNumber(changedShippingDocumentDto.getRouteTelegramNumber());
+                saved.setRouteTelegramDate(changedShippingDocumentDto.getRouteTelegramDate());
 
-            planBatch.setShippingDocument(saved);
-        } else if (shippingDocument != null) {
-            shippingDocuments.remove(shippingDocument);
+                shippingDocument = shippingDocuments.add(saved);
+            } else if (currentShippingDocument != null) {
+                shippingDocuments.remove(currentShippingDocument);
+            }
+        } else {
+            shippingDocument = currentShippingDocument;
         }
+
+        planBatch.setShippingDocument(shippingDocument);
     }
 
     private void saveTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positionDtos) {
