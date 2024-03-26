@@ -18,6 +18,8 @@
                       type="com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto"/>
         <cc:attribute name="shipmentCondition"
                       type="com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto"/>
+        <cc:attribute name="previousAct"
+                      type="com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto"/>
         <cc:attribute name="required" type="java.lang.Boolean"/>
         <cc:attribute name="disabled" type="java.lang.Boolean"/>
         <cc:attribute name="onChange"
@@ -88,34 +90,39 @@
                                   value="#{cc.shipmentDateTill}"
                                   styleClass="col s12 m4"/>
 
-                    <i:inputText value="#{cc.materialTechnicalResourceNameTemplate}"
-                                 label="#{applicationBundle['product']}"
-                                 disabled="#{not empty cc.attrs.materialTechnicalResource}"
-                                 styleClass="col s12 m4"/>
-
-                    <i:inputText value="#{cc.shippingDocumentNumberTemplate}"
-                                 label="#{applicationBundle['documentNumber']}"
-                                 styleClass="col s12 m4"/>
-
                     <i:selectOneMenu value="#{cc.shipmentConditionType}"
                                      label="#{applicationBundle['shipmentCondition']}"
                                      converter="#{selectItemsIdentifiableConverter}"
                                      disabled="#{not empty cc.attrs.shipmentCondition}"
                                      styleClass="col s12 m4">
                         <f:selectItem itemLabel=""/>
-                        <f:selectItems value="#{shipmentChooserManager.shipmentConditions}"
+                        <f:selectItems value="#{shipmentConditions.visibleValues}"
                                        var="shipmentCondition"
                                        itemLabel="#{shipmentCondition.name}"/>
                     </i:selectOneMenu>
 
-                    <i:inputText id="vehicleNumberTemplateId"
-                                 value="#{cc.vehicleNumberTemplate}"
-                                 label="#{applicationBundle['vehicleNumber']}"
+                    <i:inputText value="#{cc.shippingDocumentNumberTemplate}"
+                                 label="#{applicationBundle['documentNumber']}"
+                                 styleClass="col s12 m4"/>
+
+                    <i:inputText value="#{cc.materialTechnicalResourceNameTemplate}"
+                                 label="#{applicationBundle['product']}"
+                                 disabled="#{not empty cc.attrs.materialTechnicalResource}"
+                                 styleClass="col s12 m8"/>
+
+                    <i:inputText value="#{cc.previousActNumberTemplate}"
+                                 label="#{applicationBundle['actNumberPrevious']}"
+                                 disabled="#{not empty cc.attrs.previousAct}"
                                  styleClass="col s12 m4"/>
 
                     <i:inputText value="#{cc.refineryNameTemplate}"
                                  label="#{applicationBundle['producer']}"
                                  disabled="#{not empty cc.attrs.refinery}"
+                                 styleClass="col s12 m8"/>
+
+                    <i:inputText id="vehicleNumberTemplateId"
+                                 value="#{cc.vehicleNumberTemplate}"
+                                 label="#{applicationBundle['vehicleNumber']}"
                                  styleClass="col s12 m4"/>
 
                     <i:inputText value="#{cc.destinationStationNameTemplate}"

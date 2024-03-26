@@ -28,4 +28,6 @@ public class ShipmentSearchCriteria {
     Boolean drainVolumeExist;
     LocalDate drainDate;
     String customsCargoDeclaration;
+    UUID actId;
+    String actNumber;
 }

@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
@@ -31,6 +32,7 @@ public class ShipmentChooser extends UINamingContainer {
         CounterpartyDto refinery = getRefinery();
         MaterialTechnicalResourceNodeDto mtrNode = getMaterialTechnicalResource();
         ShipmentConditionDto shipmentCondition = getShipmentConditionType();
+        TransshipmentActChooserDto previousAct = getPreviousAct();
 
         return ShipmentSearchCriteria.builder()
                 .destinationStationId(destinationStation == null
@@ -54,6 +56,12 @@ public class ShipmentChooser extends UINamingContainer {
                 .shipmentConditionId(shipmentCondition == null
                         ? null
                         : shipmentCondition.getId())
+                .actId(previousAct == null
+                        ? null
+                        : previousAct.getId())
+                .actNumber(previousAct == null
+                        ? strip(getPreviousActNumberTemplate())
+                        : null)
                 .vehicleNumber(strip(getVehicleNumberTemplate()))
                 .shippingDocumentNumber(strip(getShippingDocumentNumberTemplate()))
                 .shipmentDateSince(getShipmentDateSince())
@@ -182,6 +190,27 @@ public class ShipmentChooser extends UINamingContainer {
         return (RouteNodeDto) getStateHelper().eval(PropertyKeys.destinationStation);
     }
 
+    public String getPreviousActNumberTemplate() {
+        TransshipmentActChooserDto previousAct = getPreviousAct();
+        if (previousAct != null) {
+            return previousAct.getNumber();
+        }
+
+        return getPreviousActNumberTemplateValue();
+    }
+
+    private String getPreviousActNumberTemplateValue() {
+        return (String) getStateHelper().get(PropertyKeys.previousActNumberTemplate);
+    }
+
+    public void setPreviousActNumberTemplate(String destinationStationNameTemplate) {
+        getStateHelper().put(PropertyKeys.previousActNumberTemplate, destinationStationNameTemplate);
+    }
+
+    private TransshipmentActChooserDto getPreviousAct() {
+        return (TransshipmentActChooserDto) getStateHelper().eval(PropertyKeys.previousAct);
+    }
+
     private enum PropertyKeys {
         destinationStation,
         destinationStationNameTemplate,
@@ -195,6 +224,8 @@ public class ShipmentChooser extends UINamingContainer {
         shippingDocumentNumberTemplate,
         shipmentDateSince,
         shipmentDateTill,
-        shipmentRequestTemplate
+        shipmentRequestTemplate,
+        previousAct,
+        previousActNumberTemplate
     }
 }
