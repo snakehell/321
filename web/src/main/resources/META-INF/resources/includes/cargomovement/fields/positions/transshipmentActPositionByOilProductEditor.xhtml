@@ -86,7 +86,13 @@
                                                                 and not position.transshipmentAct.actType.outside
                                                                 and empty position.inventoryPositionSurplus
                                                                 and not position.transshipmentAct.transshipmentFromShipment}"
+                                                   onChange="onPreviousActChange()"
                                                    styleClass="col s12 m3"/>
+
+                    <p:remoteCommand name="onPreviousActChange"
+                                     process="@this transshipmentActChooser"
+                                     update="transshipmentActChooser shipment"
+                                     partialSubmit="true"/>
 
                     <super:shipmentChooser id="shipment"
                                            label="#{applicationBundle['shipment']}"
@@ -95,6 +101,7 @@
                                            required="#{not position.transshipmentAct.actType.outside
                                                      and (empty position.shipment and empty transshipmentActPositionEditor.surplusData)}"
                                            materialTechnicalResource="#{position.transshipmentAct.material}"
+                                           previousAct="#{transshipmentActPositionEditor.previousTransshipmentAct}"
                                            onChange="onShipmentChange()"
                                            styleClass="col s12 m3"/>
 

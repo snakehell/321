@@ -271,7 +271,31 @@ public class ShipmentsImpl implements Shipments {
             condition = condition.and(SHIPMENTS.ID.in(searchCriteria.getIds()));
         }
 
+        if (searchCriteria.getActId() != null) {
+            Condition actCondition = TRANSSHIPMENT_ACTS.ID.eq(searchCriteria.getActId());
+
+            condition = condition.and(exists(checkLinkedTransshipmentActsExists(actCondition)));
+        }
+
+        if (searchCriteria.getActNumber() != null) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getActNumber());
+            Condition actCondition = TRANSSHIPMENT_ACTS.NUMBER.likeIgnoreCase(pattern);
+
+            condition = condition.and(exists(checkLinkedTransshipmentActsExists(actCondition)));
+        }
+
         return condition;
+    }
+
+    private Select<? extends Record> checkLinkedTransshipmentActsExists(Condition condition) {
+        return selectOne()
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                        .and(condition));
     }
 
     public Set<ShipmentDto> checkIfShipmentsWereReceived(Set<UUID> actIds) {
