@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.context.ApplicationEventPublisher;
@@ -52,6 +53,10 @@ public class UploadDocumentEventService {
                 .stream()
                 .map(uploadDocumentContentMapper::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    public UploadDocumentEventDto get(@NonNull UUID id) {
+        return uploadDocumentEventMapper.mapToDto(uploadDocumentEvents.get(id));
     }
 
     @Transactional

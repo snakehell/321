@@ -16,7 +16,9 @@ import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
@@ -32,6 +34,7 @@ import java.util.UUID;
 
 import static org.springframework.util.StringUtils.getFilenameExtension;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -64,9 +67,13 @@ public class UploadDocumentImporter {
         return doImport(uploadDocumentEventDto, uploadConfigurations, content);
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T extends UploadDocumentContentDto> Collection<UploadResult.Message> reimportData(
             UploadDocumentEventDto uploadDocumentEventDto) {
+
+        log.debug("Try to reimport upload document {}, event {}",
+                uploadDocumentEventDto.getFileName(),
+                uploadDocumentEventDto.getId());
 
         Collection<? extends UploadDocumentContentDto> uploadData;
 

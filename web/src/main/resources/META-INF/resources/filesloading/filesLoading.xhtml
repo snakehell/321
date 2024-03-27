@@ -169,7 +169,7 @@
                                     </i:popupHandle>
                                 </li>
 
-                                <li jsf:rendered="#{item.reimportAvailable}">
+                                <li jsf:rendered="#{filesLoadingManager.isReimportAvailable(item)}">
                                     <p:commandLink action="#{filesLoadingManager.reimport(item)}"
                                                    value="#{applicationBundle['reimport']}"
                                                    process="@this"
