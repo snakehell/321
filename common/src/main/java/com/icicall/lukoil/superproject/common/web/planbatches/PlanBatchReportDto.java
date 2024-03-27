@@ -93,6 +93,10 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
         return !deleted && !hasLinkedDocuments;
     }
 
+    public boolean isExportable() {
+        return TransferStatus.getExportableTransferStatuses().contains(transferStatus);
+    }
+
     public BigDecimal getShippedNetVolume() {
         return shippedVolume == null
                 ? null

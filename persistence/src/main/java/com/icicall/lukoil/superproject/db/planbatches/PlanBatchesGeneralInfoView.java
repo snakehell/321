@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.db.planbatches;
 
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
@@ -30,10 +31,13 @@ import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
 import static org.jooq.impl.DSL.coalesce;
@@ -41,7 +45,9 @@ import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
+import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.values;
 
 class PlanBatchesGeneralInfoView {
     protected static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
@@ -229,5 +235,18 @@ class PlanBatchesGeneralInfoView {
                 .or(lastUnloadOrders.field(TRANSPORTATION_ORDERS.NUMBER).likeIgnoreCase(searchTemplate))
                 .or(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER.likeIgnoreCase(searchTemplate))
                 .or(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(searchTemplate));
+    }
+
+    protected static Select<? extends Record> getCurrentRequestStatus() {
+        return buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class),
+                PLAN_BATCHES.INTEGRATION_VERSION,
+                PLAN_BATCH_INTEGRATION_REQUEST_STATUSES,
+                DataFlow.PLAN_BATCHES);
+    }
+
+    protected static Table<? extends Record> getDefaultRequestStatus() {
+        return values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
+                row(TransferStatus.UNAVAILABLE.name()))
+                .as("defaultStatuses", STATUS.getName());
     }
 }

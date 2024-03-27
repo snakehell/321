@@ -24,10 +24,10 @@ public class ObjectUtils {
         return fieldExtractor.apply(source);
     }
 
-    public static <E, R> Collection<R> extractElementFieldsToCollection(
+    public static <E, R, C extends Collection<R>> C extractElementFieldsToCollection(
             @NonNull Collection<E> elements,
             @NonNull Function<E, R> extract,
-            @NonNull Supplier<Collection<R>> collectionSupplier) {
+            @NonNull Supplier<C> collectionSupplier) {
         return elements.stream()
                 .map(extract)
                 .filter(Objects::nonNull)

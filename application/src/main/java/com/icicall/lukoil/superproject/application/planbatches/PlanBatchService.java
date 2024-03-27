@@ -12,8 +12,11 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositio
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.utils.RequestStatus.RequestStatusBuilder;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchExportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchIntegrationRequestSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
@@ -23,6 +26,7 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
@@ -35,12 +39,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -71,6 +78,7 @@ public class PlanBatchService {
     PlanBatchHasRequestStatusesQuery planBatchHasRequestStatusesQuery;
     PlanBatchHasLinkedActPositionsWithRequestStatusesQuery postedTransshipmentPositionsQuery;
     PlanBatchRelatedParentFindQuery planBatchRelatedParentFindQuery;
+    PlanBatchesForExportFindQuery planBatchesForExportFindQuery;
 
     public List<PlanBatchDto> getAll(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatches.getAll(searchCriteria)
@@ -298,8 +306,7 @@ public class PlanBatchService {
         return integrationRequestHistoryQuery.perform(String.valueOf(id), DataFlow.PLAN_BATCHES);
     }
 
-    @Transactional
-    public void exportPlanBatch(@NotNull Integer planBatchId) {
+    private void exportPlanBatch(@NotNull Integer planBatchId) {
         integrationRequestService.post(DataFlow.PLAN_BATCHES, get(planBatchId), PlanBatchIntegrationRequestStatus::new);
     }
 
@@ -311,10 +318,31 @@ public class PlanBatchService {
     }
 
     @Transactional
-    public void exportPlanBatches(@NotNull List<Integer> planBatchIds) {
-        integrationRequestService.post(DataFlow.PLAN_BATCHES,
-                planBatches.getAsExportEntities(planBatchIds),
-                PlanBatchIntegrationRequestStatus::new);
+    public com.icicall.lukoil.superproject.common.utils.RequestStatus exportPlanBatches(
+            @NotNull List<Integer> planBatchIds) {
+        Map<ExportValidationGroup, List<PlanBatchExportDto>> exportValidationGroups =
+                splitOnValidationGroups(planBatchesForExportFindQuery.perform(planBatchIds));
+
+        RequestStatusBuilder requestStatusBuilder =
+                com.icicall.lukoil.superproject.common.utils.RequestStatus.builder();
+
+        exportValidationGroups.entrySet()
+                .stream()
+                .filter(e -> e.getKey() != ExportValidationGroup.READY_TO_SEND)
+                .forEach(e -> {
+                    ExportValidationGroup validationGroup = e.getKey();
+                    requestStatusBuilder.withMessage(validationGroup.getBundleKey(e.getValue()),
+                            validationGroup.getParams(e.getValue()));
+                });
+
+        Collection<PlanBatchExportDto> readyToSend = exportValidationGroups.get(ExportValidationGroup.READY_TO_SEND);
+
+        if (!CollectionUtils.isEmpty(readyToSend)) {
+            integrationRequestService.post(DataFlow.PLAN_BATCHES, readyToSend, PlanBatchIntegrationRequestStatus::new);
+        }
+
+        return requestStatusBuilder.success()
+                .build();
     }
 
     public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
@@ -328,5 +356,56 @@ public class PlanBatchService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toList());
+    }
+
+    private Map<ExportValidationGroup, List<PlanBatchExportDto>> splitOnValidationGroups(
+            Collection<PlanBatchExportDto> exportDtos) {
+        return exportDtos.stream()
+                .collect(Collectors.groupingBy(ExportValidationGroup::resolve, Collectors.toList()));
+    }
+
+    private enum ExportValidationGroup {
+        DRAFTS() {
+            @Override
+            String getBundleKey(Collection<PlanBatchExportDto> exportDtos) {
+                return exportDtos.size() == 1
+                        ? "planBatchInDraftStatus"
+                        : "planBatchesInDraftStatus";
+            }
+        },
+        AWAITING_PROCESSING_STATUS() {
+            @Override
+            String getBundleKey(Collection<PlanBatchExportDto> exportDtos) {
+                return exportDtos.size() == 1
+                        ? "planBatchHasAlreadyBeenExported"
+                        : "planBatchesHaveAlreadyBeenExported";
+            }
+        },
+        READY_TO_SEND() {
+            @Override
+            String getBundleKey(Collection<PlanBatchExportDto> exportDtos) {
+                return null;
+            }
+        };
+
+        private static ExportValidationGroup resolve(PlanBatchExportDto exportDto) {
+            if (exportDto.getReadinessStatus() == ReadinessStatus.DRAFT) {
+                return DRAFTS;
+            }
+
+            if (!TransferStatus.getExportableTransferStatuses().contains(exportDto.getTransferStatus())) {
+                return AWAITING_PROCESSING_STATUS;
+            }
+
+            return READY_TO_SEND;
+        }
+
+        abstract String getBundleKey(Collection<PlanBatchExportDto> exportDtos);
+
+        List<String> getParams(Collection<PlanBatchExportDto> exportDtos) {
+            return ObjectUtils.extractElementFieldsToCollection(exportDtos,
+                    PlanBatchExportDto::getEntityId,
+                    ArrayList::new);
+        }
     }
 }
