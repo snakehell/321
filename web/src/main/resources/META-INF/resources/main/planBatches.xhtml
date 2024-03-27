@@ -870,7 +870,7 @@
                                         <i class="fa fa-trash-o"/>
                                     </p:commandLink>
                                 </li>
-                                <li jsf:rendered="#{accessLevels.canWrite() and item.completeDocument}">
+                                <li jsf:rendered="#{accessLevels.canWrite() and item.completeDocument and item.exportable}">
                                     <p:commandLink value="#{applicationBundle['planBatch']} - #{applicationBundle['sendToLukoil']}"
                                                    process="@this"
                                                    partialSubmit="true"

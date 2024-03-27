@@ -37,7 +37,14 @@ public enum TransferStatus {
     @Getter
     String styleClass;
 
+    private static final List<TransferStatus> EXPORTABLE_TRANSFER_STATUSES = List.of(ACTUAL_VERSION_NOT_SENT, ERROR);
+
     public static List<TransferStatus> getActualTransferStatuses() {
         return List.of(ACTUAL_VERSION_NOT_SENT, SENT, ERROR, SUCCESS);
+    }
+
+    //TODO: add data flow dependent
+    public static List<TransferStatus> getExportableTransferStatuses() {
+        return EXPORTABLE_TRANSFER_STATUSES;
     }
 }

@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
+import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -334,7 +335,14 @@ public class PlanBatchesManager implements Serializable {
             return;
         }
 
-        planBatchService.exportPlanBatches(planBatchIds);
+        exportPlanBatches(planBatchIds);
+    }
+
+    private void exportPlanBatches(List<Integer> planBatchIds) {
+        RequestStatus requestStatus = planBatchService.exportPlanBatches(planBatchIds);
+        if (requestStatus.hasMessages()) {
+            Toasts.showInfo(requestStatus.getMessage(messagesBundle));
+        }
     }
 
     private BigDecimal getShippedVolumeSummaryOf(Function<PlanBatchReportDto.VolumeInfo, BigDecimal> mappingFunction) {
@@ -423,7 +431,7 @@ public class PlanBatchesManager implements Serializable {
     }
 
     public void exportPlanBatch(Integer planBatchId) {
-        planBatchService.exportPlanBatch(planBatchId);
+        exportPlanBatches(List.of(planBatchId));
     }
 
     public void exportPlanBatchLinks(Integer planBatchId) {
