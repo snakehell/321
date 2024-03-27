@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.filesloading;
 
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
@@ -53,6 +54,7 @@ public class FilesLoadingManager {
     final UploadDocumentService uploadDocumentService;
     final UploadDocumentImporter uploadDocumentImporter;
     final ResourceBundle enumsBundle;
+    final ResourceBundle portalBundle;
     final DataTableContextSorter<UploadDocumentEventDto> dataTableContextSorter;
 
     @Getter
@@ -109,8 +111,24 @@ public class FilesLoadingManager {
         return joiner.toString();
     }
 
+    //TODO: setup data types as wp settings
+    public boolean isReimportAvailable(UploadDocumentEventDto dto) {
+        return dto != null
+                && dto.getStatus() == UploadDocumentEventStatus.PROCESSING_ERROR
+                && !dto.isSuspended()
+                && (dto.getDataType() != DataType.TRANSSHIPMENT_ACT_UPLOADS
+                    || dto.getDataType() != DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS);
+    }
+
     public void reimport(UploadDocumentEventDto dto) {
-        uploadDocumentImporter.reimportData(dto);
+        if (dto != null) {
+            UploadDocumentEventDto actual = uploadDocumentEventService.get(dto.getId());
+            if (isReimportAvailable(actual)) {
+                uploadDocumentImporter.reimportData(dto);
+            } else {
+                Toasts.showInfo(portalBundle.getString("operationFailedError"));
+            }
+        }
     }
 
     @Component
