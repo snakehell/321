@@ -26,7 +26,6 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
@@ -43,7 +42,6 @@ import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -403,9 +401,10 @@ public class PlanBatchService {
         abstract String getBundleKey(Collection<PlanBatchExportDto> exportDtos);
 
         List<String> getParams(Collection<PlanBatchExportDto> exportDtos) {
-            return ObjectUtils.extractElementFieldsToCollection(exportDtos,
-                    PlanBatchExportDto::getEntityId,
-                    ArrayList::new);
+            String ids = exportDtos.stream()
+                    .map(PlanBatchExportDto::getEntityId)
+                    .collect(Collectors.joining(", "));
+            return List.of(ids);
         }
     }
 }
