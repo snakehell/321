@@ -208,10 +208,16 @@
                                           rendered="#{not empty item.dataType}"/>
                         </p:column>
 
+                        <p:column headerText="#{applicationBundle['user']}"
+                                  styleClass="short-text"
+                                  sortBy="#{item.uploadUsername}">
+                            <h:outputText value="#{item.uploadUsername}"/>
+                        </p:column>
+
                         <p:column headerText="#{applicationBundle['uploaded']}"
                                   styleClass="short-text preformatted"
                                   sortBy="#{item.uploadTimestamp}">
-                            <h:outputText value="#{item.uploadedInfo}"/>
+                            <h:outputText value="#{if:formatDateTime(item.uploadTimestamp, 'dd.MM.yyyy HH:mm')}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['processed']}"
