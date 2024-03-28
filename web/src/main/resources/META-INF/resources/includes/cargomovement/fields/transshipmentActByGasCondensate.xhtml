@@ -21,6 +21,7 @@
         <super:materialTechnicalResourceTreeSingleChooser id="material"
                                                           label="#{applicationBundle['product']}"
                                                           value="#{transshipmentAct.material}"
+                                                          selectOnlyFinalProduct="true"
                                                           required="true"
                                                           cargoType="#{CargoType.GAS_CONDENSATE}"
                                                           disabled="#{cargoMovementEditor.materialFieldDisabled or cargoMovementEditor.approved}"

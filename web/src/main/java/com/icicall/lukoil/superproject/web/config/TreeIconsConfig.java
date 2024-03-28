@@ -17,13 +17,4 @@ public class TreeIconsConfig {
 
         return productNodeTypeIcons;
     }
-
-    @Bean
-    public TreeTypeIcons locationsTypeIcons() {
-        TreeTypeIcons locationsTypeIcons = new TreeTypeIcons();
-        locationsTypeIcons.addIconsForType(FOLDER_TYPE, "fa fa-folder", "fa fa-folder-open");
-        locationsTypeIcons.addDefaultIcon("fa fa-road");
-
-        return locationsTypeIcons;
-    }
 }
