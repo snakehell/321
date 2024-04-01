@@ -44,6 +44,7 @@ public class PlanBatchSearchCriteria {
     ContractDto salesContract;
     ShipmentConditionDto shipmentCondition;
     SalesPlaceDto salesPlace;
+    String enlargedDirectionNameTemplate;
     String salesPlaceNameTemplate;
     List<TransferStatus> transferStatuses;
     List<BusinessOperationDto> businessOperations;

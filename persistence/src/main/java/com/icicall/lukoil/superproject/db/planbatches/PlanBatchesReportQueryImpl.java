@@ -55,6 +55,7 @@ import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversio
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
+import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
@@ -258,6 +259,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         TEMPORARY_CUSTOM_CARGO_DECLARATIONS.EXTERNAL_NUMBER,
                         SALES_PLACES.NAME,
+                        ENLARGED_DIRECTIONS.NAME,
                         PLAN_BATCHES.READINESS_STATUS,
                         subsoilTractsVolumesWithLicence.field(subsoilTractsVolumesWithLicenceField),
                         CONSIGNEE.NAME,
@@ -297,6 +299,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS)
                     .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
+                .leftJoin(ENLARGED_DIRECTIONS)
+                    .on(SALES_PLACES.ENLARGED_DIRECTION_ID.eq(ENLARGED_DIRECTIONS.ID))
                 .leftJoin(TANKERLOAD_POSITIONS)
                     .on(PLAN_BATCHES.ID.eq(TANKERLOAD_POSITIONS.PLAN_BATCH_ID))
                         .and(TANKERLOAD_POSITIONS.INITIAL)
@@ -411,6 +415,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .departurePointName(row.get(DEPARTURE_POINT.NAME))
                 .destinationPointName(row.get(DESTINATION_POINT.NAME))
                 .salesPlaceName(row.get(SALES_PLACES.NAME))
+                .enlargedDirectionName(row.get(ENLARGED_DIRECTIONS.NAME))
                 .shippingPeriod(YearMonth.from(row.get(PLAN_BATCHES.SHIPPING_PERIOD)))
                 .cargoName(buildCargoName(row, cargoType))
                 .volume(row.get(PLAN_BATCHES.QUANTITY_NET))
