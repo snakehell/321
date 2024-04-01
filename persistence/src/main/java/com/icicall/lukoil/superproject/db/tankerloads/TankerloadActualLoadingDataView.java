@@ -35,6 +35,7 @@ import static org.jooq.impl.DSL.when;
  */
 public class TankerloadActualLoadingDataView {
     public static final Field<LocalDate> LOADING_DATE = field("loading_date", LocalDate.class);
+    public static final Field<LocalDate> LOADING_DATE_NON_OUTSIDE = field("loading_date_non_outside", LocalDate.class);
     public static final Field<BigDecimal> SHIPPED_VOLUME = field("shipped_volume", BigDecimal.class);
 
     /**
@@ -47,6 +48,8 @@ public class TankerloadActualLoadingDataView {
         val positionsAmount = buildTransshipmentActPositionsAdditionalVolumes();
 
         return select(min(TRANSSHIPMENT_ACTS.DATE).as(LOADING_DATE),
+                        min(TRANSSHIPMENT_ACTS.DATE)
+                                .filterWhere(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse()).as(LOADING_DATE_NON_OUTSIDE),
                         sum(convertedPositionAmount).as(SHIPPED_VOLUME),
                         sum(positionsAmount.field(MASS_GROSS)).as(MASS_GROSS),
                         sum(positionsAmount.field(BARREL_VOLUME)).as(BARREL_VOLUME))

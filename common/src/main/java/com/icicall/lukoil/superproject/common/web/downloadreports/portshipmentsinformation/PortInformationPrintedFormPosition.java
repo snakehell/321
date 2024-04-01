@@ -1,0 +1,83 @@
+package com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation;
+
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
+import lombok.Builder;
+import lombok.Value;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Date;
+
+@Value
+@Builder
+public class PortInformationPrintedFormPosition {
+    /**
+     * Позиция.
+     */
+    String position;
+    /**
+     * Дата погрузки с.
+     */
+    LocalDate shippingDateSince;
+    /**
+     * Дата погрузки по.
+     */
+    LocalDate shippingDateTill;
+    /**
+     * Дата погрузки.
+     */
+    Date loadingDate;
+    /**
+     * Танкер.
+     */
+    String tankerName;
+    /**
+     * Плановый объем.
+     */
+    BigDecimal plannedVolume;
+    /**
+     * Факт (брутто).
+     */
+    BigDecimal actualGrossVolume;
+    /**
+     * Факт (нетто).
+     */
+    BigDecimal actualNetVolume;
+    /**
+     * Факт (баррели).
+     */
+    BigDecimal actualBarrelVolume;
+    /**
+     * Пункт разгрузки.
+     */
+    String unloadPoint;
+    /**
+     * Статус позиций танкерной номинации.
+     */
+    TankerloadPositionShipmentStatus status;
+    /**
+     * Груз партий, связанных с номинацией.
+     */
+    String grade;
+    /**
+     * Покупатель.
+     */
+    String buyer;
+    /**
+     * Дата коносамента.
+     */
+    Date billOfLadingDate;
+    /**
+     * Флаг.
+     */
+    String flag;
+
+    @SuppressWarnings("unused")
+    public String getDateInterval() {
+        if (shippingDateSince != null && shippingDateTill != null) {
+            return DateUtils.getDateInterval(shippingDateSince, shippingDateTill);
+        }
+        return null;
+    }
+}
