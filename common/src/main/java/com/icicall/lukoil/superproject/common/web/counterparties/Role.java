@@ -7,5 +7,6 @@ public enum Role {
     LGO,
     CONSIGNEE,
     THIRD_PARTY,
-    SELLER
+    SELLER,
+    INSPECTOR
 }
