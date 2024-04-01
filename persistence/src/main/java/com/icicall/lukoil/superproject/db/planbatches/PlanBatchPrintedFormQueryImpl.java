@@ -39,6 +39,7 @@ import static com.icicall.lukoil.superproject.db.Tables.COUNTRIES;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_REVINFO;
+import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
@@ -231,6 +232,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS)
                     .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
+                .leftJoin(ENLARGED_DIRECTIONS)
+                    .on(SALES_PLACES.ENLARGED_DIRECTION_ID.eq(ENLARGED_DIRECTIONS.ID))
                 .leftJoin(RELATED_PLAN_BATCHES).on(PLAN_BATCHES.ID.eq(RELATED_PLAN_BATCHES.PLAN_BATCH_CHILD_ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(COUNTRIES).on(CUSTOMER.COUNTRY_ID.eq(COUNTRIES.ID))

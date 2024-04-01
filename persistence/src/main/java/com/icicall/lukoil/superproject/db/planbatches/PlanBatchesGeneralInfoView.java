@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
+import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -95,6 +96,12 @@ class PlanBatchesGeneralInfoView {
 
         if (searchCriteria.getSalesPlace() != null) {
             condition = condition.and(PLAN_BATCHES.SALES_PLACE_ID.eq(searchCriteria.getSalesPlace().getId()));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getEnlargedDirectionNameTemplate())) {
+            val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getEnlargedDirectionNameTemplate());
+
+            condition = condition.and(ENLARGED_DIRECTIONS.NAME.likeIgnoreCase(template));
         }
 
         val shippingPeriodType = searchCriteria.getShippingPeriodType();

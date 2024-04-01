@@ -597,6 +597,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<OilTypeDto> oilTypeFilter;
         WorkplaceFilter<CounterpartyDto> producerFilter;
         WorkplaceFilter<SalesPlaceDto> salesPlaceFilter;
+        WorkplaceFilter<String> enlargedDirectionNameTemplateFilter;
         WorkplaceFilter<ShippingPeriodType> shippingPeriodTypeFilter;
         WorkplaceFilter<YearMonth> shippingPeriodFilter;
         WorkplaceFilter<YearMonth> shippingMonthSinceFilter;
@@ -624,6 +625,7 @@ public class PlanBatchesManager implements Serializable {
         OilTypeDto oilType;
         CounterpartyDto producer;
         SalesPlaceDto salesPlace;
+        String enlargedDirectionNameTemplate;
         ShippingPeriodType shippingPeriodType;
         YearMonth shippingPeriod;
         YearMonth shippingMonthSince;
@@ -710,6 +712,8 @@ public class PlanBatchesManager implements Serializable {
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
             salesPlaceFilter = new WorkplaceFilter<>("salesPlaceFilter", salesPlaceConverter);
+            enlargedDirectionNameTemplateFilter
+                    = new WorkplaceFilter<>("enlargedDirectionNameTemplateFilter", stringFilterConverter);
             shippingPeriodTypeFilter
                     = new WorkplaceFilter<>("shippingPeriodTypeFilter", shippingPeriodTypeFilterConverter);
             shippingPeriodFilter = WorkplaceFilter.ofYearMonth("shippingPeriodFilter");
@@ -752,6 +756,8 @@ public class PlanBatchesManager implements Serializable {
             producer = workplaceSettings.getFilterValue(producerFilter)
                     .orElse(null);
             salesPlace = workplaceSettings.getFilterValue(salesPlaceFilter)
+                    .orElse(null);
+            enlargedDirectionNameTemplate = workplaceSettings.getFilterValue(enlargedDirectionNameTemplateFilter)
                     .orElse(null);
             shippingPeriodType = workplaceSettings.getFilterValue(shippingPeriodTypeFilter)
                     .orElse(ShippingPeriodType.MONTH);
@@ -797,6 +803,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
             workplaceSettings.setFilterValue(producerFilter, producer);
             workplaceSettings.setFilterValue(salesPlaceFilter, salesPlace);
+            workplaceSettings.setFilterValue(enlargedDirectionNameTemplateFilter, enlargedDirectionNameTemplate);
             workplaceSettings.setFilterValue(shippingPeriodTypeFilter, shippingPeriodType);
             workplaceSettings.setFilterValue(shippingPeriodFilter, shippingPeriod);
             workplaceSettings.setFilterValue(shippingMonthSinceFilter, shippingMonthSince);
@@ -831,6 +838,7 @@ public class PlanBatchesManager implements Serializable {
                     .oilType(oilType)
                     .producer(producer)
                     .salesPlace(salesPlace)
+                    .enlargedDirectionNameTemplate(strip(enlargedDirectionNameTemplate))
                     .shippingPeriodType(shippingPeriodType)
                     .shippingPeriod(shippingPeriod)
                     .shippingMonthSince(shippingMonthSince)

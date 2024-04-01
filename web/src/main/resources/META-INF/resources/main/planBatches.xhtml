@@ -96,6 +96,14 @@
                             </div>
 
                             <div class="col s12 m4"
+                                 jsf:rendered="#{not empty planBatchesManager.filters.enlargedDirectionNameTemplate}">
+                                <h:outputText value="#{applicationBundle['enlargedDirection']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.filters.enlargedDirectionNameTemplate}"
+                                              styleClass="value"/>
+                            </div>
+
+                            <div class="col s12 m4"
                                  jsf:rendered="#{not empty planBatchesManager.filters.purchaseContract}">
                                 <h:outputText value="#{applicationBundle['purchaseContract']}: "
                                               styleClass="label"/>
@@ -595,6 +603,10 @@
                                                           value="#{filters.salesPlace}"
                                                           styleClass="col s12 m6 xl12"/>
 
+                            <i:inputText label="#{applicationBundle['enlargedDirection']}"
+                                         value="#{filters.enlargedDirectionNameTemplate}"
+                                         styleClass="col s12 m6 xl12"/>
+
                             <super:contractChooser label="#{applicationBundle['purchaseContract']}"
                                                    value="#{filters.purchaseContract}"
                                                    contractType="#{ContractType.MM}"
@@ -1008,6 +1020,14 @@
                                   styleClass="short-text #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.salesPlaceNameWithoutPortPrefix}">
                             <h:outputText value="#{item.salesPlaceName}"/>
+                        </p:column>
+
+                        <p:column id="enlargedDirection"
+                                  headerText="#{applicationBundle['enlargedDirection']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('enlargedDirection')}"
+                                  styleClass="short-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.enlargedDirectionName}">
+                            <h:outputText value="#{item.enlargedDirectionName}"/>
                         </p:column>
 
                         <p:column id="shippingMonth"

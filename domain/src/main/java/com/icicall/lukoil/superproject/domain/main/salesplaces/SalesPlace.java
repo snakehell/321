@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.domain.main.salesplaces;
 
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
+import com.icicall.lukoil.superproject.domain.main.enlargeddirections.EnlargedDirection;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -78,6 +79,13 @@ public class SalesPlace {
     @ManyToOne
     @JoinColumn(name = "country_id")
     Country country;
+
+    /**
+     * Укрупненное направление.
+     */
+    @ManyToOne
+    @JoinColumn(name = "enlarged_direction_id")
+    EnlargedDirection enlargedDirection;
 
     /**
      * Признак активности записи.
