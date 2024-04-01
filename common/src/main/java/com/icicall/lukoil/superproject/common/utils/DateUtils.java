@@ -8,7 +8,9 @@ import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
 import java.util.Locale;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT;
@@ -59,6 +61,16 @@ public final class DateUtils {
         }
     }
 
+    public static Date convertToDate(LocalDate date) {
+        if (date == null) {
+            return null;
+        }
+
+        return Date.from(date.atStartOfDay()
+                .atZone(ZoneId.systemDefault())
+                .toInstant());
+    }
+
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
     @Getter
@@ -70,7 +82,8 @@ public final class DateUtils {
         MONTH_WORD("MMMM"),
         DD("dd"),
         YY("yy"),
-        DAY_MONTH("dd.MM");
+        DAY_MONTH("dd.MM"),
+        MONTH_YEAR("MM-yyyy");
 
         String pattern;
     }

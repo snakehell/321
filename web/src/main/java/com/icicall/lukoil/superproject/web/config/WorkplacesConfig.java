@@ -231,6 +231,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Оперативная информация об отгрузках в портах".
+     */
+    @Bean
+    public Workplace portShipmentsInformation() {
+        return Workplace.builder()
+                .id("reports.portShipments")
+                .path("/reports/portshipmentsinformation/portShipmentsInformation.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean

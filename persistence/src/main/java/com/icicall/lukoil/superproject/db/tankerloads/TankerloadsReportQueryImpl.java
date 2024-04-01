@@ -75,8 +75,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
         val cargoTypeConverter = new CargoTypeConverter();
         val volume = buildLoadingInstructionVolumeInfo(LOADING_INSTRUCTIONS.ID);
         val cargoNames = buildCargoFromTankerloadPositions();
-        Field<LocalDate> dateForTankerName = when(
-                TANKERLOADS.TRANSFERRING,
+        val dateForTankerName = when(TANKERLOADS.TRANSFERRING,
                 QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
                 .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, dateForTankerName);

@@ -1,0 +1,216 @@
+package com.icicall.lukoil.superproject.db.downloadreports.portshipmentsinformation;
+
+import com.icicall.lukoil.superproject.application.downloadreports.portshipmentsinformation.PortShipmentsInformationPrintedFormQuery;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortInformationPrintedFormPosition;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortShipmentsInformationPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortShipmentsInformationSearchCriteria;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.TankerloadPositionShipmentStatusConverter;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.NonNull;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Field;
+import org.jooq.Record;
+import org.jooq.Result;
+import org.jooq.Select;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERS;
+import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE_NON_OUTSIDE;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static java.util.stream.Collectors.toList;
+import static org.jooq.impl.DSL.arrayAggDistinct;
+import static org.jooq.impl.DSL.cardinality;
+import static org.jooq.impl.DSL.concat;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.groupConcatDistinct;
+import static org.jooq.impl.DSL.min;
+import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.when;
+
+@Repository
+@Transactional(readOnly = true)
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class PortShipmentsInformationPrintedFormQueryImpl implements PortShipmentsInformationPrintedFormQuery {
+
+    private static final Field<String> BUYER = field("buyer", String.class);
+    private static final Field<String> TANKERLOAD_POSITION_STATUS = field("tankerload_position_status", String.class);
+    private static final Field<String> GRADE = field("grade", String.class);
+
+    Jooq jooq;
+
+    @Override
+    public List<PortShipmentsInformationPrintedForm> perform(
+            @NonNull PortShipmentsInformationSearchCriteria searchCriteria) {
+        val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
+        val dateForTankerName = when(TANKERLOADS.TRANSFERRING,
+                QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
+                .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
+        val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, dateForTankerName);
+        val statusInfo = buildTankerloadPositionsStatusInfo();
+        val gradeInfo = buildGradeInfo();
+        val buyersInfo = buildBuyersInfo();
+
+        val query = jooq.create()
+                .select(ROUTE_NODES.ID,
+                        ROUTE_NODES.NAME,
+                        ROUTE_NODES.ENGLISH_NAME,
+                        TANKERLOADS.LOADING_ORDER_POSITION,
+                        TANKERLOADS.SHIPPING_DATE_SINCE,
+                        TANKERLOADS.SHIPPING_DATE_TILL,
+                        actualLoadingData.field(LOADING_DATE),
+                        tankerName.field(TANKER_NAME_ENGLISH),
+                        TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME,
+                        actualLoadingData.field(MASS_GROSS),
+                        actualLoadingData.field(SHIPPED_VOLUME),
+                        actualLoadingData.field(BARREL_VOLUME),
+                        UNLOAD_POINTS.DESTINATION,
+                        statusInfo.field(TANKERLOAD_POSITION_STATUS),
+                        gradeInfo.field(GRADE),
+                        buyersInfo.field(BUYER),
+                        actualLoadingData.field(LOADING_DATE_NON_OUTSIDE),
+                        TANKERLOADS.FLAG)
+                .from(TANKERLOADS)
+                .join(ROUTE_NODES)
+                    .on(TANKERLOADS.DEPARTURE_POINT_ID.eq(ROUTE_NODES.ID))
+                .leftJoin(TANKERS)
+                    .on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
+                .leftJoin(UNLOAD_POINTS)
+                    .on(TANKERLOADS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
+                .outerApply(actualLoadingData)
+                .outerApply(tankerName)
+                .outerApply(statusInfo)
+                .outerApply(gradeInfo)
+                .outerApply(buyersInfo)
+                .where(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
+                        .and(TANKERLOADS.PLAN_BATCH_TILL.between(
+                                searchCriteria.getSincePeriod().atDay(1), searchCriteria.getTillPeriod().atDay(1))))
+                .orderBy(ROUTE_NODES.ENGLISH_NAME,
+                        ROUTE_NODES.NAME,
+                        TANKERLOADS.SHIPPING_DATE_SINCE,
+                        TANKERLOADS.LOADING_ORDER_POSITION);
+
+        Field<?>[] keys = {
+                ROUTE_NODES.ID,
+                ROUTE_NODES.NAME,
+                ROUTE_NODES.ENGLISH_NAME
+        };
+
+        Field<?>[] values = {
+                TANKERLOADS.LOADING_ORDER_POSITION,
+                TANKERLOADS.SHIPPING_DATE_SINCE,
+                TANKERLOADS.SHIPPING_DATE_TILL,
+                LOADING_DATE,
+                TANKER_NAME_ENGLISH,
+                TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME,
+                MASS_GROSS,
+                SHIPPED_VOLUME,
+                BARREL_VOLUME,
+                UNLOAD_POINTS.DESTINATION,
+                TANKERLOAD_POSITION_STATUS,
+                GRADE,
+                BUYER,
+                LOADING_DATE_NON_OUTSIDE,
+                TANKERLOADS.FLAG
+        };
+
+        return query.fetchGroups(keys, values)
+                .entrySet()
+                .stream()
+                .map(this::convert)
+                .collect(Collectors.toList());
+    }
+
+    private static Select<? extends Record> buildTankerloadPositionsStatusInfo() {
+        return select(when(cardinality(arrayAggDistinct(TANKERLOAD_POSITIONS.TANKERLOAD_POSITION_SHIPMENT_STATUS))
+                        .eq(1),
+                min(TANKERLOAD_POSITIONS.TANKERLOAD_POSITION_SHIPMENT_STATUS)).as(TANKERLOAD_POSITION_STATUS))
+                .from(TANKERLOAD_POSITIONS)
+                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
+    }
+
+    private static Select<? extends Record> buildGradeInfo() {
+        return select(when(cardinality(arrayAggDistinct(OIL_TYPES.ENGLISH_NAME)).eq(1),
+                min(OIL_TYPES.ENGLISH_NAME))
+                .otherwise("*").as(GRADE))
+                .from(TANKERLOAD_POSITIONS)
+                .join(PLAN_BATCHES)
+                    .on(PLAN_BATCHES.ID.eq(TANKERLOAD_POSITIONS.PLAN_BATCH_ID))
+                .join(OIL_TYPES)
+                    .on(OIL_TYPES.ID.eq(PLAN_BATCHES.OIL_TYPE_ID))
+                .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
+    }
+
+    private static Select<? extends Record> buildBuyersInfo() {
+        return select(groupConcatDistinct(concat(COUNTERPARTIES.ENGLISH_NAME)).separator(", ").as(BUYER))
+                .from(LOADING_INSTRUCTIONS)
+                .join(COUNTERPARTIES)
+                    .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
+                .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
+    }
+
+    private PortShipmentsInformationPrintedForm convert(Map.Entry<Record, Result<Record>> row) {
+        Record key = row.getKey();
+
+        var port = key.get(ROUTE_NODES.ENGLISH_NAME) != null
+                ? key.get(ROUTE_NODES.ENGLISH_NAME)
+                : key.get(ROUTE_NODES.NAME);
+
+        var positions = row.getValue()
+                .stream()
+                .map(this::buildPosition)
+                .collect(toList());
+
+        return PortShipmentsInformationPrintedForm.builder()
+                .port(port)
+                .positions(positions)
+                .build();
+    }
+
+    private PortInformationPrintedFormPosition buildPosition(Record row) {
+        return PortInformationPrintedFormPosition.builder()
+                .position(row.get(TANKERLOADS.LOADING_ORDER_POSITION))
+                .shippingDateSince(row.get(TANKERLOADS.SHIPPING_DATE_SINCE))
+                .shippingDateTill(row.get(TANKERLOADS.SHIPPING_DATE_TILL))
+                .loadingDate(convertToDate(row.get(LOADING_DATE)))
+                .tankerName(row.get(TANKER_NAME_ENGLISH))
+                .plannedVolume(row.get(TANKERLOADS.PLANNED_GROSS_LOADING_VOLUME))
+                .actualGrossVolume(row.get(MASS_GROSS))
+                .actualNetVolume(row.get(SHIPPED_VOLUME))
+                .actualBarrelVolume(row.get(BARREL_VOLUME))
+                .unloadPoint(row.get(UNLOAD_POINTS.DESTINATION))
+                .status(row.get(TANKERLOAD_POSITION_STATUS, new TankerloadPositionShipmentStatusConverter()))
+                .grade(row.get(GRADE))
+                .buyer(row.get(BUYER))
+                .billOfLadingDate(convertToDate(row.get(LOADING_DATE_NON_OUTSIDE)))
+                .flag(row.get(TANKERLOADS.FLAG))
+                .build();
+    }
+}
