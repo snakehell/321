@@ -108,6 +108,7 @@ public class PortShipmentsInformationPrintedFormQueryImpl implements PortShipmen
                 .outerApply(gradeInfo)
                 .outerApply(buyersInfo)
                 .where(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
+                        .and(TANKERLOADS.DELETED.isFalse())
                         .and(TANKERLOADS.PLAN_BATCH_TILL.between(
                                 searchCriteria.getSincePeriod().atDay(1), searchCriteria.getTillPeriod().atDay(1))))
                 .orderBy(ROUTE_NODES.ENGLISH_NAME,
@@ -156,7 +157,7 @@ public class PortShipmentsInformationPrintedFormQueryImpl implements PortShipmen
     }
 
     private static Select<? extends Record> buildGradeInfo() {
-        return select(when(cardinality(arrayAggDistinct(OIL_TYPES.ENGLISH_NAME)).eq(1),
+        return select(when(cardinality(arrayAggDistinct(OIL_TYPES.CODE)).eq(1),
                 min(OIL_TYPES.ENGLISH_NAME))
                 .otherwise("*").as(GRADE))
                 .from(TANKERLOAD_POSITIONS)
