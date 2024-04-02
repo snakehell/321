@@ -1,11 +1,15 @@
 package com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions;
 
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionUnloadPointDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Value;
+import lombok.val;
 
 import java.math.BigDecimal;
 import java.util.List;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Value
 public class LoadingInstructionPrintedForm {
@@ -22,7 +26,7 @@ public class LoadingInstructionPrintedForm {
     String quantityDescription;
     String buyer;
     String buyerEmail;
-    String destination;
+    List<UnloadPointPrintedForm> unloadPoints;
     List<BlToBeMarkedBlockPrintedForm> blToBeMarkedBlocks;
     NotifyParty notifyParty;
     DocumentaryInstructionPrintedForm documentaryInstructions;
@@ -30,6 +34,30 @@ public class LoadingInstructionPrintedForm {
     ExecutivePrintedForm executive;
     List<DetailItemPrintedForm> details;
     boolean hasRouteTelegram;
+
+    @Value
+    public static class UnloadPointPrintedForm {
+
+        public UnloadPointPrintedForm(LoadingInstructionUnloadPointDto loadingInstructionUnloadPoint,
+                                      boolean needToDisplayBlNumber) {
+            destination = loadingInstructionUnloadPoint.getUnloadPoint().getDestination();
+
+            val format = " (B/L %s):";
+            val blNumber = loadingInstructionUnloadPoint.getBillOfLadingNumber();
+
+            billOfLadingNumber = needToDisplayBlNumber
+                    ? String.format(format, blNumber)
+                    : extractField(blNumber, num -> String.format(format, num), ":");
+        }
+
+        public UnloadPointPrintedForm() {
+            this.destination = null;
+            this.billOfLadingNumber = ":";
+        }
+
+        String billOfLadingNumber;
+        String destination;
+    }
 
     @Value
     public static class BlToBeMarkedBlockPrintedForm {

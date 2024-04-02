@@ -7,18 +7,20 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import java.util.List;
+import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.db.tables.UnloadPoints.UNLOAD_POINTS;
 import static org.jooq.impl.DSL.noCondition;
-import static org.jooq.impl.DSL.select;
 
 @Repository
 @Transactional(readOnly = true)
@@ -55,11 +57,12 @@ public class UnloadPointsImpl implements UnloadPoints {
     }
 
     @Override
-    public boolean isExists(String destination) {
-        var query = select(UNLOAD_POINTS.ID)
-                .from(UNLOAD_POINTS)
-                .where(UNLOAD_POINTS.DESTINATION.equalIgnoreCase(destination));
+    public Optional<UnloadPoint> findByDestination(@NonNull String destination) {
+        val query = jooq.create()
+                .selectFrom(UNLOAD_POINTS)
+                .where(UNLOAD_POINTS.DESTINATION.equalIgnoreCase(destination))
+                .limit(1);
 
-        return jooq.create().fetchExists(query);
+        return jooq.fetchOptional(query, UnloadPoint.class);
     }
 }
