@@ -11,9 +11,6 @@
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
 
-    <o:importConstants type="com.icicall.lukoil.superproject.web.tankerloads.LoadingInstructionEditor.UnloadPointRadioElement"
-                       var="UnloadPointRadioElement"/>
-
     <div jsf:id="loadingInstructionEditor"
          jsf:rendered="#{loadingInstructionEditor.opened}"
          class="card loading-instruction">
@@ -255,37 +252,66 @@
                                 partialSubmit="true"/>
                     </i:inputText>
 
-                    <i:inputText id="unloadPointManually"
-                                 value="#{loadingInstructionEditor.unloadPointManually}"
-                                 styleClass="col s12 m6"
-                                 label="#{applicationBundle['destinationManually']}"
-                                 disabled="#{loadingInstructionEditor.unloadPointRadioElement ne UnloadPointRadioElement.MANUALLY}"
-                                 placeholder="#{applicationBundle['unloadingPoint']}">
-                        <p:ajax event="change"
-                                process="@this"
-                                update="@this"
-                                listener="#{loadingInstructionEditor.onUnloadPointManuallyChange()}"
-                                partialSubmit="true"/>
-                    </i:inputText>
+                    <div jsf:id="loadingInstructionUnloadPoints" class="editor-block">
 
-                    <super:unloadPointChooser id="unloadPointDictionary"
-                                              value="#{loadingInstructionEditor.unloadPoint}"
-                                              label="#{applicationBundle['destinationFromDictionary']}"
-                                              disabled="#{loadingInstructionEditor.unloadPointRadioElement eq UnloadPointRadioElement.MANUALLY}"
-                                              styleClass="col s12 m3"/>
+                        <div class="row">
+                            <p:dataTable id="loadingInstructionUnloadPointsTable"
+                                         value="#{loadingInstruction.unloadPoints}"
+                                         rendered="#{not loadingInstructionUnloadPointEditor.opened}"
+                                         var="item"
+                                         tableStyleClass="if-data-table highlight unload-points-table"
+                                         emptyMessage="#{dataTableBundle['noData']}">
+                                <p:column styleClass="action">
+                                    <f:facet name="header">
+                                        <p:commandLink styleClass="btn-flat"
+                                                       title="#{applicationBundle['addUnloadingPoint']}"
+                                                       partialSubmit="true"
+                                                       process="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:loadingInstructionUnloadPoints"
+                                                       update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:loadingInstructionUnloadPoints"
+                                                       action="#{loadingInstructionUnloadPointEditor.prepare(loadingInstructionEditor.createUnloadPoint(), loadingInstruction)}"
+                                                       rendered="#{accessLevels.canWrite()}">
+                                            <i class="fa fa-plus-circle"/>
+                                            <f:actionListener binding="#{loadingInstructionUnloadPointEditor.open()}"/>
+                                        </p:commandLink>
+                                    </f:facet>
 
-                    <i:selectOneRadioGroup id="unloadPointRadioButton"
-                                           value="#{loadingInstructionEditor.unloadPointRadioElement}"
-                                           items="#{UnloadPointRadioElement.values()}"
-                                           valueFormatter="#{value -> if:getEnumDescriptionFromBundle(enumsBundle, value)}"
-                                           styleClass="col s12 m3">
-                        <p:ajax event="click"
-                                listener="#{loadingInstructionEditor.onUnloadPointRadioButtonClick()}"
-                                process="@this unloadPointRadioButton"
-                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:unloadPointDictionary
-                                        tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:unloadPointManually"
-                                partialSubmit="true"/>
-                    </i:selectOneRadioGroup>
+                                    <p:commandLink styleClass="btn-flat"
+                                                   title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                                   partialSubmit="true"
+                                                   process="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:loadingInstructionUnloadPoints"
+                                                   update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:loadingInstructionUnloadPoints"
+                                                   action="#{loadingInstructionUnloadPointEditor.prepare(item, loadingInstruction)}">
+                                        <i class="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"/>
+                                        <f:actionListener binding="#{loadingInstructionUnloadPointEditor.open()}"/>
+                                    </p:commandLink>
+                                </p:column>
+
+                                <p:column headerText="#{loadingInstructionsBundle['blNumber']}"
+                                          styleClass="number">
+                                    <h:outputText value="#{item.billOfLadingNumber}"/>
+                                </p:column>
+
+                                <p:column headerText="#{loadingInstructionsBundle['destination']}"
+                                          styleClass="long-text">
+                                    <h:outputText value="#{item.unloadPoint.destination}"/>
+                                </p:column>
+
+                                <p:column styleClass="action"
+                                          rendered="#{accessLevels.canDelete()}">
+                                    <p:commandLink action="#{loadingInstructionEditor.removeUnloadPoint(item)}"
+                                                   process="@this"
+                                                   update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:loadingInstructionEditor"
+                                                   title="#{portalBundle['delete']}"
+                                                   styleClass="btn-flat">
+                                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                                   message="#{portalBundle['deleteConfirmation']}"/>
+                                        <i class="fa fa-trash-o"/>
+                                    </p:commandLink>
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+                        <ui:include src="loadingInstructionUnloadPointEditor.xhtml"/>
+                    </div>
 
                     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.LoadType"
                                        var="LoadTypes"/>
@@ -449,13 +475,19 @@
                 </div>
             </div>
 
-            <div class="action">
+            <div class="card-action">
+                <p:remoteCommand name="closeLoadingInstructionEditor"
+                                 actionListener="#{loadingInstructionEditor.close()}"
+                                 process="@this loadingInstructions"
+                                 update="loadingInstructions"
+                                 partialSubmit="true"/>
                 <p:commandLink value="#{portalBundle['ok']}"
+                               partialSubmit="true"
+                               process="@this loadingInstructions"
                                action="#{loadingInstructionEditor.save()}"
-                               process="loadingInstructions loadingInstructionsRows"
+                               rendered="#{accessLevels.canWrite()}"
                                styleClass="btn waves-effect waves-light"
-                               update="loadingInstructions loadingInstructionsRows">
-                    <f:actionListener binding="#{loadingInstructionEditor.close()}"/>
+                               update="loadingInstructions">
                 </p:commandLink>
             </div>
         </div>

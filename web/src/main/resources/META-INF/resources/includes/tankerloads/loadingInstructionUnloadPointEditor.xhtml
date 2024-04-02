@@ -1,0 +1,96 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.web.tankerloads.LoadingInstructionUnloadPointEditor.UnloadPointRadioElement"
+                       var="UnloadPointRadioElement"/>
+
+    <div jsf:id="loadingInstructionUnloadPointEditor"
+         jsf:rendered="#{loadingInstructionUnloadPointEditor.opened}"
+         class="card">
+
+        <div class="card-content">
+            <c:set var="value" value="#{loadingInstructionUnloadPointEditor.loadingInstructionUnloadPoint}"/>
+
+            <div class="card-title">
+                <p:commandLink type="button"
+                               process="loadingInstructionUnloadPoints"
+                               partialSubmit="true"
+                               update="loadingInstructionUnloadPoints"
+                               action="#{loadingInstructionUnloadPointEditor.close()}"
+                               immediate="true"
+                               class="btn-flat backward-button">
+                    <i class="fa fa-arrow-left"/>
+                </p:commandLink>
+
+                <h:outputText value="#{loadingInstructionsBundle['destination']}"
+                              styleClass="title"/>
+            </div>
+
+            <div class="editor-block">
+                <div class="row" jsf:id="loadingInstructionUnloadPointEditorBlock">
+                    <i:inputText label="#{loadingInstructionsBundle['blNumber']}"
+                                 value="#{value.billOfLadingNumber}"
+                                 styleClass="col s12 m3">
+                        <f:validateLongRange for="input" minimum="0"/>
+                    </i:inputText>
+
+                    <i:selectOneRadioGroup id="unloadPointSwitcher"
+                                           value="#{loadingInstructionUnloadPointEditor.unloadPointRadioElement}"
+                                           items="#{UnloadPointRadioElement.values()}"
+                                           valueFormatter="#{value -> if:getEnumDescriptionFromBundle(enumsBundle, value)}"
+                                           styleClass="col s12 m3">
+                        <p:ajax event="click"
+                                process="@this unloadPointSwitcher"
+                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:unloadPoint
+                                        tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:unloadPointManually"
+                                partialSubmit="true"/>
+                    </i:selectOneRadioGroup>
+
+                    <i:inputText id="unloadPointManually"
+                                 value="#{loadingInstructionUnloadPointEditor.unloadPointManually}"
+                                 styleClass="col s12 m3"
+                                 label="#{applicationBundle['destinationManually']}"
+                                 disabled="#{loadingInstructionUnloadPointEditor.unloadPointRadioElement ne UnloadPointRadioElement.MANUALLY}"
+                                 placeholder="#{applicationBundle['unloadingPoint']}">
+                        <p:ajax event="change"
+                                process="@this"
+                                update="@this"
+                                listener="#{loadingInstructionUnloadPointEditor.onUnloadPointManuallyChange()}"
+                                partialSubmit="true"/>
+                    </i:inputText>
+
+                    <super:unloadPointChooser id="unloadPoint"
+                                              value="#{loadingInstructionUnloadPointEditor.unloadPoint}"
+                                              label="#{applicationBundle['destinationFromDictionary']}"
+                                              disabled="#{loadingInstructionUnloadPointEditor.unloadPointRadioElement eq UnloadPointRadioElement.MANUALLY}"
+                                              styleClass="col s12 m3"/>
+                </div>
+            </div>
+
+            <div class="card-action">
+                <p:remoteCommand name="closeLoadingInstructionUnloadPointEditor"
+                                 actionListener="#{loadingInstructionUnloadPointEditor.close()}"
+                                 process="@this loadingInstructionUnloadPoints"
+                                 update="loadingInstructionUnloadPoints"
+                                 partialSubmit="true"/>
+                <p:commandLink value="#{portalBundle['ok']}"
+                               partialSubmit="true"
+                               process="@this loadingInstructionUnloadPoints"
+                               action="#{loadingInstructionUnloadPointEditor.save()}"
+                               rendered="#{accessLevels.canWrite()}"
+                               styleClass="btn waves-effect waves-light"
+                               update="loadingInstructionUnloadPoints">
+                </p:commandLink>
+            </div>
+        </div>
+    </div>
+</ui:composition>

@@ -30,6 +30,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTyp
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionUnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.RelatedShipmentDto;
@@ -279,9 +280,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     private void updateUnloadPoint() {
         if (isSingleUnloadPoint()) {
-            var unloadPoint = tankerload.getLoadingInstructions()
-                    .stream()
-                    .map(LoadingInstructionDto::getUnloadPoint)
+            var unloadPoint = getUnloadPointsStream()
                     .filter(Objects::nonNull)
                     .findFirst()
                     .orElse(null);
@@ -291,11 +290,16 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private boolean isSingleUnloadPoint() {
-        return tankerload.getLoadingInstructions()
-                .stream()
-                .map(LoadingInstructionDto::getUnloadPoint)
+        return getUnloadPointsStream()
                 .distinct()
                 .count() == 1;
+    }
+
+    private Stream<UnloadPointDto> getUnloadPointsStream() {
+        return tankerload.getLoadingInstructions()
+                .stream()
+                .flatMap(li -> li.getUnloadPoints().stream())
+                .map(LoadingInstructionUnloadPointDto::getUnloadPoint);
     }
 
     private void saveRelatedShipments() {
@@ -758,10 +762,15 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                     : null;
         }
 
-        public String getUnloadingPointName() {
-            return loadingInstruction != null
-                    ? extractField(loadingInstruction.getUnloadPoint(), UnloadPointDto::getDestination)
-                    : null;
+        public String getUnloadingPoints() {
+            return loadingInstruction == null
+                    ? null
+                    : loadingInstruction.getUnloadPoints()
+                        .stream()
+                        .map(LoadingInstructionUnloadPointDto::getUnloadPoint)
+                        .distinct()
+                        .map(UnloadPointDto::getDestination)
+                        .collect(Collectors.joining(", "));
         }
 
         public BigDecimal getVolume() {

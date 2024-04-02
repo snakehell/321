@@ -30,6 +30,7 @@ import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
@@ -67,6 +68,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
             "loading_instruction_volume", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_POSITIONS = field("has_linked_positions", Boolean.class);
     private static final Field<String> CARGO_NAME = field("cargo_name", String.class);
+    private static final Field<String> DESTINATION = field("destination", String.class);
 
     @Override
     public List<TankerloadReportDto> perform(SearchCriteria searchCriteria) {
@@ -79,6 +81,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                 QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
                 .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, dateForTankerName);
+        val unloadPoints = buildUnloadPointsInfo();
 
         return jooq.create()
                 .select(TANKERLOADS.ID,
@@ -99,7 +102,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                         LOADING_INSTRUCTIONS.ID,
                         COUNTERPARTIES.NAME,
                         LOADING_INSTRUCTIONS.NUMBER,
-                        UNLOAD_POINTS.DESTINATION,
+                        unloadPoints.field(DESTINATION),
                         volume.field(LOADING_INSTRUCTION_VOLUME),
                         LOADING_INSTRUCTIONS.CREATION_DATE,
                         cargoNames.field(CARGO_NAME),
@@ -112,11 +115,11 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                 .leftJoin(TANKERS).on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
                 .leftJoin(LOADING_INSTRUCTIONS).on(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
                 .leftJoin(COUNTERPARTIES).on(LOADING_INSTRUCTIONS.CUSTOMER_ID.eq(COUNTERPARTIES.ID))
-                .leftJoin(UNLOAD_POINTS).on(LOADING_INSTRUCTIONS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
                 .outerApply(volume)
                 .outerApply(cargoNames)
                 .outerApply(actualLoadingData)
                 .outerApply(tankerName)
+                .outerApply(unloadPoints)
                 .where(buildCondition(searchCriteria, actualLoadingData))
                 .fetch(r -> {
                     TankerDto tanker = TankerDto.builder()
@@ -148,7 +151,7 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
                             .shippedGross(r.get(actualLoadingData.field(MASS_GROSS)))
                             .shippedBarrels(r.get(actualLoadingData.field(BARREL_VOLUME)))
                             .loadingInstructionId(r.get(LOADING_INSTRUCTIONS.ID))
-                            .loadingInstructionDestination(r.get(UNLOAD_POINTS.DESTINATION))
+                            .loadingInstructionDestination(r.get(unloadPoints.field(DESTINATION)))
                             .loadingInstructionCreationDate(r.get(LOADING_INSTRUCTIONS.CREATION_DATE))
                             .loadingInstructionCustomerName(r.get(COUNTERPARTIES.NAME))
                             .loadingInstructionVolume(r.get(volume.field(LOADING_INSTRUCTION_VOLUME)))
@@ -180,6 +183,14 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
         return select(sum(TANKERLOAD_POSITIONS.NET_VOLUME).as(LOADING_INSTRUCTION_VOLUME))
                 .from(TANKERLOAD_POSITIONS)
                 .where(TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID.eq(loadingInstructionId));
+    }
+
+    private Select<? extends Record> buildUnloadPointsInfo() {
+        return select(groupConcatDistinct(UNLOAD_POINTS.DESTINATION).separator(", ").as(DESTINATION))
+                .from(LOADING_INSTRUCTION_UNLOAD_POINTS)
+                .join(UNLOAD_POINTS)
+                    .on(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
+                .where(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID));
     }
 
     private Condition buildCondition(SearchCriteria searchCriteria,

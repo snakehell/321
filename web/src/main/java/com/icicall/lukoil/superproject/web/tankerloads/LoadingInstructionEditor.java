@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -12,11 +11,12 @@ import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocu
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionUnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
-import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
+import com.icicall.lukoil.superproject.web.validation.ValidationResult;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +37,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.Comparator.comparing;
@@ -51,8 +53,8 @@ import static java.util.Comparator.nullsLast;
 public class LoadingInstructionEditor {
     final LoadingInstructionCopyStrategy copyStrategy;
     final TankerloadService tankerloadService;
-    final UnloadPointService unloadPointService;
     final TransshipmentActService transshipmentActService;
+    final LoadingInstructionUnloadPointEditor unloadPointEditor;
     final ResourceBundle loadingInstructionsBundle;
     final ResourceBundle messagesBundle;
 
@@ -78,15 +80,6 @@ public class LoadingInstructionEditor {
     @Getter
     @Setter
     boolean enableRepeatNumeration;
-    @Getter
-    @Setter
-    String unloadPointManually;
-    @Getter
-    @Setter
-    UnloadPointDto unloadPoint;
-    @Getter
-    @Setter
-    UnloadPointRadioElement unloadPointRadioElement;
 
     final List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
     OilTypeDto oilTypeFromInitialPlanBatch;
@@ -99,14 +92,14 @@ public class LoadingInstructionEditor {
         this.row = row;
         this.loadingInstruction = copyStrategy.copy(row.getLoadingInstruction());
         this.allInstructionDocumentTypes = getAllDocumentTypes();
-        this.unloadPointRadioElement = UnloadPointRadioElement.FROM_DICTIONARY;
         opened = true;
         defaultCopiesNumber = null;
+        loadingInstruction.sortUnloadPoints();
+        unloadPointEditor.close();
 
         sortDocuments();
         fillDetails();
         fillOilType();
-        fillUnloadPoint();
         updateAllAvailablePlanBatches();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
@@ -187,13 +180,84 @@ public class LoadingInstructionEditor {
         return oilTypeFromInitialPlanBatch != null;
     }
 
-    public void save() {
-        if (isDestinationDuplicate()) {
-            Toasts.showError("enteredDestinationAlreadyExists");
-            return;
+    public ValidationResult validate() {
+        if (unloadPointEditor.isOpened()) {
+            return ValidationResult.buildFailureValidationResult("saveUnloadPointBeforeParent");
         }
 
-        saveUnloadPoint();
+        if (!loadingInstruction.getUnloadPoints().isEmpty()) {
+
+            if (isAnyUnloadPointNumberMatchPredicate(Objects::isNull)
+                    && loadingInstruction.getUnloadPoints().size() > 1) {
+
+                return ValidationResult.buildFailureValidationResult(
+                        "billOfLadingNumberMustBeIndicatedToAllUnloadingPoints");
+            }
+
+            if (isAnyUnloadPointNumberMatchPredicate(Objects::nonNull)) {
+
+                if (!isAllBillOfLadingsHasSingleUnloadPoint()) {
+                    return ValidationResult.buildFailureValidationResult("needToSpecifyUnloadPointForAllBillOfLadings");
+                }
+
+                if (!isAllUnloadPointsHasBillOfLading()) {
+                    return ValidationResult.buildFailureValidationResult("billOfLadingForUnloadingPointWasNotFound");
+                }
+            }
+        }
+
+        return ValidationResult.buildSuccessValidationResult();
+    }
+
+    private boolean isAnyUnloadPointNumberMatchPredicate(Predicate<Integer> predicate) {
+        return getUnloadPointBlNumbersStream()
+                .anyMatch(predicate);
+    }
+
+    private boolean isAllBillOfLadingsHasSingleUnloadPoint() {
+        return getDetailBlNumbersStream()
+                .distinct()
+                .allMatch(this::hasSingleUnloadPointForBillOfLading);
+    }
+
+    private boolean hasSingleUnloadPointForBillOfLading(Integer billOfLadingNumber) {
+        return getUnloadPointBlNumbersStream()
+                .filter(Objects::nonNull)
+                .filter(billOfLadingNumber::equals)
+                .count() == 1;
+    }
+
+    private boolean isAllUnloadPointsHasBillOfLading() {
+        var billOfLadingNumbers = getDetailBlNumbersStream()
+                .collect(Collectors.toList());
+
+        return getUnloadPointBlNumbersStream()
+                .allMatch(billOfLadingNumbers::contains);
+    }
+
+    private Stream<Integer> getDetailBlNumbersStream() {
+        return details.stream()
+                .map(TankerloadPositionDto::getBillOfLadingPlanNumber);
+    }
+
+    private Stream<Integer> getUnloadPointBlNumbersStream() {
+        return loadingInstruction.getUnloadPoints()
+                .stream()
+                .map(LoadingInstructionUnloadPointDto::getBillOfLadingNumber);
+    }
+
+    public void save() {
+        var validationResult = validate();
+
+        if (validationResult.isFailure()) {
+            validationResult.getMessages()
+                    .stream()
+                    .filter(StringUtils::hasText)
+                    .map(messagesBundle::getString)
+                    .forEach(Toasts::showError);
+
+            return;
+        }
 
         details.forEach(d -> d.setLoadingInstruction(loadingInstruction));
 
@@ -206,14 +270,8 @@ public class LoadingInstructionEditor {
         loadingInstructions.add(loadingInstruction);
 
         row.setLoadingInstruction(loadingInstruction);
-    }
 
-    private boolean isDestinationDuplicate() {
-        if (isUnloadPointManually() && StringUtils.hasText(unloadPointManually)) {
-            return unloadPointService.isExists(unloadPointManually);
-        }
-
-        return false;
+        Ajax.oncomplete("closeLoadingInstructionEditor()");
     }
 
     private void saveTankerloadPositions() {
@@ -226,6 +284,17 @@ public class LoadingInstructionEditor {
         return position.getLoadingInstruction() == null
                 ? "unlinked-row"
                 : "";
+    }
+
+    public LoadingInstructionUnloadPointDto createUnloadPoint() {
+        return LoadingInstructionUnloadPointDto.builder()
+                .id(UUID.randomUUID())
+                .build();
+    }
+
+    public void removeUnloadPoint(LoadingInstructionUnloadPointDto loadingInstructionUnloadPoint) {
+        loadingInstruction.getUnloadPoints()
+                .remove(loadingInstructionUnloadPoint);
     }
 
     public void createEmptyDocument() {
@@ -244,7 +313,8 @@ public class LoadingInstructionEditor {
     }
 
     public void removeDocument(LoadingInstructionDocumentDto loadingInstructionDocument) {
-        loadingInstruction.getDocuments().remove(loadingInstructionDocument);
+        loadingInstruction.getDocuments()
+                .remove(loadingInstructionDocument);
     }
 
     public List<LoadingInstructionDocumentTypeDto> getAllAvailableDocumentTypes() {
@@ -318,48 +388,10 @@ public class LoadingInstructionEditor {
         }
     }
 
-    private void fillUnloadPoint() {
-        this.unloadPointManually = null;
-        this.unloadPoint = row.getLoadingInstruction().getUnloadPoint();
-    }
-
-    private void saveUnloadPoint() {
-        if (isUnloadPointManually() && StringUtils.hasText(unloadPointManually)) {
-            this.unloadPoint = UnloadPointDto.builder()
-                    .id(UUID.randomUUID())
-                    .destination(unloadPointManually)
-                    .build();
-        }
-
-        loadingInstruction.setUnloadPoint(unloadPoint);
-    }
-
-    public void onUnloadPointManuallyChange() {
-        if (isDestinationDuplicate()) {
-            Toasts.showError(messagesBundle.getString("enteredDestinationAlreadyExists"));
-            unloadPointManually = null;
-        }
-    }
-
-    public void onUnloadPointRadioButtonClick() {
-        if (isUnloadPointManually()) {
-            unloadPoint = null;
-        }
-    }
-
-    private boolean isUnloadPointManually() {
-        return unloadPointRadioElement == UnloadPointRadioElement.MANUALLY;
-    }
-
     public void onDefaultCopiesNumberChange() {
         if (defaultCopiesNumber != null) {
             this.loadingInstruction.getDocuments()
                     .forEach(d -> d.setCopiesNumber(defaultCopiesNumber));
         }
-    }
-
-    public enum UnloadPointRadioElement {
-        FROM_DICTIONARY,
-        MANUALLY
     }
 }

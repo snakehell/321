@@ -8,6 +8,16 @@
       }
     }
 
+    table.unload-points-table {
+      thead th, tbody td, tfoot td, tfoot th {
+        &.action {
+          min-width: 20px;
+          max-width: 20px;
+          width: 20px;
+        }
+      }
+    }
+
     .number-switcher {
       .switch label input[type=checkbox]:checked + .lever {
         background-color: rgba(0, 0, 0, 0.38);

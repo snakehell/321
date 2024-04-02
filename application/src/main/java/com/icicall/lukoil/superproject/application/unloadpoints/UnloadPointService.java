@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,7 +33,14 @@ public class UnloadPointService {
         return unloadPoints.add(mapper.mapToEntity(unloadPoint));
     }
 
-    public boolean isExists(String destination) {
-        return unloadPoints.isExists(destination);
+    public Optional<UnloadPointDto> findByDestination(String destination) {
+        return unloadPoints.findByDestination(destination)
+                .map(mapper::mapToDto);
+    }
+
+    @Transactional
+    public UnloadPointDto ensure(UnloadPointDto unloadPoint) {
+        return findByDestination(unloadPoint.getDestination())
+                .orElseGet(() -> mapper.mapToDto(add(unloadPoint)));
     }
 }

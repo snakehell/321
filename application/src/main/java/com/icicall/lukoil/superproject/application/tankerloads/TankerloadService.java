@@ -145,12 +145,16 @@ public class TankerloadService {
                 + "/" + String.format("%02d", nextNumber);
     }
 
+    /**
+     * Метод сохраняет все пункты разгрузки, которые введены вручную.<br>
+     * - Если пункт разгрузки с таким же destination уже сохранен в БД, то ему проставляется id из БД. <br>
+     * - Если пункт разгрузка с таким destination еще нет, сохраняем его в БД.
+     * @param loadingInstructions Список погрузочных инструкций танкерной номинации
+     */
     private void saveUnloadPoints(List<LoadingInstructionDto> loadingInstructions) {
         loadingInstructions.stream()
-                .map(LoadingInstructionDto::getUnloadPoint)
-                .filter(Objects::nonNull)
-                .filter(up -> !unloadPointService.isExists(up.getDestination()))
-                .forEach(unloadPointService::add);
+                .flatMap(li -> li.getUnloadPoints().stream())
+                .forEach(liup -> liup.setUnloadPoint(unloadPointService.ensure(liup.getUnloadPoint())));
     }
 
     private void processTankerloadPositions(TankerloadDto tankerload, List<RelatedShipmentDto> relatedShipmentsToSave) {

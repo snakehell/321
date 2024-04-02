@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.domain.main.tankerloads;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.LoadType;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
-import com.icicall.lukoil.superproject.domain.main.unloadpoints.UnloadPoint;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -13,7 +12,6 @@ import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.hibernate.envers.Audited;
-import org.hibernate.envers.RelationTargetAuditMode;
 
 import javax.persistence.CascadeType;
 import javax.persistence.Column;
@@ -30,7 +28,9 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -46,6 +46,7 @@ import java.util.UUID;
 public class LoadingInstruction {
 
     private static final int DEFAULT_BATCH_SIZE = 20;
+    private static final int DEFAULT_UNLOAD_POINTS_BATCH_SIZE = 5;
 
     /**
      * ID.
@@ -156,14 +157,6 @@ public class LoadingInstruction {
     String signingConditions;
 
     /**
-     * Пункт разгрузки.
-     */
-    @ManyToOne
-    @JoinColumn(name = "unload_point_id")
-    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
-    UnloadPoint unloadPoint;
-
-    /**
      * Документы инструкции.
      */
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "loadingInstruction", orphanRemoval = true)
@@ -171,12 +164,29 @@ public class LoadingInstruction {
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<LoadingInstructionDocument> documents = new ArrayList<>();
 
+    /**
+     * Пункты разгрузки.
+     */
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "loadingInstruction", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_UNLOAD_POINTS_BATCH_SIZE)
+    Set<LoadingInstructionUnloadPoint> unloadPoints = new HashSet<>();
+
     public void setDocuments(Collection<LoadingInstructionDocument> documents) {
         this.documents.clear();
 
         if (documents != null && !documents.isEmpty()) {
             documents.forEach(i -> i.setLoadingInstruction(this));
             this.documents.addAll(documents);
+        }
+    }
+
+    public void setUnloadPoints(Collection<LoadingInstructionUnloadPoint> loadingInstructionUnloadPoints) {
+        this.unloadPoints.clear();
+
+        if (loadingInstructionUnloadPoints != null) {
+            loadingInstructionUnloadPoints.forEach(p -> p.setLoadingInstruction(this));
+            this.unloadPoints.addAll(loadingInstructionUnloadPoints);
         }
     }
 }

@@ -17,7 +17,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
-import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.BlToBeMarkedBlockPrintedForm;
@@ -28,6 +27,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.L
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DocumentaryInstructionPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.ExecutivePrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.NotifyParty;
+import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.UnloadPointPrintedForm;
 import com.icicall.lukoil.superproject.web.utils.TankerNamingHelper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -63,12 +63,12 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BL_TO_BE_MARKED_BLOCK;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER_EMAIL;
-import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_DESTINATION;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_DOCUMENTARY_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_NOTIFY_PARTY;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_PRODUCT;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_QUANTITY_DESCRIPTION;
+import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_VESSEL;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_VESSEL_RU;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_CREATION_DATE;
@@ -119,8 +119,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
             qualifiedByName = EXTRACT_BUYER)
     @Mapping(target = "buyerEmail", source = "loadingInstruction.customer",
             qualifiedByName = EXTRACT_BUYER_EMAIL)
-    @Mapping(target = "destination", source = "loadingInstruction",
-            qualifiedByName = EXTRACT_DESTINATION)
+    @Mapping(target = "unloadPoints", source = "loadingInstruction",
+            qualifiedByName = EXTRACT_UNLOAD_POINTS)
     @Mapping(target = "blToBeMarkedBlocks", source = "loadingInstruction",
             qualifiedByName = EXTRACT_BL_TO_BE_MARKED_BLOCK)
     @Mapping(target = "notifyParty", source = "loadingInstruction",
@@ -224,6 +224,23 @@ public abstract class LoadingInstructionPrintedFormMapper {
         }
 
         return String.format("MT %s", loadingInstruction.getLoadType().name().replaceAll("_", " "));
+    }
+
+    @Named(EXTRACT_UNLOAD_POINTS)
+    List<UnloadPointPrintedForm> extractUnloadPoints(LoadingInstructionDto loadingInstruction) {
+        if (loadingInstruction == null) {
+            return Collections.emptyList();
+        }
+
+        var unloadPoints = loadingInstruction.getUnloadPoints();
+
+        if (CollectionUtils.isEmpty(unloadPoints)) {
+            return List.of(new UnloadPointPrintedForm());
+        }
+
+        return unloadPoints.stream()
+                .map(unloadPoint -> new UnloadPointPrintedForm(unloadPoint, unloadPoints.size() > 1))
+                .collect(Collectors.toList());
     }
 
     @Named(EXTRACT_BL_TO_BE_MARKED_BLOCK)
@@ -456,15 +473,6 @@ public abstract class LoadingInstructionPrintedFormMapper {
         return null;
     }
 
-    @Named(EXTRACT_DESTINATION)
-    String extractDestination(LoadingInstructionDto loadingInstruction) {
-        if (loadingInstruction == null) {
-            return null;
-        }
-
-        return extractField(loadingInstruction.getUnloadPoint(), UnloadPointDto::getDestination);
-    }
-
     @Named(BUILD_EXECUTIVE)
     ExecutivePrintedForm buildExecutive(LocalUserPresentation userPresentation) {
         return ExecutivePrintedForm.builder()
@@ -587,13 +595,13 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String FORMAT_POSITION_INFO = "formatPositionInfo";
         static final String EXTRACT_QUANTITY = "extractQuantity";
         static final String EXTRACT_QUANTITY_DESCRIPTION = "extractQuantityDescription";
+        static final String EXTRACT_UNLOAD_POINTS = "extractUnloadPoints";
         static final String EXTRACT_BL_TO_BE_MARKED_BLOCK = "extractBlToBeMarkedBlock";
         static final String EXTRACT_NOTIFY_PARTY = "extractNotifyParty";
         static final String EXTRACT_DOCUMENTARY_INSTRUCTIONS = "extractDocumentaryInstructions";
         static final String BUILD_DISTRIBUTION = "buildDistribution";
         static final String EXTRACT_BUYER = "extractBuyer";
         static final String EXTRACT_BUYER_EMAIL = "extractBuyerEmail";
-        static final String EXTRACT_DESTINATION = "extractDestination";
         static final String BUILD_EXECUTIVE = "buildExecutive";
         static final String BUILD_DETAILS_TABLE = "buildDetailsTable";
         static final String HAS_ROUTE_TELEGRAM = "hasRouteTelegram";

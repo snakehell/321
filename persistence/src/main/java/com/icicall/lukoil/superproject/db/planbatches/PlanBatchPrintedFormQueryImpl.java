@@ -241,7 +241,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .leftJoin(TANKERLOADS)
                     .on(tankerloadPositionWithMaxDate.field(TANKERLOAD_POSITIONS.TANKERLOAD_ID).eq(TANKERLOADS.ID))
                 .leftJoin(LOADING_INSTRUCTIONS).on(TANKERLOADS.ID.eq(LOADING_INSTRUCTIONS.TANKERLOAD_ID))
-                .leftJoin(UNLOAD_POINTS).on(LOADING_INSTRUCTIONS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
+                .leftJoin(UNLOAD_POINTS).on(TANKERLOADS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
                 .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
                 .leftJoin(ROUTES).on(SHIPPING_DOCUMENTS.ROUTE_ID.eq(ROUTES.ID))

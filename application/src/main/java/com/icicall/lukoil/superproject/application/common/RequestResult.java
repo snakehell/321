@@ -1,26 +1,15 @@
 package com.icicall.lukoil.superproject.application.common;
 
-import lombok.Builder;
-import lombok.Singular;
-import lombok.Value;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
+import lombok.experimental.SuperBuilder;
 
-import java.util.List;
-
-@Value
-@Builder
-public class RequestResult<T> {
-    Status status;
-    @Singular
-    List<String> messages;
+@Getter
+@SuperBuilder
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public final class RequestResult<T> extends Result {
     T entity;
-
-    public boolean isSuccess() {
-        return status == Status.SUCCESS;
-    }
-
-    public boolean isFailure() {
-        return status == Status.FAILURE;
-    }
 
     public static <T> RequestResult<T> buildSuccessRequestResult() {
         return RequestResult.<T>builder()
@@ -56,11 +45,6 @@ public class RequestResult<T> {
                 .entity(entity)
                 .message(message)
                 .build();
-    }
-
-    private enum Status {
-        SUCCESS,
-        FAILURE
     }
 }
 
