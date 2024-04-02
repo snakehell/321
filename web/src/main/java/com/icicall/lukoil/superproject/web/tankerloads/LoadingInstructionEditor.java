@@ -180,21 +180,21 @@ public class LoadingInstructionEditor {
         return oilTypeFromInitialPlanBatch != null;
     }
 
-    public ValidationResult validate() {
+    private ValidationResult validate() {
         if (unloadPointEditor.isOpened()) {
             return ValidationResult.buildFailureValidationResult("saveUnloadPointBeforeParent");
         }
 
         if (!loadingInstruction.getUnloadPoints().isEmpty()) {
 
-            if (isAnyUnloadPointNumberMatchPredicate(Objects::isNull)
+            if (isAnyUnloadPointBlNumberMatchPredicate(Objects::isNull)
                     && loadingInstruction.getUnloadPoints().size() > 1) {
 
                 return ValidationResult.buildFailureValidationResult(
                         "billOfLadingNumberMustBeIndicatedToAllUnloadingPoints");
             }
 
-            if (isAnyUnloadPointNumberMatchPredicate(Objects::nonNull)) {
+            if (isAnyUnloadPointBlNumberMatchPredicate(Objects::nonNull)) {
 
                 if (!isAllBillOfLadingsHasSingleUnloadPoint()) {
                     return ValidationResult.buildFailureValidationResult("needToSpecifyUnloadPointForAllBillOfLadings");
@@ -209,7 +209,7 @@ public class LoadingInstructionEditor {
         return ValidationResult.buildSuccessValidationResult();
     }
 
-    private boolean isAnyUnloadPointNumberMatchPredicate(Predicate<Integer> predicate) {
+    private boolean isAnyUnloadPointBlNumberMatchPredicate(Predicate<Integer> predicate) {
         return getUnloadPointBlNumbersStream()
                 .anyMatch(predicate);
     }
