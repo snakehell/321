@@ -1407,6 +1407,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (tankerloadValidationFieldsChanged) {
             updateTankerloads();
         }
+
+        fillSalesPlaces();
     }
 
     public void onProducerChange() {
