@@ -4,7 +4,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Value;
-import lombok.val;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -37,26 +36,19 @@ public class LoadingInstructionPrintedForm {
 
     @Value
     public static class UnloadPointPrintedForm {
+        String billOfLadingNumber;
+        String destination;
 
-        public UnloadPointPrintedForm(LoadingInstructionUnloadPointDto loadingInstructionUnloadPoint,
-                                      boolean needToDisplayBlNumber) {
+        public UnloadPointPrintedForm(LoadingInstructionUnloadPointDto loadingInstructionUnloadPoint) {
             destination = loadingInstructionUnloadPoint.getUnloadPoint().getDestination();
-
-            val format = " (B/L %s):";
-            val blNumber = loadingInstructionUnloadPoint.getBillOfLadingNumber();
-
-            billOfLadingNumber = needToDisplayBlNumber
-                    ? String.format(format, blNumber)
-                    : extractField(blNumber, num -> String.format(format, num), ":");
+            billOfLadingNumber = extractField(loadingInstructionUnloadPoint.getBillOfLadingNumber(),
+                    num -> String.format(" (B/L %s)", num));
         }
 
         public UnloadPointPrintedForm() {
             this.destination = null;
-            this.billOfLadingNumber = ":";
+            this.billOfLadingNumber = null;
         }
-
-        String billOfLadingNumber;
-        String destination;
     }
 
     @Value

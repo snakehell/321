@@ -239,7 +239,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
         }
 
         return unloadPoints.stream()
-                .map(unloadPoint -> new UnloadPointPrintedForm(unloadPoint, unloadPoints.size() > 1))
+                .map(UnloadPointPrintedForm::new)
                 .collect(Collectors.toList());
     }
 
