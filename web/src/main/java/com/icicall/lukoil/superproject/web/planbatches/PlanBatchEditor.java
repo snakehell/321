@@ -1409,6 +1409,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         fillSalesPlaces();
+        fillSearchBySupplyDirection();
     }
 
     public void onProducerChange() {
