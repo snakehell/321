@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Excel отчет из РМ "Оперативная информация об отгрузках в портах".
+ * Excel отчет из РМ "Отгрузки в портах".
  */
 @Value
 @Builder

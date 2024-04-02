@@ -231,7 +231,7 @@ public class WorkplacesConfig {
     }
 
     /**
-     * Отчет "Оперативная информация об отгрузках в портах".
+     * Отчет "Отгрузки в портах".
      */
     @Bean
     public Workplace portShipmentsInformation() {
