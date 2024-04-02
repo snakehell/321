@@ -1,8 +1,8 @@
-package com.icicall.lukoil.superproject.web.downloadreports.portshipmentsinformation;
+package com.icicall.lukoil.superproject.web.downloadreports.portshipments;
 
 import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortShipmentsInformationPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import com.icicall.lukoil.superproject.web.utils.EnumsNamingHelper;
 import lombok.AccessLevel;
@@ -26,21 +26,21 @@ import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateForm
 @ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PortShipmentsInformationExcelExporter {
-    private static final String PORT_SHIPMENTS_INFORMATION_TEMPLATE_PATH =
-            "/META-INF/resources/exceltemplates/portShipmentsInformationTemplate.xlsx";
-    private static final String FILE_NAME_BUNDLE = "portShipmentsInformation";
+public class PortShipmentsExcelExporter {
+    private static final String PORT_SHIPMENTS_TEMPLATE_PATH =
+            "/META-INF/resources/exceltemplates/portShipmentsTemplate.xlsx";
+    private static final String FILE_NAME_BUNDLE = "portShipments";
 
     PrintedFormHelper printedFormHelper;
     EnumsNamingHelper enumsNamingHelper;
 
-    public void downloadReport(List<PortShipmentsInformationPrintedForm> printedForm,
+    public void downloadReport(List<PortShipmentsPrintedForm> printedForm,
                                YearMonth since,
                                YearMonth till) throws IOException {
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
         data.put("enumsNamingHelper", enumsNamingHelper);
-        ExcelProcessor excelProcessor = new ExcelProcessor(PORT_SHIPMENTS_INFORMATION_TEMPLATE_PATH);
+        ExcelProcessor excelProcessor = new ExcelProcessor(PORT_SHIPMENTS_TEMPLATE_PATH);
         byte[] excelContent = excelProcessor.process(data);
         Faces.sendFile(excelContent, generateFileName(since, till), true);
     }

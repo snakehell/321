@@ -234,10 +234,10 @@ public class WorkplacesConfig {
      * Отчет "Отгрузки в портах".
      */
     @Bean
-    public Workplace portShipmentsInformation() {
+    public Workplace portShipmentsReportWorkplace() {
         return Workplace.builder()
                 .id("reports.portShipments")
-                .path("/reports/portshipmentsinformation/portShipmentsInformation.xhtml")
+                .path("/reports/portshipments/portShipments.xhtml")
                 .build();
     }
 

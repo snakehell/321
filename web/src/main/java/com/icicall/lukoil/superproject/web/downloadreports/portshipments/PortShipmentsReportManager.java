@@ -1,11 +1,11 @@
-package com.icicall.lukoil.superproject.web.downloadreports.portshipmentsinformation;
+package com.icicall.lukoil.superproject.web.downloadreports.portshipments;
 
 import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortShipmentsInformationPrintedForm;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortShipmentsInformationSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsSearchCriteria;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,14 +28,14 @@ import java.util.ResourceBundle;
 @ViewScoped
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class PortShipmentsInformationReportManager {
+public class PortShipmentsReportManager {
     final DownloadReportService downloadReportService;
-    final PortShipmentsInformationExcelExporter excelExporter;
+    final PortShipmentsExcelExporter excelExporter;
     final ResourceBundle messagesBundle;
     @Getter
     final Filters filters;
 
-    List<PortShipmentsInformationPrintedForm> printedForm;
+    List<PortShipmentsPrintedForm> printedForm;
 
     public void prepareReport() {
         filters.save();
@@ -44,7 +44,7 @@ public class PortShipmentsInformationReportManager {
             return;
         }
 
-        printedForm = downloadReportService.getPortShipmentsInformationReport(filters.toSearchCriteria());
+        printedForm = downloadReportService.getPortShipmentsReport(filters.toSearchCriteria());
 
         if (CollectionUtils.isEmpty(printedForm)) {
             String message = messagesBundle.getString("resultsNotFound");
@@ -113,8 +113,8 @@ public class PortShipmentsInformationReportManager {
             workplaceSettings.save();
         }
 
-        public PortShipmentsInformationSearchCriteria toSearchCriteria() {
-            return PortShipmentsInformationSearchCriteria.builder()
+        public PortShipmentsSearchCriteria toSearchCriteria() {
+            return PortShipmentsSearchCriteria.builder()
                     .sincePeriod(sincePeriod)
                     .tillPeriod(tillPeriod)
                     .build();

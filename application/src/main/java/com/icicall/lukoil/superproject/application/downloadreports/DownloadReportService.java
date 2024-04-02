@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.application.downloadreports;
 
-import com.icicall.lukoil.superproject.application.downloadreports.portshipmentsinformation.PortShipmentsInformationPrintedFormQuery;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortShipmentsInformationPrintedForm;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortShipmentsInformationSearchCriteria;
+import com.icicall.lukoil.superproject.application.downloadreports.portshipments.PortShipmentsPrintedFormQuery;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsSearchCriteria;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -18,10 +18,9 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DownloadReportService {
 
-    PortShipmentsInformationPrintedFormQuery portShipmentsInformationPrintedFormQuery;
+    PortShipmentsPrintedFormQuery portShipmentsPrintedFormQuery;
 
-    public List<PortShipmentsInformationPrintedForm> getPortShipmentsInformationReport(
-            @NotNull PortShipmentsInformationSearchCriteria searchCriteria) {
-        return portShipmentsInformationPrintedFormQuery.perform(searchCriteria);
+    public List<PortShipmentsPrintedForm> getPortShipmentsReport(@NotNull PortShipmentsSearchCriteria searchCriteria) {
+        return portShipmentsPrintedFormQuery.perform(searchCriteria);
     }
 }
