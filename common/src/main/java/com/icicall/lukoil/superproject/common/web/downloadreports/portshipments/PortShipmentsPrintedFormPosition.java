@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation;
+package com.icicall.lukoil.superproject.common.web.downloadreports.portshipments;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
@@ -11,7 +11,7 @@ import java.util.Date;
 
 @Value
 @Builder
-public class PortInformationPrintedFormPosition {
+public class PortShipmentsPrintedFormPosition {
     /**
      * Позиция.
      */

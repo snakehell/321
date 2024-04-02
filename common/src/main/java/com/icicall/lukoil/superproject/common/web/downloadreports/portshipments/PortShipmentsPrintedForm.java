@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation;
+package com.icicall.lukoil.superproject.common.web.downloadreports.portshipments;
 
 import lombok.Builder;
 import lombok.Value;
@@ -11,7 +11,7 @@ import java.util.List;
  */
 @Value
 @Builder
-public class PortShipmentsInformationPrintedForm {
+public class PortShipmentsPrintedForm {
     /**
      * Порт.
      */
@@ -21,5 +21,5 @@ public class PortShipmentsInformationPrintedForm {
      * Одна строка выгрузки содержит информацию об одной танкерной номинации.
      */
     @Builder.Default
-    List<PortInformationPrintedFormPosition> positions = new ArrayList<>();
+    List<PortShipmentsPrintedFormPosition> positions = new ArrayList<>();
 }

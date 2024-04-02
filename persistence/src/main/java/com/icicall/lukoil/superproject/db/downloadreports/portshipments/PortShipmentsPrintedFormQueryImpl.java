@@ -1,10 +1,10 @@
-package com.icicall.lukoil.superproject.db.downloadreports.portshipmentsinformation;
+package com.icicall.lukoil.superproject.db.downloadreports.portshipments;
 
-import com.icicall.lukoil.superproject.application.downloadreports.portshipmentsinformation.PortShipmentsInformationPrintedFormQuery;
+import com.icicall.lukoil.superproject.application.downloadreports.portshipments.PortShipmentsPrintedFormQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortInformationPrintedFormPosition;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortShipmentsInformationPrintedForm;
-import com.icicall.lukoil.superproject.common.web.downloadreports.portshipmentsinformation.PortShipmentsInformationSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedFormPosition;
+import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.TankerloadPositionShipmentStatusConverter;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
@@ -56,7 +56,7 @@ import static org.jooq.impl.DSL.when;
 @Transactional(readOnly = true)
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class PortShipmentsInformationPrintedFormQueryImpl implements PortShipmentsInformationPrintedFormQuery {
+public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFormQuery {
 
     private static final Field<String> BUYER = field("buyer", String.class);
     private static final Field<String> TANKERLOAD_POSITION_STATUS = field("tankerload_position_status", String.class);
@@ -65,8 +65,7 @@ public class PortShipmentsInformationPrintedFormQueryImpl implements PortShipmen
     Jooq jooq;
 
     @Override
-    public List<PortShipmentsInformationPrintedForm> perform(
-            @NonNull PortShipmentsInformationSearchCriteria searchCriteria) {
+    public List<PortShipmentsPrintedForm> perform(@NonNull PortShipmentsSearchCriteria searchCriteria) {
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
         val dateForTankerName = when(TANKERLOADS.TRANSFERRING,
                 QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
@@ -177,7 +176,7 @@ public class PortShipmentsInformationPrintedFormQueryImpl implements PortShipmen
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
     }
 
-    private PortShipmentsInformationPrintedForm convert(Map.Entry<Record, Result<Record>> row) {
+    private PortShipmentsPrintedForm convert(Map.Entry<Record, Result<Record>> row) {
         Record key = row.getKey();
 
         var port = key.get(ROUTE_NODES.ENGLISH_NAME) != null
@@ -189,14 +188,14 @@ public class PortShipmentsInformationPrintedFormQueryImpl implements PortShipmen
                 .map(this::buildPosition)
                 .collect(toList());
 
-        return PortShipmentsInformationPrintedForm.builder()
+        return PortShipmentsPrintedForm.builder()
                 .port(port)
                 .positions(positions)
                 .build();
     }
 
-    private PortInformationPrintedFormPosition buildPosition(Record row) {
-        return PortInformationPrintedFormPosition.builder()
+    private PortShipmentsPrintedFormPosition buildPosition(Record row) {
+        return PortShipmentsPrintedFormPosition.builder()
                 .position(row.get(TANKERLOADS.LOADING_ORDER_POSITION))
                 .shippingDateSince(row.get(TANKERLOADS.SHIPPING_DATE_SINCE))
                 .shippingDateTill(row.get(TANKERLOADS.SHIPPING_DATE_TILL))
