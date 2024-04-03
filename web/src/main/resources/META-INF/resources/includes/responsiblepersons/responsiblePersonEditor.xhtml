@@ -1,0 +1,231 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:portal="http://xmlns.jcp.org/jsf/composite/portal/components">
+    <h:form id="responsiblePersonForm">
+        <i:editor id="responsiblePersonEditor"
+                  controller="#{responsiblePersonEditor}"
+                  title="#{applicationBundle['responsiblePerson']}"
+                  validator="#{responsiblePersonEditor.validate()}"
+                  editable="#{accessLevels.canWrite()}"
+                  styleClass="container">
+
+            <c:set var="responsiblePerson"
+                   value="#{responsiblePersonEditor.responsiblePerson}"/>
+
+            <div class="row">
+                <i:inputText value="#{responsiblePerson.id}"
+                             label="#{portalBundle['id']}"
+                             disabled="true"
+                             rendered="#{not empty responsiblePerson.id}"
+                             styleClass="col s12"/>
+
+                <portal:userChooser id="userChooser"
+                                    value="#{responsiblePersonEditor.user}"
+                                    label="#{portalBundle['login']}"
+                                    onChange="onUserChange()"
+                                    styleClass="col s12 m3"/>
+
+                <p:remoteCommand name="onUserChange"
+                                 process="@this userChooser"
+                                 update="name lastName phone userChooser email middleName"
+                                 actionListener="#{responsiblePersonEditor.onUserChange()}"
+                                 partialSubmit="true"/>
+
+                <i:inputText id="lastName"
+                             value="#{responsiblePerson.lastName}"
+                             label="#{portalBundle['lastName']}"
+                             required="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText id="name"
+                             value="#{responsiblePerson.name}"
+                             label="#{portalBundle['firstName']}"
+                             required="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText id="middleName"
+                             value="#{responsiblePerson.middleName}"
+                             label="#{portalBundle['middleName']}"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{responsiblePerson.post}"
+                             label="#{applicationBundle['post']}"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{responsiblePerson.englishLastName}"
+                             label="#{portalBundle['lastName']} (#{applicationBundle['englishShort']}.)"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{responsiblePerson.englishName}"
+                             label="#{portalBundle['firstName']} (#{applicationBundle['englishShort']}.)"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText id="phone"
+                              value="#{responsiblePerson.phone}"
+                              label="#{portalBundle['phone']}"
+                              styleClass="col s12 m3"/>
+
+                <i:inputText value="#{responsiblePerson.englishPost}"
+                             label="#{applicationBundle['post']} (#{applicationBundle['englishShort']}.)"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText id="email"
+                             value="#{responsiblePerson.email}"
+                             label="#{portalBundle['email']}"
+                             styleClass="col s12 m3"/>
+
+                <super:counterpartyChooser id="companyChooser"
+                                           value="#{responsiblePerson.company}"
+                                           label="#{portalBundle['company']}"
+                                           styleClass="col s12 m3"/>
+
+                <i:inputText value="#{responsiblePerson.referName}"
+                             label="#{applicationBundle['referName']}"
+                             styleClass="col s12 m3"/>
+            </div>
+
+            <div jsf:id="responsiblePersonAuthorities" class="editor-block">
+                <div class="row">
+                    <div class="editor-block-title">
+                        <div class="col">
+                            <h:outputText value="#{applicationBundle['documents']}: "/>
+                            <h:outputText id="numberOfAuthorities"
+                                          value="#{responsiblePerson.authorities.size()}"/>
+                        </div>
+                    </div>
+
+                    <!--@elvariable id="authority" type="com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto"-->
+                    <p:dataTable id="authoritiesTable"
+                                 value="#{responsiblePerson.authorities}"
+                                 rendered="#{not authorityEditor.opened}"
+                                 var="authority"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 tableStyleClass="if-data-table highlight authorities-table"
+                                 lazy="true">
+                        <p:columnGroup type="header">
+                            <p:column styleClass="action">
+                                <f:facet name="header">
+                                    <p:commandLink styleClass="btn-flat"
+                                                   title="#{applicationBundle['createAuthority']}"
+                                                   partialSubmit="true"
+                                                   process="responsiblePersonForm:responsiblePersonEditor:content"
+                                                   update="responsiblePersonForm:responsiblePersonEditor:content"
+                                                   action="#{authorityEditor.prepare(responsiblePersonEditor.createAuthority())}"
+                                                   rendered="#{accessLevels.canWrite()}">
+                                        <i class="fa fa-plus-circle"/>
+                                        <f:actionListener binding="#{authorityEditor.open()}"/>
+                                    </p:commandLink>
+                                </f:facet>
+                            </p:column>
+
+                            <p:column headerText="#{applicationBundle['document']}"
+                                      styleClass="short-text"/>
+
+                            <p:column headerText="#{applicationBundle['documentNumber']}"
+                                      styleClass="short-text"/>
+
+                            <p:column headerText="#{portalBundle['startDate']}"
+                                      styleClass="date"/>
+
+                            <p:column headerText="#{portalBundle['endDate']}"
+                                      styleClass="date"/>
+
+                            <p:column headerText="#{applicationBundle['ngdonpz']}"
+                                      styleClass="short-text"/>
+
+                            <p:column headerText="#{portalBundle['default']}"
+                                      styleClass="image"/>
+
+                            <p:column styleClass="action"/>
+                        </p:columnGroup>
+
+                        <p:headerRow field="printedFormAuthority">
+                            <p:column styleClass="group-row action">
+                                <p:commandLink styleClass="btn-flat"
+                                               title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                               partialSubmit="true"
+                                               process="responsiblePersonForm:responsiblePersonEditor:content"
+                                               update="responsiblePersonForm:responsiblePersonEditor:content"
+                                               action="#{authorityEditor.prepare(authority)}">
+                                    <i class="fa #{((accessLevels.canWrite()) ? 'fa-pencil' : 'fa-info-circle')}"/>
+                                    <f:actionListener binding="#{authorityEditor.open()}"/>
+                                </p:commandLink>
+                            </p:column>
+
+                            <p:column styleClass="group-row short-text" colspan="5">
+                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, authority.printedFormAuthority)}"
+                                              rendered="#{not empty authority.printedFormAuthority}"/>
+                            </p:column>
+
+                            <p:column styleClass="group-row image">
+                                <i class="fa fa-check" jsf:rendered="#{authority.byDefault}"/>
+                            </p:column>
+
+                            <p:column styleClass="group-row action">
+                                <p:commandLink action="#{responsiblePersonEditor.removeAuthority(authority)}"
+                                               process="@this"
+                                               update="responsiblePersonForm:responsiblePersonEditor:responsiblePersonAuthorities"
+                                               title="#{applicationBundle['deleteAuthority']}"
+                                               styleClass="btn-flat">
+                                    <p:confirm header="#{portalBundle['deleteRecord']}"
+                                               message="#{portalBundle['deleteConfirmation']}"/>
+                                    <i class="fa fa-trash-o"/>
+                                </p:commandLink>
+                            </p:column>
+                        </p:headerRow>
+
+                        <p:column styleClass="action"
+                                  rendered="#{not empty authority.documents}"/>
+
+                        <p:column styleClass="nested-table-holder" colspan="5"
+                                  rendered="#{not empty authority.documents}">
+                            <!--@elvariable id="authorityDocument" type="com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto"-->
+                            <p:dataTable id="authoritiesDocumentsTable"
+                                         value="#{authority.documents}"
+                                         var="authorityDocument"
+                                         tableStyleClass="if-data-table highlight hidden-thead-table">
+                                <p:column styleClass="short-text">
+                                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, authorityDocument.documentType)}"
+                                                  rendered="#{not empty authorityDocument.documentType}"/>
+                                </p:column>
+
+                                <p:column styleClass="short-text">
+                                    <h:outputText value="#{authorityDocument.number}"/>
+                                </p:column>
+
+                                <p:column styleClass="date">
+                                    <h:outputText value="#{authorityDocument.sinceDate}"/>
+                                </p:column>
+
+                                <p:column styleClass="date">
+                                    <h:outputText value="#{authorityDocument.tillDate}"/>
+                                </p:column>
+
+                                <p:column styleClass="short-text">
+                                    <h:outputText value="#{authorityDocument.counterparties}">
+                                        <f:converter converterId="CounterpartiesConverter"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:dataTable>
+                        </p:column>
+
+                        <p:column styleClass="image"
+                                  rendered="#{not empty authority.documents}"/>
+
+                        <p:column styleClass="action"
+                                  rendered="#{not empty authority.documents}"/>
+                    </p:dataTable>
+                </div>
+                <ui:include src="authorityEditor.xhtml"/>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

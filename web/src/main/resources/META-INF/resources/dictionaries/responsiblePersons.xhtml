@@ -1,0 +1,167 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/layout.xhtml"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:jsf="http://xmlns.jcp.org/jsf">
+    <ui:define name="prContent">
+        <ui:include src="/includes/responsiblepersons/responsiblePersonEditor.xhtml"/>
+
+        <o:importConstants type="com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority"
+                           var="PrintedFormAuthority"/>
+
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                           var="Role"/>
+
+        <div id="responsiblePersonsContainer"
+             class="wide-container">
+            <h:form id="responsiblePersonsForm">
+                <i:dataComponentWrapper id="responsiblePersonsWrapper"
+                                        searchAction="#{responsiblePersonsManager.update}"
+                                        styleClass="card">
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{responsiblePersonsManager.itemsAmount}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="filters">
+                        <div class="row">
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{portalBundle['search']}"
+                                         value="#{responsiblePersonsManager.filters.template}"/>
+
+                            <i:selectManyMenu value="#{responsiblePersonsManager.filters.printedFormAuthorities}"
+                                              styleClass="col s12 m6 xl12"
+                                              label="#{applicationBundle['printedFormAuthority']}">
+                                <f:selectItems value="#{PrintedFormAuthority.values()}"
+                                               var="printedFormAuthority"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, printedFormAuthority)}"/>
+                            </i:selectManyMenu>
+
+                            <super:counterpartyChooser value="#{responsiblePersonsManager.filters.counterparty}"
+                                                       label="#{applicationBundle['ngdonpz']}"
+                                                       roles="#{[Role.NGDO, Role.NPZ]}"
+                                                       styleClass="col s12 m6 xl12"/>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="responsiblePersonsTable"/>
+                    <p:dataTable id="responsiblePersonsTable"
+                                 value="#{responsiblePersonsManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action"
+                                  groupRow="true">
+                            <f:facet name="header">
+                                <i:editorHandle editor="responsiblePersonForm:responsiblePersonEditor"
+                                                object="#{responsiblePersonsManager.create()}"
+                                                parentComponent="responsiblePersonsContainer"
+                                                afterSave="#{responsiblePersonsManager.update}"
+                                                renderAfterSave="responsiblePersonsForm"
+                                                icon="fa fa-plus-circle"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                title="#{portalBundle['create']}"
+                                                styleClass="btn-flat"/>
+                            </f:facet>
+
+                            <i:editorHandle editor="responsiblePersonForm:responsiblePersonEditor"
+                                            object="#{responsiblePersonsManager.get(item.id)}"
+                                            parentComponent="responsiblePersonsContainer"
+                                            afterSave="#{responsiblePersonsManager.update}"
+                                            renderAfterSave="responsiblePersonsForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
+                            <h:outputText value="#{item.id}"
+                                          styleClass="ui-helper-hidden"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['lastName']}"
+                                  styleClass="short-text"
+                                  groupRow="true">
+                            <h:outputText value="#{item.id}"
+                                          styleClass="ui-helper-hidden"/>
+                            <h:outputText value="#{item.lastName}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['firstName']}"
+                                  styleClass="short-text"
+                                  groupRow="true">
+                            <h:outputText value="#{item.id}"
+                                          styleClass="ui-helper-hidden"/>
+                            <h:outputText value="#{item.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['middleName']}"
+                                  styleClass="short-text"
+                                  groupRow="true">
+                            <h:outputText value="#{item.id}"
+                                          styleClass="ui-helper-hidden"/>
+                            <h:outputText value="#{item.middleName}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['company']}"
+                                  styleClass="short-text"
+                                  groupRow="true">
+                            <h:outputText value="#{item.id}"
+                                          styleClass="ui-helper-hidden"/>
+                            <h:outputText value="#{item.companyName}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['phone']}"
+                                  styleClass="short-text"
+                                  groupRow="true">
+                            <h:outputText value="#{item.id}"
+                                          styleClass="ui-helper-hidden"/>
+                            <h:outputText value="#{item.phone}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['email']}"
+                                  styleClass="short-text"
+                                  groupRow="true">
+                            <h:outputText value="#{item.id}"
+                                          styleClass="ui-helper-hidden"/>
+                            <h:outputText value="#{item.email}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['login']}"
+                                  styleClass="short-text"
+                                  groupRow="true">
+                            <h:outputText value="#{item.id}"
+                                          styleClass="ui-helper-hidden"/>
+                            <h:outputText value="#{item.login}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['printedFormAuthorities']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, item.printedFormAuthority)}"
+                                          rendered="#{not empty item.printedFormAuthority}"/>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['default']}"
+                                  styleClass="image">
+                            <i class="fa fa-check" jsf:rendered="#{item.authorityByDefault}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,140 @@
+package com.icicall.lukoil.superproject.web.dictionaries.responsiblepersons.authorities;
+
+import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.omnifaces.util.Ajax;
+import org.springframework.stereotype.Component;
+
+import javax.faces.view.ViewScoped;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.UUID;
+
+@Component
+@ViewScoped
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class AuthorityEditor {
+    final AuthorityCopyStrategy copyStrategy;
+    final ResourceBundle messagesBundle;
+
+    @Getter
+    AuthorityDto authority;
+
+    @Getter
+    boolean opened;
+
+    public void close() {
+        opened = false;
+    }
+
+    public void open() {
+        opened = true;
+    }
+
+    public void prepare(@NonNull AuthorityDto authority) {
+        this.authority = copyStrategy.copy(authority);
+    }
+
+    public void createAuthorityDocument() {
+        AuthorityDocumentDto document = AuthorityDocumentDto.builder()
+                .id(UUID.randomUUID())
+                .authority(authority)
+                .build();
+
+        authority.getDocuments().add(document);
+    }
+
+    public void removeAuthorityDocument(AuthorityDocumentDto document) {
+        authority.getDocuments().remove(document);
+    }
+
+    public void save() {
+        if (isNumberNotUnique()) {
+            Toasts.showError(messagesBundle.getString("documentNumberAlreadyUsed"));
+            return;
+        }
+
+        if (isAuthorityAlreadyUsed()) {
+            Toasts.showError(messagesBundle.getString("authorityAlreadyUsed"));
+            return;
+        }
+
+        authority.getResponsiblePerson()
+                .getAuthorities()
+                .remove(authority);
+
+        authority.getResponsiblePerson()
+                .getAuthorities()
+                .add(authority);
+
+        Ajax.oncomplete("closeAuthorityEditor()");
+    }
+
+    private boolean isNumberNotUnique() {
+        if (authority.getDocuments().isEmpty()) {
+            return false;
+        }
+
+        Set<DocumentNumber> documentNumbers = new HashSet<>();
+
+        for (AuthorityDocumentDto document : authority.getDocuments()) {
+            DocumentNumber documentNumber = new DocumentNumber(document.getDocumentType(), document.getNumber());
+
+            if (!documentNumbers.add(documentNumber)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean isAuthorityAlreadyUsed() {
+        ResponsiblePersonDto responsiblePerson = authority.getResponsiblePerson();
+
+        return responsiblePerson.getAuthorities()
+                .stream()
+                .filter(a -> !authority.equals(a))
+                .map(AuthorityDto::getPrintedFormAuthority)
+                .anyMatch(t -> t.equals(authority.getPrintedFormAuthority()));
+    }
+
+    public void isValidSinceDate(AuthorityDocumentDto document) {
+        LocalDate updatedSinceDate = document.getSinceDate();
+        LocalDate tillDate = document.getTillDate();
+
+        if ((updatedSinceDate != null && tillDate != null) && updatedSinceDate.isAfter(tillDate)) {
+            Toasts.showError(messagesBundle.getString("invalidAuthorityDocumentSinceDateAfterTill"));
+            document.setSinceDate(null);
+        }
+    }
+
+    public void isValidTillDate(AuthorityDocumentDto document) {
+        LocalDate updatedTillDate = document.getTillDate();
+        LocalDate sinceDate = document.getSinceDate();
+
+        if ((sinceDate != null && updatedTillDate != null) && updatedTillDate.isBefore(sinceDate)) {
+            Toasts.showError(messagesBundle.getString("invalidAuthorityDocumentTillDateBeforeSince"));
+            document.setTillDate(null);
+        }
+    }
+
+    @AllArgsConstructor(access = AccessLevel.PRIVATE)
+    @EqualsAndHashCode
+    private static class DocumentNumber {
+        DocumentType documentType;
+        String number;
+    }
+}

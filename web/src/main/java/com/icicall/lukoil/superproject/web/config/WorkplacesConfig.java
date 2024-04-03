@@ -231,6 +231,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Ответственные лица".
+     */
+    @Bean
+    public Workplace responsiblePersonsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.responsiblePersons")
+                .path("/dictionaries/responsiblePersons.xhtml")
+                .build();
+    }
+
+    /**
      * Отчет "Отгрузки в портах".
      */
     @Bean
