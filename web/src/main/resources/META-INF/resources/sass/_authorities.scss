@@ -1,0 +1,21 @@
+table.authorities-table {
+  thead th, tbody td, tfoot td, tfoot th {
+    &.action, &.image {
+      min-width: 80px;
+      max-width: 80px;
+      width: 80px;
+    }
+
+    &.short-text {
+      min-width: 100px;
+      max-width: 100px;
+      width: 100px;
+    }
+
+    &.date {
+      min-width: 80px;
+      max-width: 80px;
+      width: 80px;
+    }
+  }
+}

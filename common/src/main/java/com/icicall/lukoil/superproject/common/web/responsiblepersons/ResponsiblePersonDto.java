@@ -1,0 +1,38 @@
+package com.icicall.lukoil.superproject.common.web.responsiblepersons;
+
+import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.FieldDefaults;
+
+import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+@Data
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class ResponsiblePersonDto implements Serializable, Identifiable<UUID> {
+    @EqualsAndHashCode.Include
+    UUID id;
+    String login;
+    String lastName;
+    String englishLastName;
+    String name;
+    String englishName;
+    String middleName;
+    CounterpartyDto company;
+    String post;
+    String englishPost;
+    String phone;
+    String email;
+    String referName;
+    @Builder.Default
+    Set<AuthorityDto> authorities = new HashSet<>();
+}

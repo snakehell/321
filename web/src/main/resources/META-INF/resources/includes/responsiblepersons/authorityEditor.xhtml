@@ -1,0 +1,168 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority"
+                       var="PrintedFormAuthority"/>
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType"
+                       var="AuthorityDocument"/>
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                       var="Role"/>
+
+    <div jsf:id="authorityEditor"
+         jsf:rendered="#{authorityEditor.opened}"
+         class="card">
+
+        <div class="card-content">
+            <c:set var="authority" value="#{authorityEditor.authority}"/>
+
+            <div class="card-title">
+                <p:commandLink type="button"
+                               process="responsiblePersonAuthorities"
+                               partialSubmit="true"
+                               update="responsiblePersonAuthorities"
+                               action="#{authorityEditor.close()}"
+                               immediate="true"
+                               class="btn-flat backward-button">
+                    <i class="fa fa-arrow-left"/>
+                </p:commandLink>
+
+                <h:outputText value="#{applicationBundle['authority']}"
+                              styleClass="title"/>
+            </div>
+
+            <div class="editor-block">
+                <div class="row">
+                    <i:selectOneMenu value="#{authority.printedFormAuthority}"
+                                     label="#{applicationBundle['printedFormAuthority']}"
+                                     required="true"
+                                     hideNoSelectionOption="true"
+                                     styleClass="col s12 m6">
+                        <f:selectItem noSelectionOption="true"/>
+                        <f:selectItems value="#{PrintedFormAuthority.values()}"
+                                       var="printedFormAuthority"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, printedFormAuthority)}"/>
+                    </i:selectOneMenu>
+
+                    <i:selectBooleanCheckbox value="#{authority.byDefault}"
+                                             label="#{portalBundle['default']}"
+                                             styleClass="col s12 m6"/>
+
+                    <!--@elvariable id="authorityDocumentIndex" type="java.lang.Integer"-->
+                    <p:dataTable id="authoritiesDocumentsTable"
+                                 value="#{authority.documents}"
+                                 var="document"
+                                 rowIndexVar="authorityDocumentIndex"
+                                 emptyMessage="#{dataTableBundle['noData']}"
+                                 tableStyleClass="if-data-table highlight">
+                        <p:column styleClass="action"
+                                  rendered="#{accessLevels.canWrite()}">
+                            <f:facet name="header">
+                                <p:commandLink action="#{authorityEditor.createAuthorityDocument()}"
+                                               process="@this authoritiesDocumentsTable"
+                                               update="authoritiesDocumentsTable"
+                                               styleClass="btn-flat"
+                                               title="#{portalBundle['create']}">
+                                    <i class="fa fa-plus-circle"/>
+                                </p:commandLink>
+                            </f:facet>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['document']} #{applicationBundle['asterisk']}">
+                            <i:selectOneMenu id="documentType"
+                                             value="#{document.documentType}"
+                                             required="true">
+                                <f:selectItem/>
+                                <f:selectItems value="#{AuthorityDocument.values()}"
+                                               var="authorityDocument"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, authorityDocument)}"/>
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="responsiblePersonForm:responsiblePersonEditor:authoritiesDocumentsTable:#{authorityDocumentIndex}:documentType"
+                                        partialSubmit="true"/>
+                            </i:selectOneMenu>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['documentNumber']} #{applicationBundle['asterisk']}">
+                            <i:inputText id="number"
+                                         value="#{document.number}"
+                                         required="true">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        update="responsiblePersonForm:responsiblePersonEditor:authoritiesDocumentsTable:#{authorityDocumentIndex}:number"
+                                        partialSubmit="true"/>
+                            </i:inputText>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['startDate']}">
+                            <i:datepicker id="startDate"
+                                          label=""
+                                          value="#{document.sinceDate}">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{authorityEditor.isValidSinceDate(document)}"
+                                        update="responsiblePersonForm:responsiblePersonEditor:authoritiesDocumentsTable:#{authorityDocumentIndex}:startDate"
+                                        partialSubmit="true"/>
+                            </i:datepicker>
+                        </p:column>
+
+                        <p:column headerText="#{portalBundle['endDate']}">
+                            <i:datepicker id="endDate"
+                                          label=""
+                                          value="#{document.tillDate}">
+                                <p:ajax event="change"
+                                        process="@this"
+                                        listener="#{authorityEditor.isValidTillDate(document)}"
+                                        update="responsiblePersonForm:responsiblePersonEditor:authoritiesDocumentsTable:#{authorityDocumentIndex}:endDate"
+                                        partialSubmit="true"/>
+                            </i:datepicker>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['ngdonpz']}">
+                            <super:counterpartyMultiChooser id="counterpartiesChooser"
+                                                            value="#{document.counterparties}"
+                                                            roles="#{[Role.NGDO, Role.NPZ]}"/>
+                        </p:column>
+
+                        <p:column styleClass="action">
+                            <p:commandLink action="#{authorityEditor.removeAuthorityDocument(document)}"
+                                           process="@this"
+                                           update="responsiblePersonForm:responsiblePersonEditor:authoritiesDocumentsTable"
+                                           styleClass="btn-flat">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </div>
+            </div>
+
+            <div class="card-action">
+                <p:remoteCommand name="closeAuthorityEditor"
+                                 actionListener="#{authorityEditor.close()}"
+                                 process="@this responsiblePersonAuthorities"
+                                 update="responsiblePersonAuthorities"
+                                 partialSubmit="true"/>
+                <p:commandLink value="#{portalBundle['ok']}"
+                               partialSubmit="true"
+                               process="@this responsiblePersonAuthorities"
+                               action="#{authorityEditor.save()}"
+                               rendered="#{accessLevels.canWrite()}"
+                               styleClass="btn waves-effect waves-light"
+                               update="responsiblePersonAuthorities">
+                </p:commandLink>
+            </div>
+        </div>
+    </div>
+</ui:composition>

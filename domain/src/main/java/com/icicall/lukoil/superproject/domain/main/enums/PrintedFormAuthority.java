@@ -1,0 +1,34 @@
+package com.icicall.lukoil.superproject.domain.main.enums;
+
+public enum PrintedFormAuthority {
+
+    /**
+     * Подписант в транспортном заказе.
+     */
+    TRANSPORTATION_ORDER_SIGNATORY,
+
+    /**
+     * Исполнитель в транспортном заказе.
+     */
+    TRANSPORTATION_ORDER_EXECUTIVE,
+
+    /**
+     * Подписант в подтверждении НПЗ.
+     */
+    REFINERY_CONFIRMATION_SIGNATORY,
+
+    /**
+     * Исполнитель в подтверждении НПЗ.
+     */
+    REFINERY_CONFIRMATION_EXECUTIVE,
+
+    /**
+     * Подписант в погрузочной инструкции.
+     */
+    LOADING_INSTRUCTION_SIGNATORY,
+
+    /**
+     * Адресат в погрузочной инструкции.
+     */
+    LOADING_INSTRUCTION_ADDRESSEE
+}
