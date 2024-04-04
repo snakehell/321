@@ -24,7 +24,6 @@ import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -175,7 +174,7 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
         dto.setCurrencyCode(servicePayment.getCurrency().getCode());
         dto.setQuantityIn(servicePayment.getQuantityIn());
         dto.setQuantityOut(servicePayment.getQuantityOut());
-        dto.setTariff(calcTariff(servicePayment));
+        dto.setTariff(fieldMapper.calcTariff(servicePayment));
         dto.setPaymentSum(servicePayment.getPaymentSum());
         dto.setVat(servicePayment.getTaxSum());
 
@@ -215,19 +214,6 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
                         Objects.equals(s.getTariffSection().getServiceProvider(), orderService.getServiceProvider()))
                 .map(s -> new TariffSectionDto(s.getTariffSection().getCode(), s.getOrdinal().toString()))
                 .collect(Collectors.toList());
-    }
-
-    private BigDecimal calcTariff(ServicePayment servicePayment) {
-        if (servicePayment.getPaymentSum() == null) {
-            return null;
-        }
-
-        BigDecimal quantity = servicePayment.isHeadLossCalculated()
-                ? servicePayment.getQuantityIn()
-                : servicePayment.getQuantityOut();
-
-        return servicePayment.getPaymentSum()
-                .divide(quantity, 2, RoundingMode.HALF_UP);
     }
 
     private Optional<PaymentDocument> findPaymentDocument(Collection<PaymentDocument> paymentDocuments,
