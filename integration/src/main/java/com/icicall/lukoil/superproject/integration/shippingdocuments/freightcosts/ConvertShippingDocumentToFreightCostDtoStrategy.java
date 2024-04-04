@@ -76,7 +76,7 @@ public class ConvertShippingDocumentToFreightCostDtoStrategy implements
         position.setQuantityOut(servicePayment.getQuantityOut()
                 .multiply(completionRate)
                 .setScale(3, RoundingMode.HALF_UP));
-        position.setTariff(calcTariff(servicePayment));
+        position.setTariff(fieldMapper.calcTariff(servicePayment));
         position.setPaymentSum(servicePayment.getPaymentSum());
         position.setVat(servicePayment.getTaxSum());
         if (servicePayment.getTaxRate() != null) {
@@ -89,13 +89,5 @@ public class ConvertShippingDocumentToFreightCostDtoStrategy implements
         position.setDeleted(EntityUtils.resolveDeletedSign(servicePayment.isDeleted() || deletedShippingDocument));
 
         return position;
-    }
-
-    private BigDecimal calcTariff(ServicePayment servicePayment) {
-        if (servicePayment.getPaymentSum() == null) {
-            return null;
-        }
-        return servicePayment.getPaymentSum()
-                .divide(servicePayment.getQuantityIn(), 2, RoundingMode.HALF_UP);
     }
 }

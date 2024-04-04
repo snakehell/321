@@ -5,11 +5,13 @@ import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Comparator;
 import java.util.Optional;
 
@@ -48,5 +50,18 @@ public class ShippingDocumentFieldMapper {
         } else {
             return Optional.ofNullable(shippingDocument.getDestinationPoint());
         }
+    }
+
+    public BigDecimal calcTariff(ServicePayment servicePayment) {
+        if (servicePayment.getPaymentSum() == null) {
+            return null;
+        }
+
+        BigDecimal quantity = servicePayment.isHeadLossCalculated()
+                ? servicePayment.getQuantityIn()
+                : servicePayment.getQuantityOut();
+
+        return servicePayment.getPaymentSum()
+                .divide(quantity, 2, RoundingMode.HALF_UP);
     }
 }
