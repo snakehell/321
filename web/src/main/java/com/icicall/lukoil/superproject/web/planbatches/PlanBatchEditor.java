@@ -383,7 +383,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         if (!isSumChildPlanBatchesValid()) {
-            Toasts.showInfo(messagesBundle.getString("sumRelatedPlanBatchesMassesIsNotEqualToNetMass"));
+            Toasts.showInfo(messagesBundle
+                    .getString("sumRelatedPlanBatchesMassesIsNotEqualToNetMass"), Duration.ofSeconds(7L));
         }
 
         if (isAnyTankerloadPositionMatchPredicate(TankerloadPositionDto::getNetVolume,
