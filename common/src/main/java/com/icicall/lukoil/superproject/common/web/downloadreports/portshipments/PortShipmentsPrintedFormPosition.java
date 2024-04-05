@@ -53,6 +53,10 @@ public class PortShipmentsPrintedFormPosition {
      */
     String unloadPoint;
     /**
+     * Флаг наличия погрузочных инструкций.
+     */
+    boolean hasLoadingInstructions;
+    /**
      * Статус позиций танкерной номинации.
      */
     TankerloadPositionShipmentStatus status;

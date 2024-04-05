@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
+import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTION_UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -40,6 +41,7 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoa
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DESTINATION;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static java.util.stream.Collectors.toList;
@@ -61,6 +63,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
     private static final Field<String> BUYER = field("buyer", String.class);
     private static final Field<String> TANKERLOAD_POSITION_STATUS = field("tankerload_position_status", String.class);
     private static final Field<String> GRADE = field("grade", String.class);
+    private static final Field<String> IDS = field("ids", String.class);
+    private static final Field<Boolean> HAS_LOADING_INSTRUCTIONS = field("has_loading_instructions", Boolean.class);
 
     Jooq jooq;
 
@@ -73,7 +77,12 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, dateForTankerName);
         val statusInfo = buildTankerloadPositionsStatusInfo();
         val gradeInfo = buildGradeInfo();
-        val buyersInfo = buildBuyersInfo();
+        val instructionsInfo = buildInstructionsInfo();
+
+        Field<Boolean> hasLoadingInstructions = field(instructionsInfo.field(IDS).isNotNull());
+        Field<String> destination = when(hasLoadingInstructions,
+                instructionsInfo.field(DESTINATION))
+                .otherwise(UNLOAD_POINTS.DESTINATION);
 
         val query = jooq.create()
                 .select(ROUTE_NODES.ID,
@@ -88,10 +97,11 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                         actualLoadingData.field(MASS_GROSS),
                         actualLoadingData.field(SHIPPED_VOLUME),
                         actualLoadingData.field(BARREL_VOLUME),
-                        UNLOAD_POINTS.DESTINATION,
+                        destination.as(DESTINATION),
+                        hasLoadingInstructions.as(HAS_LOADING_INSTRUCTIONS),
                         statusInfo.field(TANKERLOAD_POSITION_STATUS),
                         gradeInfo.field(GRADE),
-                        buyersInfo.field(BUYER),
+                        instructionsInfo.field(BUYER),
                         actualLoadingData.field(LOADING_DATE_NON_OUTSIDE),
                         TANKERLOADS.FLAG)
                 .from(TANKERLOADS)
@@ -105,7 +115,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .outerApply(tankerName)
                 .outerApply(statusInfo)
                 .outerApply(gradeInfo)
-                .outerApply(buyersInfo)
+                .outerApply(instructionsInfo)
                 .where(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name())
                         .and(TANKERLOADS.DELETED.isFalse())
                         .and(TANKERLOADS.PLAN_BATCH_TILL.between(
@@ -131,7 +141,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 MASS_GROSS,
                 SHIPPED_VOLUME,
                 BARREL_VOLUME,
-                UNLOAD_POINTS.DESTINATION,
+                DESTINATION,
+                HAS_LOADING_INSTRUCTIONS,
                 TANKERLOAD_POSITION_STATUS,
                 GRADE,
                 BUYER,
@@ -168,11 +179,17 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .groupBy(TANKERLOAD_POSITIONS.TANKERLOAD_ID);
     }
 
-    private static Select<? extends Record> buildBuyersInfo() {
-        return select(groupConcatDistinct(concat(COUNTERPARTIES.ENGLISH_NAME)).separator(", ").as(BUYER))
+    private static Select<? extends Record> buildInstructionsInfo() {
+        return select(groupConcatDistinct(LOADING_INSTRUCTIONS.ID).separator(", ").as(IDS),
+                groupConcatDistinct(concat(COUNTERPARTIES.ENGLISH_NAME)).separator(", ").as(BUYER),
+                groupConcatDistinct(UNLOAD_POINTS.DESTINATION).separator(", ").as(DESTINATION))
                 .from(LOADING_INSTRUCTIONS)
                 .join(COUNTERPARTIES)
-                    .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
+                .on(COUNTERPARTIES.ID.eq(LOADING_INSTRUCTIONS.CUSTOMER_ID))
+                .leftJoin(LOADING_INSTRUCTION_UNLOAD_POINTS)
+                .on(LOADING_INSTRUCTION_UNLOAD_POINTS.LOADING_INSTRUCTION_ID.eq(LOADING_INSTRUCTIONS.ID))
+                .leftJoin(UNLOAD_POINTS)
+                .on(LOADING_INSTRUCTION_UNLOAD_POINTS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
                 .where(LOADING_INSTRUCTIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
     }
 
@@ -205,7 +222,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .actualGrossVolume(row.get(MASS_GROSS))
                 .actualNetVolume(row.get(SHIPPED_VOLUME))
                 .actualBarrelVolume(row.get(BARREL_VOLUME))
-                .unloadPoint(row.get(UNLOAD_POINTS.DESTINATION))
+                .unloadPoint(row.get(DESTINATION))
+                .hasLoadingInstructions(row.get(HAS_LOADING_INSTRUCTIONS))
                 .status(row.get(TANKERLOAD_POSITION_STATUS, new TankerloadPositionShipmentStatusConverter()))
                 .grade(row.get(GRADE))
                 .buyer(row.get(BUYER))
