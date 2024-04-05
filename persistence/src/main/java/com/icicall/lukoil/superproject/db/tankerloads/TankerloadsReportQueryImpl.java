@@ -45,6 +45,7 @@ import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoa
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.buildUniqueUserCargoTypeRestrictions;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.DESTINATION;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
@@ -68,7 +69,6 @@ public class TankerloadsReportQueryImpl implements TankerloadsReportQuery {
             "loading_instruction_volume", BigDecimal.class);
     private static final Field<Boolean> HAS_LINKED_POSITIONS = field("has_linked_positions", Boolean.class);
     private static final Field<String> CARGO_NAME = field("cargo_name", String.class);
-    private static final Field<String> DESTINATION = field("destination", String.class);
 
     @Override
     public List<TankerloadReportDto> perform(SearchCriteria searchCriteria) {
