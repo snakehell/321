@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.web.converters.ExternalEncodingDictionary
 import com.icicall.lukoil.superproject.web.converters.ExternalEncodingDictionaryDocumentTypeConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
+import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +38,7 @@ import static java.util.Comparator.nullsLast;
 public class ExternalEncodingDictionaryManager {
 
     final ExternalEncodingDictionaryService externalEncodingDictionaryService;
-    final DataTableContextSorter<ExternalEncodingDictionaryDto> dataTableContextSorter;
+    final DataTableContextSorter dataTableContextSorter;
 
     @Getter
     final Filters filters;
@@ -61,13 +62,12 @@ public class ExternalEncodingDictionaryManager {
     }
 
     private void sortItems() {
-        Consumer<List<ExternalEncodingDictionaryDto>> sorter = items ->
+        final Consumer<List<ExternalEncodingDictionaryDto>> sorter = items ->
                 items.sort(Comparator.comparing(ExternalEncodingDictionaryDto::getDocumentType,
                                 nullsLast(naturalOrder()))
                         .thenComparing(ExternalEncodingDictionaryDto::getDescription, nullsLast(naturalOrder())));
 
-        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.EXTERNAL_ENCODING_DICTIONARY, sorter, items,
-                viewIsCreated);
+        dataTableContextSorter.sort(DataTablePath.EXTERNAL_ENCODING_DICTIONARY, sorter, items, viewIsCreated);
     }
 
     public ExternalEncodingDictionaryDto create() {

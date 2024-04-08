@@ -57,6 +57,7 @@ import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConv
 import com.icicall.lukoil.superproject.web.downloadreports.planbatches.PlanBatchExcelExporter;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
+import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -109,7 +110,7 @@ public class PlanBatchesManager implements Serializable {
     final ShippingDocumentIntegrationService shippingDocumentIntegrationService;
     final ResourceBundle enumsBundle;
     final BusinessOperations businessOperationsKeeper;
-    final DataTableContextSorter<PlanBatchReportDto> dataTableContextSorter;
+    final DataTableContextSorter dataTableContextSorter;
     final CounterpartyService counterpartyService;
     final TransshipmentActPlacementService transshipmentActPlacementService;
     final PlanBatchExcelExporter excelExporter;
@@ -129,6 +130,8 @@ public class PlanBatchesManager implements Serializable {
 
     List<PlanBatchPrintedForm> report = Collections.emptyList();
 
+    boolean viewIsCreated = false;
+
     @PostConstruct
     private void init() {
         resourceOwners = counterpartyService.getAll(CounterpartySearchCriteria.builder()
@@ -138,8 +141,10 @@ public class PlanBatchesManager implements Serializable {
         if (filters.isCargoTypeFilled() && !filters.isPeriodMoreThanYear()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
             fillLabelsForTransportationOrders();
-            sortItems(items);
+            sortItems();
         }
+
+        viewIsCreated = true;
     }
 
     public List<BusinessOperationDto> getBusinessOperations() {
@@ -162,9 +167,9 @@ public class PlanBatchesManager implements Serializable {
     }
 
     private void sortItems() {
-        Consumer<List<PlanBatchReportDto>> sorter = this::sortItems;
+        final Consumer<List<PlanBatchReportDto>> sorter = this::sortItems;
 
-        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.PLAN_BATCHES, sorter, items);
+        dataTableContextSorter.sort(DataTablePath.PLAN_BATCHES, sorter, items, viewIsCreated);
     }
 
     private void sortItems(List<PlanBatchReportDto> list) {

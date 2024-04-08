@@ -1,9 +1,11 @@
 package com.icicall.lukoil.superproject.web.utils;
 
+import com.icicall.ideal.idealfaces.components.datatable.ColumnOrderController;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.primefaces.component.column.Column;
 import org.primefaces.component.datatable.DataTable;
 import org.primefaces.component.datatable.feature.DataTableFeatureKey;
 import org.primefaces.component.datatable.feature.SortFeature;
@@ -11,24 +13,19 @@ import org.springframework.stereotype.Component;
 
 import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 @Component
 @ViewScoped
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class DataTableContextSorter<T> {
+@RequiredArgsConstructor
+public class DataTableContextSorter {
+    ColumnOrderController columnOrderController;
 
-    public void sort(DataTablePath path,
-                     Consumer<List<T>> sorter,
-                     List<T> items) {
-        sort(path, sorter, items, true);
-    }
-
-    public void sort(DataTablePath path,
-                     Consumer<List<T>> sorter,
-                     List<T> items,
-                     boolean viewIsCreated) {
+    public <T> void sort(DataTablePath path, Consumer<List<T>> sorter, List<T> items, boolean viewIsCreated) {
         if (!viewIsCreated) {
             sorter.accept(items);
             return;
@@ -38,6 +35,8 @@ public class DataTableContextSorter<T> {
         DataTable dataTable = (DataTable) facesContext.getViewRoot()
                 .findComponent(path.getDataTableId());
 
+        arrangeColumns(dataTable);
+
         if (dataTable.getActiveSortMeta().isEmpty()) {
             sorter.accept(items);
             return;
@@ -46,19 +45,14 @@ public class DataTableContextSorter<T> {
         sortFeature.sort(facesContext, dataTable);
     }
 
-    @AllArgsConstructor(access = AccessLevel.PRIVATE)
-    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-    @Getter
-    public enum DataTablePath {
-        CARGO_MOVEMENT("cargoMovementForm:cargoMovementWrapper:cargoMovementTable"),
-        EXTERNAL_ENCODING_DICTIONARY("externalEncodingDictionariesForm:"
-                + "externalEncodingDictionariesWrapper:"
-                + "externalEncodingDictionaryTable"),
-        FILES_LOADING("filesLoadingForm:filesLoadingWrapper:filesLoadingTable"),
-        INVENTORIES("inventoriesForm:inventoriesWrapper:inventoriesTable"),
-        PLAN_BATCHES("planBatchesForm:planBatchesWrapper:planBatchesTable"),
-        TANKERLOADS("tankerloadsForm:tankerloadsWrapper:tankerloadsTable");
-
-        String dataTableId;
+    /**
+     * Необходимо для корректного отображения столбцов в таблице с неотображаемыми столбцами (rendered=false).
+     */
+    private void arrangeColumns(@NonNull DataTable dataTable) {
+        if (dataTable.isDraggableColumns()) {
+            dataTable.setColumns(dataTable.getColumns().stream()
+                    .sorted(Comparator.comparing(c -> columnOrderController.getColumnNumber(((Column) c).getId())))
+                    .collect(Collectors.toList()));
+        }
     }
 }

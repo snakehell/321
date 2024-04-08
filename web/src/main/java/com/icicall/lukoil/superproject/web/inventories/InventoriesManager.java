@@ -21,6 +21,7 @@ import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
+import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -53,7 +54,7 @@ import static java.util.Comparator.reverseOrder;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class InventoriesManager implements Serializable {
     final InventoryService inventoryService;
-    final DataTableContextSorter<InventoryReportDto> dataTableContextSorter;
+    final DataTableContextSorter dataTableContextSorter;
     final ResourceBundle messagesBundle;
 
     @Getter
@@ -82,11 +83,11 @@ public class InventoriesManager implements Serializable {
     }
 
     private void sortItems() {
-        Consumer<List<InventoryReportDto>> sorter = items ->
+        final Consumer<List<InventoryReportDto>> sorter = items ->
                 items.sort(Comparator.comparing(InventoryReportDto::getDate, nullsLast(reverseOrder()))
                         .thenComparing(InventoryReportDto::getTransshipmentPointName, nullsLast(naturalOrder())));
 
-        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.INVENTORIES, sorter, items, viewIsCreated);
+        dataTableContextSorter.sort(DataTablePath.INVENTORIES, sorter, items, viewIsCreated);
     }
 
     public InventoryDto create() {

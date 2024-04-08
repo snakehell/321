@@ -53,6 +53,7 @@ import com.icicall.lukoil.superproject.web.converters.TransshipmentStatusesFilte
 import com.icicall.lukoil.superproject.web.downloadreports.CargoMovementExcelExporter;
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
+import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -99,7 +100,7 @@ public class CargoMovementManager implements Serializable {
     final TransshipmentActService transshipmentActService;
     final TransshipmentActValidator transshipmentActValidator;
     final TransshipmentActCopyStrategy copyStrategy;
-    final DataTableContextSorter<CargoMovementReportDto> dataTableContextSorter;
+    final DataTableContextSorter dataTableContextSorter;
     final ResourceBundle messagesBundle;
     final CargoMovementExcelExporter excelExporter;
 
@@ -143,14 +144,14 @@ public class CargoMovementManager implements Serializable {
     }
 
     private void sortItems() {
-        Consumer<List<CargoMovementReportDto>> sorter = items ->
+        final Consumer<List<CargoMovementReportDto>> sorter = items ->
                 items.sort(Comparator.comparing(CargoMovementReportDto::getDate, nullsLast(reverseOrder()))
                         .thenComparing(dto -> dto.getShipmentCondition().getName(), nullsLast(naturalOrder()))
                         .thenComparing(dto -> extractField(dto.getActType(), TransshipmentActTypeDto::getName),
                                 nullsLast(naturalOrder()))
                         .thenComparing(CargoMovementReportDto::getNumber, nullsLast(reverseOrder())));
 
-        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT, sorter, items, viewIsCreated);
+        dataTableContextSorter.sort(DataTablePath.CARGO_MOVEMENT, sorter, items, viewIsCreated);
     }
 
     public void onAllSelected() {
