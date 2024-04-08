@@ -22,6 +22,7 @@ import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
@@ -102,6 +103,7 @@ class TransshipmentActsInfoView {
     protected static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
                                               Table<? extends Record> availableMtrClasses,
                                               Field<String> defaultStatus,
+                                              Function<String, Condition> shipmentsContractConditionBuilder,
                                               Field<String> currentRequestStatus,
                                               Field<Boolean> deleted,
                                               Field<String> marketInfo,
@@ -144,6 +146,12 @@ class TransshipmentActsInfoView {
 
         if (searchCriteria.getOperation() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.OPERATION.eq(searchCriteria.getOperation().name()));
+        }
+
+        if (searchCriteria.getContractNumberTemplate() != null) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getContractNumberTemplate());
+
+            condition = condition.and(shipmentsContractConditionBuilder.apply(pattern));
         }
 
         if (searchCriteria.getSinceDate() != null) {

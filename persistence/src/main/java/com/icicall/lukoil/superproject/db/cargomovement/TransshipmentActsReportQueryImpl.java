@@ -31,6 +31,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
@@ -42,6 +43,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.BARREL;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
@@ -122,6 +124,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<String> STAMP_DATES = field("stamp_dates", String.class);
     private static final Field<LocalDate> MIN_STAMP_DATE = field("min_stamp_date", LocalDate.class);
     private static final Field<LocalDate> MAX_STAMP_DATE = field("max_stamp_date", LocalDate.class);
+    private static final Field<String> SHIPMENTS_CONTRACT = field("shipments_contract", String.class);
 
     Jooq jooq;
 
@@ -202,6 +205,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         positionsInfo.field(MIN_ROUTE_TELEGRAM_NUMBER),
                         positionsInfo.field(MAX_ROUTE_TELEGRAM_NUMBER),
                         positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS),
+                        positionsInfo.field(SHIPMENTS_CONTRACT),
                         field(exists(linkedNextTransshipmentActPositions)).as(HAS_LINKED_DOCUMENTS),
                         deletionInfo.field(DELETED),
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), TRANSSHIPMENT_ACTS.VEHICLE_NUMBER)
@@ -247,6 +251,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
+                        buildShipmentsContractNumberCondition(positionsInfo),
                         currentRequestStatus.field(STATUS),
                         deletionInfo.field(DELETED),
                         positionsInfo.field(MARKETS),
@@ -330,8 +335,18 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .deviation(deviation)
                             .loadingOrders(loadingOrders)
                             .stampDates(stampDates)
+                            .contractNumber(r.get(positionsInfo.field(SHIPMENTS_CONTRACT)))
                             .build();
                 });
+    }
+
+    /**
+     * Данный метод добавлен из-за разницы в фильтрации по полю контракта для печатной формы
+     * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
+     * condition с участием отформатированной для likeIgnoreCase строки pattern.
+     */
+    private Function<String, Condition> buildShipmentsContractNumberCondition(Select<? extends Record> positionsInfo) {
+        return pattern -> positionsInfo.field(SHIPMENTS_CONTRACT).likeIgnoreCase(pattern);
     }
 
     private Select<? extends Record> buildPositionsInfo() {
@@ -353,7 +368,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         .as(PB_ROUTE_TELEGRAM_NUMBERS),
                     groupConcatDistinct(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION)
                         .separator("; ")
-                        .as(CUSTOMS_CARGO_DECLARATIONS))
+                        .as(CUSTOMS_CARGO_DECLARATIONS),
+                    groupConcatDistinct(SHIPMENTS.CONTRACT_NUMBER).separator(", ").as(SHIPMENTS_CONTRACT))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .leftJoin(SHIPMENTS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
@@ -367,7 +383,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
                 .leftJoin(ROUTE_NODES)
                     .on(positionDeparturePointId.eq(ROUTE_NODES.ID))
-                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID));
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()));
     }
 
     private Select<? extends Record> buildLoadingOrdersInfo() {

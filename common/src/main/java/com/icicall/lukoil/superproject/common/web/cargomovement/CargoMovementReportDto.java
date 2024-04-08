@@ -62,6 +62,7 @@ public class CargoMovementReportDto implements Serializable, Identifiable<UUID> 
     BigDecimal deviation;
     LoadingOrdersReportDto loadingOrders;
     StampDatesReportDto stampDates;
+    String contractNumber;
 
     boolean selected;
 

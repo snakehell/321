@@ -22,6 +22,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
@@ -33,6 +34,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
@@ -84,12 +86,14 @@ import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRe
 import static org.jooq.impl.DSL.boolOr;
 import static org.jooq.impl.DSL.castNull;
 import static org.jooq.impl.DSL.coalesce;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.partitionBy;
 import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
@@ -365,6 +369,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
+                        buildShipmentsContractNumberCondition(),
                         currentRequestStatus.field(ACT_INTEGRATION_STATUS),
                         deletionInfo.field(DELETED),
                         SHIPMENTS.SALES_MARKET,
@@ -372,6 +377,21 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         coalesce(transshipmentInfo.field(VOLUME_VALUE), BigDecimal.ZERO)));
 
         return query.fetch(row -> convert(row, cargoTypeConverter, transferStatusConverter));
+    }
+
+    /**
+     * Данный метод добавлен из-за разницы в фильтрации по полю контракта для печатной формы
+     * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
+     * condition с участием отформатированной для likeIgnoreCase строки pattern.
+     */
+    private Function<String, Condition> buildShipmentsContractNumberCondition() {
+        return  pattern -> exists(selectOne()
+                .from(SHIPMENTS)
+                .join(TRANSSHIPMENT_ACT_POSITIONS)
+                .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(SHIPMENTS.CONTRACT_NUMBER.likeIgnoreCase(pattern))
+                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())));
     }
 
     private Field<BigDecimal> getOilDensityAt15Degrees() {
