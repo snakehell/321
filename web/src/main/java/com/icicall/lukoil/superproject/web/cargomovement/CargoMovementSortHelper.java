@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.web.utils;
+package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.LoadingOrdersRep
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.StampDatesReportDto;
+import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -40,7 +41,7 @@ public class CargoMovementSortHelper {
         FacesContext facesContext = FacesContext.getCurrentInstance();
 
         this.cargoMovementDataTable = (DataTable) facesContext.getViewRoot()
-                .findComponent(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT.getDataTableId());
+                .findComponent(DataTablePath.CARGO_MOVEMENT.getDataTableId());
     }
 
     public int sortChildDocuments(ChildDocumentsReportDto item1,
@@ -104,13 +105,13 @@ public class CargoMovementSortHelper {
     @Getter(value = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
     private enum ColumnInfo {
-        ROUTE_TELEGRAM_NUMBER(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT.getDataTableId()
+        ROUTE_TELEGRAM_NUMBER(DataTablePath.CARGO_MOVEMENT.getDataTableId()
                 + ":routeTelegramNumber"),
-        CHILD_DOCUMENT(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT.getDataTableId()
+        CHILD_DOCUMENT(DataTablePath.CARGO_MOVEMENT.getDataTableId()
                 + ":childDocument"),
-        LOADING_ORDER(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT.getDataTableId()
+        LOADING_ORDER(DataTablePath.CARGO_MOVEMENT.getDataTableId()
                 + ":loadingOrder"),
-        STAMP_DATE(DataTableContextSorter.DataTablePath.CARGO_MOVEMENT.getDataTableId()
+        STAMP_DATE(DataTablePath.CARGO_MOVEMENT.getDataTableId()
                 + ":stampDate");
 
         String columnId;

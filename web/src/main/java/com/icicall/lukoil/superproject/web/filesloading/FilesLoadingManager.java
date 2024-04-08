@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.web.converters.DataTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.UploadDocumentEventStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
+import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -55,7 +56,7 @@ public class FilesLoadingManager {
     final UploadDocumentImporter uploadDocumentImporter;
     final ResourceBundle enumsBundle;
     final ResourceBundle portalBundle;
-    final DataTableContextSorter<UploadDocumentEventDto> dataTableContextSorter;
+    final DataTableContextSorter dataTableContextSorter;
 
     @Getter
     final Filters filters;
@@ -68,12 +69,15 @@ public class FilesLoadingManager {
         filters.save();
     }
 
+    /**
+     * Если потребуются перемещаемые колонки в таблице, то необходимо будет отслеживать фазу цикла (viewIsCreated).
+     */
     private void sortItems() {
-        Consumer<List<UploadDocumentEventDto>> sorter = items ->
+        final Consumer<List<UploadDocumentEventDto>> sorter = items ->
                 items.sort(comparing(UploadDocumentEventDto::getUploadTimestamp, nullsLast(reverseOrder()))
                         .thenComparing(UploadDocumentEventDto::getProcessedTimestamp, nullsFirst(reverseOrder())));
 
-        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.FILES_LOADING, sorter, items);
+        dataTableContextSorter.sort(DataTablePath.FILES_LOADING, sorter, items, true);
     }
 
     public void downloadDocument(UploadDocumentEventDto dto) throws IOException {

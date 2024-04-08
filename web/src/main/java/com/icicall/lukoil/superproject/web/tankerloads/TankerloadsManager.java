@@ -34,6 +34,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.L
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
+import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -71,7 +72,7 @@ public class TankerloadsManager implements Serializable {
     final User user;
     final ResourceBundle messagesBundle;
     final UomService uomService;
-    final DataTableContextSorter<TankerloadReportDto> dataTableContextSorter;
+    final DataTableContextSorter dataTableContextSorter;
     final TankerloadOrderPositionSorter orderPositionSorter;
 
     @Getter
@@ -100,12 +101,12 @@ public class TankerloadsManager implements Serializable {
     }
 
     private void sortItems() {
-        Consumer<List<TankerloadReportDto>> sorter = items ->
+        final Consumer<List<TankerloadReportDto>> sorter = items ->
                 items.sort((TankerloadReportDto t1, TankerloadReportDto t2) ->
                         orderPositionSorter.sortOrderPositions(t1.getLoadingOrderPosition(),
                                 t2.getLoadingOrderPosition()));
 
-        dataTableContextSorter.sort(DataTableContextSorter.DataTablePath.TANKERLOADS, sorter, items, viewIsCreated);
+        dataTableContextSorter.sort(DataTablePath.TANKERLOADS, sorter, items, viewIsCreated);
     }
 
     public void onCargoTypeChange() {
