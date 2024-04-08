@@ -135,6 +135,19 @@ public class FilesLoadingManager {
         }
     }
 
+    public void onDataTypeChange() {
+        if (!isDataTemplateAvailable()) {
+            filters.setDataTemplate(null);
+        }
+    }
+
+    public boolean isDataTemplateAvailable() {
+        return filters.getDataType() != null
+                && filters.getDataType() != DataType.TN_MPDOC
+                && filters.getDataType() != DataType.TN_DOP_MP
+                && filters.getDataType() != DataType.TN_TARIFF_CATALOG;
+    }
+
     @Component
     @ViewScoped
     @Getter
@@ -150,6 +163,8 @@ public class FilesLoadingManager {
         WorkplaceFilter<LocalDate> processedToFilter;
         WorkplaceFilter<DataType> dataTypeFilter;
         WorkplaceFilter<Collection<UploadDocumentEventStatus>> eventStatusesFilter;
+        WorkplaceFilter<String>  dataTemplateFilter;
+
 
         String template;
         LocalDate uploadFrom;
@@ -158,6 +173,7 @@ public class FilesLoadingManager {
         LocalDate processedTo;
         DataType dataType;
         List<UploadDocumentEventStatus> eventStatuses;
+        String dataTemplate;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        StringFilterConverter stringFilterConverter,
@@ -182,6 +198,7 @@ public class FilesLoadingManager {
             processedToFilter = WorkplaceFilter.ofLocalDate("processedToFilter");
             dataTypeFilter = new WorkplaceFilter<>("dataTypeFilter", dataTypeFilterConverter);
             eventStatusesFilter = new WorkplaceFilter<>("eventStatusesFilter", eventStatusesFilterConverter);
+            dataTemplateFilter = new WorkplaceFilter<>("dataTemplateFilter", stringFilterConverter);
         }
 
         private void setFiltersValues() {
@@ -199,6 +216,8 @@ public class FilesLoadingManager {
                     .orElse(null);
             eventStatuses = new ArrayList<>(workplaceSettings.getFilterValue(eventStatusesFilter)
                     .orElseGet(ArrayList::new));
+            dataTemplate = workplaceSettings.getFilterValue(dataTemplateFilter)
+                    .orElse(null);
         }
 
         void save() {
@@ -209,6 +228,7 @@ public class FilesLoadingManager {
             workplaceSettings.setFilterValue(processedToFilter, processedTo);
             workplaceSettings.setFilterValue(dataTypeFilter, dataType);
             workplaceSettings.setFilterValue(eventStatusesFilter, eventStatuses);
+            workplaceSettings.setFilterValue(dataTemplateFilter, dataTemplate);
             workplaceSettings.save();
         }
 
@@ -221,6 +241,7 @@ public class FilesLoadingManager {
                     .processedTo(processedTo)
                     .dataType(dataType)
                     .eventStatuses(eventStatuses)
+                    .dataTemplate(strip(dataTemplate))
                     .build();
         }
     }

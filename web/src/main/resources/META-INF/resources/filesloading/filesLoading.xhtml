@@ -73,6 +73,14 @@
                                 <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, filesLoadingManager.filters.dataType)}"
                                               styleClass="value"/>
                             </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty filesLoadingManager.filters.dataTemplate}">
+                                <h:outputText value="#{applicationBundle['dataSearch']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{filesLoadingManager.filters.dataTemplate}"
+                                              styleClass="value"/>
+                            </div>
                         </div>
 
                         <div class="row info-row">
@@ -115,6 +123,11 @@
                                 <f:selectItems value="#{DataType.values()}"
                                                var="dataType"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, dataType)}"/>
+                                <p:ajax event="change"
+                                        partialSubmit="true"
+                                        process="@this"
+                                        listener="#{filesLoadingManager.onDataTypeChange()}"
+                                        update="filesLoadingForm:filesLoadingWrapper:dataTemplateFilter"/>
                             </i:selectOneMenu>
 
                             <i:selectManyMenu value="#{filesLoadingManager.filters.eventStatuses}"
@@ -124,6 +137,14 @@
                                                var="status"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
                             </i:selectManyMenu>
+
+                            <div jsf:id="dataTemplateFilter">
+                                <i:inputText id="dataTemplate"
+                                             value="#{filesLoadingManager.filters.dataTemplate}"
+                                             label="#{applicationBundle['dataSearch']}"
+                                             rendered="#{filesLoadingManager.dataTemplateAvailable}"
+                                             styleClass="col s12 m6 xl12"/>
+                            </div>
                         </div>
                     </f:facet>
 

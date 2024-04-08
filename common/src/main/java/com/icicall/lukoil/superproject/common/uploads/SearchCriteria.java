@@ -16,4 +16,5 @@ public class SearchCriteria {
     LocalDate processedTo;
     DataType dataType;
     List<UploadDocumentEventStatus> eventStatuses;
+    String dataTemplate;
 }
