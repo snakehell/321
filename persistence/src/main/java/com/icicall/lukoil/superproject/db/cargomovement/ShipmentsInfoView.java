@@ -190,6 +190,11 @@ class ShipmentsInfoView {
                     : SHIPMENTS.WEIGHT.eq(receiptValue));
         }
 
+        if (searchCriteria.getContractNumberTemplate() != null) {
+            val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getContractNumberTemplate());
+            condition = condition.and(SHIPMENTS.CONTRACT_NUMBER.likeIgnoreCase(pattern));
+        }
+
         return condition;
     }
 

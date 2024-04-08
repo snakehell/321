@@ -52,4 +52,5 @@ public class CargoMovementSearchCriteria {
     Boolean withDeviations;
     LocalDate shipmentDateSince;
     LocalDate shipmentDateTill;
+    String contractNumberTemplate;
 }

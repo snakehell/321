@@ -73,6 +73,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         SHIPMENT_CONDITIONS.NAME,
                         SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE,
                         SHIPMENTS.WAYBILL_NUMBER,
+                        SHIPMENTS.CONTRACT_NUMBER,
                         SHIPMENTS.SHIPMENT_DATE,
                         availableMtrClasses.field(CARGO_TYPE),
                         MATERIAL_TECHNICAL_RESOURCES.ID,
@@ -146,6 +147,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .childDocuments(childDocuments)
                             .remains(remains)
                             .deviation(deviation)
+                            .contractNumber(r.get(SHIPMENTS.CONTRACT_NUMBER))
                             .build();
                 });
     }

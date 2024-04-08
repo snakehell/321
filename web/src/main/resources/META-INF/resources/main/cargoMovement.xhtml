@@ -176,6 +176,14 @@
                                 <h:outputText value="#{cargoMovementManager.filters.destinationPoint.name}"
                                               styleClass="value"/>
                             </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{not empty cargoMovementManager.filters.contractNumber}">
+                                <h:outputText value="#{applicationBundle['contract']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{cargoMovementManager.filters.contractNumber}"
+                                              styleClass="value"/>
+                            </div>
                         </div>
 
                         <div class="row info-row">
@@ -371,7 +379,9 @@
                                                 cargoMovementForm:cargoMovementWrapper:salesMarketField
                                                 cargoMovementForm:cargoMovementWrapper:toolbarItems
                                                 cargoMovementForm:cargoMovementWrapper:shipmentFields
-                                                cargoMovementForm:cargoMovementWrapper:producerFilter"
+                                                cargoMovementForm:cargoMovementWrapper:producerFilter
+                                                cargoMovementForm:cargoMovementWrapper:contractFilter
+                                                cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
 
@@ -446,6 +456,13 @@
                             <i:inputText label="#{applicationBundle['documentNumberShort']}"
                                          value="#{filters.documentNumber}"
                                          styleClass="col s12 m6 xl12"/>
+
+                            <div jsf:id="contractFilter">
+                                <i:inputText label="#{applicationBundle['contract']}"
+                                             rendered="#{filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                             value="#{filters.contractNumber}"
+                                             styleClass="col s12 m6 xl12"/>
+                            </div>
 
                             <i:inputText label="#{applicationBundle['gtd']}"
                                          value="#{filters.customsCargoDeclaration}"
@@ -1023,6 +1040,15 @@
                                   sortBy="#{item.stampDates}">
                             <h:outputText value="#{item.stampDates.stampDatesInfo}"
                                           escape="false"/>
+                        </p:column>
+
+                        <p:column id="contract"
+                                  headerText="#{applicationBundle['contract']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('contract')}"
+                                  rendered="#{cargoMovementManager.filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                  styleClass="long-text #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.contractNumber}">
+                            <h:outputText value="#{item.contractNumber}"/>
                         </p:column>
                     </p:dataTable>
                     <h:outputScript name="js/datatable-utils.js"/>
