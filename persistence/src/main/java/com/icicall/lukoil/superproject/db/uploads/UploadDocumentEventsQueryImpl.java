@@ -33,7 +33,9 @@ import static com.icicall.lukoil.superproject.db.tables.TnTariffSections.TN_TARI
 import static com.icicall.lukoil.superproject.db.tables.TransshipmentActUploads.TRANSSHIPMENT_ACT_UPLOADS;
 import static com.icicall.lukoil.superproject.db.tables.UploadDocumentContents.UPLOAD_DOCUMENT_CONTENTS;
 import static com.icicall.lukoil.superproject.db.tables.UploadDocumentEvents.UPLOAD_DOCUMENT_EVENTS;
+import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.selectOne;
 
 @Repository
 @Transactional(readOnly = true)
@@ -64,24 +66,6 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
                         UPLOAD_DOCUMENT_EVENTS.SOURCE,
                         UPLOAD_DOCUMENT_EVENTS.SUSPENDED)
                 .from(UPLOAD_DOCUMENT_EVENTS)
-                .leftJoin(UPLOAD_DOCUMENT_CONTENTS)
-                    .on(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID))
-                .leftJoin(TN_ORDERS)
-                    .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_ORDERS.ID))
-                .leftJoin(TN_TARIFF_SECTIONS)
-                    .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_TARIFF_SECTIONS.ID))
-                .leftJoin(TN_SERVICES)
-                    .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_SERVICES.ID))
-                .leftJoin(TN_SERVICE_PAYMENTS)
-                    .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_SERVICE_PAYMENTS.ID))
-                .leftJoin(TN_PAYMENT_ASSIGNMENT_DOCUMENTS)
-                    .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_PAYMENT_ASSIGNMENT_DOCUMENTS.ID))
-                .leftJoin(TN_ROUTE_TELEGRAM_RECEIPTS)
-                    .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_ROUTE_TELEGRAM_RECEIPTS.ID))
-                .leftJoin(TN_ROUTE_TELEGRAM_RECONCILIATIONS)
-                    .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_ROUTE_TELEGRAM_RECONCILIATIONS.ID))
-                .leftJoin(TRANSSHIPMENT_ACT_UPLOADS)
-                    .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TRANSSHIPMENT_ACT_UPLOADS.ID))
                 .where(buildCondition(searchCriteria))
                 .fetch(row -> UploadDocumentEventDto.builder()
                         .id(row.get(UPLOAD_DOCUMENT_EVENTS.ID))
@@ -155,50 +139,99 @@ public class UploadDocumentEventsQueryImpl implements UploadDocumentEventsQuery 
 
         switch (dataType) {
             case TN_ORDERS:
-                condition = TN_ORDERS.ORDERNUM.likeIgnoreCase(dataTemplate)
-                        .or(TN_ORDERS.PAYORDER.likeIgnoreCase(dataTemplate))
-                        .or(TN_ORDERS.NUMMP.likeIgnoreCase(dataTemplate))
-                        .or(TN_ORDERS.STATUS.likeIgnoreCase(dataTemplate));
+                condition = exists(selectOne()
+                        .from(TN_ORDERS)
+                        .join(UPLOAD_DOCUMENT_CONTENTS)
+                                .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_ORDERS.ID))
+                        .where(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID)
+                                .and(TN_ORDERS.ORDERNUM.likeIgnoreCase(dataTemplate)
+                                        .or(TN_ORDERS.PAYORDER.likeIgnoreCase(dataTemplate))
+                                        .or(TN_ORDERS.NUMMP.likeIgnoreCase(dataTemplate))
+                                        .or(TN_ORDERS.STATUS.likeIgnoreCase(dataTemplate)))));
                 break;
 
             case TN_TARIFF_SECTIONS:
-                condition = TN_TARIFF_SECTIONS.AOMNNAME.likeIgnoreCase(dataTemplate)
-                        .or(TN_TARIFF_SECTIONS.SECNAME.likeIgnoreCase(dataTemplate));
+                condition = exists(selectOne()
+                        .from(TN_TARIFF_SECTIONS)
+                        .join(UPLOAD_DOCUMENT_CONTENTS)
+                                .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_TARIFF_SECTIONS.ID))
+                        .where(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID)
+                                .and(TN_TARIFF_SECTIONS.AOMNNAME.likeIgnoreCase(dataTemplate)
+                                        .or(TN_TARIFF_SECTIONS.SECNAME.likeIgnoreCase(dataTemplate)))));
                 break;
 
             case TN_SERVICE:
-                condition = TN_SERVICES.AOMNNAME.likeIgnoreCase(dataTemplate);
+                condition = exists(selectOne()
+                        .from(TN_SERVICES)
+                        .join(UPLOAD_DOCUMENT_CONTENTS)
+                                .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_SERVICES.ID))
+                        .where(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID)
+                                .and(TN_SERVICES.AOMNNAME.likeIgnoreCase(dataTemplate))));
                 break;
 
             case TN_SERVICE_PAYMENTS:
-                condition = TN_SERVICE_PAYMENTS.FINNAME.likeIgnoreCase(dataTemplate);
+                condition = exists(selectOne()
+                        .from(TN_SERVICE_PAYMENTS)
+                        .join(UPLOAD_DOCUMENT_CONTENTS)
+                                .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_SERVICE_PAYMENTS.ID))
+                        .where(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID)
+                                .and(TN_SERVICE_PAYMENTS.FINNAME.likeIgnoreCase(dataTemplate))));
                 break;
 
             case TN_PAYMENT_DOCUMENT:
-                condition = TN_PAYMENT_ASSIGNMENT_DOCUMENTS.ZPPAYNUM.likeIgnoreCase(dataTemplate);
+                condition = exists(selectOne()
+                        .from(TN_PAYMENT_ASSIGNMENT_DOCUMENTS)
+                        .join(UPLOAD_DOCUMENT_CONTENTS)
+                                .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_PAYMENT_ASSIGNMENT_DOCUMENTS.ID))
+                        .where(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID)
+                                .and(TN_PAYMENT_ASSIGNMENT_DOCUMENTS.ZPPAYNUM.likeIgnoreCase(dataTemplate))));
                 break;
 
             case TN_ROUTE_TELEGRAM_RECEIPTS:
-                condition = TN_ROUTE_TELEGRAM_RECEIPTS.ROUTE_TELEGRAM.likeIgnoreCase(dataTemplate)
-                        .or(TN_ROUTE_TELEGRAM_RECEIPTS.RECEIPT_ACT_NUMBER.likeIgnoreCase(dataTemplate));
+                condition = exists(selectOne()
+                        .from(TN_ROUTE_TELEGRAM_RECEIPTS)
+                        .join(UPLOAD_DOCUMENT_CONTENTS)
+                                .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_ROUTE_TELEGRAM_RECEIPTS.ID))
+                        .where(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID)
+                                .and(TN_ROUTE_TELEGRAM_RECEIPTS.ROUTE_TELEGRAM.likeIgnoreCase(dataTemplate)
+                                        .or(TN_ROUTE_TELEGRAM_RECEIPTS.RECEIPT_ACT_NUMBER
+                                                .likeIgnoreCase(dataTemplate)))));
                 break;
 
             case TN_ROUTE_TELEGRAM_RECONCILIATION:
-                condition = TN_ROUTE_TELEGRAM_RECONCILIATIONS.ROUTE_TELEGRAM.likeIgnoreCase(dataTemplate);
+                condition = exists(selectOne()
+                        .from(TN_ROUTE_TELEGRAM_RECONCILIATIONS)
+                        .join(UPLOAD_DOCUMENT_CONTENTS)
+                                .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TN_ROUTE_TELEGRAM_RECONCILIATIONS.ID))
+                        .where(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID)
+                                .and(TN_ROUTE_TELEGRAM_RECONCILIATIONS.ROUTE_TELEGRAM.likeIgnoreCase(dataTemplate))));
                 break;
 
             case TRANSSHIPMENT_ACT_UPLOADS:
-                condition = TRANSSHIPMENT_ACT_UPLOADS.WAYBILL_NUMBER.likeIgnoreCase(dataTemplate)
-                        .or(TRANSSHIPMENT_ACT_UPLOADS.VEHICLE_NUMBER.likeIgnoreCase(dataTemplate))
-                        .or(TRANSSHIPMENT_ACT_UPLOADS.DRAIN_ACT_NUMBER.likeIgnoreCase(dataTemplate))
-                        .or(TRANSSHIPMENT_ACT_UPLOADS.CUSTOMS_CARGO_DECLARATION.likeIgnoreCase(dataTemplate))
-                        .or(TRANSSHIPMENT_ACT_UPLOADS.LOADING_ACT_NUMBER_DATA.likeIgnoreCase(dataTemplate))
-                        .or(TRANSSHIPMENT_ACT_UPLOADS.LOADING_VEHICLE_NUMBER.likeIgnoreCase(dataTemplate));
+                condition = exists(selectOne()
+                        .from(TRANSSHIPMENT_ACT_UPLOADS)
+                        .join(UPLOAD_DOCUMENT_CONTENTS)
+                                .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TRANSSHIPMENT_ACT_UPLOADS.ID))
+                        .where(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID)
+                                .and(TRANSSHIPMENT_ACT_UPLOADS.WAYBILL_NUMBER.likeIgnoreCase(dataTemplate)
+                                        .or(TRANSSHIPMENT_ACT_UPLOADS.VEHICLE_NUMBER.likeIgnoreCase(dataTemplate))
+                                        .or(TRANSSHIPMENT_ACT_UPLOADS.DRAIN_ACT_NUMBER.likeIgnoreCase(dataTemplate))
+                                        .or(TRANSSHIPMENT_ACT_UPLOADS.CUSTOMS_CARGO_DECLARATION
+                                                .likeIgnoreCase(dataTemplate))
+                                        .or(TRANSSHIPMENT_ACT_UPLOADS.LOADING_ACT_NUMBER_DATA
+                                                .likeIgnoreCase(dataTemplate))
+                                        .or(TRANSSHIPMENT_ACT_UPLOADS.LOADING_VEHICLE_NUMBER
+                                                .likeIgnoreCase(dataTemplate)))));
                 break;
 
             case MIGRATION_TRANSSHIPMENT_ACT_UPLOADS:
-                condition = TRANSSHIPMENT_ACT_UPLOADS.CUSTOMS_CARGO_DECLARATION.likeIgnoreCase(dataTemplate)
-                        .or(TRANSSHIPMENT_ACT_UPLOADS.SHIPMENT_CODE.likeIgnoreCase(dataTemplate));
+                condition = exists(selectOne()
+                        .from(TRANSSHIPMENT_ACT_UPLOADS)
+                        .join(UPLOAD_DOCUMENT_CONTENTS)
+                                .on(UPLOAD_DOCUMENT_CONTENTS.ID.eq(TRANSSHIPMENT_ACT_UPLOADS.ID))
+                        .where(UPLOAD_DOCUMENT_CONTENTS.UPLOAD_DOCUMENT_EVENT_ID.eq(UPLOAD_DOCUMENT_EVENTS.ID)
+                                .and(TRANSSHIPMENT_ACT_UPLOADS.CUSTOMS_CARGO_DECLARATION.likeIgnoreCase(dataTemplate)
+                                        .or(TRANSSHIPMENT_ACT_UPLOADS.SHIPMENT_CODE.likeIgnoreCase(dataTemplate)))));
                 break;
 
             default: condition = noCondition();
