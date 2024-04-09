@@ -71,9 +71,12 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.GROSS_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS_BY_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.ERROR;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
@@ -122,11 +125,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
     private static final Field<String> PREVIOUS_ACT_NUMBER = field("PREVIOUS_ACT_NUMBER", String.class);
     private static final Field<LocalDate> PREVIOUS_ACT_DATE = field("PREVIOUS_ACT_DATE", LocalDate.class);
     private static final Field<String> PREVIOUS_ACT_VEHICLE_NUMBER = field("PREVIOUS_ACT_VEHICLE_NUMBER", String.class);
-    private static final Field<BigDecimal> NET_MASS_IN_TONS = field("NET_MASS_IN_TONS", BigDecimal.class);
     private static final Field<String> UOM_CODE = field("UOM_CODE", String.class);
-    private static final Field<BigDecimal> GROSS_MASS_IN_TONS = field("GROSS_MASS_IN_TONS", BigDecimal.class);
-    private static final Field<BigDecimal> NET_MASS_IN_TONS_BY_GOST =
-            field("NET_MASS_IN_TONS_BY_GOST", BigDecimal.class);
     private static final Field<BigDecimal> GROSS_VOLUME_IN_BARRELS = field("GROSS_VOLUME_IN_BARRELS", BigDecimal.class);
     private static final Field<String> SHIPMENT_DOCUMENT_NUMBER = field("SHIPMENT_DOCUMENT_NUMBER", String.class);
     private static final Field<String> VEHICLE_ON_SHIPMENT = field("VEHICLE_ON_SHIPMENT", String.class);

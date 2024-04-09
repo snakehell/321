@@ -24,4 +24,14 @@ public class LocalUserPresentation {
                 .filter(Objects::nonNull)
                 .collect(joining(" "));
     }
+
+    public String getLastNameWithInitials() {
+        String initials = Stream.of(firstName, middleName)
+                .filter(Objects::nonNull)
+                .map(u -> u.charAt(0))
+                .map(Objects::toString)
+                .collect(joining(".", " ", "."));
+
+        return String.format("%s%s", lastName, initials);
+    }
 }

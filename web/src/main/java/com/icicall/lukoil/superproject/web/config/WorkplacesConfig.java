@@ -253,6 +253,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Акт перевода масс".
+     */
+    @Bean
+    public Workplace massTransferAct() {
+        return Workplace.builder()
+                .id("reports.massTransferAct")
+                .path("/reports/masstransferact/massTransferAct.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean

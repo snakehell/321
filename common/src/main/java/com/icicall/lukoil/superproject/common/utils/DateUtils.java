@@ -8,10 +8,12 @@ import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Locale;
+import java.util.ResourceBundle;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT;
 
@@ -69,6 +71,16 @@ public final class DateUtils {
         return Date.from(date.atStartOfDay()
                 .atZone(ZoneId.systemDefault())
                 .toInstant());
+    }
+
+    public static String convertToPrepositionalCase(YearMonth yearMonth) {
+        if (yearMonth == null) {
+            return null;
+        }
+
+        ResourceBundle monthsBundle = ResourceBundle.getBundle("com.icicall.lukoil.superproject.common.Months");
+        String prepositionalCaseMonth = monthsBundle.getString(yearMonth.getMonth().name() + "_prepositional");
+        return prepositionalCaseMonth + " " + yearMonth.getYear();
     }
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
