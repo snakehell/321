@@ -723,7 +723,7 @@ public class CargoMovementManager implements Serializable {
                     .routeTelegrams(routeTelegrams)
                     .vehicleNumbers(vehicleNumbers)
                     .documentNumbers(documentNumbers)
-                    .contractNumberTemplate(StringUtils.strip(contractNumber))
+                    .contractNumberTemplate(strip(contractNumber))
                     .shipmentVehicleNumbers(shipmentVehicleNumbers)
                     .shipmentDocumentNumbers(shipmentDocumentNumbers)
                     .planBatches(planBatches)

@@ -384,7 +384,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
      * condition с участием отформатированной для likeIgnoreCase строки pattern.
      */
     private Function<String, Condition> buildShipmentsContractNumberCondition() {
-        return  pattern -> exists(selectOne()
+        return pattern -> exists(selectOne()
                 .from(SHIPMENTS)
                 .join(TRANSSHIPMENT_ACT_POSITIONS)
                 .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
