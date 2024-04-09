@@ -23,14 +23,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
-import static java.util.stream.Collectors.joining;
 
 @Service
 @Transactional
@@ -54,7 +52,7 @@ public class TransportationOrderPlacementService {
         return planBatches
                 .stream()
                 .sorted(comparing(PlanBatchDto::getCreatedTimestamp, nullsLast(naturalOrder())))
-                .peek(pb -> pb.setExecutive(extractExecutiveInfo(placementConfig.getUserPresentation())))
+                .peek(pb -> pb.setExecutive(placementConfig.getUserPresentation().getLastNameWithInitials()))
                 .map(pb -> buildTransportationOrder(pb, placementConfig))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
@@ -73,7 +71,7 @@ public class TransportationOrderPlacementService {
             PlanBatchDto planBatch,
             TransportationOrderDto lastVersion,
             TransportationOrderPlacementConfig placementConfig) {
-        planBatch.setExecutive(extractExecutiveInfo(placementConfig.getUserPresentation()));
+        planBatch.setExecutive(placementConfig.getUserPresentation().getLastNameWithInitials());
 
         var updatedTransportationOrderWithLastVersion = buildTransportationOrder(planBatch, placementConfig);
 
@@ -270,16 +268,6 @@ public class TransportationOrderPlacementService {
         builtOrder.setPreviousTransportationOrder(lastOrder);
 
         return builtOrder;
-    }
-
-    private String extractExecutiveInfo(LocalUserPresentation currentUser) {
-        String initials = Stream.of(currentUser.getFirstName(), currentUser.getMiddleName())
-                .filter(Objects::nonNull)
-                .map(u -> u.charAt(0))
-                .map(Objects::toString)
-                .collect(joining(".", " ", "."));
-
-        return String.format("%s%s", currentUser.getLastName(), initials);
     }
 
     @Getter

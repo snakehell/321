@@ -30,4 +30,9 @@ public class JooqFields {
     public static final Field<String> TANKER_NAME_ENGLISH = field("tanker_name_english", String.class);
     public static final Field<String> TANKER_NAME_RU = field("tanker_name_ru", String.class);
     public static final Field<String> DESTINATION = field("destination", String.class);
+    public static final Field<BigDecimal> GROSS_MASS_IN_TONS = field("GROSS_MASS_IN_TONS", BigDecimal.class);
+    public static final Field<BigDecimal> NET_MASS_IN_TONS_BY_GOST =
+            field("NET_MASS_IN_TONS_BY_GOST", BigDecimal.class);
+    public static final Field<BigDecimal> NET_MASS_IN_TONS = field("NET_MASS_IN_TONS", BigDecimal.class);
+
 }

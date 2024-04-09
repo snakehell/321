@@ -11,11 +11,7 @@ import org.mapstruct.NullValueMappingStrategy;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import java.math.BigDecimal;
-import java.time.Month;
-import java.time.YearMonth;
-import java.util.ResourceBundle;
 
-import static com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormMapper.MethodNames.CONVERT_DATE_TO_YEAR_MONTH;
 import static com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormMapper.MethodNames.CONVERT_TO_CONFIRMATION_NUMBER;
 import static com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations.RefineryConfirmationPrintedFormMapper.MethodNames.GET_NET_VOLUME;
 import static com.icicall.lukoil.superproject.web.transportationorders.TransportationDocumentNumberBuilder.TransportationDocumentType.REFINERY_CONFIRMATION;
@@ -32,21 +28,12 @@ public abstract class RefineryConfirmationPrintedFormMapper {
     @Mapping(target = "subConsignee", source = "subConsignee.name")
     @Mapping(target = "producer", source = "producer.name")
     @Mapping(target = "shippingMonth",
-            source = "shippingPeriod",
-            qualifiedByName = CONVERT_DATE_TO_YEAR_MONTH)
+            expression = "java(com.icicall.lukoil.superproject.common.utils.DateUtils.convertToPrepositionalCase("
+                    + "order.getShippingPeriod()))")
     @Mapping(target = "netVolume",
             source = "quantity",
             qualifiedByName = GET_NET_VOLUME)
     public abstract RefineryConfirmationPrintedForm mapToPrintedForm(TransportationOrderDto order);
-
-    @Named(CONVERT_DATE_TO_YEAR_MONTH)
-    protected String convertDateToYearMonth(YearMonth shippingPeriod) {
-        Month month = shippingPeriod.getMonth();
-        ResourceBundle monthsBundle = ResourceBundle
-                .getBundle("com.icicall.lukoil.superproject.web.Months");
-        String prepositionalCaseMonth = monthsBundle.getString(month.name() + "_prepositional");
-        return prepositionalCaseMonth + " " + shippingPeriod.getYear();
-    }
 
     @Named(GET_NET_VOLUME)
     protected String getNetVolume(BigDecimal quantity) {
@@ -63,7 +50,6 @@ public abstract class RefineryConfirmationPrintedFormMapper {
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     static final class MethodNames {
-        static final String CONVERT_DATE_TO_YEAR_MONTH = "convertDateToYearMonth";
         static final String GET_NET_VOLUME = "getNetVolume";
         static final String CONVERT_TO_CONFIRMATION_NUMBER = "convertToConfirmationNumber";
     }
