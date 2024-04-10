@@ -2,7 +2,9 @@ package com.icicall.lukoil.superproject.db.uploads;
 
 import com.icicall.lukoil.superproject.application.uploads.UploadDocuments;
 import com.icicall.lukoil.superproject.domain.docs.UploadDocument;
+import com.icicall.lukoil.superproject.domain.docs.UploadDocumentHeader;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
+import java.util.List;
 import java.util.UUID;
 
 @Repository
@@ -42,6 +45,15 @@ public class UploadDocumentsImpl implements UploadDocuments {
         return (Long) entityManager.createQuery(query)
                 .setParameter("headerId", headerId)
                 .getSingleResult() > 0;
+    }
+
+    @Override
+    public List<UploadDocumentHeader> getHeadersByEntityId(@NonNull UUID entityId) {
+        var query = "select udh from UploadDocumentHeader udh where udh.entityId = :entityId";
+
+        return entityManager.createQuery(query, UploadDocumentHeader.class)
+                .setParameter("entityId", entityId)
+                .getResultList();
     }
 
     @Override

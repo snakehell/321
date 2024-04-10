@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.UUID;
 
 @Data
@@ -24,4 +27,9 @@ public class UploadDocumentHeaderDto implements Serializable {
     UploadDocumentState state;
     DataType dataType;
     String username;
+    Instant creationDate;
+
+    public LocalDateTime getCreationDate() {
+        return LocalDateTime.ofInstant(creationDate, ZoneId.systemDefault());
+    }
 }

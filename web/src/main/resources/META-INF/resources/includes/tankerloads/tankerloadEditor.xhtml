@@ -9,6 +9,8 @@
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                        var="CargoType"/>
 
+    <ui:include src="/includes/uploads/simpleDocumentUploaderPopup.xhtml"/>
+
     <h:form id="tankerloadEditorForm">
         <i:editor id="tankerloadEditor"
                   title="#{applicationBundle['tankerload']}"
@@ -38,8 +40,9 @@
                 <p:tab id="loadingInstructionTab"
                        title="#{applicationBundle['loadingInstructions']}"
                        titleStyleClass="tab loadingInstructionTabLink"
-                       rendered="#{tankerload.cargoType eq CargoType.OIL}">
-                    <ui:include src="loadingInstructionTab.xhtml"/>
+                       rendered="#{tankerload.cargoType eq CargoType.OIL
+                                   or tankerload.cargoType eq CargoType.OIL_PRODUCT}">
+                    <ui:include src="loadingInstructions/loadingInstructionTab.xhtml"/>
                 </p:tab>
             </p:tabView>
         </i:editor>

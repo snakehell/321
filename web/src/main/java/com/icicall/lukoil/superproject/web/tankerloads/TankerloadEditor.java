@@ -40,6 +40,7 @@ import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.uploads.UploadDocumentManager;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -98,6 +99,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final CounterpartyService counterpartyService;
     final User user;
     final LoadingInstructionEditor loadingInstructionEditor;
+    final UploadDocumentManager uploadDocumentManager;
     final ResourceBundle applicationBundle;
     final ResourceBundle messagesBundle;
 
@@ -142,6 +144,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
         loadingInstructionEditor.close();
         loadingInstructionsRows.clear();
+        uploadDocumentManager.clearUploadDocuments();
 
         fillActualLoadingData();
         fillVolumes();
@@ -154,6 +157,10 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         if (tankerload.getCargoType() == CargoType.OIL) {
             fillLoadingInstructionsTable();
         }
+
+        if (tankerload.getCargoType() == CargoType.OIL_PRODUCT) {
+            uploadDocumentManager.init(tankerload.getId());
+        }
     }
 
     @Override
@@ -163,7 +170,11 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             saveLoadingInstructions();
         }
         saveRelatedShipments();
-        tankerloadService.save(tankerload, relatedShipmentsToSave);
+        TankerloadDto savedTankerload = tankerloadService.save(tankerload, relatedShipmentsToSave);
+
+        if (tankerload.getCargoType() == CargoType.OIL_PRODUCT) {
+            uploadDocumentManager.saveWithEntityId(savedTankerload.getId());
+        }
     }
 
     private void fillActualLoadingData() {
@@ -521,6 +532,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         loadingInstructionEditor.close();
         loadingInstructionsRows.clear();
         changeTankerAccordingToCargoType();
+        uploadDocumentManager.clearUploadDocuments();
     }
 
     private void changeTankerAccordingToCargoType() {
