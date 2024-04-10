@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentState;
 import com.icicall.lukoil.superproject.domain.docs.UploadDocument;
 import com.icicall.lukoil.superproject.domain.docs.UploadDocumentHeader;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -25,6 +27,14 @@ public class UploadDocumentService {
     @Transactional(readOnly = true)
     public UploadDocumentDto getDocumentDtoByHeaderId(UUID id) {
         return mapDocumentToDto(uploadDocuments.getDocumentByHeader(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UploadDocumentDto> getDocumentsByEntityId(@NonNull UUID entityId) {
+        return uploadDocuments.getHeadersByEntityId(entityId)
+                .stream()
+                .map(this::buildDocumentDtoWithEmptyContent)
+                .collect(Collectors.toList());
     }
 
     public void save(List<UploadDocumentDto> documents) {
@@ -62,10 +72,18 @@ public class UploadDocumentService {
         }
     }
 
+    private UploadDocumentDto buildDocumentDtoWithEmptyContent(UploadDocumentHeader header) {
+        return UploadDocumentDto.builder()
+                .header(mapHeaderToDto(header))
+                .build();
+    }
+
     private UploadDocumentHeaderDto mapHeaderToDto(UploadDocumentHeader header) {
         return UploadDocumentHeaderDto.builder()
                 .id(header.getId())
                 .fileName(header.getFileName())
+                .username(header.getUsername())
+                .creationDate(header.getCreatedDate())
                 .contentType(header.getContentType())
                 .state(UploadDocumentState.UNCHANGED)
                 .build();

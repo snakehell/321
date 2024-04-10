@@ -1,0 +1,31 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+
+    <i:popup id="simpleDocumentUploaderPopup"
+             styleClass="document-uploader-popup"
+             title="#{applicationBundle['documentUploading']}">
+
+        <!--Необходимо разместить форму внутри поп-апа, т.к. <o:inputFile> при ошибке валидации рендерит форму,
+            чтобы отобразить ошибку валидации.
+            При таком рендере в Firefox "ломается" компонент i:popup: после его закрытия не возвращается скролл-->
+        <h:form id="simpleDocumentUploaderPopup"
+                enctype="multipart/form-data">
+
+            <i:inputFile value="#{uploadDocumentManager.file}"
+                         maxSize="#{uploadDocumentManager.maxFileSize}"
+                         styleClass="file-field input-field"/>
+
+            <p:commandLink action="#{uploadDocumentManager.addDocument()}"
+                           value="#{applicationBundle['upload']}"
+                           styleClass="btn waves-effect"
+                           process="@form"
+                           render="@form"
+                           update="@form
+                                   #{uploadDocumentManager.tableId}"
+                           partialSubmit="true"/>
+        </h:form>
+    </i:popup>
+</ui:composition>

@@ -92,13 +92,15 @@ public class TankerloadService {
     }
 
     @Transactional
-    public void save(TankerloadDto tankerload, List<RelatedShipmentDto> relatedShipmentsToSave) {
+    public TankerloadDto save(TankerloadDto tankerload, List<RelatedShipmentDto> relatedShipmentsToSave) {
         processLoadingInstructions(tankerload);
         processTankerloadPositions(tankerload, relatedShipmentsToSave);
 
         saveUnloadPoints(tankerload.getLoadingInstructions());
-        saveTankerload(tankerload);
+        TankerloadDto savedTankerload = tankerloadMapper.mapToDto(saveTankerload(tankerload));
         saveOutsideActs(relatedShipmentsToSave);
+
+        return savedTankerload;
     }
 
     @Transactional
@@ -180,8 +182,8 @@ public class TankerloadService {
                 .forEach(p -> p.setLoadingInstruction(null));
     }
 
-    private void saveTankerload(TankerloadDto tankerload) {
-        tankerloads.add(tankerloadMapper.mapToEntity(tankerload));
+    private Tankerload saveTankerload(TankerloadDto tankerload) {
+        return tankerloads.add(tankerloadMapper.mapToEntity(tankerload));
     }
 
     private void saveOutsideActs(List<RelatedShipmentDto> relatedShipmentsToSave) {
