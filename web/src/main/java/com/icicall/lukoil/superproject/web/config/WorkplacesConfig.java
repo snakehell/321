@@ -264,6 +264,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Танкерные отгрузки".
+     */
+    @Bean
+    public Workplace tankerShipmentsReportWorkplace() {
+        return Workplace.builder()
+                .id("reports.tankerShipments")
+                .path("/reports/tankershipments/tankerShipments.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean
