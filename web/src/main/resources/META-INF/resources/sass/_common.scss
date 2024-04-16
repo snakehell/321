@@ -142,6 +142,11 @@ table {
 
 .info-row {
   margin-bottom: 0;
+
+  .label {
+    font-size: 1rem;
+    color: $label-color;
+  }
 }
 
 .info-row > .col {
