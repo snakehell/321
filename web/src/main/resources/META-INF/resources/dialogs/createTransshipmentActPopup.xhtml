@@ -15,7 +15,7 @@
              title="#{createTransshipmentActPopup.preset
                         ? applicationBundle['createPrimaryDocumentBasedOnChosenRecords']
                         : applicationBundle['createPrimaryDocument']}"
-             styleClass="selection-popup transshipment-act-popup">
+             styleClass="selection-popup">
 
         <h:form id="createTransshipmentActPopupForm">
             <div class="row">
@@ -133,7 +133,7 @@
                                  value="#{createTransshipmentActPopup.ccdRows}"
                                  var="row"
                                  rendered="#{createTransshipmentActPopup.preset and createTransshipmentActPopup.selectedByFifo}"
-                                 tableStyleClass="if-data-table highlight remains-table"
+                                 tableStyleClass="if-data-table highlight"
                                  emptyMessage= "#{dataTableBundle['noData']}">
 
                         <p:column headerText="#{applicationBundle['gtd']}"
@@ -150,7 +150,7 @@
 
                         <p:column id="selected"
                                   headerText="#{applicationBundle['selected']}, #{applicationBundle['tonnShort']}"
-                                  styleClass="short-text selected-mass">
+                                  styleClass="short-text">
                             <i:inputText id="selectedMass"
                                          value="#{row.selectedMass}"
                                          styleClass="col s12">
