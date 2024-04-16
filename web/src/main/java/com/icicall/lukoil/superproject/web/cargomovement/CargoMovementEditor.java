@@ -57,7 +57,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -166,6 +168,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     List<AdditionalDocumentType> availableAdditionalDocumentTypes;
     @Getter
     List<TankerloadPositionDto> generalTankerloadPositions = new ArrayList<>();
+    @Getter
+    Map<String, BigDecimal> customCargoDeclarationVolumes = new HashMap<>();
 
     TransshipmentActPositionEditor positionEditor;
     TransshipmentActValidatorToastResolver toastResolver;
@@ -184,6 +188,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         this.hasLinkedDocuments = transshipmentActService.hasLinkedDocuments(transshipmentAct.getId());
         fillVolumes();
         fillVolumeWeightRecalculationParams();
+        calculateVolumeInCustomCargoDeclarations();
         sortPositions();
         fillAvailableUoms();
         if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT && isSeaShipment()) {
@@ -192,6 +197,26 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         updateGeneralFields();
         fillAvailableAdditionalDocumentTypes();
         positionEditor.close();
+    }
+
+    /**
+     * Метод предоставляет возможность заполнить коллекцию
+     * {@link CargoMovementEditor#getCustomCargoDeclarationVolumes() customCargoDeclarationVolumes},
+     * которая отражает суммарное кол-во объемов позиций акта разбитым по ВГТД.
+     * <br>
+     * Метод вызывается при открытии редактора, сохранении позиции и пометке позиции на удаление.
+     * <br>
+     * Просчет идет в рамках временных таможенных деклараций
+     * (ввиду реализации поля с ГТД, как inputText, подразумевается, что будут вводить данные ВГТД).
+     */
+    private void calculateVolumeInCustomCargoDeclarations() {
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT) {
+            customCargoDeclarationVolumes = activePositionsStream()
+                    .filter(pos -> StringUtils.hasText(pos.getCustomsCargoDeclaration()))
+                    .collect(Collectors.groupingBy(
+                            TransshipmentActPositionDto::getCustomsCargoDeclaration,
+                            Collectors.reducing(BigDecimal.ZERO, pos -> pos.getAmount().getValue(), BigDecimal::add)));
+        }
     }
 
     public void validate() {
@@ -967,6 +992,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void onGeneralCustomsCargoDeclarationChange() {
         updatePositions(p -> p.setCustomsCargoDeclaration(customsCargoDeclaration));
+        calculateVolumeInCustomCargoDeclarations();
     }
 
     public void onGeneralTankerloadPositionChange() {
@@ -1016,6 +1042,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         updateTankerAndTransshipmentPoint();
         countVolumesFromPositions();
         updateBarrelsByOilDensityMassConversionTable();
+        calculateVolumeInCustomCargoDeclarations();
     }
 
     private void updateTankerAndTransshipmentPoint() {

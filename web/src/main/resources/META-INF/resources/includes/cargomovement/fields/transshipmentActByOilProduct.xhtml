@@ -6,6 +6,7 @@
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns:o="http://omnifaces.org/ui"
+                xmlns:of="http://omnifaces.org/functions"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
 
@@ -85,6 +86,7 @@
                     listener="#{cargoMovementEditor.onGeneralCustomsCargoDeclarationChange()}"
                     update="generalGtd
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionsTable
+                            cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:transshipmentActPositionsSummaries
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionGtd"
                     partialSubmit="true"/>
         </i:inputText>
@@ -134,11 +136,28 @@
     <div class="row">
         <div jsf:id="transshipmentActPositions" class="editor-block">
             <div class="row">
-                <div class="info-row">
-                    <div class="col">
-                        <h:outputText value="#{applicationBundle['documentPositions']}: "/>
-                        <h:outputText id="numberOfActPositions"
-                                      value="#{transshipmentAct.positions.size()}"/>
+                <div jsf:id="transshipmentActPositionsSummaries">
+                    <div class="row info-row">
+                        <div class="col s12 m4">
+                            <h:outputText value="#{applicationBundle['documentPositions']}: "
+                                          styleClass="label"/>
+                            <h:outputText id="numberOfActPositions"
+                                          value="#{transshipmentAct.positions.size()}"/>
+                        </div>
+                    </div>
+
+                    <div class="row info-row">
+                        <div class="col s12 m4">
+                            <ui:repeat value="#{cargoMovementEditor.customCargoDeclarationVolumes.entrySet()}"
+                                       var="groupedCcd">
+                                <h:outputText value="#{applicationBundle['gtd']} #{groupedCcd.key}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{groupedCcd.value}">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                                <br/>
+                            </ui:repeat>
+                        </div>
                     </div>
                 </div>
 
@@ -256,6 +275,7 @@
                                        rendered="#{not position.deleted}"
                                        process="@this"
                                        update="positionsTable
+                                               cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:transshipmentActPositionsSummaries
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:material
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:tanker
                                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
