@@ -1,0 +1,97 @@
+package com.icicall.lukoil.superproject.db.downloadreports.tankershipments;
+
+import com.icicall.lukoil.superproject.application.downloadreports.tankershipments.TankerShipmentsPrintedFormQuery;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
+import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipments.TankerShipmentFlatRow;
+import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipments.TankerShipmentsSearchCriteria;
+import com.icicall.lukoil.superproject.db.Jooq;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.NonNull;
+import lombok.experimental.FieldDefaults;
+import lombok.val;
+import org.jooq.Condition;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
+import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+
+@Repository
+@Transactional(readOnly = true)
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TankerShipmentsPrintedFormQueryImpl implements TankerShipmentsPrintedFormQuery {
+
+    Jooq jooq;
+
+    @Override
+    public List<TankerShipmentFlatRow> perform(@NonNull TankerShipmentsSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select(ROUTE_NODES.NAME,
+                        COUNTERPARTIES.NAME,
+                        MATERIAL_TECHNICAL_RESOURCES.NAME,
+                        SHIPMENTS.CONTRACT_NUMBER,
+                        TRANSSHIPMENT_ACTS.DATE,
+                        TRANSSHIPMENT_ACT_POSITIONS.VALUE)
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .join(SHIPMENT_CONDITIONS)
+                    .on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .join(ROUTE_NODES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(ROUTE_NODES.ID))
+                .join(MATERIAL_TECHNICAL_RESOURCES)
+                    .on(MATERIAL_TECHNICAL_RESOURCES.ID.eq(TRANSSHIPMENT_ACTS.MATERIAL_ID))
+                .join(SHIPMENTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .join(COUNTERPARTIES)
+                    .on(SHIPMENTS.REFINERY_ID.eq(COUNTERPARTIES.ID))
+                .where(buildCondition(searchCriteria));
+
+        return query.fetch(record -> TankerShipmentFlatRow.builder()
+                .terminal(record.get(ROUTE_NODES.NAME))
+                .refinery(record.get(COUNTERPARTIES.NAME))
+                .material(record.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
+                .contract(record.get(SHIPMENTS.CONTRACT_NUMBER))
+                .firstMonthDay(convertToDate(record.get(TRANSSHIPMENT_ACTS.DATE).withDayOfMonth(1)))
+                .shipped(record.get(TRANSSHIPMENT_ACT_POSITIONS.VALUE))
+                .build());
+    }
+
+    private Condition buildCondition(@NonNull TankerShipmentsSearchCriteria searchCriteria) {
+        LocalDate dateSince = searchCriteria.getSincePeriod().atDay(1);
+        LocalDate dateTill = searchCriteria.getTillPeriod().atEndOfMonth();
+
+        Condition condition = TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
+                .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
+                .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))
+                .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
+                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+                .and(TRANSSHIPMENT_ACTS.DATE.between(dateSince, dateTill));
+
+        if (searchCriteria.getTerminalId() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_POINT_ID.eq(searchCriteria.getTerminalId()));
+        }
+
+        if (searchCriteria.getRefineryId() != null) {
+            condition = condition.and(SHIPMENTS.REFINERY_ID.eq(searchCriteria.getRefineryId()));
+        }
+
+        return condition;
+    }
+}

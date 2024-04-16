@@ -95,7 +95,9 @@ public final class DateUtils {
         DD("dd"),
         YY("yy"),
         DAY_MONTH("dd.MM"),
-        MONTH_YEAR("MM-yyyy");
+        MONTH_YEAR("MM-yyyy"),
+        MONTH_YEAR_FULL("LLLL yyyy"),
+        MONTH_YEAR_FULL_WITH_UNDERSCORE("LLLL_yyyy");
 
         String pattern;
     }
