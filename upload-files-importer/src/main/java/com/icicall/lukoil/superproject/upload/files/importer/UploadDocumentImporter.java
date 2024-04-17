@@ -48,7 +48,7 @@ public class UploadDocumentImporter {
     UploadDocumentParseProcessor parser;
     UploadDocumentImportProcessor importer;
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T extends UploadDocumentContentDto> Collection<UploadResult.Message> importData(
             UploadDocumentEventDto uploadDocumentEventDto,
             byte[] content) {
