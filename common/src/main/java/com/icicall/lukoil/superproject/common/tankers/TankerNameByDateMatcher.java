@@ -11,7 +11,8 @@ public class TankerNameByDateMatcher {
                                              Function<T, LocalDate> tillDateMap,
                                              LocalDate date) {
         return tankerNames.stream()
-                .filter(tn -> date.compareTo(sinceDateMap.apply(tn)) >= 0 && date.compareTo(tillDateMap.apply(tn)) <= 0)
+                .filter(tn -> date.compareTo(sinceDateMap.apply(tn)) >= 0
+                        && (tillDateMap.apply(tn) == null || date.compareTo(tillDateMap.apply(tn)) <= 0))
                 .findAny();
     }
 }

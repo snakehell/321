@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.tankers;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.util.Toasts;
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
@@ -33,6 +34,7 @@ public class TankerEditor implements EditorController<TankerDto> {
     final TankerService service;
     final TankerTypes tankerTypes;
     final ResourceBundle messagesBundle;
+    final User currentUser;
 
     @Getter
     TankerDto tanker;
@@ -90,7 +92,7 @@ public class TankerEditor implements EditorController<TankerDto> {
     public void save() {
         tanker.setTankerNames(tankerNames);
 
-        service.save(tanker);
+        service.save(tanker, currentUser.getFullName());
     }
 
     public void onTankerTypeChange() {
