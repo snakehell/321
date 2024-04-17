@@ -18,20 +18,21 @@ public enum CargoType {
     /**
      * Нефть.
      */
-    OIL(KsssCodeConstants.CargoTypes.OIL, Division.OIL),
+    OIL(KsssCodeConstants.CargoTypes.OIL, Division.OIL, CargoTypeClassification.MATERIAL),
 
     /**
      * Нефтепродукт.
      */
-    OIL_PRODUCT(KsssCodeConstants.CargoTypes.OIL_PRODUCT, Division.OIL_PRODUCT),
+    OIL_PRODUCT(KsssCodeConstants.CargoTypes.OIL_PRODUCT, Division.OIL_PRODUCT, CargoTypeClassification.PRODUCTS),
 
     /**
      * Газовый конденсат.
      */
-    GAS_CONDENSATE(KsssCodeConstants.CargoTypes.GAS_CONDENSATE, Division.GAS);
+    GAS_CONDENSATE(KsssCodeConstants.CargoTypes.GAS_CONDENSATE, Division.GAS, CargoTypeClassification.MATERIAL);
 
     String code;
     Division division;
+    CargoTypeClassification classification;
 
     public static CargoType getByCode(String code) {
         if (KsssCodeConstants.CargoTypes.OIL.equals(code)) {

@@ -22,6 +22,8 @@
                            var="PlanBatchType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
                            var="CargoType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoTypeClassification"
+                           var="CargoTypeClassification"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                            var="ContractType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.Market"
@@ -64,11 +66,13 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{not empty planBatchesManager.filters.cargoType}">
+                                 jsf:rendered="#{not empty planBatchesManager.filters.cargoTypes}">
                                 <h:outputText value="#{applicationBundle['cargoType']}: "
                                               styleClass="label"/>
-                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchesManager.filters.cargoType)}"
-                                              styleClass="value"/>
+                                <h:outputText value="#{planBatchesManager.filters.cargoTypes}"
+                                              styleClass="value">
+                                    <f:converter binding="#{cargoTypesConverter}"/>
+                                </h:outputText>
                             </div>
 
                             <div class="col s12 m4"
@@ -152,9 +156,7 @@
                                 <h:outputText value="#{applicationBundle['cargo']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.filters.mtrNode.name}"
-                                              cargoType="#{planBatchesManager.filters.cargoType}"
-                                              rendered="#{planBatchesManager.filters.cargoType eq CargoType.GAS_CONDENSATE
-                                                        or planBatchesManager.filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                              rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}"
                                               styleClass="value"/>
                             </div>
 
@@ -163,8 +165,7 @@
                                 <h:outputText value="#{applicationBundle['cargo']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.filters.oilType.name}"
-                                              cargoType="#{planBatchesManager.filters.cargoType}"
-                                              rendered="#{planBatchesManager.filters.cargoType eq CargoType.OIL}"
+                                              rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                               styleClass="value"/>
                             </div>
 
@@ -216,7 +217,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['acceptedGross']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.acceptedGrossVolumeSummary}"
@@ -226,7 +227,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['shippedGross']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.shippedGrossVolumeSummary}"
@@ -236,7 +237,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType != CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
                                 <h:outputText value="#{applicationBundle['acceptedNet']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.acceptedNetVolumeSummary}"
@@ -246,7 +247,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType != CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
                                 <h:outputText value="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.shippedNetVolumeSummary}"
@@ -265,7 +266,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['acceptedNet']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.acceptedNetVolumeSummary}"
@@ -275,7 +276,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['shippedNet']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.shippedNetVolumeSummary}"
@@ -285,7 +286,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType != CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
                                 <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
@@ -295,7 +296,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType != CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}">
                                 <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
@@ -316,7 +317,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly}">
                                 <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
@@ -326,7 +327,7 @@
                             </div>
 
                             <div class="row info-row"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <div class="col s12 m4">
                                     <h:outputText value="#{applicationBundle['acceptedGost']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label"/>
@@ -336,7 +337,8 @@
                                     </h:outputText>
                                 </div>
 
-                                <div class="col s12 m4">
+                                <div class="col s12 m4"
+                                     jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                     <h:outputText value="#{applicationBundle['shippedGost']}, #{applicationBundle['tonnShort']}: "
                                                   styleClass="label"/>
                                     <h:outputText value="#{planBatchesManager.shippedGostVolumeSummary}"
@@ -358,7 +360,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilProductOnly}">
                                 <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
@@ -368,7 +370,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
@@ -378,7 +380,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
@@ -399,7 +401,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['acceptedBarrel']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.acceptedBarrelVolumeSummary}"
@@ -409,7 +411,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['shippedBarrels']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.shippedBarrelVolumeSummary}"
@@ -430,7 +432,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['totalLowerCase']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSummary}"
@@ -440,7 +442,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['totalLowerCase']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.reconciliationActualMassSummary}"
@@ -450,7 +452,7 @@
                             </div>
 
                             <div class="col s12 m4 offset-m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['selectedLowerCase']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.reconciliationRouteTelegramMassSelected}"
@@ -460,7 +462,7 @@
                             </div>
 
                             <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
@@ -534,36 +536,29 @@
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchType)}"/>
                             </i:selectOneMenu>
 
-                            <i:selectOneMenu value="#{filters.cargoType}"
-                                             label="#{applicationBundle['cargoType']}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem/>
-                                <f:selectItems value="#{availableCargoTypes.values}"
-                                               var="cargoType"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
-                                <p:ajax event="change"
-                                        process="@this"
-                                        listener="#{planBatchesManager.onCargoTypeChange()}"
-                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType
-                                                planBatchesForm:planBatchesWrapper:toolbarItems"
-                                        partialSubmit="true"/>
-                            </i:selectOneMenu>
+                            <super:cargoTypeWithClassificationsFilters id="cargoTypeWithClassifications"
+                                                                       classificationValue="#{filters.cargoTypeClassification}"
+                                                                       cargoTypeValue="#{filters.cargoTypes}"
+                                                                       classificationListener="#{planBatchesManager.onCargoTypeClassificationChange()}"
+                                                                       cargoTypeListener="#{planBatchesManager.onCargoTypeChange()}"
+                                                                       update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType
+                                                                               planBatchesForm:planBatchesWrapper:toolbarItems"
+                                                                       styleClass="col s12 m6 xl12"/>
 
                             <div jsf:id="dependentFieldsOnCargoType">
                                 <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
                                                                                   value="#{filters.mtrNode}"
                                                                                   selectOnlyFinalProduct="true"
                                                                                   label="#{applicationBundle['cargo']}"
-                                                                                  cargoType="#{filters.cargoType}"
-                                                                                  rendered="#{filters.cargoType eq CargoType.GAS_CONDENSATE
-                                                                                            or filters.cargoType eq CargoType.OIL_PRODUCT}"
+                                                                                  cargoType="#{filters.cargoTypes.get(0)}"
+                                                                                  rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}"
                                                                                   styleClass="col s12 m6 xl12"/>
 
                                 <i:selectOneMenu id="oilTypeSelectOneMenu"
                                                  value="#{filters.oilType}"
                                                  label="#{applicationBundle['cargo']}"
                                                  converter="#{selectItemsIdentifiableConverter}"
-                                                 rendered="#{filters.cargoType eq CargoType.OIL}"
+                                                 rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                                  styleClass="col s12 m6 xl12">
                                     <f:selectItem itemLabel=""/>
                                     <f:selectItems value="#{oilTypes.values}"
@@ -723,7 +718,7 @@
                                     icon="fa fa-list-ol"
                                     title="#{applicationBundle['unloadMultipleOrder']}"
                                     rendered="#{accessLevels.canWrite()
-                                                and filters.cargoType == CargoType.OIL_PRODUCT
+                                                and planBatchesManager.cargoTypesFilterContainOilProductOnly
                                                 and filters.shippingPeriodType != ShippingPeriodType.PERIOD}"
                                     constrainWidth="false"
                                     handleStyleClass="btn-flat waves-effect">
@@ -744,7 +739,7 @@
 
                         <div jsf:id="createAgentActsItem">
                             <p:commandLink action="#{planBatchesManager.createAgentTransshipmentActs()}"
-                                           rendered="#{accessLevels.canWrite() and filters.cargoType == CargoType.OIL}"
+                                           rendered="#{accessLevels.canWrite() and planBatchesManager.cargoTypesFilterContainOilOnly}"
                                            process="@this"
                                            partialSubmit="true"
                                            styleClass="btn-flat waves-effect"
@@ -1235,7 +1230,7 @@
                                   headerText="#{applicationBundle['acceptedGost']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('gostAcceptedVolume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.acceptedGostVolume}">
                             <h:outputText value="#{item.acceptedGostVolume}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -1246,7 +1241,7 @@
                                   headerText="#{applicationBundle['acceptedGross']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('grossAcceptedVolume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.acceptedGrossVolume}">
                             <h:outputText value="#{item.acceptedGrossVolume}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -1257,7 +1252,7 @@
                                   headerText="#{applicationBundle['acceptedBarrel']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('barrelAcceptedVolume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.acceptedBarrelVolume}">
                             <h:outputText value="#{item.acceptedBarrelVolume}">
                                 <f:converter converterId="super.barrelConverter"/>
@@ -1288,7 +1283,7 @@
                                   headerText="#{applicationBundle['shippedGost']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('gostShippedVolume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.shippedGostVolume}">
                             <h:outputText value="#{item.shippedGostVolume}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -1299,7 +1294,7 @@
                                   headerText="#{applicationBundle['shippedGross']}, #{applicationBundle['tonnShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('grossShippedVolume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.shippedGrossVolume}">
                             <h:outputText value="#{item.shippedGrossVolume}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -1310,7 +1305,7 @@
                                   headerText="#{applicationBundle['shippedBarrels']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('barrelShippedVolume')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.shippedBarrelVolume}">
                             <h:outputText value="#{item.shippedBarrelVolume}">
                                 <f:converter converterId="super.barrelConverter"/>
@@ -1347,7 +1342,7 @@
                                   headerText="#{applicationBundle['reconciliationRouteTelegramStatus']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('reconciliationRouteTelegramStatus')}"
                                   styleClass="image reconciliation-status #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}">
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                             <i class="fa fa-circle #{item.reconciliationRouteTelegramStatus.styleClass}"
                                 jsf:rendered="#{item.transportable and item.reconciliationRouteTelegramMass != null}"/>
                         </p:column>
@@ -1356,8 +1351,8 @@
                                   headerText="#{applicationBundle['reconciliationActualMassStatus']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('reconciliationActualMassStatus')}"
                                   styleClass="image reconciliation-status #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL
-                                              or planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}">
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly
+                                              or planBatchesManager.cargoTypesFilterContainOilProductOnly}">
                             <i class="fa fa-circle #{item.reconciliationActualStatus.styleClass}"
                                 jsf:rendered="#{item.transportable and item.reconciliationActualMass != null}"/>
                         </p:column>
@@ -1366,7 +1361,7 @@
                                   headerText="#{applicationBundle['reconciliationRouteTelegramMass']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('reconciliationRouteTelegramMass')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL}"
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
                                   sortBy="#{item.reconciliationRouteTelegramMass}">
                             <h:outputText value="#{item.reconciliationRouteTelegramMass}">
                                 <f:converter converterId="super.amountConverter"/>
@@ -1377,8 +1372,8 @@
                                   headerText="#{applicationBundle['reconciliationActualMass']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('reconciliationActualMass')}"
                                   styleClass="amount #{columnVisibilityHelper.styleColumn}"
-                                  rendered="#{planBatchesManager.filters.cargoType == CargoType.OIL
-                                              or planBatchesManager.filters.cargoType == CargoType.OIL_PRODUCT}"
+                                  rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly
+                                              or planBatchesManager.cargoTypesFilterContainOilProductOnly}"
                                   sortBy="#{item.reconciliationActualMass}">
                             <h:outputText value="#{item.reconciliationActualMass}">
                                 <f:converter converterId="super.amountConverter"/>

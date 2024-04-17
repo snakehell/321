@@ -17,6 +17,7 @@ import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOperationDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoTypeClassification;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
@@ -39,7 +40,8 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.web.businessoperations.BusinessOperations;
 import com.icicall.lukoil.superproject.web.converters.BusinessOperationsFilterConverter;
-import com.icicall.lukoil.superproject.web.converters.CargoTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.CargoTypeClassificationFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.CargoTypesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.ContractFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartiesFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
@@ -84,6 +86,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.StringJoiner;
 import java.util.UUID;
@@ -114,6 +117,7 @@ public class PlanBatchesManager implements Serializable {
     final CounterpartyService counterpartyService;
     final TransshipmentActPlacementService transshipmentActPlacementService;
     final PlanBatchExcelExporter excelExporter;
+    final AvailableCargoTypes availableCargoTypes;
 
     @Getter
     final Filters filters;
@@ -222,6 +226,20 @@ public class PlanBatchesManager implements Serializable {
 
     }
 
+    public boolean isCargoTypesFilterNotContainOil() {
+        return filters.cargoTypes != null && !filters.cargoTypes.contains(CargoType.OIL);
+    }
+
+    public boolean isCargoTypesFilterContainOilOnly() {
+        return filters.cargoTypes != null
+                && filters.cargoTypes.size() == 1 && filters.cargoTypes.contains(CargoType.OIL);
+    }
+
+    public boolean isCargoTypesFilterContainOilProductOnly() {
+        return filters.cargoTypes != null
+                && filters.cargoTypes.size() == 1 && filters.cargoTypes.contains(CargoType.OIL_PRODUCT);
+    }
+
     private void clickHiddenRedirectOnGeneralInfoTabButton() {
         String clickRedirectButton = "document.getElementsByClassName('generalInfoTabLink')[0].click()";
         Ajax.oncomplete(clickRedirectButton);
@@ -230,6 +248,17 @@ public class PlanBatchesManager implements Serializable {
     public PlanBatchDto copy(Integer id) {
         clickHiddenRedirectOnGeneralInfoTabButton();
         return copyStrategy.copy(planBatchService.get(id));
+    }
+
+    public void onCargoTypeClassificationChange() {
+        List<CargoType> newValue = availableCargoTypes
+                .getValuesByClassification(filters.cargoTypeClassification);
+
+        filters.setCargoTypes(newValue.size() == 1
+                ? newValue
+                : Collections.emptyList());
+
+        onCargoTypeChange();
     }
 
     public void onCargoTypeChange() {
@@ -597,7 +626,8 @@ public class PlanBatchesManager implements Serializable {
 
         WorkplaceFilter<String> templateFilter;
         WorkplaceFilter<PlanBatchType> planBatchTypeFilter;
-        WorkplaceFilter<CargoType> cargoTypeFilter;
+        WorkplaceFilter<CargoTypeClassification> cargoTypeClassificationFilter;
+        WorkplaceFilter<Collection<CargoType>> cargoTypesFilter;
         WorkplaceFilter<MaterialTechnicalResourceNodeDto> mtrNodeFilter;
         WorkplaceFilter<OilTypeDto> oilTypeFilter;
         WorkplaceFilter<CounterpartyDto> producerFilter;
@@ -625,7 +655,8 @@ public class PlanBatchesManager implements Serializable {
         final String userName;
         String template;
         PlanBatchType planBatchType;
-        CargoType cargoType;
+        CargoTypeClassification cargoTypeClassification;
+        List<CargoType> cargoTypes;
         MaterialTechnicalResourceNodeDto mtrNode;
         OilTypeDto oilType;
         CounterpartyDto producer;
@@ -655,7 +686,8 @@ public class PlanBatchesManager implements Serializable {
                        StringFilterConverter stringFilterConverter,
                        ShippingPeriodTypeFilterConverter shippingPeriodTypeFilterConverter,
                        PlanBatchTypeFilterConverter planBatchTypeFilterConverter,
-                       CargoTypeFilterConverter cargoTypeFilterConverter,
+                       CargoTypeClassificationFilterConverter cargoTypeClassificationFilterConverter,
+                       CargoTypesFilterConverter cargoTypesFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                        OilTypeFilterConverter oilTypeFilterConverter,
                        CounterpartyFilterConverter counterpartyFilterConverter,
@@ -676,7 +708,8 @@ public class PlanBatchesManager implements Serializable {
             createFilters(stringFilterConverter,
                     shippingPeriodTypeFilterConverter,
                     planBatchTypeFilterConverter,
-                    cargoTypeFilterConverter,
+                    cargoTypeClassificationFilterConverter,
+                    cargoTypesFilterConverter,
                     mtrNodeFilterConverter,
                     oilTypeFilterConverter,
                     counterpartyFilterConverter,
@@ -696,7 +729,8 @@ public class PlanBatchesManager implements Serializable {
         private void createFilters(StringFilterConverter stringFilterConverter,
                                    ShippingPeriodTypeFilterConverter shippingPeriodTypeFilterConverter,
                                    PlanBatchTypeFilterConverter planBatchTypeFilterConverter,
-                                   CargoTypeFilterConverter cargoTypeFilterConverter,
+                                   CargoTypeClassificationFilterConverter cargoTypeClassificationFilterConverter,
+                                   CargoTypesFilterConverter cargoTypesFilterConverter,
                                    MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
                                    OilTypeFilterConverter oilTypeFilterConverter,
                                    CounterpartyFilterConverter counterpartyFilterConverter,
@@ -712,7 +746,10 @@ public class PlanBatchesManager implements Serializable {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
-            cargoTypeFilter = new WorkplaceFilter<>("cargoTypeFilter", cargoTypeFilterConverter);
+            cargoTypeClassificationFilter
+                    = new WorkplaceFilter<>("cargoTypeClassificationFilter",
+                    cargoTypeClassificationFilterConverter);
+            cargoTypesFilter = new WorkplaceFilter<>("cargoTypesFilter", cargoTypesFilterConverter);
             mtrNodeFilter = new WorkplaceFilter<>("mtrNodeFilter", mtrNodeFilterConverter);
             oilTypeFilter = new WorkplaceFilter<>("oilTypeFilter", oilTypeFilterConverter);
             producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
@@ -746,14 +783,9 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             planBatchType = workplaceSettings.getFilterValue(planBatchTypeFilter)
                     .orElse(null);
-
-            CargoType cargoTypeDefaultValue = availableCargoTypes.getValues()
-                    .stream()
-                    .findFirst()
-                    .orElse(null);
-            cargoType = workplaceSettings.getFilterValue(cargoTypeFilter)
-                    .orElse(cargoTypeDefaultValue);
-
+            cargoTypeClassification = getCargoTypeClassificationValue(availableCargoTypes.getValuesClassifications());
+            cargoTypes = getCargoTypeValue(availableCargoTypes.getValuesByClassification(cargoTypeClassification),
+                    cargoTypeClassification);
             mtrNode = workplaceSettings.getFilterValue(mtrNodeFilter)
                     .orElse(null);
             oilType = workplaceSettings.getFilterValue(oilTypeFilter)
@@ -803,7 +835,8 @@ public class PlanBatchesManager implements Serializable {
         void save() {
             workplaceSettings.setFilterValue(templateFilter, template);
             workplaceSettings.setFilterValue(planBatchTypeFilter, planBatchType);
-            workplaceSettings.setFilterValue(cargoTypeFilter, cargoType);
+            workplaceSettings.setFilterValue(cargoTypeClassificationFilter, cargoTypeClassification);
+            workplaceSettings.setFilterValue(cargoTypesFilter, cargoTypes);
             workplaceSettings.setFilterValue(mtrNodeFilter, mtrNode);
             workplaceSettings.setFilterValue(oilTypeFilter, oilType);
             workplaceSettings.setFilterValue(producerFilter, producer);
@@ -838,7 +871,7 @@ public class PlanBatchesManager implements Serializable {
                     .username(userName)
                     .template(strip(template))
                     .planBatchType(planBatchType)
-                    .cargoType(cargoType)
+                    .cargoTypes(cargoTypes)
                     .mtrNode(mtrNode)
                     .oilType(oilType)
                     .producer(producer)
@@ -865,12 +898,38 @@ public class PlanBatchesManager implements Serializable {
         }
 
         boolean isCargoTypeFilled() {
-            return cargoType != null;
+            return !CollectionUtils.isEmpty(cargoTypes);
         }
 
         boolean isPeriodMoreThanYear() {
             return shippingPeriodType == ShippingPeriodType.PERIOD
                     && ChronoUnit.MONTHS.between(shippingMonthSince, shippingMonthTill) > 11;
+        }
+
+        private CargoTypeClassification getCargoTypeClassificationValue(List<CargoTypeClassification> availableValues) {
+            Optional<CargoTypeClassification> savedValue
+                    = workplaceSettings.getFilterValue(cargoTypeClassificationFilter);
+
+            if (savedValue.isPresent() && availableValues.contains(savedValue.get())) {
+                return savedValue.get();
+            }
+
+            return availableValues.stream()
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        private List<CargoType> getCargoTypeValue(List<CargoType> availableValues,
+                                                  CargoTypeClassification classification) {
+            Optional<Collection<CargoType>> savedValue = workplaceSettings.getFilterValue(cargoTypesFilter);
+
+            if (savedValue.isPresent() && availableValues.containsAll(savedValue.get())) {
+                return new ArrayList<>(savedValue.get());
+            }
+
+            return classification == CargoTypeClassification.PRODUCTS || availableValues.size() == 1
+                    ? availableValues
+                    : null;
         }
 
         String validateFilters() {
