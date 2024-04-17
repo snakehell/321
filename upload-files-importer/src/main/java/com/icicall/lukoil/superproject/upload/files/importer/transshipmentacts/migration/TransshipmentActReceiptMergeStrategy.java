@@ -173,8 +173,10 @@ public class TransshipmentActReceiptMergeStrategy
         Collection<TransshipmentActPosition> positions = dtos.stream()
                 .map(p -> {
                     Optional<Shipment> shipment = shipmentService.find(ShipmentSearchCriteria.builder()
-                            .code(p.getShipmentCode())
-                            .build());
+                                .code(p.getShipmentCode())
+                                .build())
+                            .stream()
+                            .findFirst();
                     if (shipment.isPresent()) {
                         TransshipmentActPosition position = new TransshipmentActPosition();
                         position.setShipment(shipment.get());

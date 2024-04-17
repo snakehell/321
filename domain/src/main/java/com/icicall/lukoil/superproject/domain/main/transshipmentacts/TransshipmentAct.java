@@ -12,7 +12,6 @@ import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.BatchSize;
@@ -56,7 +55,6 @@ import java.util.UUID;
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-@NoArgsConstructor
 public class TransshipmentAct {
 
     private static final int DEFAULT_BATCH_SIZE = 5;
@@ -234,10 +232,6 @@ public class TransshipmentAct {
      */
     @Column(name = "transshipment_from_shipment", nullable = false)
     boolean transshipmentFromShipment = false;
-
-    public TransshipmentAct(Operation operation) {
-        this.operation = operation;
-    }
 
     public void setPositions(Collection<TransshipmentActPosition> positions) {
         this.positions.clear();

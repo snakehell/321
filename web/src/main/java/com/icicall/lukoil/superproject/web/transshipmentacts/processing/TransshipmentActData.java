@@ -7,16 +7,18 @@ import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Value;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
@@ -28,6 +30,8 @@ public class TransshipmentActData {
     boolean enabledFifo;
     @Getter
     Shipment shipment;
+    @Getter
+    List<Shipment> shipments;
     @Getter
     ShipmentCondition shipmentCondition;
     @Getter
@@ -60,8 +64,6 @@ public class TransshipmentActData {
     LocalDate loadingOrderDate;
     @Getter
     String loadingOrderNumber;
-    @Getter
-    TransshipmentAct existedDispatch;
 
     public EntityField<LocalDate> getActDate(Operation operation) {
         if (operation == Operation.RECEIPT) {
@@ -135,6 +137,13 @@ public class TransshipmentActData {
             return new EntityField<>(Fields.loadingAmount, loadingActAmount);
         }
         return EntityField.empty();
+    }
+
+    public String getCustomsCargoDeclaration() {
+        return Optional.ofNullable(dto.getCustomsCargoDeclaration())
+                .map(String::strip)
+                .filter(StringUtils::hasText)
+                .orElse(null);
     }
 
     @Value

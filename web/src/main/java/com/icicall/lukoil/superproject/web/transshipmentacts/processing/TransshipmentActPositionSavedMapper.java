@@ -8,8 +8,8 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositio
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActShortMapper;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedActPosition;
-import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActsData.TransshipmentActPositionSaved;
-import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActsData.TransshipmentActSaved;
+import com.icicall.lukoil.superproject.web.transshipmentacts.processing.UploadAct.TransshipmentActPositionSaved;
+import com.icicall.lukoil.superproject.web.transshipmentacts.processing.UploadAct.TransshipmentActSaved;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 })
 public interface TransshipmentActPositionSavedMapper {
 
-    default List<ProcessedActPosition> map(TransshipmentActsData source,
+    default List<ProcessedActPosition> map(UploadAct source,
                                            Function<Status.Message, String> messageConverter) {
         return source.getSaved()
                 .stream()

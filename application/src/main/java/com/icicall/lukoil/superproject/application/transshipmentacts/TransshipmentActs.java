@@ -64,4 +64,6 @@ public interface TransshipmentActs {
                                                         List<UUID> positionsIdsToExclude);
 
     BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId);
+
+    BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId, UUID shipmentId);
 }

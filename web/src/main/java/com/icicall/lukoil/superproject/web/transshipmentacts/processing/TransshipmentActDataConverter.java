@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.common.utils.Cache;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
@@ -25,15 +26,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.util.Optionals;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 import static com.icicall.lukoil.superproject.domain.main.enums.CargoType.OIL_PRODUCT;
 
 @Component
@@ -82,13 +85,13 @@ public class TransshipmentActDataConverter {
         boolean enabledFifo = Boolean.parseBoolean(dto.getEnabledFifo());
 
         boolean strictSelectionFailed = !enabledFifo
-                && !StringUtils.hasText(dto.getVehicleNumber())
-                && !StringUtils.hasText(dto.getWaybillNumber())
-                && !StringUtils.hasText(dto.getDrainActDate());
+                && StringUtils.isBlank(dto.getVehicleNumber())
+                && StringUtils.isBlank(dto.getWaybillNumber())
+                && StringUtils.isBlank(dto.getDrainActDate());
 
         boolean fifoSelectionFailed = enabledFifo
-                && !StringUtils.hasText(dto.getCustomsCargoDeclaration())
-                && !StringUtils.hasText(dto.getLoadingActDate());
+                && StringUtils.isBlank(dto.getCustomsCargoDeclaration())
+                && StringUtils.isBlank(dto.getLoadingActDate());
 
         if (strictSelectionFailed || fifoSelectionFailed) {
             log.debug("Empty string #{}", dto.getLineNumber());
@@ -120,25 +123,24 @@ public class TransshipmentActDataConverter {
                         .map(String::strip)
                         .flatMap(shipmentConditions::find);
 
-        String customsCargoDeclaration = Optional.ofNullable(dto.getCustomsCargoDeclaration())
-                .map(String::strip)
-                .filter(StringUtils::hasText)
-                .orElse(null);
+        String customsCargoDeclaration = StringUtils.strip(dto.getCustomsCargoDeclaration());
 
-        Optional<Shipment> shipment = shipmentCondition.map(ShipmentCondition::getId)
-                .flatMap(shipmentConditionFilter -> shipmentService.find(
+        List<Shipment> shipments = shipmentCondition.map(ShipmentCondition::getId)
+                .map(shipmentConditionFilter -> shipmentService.find(
                         ShipmentSearchCriteria.builder()
                                 .shippingDocumentNumber(dto.getWaybillNumber())
                                 .vehicleNumber(dto.getVehicleNumber())
                                 .shipmentConditionId(shipmentConditionFilter)
-                                .drainVolumeExist(!StringUtils.hasText(dto.getWaybillNumber()))
-                                .drainDate(StringUtils.hasText(dto.getWaybillNumber())
-                                        ? null
-                                        : drainActDate)
-                                .customsCargoDeclaration(StringUtils.hasText(dto.getWaybillNumber())
-                                        ? null
-                                        : customsCargoDeclaration)
-                                .build()));
+                                .drainVolumeExist(StringUtils.isBlank(dto.getWaybillNumber()))
+                                .drainDate(StringUtils.isBlank(dto.getWaybillNumber())
+                                        ? drainActDate
+                                        : null)
+                                .customsCargoDeclaration(StringUtils.isBlank(dto.getWaybillNumber())
+                                        ? customsCargoDeclaration
+                                        : null)
+                                .build()))
+                .orElse(Collections.emptyList());
+        Optional<Shipment> shipment = shipments.stream().findFirst();
 
         Optional<RouteNode> loadingTransshipmentPoint = Optionals.firstNonEmpty(
                 () -> Optional.ofNullable(strip(dto.getTransshipmentPointCode()))
@@ -148,14 +150,14 @@ public class TransshipmentActDataConverter {
                         .flatMap(ds -> transportHubUnits.find(Pair.of(ds, loadingShipmentCondition.get().getCode()))));
 
         Optional<RouteNode> loadingTransshipmentPointToReceipt = Optional.ofNullable(dto.getTransshipmentPointCode())
-                .map(this::strip)
+                .map(StringUtils::strip)
                 .filter(p -> enabledFifo)
                 .filter(p -> drainShipmentCondition.isPresent())
                 .flatMap(routeNodes::find)
                 .flatMap(p -> transportHubUnits.find(Pair.of(p, drainShipmentCondition.get().getCode())));
 
         Optional<RouteNode> loadingDestinationPoint = Optional.ofNullable(dto.getDestinationPortCode())
-                .map(this::strip)
+                .map(StringUtils::strip)
                 .flatMap(ports::find);
         Optional<MaterialTechnicalResource> loadingMaterial = Optional.ofNullable(strip(dto.getMaterialCode()))
                 .flatMap(materials::find)
@@ -172,6 +174,7 @@ public class TransshipmentActDataConverter {
                 .dto(dto)
                 .enabledFifo(enabledFifo)
                 .shipment(shipment.orElse(null))
+                .shipments(shipments)
                 .shipmentCondition(shipmentCondition.orElse(null))
                 .tonUom(tonUom.orElse(null))
                 .uom(uom.orElse(null))
@@ -195,24 +198,17 @@ public class TransshipmentActDataConverter {
                 .build();
     }
 
-    private String strip(String text) {
-        if (StringUtils.hasText(text)) {
-            return text.strip();
-        }
-        return null;
-    }
-
     //TODO: try replace with regexp?
     private String extractTankerName(TransshipmentActUploadDto dto) {
         return Optionals.firstNonEmpty(
-                () -> Optional.ofNullable(dto.getLoadingVehicleNumber()).map(this::strip),
+                () -> Optional.ofNullable(dto.getLoadingVehicleNumber()).map(StringUtils::strip),
                 () -> Optional.ofNullable(dto.getLoadingActNumberData())
                         .map(s -> s.lastIndexOf("("))
                         .filter(idx -> idx > 0)
                         .map(idx -> dto.getLoadingActNumberData().substring(0, idx))
-                        .map(this::strip),
-                () -> Optional.ofNullable(dto.getLoadingActNumberData()).map(this::strip))
-            .map(this::strip)
+                        .map(StringUtils::strip),
+                () -> Optional.ofNullable(dto.getLoadingActNumberData()).map(StringUtils::strip))
+            .map(StringUtils::strip)
             .map(String::toUpperCase)
             .orElse(null);
     }
@@ -227,7 +223,7 @@ public class TransshipmentActDataConverter {
 
     //TODO: try replace with regexp?
     private String extractConsignmentNumber(TransshipmentActUploadDto dto) {
-        if (!StringUtils.hasText(dto.getLoadingActNumberData())) {
+        if (StringUtils.isBlank(dto.getLoadingActNumberData())) {
             return null;
         }
         int idx = dto.getLoadingActNumberData().lastIndexOf("(");

@@ -37,7 +37,7 @@ public class ShipmentService {
         return shipments.findByCode(code);
     }
 
-    public Optional<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
+    public List<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
         return shipments.find(searchCriteria);
     }
 

@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import lombok.NonNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -14,7 +15,7 @@ public interface Shipments {
 
     Optional<Shipment> findByCode(String code);
 
-    Optional<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria);
+    List<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria);
 
     Collection<Shipment> getAllByTicketCode(String ticketCode);
 
