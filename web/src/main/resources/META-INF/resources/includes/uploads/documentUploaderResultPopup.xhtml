@@ -8,10 +8,16 @@
              title="#{applicationBundle['uploadResult']}">
         <h:form id="uploaderResultsPopupForm">
             <div jsf:id="messages">
-                <ui:repeat value="#{documentUploaderPopupManager.processingMessages}"
-                           var="processingMessage">
-                    <h:outputText value="#{processingMessage.message}"
-                                  styleClass="#{processingMessage.type == 'ERROR' ? 'rejected' : ''}"/><br/>
+                <ui:repeat value="#{documentUploaderPopupManager.uploadResults}"
+                           var="uploadResult">
+                    <h:outputText value="#{uploadResult.fileName}"/><br/>
+
+                    <ui:repeat value="#{uploadResult.processingMessages}"
+                               var="processingMessage">
+                        <h:outputText value="#{processingMessage.message}"
+                                      styleClass="#{processingMessage.type == 'ERROR' ? 'rejected' : ''}"/><br/>
+                    </ui:repeat>
+                    <br/>
                 </ui:repeat>
             </div>
 

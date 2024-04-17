@@ -14,19 +14,20 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
+import org.primefaces.model.file.UploadedFile;
+import org.primefaces.model.file.UploadedFiles;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import javax.servlet.http.Part;
 import java.io.IOException;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.uploads.DataType.MIGRATION_TRANSSHIPMENT_ACT_UPLOADS;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_DOP_MP;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_MPDOC;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ORDERS;
@@ -51,12 +52,12 @@ public class DocumentUploaderPopupManager {
 
     @Getter
     @Setter
-    Part file;
-    @Getter
-    @Setter
     DataType dataType;
     @Getter
-    List<UploadResult.Message> processingMessages;
+    @Setter
+    UploadedFiles files;
+    @Getter
+    List<FileUploadResult> uploadResults;
     List<DataType> availableDataTypes;
 
     public List<DataType> getAvailableDataTypes() {
@@ -69,42 +70,48 @@ public class DocumentUploaderPopupManager {
                     TN_MPDOC,
                     TN_DOP_MP,
                     TN_ROUTE_TELEGRAM_RECEIPTS,
-                    TN_ROUTE_TELEGRAM_RECONCILIATION,
-                    MIGRATION_TRANSSHIPMENT_ACT_UPLOADS);
+                    TN_ROUTE_TELEGRAM_RECONCILIATION);
         }
         return availableDataTypes;
     }
 
     public void upload() {
-        if (file.getSize() > MAX_FILE_SIZE_IN_BYTES) {
+        //TODO: move to xhtml or custom component
+        if (files.getSize() > MAX_FILE_SIZE_IN_BYTES) {
             Toasts.showError(messagesBundle.getString("unableToUploadFileDueToMaxFileSize"));
             return;
         }
 
-        try {
-            UploadDocumentEventDto event = UploadDocumentEventDto.builder()
-                    .fileName(file.getSubmittedFileName())
-                    .contentType(file.getContentType())
-                    .size(file.getSize())
-                    .dataType(dataType)
-                    .uploadUsername(currentUser.getUsername())
-                    .uploadTimestamp(Instant.now().atZone(ZoneId.systemDefault()).toLocalDateTime())
-                    .processedUsername(currentUser.getUsername())
-                    .uploadDocumentHeaderId(UUID.randomUUID())
-                    .source(UploadDocumentEventSource.MANUAL_LOAD)
-                    .build();
+        LocalDateTime uploadTimestamp = Instant.now().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        uploadResults = new ArrayList<>();
 
-            processingMessages = new ArrayList<>();
-            processingMessages.addAll(uploadDocumentImporter.importData(event, file.getInputStream().readAllBytes()));
+        for (UploadedFile file : files.getFiles()) {
+            try {
+                UploadDocumentEventDto event = UploadDocumentEventDto.builder()
+                        .fileName(file.getFileName())
+                        .contentType(file.getContentType())
+                        .size(file.getSize())
+                        .dataType(dataType)
+                        .uploadUsername(currentUser.getUsername())
+                        .uploadTimestamp(uploadTimestamp)
+                        .processedUsername(currentUser.getUsername())
+                        .uploadDocumentHeaderId(UUID.randomUUID())
+                        .source(UploadDocumentEventSource.MANUAL_LOAD)
+                        .build();
 
-            String script = "M.Modal.getInstance(document.getElementById('documentUploaderPopup')).close();";
-
-            filesLoadingManager.update();
-
-            script += "M.Modal.getInstance(document.getElementById('documentUploaderResultPopup')).open();";
-            Ajax.oncomplete(script);
-        } catch (IOException ex) {
-            Toasts.showError(messagesBundle.getString("unableToUploadFile"));
+                List<UploadResult.Message> processingMessages = new ArrayList<>(
+                        uploadDocumentImporter.importData(event, file.getInputStream().readAllBytes()));
+                uploadResults.add(new FileUploadResult(file.getFileName(), processingMessages));
+            } catch (IOException ex) {
+                Toasts.showError(messagesBundle.getString("unableToUploadFile") + " " + file.getFileName());
+            }
         }
+
+        String script = "M.Modal.getInstance(document.getElementById('documentUploaderPopup')).close();";
+
+        filesLoadingManager.update();
+
+        script += "M.Modal.getInstance(document.getElementById('documentUploaderResultPopup')).open();";
+        Ajax.oncomplete(script);
     }
 }

@@ -29,15 +29,17 @@
 
             <div class="file-field input-field">
                 <div class="btn-outlined-neutral">
-                    <h:outputText value="#{applicationBundle['chooseFile']}"/>
-                    <h:inputFile id="file"
-                                 value="#{documentUploaderPopupManager.file}"/>
+                    <h:outputText value="#{applicationBundle['chooseFiles']}"/>
+                    <p:fileUpload id="files"
+                                  value="#{documentUploaderPopupManager.files}"
+                                  mode="simple"
+                                  multiple="true"/>
                 </div>
 
                 <div class="file-path-wrapper">
                     <h:inputText styleClass="file-path validate"/>
                     <h:message id="messageForFile"
-                               for="file"
+                               for="files"
                                styleClass="uploader-error-message"/>
                 </div>
             </div>
