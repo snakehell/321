@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -49,6 +50,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -58,6 +60,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TRANSSHIPMENT_ACT_UPLOADS;
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.isNumeric;
 import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_IN_BYTES;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
@@ -269,18 +272,22 @@ public class TransshipmentActDataProcessingManager {
                 ? transshipmentActPositionsFifoMerging
                 : transshipmentActPositionsMerging;
 
+        Comparator<UploadAct> receiptComparator = getUploadActComparator(Operation.RECEIPT, enabledFifo);
+
         final Collection<UploadAct> receipts = transshipmentActsData.stream()
                 .collect(groupingBy(UploadActGroupKey::buildDrainKey))
                 .entrySet()
                 .stream()
                 .filter(e -> e.getKey().isValid())
                 .map(e -> new UploadAct(e.getKey(), e.getValue(), receiptActs))
-                .sorted(comparing(UploadAct::getPriority, nullsLast(naturalOrder())))
+                .sorted(receiptComparator)
                 .peek(data -> {
                     transshipmentActDataMergeHelper.merge(data, Collections.emptyList());
                     data.getSaved().forEach(act -> statuses.add(act.getImportStatus()));
                 })
                 .collect(toList());
+
+        Comparator<UploadAct> dispatchComparator = getUploadActComparator(Operation.DISPATCH, enabledFifo);
 
         final Collection<UploadAct> dispatches = transshipmentActsData.stream()
                 .collect(groupingBy(UploadActGroupKey::buildLoadKey))
@@ -288,7 +295,7 @@ public class TransshipmentActDataProcessingManager {
                 .stream()
                 .filter(e -> e.getKey().isValid())
                 .map(e -> new UploadAct(e.getKey(), e.getValue(), dispatchActs, receipts))
-                .sorted(comparing(UploadAct::getPriority, nullsLast(naturalOrder())))
+                .sorted(dispatchComparator)
                 .peek(data -> {
                     transshipmentActDataMergeHelper.merge(data, preprocessedPositions);
                     data.getSaved().forEach(act -> statuses.add(act.getImportStatus()));
@@ -323,6 +330,29 @@ public class TransshipmentActDataProcessingManager {
         if (!receiptActs.isEmpty() || !dispatchActs.isEmpty()) {
             savingAvailable = true;
         }
+    }
+
+    private Comparator<UploadAct> getUploadActComparator(Operation operation, boolean enabledFifo) {
+        if (operation == Operation.RECEIPT || !enabledFifo) {
+            return comparing(UploadAct::getPriority, nullsLast(naturalOrder()));
+        }
+        return comparing(UploadAct::getDate, nullsLast(naturalOrder()))
+                .thenComparing(fifoUploadActNumberComparator());
+    }
+
+    private Comparator<UploadAct> fifoUploadActNumberComparator() {
+        return (firstAct, secondAct) -> {
+            String firstActNumber = firstAct.getNumber();
+            String secondActNumber = secondAct.getNumber();
+
+            if (!isNumeric(firstActNumber) && !isNumeric(secondActNumber)) {
+                return firstActNumber.compareTo(secondActNumber);
+            }
+            if (isNumeric(firstActNumber) && isNumeric(secondActNumber)) {
+                return Integer.valueOf(firstActNumber).compareTo(Integer.valueOf(secondActNumber));
+            }
+            return isNumeric(firstActNumber) ? -1 : 1;
+        };
     }
 
     private List<ProcessedActPosition> buildProcessedActPositions(
