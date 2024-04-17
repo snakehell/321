@@ -1,10 +1,9 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.util.CollectionUtils;
 
@@ -16,16 +15,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-@RequiredArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransshipmentActsDataHolder {
-    final Operation operation;
-    final Set<TransshipmentAct> acts;
-
-    private TransshipmentActsDataHolder(Operation operation) {
-        this.operation = operation;
-        acts = new HashSet<>();
-    }
+    final Set<TransshipmentAct> acts = new HashSet<>();
 
     public void addAct(TransshipmentAct transshipmentAct) {
         if (transshipmentAct != null) {
@@ -45,14 +38,6 @@ public class TransshipmentActsDataHolder {
         return acts.stream()
                 .filter(a -> Objects.equals(a.getId(), actId))
                 .findFirst();
-    }
-
-    public TransshipmentAct createEntity() {
-        return new TransshipmentAct(operation);
-    }
-
-    public static TransshipmentActsDataHolder of(Operation operation) {
-        return new TransshipmentActsDataHolder(operation);
     }
 
     public boolean isEmpty() {

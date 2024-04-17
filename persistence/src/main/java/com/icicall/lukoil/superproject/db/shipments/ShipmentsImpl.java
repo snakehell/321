@@ -23,6 +23,7 @@ import org.springframework.util.StringUtils;
 
 import javax.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -41,9 +42,8 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
 import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
-import static org.jooq.impl.DSL.count;
+import static org.jooq.impl.DSL.countDistinct;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
@@ -70,7 +70,7 @@ public class ShipmentsImpl implements Shipments {
     }
 
     @Override
-    public Optional<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
+    public List<Shipment> find(@NonNull ShipmentSearchCriteria searchCriteria) {
         final Field<BigDecimal> loadingVolume = field("loading_volume", BigDecimal.class);
 
         Condition condition = noCondition();
@@ -127,19 +127,38 @@ public class ShipmentsImpl implements Shipments {
                     SHIPMENTS.CCD.equalIgnoreCase(searchCriteria.getCustomsCargoDeclaration().trim()));
         }
 
+        val shipmentDate = field("shipment_date", LocalDate.class);
+        val waybillNumber = field("waybill_number", String.class);
+        val vehicleNumber = field("vehicle_number", String.class);
+        val materialId = field("material_id", UUID.class);
         val numberOfFound = field("number_of_found", Integer.class);
-        val filteredShipmentsByCondition = select(SHIPMENTS.ID.as(ID),
-                    count().over().as(numberOfFound))
+        val filteredShipmentsByCondition = select(
+                    SHIPMENTS.SHIPMENT_DATE.as(shipmentDate),
+                    SHIPMENTS.WAYBILL_NUMBER.as(waybillNumber),
+                    SHIPMENTS.VEHICLE_NUMBER.as(vehicleNumber),
+                    SHIPMENTS.MATERIAL_ID.as(materialId),
+                    countDistinct(SHIPMENTS.CONFIRMED).as(numberOfFound))
                 .from(SHIPMENTS)
-                .where(condition);
+                .where(condition)
+                .groupBy(SHIPMENTS.SHIPMENT_DATE,
+                        SHIPMENTS.WAYBILL_NUMBER,
+                        SHIPMENTS.VEHICLE_NUMBER,
+                        SHIPMENTS.MATERIAL_ID);
 
         val query = jooq.create()
                 .select(SHIPMENTS.asterisk())
                 .from(SHIPMENTS)
-                .join(filteredShipmentsByCondition).on(filteredShipmentsByCondition.field(ID).eq(SHIPMENTS.ID))
+                .join(filteredShipmentsByCondition)
+                    .on(filteredShipmentsByCondition.field(shipmentDate).isNotDistinctFrom(SHIPMENTS.SHIPMENT_DATE)
+                            .and(filteredShipmentsByCondition.field(waybillNumber)
+                                    .isNotDistinctFrom(SHIPMENTS.WAYBILL_NUMBER))
+                            .and(filteredShipmentsByCondition.field(vehicleNumber)
+                                    .isNotDistinctFrom(SHIPMENTS.VEHICLE_NUMBER))
+                            .and(filteredShipmentsByCondition.field(materialId)
+                                    .isNotDistinctFrom(SHIPMENTS.MATERIAL_ID)))
                 .where(filteredShipmentsByCondition.field(numberOfFound).eq(1));
 
-        return jooq.fetchOptional(query, Shipment.class);
+        return jooq.fetch(query, Shipment.class);
     }
 
     private Select<? extends Record> buildTransshipmentInfo(Field<BigDecimal> loadingVolume) {

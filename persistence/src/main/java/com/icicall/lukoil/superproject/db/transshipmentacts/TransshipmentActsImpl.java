@@ -59,6 +59,7 @@ import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectDistinct;
@@ -534,7 +535,14 @@ public class TransshipmentActsImpl implements TransshipmentActs {
 
     @Override
     public BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId) {
-        val nextActs = buildNextActsInfo();
+        return getNextActsAmount(transshipmentActId, null);
+    }
+
+    @Override
+    public BigDecimal getNextActsAmount(@NonNull UUID transshipmentActId, UUID shipmentId) {
+        val nextActs = shipmentId == null
+                ? buildNextActsInfo()
+                : buildNextActsInfo(inline(shipmentId));
         val nextActsAmount = coalesce(nextActs.field(VALUE), BigDecimal.ZERO);
 
         return jooq.create()

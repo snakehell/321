@@ -58,9 +58,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TRANSSHIPMENT_ACT_UPLOADS;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation.DISPATCH;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation.RECEIPT;
 import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_IN_BYTES;
+import static java.util.Comparator.comparing;
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toSet;
@@ -72,7 +73,8 @@ import static java.util.stream.Collectors.toSet;
 public class TransshipmentActDataProcessingManager {
     final UploadDocumentParseProcessor parser;
     final TransshipmentActDataConverter transshipmentActDataConverter;
-    final TransshipmentActDataMergeHelper transshipmentActDataMergeHelper;
+    final TransshipmentActPositionsMerging transshipmentActPositionsMerging;
+    final TransshipmentActPositionsFifoMerging transshipmentActPositionsFifoMerging;
     final TransshipmentActService transshipmentActService;
     final CargoMovementService cargoMovementService;
     final UploadDocumentEventService uploadDocumentEventService;
@@ -108,7 +110,9 @@ public class TransshipmentActDataProcessingManager {
     @Autowired
     public TransshipmentActDataProcessingManager(UploadDocumentParseProcessor parser,
                                                  TransshipmentActDataConverter transshipmentActDataConverter,
-                                                 TransshipmentActDataMergeHelper transshipmentActDataMergeHelper,
+                                                 TransshipmentActPositionsMerging transshipmentActPositionsMerging,
+                                                 TransshipmentActPositionsFifoMerging
+                                                             transshipmentActPositionsFifoMerging,
                                                  UploadConfigurationService uploadConfigurationService,
                                                  TransshipmentActService transshipmentActService,
                                                  CargoMovementService cargoMovementService,
@@ -119,7 +123,8 @@ public class TransshipmentActDataProcessingManager {
                                                              transshipmentActPositionSavedMapper) {
         this.parser = parser;
         this.transshipmentActDataConverter = transshipmentActDataConverter;
-        this.transshipmentActDataMergeHelper = transshipmentActDataMergeHelper;
+        this.transshipmentActPositionsMerging = transshipmentActPositionsMerging;
+        this.transshipmentActPositionsFifoMerging = transshipmentActPositionsFifoMerging;
         this.transshipmentActService = transshipmentActService;
         this.cargoMovementService = cargoMovementService;
         this.uploadDocumentEventService = uploadDocumentEventService;
@@ -183,8 +188,8 @@ public class TransshipmentActDataProcessingManager {
         parsingStatus = null;
         parsingMessages = Collections.emptyList();
         processingStatus = null;
-        receiptActs = TransshipmentActsDataHolder.of(RECEIPT);
-        dispatchActs = TransshipmentActsDataHolder.of(DISPATCH);
+        receiptActs = new TransshipmentActsDataHolder();
+        dispatchActs = new TransshipmentActsDataHolder();
     }
 
     private void uploadFile() {
@@ -260,22 +265,34 @@ public class TransshipmentActDataProcessingManager {
                     .collect(toList()));
         }
 
-        final Collection<TransshipmentActsData> receipts = transshipmentActsData.stream()
-                .collect(groupingBy(ActGroupKey::buildDrainKey, toList()))
+        TransshipmentActDataMerging transshipmentActDataMergeHelper = enabledFifo
+                ? transshipmentActPositionsFifoMerging
+                : transshipmentActPositionsMerging;
+
+        final Collection<UploadAct> receipts = transshipmentActsData.stream()
+                .collect(groupingBy(UploadActGroupKey::buildDrainKey))
                 .entrySet()
                 .stream()
                 .filter(e -> e.getKey().isValid())
-                .map(e -> new TransshipmentActsData(e.getKey(), e.getValue(), receiptActs))
-                .peek(data -> statuses.add(transshipmentActDataMergeHelper.merge(data, Collections.emptyList())))
+                .map(e -> new UploadAct(e.getKey(), e.getValue(), receiptActs))
+                .sorted(comparing(UploadAct::getPriority, nullsLast(naturalOrder())))
+                .peek(data -> {
+                    transshipmentActDataMergeHelper.merge(data, Collections.emptyList());
+                    data.getSaved().forEach(act -> statuses.add(act.getImportStatus()));
+                })
                 .collect(toList());
 
-        final Collection<TransshipmentActsData> dispatches = transshipmentActsData.stream()
-                .collect(groupingBy(ActGroupKey::buildLoadKey, toList()))
+        final Collection<UploadAct> dispatches = transshipmentActsData.stream()
+                .collect(groupingBy(UploadActGroupKey::buildLoadKey))
                 .entrySet()
                 .stream()
                 .filter(e -> e.getKey().isValid())
-                .map(e -> new TransshipmentActsData(e.getKey(), e.getValue(), dispatchActs, receipts))
-                .peek(data -> statuses.add(transshipmentActDataMergeHelper.merge(data, preprocessedPositions)))
+                .map(e -> new UploadAct(e.getKey(), e.getValue(), dispatchActs, receipts))
+                .sorted(comparing(UploadAct::getPriority, nullsLast(naturalOrder())))
+                .peek(data -> {
+                    transshipmentActDataMergeHelper.merge(data, preprocessedPositions);
+                    data.getSaved().forEach(act -> statuses.add(act.getImportStatus()));
+                })
                 .collect(toList());
 
         UploadResult.CollectionBuilder<UUID> importResultBuilder = UploadResult.collectionBuilder();
@@ -309,7 +326,7 @@ public class TransshipmentActDataProcessingManager {
     }
 
     private List<ProcessedActPosition> buildProcessedActPositions(
-            Collection<TransshipmentActsData> transshipmentActData) {
+            Collection<UploadAct> transshipmentActData) {
         return transshipmentActData.stream()
                 .flatMap(i -> {
                     List<ProcessedActPosition> positions =

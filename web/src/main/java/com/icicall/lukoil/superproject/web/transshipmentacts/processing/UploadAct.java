@@ -1,19 +1,19 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
+import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
-import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
-import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.Value;
 import org.springframework.util.CollectionUtils;
@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -32,43 +33,41 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@RequiredArgsConstructor
-public class TransshipmentActsData {
+public class UploadAct {
+    @Getter
+    final Operation operation;
     final String number;
     final LocalDate date;
-    final RouteNode transshipmentPoint;
-    final RouteNode destinationPoint;
-    final MaterialTechnicalResource material;
     final String vehicleNumber;
+    boolean enabledFifo;
     @Getter
     final Collection<TransshipmentActData> transshipmentActData;
     final Map<UUID, UUID> transshipmentActDataMapping;
     final TransshipmentActsDataHolder savingTransshipmentActs;
     //TODO: refactor
     final Collection<TransshipmentAct> foundTransshipmentActs;
-    final Collection<TransshipmentActsData> previousActsData;
+    final Collection<UploadAct> previousActsData;
     @Getter
     List<TransshipmentActSaved> saved = new ArrayList<>();
     @Getter
     @Setter
     Status<TransshipmentAct> importStatus;
 
-    public TransshipmentActsData(ActGroupKey actGroup,
-                                 Collection<TransshipmentActData> transshipmentActData,
-                                 TransshipmentActsDataHolder savingTransshipmentActs) {
+    UploadAct(UploadActGroupKey actGroup,
+                     Collection<TransshipmentActData> transshipmentActData,
+                     TransshipmentActsDataHolder savingTransshipmentActs) {
         this(actGroup, transshipmentActData, savingTransshipmentActs, Collections.emptyList());
     }
 
-    public TransshipmentActsData(ActGroupKey actGroup,
-                                 Collection<TransshipmentActData> transshipmentActData,
-                                 TransshipmentActsDataHolder savingTransshipmentActs,
-                                 Collection<TransshipmentActsData> previousActsData) {
+    UploadAct(UploadActGroupKey actGroup,
+                     Collection<TransshipmentActData> transshipmentActData,
+                     TransshipmentActsDataHolder savingTransshipmentActs,
+                     Collection<UploadAct> previousActsData) {
+        operation = actGroup.getOperation();
         number = actGroup.getNumber();
         date = actGroup.getDate();
-        transshipmentPoint = actGroup.getTransshipmentPoint();
-        destinationPoint = actGroup.getDestinationPoint();
-        material = actGroup.getMaterial();
         vehicleNumber = actGroup.getVehicleNumber();
+        enabledFifo = actGroup.isEnabledFifo();
 
         this.transshipmentActData = transshipmentActData;
         this.savingTransshipmentActs = savingTransshipmentActs;
@@ -77,17 +76,22 @@ public class TransshipmentActsData {
         transshipmentActDataMapping = new HashMap<>();
     }
 
-    public TransshipmentAct create() {
-        return savingTransshipmentActs.createEntity();
+    TransshipmentAct create() {
+        TransshipmentAct act = new TransshipmentAct();
+
+        act.setOperation(operation);
+        act.setCargoType(CargoType.OIL_PRODUCT);
+
+        return act;
     }
 
-    public boolean isPreviousActsDataExists(UUID id) {
+    boolean isPreviousActsDataExists(UUID id) {
         return !CollectionUtils.isEmpty(previousActsData)
                 && previousActsData.stream()
                     .anyMatch(prev -> prev.containDto(id));
     }
 
-    public Optional<TransshipmentAct> findPreviousAct(UUID id) {
+    Optional<TransshipmentAct> findPreviousAct(UUID id) {
         if (CollectionUtils.isEmpty(previousActsData)) {
             return Optional.empty();
         }
@@ -97,21 +101,21 @@ public class TransshipmentActsData {
                 .map(data -> data.getTransshipmentAct(id));
     }
 
-    public void failed(UUID id) {
+    void failed(UUID id) {
         transshipmentActDataMapping.put(id, null);
     }
 
-    public void addUpdatedAct(UUID id, TransshipmentAct transshipmentAct) {
+    void addUpdatedAct(UUID id, TransshipmentAct transshipmentAct) {
         transshipmentActDataMapping.put(id, transshipmentAct.getId());
         savingTransshipmentActs.addAct(transshipmentAct);
     }
 
-    public void addFoundAct(UUID id, TransshipmentAct transshipmentAct) {
+    void addFoundAct(UUID id, TransshipmentAct transshipmentAct) {
         transshipmentActDataMapping.put(id, transshipmentAct.getId());
         foundTransshipmentActs.add(transshipmentAct);
     }
 
-    public TransshipmentActSaved addSaved(TransshipmentActSaved saved) {
+    TransshipmentActSaved addSaved(TransshipmentActSaved saved) {
         return this.saved.stream()
                 .filter(p -> Objects.equals(p.getId(), saved.getId()))
                 .findFirst()
@@ -121,9 +125,13 @@ public class TransshipmentActsData {
                 });
     }
 
-    public boolean isPositionImportFailed() {
-        return saved.stream()
-                .anyMatch(TransshipmentActSaved::isImportFailed);
+    Integer getPriority() {
+        return transshipmentActData.stream()
+                .map(TransshipmentActData::getDto)
+                .map(TransshipmentActUploadDto::getLineNumber)
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .orElse(null);
     }
 
     private TransshipmentAct getTransshipmentAct(UUID id) {
@@ -153,6 +161,11 @@ public class TransshipmentActsData {
                 .collect(Collectors.toList());
     }
 
+    void allFailed() {
+        transshipmentActDataMapping.entrySet()
+                .forEach(e -> e.setValue(null));
+    }
+
     @Getter
     @EqualsAndHashCode(onlyExplicitlyIncluded = true)
     public static class TransshipmentActSaved {
@@ -160,30 +173,40 @@ public class TransshipmentActsData {
         Action action;
         @EqualsAndHashCode.Include
         UUID id;
-        String number;
-        LocalDate date;
+        TransshipmentAct transshipmentAct;
         List<TransshipmentActPositionSaved> positions = new ArrayList<>();
         @Setter
         Status.Builder<TransshipmentAct> importStatusBuilder = Status.builder();
 
-        public TransshipmentActSaved(TransshipmentAct act) {
+        TransshipmentActSaved(TransshipmentAct act) {
             id = act.getId();
-            number = act.getNumber();
-            date = act.getDate();
+            transshipmentAct = act;
+        }
+
+        Status<TransshipmentAct> getImportStatus() {
+            return importStatusBuilder.build();
+        }
+
+        void addPosition(TransshipmentActPositionSaved positionSaved) {
+            if (!positions.contains(positionSaved)) {
+                positions.add(positionSaved);
+            }
+        }
+
+        public String getNumber() {
+            return transshipmentAct != null
+                    ? transshipmentAct.getNumber()
+                    : null;
+        }
+
+        public LocalDate getDate() {
+            return transshipmentAct != null
+                    ? transshipmentAct.getDate()
+                    : null;
         }
 
         public boolean isImportFailed() {
             return importStatusBuilder.hasErrors();
-        }
-
-        public Status<TransshipmentAct> getImportStatus() {
-            return importStatusBuilder.build();
-        }
-
-        public void addPosition(TransshipmentActPositionSaved positionSaved) {
-            if (!positions.contains(positionSaved)) {
-                positions.add(positionSaved);
-            }
         }
     }
 
@@ -202,17 +225,25 @@ public class TransshipmentActsData {
         String customsCargoDeclaration;
         String previousActNumber;
         LocalDate previousActDate;
+        TransshipmentActPosition transshipmentActPosition;
 
-        public TransshipmentActPositionSaved(TransshipmentActPosition position,
+        TransshipmentActPositionSaved(TransshipmentActPosition position,
                                              String customsCargoDeclaration,
                                              TransshipmentAct previousTransshipmentAct) {
+            this(position, customsCargoDeclaration, previousTransshipmentAct, position.getAmount().getValue());
+        }
+
+        TransshipmentActPositionSaved(TransshipmentActPosition position,
+                                             String customsCargoDeclaration,
+                                             TransshipmentAct previousTransshipmentAct,
+                                             BigDecimal value) {
             id = position.getId();
             shipment = position.getShipment();
             containerNumber = position.getContainerNumber();
             planBatch = position.getPlanBatch();
             tankerloadPosition = position.getTankerloadPosition();
             inventoryPositionSurplus = position.getInventoryPositionSurplus();
-            value = position.getAmount().getValue();
+            this.value = value;
             this.customsCargoDeclaration = customsCargoDeclaration;
 
             if (previousTransshipmentAct != null) {
@@ -222,10 +253,12 @@ public class TransshipmentActsData {
                 previousActNumber = null;
                 previousActDate = null;
             }
+            transshipmentActPosition = position;
         }
 
-        public static TransshipmentActPositionSaved empty() {
+        static TransshipmentActPositionSaved empty() {
             return new TransshipmentActPositionSaved(null,
+                    null,
                     null,
                     null,
                     null,
