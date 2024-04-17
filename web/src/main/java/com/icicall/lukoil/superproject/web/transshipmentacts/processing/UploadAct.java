@@ -34,23 +34,25 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class UploadAct {
-    @Getter
+    @Getter(value = AccessLevel.PACKAGE)
     final Operation operation;
+    @Getter(value = AccessLevel.PACKAGE)
     final String number;
+    @Getter(value = AccessLevel.PACKAGE)
     final LocalDate date;
     final String vehicleNumber;
     boolean enabledFifo;
-    @Getter
+    @Getter(value = AccessLevel.PACKAGE)
     final Collection<TransshipmentActData> transshipmentActData;
     final Map<UUID, UUID> transshipmentActDataMapping;
     final TransshipmentActsDataHolder savingTransshipmentActs;
     //TODO: refactor
     final Collection<TransshipmentAct> foundTransshipmentActs;
     final Collection<UploadAct> previousActsData;
-    @Getter
+    @Getter(value = AccessLevel.PACKAGE)
     List<TransshipmentActSaved> saved = new ArrayList<>();
-    @Getter
-    @Setter
+    @Getter(value = AccessLevel.PACKAGE)
+    @Setter(value = AccessLevel.PACKAGE)
     Status<TransshipmentAct> importStatus;
 
     UploadAct(UploadActGroupKey actGroup,
