@@ -28,6 +28,7 @@ public class PlanBatchSearchCriteria {
     String username;
     String template;
     CargoType cargoType;
+    List<CargoType> cargoTypes;
     String cargoNameTemplate;
     PlanBatchType planBatchType;
     MaterialTechnicalResourceNodeDto mtrNode;

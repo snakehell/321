@@ -336,7 +336,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     private void prepareFilters(PlanBatchesManager.Filters filters) {
         this.currentUserId = filters.getUserId();
         this.currentUsername = filters.getUserName();
-        this.cargoType = filters.getCargoType();
+        this.cargoType = filters.getCargoTypes().get(0);
         this.shippingPeriod = filters.getShippingPeriod();
     }
 

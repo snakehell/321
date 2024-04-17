@@ -74,8 +74,12 @@ class PlanBatchesGeneralInfoView {
             condition = condition.and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.eq(searchCriteria.getPlanBatchType().name()));
         }
 
-        if (searchCriteria.getCargoType() != null) {
-            condition = condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
+        if (searchCriteria.getCargoTypes() != null) {
+            List<String> cargoTypes = searchCriteria.getCargoTypes()
+                    .stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+            condition = condition.and(availableMtrClasses.field(CARGO_TYPE).in(cargoTypes));
         }
 
         if (searchCriteria.getMtrNode() != null) {

@@ -1,0 +1,46 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:if="http://icicall.com/idealfaces/functions">
+    <cc:interface>
+        <cc:attribute name="classificationValue" required="true"/>
+        <cc:attribute name="cargoTypeValue" required="true"/>
+        <cc:attribute name="classificationListener" method-signature="void onCargoTypeClassificationChange()"/>
+        <cc:attribute name="cargoTypeListener" method-signature="void onCargoTypeChange()"/>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+        <cc:attribute name="update" type="java.lang.String"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <i:selectOneMenu value="#{cc.attrs.classificationValue}"
+                         label="#{applicationBundle['material']}"
+                         styleClass="#{cc.attrs.styleClass}">
+            <f:selectItems value="#{availableCargoTypes.valuesClassifications}"
+                           var="cargoTypeClassification"
+                           itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoTypeClassification)}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    listener="#{cc.attrs.classificationListener}"
+                    update="#{cc.clientId}:cargoType
+                            #{cc.attrs.update}"
+                    partialSubmit="true"/>
+        </i:selectOneMenu>
+
+        <i:selectManyMenu id="cargoType"
+                          value="#{cc.attrs.cargoTypeValue}"
+                          styleClass="#{cc.attrs.styleClass}"
+                          label="#{applicationBundle['cargoType']}">
+            <f:selectItems value="#{availableCargoTypes.getValuesByClassification(cc.attrs.classificationValue)}"
+                           var="cargoType"
+                           itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    listener="#{cc.attrs.cargoTypeListener}"
+                    update="#{cc.attrs.update}"
+                    partialSubmit="true"/>
+        </i:selectManyMenu>
+    </cc:implementation>
+</ui:composition>
