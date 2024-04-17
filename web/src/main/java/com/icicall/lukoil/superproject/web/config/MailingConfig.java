@@ -1,0 +1,48 @@
+package com.icicall.lukoil.superproject.web.config;
+
+import com.icicall.ideal.portal.spring.core.mail.TemplatingEngine;
+import com.icicall.ideal.portal.spring.core.mailingnotifications.processors.DefaultMailingNotificationProcessor;
+import com.icicall.ideal.portal.spring.core.mailingnotifications.processors.MailingNotificationProcessor;
+import com.icicall.ideal.portal.spring.core.mailingnotifications.publishers.MailingNotificationPublisher;
+import com.icicall.ideal.portal.spring.core.mailings.MailingConfigProperty;
+import com.icicall.ideal.portal.spring.core.mailings.MailingConfigPropertyHolder;
+import com.icicall.ideal.portal.spring.core.mailings.MailingNotificationProperties;
+import com.icicall.ideal.portal.spring.core.mailings.MailingService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED_SUBJECT;
+
+/**
+ * Конфигурация рассылки.
+ */
+@Configuration
+@RequiredArgsConstructor
+public class MailingConfig {
+    @Bean
+    MailingConfigProperty tankerUpdatedEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(TANKER_UPDATED)
+                .subject(TANKER_UPDATED_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/tankerUpdated.ftl")
+                .build();
+    }
+
+    @Bean
+    public MailingNotificationProcessor defaultMailingNotificationProcessor(
+            MailingService mailingService,
+            TemplatingEngine templatingEngine,
+            MailingNotificationProperties mailingNotificationProperties,
+            MailingConfigPropertyHolder mailingConfigPropertyHolder,
+            MailingNotificationPublisher mailingNotificationPublisher) {
+        return new DefaultMailingNotificationProcessor(
+                mailingService,
+                templatingEngine,
+                mailingNotificationProperties,
+                mailingConfigPropertyHolder,
+                mailingNotificationPublisher
+        );
+    }
+}

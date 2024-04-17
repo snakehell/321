@@ -15,6 +15,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DATE_TIME_PATTERN;
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern.DEFAULT;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -29,6 +30,11 @@ public final class DateUtils {
 
     public static DateTimeFormatter getDateFormatter(DatePattern datePattern, Locale locale) {
         return DateTimeFormatter.ofPattern(datePattern.getPattern(), locale);
+    }
+
+    public static DateTimeFormatter getDateTimeFormatter() {
+        return DateTimeFormatter.ofPattern(DATE_TIME_PATTERN.getPattern())
+                .withZone(ZoneId.systemDefault());
     }
 
     public static LocalDate getStartOfMonth(@NonNull LocalDate date) {
@@ -88,6 +94,7 @@ public final class DateUtils {
     @Getter
     public enum DatePattern {
         DEFAULT("dd.MM.yyyy"),
+        DATE_TIME_PATTERN("dd.MM.yyyy HH:mm"),
         DEFAULT_WITHOUT_DOTS("ddMMyyyy"),
         DEFAULT_WITH_DASHES("dd-MM-yyyy"),
         MM("MM"),
