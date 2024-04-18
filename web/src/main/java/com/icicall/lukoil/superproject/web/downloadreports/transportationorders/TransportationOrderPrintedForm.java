@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.NoArgsConstructor;
@@ -268,6 +269,41 @@ public class TransportationOrderPrintedForm {
          * Владелец графика.
          */
         String scheduleOwnerName;
+
+        /**
+         * Имя подписанта.
+         */
+        @Builder.Default
+        String signatoryName = DEFAULT_VALUE;
+
+        /**
+         * Отчество подписанта.
+         */
+        @Builder.Default
+        String signatoryMiddleName = DEFAULT_VALUE;
+
+        /**
+         * Фамилия подписанта.
+         */
+        @Builder.Default
+        String signatoryLastName = DEFAULT_VALUE;
+
+        /**
+         * Номер доверенности подписанта.
+         */
+        @Builder.Default
+        String authorityDocumentNumber = DEFAULT_VALUE;
+
+        /**
+         * Дата доверенности подписанта.
+         */
+        String authorityDocumentDate;
+
+        @SuppressWarnings("unused")
+        public String getTransportationOrderSignatoryFormattedName() {
+            return FullNameFormatUtils.formatStartingWithInitials(
+                    signatoryName, signatoryMiddleName, signatoryLastName);
+        }
     }
 
     @Value

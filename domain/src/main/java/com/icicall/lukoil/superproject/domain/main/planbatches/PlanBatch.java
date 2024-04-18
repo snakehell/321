@@ -14,6 +14,7 @@ import com.icicall.lukoil.superproject.domain.main.enums.Market;
 import com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
+import com.icicall.lukoil.superproject.domain.main.responsiblepersons.authorities.AuthorityDocument;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.salesplaces.SalesPlace;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
@@ -391,16 +392,18 @@ public class PlanBatch {
     String note;
 
     /**
-     * Доверенность.
+     * Доверенность в заказе на транспортировку.
      */
-    @Column(name = "attorney")
-    String attorney;
+    @ManyToOne
+    @JoinColumn(name = "transportation_order_authority_document_id")
+    AuthorityDocument transportationOrderAuthorityDocument;
 
     /**
-     * Представитель на основании доверенности.
+     * Доверенность в подтверждении НПЗ.
      */
-    @Column(name = "attorney_representative")
-    String attorneyRepresentative;
+    @ManyToOne
+    @JoinColumn(name = "refinery_confirmation_authority_document_id")
+    AuthorityDocument refineryConfirmationAuthorityDocument;
 
     /**
      * Район сбыта (код справочника КССС "Районы сбыта").

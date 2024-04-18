@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.common.web.userpresentation;
 
+import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
 import lombok.Builder;
 import lombok.Value;
 
@@ -26,12 +27,6 @@ public class LocalUserPresentation {
     }
 
     public String getLastNameWithInitials() {
-        String initials = Stream.of(firstName, middleName)
-                .filter(Objects::nonNull)
-                .map(u -> u.charAt(0))
-                .map(Objects::toString)
-                .collect(joining(".", " ", "."));
-
-        return String.format("%s%s", lastName, initials);
+        return FullNameFormatUtils.formatEndingWithInitials(firstName, middleName, lastName);
     }
 }

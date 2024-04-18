@@ -33,6 +33,11 @@ public abstract class RefineryConfirmationPrintedFormMapper {
     @Mapping(target = "netVolume",
             source = "quantity",
             qualifiedByName = GET_NET_VOLUME)
+    @Mapping(target = "signatoryName", source = "refineryConfirmationSignatoryName")
+    @Mapping(target = "signatoryMiddleName", source = "refineryConfirmationSignatoryMiddleName")
+    @Mapping(target = "signatoryLastName", source = "refineryConfirmationSignatoryLastName")
+    @Mapping(target = "authorityDocumentNumber", source = "refineryConfirmationAuthorityDocumentNumber")
+    @Mapping(target = "authorityDocumentDate", source = "refineryConfirmationAuthorityDocumentDate")
     public abstract RefineryConfirmationPrintedForm mapToPrintedForm(TransportationOrderDto order);
 
     @Named(GET_NET_VOLUME)

@@ -6,6 +6,8 @@ import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCarg
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
@@ -14,6 +16,7 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL;
@@ -93,6 +97,20 @@ public class TransportationOrderPlacementService {
 
         LocalUserPresentation userPresentation = placementConfig.getUserPresentation();
 
+        String transportationOrderSignatoryName = getSignatoryName(
+                planBatch, PlanBatchDto::getTransportationOrderAuthorityDocument, ResponsiblePersonDto::getName);
+        String transportationOrderSignatoryMiddleName = getSignatoryName(
+                planBatch, PlanBatchDto::getTransportationOrderAuthorityDocument, ResponsiblePersonDto::getMiddleName);
+        String transportationOrderSignatoryLastName = getSignatoryName(
+                planBatch, PlanBatchDto::getTransportationOrderAuthorityDocument, ResponsiblePersonDto::getLastName);
+
+        String refineryConfirmationSignatoryName = getSignatoryName(
+                planBatch, PlanBatchDto::getRefineryConfirmationAuthorityDocument, ResponsiblePersonDto::getName);
+        String refineryConfirmationSignatoryMiddleName = getSignatoryName(
+                planBatch, PlanBatchDto::getRefineryConfirmationAuthorityDocument, ResponsiblePersonDto::getMiddleName);
+        String refineryConfirmationSignatoryLastName = getSignatoryName(
+                planBatch, PlanBatchDto::getRefineryConfirmationAuthorityDocument, ResponsiblePersonDto::getLastName);
+
         TransportationOrderDto.TransportationOrderDtoBuilder builder = TransportationOrderDto.builder()
                 .id(UUID.randomUUID())
                 .consignor(planBatch.getConsignor())
@@ -126,6 +144,20 @@ public class TransportationOrderPlacementService {
                 .compoundType(planBatch.getCompoundType())
                 .scheduleOwnerName(planBatch.getScheduleOwnerName())
                 .monthlyRequestNumber(planBatch.getMonthlyRequestNumber())
+                .transportationOrderSignatoryName(transportationOrderSignatoryName)
+                .transportationOrderSignatoryMiddleName(transportationOrderSignatoryMiddleName)
+                .transportationOrderSignatoryLastName(transportationOrderSignatoryLastName)
+                .transportationOrderAuthorityDocumentNumber(extractField(
+                        planBatch.getTransportationOrderAuthorityDocument(), AuthorityDocumentDto::getNumber))
+                .transportationOrderAuthorityDocumentDate(extractField(
+                        planBatch.getTransportationOrderAuthorityDocument(), AuthorityDocumentDto::getSinceDate))
+                .refineryConfirmationSignatoryName(refineryConfirmationSignatoryName)
+                .refineryConfirmationSignatoryMiddleName(refineryConfirmationSignatoryMiddleName)
+                .refineryConfirmationSignatoryLastName(refineryConfirmationSignatoryLastName)
+                .refineryConfirmationAuthorityDocumentNumber(extractField(
+                        planBatch.getRefineryConfirmationAuthorityDocument(), AuthorityDocumentDto::getNumber))
+                .refineryConfirmationAuthorityDocumentDate(extractField(
+                        planBatch.getRefineryConfirmationAuthorityDocument(), AuthorityDocumentDto::getSinceDate))
                 .planBatch(planBatch);
 
         if (linkedTransportationOrder != null) {
@@ -172,8 +204,8 @@ public class TransportationOrderPlacementService {
                 : linkedTransportationOrder.getConfirmationChangeNumber();
     }
 
-    private boolean isFieldsForRefineryConfirmationChanged(PlanBatchDto planBatch,
-                                                           TransportationOrderDto lastTransportationOrder) {
+    public boolean isFieldsForRefineryConfirmationChanged(PlanBatchDto planBatch,
+                                                          TransportationOrderDto lastTransportationOrder) {
         return planBatch.getAmount().getValue().compareTo(lastTransportationOrder.getQuantity()) != 0
                 || !Objects.equals(planBatch.getSubConsignee(), lastTransportationOrder.getSubConsignee())
                 || !Objects.equals(planBatch.getShippingPeriod(), lastTransportationOrder.getShippingPeriod())
@@ -203,6 +235,20 @@ public class TransportationOrderPlacementService {
 
         String executive = extractField(userPresentation, LocalUserPresentation::getFullName);
         String executivePhoneNumber = extractField(userPresentation, LocalUserPresentation::getPhoneNumber);
+
+        String transportationOrderSignatoryName = getSignatoryName(
+                planBatch, PlanBatchDto::getTransportationOrderAuthorityDocument, ResponsiblePersonDto::getName);
+        String transportationOrderSignatoryMiddleName = getSignatoryName(
+                planBatch, PlanBatchDto::getTransportationOrderAuthorityDocument, ResponsiblePersonDto::getMiddleName);
+        String transportationOrderSignatoryLastName = getSignatoryName(
+                planBatch, PlanBatchDto::getTransportationOrderAuthorityDocument, ResponsiblePersonDto::getLastName);
+
+        String refineryConfirmationSignatoryName = getSignatoryName(
+                planBatch, PlanBatchDto::getRefineryConfirmationAuthorityDocument, ResponsiblePersonDto::getName);
+        String refineryConfirmationSignatoryMiddleName = getSignatoryName(
+                planBatch, PlanBatchDto::getRefineryConfirmationAuthorityDocument, ResponsiblePersonDto::getMiddleName);
+        String refineryConfirmationSignatoryLastName = getSignatoryName(
+                planBatch, PlanBatchDto::getRefineryConfirmationAuthorityDocument, ResponsiblePersonDto::getLastName);
 
         var builder = TransportationOrderDto.builder()
                 .monthlyRequestNumber(planBatch.getMonthlyRequestNumber())
@@ -237,6 +283,20 @@ public class TransportationOrderPlacementService {
                 .transportationOrderType(extractField(
                         placementConfig, TransportationOrderPlacementConfig::getOrderType))
                 .scheduleOwnerName(planBatch.getScheduleOwnerName())
+                .transportationOrderSignatoryName(transportationOrderSignatoryName)
+                .transportationOrderSignatoryMiddleName(transportationOrderSignatoryMiddleName)
+                .transportationOrderSignatoryLastName(transportationOrderSignatoryLastName)
+                .transportationOrderAuthorityDocumentNumber(extractField(
+                        planBatch.getTransportationOrderAuthorityDocument(), AuthorityDocumentDto::getNumber))
+                .transportationOrderAuthorityDocumentDate(extractField(
+                        planBatch.getTransportationOrderAuthorityDocument(), AuthorityDocumentDto::getSinceDate))
+                .refineryConfirmationSignatoryName(refineryConfirmationSignatoryName)
+                .refineryConfirmationSignatoryMiddleName(refineryConfirmationSignatoryMiddleName)
+                .refineryConfirmationSignatoryLastName(refineryConfirmationSignatoryLastName)
+                .refineryConfirmationAuthorityDocumentNumber(extractField(
+                        planBatch.getRefineryConfirmationAuthorityDocument(), AuthorityDocumentDto::getNumber))
+                .refineryConfirmationAuthorityDocumentDate(extractField(
+                        planBatch.getRefineryConfirmationAuthorityDocument(), AuthorityDocumentDto::getSinceDate))
                 .planBatch(planBatch);
 
         Integer changeNumber = properties.getChangeNumber();
@@ -245,6 +305,17 @@ public class TransportationOrderPlacementService {
         }
 
         return builder.build();
+    }
+
+    private String getSignatoryName(PlanBatchDto planBatch,
+                                    Function<PlanBatchDto, AuthorityDocumentDto> getAuthorityDocumentFunction,
+                                    Function<ResponsiblePersonDto, String> getNameFunction) {
+        val authority = extractField(
+                getAuthorityDocumentFunction.apply(planBatch), AuthorityDocumentDto::getAuthority);
+
+        return authority != null
+                ? extractField(authority.getResponsiblePerson(), getNameFunction, "")
+                : "";
     }
 
     public TransportationOrderDto buildDraftTransportationOrder(PlanBatchDto planBatch,

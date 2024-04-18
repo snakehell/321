@@ -16,6 +16,7 @@ import com.icicall.lukoil.superproject.common.web.enums.CompoundType;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -96,8 +97,8 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     LocalDate shippingDateSince;
     LocalDate shippingDateTill;
     String note;
-    String attorney;
-    String attorneyRepresentative;
+    AuthorityDocumentDto transportationOrderAuthorityDocument;
+    AuthorityDocumentDto refineryConfirmationAuthorityDocument;
     CompoundType compoundType;
     CounterpartyDto resourceOwner;
     RouteNodeDto departurePort;

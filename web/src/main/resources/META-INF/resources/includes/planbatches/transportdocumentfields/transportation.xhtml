@@ -77,13 +77,117 @@
             <ui:include src="transportDocumentByOilProduct.xhtml"/>
         </super:wrapper>
 
-        <i:inputText label="#{applicationBundle['attorney']}"
-                     value="#{planBatch.attorney}"
+        <i:selectOneMenu id="transportationOrderSignatory"
+                         value="#{planBatchEditor.transportationOrderSignatory}"
+                         label="#{applicationBundle['transportationOrderSignatory']}"
+                         rendered="#{planBatchEditor.canPlaceOrder}"
+                         disabled="#{not planBatchEditor.complete}"
+                         converter="#{selectItemsIdentifiableConverter}"
+                         styleClass="col s12 m6">
+            <f:selectItem itemLabel=""/>
+            <f:selectItems value="#{planBatchEditor.transportationOrderSignatories}"
+                           var="signatory"
+                           itemLabel="#{signatory.formattedNameEndingWithInitials}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    listener="#{planBatchEditor.onTransportationOrderSignatoryChange()}"
+                    update="planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderPowerOfAttorney
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderDraftButton
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderButton"
+                    partialSubmit="true"/>
+        </i:selectOneMenu>
+
+        <i:selectOneMenu id="transportationOrderPowerOfAttorney"
+                         value="#{planBatch.transportationOrderAuthorityDocument}"
+                         label="#{applicationBundle['transportationOrderPowerOfAttorney']}"
+                         rendered="#{planBatchEditor.canPlaceOrder}"
+                         disabled="#{not planBatchEditor.complete
+                                or empty planBatchEditor.transportationOrderSignatory}"
+                         converter="#{selectItemsIdentifiableConverter}"
+                         styleClass="col s12 m6">
+            <f:selectItem itemLabel=""/>
+            <f:selectItems value="#{planBatchEditor.transportationAuthorityDocuments}"
+                           var="document"
+                           itemLabel="#{documentNamingHelper.format(document.number, document.sinceDate)}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    update="planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderDraftButton
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderButton"
+                    partialSubmit="true"/>
+        </i:selectOneMenu>
+
+        <i:selectOneMenu id="refineryConfirmationSignatory"
+                         value="#{planBatchEditor.refineryConfirmationSignatory}"
+                         label="#{applicationBundle['refineryConfirmationSignatory']}"
+                         rendered="#{planBatchEditor.canPlaceOrder
+                                and planBatchEditor.refineryConfirmationCanBeFormedBasedOnPlanBatch}"
+                         disabled="#{not planBatchEditor.complete
+                                or not planBatchEditor.refineryConfirmationFieldsChanged}"
+                         converter="#{selectItemsIdentifiableConverter}"
+                         styleClass="col s12 m6">
+            <f:selectItem itemLabel=""/>
+            <f:selectItems value="#{planBatchEditor.refineryConfirmationSignatories}"
+                           var="signatory"
+                           itemLabel="#{signatory.formattedNameEndingWithInitials}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    listener="#{planBatchEditor.onRefineryConfirmationSignatoryChange()}"
+                    update="planBatchEditorForm:planBatchEditor:planBatchTabs:refineryConfirmationPowerOfAttorney
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderDraftButton
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderButton"
+                    partialSubmit="true"/>
+        </i:selectOneMenu>
+
+        <i:selectOneMenu id="refineryConfirmationPowerOfAttorney"
+                         value="#{planBatch.refineryConfirmationAuthorityDocument}"
+                         label="#{applicationBundle['refineryConfirmationPowerOfAttorney']}"
+                         rendered="#{planBatchEditor.canPlaceOrder
+                                and planBatchEditor.refineryConfirmationCanBeFormedBasedOnPlanBatch}"
+                         disabled="#{not planBatchEditor.complete
+                                or empty planBatchEditor.refineryConfirmationSignatory
+                                or not planBatchEditor.refineryConfirmationFieldsChanged}"
+                         converter="#{selectItemsIdentifiableConverter}"
+                         styleClass="col s12 m6">
+            <f:selectItem itemLabel=""/>
+            <f:selectItems value="#{planBatchEditor.refineryConfirmationAuthorityDocuments}"
+                           var="document"
+                           itemLabel="#{documentNamingHelper.format(document.number, document.sinceDate)}"/>
+            <p:ajax event="change"
+                    process="@this"
+                    update="planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderDraftButton
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderButton"
+                    partialSubmit="true"/>
+        </i:selectOneMenu>
+
+        <i:inputText id="transportationOrderSignatoryData"
+                     label="#{applicationBundle['transportationOrderSignatory']}"
+                     value="#{selectedOrder.orderSignatoryFormattedName}"
+                     rendered="#{not planBatchEditor.canPlaceOrder}"
                      disabled="true"
                      styleClass="col s12 m6"/>
 
-        <i:inputText label="#{applicationBundle['attorneyRepresentative']}"
-                     value="#{planBatch.attorneyRepresentative}"
+        <i:inputText id="transportationOrderPowerOfAttorneyData"
+                     label="#{applicationBundle['transportationOrderPowerOfAttorney']}"
+                     value="#{documentNamingHelper.format(
+                        selectedOrder.transportationOrderAuthorityDocumentNumber, selectedOrder.transportationOrderAuthorityDocumentDate)}"
+                     rendered="#{not planBatchEditor.canPlaceOrder}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText id="refineryConfirmationSignatoryData"
+                     label="#{applicationBundle['refineryConfirmationSignatory']}"
+                     value="#{selectedOrder.confirmationSignatoryFormattedName}"
+                     rendered="#{not planBatchEditor.canPlaceOrder
+                            and planBatchEditor.refineryConfirmationCanBeFormed}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
+
+        <i:inputText id="refineryConfirmationPowerOfAttorneyData"
+                     label="#{applicationBundle['refineryConfirmationPowerOfAttorney']}"
+                     value="#{documentNamingHelper.format(
+                        selectedOrder.refineryConfirmationAuthorityDocumentNumber, selectedOrder.refineryConfirmationAuthorityDocumentDate)}"
+                     rendered="#{not planBatchEditor.canPlaceOrder
+                            and planBatchEditor.refineryConfirmationCanBeFormed}"
                      disabled="true"
                      styleClass="col s12 m6"/>
     </div>
@@ -101,12 +205,14 @@
                        value="#{applicationBundle['unloadTransportationOrderDraft']}"
                        action="#{planBatchEditor.unloadTransportationOrderDraft()}"
                        rendered="#{planBatchEditor.canPlaceOrder}"
+                       disabled="#{planBatchEditor.authorityDocumentsAndSignatoriesShouldBeFilled()}"
                        partialSubmit="true"/>
         <p:commandLink id="transportationOrderButton"
                        styleClass="btn-small btn-outlined"
                        value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formOrderForSignature'] : applicationBundle['correctTransportationOrder']}"
                        action="#{planBatchEditor.placeOrder(planBatch)}"
                        rendered="#{planBatchEditor.canPlaceOrder}"
+                       disabled="#{planBatchEditor.authorityDocumentsAndSignatoriesShouldBeFilled()}"
                        partialSubmit="true"
                        onclick="jQuery(this).attr('disabled', 'true')"
                        oncomplete="updateTransportDocumentsTab();">
