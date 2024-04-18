@@ -14,6 +14,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.Setter;
 import lombok.Value;
 import org.springframework.util.CollectionUtils;
@@ -40,31 +41,34 @@ public class UploadAct {
     final String number;
     @Getter(value = AccessLevel.PACKAGE)
     final LocalDate date;
-    final String vehicleNumber;
-    boolean enabledFifo;
     @Getter(value = AccessLevel.PACKAGE)
     final Collection<TransshipmentActData> transshipmentActData;
-    final Map<UUID, UUID> transshipmentActDataMapping;
-    final TransshipmentActsDataHolder savingTransshipmentActs;
-    //TODO: refactor
-    final Collection<TransshipmentAct> foundTransshipmentActs;
-    final Collection<UploadAct> previousActsData;
     @Getter(value = AccessLevel.PACKAGE)
     List<TransshipmentActSaved> saved = new ArrayList<>();
     @Getter(value = AccessLevel.PACKAGE)
     @Setter(value = AccessLevel.PACKAGE)
     Status<TransshipmentAct> importStatus;
 
+    final String vehicleNumber;
+    boolean enabledFifo;
+    final Map<UUID, UUID> transshipmentActDataMapping;
+    //TODO: refactor
+    final Collection<TransshipmentAct> foundTransshipmentActs;
+
+    final Collection<UploadAct> previousActsData;
+
+    final TransshipmentActsDataHolder savingTransshipmentActs;
+
     UploadAct(UploadActGroupKey actGroup,
-                     Collection<TransshipmentActData> transshipmentActData,
-                     TransshipmentActsDataHolder savingTransshipmentActs) {
+              Collection<TransshipmentActData> transshipmentActData,
+              TransshipmentActsDataHolder savingTransshipmentActs) {
         this(actGroup, transshipmentActData, savingTransshipmentActs, Collections.emptyList());
     }
 
     UploadAct(UploadActGroupKey actGroup,
-                     Collection<TransshipmentActData> transshipmentActData,
-                     TransshipmentActsDataHolder savingTransshipmentActs,
-                     Collection<UploadAct> previousActsData) {
+              Collection<TransshipmentActData> transshipmentActData,
+              TransshipmentActsDataHolder savingTransshipmentActs,
+              Collection<UploadAct> previousActsData) {
         operation = actGroup.getOperation();
         number = actGroup.getNumber();
         date = actGroup.getDate();
@@ -168,6 +172,25 @@ public class UploadAct {
                 .forEach(e -> e.setValue(null));
     }
 
+    BigDecimal getFreeVolume(Shipment shipment) {
+        return savingTransshipmentActs.getFreeShipmentAmount(shipment, operation);
+    }
+
+    void setupAvailableShipmentAmount(@NonNull Shipment shipment, BigDecimal amount) {
+        savingTransshipmentActs.setupAvailableShipmentAmount(shipment, amount);
+    }
+
+    void writeOffShipmentAmount(Shipment shipment,
+                                TransshipmentAct act,
+                                TransshipmentActPosition position,
+                                BigDecimal amount) {
+        savingTransshipmentActs.writeOffShipmentAmount(shipment, act, position, amount);
+    }
+
+    boolean isProcessedShipment(@NonNull Shipment shipment, @NonNull UUID excludeActId) {
+        return savingTransshipmentActs.isProcessed(shipment, operation, excludeActId);
+    }
+
     @Getter
     @EqualsAndHashCode(onlyExplicitlyIncluded = true)
     public static class TransshipmentActSaved {
@@ -230,23 +253,24 @@ public class UploadAct {
         TransshipmentActPosition transshipmentActPosition;
 
         TransshipmentActPositionSaved(TransshipmentActPosition position,
-                                             String customsCargoDeclaration,
-                                             TransshipmentAct previousTransshipmentAct) {
-            this(position, customsCargoDeclaration, previousTransshipmentAct, position.getAmount().getValue());
+                                      String customsCargoDeclaration,
+                                      TransshipmentAct previousTransshipmentAct) {
+            this(position, customsCargoDeclaration, null, previousTransshipmentAct, position.getAmount().getValue());
         }
 
         TransshipmentActPositionSaved(TransshipmentActPosition position,
-                                             String customsCargoDeclaration,
-                                             TransshipmentAct previousTransshipmentAct,
-                                             BigDecimal value) {
+                                      String customsCargoDeclaration,
+                                      String containerNumber,
+                                      TransshipmentAct previousTransshipmentAct,
+                                      BigDecimal value) {
             id = position.getId();
             shipment = position.getShipment();
-            containerNumber = position.getContainerNumber();
             planBatch = position.getPlanBatch();
             tankerloadPosition = position.getTankerloadPosition();
             inventoryPositionSurplus = position.getInventoryPositionSurplus();
             this.value = value;
             this.customsCargoDeclaration = customsCargoDeclaration;
+            this.containerNumber = containerNumber;
 
             if (previousTransshipmentAct != null) {
                 previousActNumber = previousTransshipmentAct.getNumber();

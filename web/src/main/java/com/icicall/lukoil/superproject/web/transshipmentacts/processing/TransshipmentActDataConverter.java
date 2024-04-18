@@ -29,8 +29,9 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -139,7 +140,14 @@ public class TransshipmentActDataConverter {
                                         ? customsCargoDeclaration
                                         : null)
                                 .build()))
-                .orElse(Collections.emptyList());
+                .orElseGet(ArrayList::new);
+
+        if (shipments.size() > 1) {
+            shipments.removeIf(s -> !s.isConfirmed());
+        }
+
+        shipments.sort(Comparator.comparing(Shipment::getWeight));
+
         Optional<Shipment> shipment = shipments.stream().findFirst();
 
         Optional<RouteNode> loadingTransshipmentPoint = Optionals.firstNonEmpty(
