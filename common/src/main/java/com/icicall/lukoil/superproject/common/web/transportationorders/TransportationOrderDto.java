@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
+import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -71,4 +72,29 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
     String scheduleOwnerName;
     TransportationOrderDto previousTransportationOrder;
     String monthlyRequestNumber;
+    String transportationOrderSignatoryName;
+    String transportationOrderSignatoryMiddleName;
+    String transportationOrderSignatoryLastName;
+    String transportationOrderAuthorityDocumentNumber;
+    LocalDate transportationOrderAuthorityDocumentDate;
+    String refineryConfirmationSignatoryName;
+    String refineryConfirmationSignatoryMiddleName;
+    String refineryConfirmationSignatoryLastName;
+    String refineryConfirmationAuthorityDocumentNumber;
+    LocalDate refineryConfirmationAuthorityDocumentDate;
+
+
+    public String getOrderSignatoryFormattedName() {
+        return FullNameFormatUtils.formatEndingWithInitials(
+                transportationOrderSignatoryName,
+                transportationOrderSignatoryMiddleName,
+                transportationOrderSignatoryLastName);
+    }
+
+    public String getConfirmationSignatoryFormattedName() {
+        return FullNameFormatUtils.formatEndingWithInitials(
+                refineryConfirmationSignatoryName,
+                refineryConfirmationSignatoryMiddleName,
+                refineryConfirmationSignatoryLastName);
+    }
 }

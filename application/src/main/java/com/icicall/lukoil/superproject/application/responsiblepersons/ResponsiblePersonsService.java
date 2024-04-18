@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import static java.util.stream.Collectors.toList;
+
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
@@ -27,6 +29,13 @@ public class ResponsiblePersonsService {
 
     public List<ResponsiblePersonReportDto> getReports(@NonNull ResponsiblePersonsSearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
+    }
+
+    public List<ResponsiblePersonDto> getAll(@NonNull ResponsiblePersonsSearchCriteria searchCriteria) {
+        return responsiblePersons.getAll(searchCriteria)
+                .stream()
+                .map(mapper::mapToDto)
+                .collect(toList());
     }
 
     @Transactional

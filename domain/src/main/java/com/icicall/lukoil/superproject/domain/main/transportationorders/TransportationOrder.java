@@ -302,4 +302,64 @@ public class TransportationOrder {
      */
     @Column(name = "monthly_request_number")
     String monthlyRequestNumber;
+
+    /**
+     * Имя подписанта заказа.
+     */
+    @Column(name = "tr_order_signatory_name")
+    String transportationOrderSignatoryName;
+
+    /**
+     * Отчество подписанта заказа.
+     */
+    @Column(name = "tr_order_signatory_middle_name")
+    String transportationOrderSignatoryMiddleName;
+
+    /**
+     * Фамилия подписанта заказа.
+     */
+    @Column(name = "tr_order_signatory_last_name")
+    String transportationOrderSignatoryLastName;
+
+    /**
+     * Номер доверенности подписанта заказа.
+     */
+    @Column(name = "tr_order_authority_document_number")
+    String transportationOrderAuthorityDocumentNumber;
+
+    /**
+     * Дата доверенности подписанта заказа.
+     */
+    @Column(name = "tr_order_authority_document_date")
+    LocalDate transportationOrderAuthorityDocumentDate;
+
+    /**
+     * Имя подписанта подтверждения НПЗ.
+     */
+    @Column(name = "ref_confirmation_signatory_name")
+    String refineryConfirmationSignatoryName;
+
+    /**
+     * Отчество подписанта подтверждения НПЗ.
+     */
+    @Column(name = "ref_confirmation_signatory_middle_name")
+    String refineryConfirmationSignatoryMiddleName;
+
+    /**
+     * Фамилия подписанта подтверждения НПЗ.
+     */
+    @Column(name = "ref_confirmation_signatory_last_name")
+    String refineryConfirmationSignatoryLastName;
+
+    /**
+     * Номер доверенности подписанта подтверждения НПЗ.
+     */
+    @Column(name = "ref_confirmation_authority_document_number")
+    String refineryConfirmationAuthorityDocumentNumber;
+
+    /**
+     * Дата доверенности подписанта подтверждения НПЗ.
+     */
+    @Column(name = "ref_confirmation_authority_document_date")
+    LocalDate refineryConfirmationAuthorityDocumentDate;
 }

@@ -2,17 +2,21 @@ package com.icicall.lukoil.superproject.db.responsiblepersons;
 
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersons;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.converters.PrintedFormAuthorityConverter;
 import com.icicall.lukoil.superproject.domain.main.responsiblepersons.ResponsiblePerson;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.jooq.Condition;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -20,6 +24,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.AUTHORITIES;
 import static com.icicall.lukoil.superproject.db.Tables.RESPONSIBLE_PERSONS;
+import static com.icicall.lukoil.superproject.db.responsiblepersons.ResponsiblePersonsView.buildCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -30,6 +35,17 @@ public class ResponsiblePersonsImpl implements ResponsiblePersons {
     Jooq jooq;
     EntityManager em;
     PrintedFormAuthorityConverter printedFormAuthorityConverter = new PrintedFormAuthorityConverter();
+
+    @Override
+    public Collection<ResponsiblePerson> getAll(@NonNull ResponsiblePersonsSearchCriteria searchCriteria) {
+        val query = jooq.create()
+                .select()
+                .from(RESPONSIBLE_PERSONS)
+                .leftJoin(AUTHORITIES)
+                    .on(AUTHORITIES.RESPONSIBLE_PERSON_ID.eq(RESPONSIBLE_PERSONS.ID))
+                .where(buildCondition(searchCriteria));
+        return jooq.fetch(query, ResponsiblePerson.class);
+    }
 
     @Override
     @Transactional

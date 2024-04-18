@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.common.web.responsiblepersons;
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
+import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -35,4 +36,8 @@ public class ResponsiblePersonDto implements Serializable, Identifiable<UUID> {
     String referName;
     @Builder.Default
     Set<AuthorityDto> authorities = new HashSet<>();
+
+    public String getFormattedNameEndingWithInitials() {
+        return FullNameFormatUtils.formatEndingWithInitials(name, middleName, lastName);
+    }
 }

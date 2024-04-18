@@ -154,6 +154,12 @@ public class TransportationOrderPrintedFormBuilder {
                 .notes(transportationOrder.getNotes())
                 .conditions(buildConditions(transportationOrder.getCompoundType()))
                 .scheduleOwnerName(transportationOrder.getScheduleOwnerName())
+                .authorityDocumentNumber(transportationOrder.getTransportationOrderAuthorityDocumentNumber())
+                .authorityDocumentDate(extractField(transportationOrder.getTransportationOrderAuthorityDocumentDate(),
+                        date -> getDateFormatter().format(date), ""))
+                .signatoryName(transportationOrder.getTransportationOrderSignatoryName())
+                .signatoryMiddleName(transportationOrder.getTransportationOrderSignatoryMiddleName())
+                .signatoryLastName(transportationOrder.getTransportationOrderSignatoryLastName())
                 .build();
     }
 

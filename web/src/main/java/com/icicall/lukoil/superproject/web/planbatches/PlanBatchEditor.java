@@ -11,6 +11,8 @@ import com.icicall.lukoil.superproject.application.customcargodeclarations.Custo
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
+import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentsService;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
 import com.icicall.lukoil.superproject.application.supplyconditions.SupplyConditionService;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
@@ -34,6 +36,8 @@ import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
+import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
@@ -63,6 +67,11 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCri
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.planbatches.RelatedPlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
@@ -197,6 +206,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final TransportationOrderHelper transportationOrderHelper;
     final ExternalEncodingDictionaryService externalEncodingDictionaryService;
     final RefineryConfirmationPrintedFormExporter refineryConfirmationExporter;
+    final ResponsiblePersonsService responsiblePersonsService;
+    final AuthorityDocumentsService authorityDocumentsService;
 
     @Getter
     PlanBatchDto planBatch;
@@ -236,6 +247,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     @Getter
     List<RelatedPlanBatchWithQuantity> relatedPlanBatches = new ArrayList<>();
+
+    @Getter
+    List<ResponsiblePersonDto> transportationOrderSignatories = new ArrayList<>();
+
+    @Getter
+    List<ResponsiblePersonDto> refineryConfirmationSignatories = new ArrayList<>();
+
+    @Getter
+    List<AuthorityDocumentDto> transportationAuthorityDocuments = new ArrayList<>();
+
+    @Getter
+    List<AuthorityDocumentDto> refineryConfirmationAuthorityDocuments = new ArrayList<>();
 
     @Getter
     @Setter
@@ -297,6 +320,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Getter
     boolean isCompleteStatusDisabled;
 
+    @Getter
+    @Setter
+    ResponsiblePersonDto transportationOrderSignatory;
+
+    @Getter
+    @Setter
+    ResponsiblePersonDto refineryConfirmationSignatory;
+
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
@@ -327,6 +358,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillSearchBySupplyDirection();
         fillPlanBatchPostStatus();
         fillPlanBatchLinkedActPositionPostStatus();
+        fillAuthoritiesCurrentData();
     }
 
     @Override
@@ -422,6 +454,208 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         planBatchHasLinkedActPositionWithPostStatus
                 = planBatchService.hasLinkedActPositionsWithPostStatus(planBatch.getId());
+    }
+
+    private void fillTransportationOrderSignatories() {
+        // обнуляем значение, хранящееся в бине (необходимо при обновлении данных)
+        transportationOrderSignatory = null;
+
+        // очищаем список, так как далее ищем новые значения
+        transportationOrderSignatories.clear();
+
+        val searchCriteria = ResponsiblePersonsSearchCriteria.builder()
+                .printedFormAuthorities(List.of(PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY))
+                .build();
+
+        transportationOrderSignatories = responsiblePersonsService.getAll(searchCriteria);
+
+        // при наличии значения в пп, проверяем его актуальность и актуальность самого подписанта,
+        // если значение валидно - подставляем
+        var pbTransportationOrderAuthorityDoc = planBatch.getTransportationOrderAuthorityDocument();
+
+        if (pbTransportationOrderAuthorityDoc != null) {
+            var pbTransportationOrderSignatory = extractField(
+                    pbTransportationOrderAuthorityDoc.getAuthority(), AuthorityDto::getResponsiblePerson);
+
+            if (transportationOrderSignatories.contains(pbTransportationOrderSignatory)) {
+                transportationOrderSignatory = pbTransportationOrderSignatory;
+            }
+        }
+
+        if (transportationOrderSignatory == null) {
+            // если подписант не заполнился из пп, ищем подходящее значение в найденном списке
+            transportationOrderSignatory = chooseAppropriatePerson(transportationOrderSignatories,
+                    PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY);
+        }
+
+        if (transportationOrderSignatory != null) {
+            // если получилось выбрать подписанта (либо из пп, либо из найденных значений), сразу ищем его доверенности
+            fillTransportationOrderAuthorityDocuments();
+        }
+    }
+
+    private ResponsiblePersonDto chooseAppropriatePerson(List<ResponsiblePersonDto> persons,
+                                                         PrintedFormAuthority printedFormAuthority) {
+        // если список пустой, сразу возвращаем null
+        if (persons.size() == 0) {
+            return null;
+        }
+
+        // если нашлось лишь одно ответственное лицо, выбираем его сразу
+        if (persons.size() == 1) {
+            return persons.get(0);
+        }
+
+        // иначе ищем отв. лицо, у которого есть полномочие по данной печатной форме с признаком "по умолчанию"
+        return persons.stream()
+                .filter(person -> person.getAuthorities()
+                        .stream()
+                        .anyMatch(a -> a.getPrintedFormAuthority().equals(printedFormAuthority) && a.getByDefault()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private void fillTransportationOrderAuthorityDocuments() {
+        transportationAuthorityDocuments.clear();
+
+        var pbTransportationOrderAuthorityDoc = planBatch.getTransportationOrderAuthorityDocument();
+
+        UUID counterpartyId = extractField(planBatch.getProducer(), CounterpartyDto::getId);
+
+        val searchCriteria = AuthorityDocumentSearchCriteria.builder()
+                .counterpartyId(counterpartyId)
+                .printedFormAuthority(PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY)
+                .date(LocalDate.now())
+                .responsiblePersonId(transportationOrderSignatory.getId())
+                .documentType(DocumentType.POWER_OF_ATTORNEY)
+                .build();
+
+        transportationAuthorityDocuments = authorityDocumentsService.getAll(searchCriteria);
+
+        if (pbTransportationOrderAuthorityDoc != null
+                && !transportationAuthorityDocuments.contains(pbTransportationOrderAuthorityDoc)) {
+            planBatch.setTransportationOrderAuthorityDocument(null);
+        }
+
+        if (planBatch.getTransportationOrderAuthorityDocument() == null) {
+            // если доверенность не подставилась из пп или же не была выбрана ранее, ищем подходящее значение из списка
+            planBatch.setTransportationOrderAuthorityDocument(
+                    chooseAppropriateAuthority(transportationAuthorityDocuments));
+        }
+    }
+
+    private AuthorityDocumentDto chooseAppropriateAuthority(List<AuthorityDocumentDto> documents) {
+        // подставляем значение, только если доступно лишь одно значение
+        return documents.size() == 1
+                ? documents.get(0)
+                : null;
+    }
+
+    private void fillRefineryConfirmationSignatories() {
+        // обнуляем значение, хранящееся в бине (необходимо при обновлении данных)
+        refineryConfirmationSignatory = null;
+
+        // очищаем список, так как далее ищем новые значения
+        refineryConfirmationSignatories.clear();
+
+        val searchCriteria = ResponsiblePersonsSearchCriteria.builder()
+                .printedFormAuthorities(List.of(PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY))
+                .build();
+
+        refineryConfirmationSignatories = responsiblePersonsService.getAll(searchCriteria);
+
+        // при наличии значения в пп, проверяем его актуальность и актуальность самого подписанта,
+        // если значение валидно - подставляем
+        var pbRefineryConfirmationAuthorityDoc = planBatch.getRefineryConfirmationAuthorityDocument();
+
+        if (pbRefineryConfirmationAuthorityDoc != null) {
+            var pbRefineryConfirmationSignatory = extractField(
+                    pbRefineryConfirmationAuthorityDoc.getAuthority(), AuthorityDto::getResponsiblePerson);
+
+            if (refineryConfirmationSignatories.contains(pbRefineryConfirmationSignatory)) {
+                refineryConfirmationSignatory = pbRefineryConfirmationSignatory;
+            }
+        }
+
+        if (refineryConfirmationSignatory == null) {
+            // если подписант не заполнился из пп, ищем подходящее значение в найденном списке
+            refineryConfirmationSignatory = chooseAppropriatePerson(refineryConfirmationSignatories,
+                    PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY);
+        }
+
+        if (refineryConfirmationSignatory != null) {
+            // если получилось выбрать подписанта (либо из пп, либо из найденных значений), сразу ищем его доверенности
+            fillRefineryConfirmationAuthorityDocuments();
+        }
+    }
+
+    private void fillRefineryConfirmationAuthorityDocuments() {
+        refineryConfirmationAuthorityDocuments.clear();
+
+        var pbRefineryConfirmationAuthorityDoc = planBatch.getRefineryConfirmationAuthorityDocument();
+
+        UUID counterpartyId = extractField(planBatch.getSubConsignee(), CounterpartyDto::getId);
+
+        val searchCriteria = AuthorityDocumentSearchCriteria.builder()
+                .counterpartyId(counterpartyId)
+                .printedFormAuthority(PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY)
+                .date(LocalDate.now())
+                .responsiblePersonId(refineryConfirmationSignatory.getId())
+                .documentType(DocumentType.POWER_OF_ATTORNEY)
+                .build();
+
+        refineryConfirmationAuthorityDocuments = authorityDocumentsService.getAll(searchCriteria);
+
+        if (pbRefineryConfirmationAuthorityDoc != null
+                && !refineryConfirmationAuthorityDocuments.contains(pbRefineryConfirmationAuthorityDoc)) {
+            planBatch.setRefineryConfirmationAuthorityDocument(null);
+        }
+
+        if (planBatch.getRefineryConfirmationAuthorityDocument() == null) {
+            // если доверенность не подставилась из пп или же не была выбрана ранее, ищем подходящее значение из списка
+            planBatch.setRefineryConfirmationAuthorityDocument(
+                    chooseAppropriateAuthority(refineryConfirmationAuthorityDocuments));
+        }
+    }
+
+    private void fillAuthoritiesCurrentData() {
+        if (isComplete()) {
+            fillTransportationOrderSignatories();
+
+            if (isRefineryConfirmationCanBeFormed()) {
+                // заполняем значения только, если подтверждение НПЗ может быть сформировано
+                fillRefineryConfirmationSignatories();
+            }
+        }
+    }
+
+    public void onTransportationOrderSignatoryChange() {
+        planBatch.setTransportationOrderAuthorityDocument(null);
+
+        if (transportationOrderSignatory != null) {
+            fillTransportationOrderAuthorityDocuments();
+        }
+    }
+
+    public void onRefineryConfirmationSignatoryChange() {
+        planBatch.setRefineryConfirmationAuthorityDocument(null);
+
+        if (refineryConfirmationSignatory != null) {
+            fillRefineryConfirmationAuthorityDocuments();
+        }
+    }
+
+    public void onReadinessStatusChange() {
+        if (isComplete()) {
+            // заполняем значения только при первом открытии редактора, либо если значение не было выбрано ранее
+            fillTransportationOrderSignatories();
+
+            if (isRefineryConfirmationCanBeFormed()) {
+                // заполняем значения только при первом открытии редактора, либо если значение не было выбрано ранее,
+                // а также, если подтверждение НПЗ может быть сформировано
+                fillRefineryConfirmationSignatories();
+            }
+        }
     }
 
     private List<TankerloadPositionDto> getSavedTankerloadPositions() {
@@ -1439,6 +1673,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
         fillSalesPlaces();
         updateTankerloads();
+
+        if (isComplete()) {
+            if (transportationOrderSignatory != null) {
+                fillTransportationOrderAuthorityDocuments();
+            } else {
+                fillTransportationOrderSignatories();
+            }
+        }
     }
 
     private void updateSeller() {
@@ -1462,6 +1704,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             updateSalesContractData();
             planBatch.setCustomCargoDeclaration(null);
             planBatch.setTemporaryCustomCargoDeclaration(null);
+        }
+    }
+
+    public void onSubConsigneeChange() {
+        if (isComplete() && isRefineryConfirmationCanBeFormedBasedOnPlanBatch()) {
+            if (refineryConfirmationSignatory != null) {
+                fillRefineryConfirmationAuthorityDocuments();
+            } else {
+                fillRefineryConfirmationSignatories();
+            }
         }
     }
 
@@ -1670,7 +1922,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void placeOrder(PlanBatchDto planBatch) {
         if (selectedTransportationOrder.equals(getLastOrderExceptPreview())) {
             updateSelectedOrderWithLastVersion(planBatch);
-            if (isRefineryConfirmationCanBeFormed()) {
+            if (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()) {
                 String message = messagesBundle.getString("refineryConfirmationHasBeenCorrected");
                 Toasts.show(message, Duration.ofSeconds(3L), "success");
             }
@@ -1685,10 +1937,17 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         performOrderDownloading(placedOrder, new ExternalDescriptionsMatchingHelper(matches));
 
-        if (isRefineryConfirmationCanBeFormed()) {
+        if (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()) {
             String message = messagesBundle.getString("refineryConfirmationHasBeenFormed");
             Toasts.show(message, Duration.ofSeconds(3L), "success");
         }
+    }
+
+    public boolean authorityDocumentsAndSignatoriesShouldBeFilled() {
+        return transportationOrderSignatory == null || planBatch.getTransportationOrderAuthorityDocument() == null
+                || (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()
+                && (refineryConfirmationSignatory == null
+                || planBatch.getRefineryConfirmationAuthorityDocument() == null));
     }
 
     private Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>>
@@ -1797,6 +2056,23 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isRefineryConfirmationCanBeFormed() {
         return orderPlacementService.isRefineryConfirmationCanBeFormed(planBatch, selectedTransportationOrder);
+    }
+
+    public boolean isRefineryConfirmationCanBeFormedBasedOnPlanBatch() {
+        return planBatch != null
+                && planBatch.getPlanBatchType() == AGENT_OIL
+                && planBatch.getSubConsignee() != null
+                && planBatch.getSubConsignee().hasRole(Role.NPZ);
+    }
+
+    public boolean isRefineryConfirmationFieldsChanged() {
+        TransportationOrderDto lastOrder = getLastOrderExceptPreview();
+
+        if (lastOrder == null) {
+            return true;
+        }
+
+        return orderPlacementService.isFieldsForRefineryConfirmationChanged(planBatch, lastOrder);
     }
 
     private void clickHiddenDownloadButton() {

@@ -132,7 +132,9 @@
                                      temporaryCustomCargoDeclarationChooser
                                      temporaryCustomCargoDeclarationRegistrationDate
                                      fullCustomCargoDeclarationChooser
-                                     fullCustomCargoDeclarationRegistrationDate"
+                                     fullCustomCargoDeclarationRegistrationDate
+                                     planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderSignatory
+                                     planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderPowerOfAttorney"
                              partialSubmit="true"/>
 
             <div jsf:id="seller">
@@ -429,7 +431,10 @@
 
             <p:remoteCommand name="onSubConsigneeChange"
                              process="@this subConsigneeChooser"
-                             update="subConsigneeChooser"
+                             update="subConsigneeChooser
+                                     planBatchEditorForm:planBatchEditor:planBatchTabs:refineryConfirmationSignatory
+                                     planBatchEditorForm:planBatchEditor:planBatchTabs:refineryConfirmationPowerOfAttorney"
+                             actionListener="#{planBatchEditor.onSubConsigneeChange()}"
                              partialSubmit="true"/>
 
             <super:counterpartyChooser id="consigneeChooser"
@@ -696,6 +701,7 @@
                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, readinessStatus)}"/>
                 <p:ajax event="change"
                         process="@this"
+                        listener="#{planBatchEditor.onReadinessStatusChange()}"
                         update="status
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:purchaseDataContract
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:salesDataContract
@@ -705,7 +711,15 @@
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:oilTypeSelectOneMenu
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:mtrChooser
                                 planBatchEditorForm:planBatchEditor:planBatchTabs:consigneeChooser
-                                planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser"
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:subConsigneeChooser
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderSignatory
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderPowerOfAttorney
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:refineryConfirmationSignatory
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:refineryConfirmationPowerOfAttorney
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderSignatoryData
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:transportationOrderPowerOfAttorneyData
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:refineryConfirmationSignatoryData
+                                planBatchEditorForm:planBatchEditor:planBatchTabs:refineryConfirmationPowerOfAttorneyData"
                         partialSubmit="true"/>
             </i:selectOneMenu>
 

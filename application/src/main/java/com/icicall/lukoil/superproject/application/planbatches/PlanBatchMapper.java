@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMa
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationMapper;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.oiltypes.OilTypeMapper;
+import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentFullMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlacesMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
@@ -44,7 +45,8 @@ import org.mapstruct.MappingTarget;
         CustomCargoDeclarationMapper.class,
         SubsoilTractVolumeMapper.class,
         SalesPlacesMapper.class,
-        RelatedPlanBatchMapper.class
+        RelatedPlanBatchMapper.class,
+        AuthorityDocumentFullMapper.class
 })
 public abstract class PlanBatchMapper extends AbstractEntityMapper<PlanBatch, PlanBatchDto, Integer>
         implements DtoMapper<PlanBatch, PlanBatchDto> {
