@@ -256,7 +256,7 @@ public class PlanBatchesManager implements Serializable {
 
         filters.setCargoTypes(newValue.size() == 1
                 ? newValue
-                : Collections.emptyList());
+                : new ArrayList<>());
 
         onCargoTypeChange();
     }
@@ -929,7 +929,7 @@ public class PlanBatchesManager implements Serializable {
 
             return classification == CargoTypeClassification.PRODUCTS || availableValues.size() == 1
                     ? availableValues
-                    : null;
+                    : new ArrayList<>();
         }
 
         String validateFilters() {
