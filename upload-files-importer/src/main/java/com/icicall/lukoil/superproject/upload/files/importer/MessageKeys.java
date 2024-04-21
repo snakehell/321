@@ -24,4 +24,5 @@ public final class MessageKeys {
     public static final String NOT_ENOUGH_VOLUME_BY_CCD = "notEnoughVolumeByCcd";
     public static final String NOT_ENOUGH_ACT_VOLUME = "notEnoughActVolume";
     public static final String TRANSSHIPMENT_ACTS_DATES_MISMATCHED = "receiptDateIsAfterDispatchDate";
+    public static final String SPLIT_SHIPMENTS_IN_DIFFERENT_RECEIPTS = "splitShipmentsInDifferentReceipts";
 }
