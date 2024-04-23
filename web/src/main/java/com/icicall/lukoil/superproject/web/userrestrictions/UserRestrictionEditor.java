@@ -1,10 +1,13 @@
 package com.icicall.lukoil.superproject.web.userrestrictions;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.UserRepresentationService;
 import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionDto;
+import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionRouteNodesDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -12,12 +15,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.keycloak.representations.idm.UserRepresentation;
+import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.ResourceBundle;
+import java.util.UUID;
 
 import static java.util.stream.Collectors.toList;
 
@@ -28,6 +34,7 @@ import static java.util.stream.Collectors.toList;
 public class UserRestrictionEditor implements EditorController<UserRestrictionDto> {
     final UserRestrictionService userRestrictionService;
     final UserRepresentationService userRepresentationService;
+    final ResourceBundle messagesBundle;
 
     @Getter
     List<String> availableUsernames = Collections.emptyList();
@@ -41,6 +48,10 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
     @Getter
     @Setter
     CounterpartyDto chosenProducer;
+
+    @Getter
+    @Setter
+    MaterialTechnicalResourceNodeDto chosenProduct;
 
     @Override
     public void prepare(UserRestrictionDto userRestriction) {
@@ -71,11 +82,42 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
         availableUsernames = Collections.emptyList();
     }
 
+    public void validate() {
+        boolean hasEmptyPair = userRestriction.getPermittedRouteNodes()
+                .stream()
+                .anyMatch(rnp -> rnp.getDestinationPoint() == null && rnp.getDeparturePoint() == null);
+
+        if (hasEmptyPair) {
+            Toasts.showError(messagesBundle.getString("needToFillAtLeastOneFieldForRouteNodes"));
+            Faces.validationFailed();
+        }
+    }
+
     public void addChosenProducer() {
         userRestriction.getPermittedProducers().add(chosenProducer);
     }
 
     public void removeProducer(CounterpartyDto producer) {
         userRestriction.getPermittedProducers().remove(producer);
+    }
+
+    public void addChosenProduct() {
+        userRestriction.getPermittedProducts().add(chosenProduct);
+    }
+
+    public void removeProduct(MaterialTechnicalResourceNodeDto product) {
+        userRestriction.getPermittedProducts().remove(product);
+    }
+
+    public void createEmptyRouteNodes() {
+        UserRestrictionRouteNodesDto routeNodes = UserRestrictionRouteNodesDto.builder()
+                .id(UUID.randomUUID())
+                .build();
+
+        userRestriction.getPermittedRouteNodes().add(routeNodes);
+    }
+
+    public void removeRouteNodes(UserRestrictionRouteNodesDto routeNodesPair) {
+        userRestriction.getPermittedRouteNodes().remove(routeNodesPair);
     }
 }
