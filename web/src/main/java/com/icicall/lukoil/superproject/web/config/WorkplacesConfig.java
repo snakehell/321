@@ -253,6 +253,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Движение товаров".
+     */
+    @Bean
+    public Workplace productMovementsReportWorkplace() {
+        return Workplace.builder()
+                .id("reports.productMovements")
+                .path("/reports/productmovements/productMovements.xhtml")
+                .build();
+    }
+
+    /**
      * Отчет "Акт перевода масс".
      */
     @Bean
