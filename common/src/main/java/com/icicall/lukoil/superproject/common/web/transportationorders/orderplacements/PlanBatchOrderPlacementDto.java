@@ -1,7 +1,9 @@
 package com.icicall.lukoil.superproject.common.web.transportationorders.orderplacements;
 
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -26,7 +28,7 @@ public class PlanBatchOrderPlacementDto {
     ReadinessStatus readinessStatus;
     BigDecimal volume;
     String cargoName;
-    String producer;
+    CounterpartyDto producer;
     String departurePoint;
     String destinationPoint;
     String consignee;
@@ -38,6 +40,7 @@ public class PlanBatchOrderPlacementDto {
     boolean modified;
 
     boolean selected;
+    AuthorityDocumentDto authorityDocument;
 
     /**
      * Поле используется только в чузере множественного заказа.

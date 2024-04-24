@@ -18,6 +18,7 @@ import java.util.Collection;
 import static com.icicall.lukoil.superproject.db.Tables.AUTHORITIES;
 import static com.icicall.lukoil.superproject.db.Tables.AUTHORITY_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.AUTHORITY_DOCUMENTS_COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_ROLES;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectOne;
@@ -43,12 +44,26 @@ public class AuthorityDocumentsImpl implements AuthorityDocuments {
     private Condition buildCondition(@NonNull AuthorityDocumentSearchCriteria searchCriteria) {
         Condition condition = noCondition();
 
-        if (searchCriteria.getCounterpartyId() != null) {
+        if (searchCriteria.getCounterpartyId() != null || searchCriteria.getCounterpartyRole() != null) {
+
+            Condition counterpartyCondition = AUTHORITY_DOCUMENTS_COUNTERPARTIES.AUTHORITY_DOCUMENT_ID
+                    .eq(AUTHORITY_DOCUMENTS.ID);
+
+            if (searchCriteria.getCounterpartyId() != null) {
+                counterpartyCondition = counterpartyCondition.and(
+                        AUTHORITY_DOCUMENTS_COUNTERPARTIES.COUNTERPARTY_ID.eq(searchCriteria.getCounterpartyId()));
+            }
+
+            if (searchCriteria.getCounterpartyRole() != null) {
+                counterpartyCondition = counterpartyCondition.and(
+                        COUNTERPARTY_ROLES.ROLE.eq(searchCriteria.getCounterpartyRole().name()));
+            }
+
             condition = condition.and(exists(selectOne()
                     .from(AUTHORITY_DOCUMENTS_COUNTERPARTIES)
-                    .where(AUTHORITY_DOCUMENTS_COUNTERPARTIES.COUNTERPARTY_ID.eq(searchCriteria.getCounterpartyId())
-                            .and(AUTHORITY_DOCUMENTS_COUNTERPARTIES.AUTHORITY_DOCUMENT_ID
-                                    .eq(AUTHORITY_DOCUMENTS.ID)))));
+                    .leftJoin(COUNTERPARTY_ROLES)
+                        .on(AUTHORITY_DOCUMENTS_COUNTERPARTIES.COUNTERPARTY_ID.eq(COUNTERPARTY_ROLES.COUNTERPARTY_ID))
+                    .where(counterpartyCondition)));
         }
 
         if (searchCriteria.getPrintedFormAuthority() != null) {
@@ -62,8 +77,8 @@ public class AuthorityDocumentsImpl implements AuthorityDocuments {
                             .or(AUTHORITY_DOCUMENTS.TILL_DATE.isNull())));
         }
 
-        if (searchCriteria.getResponsiblePersonId() != null) {
-            condition = condition.and(AUTHORITIES.RESPONSIBLE_PERSON_ID.eq(searchCriteria.getResponsiblePersonId()));
+        if (searchCriteria.getResponsiblePersonsIds() != null && !searchCriteria.getResponsiblePersonsIds().isEmpty()) {
+            condition = condition.and(AUTHORITIES.RESPONSIBLE_PERSON_ID.in(searchCriteria.getResponsiblePersonsIds()));
         }
 
         if (searchCriteria.getDocumentType() != null) {

@@ -2,10 +2,12 @@ package com.icicall.lukoil.superproject.common.web.responsiblepersons.authoritie
 
 import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
+import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import lombok.Builder;
 import lombok.Value;
 
 import java.time.LocalDate;
+import java.util.Set;
 import java.util.UUID;
 
 @Value
@@ -14,6 +16,7 @@ public class AuthorityDocumentSearchCriteria {
     UUID counterpartyId;
     PrintedFormAuthority printedFormAuthority;
     LocalDate date;
-    UUID responsiblePersonId;
+    Set<UUID> responsiblePersonsIds;
     DocumentType documentType;
+    Role counterpartyRole;
 }

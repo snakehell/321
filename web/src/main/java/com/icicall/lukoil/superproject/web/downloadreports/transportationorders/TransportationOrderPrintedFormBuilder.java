@@ -14,7 +14,7 @@ import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
-import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.AttorneyPrintedForm;
+import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.PrintedFormAuthorityDocument;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormHeaderInfo;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.TransportationOrderPrintedFormItem;
 import com.icicall.lukoil.superproject.web.transportationorders.TransportationDocumentNumberBuilder;
@@ -65,7 +65,7 @@ public class TransportationOrderPrintedFormBuilder {
         builder.creation(isCreation(transportationOrder));
         builder.single(isSingle(transportationOrder));
         builder.cargoType(transportationOrder.getPlanBatch().getCargoType());
-        builder.attorney(buildAttorney());
+        builder.authorityDocument(buildAuthorityDocument(transportationOrder));
 
         builder.executive(transportationOrder.getExecutive());
         builder.executivePhoneNumber(transportationOrder.getExecutivePhoneNumber());
@@ -154,12 +154,6 @@ public class TransportationOrderPrintedFormBuilder {
                 .notes(transportationOrder.getNotes())
                 .conditions(buildConditions(transportationOrder.getCompoundType()))
                 .scheduleOwnerName(transportationOrder.getScheduleOwnerName())
-                .authorityDocumentNumber(transportationOrder.getTransportationOrderAuthorityDocumentNumber())
-                .authorityDocumentDate(extractField(transportationOrder.getTransportationOrderAuthorityDocumentDate(),
-                        date -> getDateFormatter().format(date), ""))
-                .signatoryName(transportationOrder.getTransportationOrderSignatoryName())
-                .signatoryMiddleName(transportationOrder.getTransportationOrderSignatoryMiddleName())
-                .signatoryLastName(transportationOrder.getTransportationOrderSignatoryLastName())
                 .build();
     }
 
@@ -253,10 +247,15 @@ public class TransportationOrderPrintedFormBuilder {
         return planBatch.getShipmentCondition().isSea();
     }
 
-    //TODO на текущий момент хардкодим доверенность из шаблона
-    // в дальнейшем информация будет тянуться из справочника подписантов с доверенностями
-    private AttorneyPrintedForm buildAttorney() {
-        return TransportationOrderPrintedForm.AttorneyPrintedForm.builder().build();
+    private PrintedFormAuthorityDocument buildAuthorityDocument(TransportationOrderDto transportationOrder) {
+        return PrintedFormAuthorityDocument.builder()
+                .authorityDocumentNumber(transportationOrder.getTransportationOrderAuthorityDocumentNumber())
+                .authorityDocumentDate(extractField(transportationOrder.getTransportationOrderAuthorityDocumentDate(),
+                        date -> getDateFormatter().format(date), ""))
+                .signatoryName(transportationOrder.getTransportationOrderSignatoryName())
+                .signatoryMiddleName(transportationOrder.getTransportationOrderSignatoryMiddleName())
+                .signatoryLastName(transportationOrder.getTransportationOrderSignatoryLastName())
+                .build();
     }
 
     /**

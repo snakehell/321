@@ -82,6 +82,7 @@
                            styleClass="tabs">
                     <p:ajax event="tabChange"
                             process="@this planBatchTabs"
+                            listener="#{planBatchEditor.onTabChange()}"
                             partialSubmit="true"
                             update="planBatchEditorForm:planBatchEditor:content"/>
 

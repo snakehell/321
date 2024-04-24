@@ -64,7 +64,10 @@
                                         <p:ajax event="change"
                                                 process="@this"
                                                 update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:planBatchReportCandidatesTable
-                                                        transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders"
+                                                        transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders
+                                                        transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:transportationOrderSignatory
+                                                        transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:transportationOrderPowerOfAttorney
+                                                        transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:transportationOrderDraftButton"
                                                 listener="#{transportationOrderMultiplePlacementPopup.onGroupSelected(item.groupKey)}"
                                                 partialSubmit="true"/>
                                     </i:selectBooleanCheckbox>
@@ -86,7 +89,10 @@
                                     <p:ajax event="change"
                                             process="@this"
                                             update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:planBatchReportCandidatesTable
-                                                    transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders"
+                                                    transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders
+                                                    transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:transportationOrderSignatory
+                                                    transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:transportationOrderPowerOfAttorney
+                                                    transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:transportationOrderDraftButton"
                                             listener="#{transportationOrderMultiplePlacementPopup.onGroupItemSelected(item.groupKey)}"
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
@@ -112,7 +118,7 @@
 
                             <p:column headerText="#{applicationBundle['producer']}"
                                       styleClass="short-text">
-                                <h:outputText value="#{item.producer}"/>
+                                <h:outputText value="#{item.producer.name}"/>
                             </p:column>
 
                             <p:column headerText="#{applicationBundle['departurePoint']}"
@@ -131,6 +137,45 @@
                             </p:column>
                         </p:dataTable>
                     </div>
+
+                    <div class="multiple-placement-popup row">
+                        <i:selectOneMenu id="transportationOrderSignatory"
+                                         value="#{transportationOrderMultiplePlacementPopup.selectedSignatory}"
+                                         label="#{applicationBundle['transportationOrderSignatory']}"
+                                         disabled="#{transportationOrderMultiplePlacementPopup.getSelectedPlanBatches().size() eq 0}"
+                                         converter="#{selectItemsIdentifiableConverter}"
+                                         styleClass="col s12 m6">
+                            <f:selectItem itemLabel=""/>
+                            <f:selectItems value="#{transportationOrderMultiplePlacementPopup.availableSignatories}"
+                                           var="signatory"
+                                           itemLabel="#{signatory.formattedNameEndingWithInitials}"/>
+                            <p:ajax event="change"
+                                    process="@this"
+                                    listener="#{transportationOrderMultiplePlacementPopup.onSignatoryChange()}"
+                                    update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:transportationOrderPowerOfAttorney
+                                            transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders
+                                            transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:transportationOrderDraftButton"
+                                    partialSubmit="true"/>
+                        </i:selectOneMenu>
+
+                        <i:selectOneMenu id="transportationOrderPowerOfAttorney"
+                                         value="#{transportationOrderMultiplePlacementPopup.selectedAuthorityDocument}"
+                                         label="#{applicationBundle['transportationOrderPowerOfAttorney']}"
+                                         disabled="#{transportationOrderMultiplePlacementPopup.getSelectedPlanBatches().size() eq 0
+                                                or empty transportationOrderMultiplePlacementPopup.selectedSignatory}"
+                                         converter="#{selectItemsIdentifiableConverter}"
+                                         styleClass="col s12 m6">
+                            <f:selectItem itemLabel=""/>
+                            <f:selectItems value="#{transportationOrderMultiplePlacementPopup.availableAuthorityDocuments}"
+                                           var="document"
+                                           itemLabel="#{documentNamingHelper.format(document.number, document.sinceDate)}"/>
+                            <p:ajax event="change"
+                                    process="@this"
+                                    update="transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:unloadTransportationOrders
+                                            transportationOrderMultiplePlacementPopup:transportationOrderMultiplePlacementPopupForm:transportationOrderDraftButton"
+                                    partialSubmit="true"/>
+                        </i:selectOneMenu>
+                    </div>
                 </div>
 
                 <div class="card-action">
@@ -140,6 +185,7 @@
                                    process="@this"
                                    onclick="jQuery(this).attr('disabled', 'true')"
                                    update="@this"
+                                   disabled="#{transportationOrderMultiplePlacementPopup.transportationOrderButtonsDisabled()}"
                                    styleClass="btn waves-effect waves-light">
                         <p:confirm header="#{messagesBundle['planBatchesInDraftStatusCannotBeSelectedToFormMultipleTransportationOrder']}"
                                    message="#{messagesBundle['areYouSureToContinueFormMultipleTransportationOrder']}"
@@ -150,6 +196,7 @@
                                    action="#{transportationOrderMultiplePlacementPopup.unloadMultipleTransportationOrdersAsDraft()}"
                                    process="@this"
                                    styleClass="btn-small btn-outlined"
+                                   disabled="#{transportationOrderMultiplePlacementPopup.transportationOrderButtonsDisabled()}"
                                    partialSubmit="true"/>
                     <p:commandLink id="hiddenDownloadMultiplePlacementOrder"
                                    ajax="false"

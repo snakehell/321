@@ -4,18 +4,30 @@ import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
+import com.icicall.lukoil.superproject.application.responsiblepersons.authorities.AuthorityDocumentsService;
 import com.icicall.lukoil.superproject.application.transportationorders.MultipleTransportationOrderHasSameMonthRequestNumberQuery;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementService;
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
+import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
+import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
+import com.icicall.lukoil.superproject.common.utils.AuthoritiesUtils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
@@ -41,18 +53,24 @@ import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Component
 @ViewScoped
@@ -70,6 +88,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final ConsigneeNamingHelper consigneeNamingHelper;
     final TransportationOrderHelper transportationOrderHelper;
     final ExternalEncodingDictionaryService externalEncodingDictionaryService;
+    final ResponsiblePersonsService responsiblePersonsService;
+    final AuthorityDocumentsService authorityDocumentsService;
 
     String currentUserId;
     String currentUsername;
@@ -83,10 +103,26 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     YearMonth shippingPeriod;
 
     @Getter
+    @Setter
+    ResponsiblePersonDto selectedSignatory;
+
+    @Getter
+    @Setter
+    AuthorityDocumentDto selectedAuthorityDocument;
+
+    @Getter
     TransportationOrderOperationType operationType;
 
     @Getter
     List<PlanBatchOrderPlacementDto> items = new ArrayList<>();
+
+    @Getter
+    List<AuthorityDocumentDto> availableAuthorityDocuments = new ArrayList<>();
+
+    @Getter
+    List<ResponsiblePersonDto> availableSignatories = new ArrayList<>();
+
+    List<AuthorityDocumentDto> authorityDocuments = new ArrayList<>();
 
     TransportationOrderPlacementHolder orderPlacementHolder;
 
@@ -100,6 +136,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         }
 
         checkSelectedItemFromGeneralTable(planBatchId);
+        updateAuthorities();
 
         return true;
     }
@@ -110,6 +147,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         prepareFilters(filters);
         prepareItems();
 
+        findInitialAuthorities();
+
         return true;
     }
 
@@ -119,7 +158,13 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         prepareFilters(filters);
         prepareItems();
 
+        findInitialAuthorities();
+
         return true;
+    }
+
+    public boolean transportationOrderButtonsDisabled() {
+        return selectedSignatory == null || selectedAuthorityDocument == null;
     }
 
     private void prepareItems() {
@@ -140,6 +185,140 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
         items.clear();
         items.addAll(planBatches);
+    }
+
+    private AuthorityDocumentDto getAuthorityDocumentFromSelectedPlanBatches() {
+        Set<AuthorityDocumentDto> existingAuthorityDocuments = getSelectedPlanBatches()
+                .stream()
+                .map(PlanBatchOrderPlacementDto::getAuthorityDocument)
+                .filter(a -> a.getId() != null)
+                .collect(Collectors.toSet());
+
+        if (existingAuthorityDocuments.size() == 1) {
+            return existingAuthorityDocuments.iterator()
+                    .next();
+        }
+
+        return null;
+    }
+
+    private void updateAuthorities() {
+        if (getSelectedPlanBatches().size() > 0) {
+            fillSignatories();
+
+        } else {
+            selectedSignatory = null;
+            selectedAuthorityDocument = null;
+        }
+    }
+
+    /**
+     * Данный метод необходим для формирования "кэша", в рамках которого мы предварительно достаем данные подписантов
+     * транспортных заказов и данные доверенностей.
+     */
+    private void findInitialAuthorities() {
+        //очищаем все старые данные подписанта
+        selectedSignatory = null;
+
+        val signatoriesSearchCriteria = ResponsiblePersonsSearchCriteria.builder()
+                .printedFormAuthorities(List.of(PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY))
+                .build();
+
+        //ищем подписантов
+        availableSignatories = responsiblePersonsService.getAll(signatoriesSearchCriteria);
+
+        //очищаем все старые данные доверенностей
+        selectedAuthorityDocument = null;
+        availableAuthorityDocuments.clear();
+
+        Set<UUID> signatoriesIds = availableSignatories.stream()
+                .map(ResponsiblePersonDto::getId)
+                .collect(Collectors.toSet());
+
+        val searchCriteria = AuthorityDocumentSearchCriteria.builder()
+                .printedFormAuthority(PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY)
+                .date(LocalDate.now())
+                .responsiblePersonsIds(signatoriesIds)
+                .counterpartyRole(Role.NPZ)
+                .documentType(DocumentType.POWER_OF_ATTORNEY)
+                .build();
+
+        //ищем доверенности (предварительно)
+        authorityDocuments = authorityDocumentsService.getAll(searchCriteria);
+    }
+
+    private void fillSignatories() {
+        //в случае, если подписант не выбран или уже не является актуальным, ищем его в пп
+        if (selectedSignatory == null || !availableSignatories.contains(selectedSignatory)) {
+            var pbAuthorityDocument = getAuthorityDocumentFromSelectedPlanBatches();
+
+            if (pbAuthorityDocument != null) {
+                var pbSignatory = extractField(pbAuthorityDocument.getAuthority(), AuthorityDto::getResponsiblePerson);
+
+                //если в пп был найден подписант и он все еще актуален, подставляем его, если нет - null
+                selectedSignatory = availableSignatories.contains(pbSignatory)
+                        ? pbSignatory
+                        : null;
+
+                if (selectedSignatory != null) {
+                    setSelectedAuthorityDocument(pbAuthorityDocument);
+                }
+            }
+        }
+
+        //если не получилось найти подписанта ранее, ищем его в найденном списке
+        if (selectedSignatory == null) {
+            selectedSignatory = AuthoritiesUtils.chooseAppropriatePerson(availableSignatories,
+                    PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY);
+        }
+
+        if (selectedSignatory != null) {
+            fillPowerOfAttorneys();
+        }
+    }
+
+    public void onSignatoryChange() {
+        if (selectedSignatory != null) {
+            // если получилось выбрать подписанта, сразу ищем его доверенности
+            fillPowerOfAttorneys();
+        } else {
+            selectedAuthorityDocument = null;
+        }
+    }
+
+    private void fillPowerOfAttorneys() {
+        availableAuthorityDocuments.clear();
+
+        //формируем список производителей из выбранных пп
+        Set<CounterpartyDto> counterparties = getSelectedPlanBatches()
+                .stream()
+                .map(PlanBatchOrderPlacementDto::getProducer)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        //формируем список доступных в попапе доверенностей, которые зависят от списка производителей
+        // и выбранного подписанта
+        availableAuthorityDocuments = authorityDocuments.stream()
+                .filter(a -> new HashSet<>(a.getCounterparties()).containsAll(counterparties)
+                        && selectedSignatory.equals(extractField(a.getAuthority(), AuthorityDto::getResponsiblePerson)))
+                .collect(Collectors.toList());
+
+        //достаем доверенность из пп, если она еще не выбрана, либо если выбранная уже не актуальна
+        if ((selectedAuthorityDocument == null || !availableAuthorityDocuments.contains(selectedAuthorityDocument))) {
+            AuthorityDocumentDto planBatchAuthorityDocument = getAuthorityDocumentFromSelectedPlanBatches();
+
+            //если в пп была найдена доверенность и она все еще актуальна, подставляем ее, если нет - null
+            selectedAuthorityDocument = planBatchAuthorityDocument != null
+                    && availableAuthorityDocuments.contains(planBatchAuthorityDocument)
+                        ? planBatchAuthorityDocument
+                        : null;
+        }
+
+        //если не получилось найти доверенность ранее, ищем ее в найденном списке
+        if (selectedAuthorityDocument == null) {
+            selectedAuthorityDocument =
+                    AuthoritiesUtils.chooseAppropriateAuthorityDocument(availableAuthorityDocuments);
+        }
     }
 
     private void checkSelectedItemFromGeneralTable(Integer planBatchId) {
@@ -166,6 +345,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         }
 
         var planBatches = planBatchService.getAll(buildSearchCriteria());
+        setAuthorityDocumentToPlanBatches(planBatches);
 
         var placementConfig = getPlacementConfig(operationType);
 
@@ -184,6 +364,15 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         clickHiddenDownloadButton();
 
         closePopup();
+    }
+
+    private void setAuthorityDocumentToPlanBatches(List<PlanBatchDto> planBatches) {
+        planBatches.forEach(p -> {
+            if (p.getTransportationOrderAuthorityDocument() == null
+                    || !p.getTransportationOrderAuthorityDocument().equals(selectedAuthorityDocument)) {
+                p.setTransportationOrderAuthorityDocument(selectedAuthorityDocument);
+            }
+        });
     }
 
     private void processOncompleteToRemoveDisabledButtonAttribute() {
@@ -240,6 +429,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         }
 
         var planBatches = planBatchService.getAll(buildSearchCriteria());
+        setAuthorityDocumentToPlanBatches(planBatches);
 
         var placementConfig = getPlacementConfig(operationType);
 
@@ -340,7 +530,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         this.shippingPeriod = filters.getShippingPeriod();
     }
 
-    private List<PlanBatchOrderPlacementDto> getSelectedPlanBatches() {
+    public List<PlanBatchOrderPlacementDto> getSelectedPlanBatches() {
         return items.stream()
                 .filter(PlanBatchOrderPlacementDto::isSelected)
                 .collect(Collectors.toList());
@@ -407,10 +597,12 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         if (allItemsSelected || groupRow.isCheckedGroup()) {
             groupRow.setCheckedGroup(!groupRow.isCheckedGroup());
         }
+        updateAuthorities();
     }
 
     public void onGroupSelected(PlanBatchOrderPlacementGroupRow groupRow) {
         filteredItemsByGroup(groupRow).forEach(item -> item.setSelected(groupRow.isCheckedGroup()));
+        updateAuthorities();
     }
 
     private Stream<PlanBatchOrderPlacementDto> filteredItemsByGroup(PlanBatchOrderPlacementGroupRow groupRow) {

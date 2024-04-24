@@ -8,12 +8,10 @@ import lombok.NoArgsConstructor;
 import lombok.Value;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ATTORNEY;
-import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_ATTORNEY_DATE;
+import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_AUTHORITY_DOCUMENT;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_BIG_DECIMAL_VALUE;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_EMPOWERMENT_NUMBER;
 import static com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedForm.DefaultValues.DEFAULT_HEADER_INFO;
@@ -62,7 +60,7 @@ public class TransportationOrderPrintedForm {
      * Данные доверенности.
      */
     @Builder.Default
-    AttorneyPrintedForm attorney = DEFAULT_ATTORNEY;
+    PrintedFormAuthorityDocument authorityDocument = DEFAULT_AUTHORITY_DOCUMENT;
 
     /**
      * ФИО ответственного исполнителя: Иванов Иван Иванович.
@@ -269,7 +267,11 @@ public class TransportationOrderPrintedForm {
          * Владелец графика.
          */
         String scheduleOwnerName;
+    }
 
+    @Value
+    @Builder
+    public static class PrintedFormAuthorityDocument {
         /**
          * Имя подписанта.
          */
@@ -292,7 +294,7 @@ public class TransportationOrderPrintedForm {
          * Номер доверенности подписанта.
          */
         @Builder.Default
-        String authorityDocumentNumber = DEFAULT_VALUE;
+        String authorityDocumentNumber = DEFAULT_EMPOWERMENT_NUMBER;
 
         /**
          * Дата доверенности подписанта.
@@ -304,22 +306,6 @@ public class TransportationOrderPrintedForm {
             return FullNameFormatUtils.formatStartingWithInitials(
                     signatoryName, signatoryMiddleName, signatoryLastName);
         }
-    }
-
-    @Value
-    @Builder
-    public static class AttorneyPrintedForm {
-        /**
-         * Номер доверенности.
-         */
-        @Builder.Default
-        String attorneyNumber = DEFAULT_EMPOWERMENT_NUMBER;
-
-        /**
-         * Дата доверенности.
-         */
-        @Builder.Default
-        LocalDate attorneyDate = DEFAULT_ATTORNEY_DATE;
     }
 
     @Value
@@ -414,12 +400,12 @@ public class TransportationOrderPrintedForm {
         static final Integer DEFAULT_INTEGER = 0;
         static final BigDecimal DEFAULT_BIG_DECIMAL_VALUE = BigDecimal.ZERO;
         static final String DEFAULT_EMPOWERMENT_NUMBER = "";
-        static final LocalDate DEFAULT_ATTORNEY_DATE = null;
         static final TransportationOrderPrintedFormHeaderInfo DEFAULT_HEADER_INFO =
                 TransportationOrderPrintedFormHeaderInfo.builder().build();
         static final TransportationOrderPrintedFormItem DEFAULT_ITEM =
                 TransportationOrderPrintedFormItem.builder().build();
         static final List<TransportationOrderPrintedFormItem> DEFAULT_ITEMS = new ArrayList<>();
-        static final AttorneyPrintedForm DEFAULT_ATTORNEY = AttorneyPrintedForm.builder().build();
+        static final PrintedFormAuthorityDocument DEFAULT_AUTHORITY_DOCUMENT =
+                PrintedFormAuthorityDocument.builder().build();
     }
 }
