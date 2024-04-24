@@ -97,6 +97,7 @@ public final class DateUtils {
         DATE_TIME_PATTERN("dd.MM.yyyy HH:mm"),
         DEFAULT_WITHOUT_DOTS("ddMMyyyy"),
         DEFAULT_WITH_DASHES("dd-MM-yyyy"),
+        DEFAULT_WITH_TIME_AND_ZONE("dd.MM.yyyy HH:mm:ss z"),
         MM("MM"),
         MONTH_WORD("MMMM"),
         DD("dd"),
