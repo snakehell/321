@@ -40,6 +40,7 @@ import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.subsoiltracts.SubsoilTractDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
+import com.icicall.lukoil.superproject.common.utils.AuthoritiesUtils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -140,6 +141,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -358,7 +360,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillSearchBySupplyDirection();
         fillPlanBatchPostStatus();
         fillPlanBatchLinkedActPositionPostStatus();
-        fillAuthoritiesCurrentData();
     }
 
     @Override
@@ -371,6 +372,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         updateShippingDocument();
         updateSubsoilTractVolumes();
         planBatchService.save(planBatch, planBatchTankerloadPositions);
+    }
+
+    public void onTabChange() {
+        if ((activeTabIndex == 1
+                && isTransportationInfoAvailable()
+                && planBatch.getBusinessOperation().isTransportable())
+                && isCanPlaceOrder()
+                && (planBatch.getPlanBatchType() == AGENT_OIL
+                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatch.getPlanBatchType() == OIL_PRODUCTS)) {
+            fillAuthoritiesCurrentData();
+        }
     }
 
     private void prepareShippingDocumentData(PlanBatchDto planBatch) {
@@ -484,35 +497,14 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (transportationOrderSignatory == null) {
             // если подписант не заполнился из пп, ищем подходящее значение в найденном списке
-            transportationOrderSignatory = chooseAppropriatePerson(transportationOrderSignatories,
-                    PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY);
+            transportationOrderSignatory = AuthoritiesUtils.chooseAppropriatePerson(
+                    transportationOrderSignatories, PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY);
         }
 
         if (transportationOrderSignatory != null) {
             // если получилось выбрать подписанта (либо из пп, либо из найденных значений), сразу ищем его доверенности
             fillTransportationOrderAuthorityDocuments();
         }
-    }
-
-    private ResponsiblePersonDto chooseAppropriatePerson(List<ResponsiblePersonDto> persons,
-                                                         PrintedFormAuthority printedFormAuthority) {
-        // если список пустой, сразу возвращаем null
-        if (persons.size() == 0) {
-            return null;
-        }
-
-        // если нашлось лишь одно ответственное лицо, выбираем его сразу
-        if (persons.size() == 1) {
-            return persons.get(0);
-        }
-
-        // иначе ищем отв. лицо, у которого есть полномочие по данной печатной форме с признаком "по умолчанию"
-        return persons.stream()
-                .filter(person -> person.getAuthorities()
-                        .stream()
-                        .anyMatch(a -> a.getPrintedFormAuthority().equals(printedFormAuthority) && a.getByDefault()))
-                .findFirst()
-                .orElse(null);
     }
 
     private void fillTransportationOrderAuthorityDocuments() {
@@ -526,7 +518,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .counterpartyId(counterpartyId)
                 .printedFormAuthority(PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY)
                 .date(LocalDate.now())
-                .responsiblePersonId(transportationOrderSignatory.getId())
+                .responsiblePersonsIds(Set.of(transportationOrderSignatory.getId()))
                 .documentType(DocumentType.POWER_OF_ATTORNEY)
                 .build();
 
@@ -540,15 +532,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getTransportationOrderAuthorityDocument() == null) {
             // если доверенность не подставилась из пп или же не была выбрана ранее, ищем подходящее значение из списка
             planBatch.setTransportationOrderAuthorityDocument(
-                    chooseAppropriateAuthority(transportationAuthorityDocuments));
+                    AuthoritiesUtils.chooseAppropriateAuthorityDocument(transportationAuthorityDocuments));
         }
-    }
-
-    private AuthorityDocumentDto chooseAppropriateAuthority(List<AuthorityDocumentDto> documents) {
-        // подставляем значение, только если доступно лишь одно значение
-        return documents.size() == 1
-                ? documents.get(0)
-                : null;
     }
 
     private void fillRefineryConfirmationSignatories() {
@@ -579,8 +564,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (refineryConfirmationSignatory == null) {
             // если подписант не заполнился из пп, ищем подходящее значение в найденном списке
-            refineryConfirmationSignatory = chooseAppropriatePerson(refineryConfirmationSignatories,
-                    PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY);
+            refineryConfirmationSignatory = AuthoritiesUtils.chooseAppropriatePerson(
+                    refineryConfirmationSignatories, PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY);
         }
 
         if (refineryConfirmationSignatory != null) {
@@ -600,7 +585,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .counterpartyId(counterpartyId)
                 .printedFormAuthority(PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY)
                 .date(LocalDate.now())
-                .responsiblePersonId(refineryConfirmationSignatory.getId())
+                .responsiblePersonsIds(Set.of(refineryConfirmationSignatory.getId()))
                 .documentType(DocumentType.POWER_OF_ATTORNEY)
                 .build();
 
@@ -614,7 +599,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getRefineryConfirmationAuthorityDocument() == null) {
             // если доверенность не подставилась из пп или же не была выбрана ранее, ищем подходящее значение из списка
             planBatch.setRefineryConfirmationAuthorityDocument(
-                    chooseAppropriateAuthority(refineryConfirmationAuthorityDocuments));
+                    AuthoritiesUtils.chooseAppropriateAuthorityDocument(refineryConfirmationAuthorityDocuments));
         }
     }
 
@@ -642,19 +627,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (refineryConfirmationSignatory != null) {
             fillRefineryConfirmationAuthorityDocuments();
-        }
-    }
-
-    public void onReadinessStatusChange() {
-        if (isComplete()) {
-            // заполняем значения только при первом открытии редактора, либо если значение не было выбрано ранее
-            fillTransportationOrderSignatories();
-
-            if (isRefineryConfirmationCanBeFormed()) {
-                // заполняем значения только при первом открытии редактора, либо если значение не было выбрано ранее,
-                // а также, если подтверждение НПЗ может быть сформировано
-                fillRefineryConfirmationSignatories();
-            }
         }
     }
 
@@ -1673,14 +1645,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
         fillSalesPlaces();
         updateTankerloads();
-
-        if (isComplete()) {
-            if (transportationOrderSignatory != null) {
-                fillTransportationOrderAuthorityDocuments();
-            } else {
-                fillTransportationOrderSignatories();
-            }
-        }
     }
 
     private void updateSeller() {
@@ -1704,16 +1668,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             updateSalesContractData();
             planBatch.setCustomCargoDeclaration(null);
             planBatch.setTemporaryCustomCargoDeclaration(null);
-        }
-    }
-
-    public void onSubConsigneeChange() {
-        if (isComplete() && isRefineryConfirmationCanBeFormedBasedOnPlanBatch()) {
-            if (refineryConfirmationSignatory != null) {
-                fillRefineryConfirmationAuthorityDocuments();
-            } else {
-                fillRefineryConfirmationSignatories();
-            }
         }
     }
 
