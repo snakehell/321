@@ -7,4 +7,6 @@ import lombok.NoArgsConstructor;
 public class NotifyTypeConstants {
     public static final String TANKER_UPDATED = "tankerUpdated";
     public static final String TANKER_UPDATED_SUBJECT = "tankerUpdated.subject";
+    public static final String TRANSSHIPMENT_ACT_DEVIATION = "transshipmentActDeviation";
+    public static final String TRANSSHIPMENT_ACT_DEVIATION_SUBJECT = "transshipmentActDeviation.subject";
 }

@@ -11,6 +11,7 @@ import static org.jooq.impl.DSL.field;
 public class JooqFields {
 
     public static final Field<UUID> ID = field("id", UUID.class);
+    public static final Field<LocalDate> DATE = field("date", LocalDate.class);
     public static final Field<LocalDate> CREATION_DATE = field("creation_date", LocalDate.class);
     public static final Field<String> NAME = field("name", String.class);
     public static final Field<String> CODE = field("code", String.class);

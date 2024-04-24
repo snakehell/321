@@ -14,6 +14,8 @@ import org.springframework.context.annotation.Configuration;
 
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED_SUBJECT;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSHIPMENT_ACT_DEVIATION;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSHIPMENT_ACT_DEVIATION_SUBJECT;
 
 /**
  * Конфигурация рассылки.
@@ -27,6 +29,15 @@ public class MailingConfig {
                 .notifyType(TANKER_UPDATED)
                 .subject(TANKER_UPDATED_SUBJECT)
                 .ftlTemplatePath("/META-INF/resources/templates/ftl/tankerUpdated.ftl")
+                .build();
+    }
+
+    @Bean
+    MailingConfigProperty transshipmentActDeviationEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(TRANSSHIPMENT_ACT_DEVIATION)
+                .subject(TRANSSHIPMENT_ACT_DEVIATION_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/transshipmentActDeviation.ftl")
                 .build();
     }
 
