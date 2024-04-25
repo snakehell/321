@@ -14,4 +14,5 @@ public class MaterialTechnicalResourceNodeSearchCriteria {
     MaterialTechnicalResourceNodeDocumentType documentType;
     CargoType cargoType;
     boolean onlySelectable;
+    boolean needToRestriction;
 }

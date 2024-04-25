@@ -2,11 +2,13 @@ package com.icicall.lukoil.superproject.db.planbatches;
 
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatches;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
@@ -40,7 +43,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
-import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
@@ -95,8 +98,13 @@ public class PlanBatchesImpl implements PlanBatches {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
-            condition = condition.and(
-                    permittedProducersCondition(searchCriteria.getUsername(), PLAN_BATCHES.PRODUCER_ID));
+            val producerRestriction = buildUserRestrictionCondition(
+                    searchCriteria.getUsername(),
+                    PLAN_BATCHES.PRODUCER_ID,
+                    UUID.class,
+                    UserRestrictionType.PRODUCER);
+
+            condition = condition.and(producerRestriction);
         }
 
         if (!CollectionUtils.isEmpty(searchCriteria.getIds())) {
@@ -120,6 +128,16 @@ public class PlanBatchesImpl implements PlanBatches {
 
         if (searchCriteria.getCargoType() != null) {
             condition = condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT) {
+            val mtrRestriction = buildUserRestrictionCondition(
+                    searchCriteria.getUsername(),
+                    MATERIAL_TECHNICAL_RESOURCES.ID,
+                    UUID.class,
+                    UserRestrictionType.PRODUCT);
+
+            condition = condition.and(mtrRestriction);
         }
 
         if (StringUtils.hasText(searchCriteria.getCargoNameTemplate())) {

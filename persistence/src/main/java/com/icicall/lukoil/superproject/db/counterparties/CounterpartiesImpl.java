@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTY_ROLES;
 import static com.icicall.lukoil.superproject.db.Tables.EXTERNAL_ENCODING_DICTIONARIES;
-import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectOne;
@@ -90,7 +91,13 @@ public class CounterpartiesImpl implements Counterparties {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getUsername()) && searchCriteria.isRestricted()) {
-            condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), COUNTERPARTIES.ID));
+            val producerRestriction = buildUserRestrictionCondition(
+                    searchCriteria.getUsername(),
+                    COUNTERPARTIES.ID,
+                    UUID.class,
+                    UserRestrictionType.PRODUCER);
+
+            condition = condition.and(producerRestriction);
         }
 
         if (StringUtils.hasText(searchCriteria.getNameTemplate())) {

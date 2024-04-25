@@ -32,11 +32,16 @@ public class MaterialTechnicalResourceNodeTreeSingleChooser extends UINamingCont
         return (CargoType) getStateHelper().eval(PropertyKeys.cargoType);
     }
 
+    private boolean isNeedToRestriction() {
+        return (boolean) getAttributes().get("restricted");
+    }
+
     public MaterialTechnicalResourceNodeTreeSingleChooserManager.Filters getFilters() {
         return MaterialTechnicalResourceNodeTreeSingleChooserManager.Filters.builder()
                 .nameTemplate(strip(getNameSearchTemplate()))
                 .code(strip(getFullKsssCode()))
                 .cargoType(getCargoType())
+                .needToRestriction(isNeedToRestriction())
                 .build();
     }
 

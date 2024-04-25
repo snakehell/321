@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCri
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -16,12 +17,14 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 
 @Repository
 @Transactional(readOnly = true)
@@ -64,6 +67,16 @@ public class InventoryPositionsFindQueryImpl implements InventoryPositionsFindQu
 
     private Condition buildCondition(InventorySearchCriteria searchCriteria) {
         Condition condition = INVENTORY_POSITIONS.DELETED.isFalse();
+
+        if (searchCriteria.getUsername() != null) {
+            val mtrRestriction = buildUserRestrictionCondition(
+                    searchCriteria.getUsername(),
+                    MATERIAL_TECHNICAL_RESOURCES.ID,
+                    UUID.class,
+                    UserRestrictionType.PRODUCT);
+
+            condition = condition.and(mtrRestriction);
+        }
 
         if (!StringUtils.isBlank(searchCriteria.getNumberTemplate())) {
             val numberPattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNumberTemplate().strip());

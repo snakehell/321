@@ -24,4 +24,5 @@ public class InventorySearchCriteria {
     List<TransferStatus> transferStatuses;
     Boolean shortageIndicator;
     boolean showDeleted;
+    String username;
 }

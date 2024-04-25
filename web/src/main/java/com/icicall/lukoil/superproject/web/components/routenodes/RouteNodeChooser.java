@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.components.routenodes;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
 import com.icicall.lukoil.superproject.common.web.routenodes.CounterpartyLinkSearchCondition;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
@@ -16,13 +17,15 @@ import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip
 public class RouteNodeChooser extends UINamingContainer {
     static final String COMPONENT_TYPE = "com.icicall.lukoil.superproject.web.components.routenodes.RouteNodeChooser";
 
-    public RouteNodeSearchCriteria getSearchCriteria() {
+    public RouteNodeSearchCriteria getSearchCriteria(String username) {
         return RouteNodeSearchCriteria.builder()
+                .username(username)
                 .counterpartyLinkSearchCondition(getCounterpartyLinkCondition())
                 .nameOrKnoteTemplate(strip(getNameOrKnoteTemplate()))
                 .code(strip(getCode()))
                 .transportationType(convertToTransportationType())
                 .cargoType(getCargoType())
+                .pointType(getPointType())
                 .build();
     }
 
@@ -98,6 +101,10 @@ public class RouteNodeChooser extends UINamingContainer {
         getStateHelper().put(PropertyKeys.chosenCargoType, cargoType);
     }
 
+    public RouteNodePointType getPointType() {
+        return (RouteNodePointType) getStateHelper().eval(PropertyKeys.pointType);
+    }
+
     public void clearCargoType() {
         ShipmentConditionDto shipmentCondition = getShipmentCondition();
 
@@ -116,6 +123,7 @@ public class RouteNodeChooser extends UINamingContainer {
         shipmentCondition,
         cargoType,
         chosenShipmentCondition,
-        chosenCargoType
+        chosenCargoType,
+        pointType
     }
 }

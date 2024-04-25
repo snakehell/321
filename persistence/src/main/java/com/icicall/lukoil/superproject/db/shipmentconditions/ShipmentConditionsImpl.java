@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentCo
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 
 @Repository
 @Transactional(readOnly = true)
@@ -39,6 +41,15 @@ public class ShipmentConditionsImpl implements ShipmentConditions {
         val query = jooq.create()
                 .select()
                 .from(SHIPMENT_CONDITIONS);
+        return jooq.fetch(query, ShipmentCondition.class);
+    }
+
+    @Override
+    public Collection<ShipmentCondition> getAllWithRestrictions(@NonNull String username) {
+        val shipmentConditionWithRestriction = buildShipmentRestriction(username);
+        val query = jooq.create()
+                .select()
+                .from(shipmentConditionWithRestriction);
         return jooq.fetch(query, ShipmentCondition.class);
     }
 

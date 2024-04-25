@@ -13,8 +13,9 @@ public class InventoryPositionChooser extends UINamingContainer {
     static final String COMPONENT_TYPE =
             "com.icicall.lukoil.superproject.web.components.inventories.InventoryPositionChooser";
 
-    public InventorySearchCriteria getSearchCriteria() {
+    public InventorySearchCriteria getSearchCriteria(String username) {
         return InventorySearchCriteria.builder()
+                .username(username)
                 .numberTemplate(strip(getNumberTemplate()))
                 .transshipmentPointTemplate(strip(getTransshipmentPointTemplate()))
                 .mtrNodeTemplate(strip(getMtrTemplate()))
