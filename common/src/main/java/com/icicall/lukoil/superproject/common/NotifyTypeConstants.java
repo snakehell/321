@@ -11,4 +11,12 @@ public class NotifyTypeConstants {
     public static final String TRANSSHIPMENT_ACT_DEVIATION_SUBJECT = "transshipmentActDeviation.subject";
     public static final String TRANSSHIPMENT_ACTS_FILE_UPLOAD = "transshipmentActsFileUpload";
     public static final String TRANSSHIPMENT_ACTS_FILE_UPLOAD_SUBJECT = "transshipmentActsFileUpload.subject";
+    public static final String PAYMENT_ASSIGNMENT_RECEIVED = "paymentAssignmentReceived";
+    public static final String PAYMENT_ASSIGNMENT_RECEIVED_SUBJECT = "paymentAssignmentReceived.subject";
+    public static final String ROUTE_TELEGRAM_RECEIVED = "routeTelegramReceived";
+    public static final String ROUTE_TELEGRAM_RECEIVED_SUBJECT = "routeTelegramReceived.subject";
+    public static final String PAYMENT_ASSIGNMENT_TARIFF_CHANGED = "paymentAssignmentTariffChanged";
+    public static final String PAYMENT_ASSIGNMENT_TARIFF_CHANGED_SUBJECT = "paymentAssignmentTariffChanged.subject";
+    public static final String ROUTE_TELEGRAM_CORRECTION_RECEIVED = "routeTelegramCorrectionReceived";
+    public static final String ROUTE_TELEGRAM_CORRECTION_RECEIVED_SUBJECT = "routeTelegramCorrectionReceived.subject";
 }
