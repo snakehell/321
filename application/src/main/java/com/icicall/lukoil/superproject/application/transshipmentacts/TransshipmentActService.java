@@ -261,6 +261,7 @@ public class TransshipmentActService {
                     || transshipmentActDto.getShipmentCondition().isSea()
                     || transshipmentActDto.getShipmentCondition().isPipe())
                     && transshipmentActDto.getOperation() == Operation.RECEIPT
+                    && isNotDeleted(transshipmentActDto)
                     && isAllPositionsMatchPredicate(transshipmentActDto,
                                                     TransshipmentActPositionDto::getPlanBatch,
                                                     this::isCommissionOilWithoutTransportation)) {
@@ -395,12 +396,19 @@ public class TransshipmentActService {
 
     private boolean isNeedToCreatePipeAcceptanceAct(TransshipmentActDto transshipmentAct) {
         return isBillOfLadingDocumentType(transshipmentAct)
+                && isNotDeleted(transshipmentAct)
                 && isAllPositionsMatchPredicate(transshipmentAct,
                                                 TransshipmentActPositionDto::getPlanBatch,
                                                 PlanBatchTypeUtils::isCommissionOilWithTransportationBySea)
                 && isAllPositionsMatchPredicate(transshipmentAct,
                                                 Function.identity(),
                                                 this::isEmptyPreviousTransshipmentAct);
+    }
+
+    private boolean isNotDeleted(TransshipmentActDto transshipmentAct) {
+        return getActUndeletedPositions(transshipmentAct)
+                .findAny()
+                .isPresent();
     }
 
     private boolean isStatusChangedToApproval(TransshipmentActDto transshipmentAct, Approval currentApproval) {
