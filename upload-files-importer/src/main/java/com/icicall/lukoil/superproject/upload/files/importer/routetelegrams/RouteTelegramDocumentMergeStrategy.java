@@ -46,6 +46,8 @@ public class RouteTelegramDocumentMergeStrategy
             routeTelegramDocument.setDocumentHeaderId(document.getHeader().getId());
             routeTelegramDocument.setRouteTelegramNumber(
                     routeTelegramDocument.getShippingDocument().getRouteTelegramNumber());
+
+            dto.setText(ConversionUtils.cleanUp(dto.getText()));
         } else {
             routeTelegramDocument.setDocumentType(dto.getDocumentType());
             routeTelegramDocument.setDocumentField(dto.getDocumentField());

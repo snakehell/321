@@ -57,6 +57,8 @@ public class PaymentDocumentMergeStrategy
             publisher.publishEvent(new SaveUploadedFileEvent(document));
 
             paymentDocument.setDocumentHeaderId(document.getHeader().getId());
+
+            dto.setText(ConversionUtils.cleanUp(dto.getText()));
         } else {
             paymentDocument.setDocumentType(dto.getDocumentType());
 

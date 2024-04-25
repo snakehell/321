@@ -48,6 +48,8 @@ public class RouteTelegramCorrectionDocumentMergeStrategy implements
             routeTelegramCorrectionDocument.setNumber(dto.getNumber());
             routeTelegramCorrectionDocument.setCreateDate(ConversionUtils.convertUploadedToDate(dto.getCreateDate()));
             routeTelegramCorrectionDocument.setModifiedDate(LocalDate.now());
+
+            dto.setText(ConversionUtils.cleanUp(dto.getText()));
         }
     }
 

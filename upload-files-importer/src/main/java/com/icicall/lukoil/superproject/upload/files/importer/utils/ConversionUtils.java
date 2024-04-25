@@ -94,4 +94,13 @@ public class ConversionUtils {
     private LocalDate tryExcelDateParse(String date) {
         return LocalDate.parse(date);
     }
+
+    public String cleanUp(String source) {
+        if (StringUtils.hasText(source)) {
+            return source.strip()
+                    .replaceAll("\u0000", "");
+        } else {
+            return null;
+        }
+    }
 }

@@ -47,6 +47,8 @@ public class OrderRemovalDocumentMergeStrategy implements
             orderRemovalDocument.setDocumentHeaderId(document.getHeader().getId());
             orderRemovalDocument.setNumber(dto.getNumber());
             orderRemovalDocument.setModifiedDate(LocalDate.now());
+
+            dto.setText(ConversionUtils.cleanUp(dto.getText()));
         }
     }
 
