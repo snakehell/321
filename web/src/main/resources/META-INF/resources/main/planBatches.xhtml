@@ -30,6 +30,8 @@
                            var="Market"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType"
                            var="ShippingPeriodType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"
+                           var="RouteNodePointType"/>
 
         <div id="planBatchesContainer" class="extra-wide-container">
             <h:form id="planBatchesForm">
@@ -592,6 +594,7 @@
 
                             <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
                                                     value="#{filters.departurePoint}"
+                                                    pointType="#{RouteNodePointType.DEPARTURE_POINT}"
                                                     styleClass="col s12 m6 xl12"/>
 
                             <super:salesPlaceChooser label="#{applicationBundle['salesPlace']}"
@@ -617,7 +620,7 @@
                                              converter="#{selectItemsIdentifiableConverter}"
                                              styleClass="col s12 m6 xl12">
                                 <f:selectItem itemLabel=""/>
-                                <f:selectItems value="#{shipmentConditions.visibleValues}"
+                                <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
                                                var="shipmentCondition"
                                                itemLabel="#{shipmentCondition.name}"/>
                             </i:selectOneMenu>

@@ -40,6 +40,7 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
                 .filterEmptyNodes(true)
                 .cargoType(filters.getCargoType())
                 .onlySelectable(true)
+                .needToRestriction(filters.needToRestriction)
                 .build();
     }
 
@@ -66,5 +67,6 @@ public class MaterialTechnicalResourceNodeTreeSingleChooserManager {
         String nameTemplate;
         String code;
         CargoType cargoType;
+        boolean needToRestriction;
     }
 }

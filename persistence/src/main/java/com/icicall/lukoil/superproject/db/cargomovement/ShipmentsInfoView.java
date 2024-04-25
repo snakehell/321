@@ -2,9 +2,11 @@ package com.icicall.lukoil.superproject.db.cargomovement;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.db.Constants;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -21,6 +23,7 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
+import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
@@ -30,7 +33,8 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
-import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
+import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.field;
@@ -89,14 +93,33 @@ class ShipmentsInfoView {
                 Constants.MoveCategories.FOR_OWN_NEEDS,
                 Constants.MoveCategories.FOR_FURTHER_TRANSPORTATION);
 
+        val producerRestriction = buildUserRestrictionCondition(
+                searchCriteria.getUsername(),
+                SHIPMENTS.REFINERY_ID,
+                UUID.class,
+                UserRestrictionType.PRODUCER);
+
         Condition condition = SHIPMENTS.MOVE_CATEGORY.notIn(moveCategoriesForSkip)
                 .or(SHIPMENTS.MOVE_CATEGORY.isNull());
 
-        condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), SHIPMENTS.REFINERY_ID));
+        condition = condition.and(producerRestriction);
+
+        condition = condition.and(permittedRouteNodeCondition(searchCriteria.getUsername(),
+                SHIPMENTS.DEPARTURE_STATION_ID, SHIPMENTS.DESTINATION_STATION_ID));
 
         if (searchCriteria.getCargoType() != null) {
             condition =
                     condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT) {
+            val mtrRestriction = buildUserRestrictionCondition(
+                    searchCriteria.getUsername(),
+                    MATERIAL_TECHNICAL_RESOURCES.ID,
+                    UUID.class,
+                    UserRestrictionType.PRODUCT);
+
+            condition = condition.and(mtrRestriction);
         }
 
         if (searchCriteria.getMtrNode() != null) {

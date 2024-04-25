@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.CustomCargoDeclarations;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.NonNull;
 import lombok.val;
 import org.jooq.Condition;
@@ -40,7 +41,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -185,8 +186,12 @@ class PlanBatchesGeneralInfoView {
         }
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
-            condition = condition.and(
-                    permittedProducersCondition(searchCriteria.getUsername(), PLAN_BATCHES.PRODUCER_ID));
+            val producerRestriction = buildUserRestrictionCondition(searchCriteria.getUsername(),
+                    PLAN_BATCHES.PRODUCER_ID,
+                    UUID.class,
+                    UserRestrictionType.PRODUCER);
+
+            condition = condition.and(producerRestriction);
         }
 
         if (StringUtils.hasText(searchCriteria.getExecutive())) {

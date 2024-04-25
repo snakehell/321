@@ -48,7 +48,7 @@
                 <i:selectManyMenu value="#{userRestriction.permittedShipmentConditions}"
                                   label="#{applicationBundle['shipmentCondition']}"
                                   styleClass="col s12 m6">
-                    <f:selectItems value="#{shipmentConditions.visibleValues}"
+                    <f:selectItems value="#{shipmentConditions.allVisibleValues}"
                                    var="shipmentCondition"
                                    itemLabel="#{shipmentCondition.name}"/>
                 </i:selectManyMenu>
@@ -125,6 +125,7 @@
                                                                                       icon="fa fa-plus-circle"
                                                                                       selectOnlyFinalProduct="true"
                                                                                       onChange="onProductChosen()"
+                                                                                      restricted="false"
                                                                                       title="#{portalBundle['add']}"
                                                                                       cargoType="#{CargoType.OIL_PRODUCT}"/>
 

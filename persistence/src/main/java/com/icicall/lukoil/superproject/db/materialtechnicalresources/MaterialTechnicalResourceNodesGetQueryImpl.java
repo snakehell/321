@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.materialtechnicalresources;
 
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodesGetQuery;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
@@ -27,6 +28,7 @@ import static com.icicall.lukoil.superproject.db.Tables.PROJECT_SETTINGS;
 import static com.icicall.lukoil.superproject.db.Tables.USER_RESTRICTION_ELEMENTS;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.castNull;
 import static org.jooq.impl.DSL.coalesce;
@@ -352,6 +354,16 @@ public class MaterialTechnicalResourceNodesGetQueryImpl implements MaterialTechn
             MaterialTechnicalResourceNodeSearchCriteria searchCriteria,
             Table<Record8<UUID, String, String, String, UUID, Boolean, Boolean, Boolean>> table) {
         Condition condition = noCondition();
+
+        if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT && searchCriteria.isNeedToRestriction()) {
+            val mtrRestriction = buildUserRestrictionCondition(
+                    searchCriteria.getUsername(),
+                    table.field(ID),
+                    UUID.class,
+                    UserRestrictionType.PRODUCT);
+
+            condition = condition.and(mtrRestriction);
+        }
 
         if (hasLength(searchCriteria.getNameTemplate())) {
             String pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameTemplate());

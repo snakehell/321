@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.cargoflows.CargoFlow;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ import static com.icicall.lukoil.superproject.db.Tables.CARGO_FLOWS_BUSINESS_OPE
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
-import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.selectOne;
 
@@ -73,7 +74,13 @@ public class CargoFlowsImpl implements CargoFlows {
         Condition condition = noCondition();
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
-            condition = condition.and(permittedProducersCondition(searchCriteria.getUsername(), COUNTERPARTIES.ID));
+            val producerRestriction = buildUserRestrictionCondition(
+                    searchCriteria.getUsername(),
+                    COUNTERPARTIES.ID,
+                    UUID.class,
+                    UserRestrictionType.PRODUCER);
+
+            condition = condition.and(producerRestriction);
         }
 
         if (searchCriteria.getProducer() != null) {

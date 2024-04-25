@@ -30,6 +30,7 @@ import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.tables.CounterpartiesRouteNodes.COUNTERPARTIES_ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.COUNT;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodePointTypeCondition;
 import static org.jooq.impl.DSL.count;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.noCondition;
@@ -108,6 +109,11 @@ public class RouteNodesImpl implements RouteNodes {
 
     private Condition buildCondition(RouteNodeSearchCriteria searchCriteria) {
         Condition condition = noCondition();
+
+        if (searchCriteria.getPointType() != null) {
+            condition = condition.and(permittedRouteNodePointTypeCondition(searchCriteria.getUsername(),
+                    searchCriteria.getPointType(), ROUTE_NODES.ID));
+        }
 
         if (StringUtils.hasText(searchCriteria.getNameOrKnoteTemplate())) {
             val template = QueryUtils.getPatternToLikeCondition(searchCriteria.getNameOrKnoteTemplate());

@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.cargomovement;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentStatus;
@@ -9,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -30,6 +32,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
@@ -42,7 +45,8 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENT
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
-import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
+import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
@@ -114,6 +118,16 @@ class TransshipmentActsInfoView {
         if (searchCriteria.getCargoType() != null) {
             condition =
                     condition.and(availableMtrClasses.field(CARGO_TYPE).eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT) {
+            val mtrRestriction = buildUserRestrictionCondition(
+                    searchCriteria.getUsername(),
+                    MATERIAL_TECHNICAL_RESOURCES.ID,
+                    UUID.class,
+                    UserRestrictionType.PRODUCT);
+
+            condition = condition.and(mtrRestriction);
         }
 
         if (searchCriteria.getSalesMarket() != null) {
@@ -326,11 +340,24 @@ class TransshipmentActsInfoView {
     }
 
     private static Condition addPositionCondition(CargoMovementSearchCriteria searchCriteria) {
+        val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
+        val producerRestriction = buildUserRestrictionCondition(
+                searchCriteria.getUsername(),
+                coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID),
+                UUID.class,
+                UserRestrictionType.PRODUCER);
+
         Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
 
-        condition = condition.and(permittedProducersCondition(
+        condition = condition.and(producerRestriction);
+
+        condition = condition.and(permittedRouteNodeCondition(
                 searchCriteria.getUsername(),
-                coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID)));
+                coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
+                        PLAN_BATCHES.DEPARTURE_POINT_ID,
+                        SHIPMENTS.DEPARTURE_STATION_ID),
+                TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID
+                ));
 
         if (searchCriteria.getOilType() != null) {
             condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
@@ -421,6 +448,8 @@ class TransshipmentActsInfoView {
 
         return exists(selectOne()
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .leftJoin(previousAct)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
                 .leftJoin(SHIPMENTS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(PLAN_BATCHES)
@@ -443,4 +472,5 @@ class TransshipmentActsInfoView {
         }
         return null;
     }
+
 }

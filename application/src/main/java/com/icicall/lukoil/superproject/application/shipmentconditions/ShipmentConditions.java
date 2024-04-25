@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.shipmentconditions;
 
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import lombok.NonNull;
 
 import java.util.Collection;
 import java.util.Optional;
@@ -11,6 +12,8 @@ public interface ShipmentConditions {
     Optional<ShipmentCondition> findByCode(String code);
 
     Collection<ShipmentCondition> getAll();
+
+    Collection<ShipmentCondition> getAllWithRestrictions(@NonNull String username);
 
     ShipmentCondition get(UUID id);
 }

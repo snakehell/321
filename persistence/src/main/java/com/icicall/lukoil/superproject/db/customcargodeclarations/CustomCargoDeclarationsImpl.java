@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCarg
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.customcargodeclarations.CustomCargoDeclaration;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,7 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_DECLARATION_TYPES;
-import static com.icicall.lukoil.superproject.db.views.ProducerRestrictionsConditionBuilder.permittedProducersCondition;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.noCondition;
 
 @Repository
@@ -119,8 +120,13 @@ public class CustomCargoDeclarationsImpl implements CustomCargoDeclarations {
         }
 
         if (StringUtils.hasText(searchCriteria.getUsername())) {
-            condition = condition.and(permittedProducersCondition(
-                    searchCriteria.getUsername(), CUSTOM_CARGO_DECLARATIONS.PRODUCER_ID));
+            val producerRestriction = buildUserRestrictionCondition(
+                    searchCriteria.getUsername(),
+                    CUSTOM_CARGO_DECLARATIONS.PRODUCER_ID,
+                    UUID.class,
+                    UserRestrictionType.PRODUCER);
+
+            condition = condition.and(producerRestriction);
         }
 
         return condition;
