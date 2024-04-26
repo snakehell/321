@@ -39,4 +39,10 @@ public class EnlargedDirection {
     @Column(name = "name", nullable = false)
     @NotBlank
     String name;
+
+    /**
+     * ID Альфа-2.
+     */
+    @Column(name = "external_code")
+    Integer externalCode;
 }
