@@ -93,7 +93,7 @@ public class BusinessOperation {
      * Условие отгрузки (справочник КССС «Условия отгрузки»).
      */
     @ManyToOne
-    @JoinColumn(name = "shipment_condition_id")
+    @JoinColumn(name = "shipment_condition_id", nullable = false)
     ShipmentCondition shipmentCondition;
 
     /**
