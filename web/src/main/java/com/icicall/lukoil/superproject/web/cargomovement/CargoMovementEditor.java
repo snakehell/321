@@ -997,6 +997,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
 
     public void onGeneralTankerloadPositionChange() {
         updatePositions(p -> p.setTankerloadPosition(tankerloadPosition));
+        transshipmentAct.setTanker(tankerloadPosition.getTankerload().getTanker());
     }
 
     private void updatePositions(Consumer<TransshipmentActPositionDto> setter) {
