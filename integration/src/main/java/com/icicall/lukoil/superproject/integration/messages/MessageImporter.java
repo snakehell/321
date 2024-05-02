@@ -168,6 +168,13 @@ public class MessageImporter {
                         () -> new TankerIntegrationRequestStatus(integrationRequest, response.getEntityId()),
                         status);
                 break;
+            case ACT_ADDITIONAL_DOCUMENTS:
+                process(response,
+                        (r) -> false,
+                        (e, c) -> {},
+                        () -> new TransshipmentActIntegrationRequestStatus(integrationRequest, response.getEntityId()),
+                        status);
+                break;
             default:
         }
     }
