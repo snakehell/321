@@ -12,7 +12,6 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.util.Collections;
@@ -34,7 +33,6 @@ public class ContractsManager implements Serializable {
     @Getter
     List<ContractDto> items = Collections.emptyList();
 
-    @PostConstruct
     public void update() {
         items = contractService.getAll(filters.toSearchCriteria());
     }
