@@ -2248,6 +2248,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         .salesPlace(planBatch.getSalesPlace())
                         .resourceOwner(getLukoilCounterparty())
                         .parentless(true)
+                        .showDeleted(false)
                     .build())
                 .stream()
                 .filter(p -> !isAlreadyAdded(p))
