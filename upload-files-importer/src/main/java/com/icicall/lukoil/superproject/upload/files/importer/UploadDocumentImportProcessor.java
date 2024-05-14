@@ -15,10 +15,12 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTeleg
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramReconciliationDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServiceDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.ServicePaymentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffCatalogItemDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSectionDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActMigrationDto;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
@@ -26,8 +28,10 @@ import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.Rout
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.routeteleramreconciliations.RouteTelegramReconciliationImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.servicepayments.ServicePaymentsData;
+import com.icicall.lukoil.superproject.upload.files.importer.tariffcatalogitems.TariffCatalogItemImporter;
 import com.icicall.lukoil.superproject.upload.files.importer.transshipmentacts.migration.TransshipmentActMigrationImporter;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
@@ -37,6 +41,7 @@ import org.springframework.util.StringUtils;
 import java.util.Collection;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import java.util.function.Function;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +53,7 @@ public class UploadDocumentImportProcessor {
     Importer importer;
     TransshipmentActMigrationImporter transshipmentActMigrationImporter;
     RouteTelegramReconciliationImporter routeTelegramReconciliationImporter;
+    TariffCatalogItemImporter tariffCatalogItemImporter;
 
     @Transactional
     public Collection<UploadResult<UUID>> process(Collection<? extends UploadDocumentContentDto> data,
@@ -134,6 +140,11 @@ public class UploadDocumentImportProcessor {
             } else {
                 importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
             }
+        } else if (dataType == DataType.TN_TARIFF_CATALOG) {
+            Collection<Status<TariffSection>> statuses =
+                    tariffCatalogItemImporter.doImport((Collection<TariffCatalogItemDto>) data);
+
+            processStatuses(statuses, TariffSection::getId, importResultBuilder);
         } else if (dataType == DataType.TN_ROUTE_TELEGRAM_RECEIPTS) {
             Config<RouteTelegramReceiptDto, TransshipmentAct> config =
                     importConfigFactory.tnTransshipmentActImportConfiguration();
@@ -142,12 +153,9 @@ public class UploadDocumentImportProcessor {
                 Status<TransshipmentAct> status = importer.importData((RouteTelegramReceiptDto) d, config);
                 status.getMessages().forEach(m -> addImportMessage(m, (d).getId(), importResultBuilder));
 
-                boolean systemErrorExist = status.getMessages()
-                        .stream()
-                        .map(Status.Message::getMarker)
-                        .anyMatch("SysError"::equals);
+                boolean systemErrorExists = isSystemErrorExists(status.getMessages());
 
-                if (systemErrorExist) {
+                if (systemErrorExists) {
                     importResultBuilder.withStatus(UploadDocumentEventStatus.SYS_ERROR, d.getId());
                 } else if (status.hasErrors()) {
                     importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, d.getId());
@@ -162,17 +170,7 @@ public class UploadDocumentImportProcessor {
             Collection<Status<TransshipmentAct>> statuses =
                     transshipmentActMigrationImporter.doImport((Collection<TransshipmentActMigrationDto>) data);
 
-            statuses.forEach(status -> {
-                UUID id = status.getResult()
-                        .map(TransshipmentAct::getId)
-                        .orElse(null);
-                status.getMessages().forEach(m -> addImportMessage(m, id, importResultBuilder));
-                if (status.hasErrors()) {
-                    importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, id);
-                } else {
-                    importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, id);
-                }
-            });
+            processStatuses(statuses, TransshipmentAct::getId, importResultBuilder);
         } else {
             importResultBuilder.withStatus(UploadDocumentEventStatus.SYS_ERROR, null);
             importResultBuilder.addError(filesImporterMessagesBundle.getString("processingSequenceIsNotDefined"), null);
@@ -200,5 +198,32 @@ public class UploadDocumentImportProcessor {
             return message.getMarker() + ": " + message.getMessage();
         }
         return message.getMessage();
+    }
+
+    private <T> void processStatuses(Collection<Status<T>> statuses,
+                                     Function<T, UUID> extractId,
+                                     UploadResult.CollectionBuilder<UUID> importResultBuilder) {
+        statuses.forEach(status -> {
+            UUID id = status.getResult()
+                    .map(extractId)
+                    .orElse(null);
+            status.getMessages().forEach(m -> addImportMessage(m, id, importResultBuilder));
+
+            boolean systemErrorExists = isSystemErrorExists(status.getMessages());
+
+            if (systemErrorExists) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SYS_ERROR, id);
+            } else if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, id);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, id);
+            }
+        });
+    }
+
+    private boolean isSystemErrorExists(@NonNull Collection<Status.Message> messages) {
+        return messages.stream()
+                .map(Status.Message::getMarker)
+                .anyMatch("SysError"::equals);
     }
 }

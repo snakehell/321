@@ -36,6 +36,7 @@ import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_T
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_ROUTE_TELEGRAM_RECONCILIATION;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_SERVICE;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_SERVICE_PAYMENTS;
+import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_TARIFF_CATALOG;
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TN_TARIFF_SECTIONS;
 import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_IN_BYTES;
 
@@ -69,6 +70,7 @@ public class DocumentUploaderPopupManager {
                     TN_PAYMENT_DOCUMENT,
                     TN_MPDOC,
                     TN_DOP_MP,
+                    TN_TARIFF_CATALOG,
                     TN_ROUTE_TELEGRAM_RECEIPTS,
                     TN_ROUTE_TELEGRAM_RECONCILIATION);
         }

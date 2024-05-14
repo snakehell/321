@@ -9,10 +9,8 @@ import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.util.Comparator;
 
-import static java.util.Comparator.naturalOrder;
-import static java.util.Comparator.reverseOrder;
+import static com.icicall.lukoil.superproject.web.dictionaries.tariffs.TariffSectionEditor.getTariffComparator;
 
 @ViewScoped
 @Component
@@ -48,10 +46,5 @@ public class TariffEditor {
         tariffs.sort(getTariffComparator());
 
         Ajax.oncomplete("closeTariffSectionTariffEditor()");
-    }
-
-    private Comparator<TariffDto> getTariffComparator() {
-        return Comparator.<TariffDto, String>comparing(t -> t.getServiceType().getName(), naturalOrder())
-                .thenComparing(TariffDto::getStartDate, reverseOrder());
     }
 }

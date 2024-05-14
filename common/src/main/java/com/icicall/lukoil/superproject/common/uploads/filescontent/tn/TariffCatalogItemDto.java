@@ -48,7 +48,7 @@ public class TariffCatalogItemDto implements UploadDocumentContentDto {
     String processingDescription;
 
     /**
-     * Идентификатор типа тарифа.
+     * Идентификатор тарифного участка.
      * Поле TARIFFID.
      */
     @TemplateField(Fields.tariffId)
@@ -62,14 +62,14 @@ public class TariffCatalogItemDto implements UploadDocumentContentDto {
     String startDate;
 
     /**
-     * Название тарифа.
+     * Наименование тарифного участка.
      * Поле TARIFFNAME.
      */
     @TemplateField(Fields.tariffName)
     String tariffName;
 
     /**
-     * Номер договора.
+     * Цена.
      * Поле TARIFFVAL.
      */
     @TemplateField(Fields.tariffValue)
@@ -83,14 +83,14 @@ public class TariffCatalogItemDto implements UploadDocumentContentDto {
     String typeCode;
 
     /**
-     * Идентификатор магистрального нефтепровода.
+     * Идентификатор исполнителя на участке магистрального нефтепровода.
      * Поле AOMNID.
      */
     @TemplateField(Fields.serviceProviderId)
     String serviceProviderId;
 
     /**
-     * Название МН.
+     * Название исполнителя на участке магистрального нефтепровода.
      * Поле AOMNNAME.
      */
     @TemplateField(Fields.serviceProvider)
@@ -125,7 +125,7 @@ public class TariffCatalogItemDto implements UploadDocumentContentDto {
     String changeSign;
 
     /**
-     * Комментарий.
+     * Доп.секция для наименования тарифного участка.
      * Поле TARIFFNAM2.
      */
     @TemplateField(Fields.comment)
