@@ -11,7 +11,12 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
+import java.util.Comparator;
 import java.util.UUID;
+
+import static java.util.Comparator.naturalOrder;
+import static java.util.Comparator.nullsLast;
+import static java.util.Comparator.reverseOrder;
 
 @ViewScoped
 @Component
@@ -28,6 +33,10 @@ public class TariffSectionEditor implements EditorController<TariffSectionDto> {
     @Override
     public void prepare(TariffSectionDto tariffSection) {
         this.tariffSection = tariffSection;
+
+        this.tariffSection.getTariffs()
+                .sort(getTariffComparator());
+
         tariffEditor.close();
     }
 
@@ -42,5 +51,10 @@ public class TariffSectionEditor implements EditorController<TariffSectionDto> {
     @Override
     public void save() {
         tariffSectionService.save(tariffSection);
+    }
+
+    static Comparator<TariffDto> getTariffComparator() {
+        return Comparator.<TariffDto, String>comparing(t -> t.getServiceType().getName(), naturalOrder())
+                .thenComparing(TariffDto::getStartDate, nullsLast(reverseOrder()));
     }
 }
