@@ -92,8 +92,9 @@ public class IntegrationRequestStatusViews {
 
         return select(when(boolOr(integrationRequestLastStatuses.field(INTEGRATION_VERSION)
                             .isDistinctFrom(integrationVersionField)
-                        .and(integrationVersionField.isNotNull()
-                        .and(integrationVersionField.gt(integrationRequestLastStatuses.field(INTEGRATION_VERSION))))),
+                        .and(integrationVersionField.isNotNull())
+                        .and(integrationRequestLastStatuses.field(INTEGRATION_VERSION).isNotNull())
+                        .and(integrationVersionField.gt(integrationRequestLastStatuses.field(INTEGRATION_VERSION)))),
                         val(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()))
                     .when(boolOr(integrationRequestLastStatuses.field(INTEGRATION_VERSION)
                                 .isNotDistinctFrom(integrationVersionField)
@@ -107,7 +108,8 @@ public class IntegrationRequestStatusViews {
                                 .isNotDistinctFrom(integrationVersionField)
                             .and(integrationRequestLastStatuses.field(integrationRequestStatus).in(success))),
                             val(TransferStatus.SUCCESS.name()))
-                    .as(STATUS))
+                    .as(STATUS),
+                integrationRequestLastStatuses.field(INTEGRATION_VERSION).as(INTEGRATION_VERSION))
                 .from(integrationRequestLastStatuses)
                 .groupBy(integrationRequestLastStatuses.field(ID),
                         integrationRequestLastStatuses.field(integrationRequestTimestamp),

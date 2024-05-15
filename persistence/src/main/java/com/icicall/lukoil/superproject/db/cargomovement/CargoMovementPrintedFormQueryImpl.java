@@ -61,9 +61,12 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.getReceiptValue;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VOLUME_VALUE;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildAdditionalDocumentsRequestStatus;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDefaultTransferStatusValues;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildTransshipmentInfo;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.getAdditionalDocumentsTransferStatusField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -95,10 +98,8 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.partitionBy;
-import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
-import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -249,13 +250,14 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
         val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
 
         val currentRequestStatus = buildIntegrationRequestStatuses();
-        val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
-                row(TransferStatus.UNAVAILABLE.name()))
-                .as("defaultStatuses", STATUS.getName());
+        val defaultStatusValues = buildDefaultTransferStatusValues();
         val versionStatus = when(
                 currentRequestStatus.field(INTEGRATION_VERSION).eq(TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP),
                 currentRequestStatus.field(POSITION_INTEGRATION_STATUS));
         val positionIntegrationStatus = coalesce(versionStatus, defaultStatusValues.field(STATUS));
+        val additionalDocumentsRequestStatus = buildAdditionalDocumentsRequestStatus();
+        val additionalDocumentsTransferStatusField
+                = getAdditionalDocumentsTransferStatusField(additionalDocumentsRequestStatus);
 
         val positionDeparturePointId = coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
                 PLAN_BATCHES.DEPARTURE_POINT_ID,
@@ -369,11 +371,13 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                     .on(UOMS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID))
                 .outerApply(tankerName)
                 .outerApply(shipmentTankerName)
+                .outerApply(additionalDocumentsRequestStatus)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
                         buildShipmentsContractNumberCondition(),
                         currentRequestStatus.field(ACT_INTEGRATION_STATUS),
+                        additionalDocumentsTransferStatusField,
                         deletionInfo.field(DELETED),
                         SHIPMENTS.SALES_MARKET,
                         actVolume,

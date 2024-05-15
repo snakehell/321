@@ -45,6 +45,7 @@ public class CargoMovementSearchCriteria {
     String username;
     List<TransshipmentActTypeDto> transshipmentActTypes;
     List<TransferStatus> transferStatuses;
+    List<TransferStatus> additionalDocumentTransferStatuses;
     boolean showDeleted;
     ApprovalStatus approvalStatus;
     List<ShipmentStatus> shipmentStatuses;

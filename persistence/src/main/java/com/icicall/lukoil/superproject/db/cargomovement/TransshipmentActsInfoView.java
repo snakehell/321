@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.db.cargomovement;
 
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -36,10 +37,14 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.INTEGRATION_VERSION;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
@@ -58,9 +63,11 @@ import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.sum;
+import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
 class TransshipmentActsInfoView {
@@ -109,6 +116,7 @@ class TransshipmentActsInfoView {
                                               Field<String> defaultStatus,
                                               Function<String, Condition> shipmentsContractConditionBuilder,
                                               Field<String> currentRequestStatus,
+                                              Field<String> additionalDocumentsTransferStatus,
                                               Field<Boolean> deleted,
                                               Field<String> marketInfo,
                                               Field<BigDecimal> actVolume,
@@ -242,13 +250,16 @@ class TransshipmentActsInfoView {
             condition = condition.and(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.in(transshipmentActTypes));
         }
 
-        List<TransferStatus> transferStatusesCriteria = searchCriteria.getTransferStatuses();
+        var transferStatusesCriteria = searchCriteria.getTransferStatuses();
         if (!CollectionUtils.isEmpty(transferStatusesCriteria)) {
-            List<String> transferStatuses = transferStatusesCriteria.stream()
-                    .map(Enum::name)
-                    .collect(Collectors.toList());
+            condition = condition.and(buildRequestStatusesCondition(coalesce(currentRequestStatus, defaultStatus),
+                    transferStatusesCriteria));
+        }
 
-            condition = condition.and(coalesce(currentRequestStatus, defaultStatus).in(transferStatuses));
+        var additionalDocumentTransferStatusesCriteria = searchCriteria.getAdditionalDocumentTransferStatuses();
+        if (!CollectionUtils.isEmpty(additionalDocumentTransferStatusesCriteria)) {
+            condition = condition.and(buildRequestStatusesCondition(additionalDocumentsTransferStatus,
+                    additionalDocumentTransferStatusesCriteria));
         }
 
         if (!searchCriteria.isShowDeleted()) {
@@ -301,6 +312,15 @@ class TransshipmentActsInfoView {
         }
 
         return condition;
+    }
+
+    private static Condition buildRequestStatusesCondition(Field<String> requestStatus,
+                                                           List<TransferStatus> transferStatusesCriteria) {
+        List<String> transferStatuses = transferStatusesCriteria.stream()
+                .map(Enum::name)
+                .collect(Collectors.toList());
+
+        return requestStatus.in(transferStatuses);
     }
 
     /**
@@ -473,4 +493,21 @@ class TransshipmentActsInfoView {
         return null;
     }
 
+    protected static Field<String> getAdditionalDocumentsTransferStatusField(Table<? extends Record> requestStatuses) {
+        return when(requestStatuses.field(INTEGRATION_VERSION).isNotNull(), requestStatuses.field(STATUS))
+                .otherwise(inline(TransferStatus.UNAVAILABLE.name()));
+    }
+
+    protected static Table<? extends Record> buildDefaultTransferStatusValues() {
+        return values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()), row(TransferStatus.UNAVAILABLE.name()))
+                .as("defaultStatuses", STATUS.getName());
+    }
+
+    protected static Table<? extends Record> buildAdditionalDocumentsRequestStatus() {
+        return buildCurrentRequestStatus(TRANSSHIPMENT_ACTS.ID.cast(String.class),
+                TRANSSHIPMENT_ACTS.ADDITIONAL_DOCUMENTS_VERSION,
+                TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
+                DataFlow.ACT_ADDITIONAL_DOCUMENTS)
+                .asTable("additional_documents_transfer_status");
+    }
 }
