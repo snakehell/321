@@ -66,7 +66,7 @@ public class TariffCatalogItemMergeStrategy
             List<Tariff> existingTariffs = entity.getTariffs();
 
             dtos.stream()
-                    .map(dto -> mapTariff(entity, dto, status))
+                    .map(dto -> mapTariff(entity, newTariffSection, dto, status))
                     .filter(Optional::isPresent)
                     .map(Optional::get)
                     .forEach(existingTariffs::add);
@@ -105,16 +105,18 @@ public class TariffCatalogItemMergeStrategy
 
     /**
      * Метод создает запись тарифа, при этом определяя был ли тариф изменен на дату начало действия тарифа из загрузки:
-     * - строка в загрузочном файле должна иметь признак изменения;
+     * - строка в загрузочном файле должна иметь признак изменения (для вновь созданных тарифных участков тарифы
+     *   загружаются без учета признака изменения);
      * - данные последнего действующего тарифа должны быть отличными от данных загрузки.
      * ВАЖНО! На текущий момент не ясен случай с загрузчками изменений тарифов на дату, поэтому указанный случай
      * помечен как исключительный (выбрасывается SysError).
      */
     private Optional<Tariff> mapTariff(TariffSection entity,
+                                       boolean newTariffSection,
                                        TariffCatalogItemDto dto,
                                        Status.Builder<TariffSection> status) {
         boolean changedTariff = TariffCatalogItemUtils.resolveChangeSign(dto.getChangeSign());
-        if (!changedTariff) {
+        if (!changedTariff && !newTariffSection) {
             return Optional.empty();
         }
 
