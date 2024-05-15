@@ -50,6 +50,7 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     @Builder.Default
     ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
     Instant approvalStatusTimestamp;
+    Instant additionalDocumentsVersion;
     AmountDto amount;
     @Builder.Default
     List<AmountDto> additionalAmounts = new ArrayList<>();

@@ -115,6 +115,7 @@ public class TransshipmentActService {
     TransportHubService transportHubService;
     ShipmentConditionService shipmentConditionService;
     ShipmentService shipmentService;
+    TransshipmentActAdditionalDocumentsChangesTracker transshipmentActAdditionalDocumentsChangesTracker;
 
     TransshipmentActPositionMapper positionMapper;
     VolumeWeightRecalculationParamMapper volumeWeightRecalculationParamMapper;
@@ -215,6 +216,15 @@ public class TransshipmentActService {
             return RequestResult.buildFailureRequestResult(transshipmentActDto, validationMessage);
         }
 
+        TransshipmentActDto previous = get(transshipmentActDto.getId());
+        boolean needToUpAdditionalDocumentsVersion = transshipmentActAdditionalDocumentsChangesTracker.isModified(
+                transshipmentActAdditionalDocumentsChangesTracker.get(transshipmentActDto),
+                transshipmentActAdditionalDocumentsChangesTracker.get(previous));
+
+        if (needToUpAdditionalDocumentsVersion) {
+            transshipmentActDto.setAdditionalDocumentsVersion(Instant.now());
+        }
+
         Approval currentApproval = getCurrentApprovalStatus(transshipmentActDto);
 
         if (currentApproval == null
@@ -222,6 +232,7 @@ public class TransshipmentActService {
                 || isStatusChanged(currentApproval.getStatus(), transshipmentActDto.getApprovalStatus())) {
             Instant currentTimestamp = Instant.now();
             transshipmentActDto.setApprovalStatusTimestamp(currentTimestamp);
+            transshipmentActDto.setAdditionalDocumentsVersion(currentTimestamp);
         }
 
         boolean statusChangedToApproval = isStatusChangedToApproval(transshipmentActDto, currentApproval);
@@ -256,6 +267,10 @@ public class TransshipmentActService {
 
         if (statusChangedToApproval) {
             exportTransshipmentAct(saved);
+
+            if (!CollectionUtils.isEmpty(saved.getAdditionalDocuments())) {
+                exportTransshipmentActAdditionalInfo(saved);
+            }
 
             if ((transshipmentActDto.getShipmentCondition().isRailway()
                     || transshipmentActDto.getShipmentCondition().isSea()
@@ -654,17 +669,23 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public void exportTransshipmentActAdditionalInfo(@NotNull UUID transshipmentActId) {
+    public void exportTransshipmentActAdditionalInfo(@NonNull UUID transshipmentActId) {
+        TransshipmentActDto transshipmentAct = get(transshipmentActId);
+        exportTransshipmentActAdditionalInfo(transshipmentAct);
+    }
+
+    @Transactional
+    public void exportTransshipmentActAdditionalInfo(@NotNull TransshipmentActDto transshipmentAct) {
         integrationRequestService.post(DataFlow.ACT_ADDITIONAL_DOCUMENTS,
                 new ExportEntity() {
                     @Override
                     public String getEntityId() {
-                        return transshipmentActId.toString();
+                        return transshipmentAct.getId().toString();
                     }
 
                     @Override
                     public Instant getEntityIntegrationVersion() {
-                        return null;
+                        return transshipmentAct.getAdditionalDocumentsVersion();
                     }
                 },
                 TransshipmentActIntegrationRequestStatus::new);
@@ -697,6 +718,10 @@ public class TransshipmentActService {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
         return integrationRequestHistoryQuery.perform(String.valueOf(id), positionIds, DataFlow.ACTS);
+    }
+
+    public Collection<RequestHistory> getAdditionalDocumentsRequestHistory(UUID id) {
+        return integrationRequestHistoryQuery.perform(String.valueOf(id), DataFlow.ACT_ADDITIONAL_DOCUMENTS);
     }
 
     /**

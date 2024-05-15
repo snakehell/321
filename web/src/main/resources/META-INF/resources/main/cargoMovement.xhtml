@@ -574,7 +574,15 @@
                                          styleClass="col s12 m6 xl12"/>
 
                             <i:selectManyMenu value="#{filters.transferStatuses}"
-                                              label="#{applicationBundle['transferStatus']}"
+                                              label="#{applicationBundle['primaryDocumentTransferStatus']}"
+                                              styleClass="col s12 m6 xl12">
+                                <f:selectItems value="#{cargoMovementManager.actualTransferStatuses}"
+                                               var="transferStatus"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
+                            </i:selectManyMenu>
+
+                            <i:selectManyMenu value="#{filters.additionalDocumentsTransferStatuses}"
+                                              label="#{applicationBundle['additionalDocumentTransferStatus']}"
                                               styleClass="col s12 m6 xl12">
                                 <f:selectItems value="#{cargoMovementManager.actualTransferStatuses}"
                                                var="transferStatus"
@@ -818,6 +826,7 @@
                                     <p:commandLink value="#{applicationBundle['additionalDocuments']} - #{applicationBundle['sendToLukoil']}"
                                                    process="@this"
                                                    partialSubmit="true"
+                                                   oncomplete="updateCargoMovements();"
                                                    action="#{cargoMovementManager.exportTransshipmentActAdditionalInfo(item.id)}">
                                         <i class="fa fa-paper-plane-o"/>
                                     </p:commandLink>
@@ -852,10 +861,10 @@
                         </p:column>
 
                         <p:column id="transferStatus"
-                                  headerText="#{applicationBundle['imsLukoil']}"
+                                  headerText="#{applicationBundle['primaryDocumentShort']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('transferStatus')}"
                                   rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                        or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                              or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
                                   styleClass="image #{columnVisibilityHelper.styleColumn}"
                                   sortBy="#{item.transferStatus.styleClass}"
                                   toggleable="false">
@@ -866,6 +875,24 @@
                                            listener="#{requestHistoryPopup.prepare(cargoMovementManager.getTransshipmentActRequestHistory(item.id))}"
                                            render=":requestHistoryPopupForm:requestHistoryPopup:content">
                                 <i class="fa fa-circle #{item.transferStatus.styleClass}"/>
+                            </i:popupHandle>
+                        </p:column>
+
+                        <p:column id="additionalDocumentsTransferStatus"
+                                  headerText="#{applicationBundle['additionalDocumentShort']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('additionalDocumentsTransferStatus')}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                              or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                  styleClass="image #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.additionalDocumentsTransferStatus.styleClass}"
+                                  toggleable="false">
+                            <i:popupHandle popup=":requestHistoryPopupForm:requestHistoryPopup"
+                                           title="#{if:getEnumDescriptionFromBundle(enumsBundle, item.additionalDocumentsTransferStatus)}"
+                                           styleClass="btn-flat"
+                                           rendered="#{item.additionalDocumentsTransferStatus != TransferStatus.UNAVAILABLE}"
+                                           listener="#{requestHistoryPopup.prepare(cargoMovementManager.getAdditionalDocumentsRequestHistory(item.id))}"
+                                           render=":requestHistoryPopupForm:requestHistoryPopup:content">
+                                <i class="fa fa-circle #{item.additionalDocumentsTransferStatus.styleClass}"/>
                             </i:popupHandle>
                         </p:column>
 

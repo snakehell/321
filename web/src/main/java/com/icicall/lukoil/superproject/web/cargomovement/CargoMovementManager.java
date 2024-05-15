@@ -283,6 +283,14 @@ public class CargoMovementManager implements Serializable {
         return Collections.emptyList();
     }
 
+    public Collection<RequestHistory> getAdditionalDocumentsRequestHistory(UUID transshipmentActId) {
+        if (transshipmentActId != null) {
+            return transshipmentActService.getAdditionalDocumentsRequestHistory(transshipmentActId);
+        }
+
+        return Collections.emptyList();
+    }
+
     public void approveSelectedDocuments() {
         changeSelectedReportApprovalStatus(ApprovalStatus.APPROVED);
     }
@@ -436,6 +444,7 @@ public class CargoMovementManager implements Serializable {
         WorkplaceFilter<RouteNodeDto> destinationPointFilter;
         WorkplaceFilter<Collection<TransshipmentActTypeDto>> transshipmentActTypesFilter;
         WorkplaceFilter<Collection<TransferStatus>> transferStatusesFilter;
+        WorkplaceFilter<Collection<TransferStatus>> additionalDocumentsTransferStatusesFilter;
         WorkplaceFilter<String> shipmentVehicleNumberFilter;
         WorkplaceFilter<String> shipmentDocumentNumberFilter;
         WorkplaceFilter<Boolean> showDeletedFilter;
@@ -471,6 +480,7 @@ public class CargoMovementManager implements Serializable {
         RouteNodeDto destinationPoint;
         List<TransshipmentActTypeDto> transshipmentActTypes;
         List<TransferStatus> transferStatuses;
+        List<TransferStatus> additionalDocumentsTransferStatuses;
         String shipmentVehicleNumber;
         String shipmentDocumentNumber;
         boolean showDeleted;
@@ -563,6 +573,8 @@ public class CargoMovementManager implements Serializable {
             transshipmentActTypesFilter = new WorkplaceFilter<>("transshipmentActTypesFilter",
                     transshipmentActTypesFilterConverter);
             transferStatusesFilter = new WorkplaceFilter<>("transferStatusesFilter", transferStatusesFilterConverter);
+            additionalDocumentsTransferStatusesFilter =
+                    new WorkplaceFilter<>("additionalDocumentsTransferStatusesFilter", transferStatusesFilterConverter);
             shipmentVehicleNumberFilter = new WorkplaceFilter<>("shipmentVehicleNumberFilter", stringFilterConverter);
             shipmentDocumentNumberFilter = new WorkplaceFilter<>("shipmentDocumentNumberFilter", stringFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
@@ -620,6 +632,9 @@ public class CargoMovementManager implements Serializable {
                     .orElse(new ArrayList<>()));
             transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
                     .orElse(new ArrayList<>()));
+            additionalDocumentsTransferStatuses = new ArrayList<>(
+                    workplaceSettings.getFilterValue(additionalDocumentsTransferStatusesFilter)
+                            .orElse(new ArrayList<>()));
             shipmentVehicleNumber = workplaceSettings.getFilterValue(shipmentVehicleNumberFilter)
                     .orElse(null);
             shipmentDocumentNumber = workplaceSettings.getFilterValue(shipmentDocumentNumberFilter)
@@ -667,6 +682,8 @@ public class CargoMovementManager implements Serializable {
             workplaceSettings.setFilterValue(destinationPointFilter, destinationPoint);
             workplaceSettings.setFilterValue(transshipmentActTypesFilter, transshipmentActTypes);
             workplaceSettings.setFilterValue(transferStatusesFilter, transferStatuses);
+            workplaceSettings.setFilterValue(additionalDocumentsTransferStatusesFilter,
+                    additionalDocumentsTransferStatuses);
             workplaceSettings.setFilterValue(shipmentVehicleNumberFilter, shipmentVehicleNumber);
             workplaceSettings.setFilterValue(shipmentDocumentNumberFilter, shipmentDocumentNumber);
             workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
@@ -738,6 +755,7 @@ public class CargoMovementManager implements Serializable {
                     .username(currentUser.getUsername())
                     .transshipmentActTypes(transshipmentActTypes)
                     .transferStatuses(transferStatuses)
+                    .additionalDocumentTransferStatuses(additionalDocumentsTransferStatuses)
                     .showDeleted(showDeleted)
                     .approvalStatus(approvalStatus)
                     .transshipmentStatuses(transshipmentStatuses)

@@ -228,6 +228,12 @@ public class TransshipmentAct {
     Approval approval;
 
     /**
+     * Версия сущности в разрезе доп.документов для целей интеграции.
+     */
+    @Column(name = "additional_documents_version")
+    Instant additionalDocumentsVersion;
+
+    /**
      * Признак создания акта перевалки с типом действия "Отгрузка" на основе документа первичной отгрузки.
      */
     @Column(name = "transshipment_from_shipment", nullable = false)

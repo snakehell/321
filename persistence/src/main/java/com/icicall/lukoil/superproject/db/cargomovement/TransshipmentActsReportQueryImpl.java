@@ -69,10 +69,13 @@ import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.PB_ROUTE_TELEGRAM_NUMBERS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VOLUME_VALUE;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildAdditionalDocumentsRequestStatus;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildCondition;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDefaultTransferStatusValues;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildDeletionInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.buildTransshipmentInfo;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDeviation;
+import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.getAdditionalDocumentsTransferStatusField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
@@ -97,10 +100,8 @@ import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.min;
-import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
-import static org.jooq.impl.DSL.values;
 import static org.jooq.impl.DSL.when;
 
 @Repository
@@ -126,6 +127,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private static final Field<LocalDate> MIN_STAMP_DATE = field("min_stamp_date", LocalDate.class);
     private static final Field<LocalDate> MAX_STAMP_DATE = field("max_stamp_date", LocalDate.class);
     private static final Field<String> SHIPMENTS_CONTRACT = field("shipments_contract", String.class);
+    private static final Field<String> ADDITIONAL_DOCUMENTS_TRANSFER_STATUS
+            = field("additional_documents_transfer_status", String.class);
 
     Jooq jooq;
 
@@ -138,9 +141,10 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 TRANSSHIPMENT_ACTS.APPROVAL_STATUS_TIMESTAMP,
                 TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
                 DataFlow.ACTS);
-        val defaultStatusValues = values(row(TransferStatus.ACTUAL_VERSION_NOT_SENT.name()),
-                row(TransferStatus.UNAVAILABLE.name()))
-                .as("defaultStatuses", STATUS.getName());
+        val defaultStatusValues = buildDefaultTransferStatusValues();
+        val additionalDocumentsRequestStatus = buildAdditionalDocumentsRequestStatus();
+        val additionalDocumentsTransferStatusField =
+                getAdditionalDocumentsTransferStatusField(additionalDocumentsRequestStatus);
         val positionsInfo = buildPositionsInfo();
         val transshipmentInfo = buildTransshipmentInfo();
         val approvalStatusConverter = new ApprovalStatusConverter();
@@ -164,6 +168,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .select(TRANSSHIPMENT_ACTS.ID,
                         TRANSSHIPMENT_ACTS.APPROVAL_STATUS,
                         coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS),
+                        additionalDocumentsTransferStatusField.as(ADDITIONAL_DOCUMENTS_TRANSFER_STATUS),
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID),
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.CODE),
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.NAME),
@@ -250,12 +255,14 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .outerApply(loadingOrdersInfo)
                 .outerApply(stampDatesInfo)
                 .outerApply(currentRequestStatus)
+                .outerApply(additionalDocumentsRequestStatus)
                 .crossApply(deletionInfo)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
                         buildShipmentsContractNumberCondition(positionsInfo),
                         currentRequestStatus.field(STATUS),
+                        additionalDocumentsTransferStatusField,
                         deletionInfo.field(DELETED),
                         positionsInfo.field(MARKETS),
                         actVolume,
@@ -307,6 +314,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .approvalStatus(r.get(TRANSSHIPMENT_ACTS.APPROVAL_STATUS, approvalStatusConverter))
                             .actType(buildTransshipmentActType(r, actionTypeConverter))
                             .transferStatus(r.get(STATUS, transferStatusConverter))
+                            .additionalDocumentsTransferStatus(
+                                    r.get(ADDITIONAL_DOCUMENTS_TRANSFER_STATUS, transferStatusConverter))
                             .dataType(dataType)
                             .shipmentCondition(buildShipmentCondition(r,
                                     transportationTypeConverter, shipmentConditionsRestriction))
