@@ -57,6 +57,9 @@ public class UploadConfigurationValue {
     @Column(name = "formats")
     String formats;
 
+    @Column(name = "entity_order")
+    String entityOrder;
+
     public enum Placement {
         CONSTANT,
         COLUMNS,

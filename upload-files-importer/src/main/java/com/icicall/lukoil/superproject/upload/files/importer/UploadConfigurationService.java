@@ -18,8 +18,10 @@ import org.springframework.util.StringUtils;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Transactional(readOnly = true)
@@ -72,6 +74,7 @@ public class UploadConfigurationService {
                 : Collections.emptyList();
 
         return new UploadConfigurationValueDto(
+                uploadConfigurationValue.getEntityOrder(),
                 uploadConfigurationValue.getKey(),
                 value,
                 UploadConfigurationValueDto.Placement.valueOf(uploadConfigurationValue.getPlacement().name()),
@@ -92,16 +95,32 @@ public class UploadConfigurationService {
     public <T extends UploadDocumentContentDto> Collection<UploadConfigurationDto<T>> buildFptUploadConfigurations(
             DataType dataType,
             Collection<? extends DocumentText> documents,
-            String fieldName,
+            String textField,
+            String documentTypeField,
             Supplier<T> newEntitySupplier) {
         Collection<UploadConfigurationValueDto> values = documents.stream()
-                .map(pd -> new UploadConfigurationValueDto(
-                        fieldName,
-                        UploadConfigurationValueDto.Placement.ROWS,
-                        UploadConfigurationValueDto.SearchBinding.HEADER,
-                        pd.getDocumentField() == null
-                                ? null
-                                : Integer.valueOf(pd.getDocumentField())))
+                .flatMap(pd -> {
+                    String entityOrder = UUID.randomUUID().toString();
+
+                    UploadConfigurationValueDto textFieldConfig = new UploadConfigurationValueDto(
+                            entityOrder,
+                            textField,
+                            UploadConfigurationValueDto.Placement.ROWS,
+                            UploadConfigurationValueDto.SearchBinding.INDEX,
+                            pd.getDocumentField() == null
+                                    ? null
+                                    : Integer.valueOf(pd.getDocumentField()));
+
+                    UploadConfigurationValueDto documentTypeFieldConfig = new UploadConfigurationValueDto(
+                            entityOrder,
+                            documentTypeField,
+                            UploadConfigurationValueDto.Placement.CONSTANT,
+                            UploadConfigurationValueDto.SearchBinding.HEADER,
+                            pd.getDocumentTypeId() == null
+                                    ? null
+                                    : pd.getDocumentTypeId().toString());
+                    return Stream.of(textFieldConfig, documentTypeFieldConfig);
+                })
                 .collect(Collectors.toList());
 
         return List.of(new UploadConfigurationDto<>(

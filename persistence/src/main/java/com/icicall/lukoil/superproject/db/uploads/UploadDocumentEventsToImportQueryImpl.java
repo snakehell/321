@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.tables.UploadDocumentEvents.UPLOAD_DOCUMENT_EVENTS;
+import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -43,6 +44,8 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
                 UploadDocumentEventStatus.PROCESSING_ERROR.name());
         val fptRequiredStatuses = List.of(UploadDocumentEventStatus.PARSING_ERROR);
         val fptSearchTemplate = QueryUtils.getPatternToLikeCondition(".fpt");
+        val fileTypeOrder = when(UPLOAD_DOCUMENT_EVENTS.FILE_NAME.likeIgnoreCase(fptSearchTemplate), 1)
+                .otherwise(0);
 
         return jooq.create()
                 .select(UPLOAD_DOCUMENT_EVENTS.ID,
@@ -67,6 +70,7 @@ public class UploadDocumentEventsToImportQueryImpl implements UploadDocumentEven
                                 .or(UPLOAD_DOCUMENT_EVENTS.STATUS.in(fptRequiredStatuses)
                                         .and(UPLOAD_DOCUMENT_EVENTS.FILE_NAME.likeIgnoreCase(fptSearchTemplate)))))
                 .orderBy(UPLOAD_DOCUMENT_EVENTS.DATA_TYPE.sortAsc(requiredDataTypes),
+                        fileTypeOrder.asc(),
                         UPLOAD_DOCUMENT_EVENTS.UPLOAD_TIMESTAMP.asc())
                 .fetch(row -> UploadDocumentEventDto.builder()
                         .id(row.get(UPLOAD_DOCUMENT_EVENTS.ID))

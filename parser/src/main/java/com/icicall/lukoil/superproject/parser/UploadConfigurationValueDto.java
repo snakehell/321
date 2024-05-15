@@ -12,6 +12,7 @@ import java.util.EnumSet;
 @Getter
 @AllArgsConstructor
 public class UploadConfigurationValueDto {
+    String entityOrder;
     String fieldName;
     String value;
     Placement placement;
@@ -23,11 +24,40 @@ public class UploadConfigurationValueDto {
     Collection<String> formats;
     boolean required;
 
-    public UploadConfigurationValueDto(String fieldName,
+    public UploadConfigurationValueDto(String entityOrder,
+                                       String fieldName,
                                        Placement placement,
                                        SearchBinding searchBinding,
                                        Integer index) {
-        this(fieldName, null, placement, searchBinding, index, null, null, null, Collections.emptyList(), true);
+        this(entityOrder,
+                fieldName,
+                null,
+                placement,
+                searchBinding,
+                index,
+                null,
+                null,
+                null,
+                Collections.emptyList(),
+                true);
+    }
+
+    public UploadConfigurationValueDto(String entityOrder,
+                                       String fieldName,
+                                       Placement placement,
+                                       SearchBinding searchBinding,
+                                       String value) {
+        this(entityOrder,
+                fieldName,
+                value,
+                placement,
+                searchBinding,
+                null,
+                null,
+                null,
+                null,
+                Collections.emptyList(),
+                true);
     }
 
     public enum Placement {

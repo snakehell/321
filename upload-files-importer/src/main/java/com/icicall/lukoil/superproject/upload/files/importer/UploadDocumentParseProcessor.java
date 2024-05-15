@@ -120,6 +120,7 @@ public class UploadDocumentParseProcessor {
                         uploadDocumentEventDto.getDataType(),
                         DocumentsExtractor.get(shippingDocument.getTexts(), PaymentDocument.class),
                         PaymentAssignmentDocumentDto.Fields.text,
+                        PaymentAssignmentDocumentDto.Fields.documentTypeId,
                         () -> (T) new PaymentAssignmentDocumentDto(shippingDocument.getExternalCode()));
             }
 
@@ -128,6 +129,7 @@ public class UploadDocumentParseProcessor {
                         uploadDocumentEventDto.getDataType(),
                         DocumentsExtractor.get(shippingDocument.getTexts(), RouteTelegramDocument.class),
                         RouteTelegramDocumentDto.Fields.text,
+                        RouteTelegramDocumentDto.Fields.documentTypeId,
                         () -> (T) new RouteTelegramDocumentDto(shippingDocument.getExternalCode()));
             }
         }
