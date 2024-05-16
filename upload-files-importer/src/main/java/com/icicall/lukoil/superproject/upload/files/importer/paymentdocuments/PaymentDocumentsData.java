@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentDocu
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.Value;
-import org.springframework.util.StringUtils;
 
 import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
@@ -31,19 +30,11 @@ public class PaymentDocumentsData {
 
     PaymentDocument find(PaymentAssignmentDocumentDto dto) {
         PaymentDocument found = paymentDocuments.stream()
-                .filter(pd -> filter(pd, dto))
+                .filter(pd -> Objects.equals(pd.getDocumentTypeId(), convert(dto.getDocumentTypeId())))
                 .findFirst()
                 .orElseGet(() -> create(dto));
         updated.add(found);
         return found;
-    }
-
-    private boolean filter(PaymentDocument paymentDocument, PaymentAssignmentDocumentDto dto) {
-        if (StringUtils.hasText(dto.getText())) {
-            return Objects.equals(paymentDocument.getDocumentField(), dto.getLineNumber().toString());
-        } else {
-            return Objects.equals(paymentDocument.getDocumentTypeId(), convert(dto.getDocumentTypeId()));
-        }
     }
 
     private PaymentDocument create(PaymentAssignmentDocumentDto dto) {
