@@ -14,7 +14,6 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.util.Collection;
@@ -40,7 +39,6 @@ public class TankersManager implements Serializable {
     @Getter
     List<TankerReportDto> items = Collections.emptyList();
 
-    @PostConstruct
     public void update() {
         items = tankerService.getReport(filters.toSearchCriteria());
     }
