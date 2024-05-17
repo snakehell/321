@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.downloadreports.refineryconfirmations;
 
-import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
@@ -9,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
+import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;

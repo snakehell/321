@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.downloadreports;
 
-import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.printedform.CargoMovementPrintedForm;
@@ -11,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
+import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
