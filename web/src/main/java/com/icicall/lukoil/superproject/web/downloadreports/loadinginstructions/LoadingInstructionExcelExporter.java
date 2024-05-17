@@ -1,12 +1,12 @@
 package com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions;
 
-import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
+import processor.ExcelProcessor;
 
 import java.io.IOException;
 import java.time.LocalDateTime;

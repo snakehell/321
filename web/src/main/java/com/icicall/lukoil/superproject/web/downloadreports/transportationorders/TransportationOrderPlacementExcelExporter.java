@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentHeaderDto;
@@ -18,6 +17,7 @@ import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Faces;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
+import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;

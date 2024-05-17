@@ -1,17 +1,15 @@
 package com.icicall.lukoil.superproject.web.downloadreports.tankershipments;
 
-import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipments.TankerShipmentsPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.PrintedFormHelper;
-import com.icicall.lukoil.superproject.web.downloadreports.excelutils.DrawBordersCommand;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
-import org.jxls.builder.xls.XlsCommentAreaBuilder;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
+import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
@@ -40,8 +38,6 @@ public class TankerShipmentsExcelExporter {
                                YearMonth tillDate) throws IOException {
         Map<String, Object> data = new HashMap<>();
         data.put("report", printedForm);
-
-        XlsCommentAreaBuilder.addCommandMapping("drawBorders", DrawBordersCommand.class);
 
         ExcelProcessor excelProcessor = new ExcelProcessor(TANKER_SHIPMENTS_TEMPLATE_PATH);
 

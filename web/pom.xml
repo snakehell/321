@@ -25,6 +25,11 @@
         <!--Compile dependencies-->
         <dependency>
             <groupId>com.icicall.ideal</groupId>
+            <artifactId>excel-processor</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.icicall.ideal</groupId>
             <artifactId>portal-spring-boot-starter</artifactId>
             <version>${portal.starter.version}</version>
         </dependency>

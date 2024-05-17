@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.downloadreports.masstransferact;
 
-import com.icicall.ideal.portal.spring.web.export.excel.ExcelProcessor;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferact.MassTransferActPrintedForm;
 import com.icicall.lukoil.superproject.common.web.enums.TransneftParticipation;
@@ -11,6 +10,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
+import processor.ExcelProcessor;
 
 import javax.faces.view.ViewScoped;
 import java.io.IOException;
