@@ -116,7 +116,7 @@ public class AuthorityEditor {
         LocalDate tillDate = document.getTillDate();
 
         if ((updatedSinceDate != null && tillDate != null) && updatedSinceDate.isAfter(tillDate)) {
-            Toasts.showError(messagesBundle.getString("invalidAuthorityDocumentSinceDateAfterTill"));
+            Toasts.showError(messagesBundle.getString("invalidSinceDateAfterTill"));
             document.setSinceDate(null);
         }
     }
@@ -126,7 +126,7 @@ public class AuthorityEditor {
         LocalDate sinceDate = document.getSinceDate();
 
         if ((sinceDate != null && updatedTillDate != null) && updatedTillDate.isBefore(sinceDate)) {
-            Toasts.showError(messagesBundle.getString("invalidAuthorityDocumentTillDateBeforeSince"));
+            Toasts.showError(messagesBundle.getString("invalidTillDateBeforeSince"));
             document.setTillDate(null);
         }
     }

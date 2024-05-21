@@ -157,7 +157,7 @@ public class TankerEditor implements EditorController<TankerDto> {
         LocalDate tillDate = updatedTankerName.getTillDate();
 
         if ((updatedSinceDate != null && tillDate != null) && updatedSinceDate.isAfter(tillDate)) {
-            Toasts.showError(messagesBundle.getString("invalidTankerNameSinceDateAfterTill"));
+            Toasts.showError(messagesBundle.getString("invalidSinceDateAfterTill"));
             updatedTankerName.setSinceDate(null);
             return false;
         }
@@ -170,7 +170,7 @@ public class TankerEditor implements EditorController<TankerDto> {
         LocalDate sinceDate = updatedTankerName.getSinceDate();
 
         if ((sinceDate != null && updatedTillDate != null) && updatedTillDate.isBefore(sinceDate)) {
-            Toasts.showError(messagesBundle.getString("invalidTankerNameTillDateBeforeSince"));
+            Toasts.showError(messagesBundle.getString("invalidTillDateBeforeSince"));
             updatedTankerName.setTillDate(null);
         }
     }
