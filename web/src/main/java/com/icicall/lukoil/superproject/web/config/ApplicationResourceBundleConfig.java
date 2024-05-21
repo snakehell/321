@@ -76,4 +76,10 @@ public class ApplicationResourceBundleConfig {
         final String entitiesBundleName = "com.icicall.lukoil.superproject.web.Entities";
         return ResourceBundle.getBundle(entitiesBundleName, localeController.getLocale());
     }
+
+    @Bean
+    @ViewScoped
+    public ResourceBundle downloadReportBundle() {
+        return ResourceBundle.getBundle("com.icicall.lukoil.superproject.web.DownloadReport");
+    }
 }

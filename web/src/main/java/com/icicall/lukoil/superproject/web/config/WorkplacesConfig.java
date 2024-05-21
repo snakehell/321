@@ -286,6 +286,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Баланс отгрузок НПЗ".
+     */
+    @Bean
+    public Workplace refineryShipmentsBalanceReportWorkplace() {
+        return Workplace.builder()
+                .id("reports.refineryShipmentsBalance")
+                .path("/reports/refineryshipmentsbalance/refineryShipmentsBalance.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean
