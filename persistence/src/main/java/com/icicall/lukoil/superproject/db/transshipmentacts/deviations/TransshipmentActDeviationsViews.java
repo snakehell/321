@@ -33,6 +33,7 @@ import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getField;
 import static com.icicall.lukoil.superproject.db.utils.QueryUtils.getTable;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static org.jooq.impl.DSL.abs;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
@@ -159,8 +160,8 @@ class TransshipmentActDeviationsViews {
      */
     protected static Select<? extends Record> getTransshipmentActPercentDeviations(
             Select<? extends Record> actsWithPossibleDeviation) {
-        Field<BigDecimal> percentDeviation = trunc((SHIPMENTS.WEIGHT.minus(TRANSSHIPMENT_ACT_POSITIONS.VALUE)
-                    .div(SHIPMENTS.WEIGHT))
+        Field<BigDecimal> percentDeviation = trunc(abs(SHIPMENTS.WEIGHT.minus(TRANSSHIPMENT_ACT_POSITIONS.VALUE))
+                    .div(SHIPMENTS.WEIGHT)
                 .multiply(100), 2);
 
         val percentDeviationQuery = select(
