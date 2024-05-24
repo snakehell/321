@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.downloadreports.refineryshipmentsbalance;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
@@ -11,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipme
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -56,7 +56,7 @@ public class RefineryShipmentsBalanceReportManager {
 
         if (CollectionUtils.isEmpty(printedForm.getProducers())) {
             String message = messagesBundle.getString("resultsNotFound");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return;
         }
 
@@ -66,7 +66,7 @@ public class RefineryShipmentsBalanceReportManager {
     private boolean isValid() {
         if (filters.getSinceDate().isAfter(filters.tillDate)) {
             String message = messagesBundle.getString("invalidSinceDateAfterTill");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return false;
         }
 

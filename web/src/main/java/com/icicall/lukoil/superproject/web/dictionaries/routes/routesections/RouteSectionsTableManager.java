@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.dictionaries.routes.routesections;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.currencies.CurrencyDto;
 import com.icicall.lukoil.superproject.common.web.enums.Unit;
@@ -12,6 +11,7 @@ import com.icicall.lukoil.superproject.web.dictionaries.routes.TariffSectionReor
 import com.icicall.lukoil.superproject.web.dictionaries.routes.processors.RouteCostProcessor;
 import com.icicall.lukoil.superproject.web.dictionaries.routes.processors.RouteSectionOrderProcessor;
 import com.icicall.lukoil.superproject.web.utils.TariffHelper;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -96,7 +96,7 @@ public class RouteSectionsTableManager {
         try {
             routeSectionOrderProcessor.validateMovedRouteSection(event, routeSections, movedRouteSection);
         } catch (TariffSectionReorderException e) {
-            Toasts.showError(messagesBundle.getString(e.getMessage()));
+            ToastAssistant.showError(messagesBundle.getString(e.getMessage()));
 
             bringMovedRouteSectionBack(event, movedRouteSection);
             return;
@@ -231,7 +231,7 @@ public class RouteSectionsTableManager {
 
     private void showErrorMessageAboutEmptyLength(String tariffSectionName) {
         var errorMessage = messagesBundle.getString("thereIsNoLengthToPerformCalculationForTariffSection");
-        Toasts.showError(MessageFormat.format(errorMessage, tariffSectionName));
+        ToastAssistant.showError(MessageFormat.format(errorMessage, tariffSectionName));
     }
 
     public List<TariffSectionDto> getExistingTariffSections() {

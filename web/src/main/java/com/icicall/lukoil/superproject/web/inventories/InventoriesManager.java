@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.inventories;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
@@ -22,6 +21,7 @@ import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransferStatusesFilterConverter;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -112,7 +112,7 @@ public class InventoriesManager implements Serializable {
 
         if (result.isFailure() && !result.getMessages().isEmpty()) {
             result.getMessages()
-                    .forEach(m -> Toasts.showError(messagesBundle.getString(m)));
+                    .forEach(m -> ToastAssistant.showError(messagesBundle.getString(m)));
         }
     }
 

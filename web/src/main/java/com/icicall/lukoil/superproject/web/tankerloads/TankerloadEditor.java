@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
@@ -42,6 +41,7 @@ import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.uploads.UploadDocumentManager;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -228,7 +228,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .map(LoadingInstructionRow::getBuyer)
                 .filter(b -> b.equals(row.getBuyer()))
                 .count() > 1) {
-            Toasts.showError(messagesBundle.getString("buyerHasAlreadyBeenSpecified"));
+            ToastAssistant.showError(messagesBundle.getString("buyerHasAlreadyBeenSpecified"));
             row.setBuyer(null);
         }
     }
@@ -352,19 +352,19 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     public void validate() {
         if (loadingInstructionEditor.isOpened()) {
-            Toasts.showError(messagesBundle.getString("saveLoadingInstructionBeforeParent"));
+            ToastAssistant.showError(messagesBundle.getString("saveLoadingInstructionBeforeParent"));
             Faces.validationFailed();
         }
 
         if (tankerload.getShippingDateSince() != null && tankerload.getShippingDateTill() != null
                 && tankerload.getShippingDateSince().isAfter(tankerload.getShippingDateTill())) {
 
-            Toasts.showError(messagesBundle.getString("shippingDateTillCannotBeLessThanShippingDateSince"));
+            ToastAssistant.showError(messagesBundle.getString("shippingDateTillCannotBeLessThanShippingDateSince"));
             Faces.validationFailed();
         }
 
         if (tankerload.getPlanBatchSince().isAfter(tankerload.getPlanBatchTill())) {
-            Toasts.showError(messagesBundle.getString("planBatchTillCannotBeLessThanPlanBatchSince"));
+            ToastAssistant.showError(messagesBundle.getString("planBatchTillCannotBeLessThanPlanBatchSince"));
             Faces.validationFailed();
         }
 
@@ -390,7 +390,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             // Проверка на то, что все поля заполнены, либо поля не заполнены
             if (emptyFieldNames.size() > 0 && emptyFieldNames.size() < 3) {
                 String errorMessage = messagesBundle.getString("fillFieldsToEnterFact");
-                Toasts.showError(MessageFormat.format(errorMessage, String.join(", ", emptyFieldNames)));
+                ToastAssistant.showError(MessageFormat.format(errorMessage, String.join(", ", emptyFieldNames)));
                 Faces.validationFailed();
                 break;
             }
@@ -468,7 +468,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     public void addLoadingInstruction(LoadingInstructionRow row) {
         if (StringUtils.isBlank(tankerload.getLoadingOrderPosition())) {
             String errorMessage = messagesBundle.getString("fieldNotFilledIn");
-            Toasts.showError(MessageFormat.format(errorMessage, applicationBundle.getString("loadingOrderPosition")));
+            ToastAssistant.showError(MessageFormat.format(errorMessage,
+                    applicationBundle.getString("loadingOrderPosition")));
             String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
             Ajax.oncomplete(request);
             return;

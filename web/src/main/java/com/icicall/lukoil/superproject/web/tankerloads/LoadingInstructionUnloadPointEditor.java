@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionUnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.validation.ValidationResult;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -76,7 +76,7 @@ public class LoadingInstructionUnloadPointEditor {
                     .stream()
                     .filter(StringUtils::hasText)
                     .map(messagesBundle::getString)
-                    .forEach(Toasts::showError);
+                    .forEach(ToastAssistant::showError);
 
             return;
         }
@@ -121,7 +121,7 @@ public class LoadingInstructionUnloadPointEditor {
 
     public void onUnloadPointManuallyChange() {
         if (isDestinationDuplicate()) {
-            Toasts.showError(messagesBundle.getString("enteredDestinationAlreadyExists"));
+            ToastAssistant.showError(messagesBundle.getString("enteredDestinationAlreadyExists"));
             unloadPointManually = null;
         }
     }

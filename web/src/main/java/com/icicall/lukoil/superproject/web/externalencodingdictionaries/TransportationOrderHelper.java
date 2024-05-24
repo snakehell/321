@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.externalencodingdictionaries;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryBelonging;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
@@ -9,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,7 +18,6 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.time.Duration;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -136,13 +135,13 @@ public class TransportationOrderHelper {
         WarningMessage message = getWarningMessageData(extractCode, matches, planBatches);
 
         if (!message.getNoMatchesFound().isBlank() && !key.equals(MessagesKeys.CONSIGNEE_FOR)) {
-            Toasts.showInfo(format(messagesBundle.getString("descriptionsNotFound"),
-                    applicationBundle.getString(key), message.getNoMatchesFound()), Duration.ofSeconds(10));
+            ToastAssistant.showInfo(format(messagesBundle.getString("descriptionsNotFound"),
+                    applicationBundle.getString(key), message.getNoMatchesFound()));
         }
 
         if (!message.getTooManyMatchesFound().isBlank()) {
-            Toasts.showInfo(format(messagesBundle.getString("tooManyDescriptions"),
-                    applicationBundle.getString(key), message.getTooManyMatchesFound()), Duration.ofSeconds(10));
+            ToastAssistant.showInfo(format(messagesBundle.getString("tooManyDescriptions"),
+                    applicationBundle.getString(key), message.getTooManyMatchesFound()));
         }
     }
 

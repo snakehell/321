@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.dictionaries.supplydirections;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -42,7 +42,7 @@ public class SupplyDirectionsManager implements Serializable {
 
         if (!StringUtils.hasText(searchCriteria.getNameTemplate())
                 && !StringUtils.hasText(searchCriteria.getCode())) {
-            Toasts.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
             return;
         }
 

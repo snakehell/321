@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
@@ -39,6 +38,7 @@ import com.icicall.lukoil.superproject.web.planbatches.PlanBatchesManager;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementHolder;
 import com.icicall.lukoil.superproject.web.transportationorders.orderplacements.TransportationOrderPlacementProcessor;
 import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -338,7 +338,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     public void placeOrders() {
         String validationMessage = getValidationMessage();
         if (validationMessage != null) {
-            Toasts.showError(validationMessage);
+            ToastAssistant.showError(validationMessage);
             processOncompleteToRemoveDisabledButtonAttribute();
 
             return;
@@ -424,7 +424,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     public void unloadMultipleTransportationOrdersAsDraft() {
         String validationMessage = getValidationMessage();
         if (validationMessage != null) {
-            Toasts.showError(validationMessage);
+            ToastAssistant.showError(validationMessage);
             return;
         }
 

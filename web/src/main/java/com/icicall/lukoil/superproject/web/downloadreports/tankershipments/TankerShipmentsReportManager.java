@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.downloadreports.tankershipments;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
@@ -13,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentCon
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -61,7 +61,7 @@ public class TankerShipmentsReportManager {
 
         if (printedForm == null) {
             String message = messagesBundle.getString("resultsNotFound");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return;
         }
 
@@ -71,13 +71,13 @@ public class TankerShipmentsReportManager {
     private boolean isValid() {
         if (filters.sincePeriod.isAfter(filters.tillPeriod)) {
             String message = messagesBundle.getString("sincePeriodAfterTillPeriod");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return false;
         }
 
         if (ChronoUnit.MONTHS.between(filters.sincePeriod, filters.tillPeriod) > 11) {
             String message = messagesBundle.getString("periodCannotBeMoreThanYear");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return false;
         }
 

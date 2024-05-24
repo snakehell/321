@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.components.supplydirections;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.supplydirections.SupplyDirectionService;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -27,7 +27,7 @@ public class SupplyDirectionChooserManager {
     public List<SupplyDirectionDto> search(SupplyDirectionSearchCriteria searchCriteria) {
         if (!StringUtils.hasText(searchCriteria.getNameTemplate())
                 && !StringUtils.hasText(searchCriteria.getCode())) {
-            Toasts.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
             return new ArrayList<>();
         }
 

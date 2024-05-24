@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.components.routenodes;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -33,7 +33,7 @@ public class RouteNodeChooserManager {
                 && searchCriteria.getTransportationType() == null
                 && searchCriteria.getCargoType() == null) {
 
-            Toasts.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
             return new ArrayList<>();
         }
 

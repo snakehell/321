@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
@@ -54,6 +53,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.CargoMovementExcelExp
 import com.icicall.lukoil.superproject.web.utils.Constants;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -71,7 +71,6 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -271,7 +270,7 @@ public class CargoMovementManager implements Serializable {
 
         if (result.isFailure() && !result.getMessages().isEmpty()) {
             result.getMessages()
-                    .forEach(m -> Toasts.showError(messagesBundle.getString(m)));
+                    .forEach(m -> ToastAssistant.showError(messagesBundle.getString(m)));
         }
     }
 
@@ -301,7 +300,7 @@ public class CargoMovementManager implements Serializable {
 
     private void changeSelectedReportApprovalStatus(ApprovalStatus approvalStatus) {
         if (getSelected().findAny().isEmpty()) {
-            Toasts.showError(messagesBundle.getString("needChooseAtLeastOneDocument"));
+            ToastAssistant.showError(messagesBundle.getString("needChooseAtLeastOneDocument"));
             return;
         }
 
@@ -310,9 +309,9 @@ public class CargoMovementManager implements Serializable {
 
         if (isPresentAnyDocumentWithDesiredStatus) {
             if (approvalStatus == ApprovalStatus.APPROVED) {
-                Toasts.showError(messagesBundle.getString("allSelectedDocumentsMustBeDraft"));
+                ToastAssistant.showError(messagesBundle.getString("allSelectedDocumentsMustBeDraft"));
             } else {
-                Toasts.showError(messagesBundle.getString("allSelectedDocumentsMustBeApproved"));
+                ToastAssistant.showError(messagesBundle.getString("allSelectedDocumentsMustBeApproved"));
             }
             return;
         }
@@ -368,13 +367,13 @@ public class CargoMovementManager implements Serializable {
 
         if (CollectionUtils.isEmpty(printedForm.getPositions())) {
             String message = messagesBundle.getString("resultsNotFound");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return;
         }
 
         if (printedForm.getPositions().size() > 15000) {
             String message = messagesBundle.getString("excelFileContainsTooManyRows");
-            Toasts.showInfo(message, Duration.ofSeconds(10));
+            ToastAssistant.showInfo(message);
         }
 
         clickHiddenDownloadButton();

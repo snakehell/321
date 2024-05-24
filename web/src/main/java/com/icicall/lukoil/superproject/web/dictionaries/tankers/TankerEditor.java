@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.dictionaries.tankers;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
@@ -10,6 +9,7 @@ import com.icicall.lukoil.superproject.common.tankertypes.TankerSubSubTypeDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerSubTypeDto;
 import com.icicall.lukoil.superproject.common.tankertypes.TankerTypeDto;
 import com.icicall.lukoil.superproject.web.tankers.TankerTypes;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.faces.view.ViewScoped;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -83,7 +82,7 @@ public class TankerEditor implements EditorController<TankerDto> {
 
         var validationResult = tankerNameDateValidator.isValidTankerNameDates();
         if (validationResult.isFailure()) {
-            Toasts.showError(messagesBundle.getString(validationResult.getBundleKey()), Duration.ofSeconds(5));
+            ToastAssistant.showError(messagesBundle.getString(validationResult.getBundleKey()));
             Faces.validationFailed();
         }
     }
@@ -157,7 +156,7 @@ public class TankerEditor implements EditorController<TankerDto> {
         LocalDate tillDate = updatedTankerName.getTillDate();
 
         if ((updatedSinceDate != null && tillDate != null) && updatedSinceDate.isAfter(tillDate)) {
-            Toasts.showError(messagesBundle.getString("invalidSinceDateAfterTill"));
+            ToastAssistant.showError(messagesBundle.getString("invalidSinceDateAfterTill"));
             updatedTankerName.setSinceDate(null);
             return false;
         }
@@ -170,7 +169,7 @@ public class TankerEditor implements EditorController<TankerDto> {
         LocalDate sinceDate = updatedTankerName.getSinceDate();
 
         if ((sinceDate != null && updatedTillDate != null) && updatedTillDate.isBefore(sinceDate)) {
-            Toasts.showError(messagesBundle.getString("invalidTillDateBeforeSince"));
+            ToastAssistant.showError(messagesBundle.getString("invalidTillDateBeforeSince"));
             updatedTankerName.setTillDate(null);
         }
     }

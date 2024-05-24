@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.components.tankers;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +38,7 @@ public class TankerChooserManager {
                 && (!StringUtils.hasText(imo) || imo.length() < 3)
                 && (!StringUtils.hasText(mmsi) || mmsi.length() < 3)) {
 
-            Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return Collections.emptyList();
         }
         return service.getAll(searchCriteria)

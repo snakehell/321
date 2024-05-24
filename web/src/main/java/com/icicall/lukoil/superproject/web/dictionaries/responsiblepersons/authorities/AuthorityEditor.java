@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.dictionaries.responsiblepersons.authorities;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.common.responsiblepersons.DocumentType;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -63,12 +63,12 @@ public class AuthorityEditor {
 
     public void save() {
         if (isNumberNotUnique()) {
-            Toasts.showError(messagesBundle.getString("documentNumberAlreadyUsed"));
+            ToastAssistant.showError(messagesBundle.getString("documentNumberAlreadyUsed"));
             return;
         }
 
         if (isAuthorityAlreadyUsed()) {
-            Toasts.showError(messagesBundle.getString("authorityAlreadyUsed"));
+            ToastAssistant.showError(messagesBundle.getString("authorityAlreadyUsed"));
             return;
         }
 
@@ -116,7 +116,7 @@ public class AuthorityEditor {
         LocalDate tillDate = document.getTillDate();
 
         if ((updatedSinceDate != null && tillDate != null) && updatedSinceDate.isAfter(tillDate)) {
-            Toasts.showError(messagesBundle.getString("invalidSinceDateAfterTill"));
+            ToastAssistant.showError(messagesBundle.getString("invalidSinceDateAfterTill"));
             document.setSinceDate(null);
         }
     }
@@ -126,7 +126,7 @@ public class AuthorityEditor {
         LocalDate sinceDate = document.getSinceDate();
 
         if ((sinceDate != null && updatedTillDate != null) && updatedTillDate.isBefore(sinceDate)) {
-            Toasts.showError(messagesBundle.getString("invalidTillDateBeforeSince"));
+            ToastAssistant.showError(messagesBundle.getString("invalidTillDateBeforeSince"));
             document.setTillDate(null);
         }
     }
