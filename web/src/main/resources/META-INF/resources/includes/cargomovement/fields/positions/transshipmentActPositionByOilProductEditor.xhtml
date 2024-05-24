@@ -50,6 +50,7 @@
                                             rendered="#{position.transshipmentAct.shipmentCondition.pipe}"
                                             onChange="onPlanBatchChanged();"
                                             disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
+                                            materialTechnicalResource="#{position.transshipmentAct.material}"
                                             styleClass="col s12 m6"/>
 
                     <i:selectOneMenu id="tankerloadPosition"
