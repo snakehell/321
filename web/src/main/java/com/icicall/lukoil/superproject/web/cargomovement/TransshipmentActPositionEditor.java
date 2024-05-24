@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -23,6 +22,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -273,7 +273,7 @@ public class TransshipmentActPositionEditor {
 
             if (!canBeUpdatedQuantityConversionTable(quantityConversionTable)) {
                 String errorMessage = "forbiddenAddPlanBatchThereIsDifferentConversionTableInContract";
-                Toasts.showError(messagesBundle.getString(errorMessage));
+                ToastAssistant.showError(messagesBundle.getString(errorMessage));
                 position.setPlanBatch(null);
                 return;
             }
@@ -362,7 +362,7 @@ public class TransshipmentActPositionEditor {
     public void onPrimaryPositionChange() {
         if (position.getTransshipmentAct().hasPrimaryPosition(position)) {
             position.setPrimaryPosition(false);
-            Toasts.showError(messagesBundle.getString("primaryPositionIsAlreadyPresentAmongOtherPositions"));
+            ToastAssistant.showError(messagesBundle.getString("primaryPositionIsAlreadyPresentAmongOtherPositions"));
         }
     }
 }

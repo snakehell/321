@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.components.cargoflows;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.cargoflows.CargoFlowService;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowDto;
 import com.icicall.lukoil.superproject.common.web.cargoflows.CargoFlowSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +35,7 @@ public class CargoFlowChooserManager {
                 && (!StringUtils.hasText(destinationPoint) || destinationPoint.length() < 3)
                 && (!StringUtils.hasText(salesPlaceName) || salesPlaceName.length() < 3)) {
 
-            Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return Collections.emptyList();
         }
 

@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.InspectionResult;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
@@ -35,6 +34,7 @@ import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.L
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -140,7 +140,7 @@ public class TankerloadsManager implements Serializable {
 
         if (result.isFailure() && !result.getMessages().isEmpty()) {
             result.getMessages()
-                    .forEach(m -> Toasts.showError(messagesBundle.getString(m)));
+                    .forEach(m -> ToastAssistant.showError(messagesBundle.getString(m)));
         }
     }
 

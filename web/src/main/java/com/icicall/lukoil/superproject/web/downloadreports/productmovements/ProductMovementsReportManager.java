@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.downloadreports.productmovements;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsPrintedForm;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +39,7 @@ public class ProductMovementsReportManager {
 
         if (printedForm == null) {
             String message = messagesBundle.getString("resultsNotFound");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return;
         }
 

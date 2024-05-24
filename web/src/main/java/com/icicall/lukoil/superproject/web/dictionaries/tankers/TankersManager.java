@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.dictionaries.tankers;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerReportDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -57,13 +57,14 @@ public class TankersManager implements Serializable {
                 .filter(TankerReportDto::isSelected)
                 .collect(Collectors.toList());
         if (selectedTankers.isEmpty()) {
-            Toasts.showError(messagesBundle.getString("selectEntitiesToExport"));
+            ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));
             return;
         }
 
         final int maxEntitiesToExport = 300;
         if (selectedTankers.size() > 300) {
-            Toasts.showError(format(messagesBundle.getString("exportEntitiesMoreThenMax"), maxEntitiesToExport));
+            ToastAssistant.showError(format(messagesBundle.getString("exportEntitiesMoreThenMax"),
+                    maxEntitiesToExport));
             return;
         }
 

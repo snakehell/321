@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.downloadreports.masstransferact;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
@@ -13,6 +12,7 @@ import com.icicall.lukoil.superproject.common.web.enums.TransneftParticipation;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.TransneftParticipationFilterConverter;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +50,7 @@ public class MassTransferActReportManager {
 
         if (CollectionUtils.isEmpty(printedForm.getPositions())) {
             String message = messagesBundle.getString("resultsNotFound");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return;
         }
 

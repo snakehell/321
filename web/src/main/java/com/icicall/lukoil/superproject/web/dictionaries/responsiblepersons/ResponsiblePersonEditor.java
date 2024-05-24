@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.dictionaries.responsiblepersons;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.UserDto;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
 import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
@@ -9,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.responsiblepersons.Responsible
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.dictionaries.responsiblepersons.authorities.AuthorityEditor;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,6 @@ import org.omnifaces.util.Faces;
 import org.springframework.stereotype.Component;
 
 import javax.faces.view.ViewScoped;
-import java.time.Duration;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.Set;
@@ -77,15 +76,15 @@ public class ResponsiblePersonEditor implements EditorController<ResponsiblePers
 
     public void validate() {
         if (authorityEditor.isOpened()) {
-            Toasts.showError(messagesBundle.getString("saveAuthorityBeforeParent"));
+            ToastAssistant.showError(messagesBundle.getString("saveAuthorityBeforeParent"));
             Faces.validationFailed();
         }
 
         String existingPrintedFormAuthoritiesByDefault = isPrintedFormAuthoritiesAlreadyHaveByDefaultSignatory();
 
         if (!StringUtils.isBlank(existingPrintedFormAuthoritiesByDefault)) {
-            Toasts.showError(format(messagesBundle.getString("printedFormAuthorityAlreadyHasByDefaultSigner"),
-                    existingPrintedFormAuthoritiesByDefault), Duration.ofSeconds(10));
+            ToastAssistant.showError(format(messagesBundle.getString("printedFormAuthorityAlreadyHasByDefaultSigner"),
+                    existingPrintedFormAuthoritiesByDefault));
             Faces.validationFailed();
         }
     }

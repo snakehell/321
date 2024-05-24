@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.userrestrictions;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.UserRepresentationService;
 import com.icicall.lukoil.superproject.application.administration.userrestrictions.UserRestrictionService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -9,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionDto;
 import com.icicall.lukoil.superproject.common.web.userrestrictions.UserRestrictionRouteNodesDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -88,7 +88,7 @@ public class UserRestrictionEditor implements EditorController<UserRestrictionDt
                 .anyMatch(rnp -> rnp.getDestinationPoint() == null && rnp.getDeparturePoint() == null);
 
         if (hasEmptyPair) {
-            Toasts.showError(messagesBundle.getString("needToFillAtLeastOneFieldForRouteNodes"));
+            ToastAssistant.showError(messagesBundle.getString("needToFillAtLeastOneFieldForRouteNodes"));
             Faces.validationFailed();
         }
     }

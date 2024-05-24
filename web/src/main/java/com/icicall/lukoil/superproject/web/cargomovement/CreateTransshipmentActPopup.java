@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
@@ -30,6 +29,7 @@ import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +43,6 @@ import org.springframework.util.CollectionUtils;
 import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -165,7 +164,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         StringJoiner messages = validateSelectedActs(selectedItems);
 
         if (messages.length() > 0) {
-            Toasts.showError(messages.toString());
+            ToastAssistant.showError(messages.toString());
             return false;
         }
 
@@ -244,7 +243,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         StringJoiner messages = validateSelectedActs(selectedItems);
 
         if (messages.length() > 0) {
-            Toasts.showError(messages.toString());
+            ToastAssistant.showError(messages.toString());
             return false;
         }
 
@@ -567,12 +566,12 @@ public class CreateTransshipmentActPopup implements Serializable {
 
             val message = transshipmentActResult.getErrorMessage();
             if (!StringUtils.isBlank(message)) {
-                Toasts.showError(messagesBundle.getString(message));
+                ToastAssistant.showError(messagesBundle.getString(message));
             }
 
             if (transshipmentActResult.getFormattedActsLeft() != null) {
-                Toasts.showInfo(format(messagesBundle.getString("transshipmentActWasCompletelyShipped"),
-                        transshipmentActResult.getFormattedActsLeft()), Duration.ofSeconds(10));
+                ToastAssistant.showInfo(format(messagesBundle.getString("transshipmentActWasCompletelyShipped"),
+                        transshipmentActResult.getFormattedActsLeft()));
             }
 
             return draft;

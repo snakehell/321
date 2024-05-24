@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.uploads;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
@@ -8,6 +7,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventSource;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
 import com.icicall.lukoil.superproject.web.filesloading.FilesLoadingManager;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -80,7 +80,7 @@ public class DocumentUploaderPopupManager {
     public void upload() {
         //TODO: move to xhtml or custom component
         if (files.getSize() > MAX_FILE_SIZE_IN_BYTES) {
-            Toasts.showError(messagesBundle.getString("unableToUploadFileDueToMaxFileSize"));
+            ToastAssistant.showError(messagesBundle.getString("unableToUploadFileDueToMaxFileSize"));
             return;
         }
 
@@ -105,7 +105,7 @@ public class DocumentUploaderPopupManager {
                         uploadDocumentImporter.importData(event, file.getInputStream().readAllBytes()));
                 uploadResults.add(new FileUploadResult(file.getFileName(), processingMessages));
             } catch (IOException ex) {
-                Toasts.showError(messagesBundle.getString("unableToUploadFile") + " " + file.getFileName());
+                ToastAssistant.showError(messagesBundle.getString("unableToUploadFile") + " " + file.getFileName());
             }
         }
 

@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
@@ -16,6 +15,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionShipmentStatus;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import com.icicall.lukoil.superproject.web.validation.ValidationResult;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -254,7 +254,7 @@ public class LoadingInstructionEditor {
                     .stream()
                     .filter(StringUtils::hasText)
                     .map(messagesBundle::getString)
-                    .forEach(Toasts::showError);
+                    .forEach(ToastAssistant::showError);
 
             return;
         }

@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.dictionaries.salesplaces;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.salesplaces.SalesPlaceService;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -45,7 +45,7 @@ public class SalesPlacesManager implements Serializable {
         if (!StringUtils.hasText(searchCriteria.getNameTemplate())
                 && !StringUtils.hasText(searchCriteria.getCode())
                 && searchCriteria.getCountry() == null) {
-            Toasts.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
             return;
         }
 

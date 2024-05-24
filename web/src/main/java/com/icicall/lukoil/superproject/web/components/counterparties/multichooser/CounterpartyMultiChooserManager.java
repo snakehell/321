@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.components.counterparties.multichooser;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -31,7 +31,7 @@ public class CounterpartyMultiChooserManager {
         if ((!StringUtils.hasText(template) || template.length() < 3)
                 && !StringUtils.hasText(searchCriteria.getCode())
                 && CollectionUtils.isEmpty(searchCriteria.getRoles())) {
-            Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return new ArrayList<>();
         }
         return service.getAll(searchCriteria);

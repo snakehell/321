@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.components.transshipmentacts;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +37,7 @@ public class TransshipmentActChooserManager {
                 && searchCriteria.getShipmentConditionId() == null
                 && !StringUtils.hasText(searchCriteria.getNumber())) {
 
-            Toasts.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastOneSymbolForSearch"));
             return Collections.emptyList();
         }
 

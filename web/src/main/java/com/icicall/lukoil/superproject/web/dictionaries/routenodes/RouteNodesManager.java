@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.dictionaries.routenodes;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeService;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -42,7 +42,7 @@ public class RouteNodesManager implements Serializable {
 
         if (!StringUtils.hasText(searchCriteria.getNameOrKnoteTemplate())
                 && !StringUtils.hasText(searchCriteria.getCode())) {
-            Toasts.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
             return;
         }
 

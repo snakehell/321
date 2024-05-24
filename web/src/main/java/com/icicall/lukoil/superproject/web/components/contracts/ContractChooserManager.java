@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.components.contracts;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -34,7 +34,7 @@ public class ContractChooserManager {
                 && (!StringUtils.hasText(searchCriteria.getNumberTemplate())
                         || searchCriteria.getNumberTemplate().length() < 3)) {
 
-            Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return new ArrayList<>();
         }
 

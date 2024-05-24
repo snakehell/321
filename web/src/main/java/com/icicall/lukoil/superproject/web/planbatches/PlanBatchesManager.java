@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.el.Functions;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
@@ -61,6 +60,7 @@ import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
 import com.icicall.lukoil.superproject.web.utils.FormatUtils;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -159,7 +159,7 @@ public class PlanBatchesManager implements Serializable {
         String validateMessage = filters.validateFilters();
 
         if (!StringUtils.isBlank(validateMessage)) {
-            Toasts.showError(messagesBundle.getString(validateMessage));
+            ToastAssistant.showError(messagesBundle.getString(validateMessage));
             return;
         }
 
@@ -365,7 +365,7 @@ public class PlanBatchesManager implements Serializable {
                 .collect(Collectors.toList());
 
         if (planBatchIds.isEmpty()) {
-            Toasts.showError(messagesBundle.getString("selectEntitiesToExport"));
+            ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));
             return;
         }
 
@@ -375,7 +375,7 @@ public class PlanBatchesManager implements Serializable {
     private void exportPlanBatches(List<Integer> planBatchIds) {
         RequestStatus requestStatus = planBatchService.exportPlanBatches(planBatchIds);
         if (requestStatus.hasMessages()) {
-            Toasts.showInfo(requestStatus.getMessage(messagesBundle));
+            ToastAssistant.showInfo(requestStatus.getMessage(messagesBundle));
         }
     }
 
@@ -485,7 +485,7 @@ public class PlanBatchesManager implements Serializable {
 
         if (result.isFailure() && !result.getMessages().isEmpty()) {
             result.getMessages()
-                    .forEach(m -> Toasts.showError(messagesBundle.getString(m)));
+                    .forEach(m -> ToastAssistant.showError(messagesBundle.getString(m)));
         }
     }
 
@@ -500,7 +500,7 @@ public class PlanBatchesManager implements Serializable {
 
         if (CollectionUtils.isEmpty(report)) {
             String errorString = messagesBundle.getString("resultsNotFound");
-            Toasts.showError(errorString);
+            ToastAssistant.showError(errorString);
             return;
         }
 
@@ -592,7 +592,7 @@ public class PlanBatchesManager implements Serializable {
 
         StringJoiner errorMessages = validateSelectedPlanBatches(selectedPlanBatchReports);
         if (errorMessages.length() > 0) {
-            Toasts.showError(errorMessages.toString());
+            ToastAssistant.showError(errorMessages.toString());
             return;
         }
 
@@ -607,12 +607,12 @@ public class PlanBatchesManager implements Serializable {
 
         String info = StringUtils.join("<br/>", transshipmentActPlacementResult.getInfo());
         if (info.length() > 0) {
-            Toasts.showInfo(info);
+            ToastAssistant.showInfo(info);
         }
 
         String errors = StringUtils.join("<br/>", transshipmentActPlacementResult.getErrors());
         if (errors.length() > 0) {
-            Toasts.showError(errors);
+            ToastAssistant.showError(errors);
         }
     }
 

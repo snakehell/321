@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.web.downloadreports.portshipments;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsSearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -48,7 +48,7 @@ public class PortShipmentsReportManager {
 
         if (CollectionUtils.isEmpty(printedForm)) {
             String message = messagesBundle.getString("resultsNotFound");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return;
         }
 
@@ -58,7 +58,7 @@ public class PortShipmentsReportManager {
     private boolean isValid() {
         if (filters.sincePeriod.isAfter(filters.tillPeriod)) {
             String message = messagesBundle.getString("sincePeriodAfterTillPeriod");
-            Toasts.showError(message);
+            ToastAssistant.showError(message);
             return false;
         }
         return true;

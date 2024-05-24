@@ -1,12 +1,12 @@
 package com.icicall.lukoil.superproject.web.dictionaries.routes;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.routes.RouteSearchCriteria;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -67,7 +67,7 @@ public class RoutesManager implements Serializable {
                 .filter(RouteDto::isSelected)
                 .collect(Collectors.toList());
         if (selectedRoutes.isEmpty()) {
-            Toasts.showError(messagesBundle.getString("selectEntitiesToExport"));
+            ToastAssistant.showError(messagesBundle.getString("selectEntitiesToExport"));
             return;
         }
 

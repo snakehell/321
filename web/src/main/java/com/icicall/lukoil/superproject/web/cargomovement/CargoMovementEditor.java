@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.oildensitymassconversiontables.OilDensityMassConversionTableService;
@@ -35,6 +34,7 @@ import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.Transship
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorHolder;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -704,7 +704,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         }
 
         if (!transshipmentAct.hasPrimaryPosition()) {
-            Toasts.showInfo(messagesBundle.getString("thereIsNoSelectedPrimaryPositionToMakeCorrectCalculation"));
+            ToastAssistant.showInfo(
+                    messagesBundle.getString("thereIsNoSelectedPrimaryPositionToMakeCorrectCalculation"));
         }
 
         updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);

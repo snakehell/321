@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.cargomovement.toastresolver;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidatorMessage;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.NonNull;
 import org.springframework.util.CollectionUtils;
 
@@ -23,10 +23,10 @@ public final class TransshipmentActEditorValidatorToastResolver extends Transshi
                 : messagesBundle.getString(detailedMessage.getMessage());
 
         if (!validationMessage.isError()) {
-            Toasts.showInfo(message);
+            ToastAssistant.showInfo(message);
             return;
         }
 
-        Toasts.showError(message);
+        ToastAssistant.showError(message);
     }
 }

@@ -1,9 +1,9 @@
 package com.icicall.lukoil.superproject.web.components.countries;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.countries.CountryService;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountrySearchCriteria;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -25,7 +25,7 @@ public class CountryChooserManager {
 
     public List<CountryDto> search(CountrySearchCriteria searchCriteria) {
         if (!StringUtils.hasText(searchCriteria.getNameTemplate()) && !StringUtils.hasText(searchCriteria.getCode())) {
-            Toasts.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastThreeSymbolForSearch"));
             return Collections.emptyList();
         }
         return service.getAll(searchCriteria);

@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.dictionaries.counterparties;
 
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -46,7 +46,7 @@ public class CounterpartiesManager implements Serializable {
         if (!StringUtils.hasText(searchCriteria.getNameTemplate())
                 && !StringUtils.hasText(searchCriteria.getCode())
                 && CollectionUtils.isEmpty(searchCriteria.getRoles())) {
-            Toasts.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
+            ToastAssistant.showError(messagesBundle.getString("needAtLeastOneFieldForSearch"));
             return;
         }
 

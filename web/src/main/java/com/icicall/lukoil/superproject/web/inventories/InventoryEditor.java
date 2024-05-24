@@ -1,7 +1,6 @@
 package com.icicall.lukoil.superproject.web.inventories;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -10,6 +9,7 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -94,12 +94,12 @@ public class InventoryEditor implements EditorController<InventoryDto> {
 
     public void validate() {
         if (positionEditor.isOpened()) {
-            Toasts.showError(messagesBundle.getString("savePositionBeforeParent"));
+            ToastAssistant.showError(messagesBundle.getString("savePositionBeforeParent"));
             Faces.validationFailed();
         }
 
         if (isEmptyPositions()) {
-            Toasts.showError(format(messagesBundle.getString("needAtLeastOnePositionInDocument")));
+            ToastAssistant.showError(format(messagesBundle.getString("needAtLeastOnePositionInDocument")));
             Faces.validationFailed();
         }
     }

@@ -1,11 +1,11 @@
 package com.icicall.lukoil.superproject.web.dictionaries.routes;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import com.icicall.lukoil.superproject.common.web.tariffsections.TariffSectionDto;
 import com.icicall.lukoil.superproject.web.dictionaries.routes.routesections.RouteSectionsTableManager;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +42,7 @@ public class RouteEditor implements EditorController<RouteDto> {
     @Override
     public void save() {
         if (StringUtils.hasText(route.getCode())) {
-            Toasts.showError(messagesBundle.getString("routeEditingIsAvailableIfTNCodeNotPresent"));
+            ToastAssistant.showError(messagesBundle.getString("routeEditingIsAvailableIfTNCodeNotPresent"));
             return;
         }
 

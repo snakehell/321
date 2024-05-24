@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.web.planbatches;
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.idealfaces.el.Functions;
-import com.icicall.ideal.idealfaces.util.Toasts;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
@@ -109,6 +108,7 @@ import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.AvailableCargoTypes;
 import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
+import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Data;
@@ -129,7 +129,6 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -417,25 +416,24 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void validate() {
         if (!isSubsoilTractVolumesSpecifiedCorrectly()) {
-            Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsVolume")));
+            ToastAssistant.showError(format(messagesBundle.getString("invalidSubsoilTractsVolume")));
             Faces.validationFailed();
         }
 
         if (!isSubsoilTractVolumesSumValid()) {
             String volume = formatDecimalValue("#,##0.####", volumeTon);
-            Toasts.showError(format(messagesBundle.getString("invalidSubsoilTractsSumMass"), volume));
+            ToastAssistant.showError(format(messagesBundle.getString("invalidSubsoilTractsSumMass"), volume));
             Faces.validationFailed();
         }
 
         if (!isSumChildPlanBatchesValid()) {
-            Toasts.showInfo(messagesBundle
-                    .getString("sumRelatedPlanBatchesMassesIsNotEqualToNetMass"), Duration.ofSeconds(7L));
+            ToastAssistant.showInfo(messagesBundle.getString("sumRelatedPlanBatchesMassesIsNotEqualToNetMass"));
         }
 
         if (isAnyTankerloadPositionMatchPredicate(TankerloadPositionDto::getNetVolume,
                 v -> v.compareTo(volumeTon) > 0)) {
 
-            Toasts.showError(messagesBundle.getString("volumeToBeShippedExceedsBatchVolume"));
+            ToastAssistant.showError(messagesBundle.getString("volumeToBeShippedExceedsBatchVolume"));
             Faces.validationFailed();
         }
     }
@@ -749,7 +747,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void updateTankerloads() {
         if (planBatchTankerloadPositions.size() > 0) {
-            Toasts.showInfo(messagesBundle.getString("tankerloadsWereClearedDueToChangingConditions"));
+            ToastAssistant.showInfo(messagesBundle.getString("tankerloadsWereClearedDueToChangingConditions"));
         }
 
         availableTankerloads.clear();
@@ -1878,7 +1876,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             updateSelectedOrderWithLastVersion(planBatch);
             if (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()) {
                 String message = messagesBundle.getString("refineryConfirmationHasBeenCorrected");
-                Toasts.show(message, Duration.ofSeconds(3L), "success");
+                ToastAssistant.showSuccess(message);
             }
             return;
         }
@@ -1893,7 +1891,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()) {
             String message = messagesBundle.getString("refineryConfirmationHasBeenFormed");
-            Toasts.show(message, Duration.ofSeconds(3L), "success");
+            ToastAssistant.showSuccess(message);
         }
     }
 
@@ -2042,7 +2040,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void unloadHistoryTransportationOrder() {
         UUID uploadDocumentHeaderId = selectedTransportationOrder.getUploadDocumentHeaderId();
         if (uploadDocumentHeaderId == null || !uploadDocuments.isExists(uploadDocumentHeaderId)) {
-            Toasts.showError(messagesBundle.getString("unableToFindDocument"));
+            ToastAssistant.showError(messagesBundle.getString("unableToFindDocument"));
             return;
         }
 
@@ -2198,7 +2196,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (position != null
                 && position.getTankerload() != null
                 && !CollectionUtils.isEmpty(position.getTankerload().getLoadingInstructions())) {
-            Toasts.showInfo(messagesBundle.getString("loadingInstructionHasBeenFormed"));
+            ToastAssistant.showInfo(messagesBundle.getString("loadingInstructionHasBeenFormed"));
         }
     }
 
@@ -2216,7 +2214,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void addChosenRelatedPlanBatch() {
         if (isAlreadyAdded(chosenPlanBatch)) {
-            Toasts.showError(messagesBundle.getString("selectedPlanBatchAlreadyAdded"));
+            ToastAssistant.showError(messagesBundle.getString("selectedPlanBatchAlreadyAdded"));
             return;
         }
 
@@ -2255,7 +2253,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .collect(Collectors.toList());
 
         if (CollectionUtils.isEmpty(agentPlanBatches)) {
-            Toasts.showInfo(messagesBundle.getString("noSuitablePlanBatches"));
+            ToastAssistant.showInfo(messagesBundle.getString("noSuitablePlanBatches"));
             return;
         }
 
