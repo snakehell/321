@@ -26,7 +26,8 @@ import java.util.UUID;
         TankerMapper.class,
         AmountMapper.class,
         LoadingInstructionMapper.class,
-        UnloadPointMapper.class
+        UnloadPointMapper.class,
+        TankerloadCommentMapper.class
 })
 public abstract class TankerloadMapper extends AbstractEntityMapper<Tankerload, TankerloadDto, UUID>
         implements DtoMapper<Tankerload, TankerloadDto> {
@@ -55,6 +56,8 @@ public abstract class TankerloadMapper extends AbstractEntityMapper<Tankerload, 
     @AfterMapping
     protected Tankerload bind(@MappingTarget Tankerload tankerload) {
         tankerload.getLoadingInstructions()
+                .forEach(p -> p.setTankerload(tankerload));
+        tankerload.getTankerloadComments()
                 .forEach(p -> p.setTankerload(tankerload));
         return tankerload;
     }

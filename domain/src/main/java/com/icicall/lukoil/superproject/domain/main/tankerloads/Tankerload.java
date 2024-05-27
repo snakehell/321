@@ -32,6 +32,7 @@ import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -179,6 +180,23 @@ public class Tankerload {
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     List<LoadingInstruction> loadingInstructions = new ArrayList<>();
+
+    /**
+     * Список примечаний.
+     */
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "tankerload", orphanRemoval = true)
+    @Fetch(FetchMode.SELECT)
+    @BatchSize(size = DEFAULT_BATCH_SIZE)
+    List<TankerloadComment> tankerloadComments = new ArrayList<>();
+
+    public void setTankerloadComments(Collection<TankerloadComment> notes) {
+        this.tankerloadComments.clear();
+
+        if (notes != null) {
+            notes.forEach(p -> p.setTankerload(this));
+            this.tankerloadComments.addAll(notes);
+        }
+    }
 
     public void setLoadingInstructions(List<LoadingInstruction> instructions) {
         this.loadingInstructions.clear();

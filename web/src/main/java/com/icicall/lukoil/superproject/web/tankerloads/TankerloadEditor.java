@@ -33,6 +33,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.RelatedShipmentDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadCommentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
@@ -111,7 +112,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     List<RelatedShipmentDto> relatedShipmentsToSave = new ArrayList<>();
     @Getter
     List<LoadingInstructionRow> loadingInstructionsRows = new ArrayList<>();
-
+    @Getter
+    List<TankerloadCommentDto> tankerloadNotes = new ArrayList<>();
     @Getter
     LocalDate actualLoadingDate;
 
@@ -161,6 +163,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         if (tankerload.getCargoType() == CargoType.OIL_PRODUCT) {
             uploadDocumentManager.init(tankerload.getId());
         }
+        prepareTankerloadNotes();
     }
 
     @Override
@@ -170,6 +173,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             saveLoadingInstructions();
         }
         saveRelatedShipments();
+        tankerload.setTankerloadComments(tankerloadNotes);
         TankerloadDto savedTankerload = tankerloadService.save(tankerload, relatedShipmentsToSave);
 
         if (tankerload.getCargoType() == CargoType.OIL_PRODUCT) {
@@ -213,6 +217,19 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                         tankerload.getCargoType()))
                 .sorted(Comparator.comparing(RelatedShipment::isManualRow))
                 .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    private void prepareTankerloadNotes() {
+        tankerloadNotes.clear();
+        tankerloadNotes.addAll(tankerload.getTankerloadComments());
+    }
+
+    public void createEmptyTankerloadNoteRow() {
+        tankerloadNotes.add(0, new TankerloadCommentDto());
+    }
+
+    public void removeTankerloadNote(TankerloadCommentDto tankerloadNote) {
+        tankerloadNotes.remove(tankerloadNote);
     }
 
     private List<TransshipmentActDto> resolveTransshipmentActs(UUID tankerloadPositionId) {

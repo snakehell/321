@@ -490,6 +490,59 @@
         </div>
 
         <div class="row">
+            <h:outputText value="#{applicationBundle['notes']}"
+                          styleClass="editor-block-title"/>
+        </div>
+
+        <div class="row">
+            <p:dataTable id="notesTable"
+                         value="#{tankerloadEditor.tankerloadNotes}"
+                         var="tankerloadComment"
+                         tableStyleClass="if-data-table highlight"
+                         emptyMessage="#{dataTableBundle['noData']}">
+
+                <p:column styleClass="action"
+                          rendered="#{not tankerload.deleted}">
+                    <f:facet name="header">
+                        <p:commandLink action="#{tankerloadEditor.createEmptyTankerloadNoteRow()}"
+                                       process="notesTable"
+                                       update="notesTable"
+                                       partialSubmit="true"
+                                       styleClass="btn-flat"
+                                       title="#{portalBundle['add']}">
+                            <i class="fa fa-plus-circle"/>
+                        </p:commandLink>
+                    </f:facet>
+
+                    <p:commandLink action="#{tankerloadEditor.removeTankerloadNote(tankerloadComment)}"
+                                   process="@this"
+                                   update="notesTable"
+                                   partialSubmit="true"
+                                   styleClass="btn-flat"
+                                   rendered="#{accessLevels.canDelete()}"
+                                   title="#{portalBundle['delete']}">
+                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                   message="#{portalBundle['deleteConfirmation']}"/>
+                        <i class="fa fa-trash-o"/>
+                    </p:commandLink>
+                </p:column>
+
+                <p:column headerText="#{applicationBundle['note']} #{applicationBundle['asterisk']}"
+                          styleClass="text">
+                    <i:inputText id="comment"
+                                     value="#{tankerloadComment.comment}"
+                                     required="true">
+                        <f:validateLength for="input" maximum="512"/>
+                        <p:ajax event="change"
+                                process="@this"
+                                update="comment"
+                                partialSubmit="true"/>
+                    </i:inputText>
+                </p:column>
+            </p:dataTable>
+        </div>
+
+        <div class="row">
             <i:selectOneMenu id="status"
                              value="#{tankerload.readinessStatus}"
                              label="#{applicationBundle['status']}"
