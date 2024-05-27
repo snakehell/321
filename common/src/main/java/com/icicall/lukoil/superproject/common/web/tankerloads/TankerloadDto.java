@@ -48,6 +48,8 @@ public class TankerloadDto implements Serializable, Identifiable<UUID> {
     List<TankerloadPositionDto> tankerloadPositions = new ArrayList<>();
     @Builder.Default
     List<LoadingInstructionDto> loadingInstructions = new ArrayList<>();
+    @Builder.Default
+    List<TankerloadCommentDto> tankerloadComments = new ArrayList<>();
 
     public LocalDate resolveTankerloadDateToTankerName() {
         return isTransferring()
