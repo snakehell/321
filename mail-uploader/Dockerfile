@@ -20,4 +20,4 @@ COPY --chown=spring:spring target/super-mail-uploader-1.0-SNAPSHOT.jar /app.jar
 USER spring:spring
 
 # Run application
-CMD java -jar /app.jar
+CMD java -XX:+ExitOnOutOfMemoryError -jar /app.jar

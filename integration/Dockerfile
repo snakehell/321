@@ -37,4 +37,4 @@ USER spring:spring
 WORKDIR /
 
 # Run application
-CMD java -jar /app.jar
+CMD java -XX:+ExitOnOutOfMemoryError -jar /app.jar

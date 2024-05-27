@@ -14,7 +14,7 @@ if [[ -e /app/app.jar ]]; then
   echo "Running application with production profile (because app.jar file is exists)"
   echo "------------------------------------------"
 
-  java -jar /app/app.jar
+  java -XX:+ExitOnOutOfMemoryError -jar /app/app.jar
 else
   echo "Running application with development profile (because app.jar file is not exists)"
   echo "------------------------------------------"
