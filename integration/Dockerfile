@@ -37,4 +37,4 @@ USER spring:spring
 WORKDIR /
 
 # Run application
-CMD java -XX:+ExitOnOutOfMemoryError -jar /app.jar
+CMD java $INTEGRATION_JVM_PARAMS -XX:+ExitOnOutOfMemoryError -jar /app.jar
