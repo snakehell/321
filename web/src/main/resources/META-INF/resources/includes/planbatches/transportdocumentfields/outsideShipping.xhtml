@@ -10,7 +10,10 @@
                      styleClass="col s12 m3">
             <p:ajax event="change"
                     process="@this"
-                    update="routeTelegramNumber"
+                    update="routeTelegramNumber
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:shippingMonthChooser
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:marketSelectOneMenu
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:cargoFlowChooser"
                     partialSubmit="true"/>
         </i:inputText>
 
@@ -20,7 +23,10 @@
                       styleClass="col s12 m3">
             <p:ajax event="change"
                     process="@this"
-                    update="routeTelegramDate"
+                    update="routeTelegramDate
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:shippingMonthChooser
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:marketSelectOneMenu
+                            planBatchEditorForm:planBatchEditor:planBatchTabs:cargoFlowChooser"
                     partialSubmit="true"/>
         </i:datepicker>
     </div>

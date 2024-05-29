@@ -366,6 +366,14 @@ public class LoadingInstructionEditor {
                 && StringUtils.hasText(planBatch.getShippingDocument().getRouteTelegramNumber())) {
 
             ShippingDocumentDto shippingDocument = planBatch.getShippingDocument();
+
+            if (shippingDocument.getRouteTelegramDate() == null) {
+                return MessageFormat.format(
+                        loadingInstructionsBundle.getString("planBatchLabelWithoutRouteTelegramDate"),
+                        shippingDocument.getRouteTelegramNumber(),
+                        FormatUtils.formatDecimalValue("#,##0.####", shippingDocument.getQuantityIn()));
+            }
+
             return MessageFormat.format(loadingInstructionsBundle.getString("planBatchLabel"),
                     shippingDocument.getRouteTelegramNumber(),
                     DateUtils.getDateFormatter().format(shippingDocument.getRouteTelegramDate()),
