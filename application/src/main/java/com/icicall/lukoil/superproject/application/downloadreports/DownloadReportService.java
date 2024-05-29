@@ -1,10 +1,13 @@
 package com.icicall.lukoil.superproject.application.downloadreports;
 
+import com.icicall.lukoil.superproject.application.downloadreports.exportsummary.ExportSummaryPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.masstransferact.MassTransferActPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.portshipments.PortShipmentsPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.productmovements.ProductMovementsPrintedFormBuilder;
 import com.icicall.lukoil.superproject.application.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalancePrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.tankershipments.TankerShipmentsPrintedFormBuilder;
+import com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary.ExportSummaryPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary.ExportSummarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferact.MassTransferActPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferact.MassTransferActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
@@ -37,6 +40,7 @@ public class DownloadReportService {
     RefineryShipmentsBalancePrintedFormQuery refineryShipmentsBalancePrintedFormQuery;
     TankerShipmentsPrintedFormBuilder tankerShipmentsPrintedFormBuilder;
     ProductMovementsPrintedFormBuilder productMovementsPrintedFormBuilder;
+    ExportSummaryPrintedFormQuery exportSummaryPrintedFormQuery;
 
     public List<PortShipmentsPrintedForm> getPortShipmentsReport(@NotNull PortShipmentsSearchCriteria searchCriteria) {
         return portShipmentsPrintedFormQuery.perform(searchCriteria);
@@ -58,5 +62,10 @@ public class DownloadReportService {
             @NotNull RefineryShipmentsBalanceSearchCriteria searchCriteria,
             @NotNull ResourceBundle downloadReportBundle) {
         return refineryShipmentsBalancePrintedFormQuery.perform(searchCriteria, downloadReportBundle);
+    }
+
+    public List<ExportSummaryPrintedForm.ExportDeal> getExportSummaryReport(
+            @NotNull ExportSummarySearchCriteria searchCriteria) {
+        return exportSummaryPrintedFormQuery.perform(searchCriteria);
     }
 }

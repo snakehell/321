@@ -297,6 +297,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Сводка по экспорту".
+     */
+    @Bean
+    public Workplace refineryExportSummaryReportWorkplace() {
+        return Workplace.builder()
+                .id("reports.exportSummary")
+                .path("/reports/exportsummary/exportSummary.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean

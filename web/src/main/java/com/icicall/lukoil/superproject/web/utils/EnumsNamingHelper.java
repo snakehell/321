@@ -36,6 +36,6 @@ public class EnumsNamingHelper {
         final String enumsBundleName = "com.icicall.lukoil.superproject.web.Enums";
         return Optional.ofNullable(enumValue)
                 .map(ev -> getEnumDescriptionFromBundle(ResourceBundle.getBundle(enumsBundleName, locale), ev))
-                .orElse(null);
+                .orElse("");
     }
 }
