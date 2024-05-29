@@ -30,5 +30,15 @@ public enum PrintedFormAuthority {
     /**
      * Адресат в погрузочной инструкции.
      */
-    LOADING_INSTRUCTION_ADDRESSEE
+    LOADING_INSTRUCTION_ADDRESSEE,
+
+    /**
+     * Ответственное лицо в отчете "Сводка по экспорту".
+     */
+    EXPORT_SUMMARY_RESPONSIBLE,
+
+    /**
+     * Исполнитель в отчете "Сводка по экспорту".
+     */
+    EXPORT_SUMMARY_EXECUTIVE
 }

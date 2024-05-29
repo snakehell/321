@@ -75,4 +75,12 @@ public class StringUtils {
 
         return value.strip();
     }
+
+    public static String capitalize(String string) {
+        if (isBlank(string)) {
+            return string;
+        }
+
+        return string.substring(0, 1).toUpperCase() + string.substring(1);
+    }
 }

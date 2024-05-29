@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.Date;
 import java.util.Locale;
 import java.util.ResourceBundle;
@@ -87,6 +88,21 @@ public final class DateUtils {
         ResourceBundle monthsBundle = ResourceBundle.getBundle("com.icicall.lukoil.superproject.common.Months");
         String prepositionalCaseMonth = monthsBundle.getString(yearMonth.getMonth().name() + "_prepositional");
         return prepositionalCaseMonth + " " + yearMonth.getYear();
+    }
+
+    public static String convertToNominativeCase(YearMonth yearMonth) {
+        return convertToNominativeCase(yearMonth, " ");
+    }
+
+    public static String convertToNominativeCase(YearMonth yearMonth, String joiner) {
+        if (yearMonth == null) {
+            return null;
+        }
+
+        String formattedMonth = yearMonth.getMonth().getDisplayName(TextStyle.FULL_STANDALONE, new Locale("ru"));
+        String formattedYear = String.valueOf(yearMonth.getYear());
+
+        return String.format("%s%s%s", formattedMonth, joiner, formattedYear);
     }
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
