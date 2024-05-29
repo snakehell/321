@@ -761,13 +761,17 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
             return;
         }
 
-        volumeBarrels = calculateBarrels(volumeTon, conversionTablePosition.getKbbl());
+        BigDecimal kbbl = conversionTablePosition.getKbbl();
+
+        volumeBarrels = kbbl == null
+                ? BigDecimal.ZERO
+                : volumeTon.multiply(kbbl).setScale(3, RoundingMode.DOWN);
 
         clearPositionBarrelAmount();
 
         activePositionsStream()
                 .filter(pos -> !pos.isPrimaryPosition())
-                .forEach(p -> calculateNonPrimaryPositionBarrelAmount(p, conversionTablePosition));
+                .forEach(this::calculateNonPrimaryPositionBarrelAmount);
 
         activePositionsStream()
                 .filter(TransshipmentActPositionDto::isPrimaryPosition)
@@ -775,19 +779,19 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .ifPresent(this::calculatePrimaryPositionBarrelAmount);
     }
 
-    private void calculateNonPrimaryPositionBarrelAmount(
-            TransshipmentActPositionDto position,
-            OilDensityMassConversionTablePositionDto conversionTablePosition) {
+    private void calculateNonPrimaryPositionBarrelAmount(TransshipmentActPositionDto position) {
         AmountDto tonAmount = position.getAmount();
 
         if (tonAmount == null || tonAmount.getValue() == null) {
             return;
         }
 
-        var barrelAmount = calculateBarrels(tonAmount.getValue(), conversionTablePosition.getKbbl());
+        var barrelVolume = tonAmount.getValue()
+                .multiply(volumeBarrels)
+                .divide(volumeTon, 3, RoundingMode.DOWN);
 
         position.getAdditionalAmounts().add(AmountDto.builder()
-                .value(barrelAmount)
+                .value(barrelVolume)
                 .uom(uomService.getByCode(Uom.BARREL))
                 .build());
     }
@@ -813,14 +817,6 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
                 .value(primaryPositionBarrelAmount)
                 .uom(uomService.getByCode(Uom.BARREL))
                 .build());
-    }
-
-    private BigDecimal calculateBarrels(BigDecimal tons, BigDecimal kbbl) {
-        if (tons == null || kbbl == null) {
-            return BigDecimal.ZERO;
-        }
-
-        return tons.multiply(kbbl).setScale(3, RoundingMode.DOWN);
     }
 
     private Optional<OilDensityMassConversionTablePositionDto> findOilDensityMassConversionTablePosition() {
