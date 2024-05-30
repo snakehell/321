@@ -64,6 +64,11 @@ public class TransshipmentActDto {
      */
     Collection<VolumeWeightRecalculationParamDto> volumeWeightRecalculationParams;
 
+    /**
+     * Статус передачи документа в S4HANA.
+     */
+    String docStatus;
+
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
     @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
     @Getter

@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.integration.planbatchlinks;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.icicall.lukoil.superproject.application.Entities;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -8,17 +10,21 @@ import com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchCode;
 import com.icicall.lukoil.superproject.domain.main.planbatches.RelatedPlanBatch;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,6 +33,7 @@ import java.util.stream.Collectors;
 @Component
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
 public class ConvertPlanBatchToPlanBatchLinkStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<PlanBatch>, Collection<PlanBatchLink>> {
     Entities entities;
@@ -37,7 +44,7 @@ public class ConvertPlanBatchToPlanBatchLinkStrategy implements
         return entity.stream()
                 .map(p -> {
                     PlanBatchLink planBatchLink = new PlanBatchLink();
-                    planBatchLink.setId(findPaymentAssignmentCode(p));
+                    planBatchLink.setId(findPLanBatchLinkCode(p));
                     planBatchLink.setPlanBatchNumber(p.getId().toString());
                     planBatchLink.setDeleted(resolveDeletedSign(p));
                     planBatchLink.setPositions(buildPositions(p));
@@ -47,7 +54,36 @@ public class ConvertPlanBatchToPlanBatchLinkStrategy implements
                 .collect(Collectors.toList());
     }
 
-    private String findPaymentAssignmentCode(@NotNull PlanBatch planBatch) {
+    @Override
+    public Collection<IntegrationRequestBody> convert(Collection<PlanBatch> entity,
+                                                      Collection<PlanBatchLink> requestDto,
+                                                      ObjectMapper objectMapper) throws JsonProcessingException {
+        Collection<IntegrationRequestBody> bodies = new ArrayList<>(entity.size());
+
+        for (PlanBatch planBatch : entity) {
+            Optional<PlanBatchLink> dto = find(planBatch, requestDto);
+            if (dto.isPresent()) {
+                bodies.add(convert(planBatch, dto.get(), objectMapper));
+            } else {
+                log.error("Integration plan batch link DTO {} not found", planBatch.getId());
+            }
+        }
+
+        return bodies;
+    }
+
+    private IntegrationRequestBody convert(PlanBatch planBatch,
+                                           PlanBatchLink dto,
+                                           ObjectMapper objectMapper) throws JsonProcessingException {
+        IntegrationRequestBody integrationRequestBody = new IntegrationRequestBody();
+        integrationRequestBody.setEntityId(planBatch.getId().toString());
+        integrationRequestBody.setEntityIntegrationVersion(planBatch.getIntegrationVersion());
+        integrationRequestBody.setSerializedBody(objectMapper.writeValueAsString(dto));
+
+        return integrationRequestBody;
+    }
+
+    private String findPLanBatchLinkCode(@NotNull PlanBatch planBatch) {
         return planBatch.getCodes()
                 .stream()
                 .filter(c -> c.getCodeType() == PlanBatchCode.EntityCodeType.PLAN_BATCH_LINK_OUTBOUND)
@@ -92,6 +128,14 @@ public class ConvertPlanBatchToPlanBatchLinkStrategy implements
                 .flatMap(p -> shippingDocumentFieldMapper.defineQuantityOut(p.getShippingDocument()))
                 .map(v -> new Quantity(v, KsssCodeConstants.Uom.TON))
                 .orElseGet(() -> new Quantity(linkedPlanBatch.getAmount()));
+    }
+
+    private Optional<PlanBatchLink> find(PlanBatch entity, Collection<PlanBatchLink> requestDto) {
+        val entityId = entity.getId().toString();
+
+        return requestDto.stream()
+                .filter(d -> entityId.equals(d.getPlanBatchNumber()))
+                .findFirst();
     }
 
     @Getter(AccessLevel.PRIVATE)

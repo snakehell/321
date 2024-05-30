@@ -1,14 +1,21 @@
 package com.icicall.lukoil.superproject.integration.inventoryacts;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.counterparties.CounterpartyCode;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import com.icicall.lukoil.superproject.integration.utils.EntityUtils;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 public class ConvertInventoryToInventoryDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Inventory, InventoryActDto> {
@@ -23,6 +30,18 @@ public class ConvertInventoryToInventoryDtoStrategy implements
         dto.setPositions(buildPositions(inventory.getPositions()));
 
         return dto;
+    }
+
+    @Override
+    public Collection<IntegrationRequestBody> convert(Inventory entity,
+                                                      InventoryActDto requestDto,
+                                                      ObjectMapper objectMapper) throws JsonProcessingException {
+        IntegrationRequestBody integrationRequestBody = new IntegrationRequestBody();
+        integrationRequestBody.setEntityId(entity.getId().toString());
+        integrationRequestBody.setEntityIntegrationVersion(extractField(entity.getApproval(), Approval::getTimestamp));
+        integrationRequestBody.setSerializedBody(objectMapper.writeValueAsString(requestDto));
+
+        return List.of(integrationRequestBody);
     }
 
     private Collection<InventoryActPositionDto> buildPositions(Collection<InventoryPosition> positions) {

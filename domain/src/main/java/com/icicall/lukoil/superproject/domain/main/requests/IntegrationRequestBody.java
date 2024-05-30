@@ -44,6 +44,18 @@ public class IntegrationRequestBody {
     Instant timestamp = Instant.now();
 
     /**
+     * Идентификатор сущности.
+     */
+    @Column(name = "entity_id")
+    String entityId;
+
+    /**
+     * Версия сущности для целей интеграции.
+     */
+    @Column(name = "entity_integration_version")
+    Instant entityIntegrationVersion;
+
+    /**
      * Содержимое сообщения в сериализованном виде (JSON).
      */
     @Column(name = "serialized_body", columnDefinition = "varchar")

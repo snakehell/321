@@ -1,9 +1,12 @@
 package com.icicall.lukoil.superproject.integration.transshipmentacts;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.domain.main.Amount;
+import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.enums.SalesMarket;
@@ -11,6 +14,7 @@ import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.tankers.TankerName;
@@ -27,6 +31,8 @@ import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.data.util.Optionals;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -53,15 +59,18 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentC
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.common.tankers.TankerNameByDateMatcher.findByDate;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.EXTERNAL;
 import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.OUTBOUND;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.reducing;
+import static java.util.stream.Collectors.toList;
 import static org.springframework.util.ObjectUtils.getDisplayString;
 
 @Component
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
 public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>> {
     TransshipmentActService transshipmentActService;
@@ -89,6 +98,42 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                         allPositionsByExternalCodes.getOrDefault(e.getKey().getCode(), Collections.emptyList()),
                         e.getValue()))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Collection<IntegrationRequestBody> convert(Collection<TransshipmentActPosition> entity,
+                                                      Collection<TransshipmentActDto> requestDto,
+                                                      ObjectMapper objectMapper) throws JsonProcessingException {
+        Collection<IntegrationRequestBody> bodies = new ArrayList<>();
+
+        val acts = entity.stream()
+                .map(TransshipmentActPosition::getTransshipmentAct)
+                .distinct()
+                .collect(toList());
+
+        for (TransshipmentAct transshipmentAct : acts) {
+            Collection<TransshipmentActDto> dto = find(transshipmentAct, requestDto);
+            if (!dto.isEmpty()) {
+                bodies.add(convert(transshipmentAct, dto, objectMapper));
+            } else {
+                log.error("Integration transshipment act DTOs for {} not found",
+                        transshipmentAct.getId());
+            }
+        }
+
+        return bodies;
+    }
+
+    private IntegrationRequestBody convert(TransshipmentAct transshipmentAct,
+                                           Collection<TransshipmentActDto> dto,
+                                           ObjectMapper objectMapper) throws JsonProcessingException {
+        IntegrationRequestBody integrationRequestBody = new IntegrationRequestBody();
+        integrationRequestBody.setEntityId(transshipmentAct.getId().toString());
+        integrationRequestBody.setEntityIntegrationVersion(
+                extractField(transshipmentAct.getApproval(), Approval::getTimestamp));
+        integrationRequestBody.setSerializedBody(objectMapper.writeValueAsString(dto));
+
+        return integrationRequestBody;
     }
 
     private TransshipmentActDto map(TransshipmentAct act,
@@ -283,6 +328,15 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
             actDto.setVolumeWeightRecalculationParams(result);
         }
+    }
+
+    private Collection<TransshipmentActDto> find(TransshipmentAct entity,
+                                                 Collection<TransshipmentActDto> requestDto) {
+        val entityId = entity.getId().toString();
+
+        return requestDto.stream()
+                .filter(d -> entityId.equals(d.getId()))
+                .collect(toList());
     }
 
     @Value
