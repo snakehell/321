@@ -123,7 +123,8 @@
                                                     shortage="#{false}"
                                                     disabled="#{position.deleted or cargoMovementEditor.approved or position.transshipmentAct.actType.outside}"
                                                     onChange="onSurplusDataChange()"
-                                                    required="#{position.shipment eq null and transshipmentActPositionEditor.surplusData eq null}"
+                                                    required="#{not position.transshipmentAct.actType.outside
+                                                            and position.shipment eq null and transshipmentActPositionEditor.surplusData eq null}"
                                                     styleClass="col s12 m3"/>
 
                     <p:remoteCommand name="onSurplusDataChange"
