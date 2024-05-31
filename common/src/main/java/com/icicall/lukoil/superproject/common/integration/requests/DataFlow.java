@@ -52,5 +52,10 @@ public enum DataFlow {
     /**
      * Справочник Тарифные участки.
      */
-    TARIFF_SECTIONS
+    TARIFF_SECTIONS,
+
+    /**
+     * Сверка данных актов.
+     */
+    RECONCILIATIONS
 }

@@ -13,4 +13,9 @@ public class AsyncConfig {
     public Executor freightExportExecutor() {
         return Executors.newSingleThreadExecutor();
     }
+
+    @Bean
+    public Executor reconciliationExportExecutor() {
+        return Executors.newSingleThreadExecutor();
+    }
 }
