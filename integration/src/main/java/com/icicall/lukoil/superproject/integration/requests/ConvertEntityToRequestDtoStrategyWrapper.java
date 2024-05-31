@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.Collection;
+
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
@@ -30,13 +32,23 @@ public class ConvertEntityToRequestDtoStrategyWrapper<E, R> implements
         TransferDto<R> transferDto = buildTransferDto(exportObject, integrationRequest);
 
         try {
-            IntegrationRequestBody integrationRequestBody =
-                    buildRequestBody(integrationRequest, transferDto.getExportObject());
-            integrationRequestService.save(integrationRequestBody);
+            Collection<IntegrationRequestBody> bodies = convert(entity, transferDto, objectMapper);
+            bodies.forEach(integrationRequestService::save);
         } catch (JsonProcessingException e) {
             log.error("Exception while building integration request body", e);
         }
         return transferDto;
+    }
+
+    @Override
+    public Collection<IntegrationRequestBody> convert(E entity,
+                                                      TransferDto<R> requestDto,
+                                                      ObjectMapper objectMapper) throws JsonProcessingException {
+        Collection<IntegrationRequestBody> bodies =
+                wrappedExportStrategy.convert(entity, requestDto.getExportObject(), objectMapper);
+        bodies.forEach(b -> b.setIntegrationRequestId(requestDto.getMessageGuid()));
+
+        return bodies;
     }
 
     private <R> TransferDto<R> buildTransferDto(R exportObject, IntegrationRequest integrationRequest) {
@@ -47,13 +59,5 @@ public class ConvertEntityToRequestDtoStrategyWrapper<E, R> implements
                 .messageTimestamp(integrationRequest.getMessageTimestamp())
                 .exportObject(exportObject)
                 .build();
-    }
-
-    private  <T> IntegrationRequestBody buildRequestBody(IntegrationRequest integrationRequest, T object)
-            throws JsonProcessingException {
-        IntegrationRequestBody integrationRequestBody = new IntegrationRequestBody();
-        integrationRequestBody.setIntegrationRequestId(integrationRequest.getId());
-        integrationRequestBody.setSerializedBody(objectMapper.writeValueAsString(object));
-        return integrationRequestBody;
     }
 }

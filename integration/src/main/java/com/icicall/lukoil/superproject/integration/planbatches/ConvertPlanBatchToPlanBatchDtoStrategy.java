@@ -1,9 +1,12 @@
 package com.icicall.lukoil.superproject.integration.planbatches;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.domain.main.businessoperations.BusinessOperation;
 import com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
@@ -12,14 +15,18 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static java.util.stream.Collectors.toList;
 
+@Slf4j
 public class ConvertPlanBatchToPlanBatchDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<PlanBatch>, Collection<PlanBatchDto>> {
     @Override
@@ -95,7 +102,7 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                         dto.setTractCodes(t.getSubsoilTractVolumes()
                                 .stream()
                                 .map(s -> s.getSubsoilTract().getCode())
-                                .collect(Collectors.toList()));
+                                .collect(toList()));
                     }
 
                     Collection<PartnerDto> partners = new ArrayList<>();
@@ -133,7 +140,36 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
 
                     return dto;
                 })
-                .collect(Collectors.toList());
+                .collect(toList());
+    }
+
+    @Override
+    public Collection<IntegrationRequestBody> convert(Collection<PlanBatch> entity,
+                                                      Collection<PlanBatchDto> requestDto,
+                                                      ObjectMapper objectMapper) throws JsonProcessingException {
+        Collection<IntegrationRequestBody> bodies = new ArrayList<>(entity.size());
+
+        for (PlanBatch planBatch : entity) {
+            Optional<PlanBatchDto> dto = find(planBatch, requestDto);
+            if (dto.isPresent()) {
+                bodies.add(convert(planBatch, dto.get(), objectMapper));
+            } else {
+                log.error("Integration plan batch DTO {} not found", planBatch.getId());
+            }
+        }
+
+        return bodies;
+    }
+
+    private IntegrationRequestBody convert(PlanBatch planBatch,
+                                           PlanBatchDto dto,
+                                           ObjectMapper objectMapper) throws JsonProcessingException {
+        IntegrationRequestBody integrationRequestBody = new IntegrationRequestBody();
+        integrationRequestBody.setEntityId(planBatch.getId().toString());
+        integrationRequestBody.setEntityIntegrationVersion(planBatch.getIntegrationVersion());
+        integrationRequestBody.setSerializedBody(objectMapper.writeValueAsString(dto));
+
+        return integrationRequestBody;
     }
 
     private void setDeparturePoint(PlanBatchDto dto, PlanBatch entity) {
@@ -155,6 +191,14 @@ public class ConvertPlanBatchToPlanBatchDtoStrategy implements
                 && businessOperation.getPlanBatchType() != PlanBatchType.PURCHASING_BATCH) {
             dto.setDestinationPointCode(ObjectUtils.extractField(entity.getDestinationPoint(), RouteNode::getCode));
         }
+    }
+
+    private Optional<PlanBatchDto> find(PlanBatch entity, Collection<PlanBatchDto> requestDto) {
+        val entityId = entity.getId().toString();
+
+        return requestDto.stream()
+                .filter(d -> entityId.equals(d.getNumber()))
+                .findFirst();
     }
 
     @AllArgsConstructor(access = AccessLevel.PRIVATE)

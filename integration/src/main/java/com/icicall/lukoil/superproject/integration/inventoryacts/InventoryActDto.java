@@ -38,4 +38,9 @@ public class InventoryActDto {
      * Позиции акта.
      */
     Collection<InventoryActPositionDto> positions;
+
+    /**
+     * Статус передачи документа в S4HANA.
+     */
+    String docStatus;
 }

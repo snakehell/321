@@ -1,11 +1,16 @@
 package com.icicall.lukoil.superproject.integration.transshipmentactsadditionalinfo;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalDocumentType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 
 import javax.validation.constraints.NotNull;
+import java.util.Collection;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public class ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy implements
@@ -24,6 +29,18 @@ public class ConvertTransshipmentActToTransshipmentActAdditionalInfoStrategy imp
                 .collect(Collectors.toList()));
 
         return dto;
+    }
+
+    @Override
+    public Collection<IntegrationRequestBody> convert(TransshipmentAct entity,
+                                                      TransshipmentActAdditionalInfo requestDto,
+                                                      ObjectMapper objectMapper) throws JsonProcessingException {
+        IntegrationRequestBody integrationRequestBody = new IntegrationRequestBody();
+        integrationRequestBody.setEntityId(entity.getId().toString());
+        integrationRequestBody.setEntityIntegrationVersion(entity.getAdditionalDocumentsVersion());
+        integrationRequestBody.setSerializedBody(objectMapper.writeValueAsString(requestDto));
+
+        return List.of(integrationRequestBody);
     }
 
     private String getAdditionalDocumentTypeCode(@NotNull AdditionalDocumentType additionalDocumentType) {

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.integration.requests;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
+import com.icicall.lukoil.superproject.application.reconciliations.ReconciliationService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
@@ -12,6 +13,8 @@ import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatchIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.reconciliations.Reconciliation;
+import com.icicall.lukoil.superproject.domain.main.reconciliations.ReconciliationIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequest;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
@@ -34,6 +37,7 @@ import com.icicall.lukoil.superproject.integration.inventoryacts.InventoryActDto
 import com.icicall.lukoil.superproject.integration.planbatches.ConvertPlanBatchToPlanBatchDtoStrategy;
 import com.icicall.lukoil.superproject.integration.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.integration.planbatchlinks.PlanBatchLink;
+import com.icicall.lukoil.superproject.integration.reconciliations.ReconciliationDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.freightcosts.FreightCostDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.routetelegrams.RouteTelegramDto;
@@ -49,6 +53,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,6 +68,7 @@ import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.FAILED_TRANSFER;
 import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SENT;
+import static com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestStatus.Status.SKIPPED_TRANSFER;
 import static com.icicall.lukoil.superproject.integration.utils.MessageKeys.EXPORT_DATA_ERROR;
 
 @Component
@@ -78,6 +84,7 @@ public class IntegrationRequestExporterConfigFactory {
     TransshipmentActService transshipmentActService;
     InventoryService inventoryService;
     RouteService routeService;
+    ReconciliationService reconciliationService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
     EntityValidationStrategy<TransshipmentActPosition> asTransshipmentActPositionValidationStrategy;
@@ -91,11 +98,13 @@ public class IntegrationRequestExporterConfigFactory {
             converShippingDocumentToRouteTelegramDtoStrategy;
     ConvertEntityToRequestDtoStrategy<Collection<PlanBatch>, Collection<PlanBatchLink>>
             convertPlanBatchToPlanBatchLinkStrategy;
-    ResourceBundle messagesBundle;
     ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<FreightCostDto>>
             convertTransportationOrderToFreightCostDtoStrategy;
     @Qualifier("shippingDocumentToFreightCost")
     EntityValidationStrategy<ShippingDocument> asFreightCostValidationStrategy;
+    ConvertEntityToRequestDtoStrategy<Reconciliation, ReconciliationDto>
+            convertReconciliationToReconciliationDtoStrategy;
+    ResourceBundle messagesBundle;
     ObjectMapper objectMapper;
     RpcSender sender;
 
@@ -310,6 +319,40 @@ public class IntegrationRequestExporterConfigFactory {
                 },
                 buildResponseHandleStrategy(Function.identity(),
                         (e) -> new RouteIntegrationRequestStatus(integrationRequest, e)));
+    }
+
+    public ExportConfig<Reconciliation, IntegrationRequest, TransferDto<ReconciliationDto>, Boolean>
+            getReconciliationExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> reconciliationService.getRequestedEntity(object.getId())
+                        .orElseGet(() -> {
+                            exportResult.skipExport("Empty export entities");
+                            return null;
+                        }),
+                (entity, exportResult) -> {
+                    if (entity.isSuspended()) {
+                        val message = "Reconciliation is suspended";
+
+                        ReconciliationIntegrationRequestStatus integrationRequestStatus =
+                                new ReconciliationIntegrationRequestStatus(integrationRequest, entity);
+                        integrationRequestStatus.setStatus(SKIPPED_TRANSFER);
+                        integrationRequestStatus.setMessage(message);
+                        integrationRequestService.save(integrationRequestStatus);
+
+                        exportResult.skipExport(message);
+                    }
+                },
+                buildConvertEntityToTransferDtoStrategyWrapper(integrationRequest,
+                        convertReconciliationToReconciliationDtoStrategy),
+                (requestDto, exportResult) -> {
+                    if (requestDto.getExportObject() == null) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.RECONCILIATION_QUEUE, requestDto);
+                },
+                (buildResponseHandleStrategy(List::of,
+                        (e) -> new ReconciliationIntegrationRequestStatus(integrationRequest, e))));
     }
 
     private <E, R> ConvertEntityToRequestDtoStrategy<E, TransferDto<R>>

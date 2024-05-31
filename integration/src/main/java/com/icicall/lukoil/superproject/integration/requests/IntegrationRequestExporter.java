@@ -82,6 +82,10 @@ public class IntegrationRequestExporter {
         } else if (dataFlow == DataFlow.TARIFF_SECTIONS) {
             integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
             exportResult = exporter.export(integrationRequest, configFactory.getRouteExportConfig(integrationRequest));
+        } else if (dataFlow == DataFlow.RECONCILIATIONS) {
+            integrationRequest = completeRequest(integrationRequest, systemReceiverLukoil);
+            exportResult = exporter.export(integrationRequest,
+                    configFactory.getReconciliationExportConfig(integrationRequest));
         } else {
             exportResult = ExportResult.builder(integrationRequest)
                     .addError("Export configuration for data flow not found!")

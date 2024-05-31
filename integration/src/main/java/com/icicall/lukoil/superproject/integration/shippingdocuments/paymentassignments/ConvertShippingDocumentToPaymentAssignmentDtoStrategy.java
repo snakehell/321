@@ -1,5 +1,7 @@
 package com.icicall.lukoil.superproject.integration.shippingdocuments.paymentassignments;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.icicall.lukoil.superproject.application.shippingdocuments.DocumentsExtractor;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentFieldMapper;
 import com.icicall.lukoil.superproject.application.shippingdocuments.shippingdocumentcodes.ShippingDocumentCodeService;
@@ -7,6 +9,7 @@ import com.icicall.lukoil.superproject.application.uploads.UploadDocumentService
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.currencies.Currency;
+import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.OrderService;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ServicePayment;
@@ -19,6 +22,8 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Value;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -34,13 +39,14 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import static java.text.MessageFormat.format;
+import static java.util.stream.Collectors.toList;
 
 @Component
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
 public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
         ConvertEntityToRequestDtoStrategy<Collection<ShippingDocument>, Collection<PaymentAssignmentDto>> {
     ShippingDocumentCodeService shippingDocumentCodeService;
@@ -70,11 +76,40 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
                     paymentAssignmentDto.setPositions(e.getValue()
                             .stream()
                             .map(p -> buildPosition(p, paymentDocuments))
-                            .collect(Collectors.toList()));
+                            .collect(toList()));
 
                     return paymentAssignmentDto;
                 })
-                .collect(Collectors.toList());
+                .collect(toList());
+    }
+
+    @Override
+    public Collection<IntegrationRequestBody> convert(Collection<ShippingDocument> entity,
+                                                      Collection<PaymentAssignmentDto> requestDto,
+                                                      ObjectMapper objectMapper) throws JsonProcessingException {
+        Collection<IntegrationRequestBody> bodies = new ArrayList<>();
+
+        for (ShippingDocument shippingDocument : entity) {
+            Collection<PaymentAssignmentDto> dto = find(shippingDocument, requestDto);
+            if (!dto.isEmpty()) {
+                bodies.add(convert(shippingDocument, dto, objectMapper));
+            } else {
+                log.error("Integration payment assignment DTO for shipping document {} not found",
+                        shippingDocument.getId());
+            }
+        }
+
+        return bodies;
+    }
+
+    private IntegrationRequestBody convert(ShippingDocument shippingDocument,
+                                           Collection<PaymentAssignmentDto> dto,
+                                           ObjectMapper objectMapper) throws JsonProcessingException {
+        IntegrationRequestBody integrationRequestBody = new IntegrationRequestBody();
+        integrationRequestBody.setEntityId(shippingDocument.getId().toString());
+        integrationRequestBody.setSerializedBody(objectMapper.writeValueAsString(dto));
+
+        return integrationRequestBody;
     }
 
     private PaymentAssignmentDto buildPaymentAssignment(ShippingDocument shippingDocument,
@@ -160,7 +195,7 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
                     }
                 })
                 .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+                .collect(toList());
     }
 
     private PaymentAssignmentPositionDto buildPosition(ServicePayment servicePayment,
@@ -213,7 +248,7 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
                 .filter(s ->
                         Objects.equals(s.getTariffSection().getServiceProvider(), orderService.getServiceProvider()))
                 .map(s -> new TariffSectionDto(s.getTariffSection().getCode(), s.getOrdinal().toString()))
-                .collect(Collectors.toList());
+                .collect(toList());
     }
 
     private Optional<PaymentDocument> findPaymentDocument(Collection<PaymentDocument> paymentDocuments,
@@ -221,6 +256,15 @@ public class ConvertShippingDocumentToPaymentAssignmentDtoStrategy implements
         return paymentDocuments.stream()
                 .filter(pd -> Objects.equals(pd.getPaymentAssignmentOrderNumber(), paymentAssignmentOrderNumber))
                 .findFirst();
+    }
+
+    private Collection<PaymentAssignmentDto> find(ShippingDocument entity,
+                                                  Collection<PaymentAssignmentDto> requestDto) {
+        val entityId = entity.getPlanBatch().getId().toString();
+
+        return requestDto.stream()
+                .filter(d -> entityId.equals(d.getPlanBatchCode()))
+                .collect(toList());
     }
 
     @Value
