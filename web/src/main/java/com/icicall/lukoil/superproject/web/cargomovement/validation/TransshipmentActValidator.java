@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -96,6 +97,12 @@ public class TransshipmentActValidator {
 
         if (isOutside) {
             return TransshipmentActValidatorMessage.empty();
+        }
+
+        if (transshipmentAct.getCargoType() == CargoType.OIL_PRODUCT
+                && productOilPositionsHaveBothShipmentsAndSurplus(activePositions)) {
+
+            return buildErrorMessage("bothShipmentsAndSurplusAreFilled");
         }
 
         if (transshipmentAct.isApproved()) {
@@ -174,16 +181,19 @@ public class TransshipmentActValidator {
         return TransshipmentActValidatorMessage.empty();
     }
 
+    private boolean productOilPositionsHaveBothShipmentsAndSurplus(List<TransshipmentActPositionDto> activePositions) {
+        return isAnyPositionMatchPredicate(
+                activePositions, t -> t.getShipment() != null && t.getInventoryPositionSurplus() != null);
+    }
+
     private boolean productOilPositionsHaveShipmentsOrSurplus(List<TransshipmentActPositionDto> activePositions) {
-        return activePositions
-                .stream()
-                .allMatch(t -> t.getShipment() != null || t.getInventoryPositionSurplus() != null);
+        return isAllPositionsMatchPredicate(
+                activePositions, t -> t.getShipment() != null || t.getInventoryPositionSurplus() != null);
     }
 
     private boolean isFilledWithSameTankerloadPositions(List<TransshipmentActPositionDto> activePositions) {
-        return activePositions.stream()
-                    .map(TransshipmentActPositionDto::getTankerloadPosition)
-                    .allMatch(Objects::nonNull)
+        return isAllPositionsMatchPredicate(
+                activePositions, TransshipmentActPositionDto::getTankerloadPosition, Objects::nonNull)
                 && activePositions.stream()
                     .map(TransshipmentActPositionDto::getTankerloadPosition)
                     .distinct()
@@ -191,9 +201,7 @@ public class TransshipmentActValidator {
     }
 
     private boolean isAllPositionsDeleted(TransshipmentActDto transshipmentAct) {
-        return transshipmentAct.getPositions()
-                .stream()
-                .allMatch(TransshipmentActPositionDto::isDeleted);
+        return isAllPositionsMatchPredicate(transshipmentAct.getPositions(), TransshipmentActPositionDto::isDeleted);
     }
 
     private boolean isEmptyPositions(TransshipmentActDto transshipmentAct) {
@@ -201,9 +209,7 @@ public class TransshipmentActValidator {
     }
 
     private boolean allPositionsHaveVolume(TransshipmentActDto transshipmentAct) {
-        return transshipmentAct.getPositions()
-                .stream()
-                .allMatch(t -> t.getAmount() != null);
+        return isAllPositionsMatchPredicate(transshipmentAct.getPositions(), t -> t.getAmount() != null);
     }
 
     private boolean isSameNominationPositions(List<TransshipmentActPositionDto> activePositions) {
@@ -370,20 +376,21 @@ public class TransshipmentActValidator {
     }
 
     private boolean isPresentAnyPrimaryPosition(List<TransshipmentActPositionDto> activePositions) {
-        return activePositions.stream()
-                .anyMatch(TransshipmentActPositionDto::isPrimaryPosition);
+        return isAnyPositionMatchPredicate(activePositions, TransshipmentActPositionDto::isPrimaryPosition);
     }
 
     private boolean isPresentAnyCommissionOilPlanBatchWithTransportation(
             List<TransshipmentActPositionDto> activePositions) {
-        return activePositions.stream()
-                .map(TransshipmentActPositionDto::getPlanBatch)
-                .anyMatch(PlanBatchTypeUtils::isCommissionOilWithTransportationBySea);
+        return isAnyPositionMatchPredicate(
+                activePositions,
+                TransshipmentActPositionDto::getPlanBatch,
+                PlanBatchTypeUtils::isCommissionOilWithTransportationBySea);
     }
 
     private boolean isAllPositionsHaveMassGost(List<TransshipmentActPositionDto> activePositions) {
-        return activePositions.stream()
-                .allMatch(ap -> AmountUtils.findAdditionalAmount(ap.getAdditionalAmounts(), KsssCodeConstants.Uom.TON)
+        return isAllPositionsMatchPredicate(
+                activePositions,
+                ap -> AmountUtils.findAdditionalAmount(ap.getAdditionalAmounts(), KsssCodeConstants.Uom.TON)
                         .isPresent());
     }
 
@@ -602,6 +609,34 @@ public class TransshipmentActValidator {
         return ActionType.RECEIPT.equals(actType.getActionType())
                 && previousAct != null
                 && actType.isShipmentConditionPresent(SEA);
+    }
+
+    private boolean isAnyPositionMatchPredicate(List<TransshipmentActPositionDto> positions,
+                                                Predicate<TransshipmentActPositionDto> predicate) {
+        return isAnyPositionMatchPredicate(positions, Function.identity(), predicate);
+    }
+
+    private <T> boolean isAnyPositionMatchPredicate(List<TransshipmentActPositionDto> positions,
+                                                    Function<TransshipmentActPositionDto, T> mapper,
+                                                    Predicate<T> predicate) {
+        return positions
+                .stream()
+                .map(mapper)
+                .anyMatch(predicate);
+    }
+
+    private boolean isAllPositionsMatchPredicate(List<TransshipmentActPositionDto> positions,
+                                                 Predicate<TransshipmentActPositionDto> predicate) {
+        return isAllPositionsMatchPredicate(positions, Function.identity(), predicate);
+    }
+
+    private <T> boolean isAllPositionsMatchPredicate(List<TransshipmentActPositionDto> positions,
+                                                     Function<TransshipmentActPositionDto, T> mapper,
+                                                     Predicate<T> predicate) {
+        return positions
+                .stream()
+                .map(mapper)
+                .allMatch(predicate);
     }
 
     @EqualsAndHashCode
