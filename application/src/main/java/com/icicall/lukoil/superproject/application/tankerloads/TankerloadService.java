@@ -33,7 +33,6 @@ import org.springframework.util.CollectionUtils;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -188,8 +187,9 @@ public class TankerloadService {
 
     private void saveOutsideActs(List<RelatedShipmentDto> relatedShipmentsToSave) {
         relatedShipmentsToSave.stream()
+                .filter(RelatedShipmentDto::isOnlyOneOutsideAct)
                 .map(RelatedShipmentDto::getTransshipmentAct)
-                .filter(Objects::nonNull)
+                .filter(act -> !CollectionUtils.isEmpty(act.getPositions()))
                 .forEach(transshipmentActService::save);
     }
 

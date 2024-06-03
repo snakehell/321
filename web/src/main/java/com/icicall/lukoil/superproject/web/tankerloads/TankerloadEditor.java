@@ -334,18 +334,22 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         relatedShipments.stream()
                 .filter(RelatedShipment::isManualRow)
                 .forEach(rs -> {
-                    if (rs.masterTransshipmentAct.getPositions().size() == 0) {
-                        rs.masterTransshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
-                        createTransshipmentActPosition(rs)
-                                .ifPresentOrElse(p -> rs.getMasterTransshipmentAct().getPositions().add(p),
-                                        () -> rs.setMasterTransshipmentAct(null));
-                    }
-                    saveShippedVolumes(rs);
+                    boolean onlyOneOutsideAct = rs.isOnlyOneOutsideAct();
 
-                    relatedShipmentsToSave.add(RelatedShipmentDto.builder()
-                            .tankerloadPosition(rs.tankerloadPosition)
-                            .transshipmentAct(rs.masterTransshipmentAct)
-                            .build());
+                    if (onlyOneOutsideAct) {
+                        rs.masterTransshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
+
+                        if (rs.masterTransshipmentAct.getPositions().size() == 0) {
+                            createTransshipmentActPosition(rs)
+                                    .ifPresent(p -> rs.getMasterTransshipmentAct().getPositions().add(p));
+                        }
+                        saveShippedVolumes(rs);
+                    }
+
+                    relatedShipmentsToSave.add(
+                            new RelatedShipmentDto(rs.tankerloadPosition,
+                                    rs.masterTransshipmentAct,
+                                    onlyOneOutsideAct));
                 });
 
         relatedShipmentsToSave.stream()
@@ -418,7 +422,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     private void saveShippedVolumes(RelatedShipment relatedShipment) {
         TransshipmentActDto transshipmentAct = relatedShipment.getMasterTransshipmentAct();
 
-        if (transshipmentAct != null) {
+        if (!CollectionUtils.isEmpty(transshipmentAct.getPositions())) {
             TransshipmentActPositionDto transshipmentActPosition = transshipmentAct.getPositions().get(0);
 
             transshipmentAct.getAdditionalAmounts().clear();
@@ -603,9 +607,12 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     public void createEmptyRelatedShipment() {
+        val manualAct = generateManualTransshipmentAct();
+
         RelatedShipment relatedShipment = RelatedShipment.builder()
                 .tankerloadPosition(generateTankerloadPosition())
-                .masterTransshipmentAct(generateManualTransshipmentAct())
+                .masterTransshipmentAct(manualAct)
+                .transshipmentActs(List.of(manualAct))
                 .build();
         relatedShipments.add(relatedShipment);
     }
@@ -760,6 +767,11 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             return extractField(tankerloadPosition.getPlanBatch().getProducer(), CounterpartyDto::getName);
         }
 
+        /**
+         * Метод служит для обозначения ручных строк, т.е. позиций номинации с пустым полем Плановая партия,
+         * созданных через добавление строк в таблицу "Связанные отгрузки",
+         * а не с помощью редактора Плановой Партии или Погрузочной инструкции.
+         */
         public boolean isManualRow() {
             return this.tankerloadPosition.getPlanBatch() == null;
         }
@@ -767,6 +779,12 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         public boolean hasLinkedTransshipmentAct() {
             return masterTransshipmentAct != null
                     && !CollectionUtils.isEmpty(masterTransshipmentAct.getPositions());
+        }
+
+        public boolean isOnlyOneOutsideAct() {
+            return transshipmentActs.size() == 1
+                    && masterTransshipmentAct != null
+                    && masterTransshipmentAct.getActType().isOutside();
         }
 
         private Stream<TransshipmentActPositionDto> getActivePositions() {
