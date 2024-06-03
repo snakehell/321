@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentac
 
 import com.icicall.lukoil.superproject.common.Identifiable;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -17,6 +18,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Data
 @Builder
@@ -46,4 +49,20 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
     BigDecimal remains;
     boolean deleted;
     boolean primaryPosition;
+
+    public String resolveProducer() {
+        if (shipment != null) {
+            return extractField(shipment.getRefinery(), CounterpartyDto::getName);
+        }
+
+        if (planBatch != null) {
+            return extractField(planBatch.getProducer(), CounterpartyDto::getName);
+        }
+
+        if (inventoryPositionSurplus != null) {
+            return extractField(inventoryPositionSurplus.getRefinery(), CounterpartyDto::getName);
+        }
+
+        return null;
+    }
 }
