@@ -168,10 +168,11 @@
                             </i:inputText>
                         </p:column>
 
-                        <p:column headerText="#{applicationBundle['name']}"
+                        <p:column headerText="#{applicationBundle['name']} #{applicationBundle['asterisk']}"
                                   styleClass="long-text">
                             <i:inputText id="nameRow"
-                                         value="#{nameRow.name}">
+                                         value="#{nameRow.name}"
+                                         required="true">
                                 <p:ajax event="change"
                                         process="@this"
                                         update="nameRow"
