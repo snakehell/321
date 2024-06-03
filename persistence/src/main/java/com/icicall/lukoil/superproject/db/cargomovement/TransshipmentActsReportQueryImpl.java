@@ -53,6 +53,8 @@ import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversio
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -365,8 +367,9 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
     private Select<? extends Record> buildPositionsInfo() {
         val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
         val positionDeparturePointId = coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
+                SHIPMENTS.DEPARTURE_STATION_ID,
                 PLAN_BATCHES.DEPARTURE_POINT_ID,
-                SHIPMENTS.DEPARTURE_STATION_ID);
+                INVENTORIES.TRANSSHIPMENT_POINT_ID);
 
         return select(countDistinct(COUNTERPARTIES.ID).as(PRODUCERS_COUNT),
                     groupConcatDistinct(COUNTERPARTIES.NAME).separator(System.lineSeparator()).as(PRODUCERS),
@@ -388,10 +391,15 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                     .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
                 .leftJoin(PLAN_BATCHES)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(INVENTORY_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                .leftJoin(INVENTORIES)
+                    .on(INVENTORIES.ID.eq(INVENTORY_POSITIONS.INVENTORY_ID))
                 .leftJoin(SHIPPING_DOCUMENTS)
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
                 .leftJoin(COUNTERPARTIES)
-                    .on(coalesce(PLAN_BATCHES.PRODUCER_ID, SHIPMENTS.REFINERY_ID).eq(COUNTERPARTIES.ID))
+                    .on(coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID)
+                            .eq(COUNTERPARTIES.ID))
                 .leftJoin(previousAct)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.eq(previousAct.ID))
                 .leftJoin(ROUTE_NODES)

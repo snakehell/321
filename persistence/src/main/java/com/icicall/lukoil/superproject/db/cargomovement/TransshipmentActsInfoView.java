@@ -33,6 +33,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.utils.UomUtils.getConversionRate;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.COMMISSION_ACCEPTANCE;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
+import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
@@ -363,7 +364,7 @@ class TransshipmentActsInfoView {
         val previousAct = TRANSSHIPMENT_ACTS.as("previous_act");
         val producerRestriction = buildUserRestrictionCondition(
                 searchCriteria.getUsername(),
-                coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID),
+                coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID),
                 UUID.class,
                 UserRestrictionType.PRODUCER);
 
@@ -374,8 +375,9 @@ class TransshipmentActsInfoView {
         condition = condition.and(permittedRouteNodeCondition(
                 searchCriteria.getUsername(),
                 coalesce(previousAct.TRANSSHIPMENT_POINT_ID,
+                        SHIPMENTS.DEPARTURE_STATION_ID,
                         PLAN_BATCHES.DEPARTURE_POINT_ID,
-                        SHIPMENTS.DEPARTURE_STATION_ID),
+                        INVENTORIES.TRANSSHIPMENT_POINT_ID),
                 TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID
                 ));
 
@@ -385,7 +387,7 @@ class TransshipmentActsInfoView {
 
         if (searchCriteria.getManufacturer() != null) {
             condition = condition.and(
-                    coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID)
+                    coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID)
                             .eq(searchCriteria.getManufacturer().getId()));
         }
 
@@ -476,6 +478,8 @@ class TransshipmentActsInfoView {
                     .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
                 .leftJoin(INVENTORY_POSITIONS)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                .leftJoin(INVENTORIES)
+                    .on(INVENTORIES.ID.eq(INVENTORY_POSITIONS.INVENTORY_ID))
                 .where(condition));
     }
 
