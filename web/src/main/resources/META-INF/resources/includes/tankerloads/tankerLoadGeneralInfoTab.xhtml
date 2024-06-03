@@ -340,7 +340,9 @@
                                                                       selectOnlyFinalProduct="true"
                                                                       cargoType="#{tankerload.cargoType}"
                                                                       rendered="#{tankerload.cargoType ne CargoType.GAS_CONDENSATE}"
-                                                                      disabled="#{tankerload.cargoType eq CargoType.OIL or not relatedShipment.manualRow}"
+                                                                      disabled="#{tankerload.cargoType eq CargoType.OIL
+                                                                                  or not relatedShipment.manualRow
+                                                                                  or not relatedShipment.onlyOneOutsideAct}"
                                                                       onChange="onMtrChange();"
                                                                       required="true"
                                                                       styleClass="col s12 m6"/>
@@ -369,7 +371,7 @@
                     <i:inputText id="billOfLadingNumber"
                                  value="#{relatedShipment.masterTransshipmentAct.number}"
                                  disabled="#{not relatedShipment.manualRow
-                                         or relatedShipment.masterTransshipmentAct.positions.size() > 0}">
+                                             or not relatedShipment.onlyOneOutsideAct}">
                         <p:ajax event="change"
                                 process="@this"
                                 update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:relatedShipmentsTable"
@@ -382,7 +384,7 @@
                     <i:datepicker id="billOfLadingDate"
                                   label=""
                                   value="#{relatedShipment.masterTransshipmentAct.date}"
-                                  disabled="#{not relatedShipment.manualRow}">
+                                  disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
                         <p:ajax event="change"
                                 process="@this"
                                 update="billOfLadingDate"
@@ -394,7 +396,7 @@
                           styleClass="amount">
                     <i:inputText id="shippedGross"
                                  value="#{relatedShipment.shippedGross}"
-                                 disabled="#{not relatedShipment.manualRow}">
+                                 disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
                                 process="@this"
@@ -408,7 +410,7 @@
                           styleClass="amount">
                     <i:inputText id="shippedNet"
                                  value="#{relatedShipment.shippedNet}"
-                                 disabled="#{not relatedShipment.manualRow}">
+                                 disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
                                 process="@this"
@@ -422,7 +424,7 @@
                           styleClass="amount">
                     <i:inputText id="shippedBarrels"
                                  value="#{relatedShipment.shippedBarrels}"
-                                 disabled="#{not relatedShipment.manualRow}">
+                                 disabled="#{not relatedShipment.manualRow or not relatedShipment.onlyOneOutsideAct}">
                         <f:converter for="input" converterId="super.amountConverter"/>
                         <p:ajax event="change"
                                 process="@this"
