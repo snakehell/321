@@ -9,6 +9,7 @@ import com.icicall.lukoil.superproject.application.transshipmentacts.Transshipme
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -28,7 +29,6 @@ import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActManagerValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.toastresolver.TransshipmentActValidatorToastResolver;
 import com.icicall.lukoil.superproject.web.cargomovement.validation.TransshipmentActValidator;
@@ -266,12 +266,9 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void delete(UUID transshipmentActId) {
-        RequestResult<TransshipmentAct> result = transshipmentActService.markDeleted(transshipmentActId);
+        RequestStatus result = transshipmentActService.markDeleted(transshipmentActId);
 
-        if (result.isFailure() && !result.getMessages().isEmpty()) {
-            result.getMessages()
-                    .forEach(m -> ToastAssistant.showError(messagesBundle.getString(m)));
-        }
+        displayErrorMessageIfFailureRequestStatus(result);
     }
 
     public Collection<RequestHistory> getTransshipmentActRequestHistory(UUID transshipmentActId) {
@@ -296,6 +293,21 @@ public class CargoMovementManager implements Serializable {
 
     public void moveSelectedDocumentsToDraft() {
         changeSelectedReportApprovalStatus(ApprovalStatus.DRAFT);
+    }
+
+    public void markDeletedSelectedDocuments() {
+        var documentIds = getSelected()
+                .map(CargoMovementReportDto::getId)
+                .collect(Collectors.toList());
+
+        if (CollectionUtils.isEmpty(documentIds)) {
+            ToastAssistant.showError(messagesBundle.getString("needChooseAtLeastOneDocument"));
+            return;
+        }
+
+        RequestStatus requestStatus = transshipmentActService.markDeleted(documentIds);
+
+        displayErrorMessageIfFailureRequestStatus(requestStatus);
     }
 
     private void changeSelectedReportApprovalStatus(ApprovalStatus approvalStatus) {
@@ -386,6 +398,12 @@ public class CargoMovementManager implements Serializable {
 
     public void downloadReport() throws IOException {
         excelExporter.downloadReport(printedForm);
+    }
+
+    private void displayErrorMessageIfFailureRequestStatus(RequestStatus requestStatus) {
+        if (requestStatus.isFailure() && requestStatus.hasMessages()) {
+            ToastAssistant.showError(requestStatus.getMessage(messagesBundle, "<br/>"));
+        }
     }
 
     @NoArgsConstructor

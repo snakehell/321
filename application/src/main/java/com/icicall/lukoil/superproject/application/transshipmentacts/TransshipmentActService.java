@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
 import com.icicall.lukoil.superproject.common.utils.PlanBatchTypeUtils;
+import com.icicall.lukoil.superproject.common.utils.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -102,7 +103,7 @@ public class TransshipmentActService {
     PreviousStageTransshipmentActFindQuery previousStageDispatchTransshipmentActFindQuery;
     VolumeWeightRecalcParamFindByAdditionalDocumentQuery volumeWeightRecalcParamFindByAdditionalDocumentQuery;
     AlreadyReceivedTransshipmentActsFindQuery alreadyReceivedTransshipmentActsFindQuery;
-    TransshipmentActHasLinkedDocumentsQuery transshipmentActHasLinkedDocumentsQuery;
+    TransshipmentActsHasLinkedDocumentsQuery transshipmentActsHasLinkedDocumentsQuery;
     AvailableSurplusVolumeFindQuery availableSurplusVolumeFindQuery;
     TransshipmentActChooserSearchQuery transshipmentActChooserSearchQuery;
     TankerloadPositionHasLinkedActPositionsQuery tankerloadPositionHasLinkedActPositionsQuery;
@@ -757,44 +758,86 @@ public class TransshipmentActService {
                 .collect(toList());
     }
 
+    /**
+     * Метод удаляет выбранные документы.
+     * Удаляемые документы должны соответствовать следующим условиям:
+     * <br>
+     * - Все выбранные документы со статусом {@link ApprovalStatus#DRAFT};<br>
+     * - Все позиции выбранных документов имеют признак
+     * {@link TransshipmentActPosition#isDeleted()} равным {@code false};<br>
+     * - Все выбранные документы не указаны ни в одной неудаленной позиции в поле Номер документа предыдущего плеча;
+     */
     @Transactional
-    public RequestResult<TransshipmentAct> markDeleted(@NonNull UUID id) {
-        TransshipmentAct transshipmentAct = transshipmentActs.get(id);
+    public RequestStatus markDeleted(@NonNull List<UUID> ids) {
+        RequestStatus.RequestStatusBuilder requestStatusBuilder = RequestStatus.builder();
 
-        if (transshipmentAct.getApproval().getStatus() != Approval.Status.DRAFT) {
-            return RequestResult.buildFailureRequestResult("needToTransferDocumentToDraftStatus");
+        Set<String> errors = new HashSet<>();
+
+        boolean singleId = ids.size() == 1;
+
+        var acts = transshipmentActs.getActs(TransshipmentActSearchCriteria.builder().ids(ids).build());
+
+        for (TransshipmentAct transshipmentAct : acts) {
+            if (transshipmentAct.getApproval().getStatus() != Approval.Status.DRAFT) {
+                var errorMsg = singleId
+                        ? "needToTransferDocumentToDraftStatus"
+                        : "allSelectedDocumentsMustBeDraft";
+
+                errors.add(errorMsg);
+            }
+
+            if (isActDeleted(transshipmentAct)) {
+                var errorMsg = singleId
+                        ? "selectedRecordHasAlreadyBeenDeleted"
+                        : "allSelectedDocumentsMustNotBeDeleted";
+                errors.add(errorMsg);
+            }
         }
 
-        if (!hasNonDeletedPositions(transshipmentAct)) {
-            return RequestResult.buildFailureRequestResult("selectedRecordHasAlreadyBeenDeleted");
+        if (hasLinkedDocuments(ids)) {
+            var errorMsg = singleId
+                    ? "unableToDeleteRecordThereAreRelatedDocuments"
+                    : "allSelectedDocumentsMustNotHaveLinkedDocuments";
+            errors.add(errorMsg);
         }
 
-        if (hasLinkedDocuments(id)) {
-            return RequestResult.buildFailureRequestResult("unableToDeleteRecordThereAreRelatedDocuments");
+        errors.forEach(requestStatusBuilder::withMessage);
+
+        if (!CollectionUtils.isEmpty(errors)) {
+            return requestStatusBuilder.failure().build();
         }
 
-        transshipmentAct.getPositions()
-                .forEach(p -> p.setDeleted(true));
+        acts.forEach(act -> {
+            act.getPositions().forEach(p -> p.setDeleted(true));
+            save(act);
+        });
 
-        TransshipmentAct saved = save(transshipmentAct);
+        return requestStatusBuilder.success().build();
+    }
 
-        return RequestResult.buildSuccessRequestResult(saved);
+    @Transactional
+    public RequestStatus markDeleted(@NonNull UUID id) {
+        return markDeleted(List.of(id));
     }
 
     /**
-     * Метод проверяет, что у Первичниго документа есть хотя бы одна неудаленная позиция.
+     * Метод проверяет, что у Первичного документа удалены все позиции.
      * @param  transshipmentAct Первичный документ.
-     * @return true - если была найдена хотя бы одна неудаленная позиция <br>
+     * @return true - если акт является удаленным <br>
      *         иначе false
      */
-    private boolean hasNonDeletedPositions(TransshipmentAct transshipmentAct) {
+    private boolean isActDeleted(TransshipmentAct transshipmentAct) {
         return transshipmentAct.getPositions()
                 .stream()
-                .anyMatch(p -> !p.isDeleted());
+                .allMatch(TransshipmentActPosition::isDeleted);
     }
 
     public boolean hasLinkedDocuments(UUID id) {
-        return transshipmentActHasLinkedDocumentsQuery.perform(id);
+        return hasLinkedDocuments(List.of(id));
+    }
+
+    private boolean hasLinkedDocuments(List<UUID> ids) {
+        return transshipmentActsHasLinkedDocumentsQuery.perform(ids);
     }
 
     public boolean isExists(TransshipmentActSearchCriteria searchCriteria) {

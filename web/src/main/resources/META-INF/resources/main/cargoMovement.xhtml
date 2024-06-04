@@ -685,6 +685,18 @@
                             </p:commandLink>
                         </i:toolbarItem>
 
+                        <i:toolbarItem rendered="#{accessLevels.canDelete()
+                                                   and (filters.reportDataType == ReportDataType.TRANSSHIPMENT or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT)}">
+                        <p:commandLink action="#{cargoMovementManager.markDeletedSelectedDocuments()}"
+                                           process="@this"
+                                           title="#{applicationBundle['removeSelectedRows']}"
+                                           styleClass="btn-flat waves-effect"
+                                           oncomplete="updateCargoMovements();"
+                                           partialSubmit="true">
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </i:toolbarItem>
+
                         <i:toolbarItem>
                             <p:commandLink id="prepareDownloadButton"
                                            action="#{cargoMovementManager.prepareReport()}"
