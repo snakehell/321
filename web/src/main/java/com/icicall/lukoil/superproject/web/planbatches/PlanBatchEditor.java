@@ -30,6 +30,7 @@ import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
+import com.icicall.lukoil.superproject.common.contracts.ContractVersion;
 import com.icicall.lukoil.superproject.common.contracts.Division;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.customcargodeclarations.CustomCargoDeclarationDto;
@@ -668,7 +669,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .contractType(ContractType.MM)
                     .cargoType(planBatch.getCargoType())
                     .skipDeleted(true)
-                    .displayLatestAgreement(true)
+                    .contractVersion(ContractVersion.LATEST_AGREEMENT)
                     .onlyActive(true)
                     .startDate(planBatch.getShippingPeriod().atDay(1))
                     .endDate(planBatch.getShippingPeriod().atEndOfMonth())
@@ -711,7 +712,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .tradeDocumentTypes(getTradeDocumentTypes())
                     .cargoType(planBatch.getCargoType())
                     .skipDeleted(true)
-                    .displayLatestAgreement(true)
+                    .contractVersion(ContractVersion.LATEST_AGREEMENT)
                     .onlyActive(true)
                     .searchBySupplyDirection(searchBySupplyDirection)
                     .startDate(planBatch.getShippingPeriod().atDay(1))

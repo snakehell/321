@@ -1,6 +1,5 @@
 package com.icicall.lukoil.superproject.db.contracts;
 
-import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import lombok.val;
 import org.jooq.Condition;
 import org.jooq.Field;
@@ -10,7 +9,6 @@ import org.jooq.impl.DSL;
 
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 
 class ContractsLatestAdditionalAgreementView {
@@ -28,11 +26,8 @@ class ContractsLatestAdditionalAgreementView {
                                 .or(contracts.DIVISION.isNull().and(CONTRACTS.DIVISION.isNull()))));
     }
 
-    protected static Condition buildAdditionalAgreementCondition(ContractSearchCriteria searchCriteria,
-                                                                 Field<String> maxAdditionalAgreementNumber) {
-        return searchCriteria.isDisplayLatestAgreement()
-                ? CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.eq(maxAdditionalAgreementNumber)
-                .or(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.isNull().and(maxAdditionalAgreementNumber.isNull()))
-                : noCondition();
+    protected static Condition buildAdditionalAgreementCondition(Field<String> maxAdditionalAgreementNumber) {
+        return CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.eq(maxAdditionalAgreementNumber)
+                .or(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.isNull().and(maxAdditionalAgreementNumber.isNull()));
     }
 }

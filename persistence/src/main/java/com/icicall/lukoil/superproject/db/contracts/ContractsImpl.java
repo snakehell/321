@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.db.contracts;
 
 import com.icicall.lukoil.superproject.application.contracts.Contracts;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
+import com.icicall.lukoil.superproject.common.contracts.ContractVersion;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.contracts.Contract;
@@ -147,7 +148,13 @@ public class ContractsImpl implements Contracts {
             condition = condition.and(not(allPositionDeletedQuery.field("is_all_deleted", Boolean.class)));
         }
 
-        condition = condition.and(buildAdditionalAgreementCondition(searchCriteria, maxAdditionalAgreementNumber));
+        if (ContractVersion.LATEST_AGREEMENT == searchCriteria.getContractVersion()) {
+            condition = condition.and(buildAdditionalAgreementCondition(maxAdditionalAgreementNumber));
+        }
+
+        if (ContractVersion.MASTER == searchCriteria.getContractVersion()) {
+            condition = condition.and(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.isNull());
+        }
 
         return condition;
     }
