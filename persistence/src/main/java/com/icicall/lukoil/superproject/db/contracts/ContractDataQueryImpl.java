@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.contracts;
 import com.icicall.lukoil.superproject.application.contracts.ContractDataQuery;
 import com.icicall.lukoil.superproject.common.contracts.ContractDataDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
+import com.icicall.lukoil.superproject.common.contracts.ContractVersion;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
@@ -171,7 +172,13 @@ public class ContractDataQueryImpl implements ContractDataQuery {
                     .eq(searchCriteria.getSalesPlaceId()));
         }
 
-        condition = condition.and(buildAdditionalAgreementCondition(searchCriteria, maxAdditionalAgreementNumber));
+        if (ContractVersion.LATEST_AGREEMENT == searchCriteria.getContractVersion()) {
+            condition = condition.and(buildAdditionalAgreementCondition(maxAdditionalAgreementNumber));
+        }
+
+        if (ContractVersion.MASTER == searchCriteria.getContractVersion()) {
+            condition = condition.and(CONTRACTS.ADDITIONAL_AGREEMENT_NUMBER.isNull());
+        }
 
         return condition;
     }

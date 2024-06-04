@@ -13,6 +13,8 @@
                        var="CargoType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                        var="ContractType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractVersion"
+                       var="ContractVersion"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
                        var="Role"/>
 
@@ -61,6 +63,7 @@
                     <super:contractChooser label="#{applicationBundle['salesContract']}"
                                            value="#{position.salesContract}"
                                            contractType="#{ContractType.SD}"
+                                           initContractVersion="#{ContractVersion.MASTER}"
                                            required="true"
                                            styleClass="col s12 m6"/>
 

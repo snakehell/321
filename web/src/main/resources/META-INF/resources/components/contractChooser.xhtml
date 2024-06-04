@@ -26,6 +26,7 @@
         <cc:attribute name="styleClass" type="java.lang.String"/>
         <cc:attribute name="useRegistryNumber" type="java.lang.Boolean" default="false"/>
         <cc:attribute name="skipDeletedPositions" type="java.lang.Boolean" default="true"/>
+        <cc:attribute name="initContractVersion" type="com.icicall.lukoil.superproject.common.contracts.ContractVersion"/>
     </cc:interface>
 
     <cc:implementation>
@@ -90,15 +91,17 @@
                                  disabled="#{not empty cc.attrs.customer}"
                                  styleClass="col s12 m8"/>
 
-                    <i:selectOneMenu value="#{cc.displayLatestAgreement}"
+                    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractVersion"
+                                       var="ContractVersion"/>
+
+                    <i:selectOneMenu value="#{cc.contractVersion}"
                                      label="#{applicationBundle['contractVersion']}"
                                      styleClass="col s12 m4">
-                        <f:selectItem itemLabel=""
-                                      itemValue="false"/>
-                        <f:selectItem itemLabel="#{applicationBundle['latestAdditionalAgreement']}"
-                                      itemValue="true"/>
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{ContractVersion.values()}"
+                                       var="contractVersion"
+                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, contractVersion)}"/>
                     </i:selectOneMenu>
-
 
                     <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                                        var="ContractType"/>

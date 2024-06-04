@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.components.contracts;
 
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
+import com.icicall.lukoil.superproject.common.contracts.ContractVersion;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -22,7 +23,7 @@ public class ContractDataChooser extends UINamingContainer {
 
     public void init() {
         setOnlyActiveSign(true);
-        setDisplayLatestAgreement(true);
+        setContractVersion(getInitContractVersion());
     }
 
     public ContractSearchCriteria getSearchCriteria(String username) {
@@ -42,7 +43,7 @@ public class ContractDataChooser extends UINamingContainer {
                 .tradeDocumentTypes(getDocumentTypes())
                 .cargoType(getCargoType())
                 .skipDeleted(isSkipDeletedPositions())
-                .displayLatestAgreement(getDisplayLatestAgreement())
+                .contractVersion(getContractVersion())
                 .onlyActive(getOnlyActiveSign())
                 .searchBySupplyDirection(searchBySupplyDirection());
 
@@ -54,6 +55,11 @@ public class ContractDataChooser extends UINamingContainer {
         }
 
         return contractSearchCriteriaBuilder.build();
+    }
+
+    private ContractVersion getInitContractVersion() {
+        return (ContractVersion) getStateHelper().eval(
+            PropertyKeys.initContractVersion, ContractVersion.LATEST_AGREEMENT);
     }
 
     public String getNumberTemplate() {
@@ -146,12 +152,12 @@ public class ContractDataChooser extends UINamingContainer {
         return (boolean) getAttributes().get("skipDeletedPositions");
     }
 
-    public boolean getDisplayLatestAgreement() {
-        return (boolean) getStateHelper().eval(PropertyKeys.displayLatestAgreement, true);
+    public ContractVersion getContractVersion() {
+        return (ContractVersion) getStateHelper().eval(ContractDataChooser.PropertyKeys.contractVersion);
     }
 
-    public void setDisplayLatestAgreement(boolean displayLatestVersion) {
-        getStateHelper().put(PropertyKeys.displayLatestAgreement, displayLatestVersion);
+    public void setContractVersion(ContractVersion contractVersion) {
+        getStateHelper().put(ContractDataChooser.PropertyKeys.contractVersion, contractVersion);
     }
 
     public boolean getOnlyActiveSign() {
@@ -178,7 +184,8 @@ public class ContractDataChooser extends UINamingContainer {
         documentTypes,
         cargoType,
         period,
-        displayLatestAgreement,
+        contractVersion,
+        initContractVersion,
         onlyActive,
         salesPlace,
         searchBySupplyDirection
