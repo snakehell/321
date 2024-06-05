@@ -98,6 +98,10 @@ public abstract class DocumentText {
         /**
          * Закрытие/корректировка маршрутного поручения.
          */
-        ROUTE_TELEGRAM_CORRECTION
+        ROUTE_TELEGRAM_CORRECTION,
+        /**
+         * Удаление заказа.
+         */
+        ORDER_REMOVAL
     }
 }

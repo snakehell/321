@@ -26,4 +26,5 @@ public final class MessageKeys {
     public static final String TRANSSHIPMENT_ACTS_DATES_MISMATCHED = "receiptDateIsAfterDispatchDate";
     public static final String SPLIT_SHIPMENTS_IN_DIFFERENT_RECEIPTS = "splitShipmentsInDifferentReceipts";
     public static final String ALREADY_EXISTS_TARIFF = "alreadyExistsTariff";
+    public static final String SHIPPING_DOCUMENT_HAS_NOT_REMOVAL_SIGNS = "shippingDocumentHasNotRemovalSigns";
 }
