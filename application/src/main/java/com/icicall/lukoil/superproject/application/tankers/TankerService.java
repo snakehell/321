@@ -1,11 +1,13 @@
 package com.icicall.lukoil.superproject.application.tankers;
 
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationResponseProcessableCheckQuery;
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerNameByDateMatcher;
+import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerReportDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
@@ -28,6 +30,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -40,6 +43,7 @@ import static java.util.stream.Collectors.toList;
 public class TankerService {
     Tankers tankers;
     TankersReportQuery tankersReportQuery;
+    TankerNamesWithUsesQuery tankerNamesWithUsesQuery;
     TankerMapper mapper;
     IntegrationRequestService integrationRequestService;
     RequestedEntitiesFindQuery<Tanker> requestedEntitiesFindQuery;
@@ -47,13 +51,23 @@ public class TankerService {
     ApplicationEventPublisher eventPublisher;
 
     @Transactional
-    public Tanker save(TankerDto dto, String userFullName) {
+    public RequestResult<TankerDto> save(TankerDto dto, String userFullName) {
+        if (dto.getId() != null) {
+            List<UUID> usedTankerNamesIds = getUsedTankerNames(dto.getId());
+            List<UUID> tankerNamesIdsBeforeSaving = dto.getTankerNames().stream()
+                    .map(TankerNameDto::getId)
+                    .collect(Collectors.toList());
+            if (!tankerNamesIdsBeforeSaving.containsAll(usedTankerNamesIds)) {
+                return RequestResult.buildFailureRequestResult(dto, "attemptToDeleteUsedTankerName");
+            }
+        }
+
         Tanker tanker = mapper.mapToEntity(dto);
         Tanker saved = tankers.add(tanker);
 
         eventPublisher.publishEvent(buildTankerUpdatedEvent(saved, userFullName));
 
-        return saved;
+        return RequestResult.buildSuccessRequestResult(dto);
     }
 
     private TankerUpdatedEvent buildTankerUpdatedEvent(Tanker tanker, String userFullName) {
@@ -84,6 +98,10 @@ public class TankerService {
 
     public List<TankerReportDto> getReport(@NonNull TankerSearchCriteria searchCriteria) {
         return tankersReportQuery.perform(searchCriteria);
+    }
+
+    public List<UUID> getUsedTankerNames(Integer tankerId) {
+        return tankerNamesWithUsesQuery.perform(tankerId);
     }
 
     public TankerDto get(Integer id) {
