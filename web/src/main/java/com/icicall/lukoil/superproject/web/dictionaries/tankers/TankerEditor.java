@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.dictionaries.tankers;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
@@ -14,16 +15,22 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.omnifaces.util.Faces;
+import org.omnifaces.util.Messages;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @ViewScoped
 @Component
@@ -71,6 +78,13 @@ public class TankerEditor implements EditorController<TankerDto> {
 
         tankerNames.addAll(tanker.getTankerNames());
         tankerNames.sort(getTankerNamesComparator());
+
+        if (tanker.getId() != null) {
+            List<UUID> uses = service.getUsedTankerNames(tanker.getId());
+            for (TankerNameDto name : tankerNames) {
+                name.setUsed(uses.contains(name.getId()));
+            }
+        }
     }
 
     private Comparator<TankerNameDto> getTankerNamesComparator() {
@@ -91,7 +105,16 @@ public class TankerEditor implements EditorController<TankerDto> {
     public void save() {
         tanker.setTankerNames(tankerNames);
 
-        service.save(tanker, currentUser.getFullName());
+        RequestResult<TankerDto> result = service.save(tanker, currentUser.getFullName());
+
+        if (result.isFailure()) {
+            val messages = Objects.requireNonNullElse(result.getMessages(), List.<String>of())
+                    .stream()
+                    .filter(StringUtils::hasText)
+                    .collect(Collectors.joining("<br/>"));
+            ToastAssistant.showError(messagesBundle.getString(messages));
+            Messages.addGlobalError(messages);
+        }
     }
 
     public void onTankerTypeChange() {
@@ -124,6 +147,10 @@ public class TankerEditor implements EditorController<TankerDto> {
 
     public void createEmptyTankerNameRow() {
         tankerNames.add(0, new TankerNameDto());
+    }
+
+    public void removeTankerNameRow(TankerNameDto positionToRemove) {
+        tankerNames.remove(positionToRemove);
     }
 
     public void onSinceDateChange(TankerNameDto updatedTankerName) {
