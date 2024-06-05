@@ -325,21 +325,23 @@ public class TransshipmentActPositionEditor {
     private void fillAvailableTankerloadPositions() {
         availableTankerloadPositions.clear();
 
-        Integer planBatchId = extractField(position.getPlanBatch(), PlanBatchDto::getId);
-        LocalDate documentDate = position.getTransshipmentAct().getDate();
+        if (!cargoMovementEditor.isTankerloadsFieldsNotRequired()) {
+            Integer planBatchId = extractField(position.getPlanBatch(), PlanBatchDto::getId);
+            LocalDate documentDate = position.getTransshipmentAct().getDate();
 
-        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
-                .tanker(actTanker)
-                .transshipmentPoint(actTransshipmentPoint)
-                .planBatchId(planBatchId)
-                .material(position.getTransshipmentAct().getMaterial())
-                .date(documentDate)
-                .cargoType(position.getTransshipmentAct().getCargoType())
-                .draft(false)
-                .readinessStatus(ReadinessStatus.COMPLETE)
-                .build();
+            TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
+                    .tanker(actTanker)
+                    .transshipmentPoint(actTransshipmentPoint)
+                    .planBatchId(planBatchId)
+                    .material(position.getTransshipmentAct().getMaterial())
+                    .date(documentDate)
+                    .cargoType(position.getTransshipmentAct().getCargoType())
+                    .draft(false)
+                    .readinessStatus(ReadinessStatus.COMPLETE)
+                    .build();
 
-        availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
+            availableTankerloadPositions.addAll(tankerloadService.getAllTankerloadPositions(searchCriteria));
+        }
 
         if (availableTankerloadPositions.isEmpty()) {
             position.setTankerloadPosition(null);
@@ -353,6 +355,12 @@ public class TransshipmentActPositionEditor {
         if (position != null && opened && cargoMovementEditor.isSeaShipment()) {
             fillAvailableTankerloadPositions();
         }
+    }
+
+    public boolean tankerloadPositionRequired() {
+        return !position.getTransshipmentAct().getActType().isOutside()
+                && position.getTransshipmentAct().isApproved()
+                && !cargoMovementEditor.isTankerloadsFieldsNotRequired();
     }
 
     public void resetPositionField(Consumer<TransshipmentActPositionDto> setter) {

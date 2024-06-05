@@ -58,6 +58,12 @@ public class KsssCodeConstants {
         public static final String OIL_GOST_TU = "5604";
     }
 
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    public static final class SupplyConditionKsss {
+        public static final String FOB = "13";
+        public static final String CFR = "1";
+    }
+
     //планируется рефакторинг, просьба не использовать
     @Deprecated
     @NoArgsConstructor(access = AccessLevel.PRIVATE)

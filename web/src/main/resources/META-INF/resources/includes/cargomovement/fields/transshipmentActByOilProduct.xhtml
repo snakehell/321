@@ -14,6 +14,10 @@
                        var="CargoType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.TransportationType"
                        var="TransportationType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                       var="ContractType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.Division"
+                       var="Division"/>
 
     <c:set var="transshipmentAct"
            value="#{cargoMovementEditor.transshipmentAct}"/>
@@ -56,7 +60,7 @@
         <super:tankerChooser id="tanker"
                              label="#{applicationBundle['tanker']}"
                              value="#{transshipmentAct.tanker}"
-                             disabled="#{cargoMovementEditor.hasSeaShipmentConditionFilledFields() or cargoMovementEditor.approved}"
+                             disabled="#{cargoMovementEditor.tankerDisabled}"
                              rendered="#{transshipmentAct.shipmentCondition.transportationType eq TransportationType.WATER}"
                              draft="#{false}"
                              dateToSearchTankerName="#{transshipmentAct.date}"
@@ -80,7 +84,9 @@
                      label="#{applicationBundle['gtd']}"
                      value="#{cargoMovementEditor.customsCargoDeclaration}"
                      disabled="#{cargoMovementEditor.customCargoDeclarationDisabled}"
-                     styleClass="col s12 m6">
+                     styleClass="#{cargoMovementEditor.seaShipment
+                                       ? 'col s12 m3'
+                                       : 'col s12 m6'}">
             <p:ajax event="change"
                     process="@this generalGtd"
                     listener="#{cargoMovementEditor.onGeneralCustomsCargoDeclarationChange()}"
@@ -90,6 +96,27 @@
                             cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:positionGtd"
                     partialSubmit="true"/>
         </i:inputText>
+
+        <super:contractDataChooser id="salesContract"
+                                   label="#{applicationBundle['contract']}"
+                                   value="#{cargoMovementEditor.salesContract}"
+                                   contractType="#{ContractType.SD}"
+                                   cargoType="#{CargoType.OIL_PRODUCT}"
+                                   excludeDivision="#{Division.OIL}"
+                                   rendered="#{cargoMovementEditor.seaShipment}"
+                                   disabled="#{cargoMovementEditor.approved}"
+                                   onChange="onsalesContractChange()"
+                                   styleClass="col s12 m3"/>
+
+        <p:remoteCommand name="onsalesContractChange"
+                         process="@this salesContract"
+                         actionListener="#{cargoMovementEditor.onSalesContractChange()}"
+                         update="salesContract
+                                 generalTankerloadPosition
+                                 tanker
+                                 tankerloadPosition
+                                 positionsTable"
+                         partialSubmit="true"/>
 
         <i:selectOneMenu id="generalTankerloadPosition"
                          value="#{cargoMovementEditor.tankerloadPosition}"

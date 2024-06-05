@@ -12,6 +12,8 @@ import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.common.web.supplyconditions.SupplyConditionDto;
+import com.icicall.lukoil.superproject.common.web.supplydirections.SupplyDirectionDto;
 import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -47,6 +49,10 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     Instant lastChangeTimestamp;
     BigDecimal documentValue;
     boolean transshipmentFromShipment;
+    ContractDto salesContract;
+    ContractPositionDto salesContractPosition;
+    SupplyConditionDto salesContractSupplyCondition;
+    SupplyDirectionDto salesContractSupplyDirection;
     @Builder.Default
     ApprovalStatus approvalStatus = ApprovalStatus.DRAFT;
     Instant approvalStatusTimestamp;

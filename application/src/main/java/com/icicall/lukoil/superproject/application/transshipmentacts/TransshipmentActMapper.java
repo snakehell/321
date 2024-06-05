@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.application.additionaldocuments.Additiona
 import com.icicall.lukoil.superproject.application.amounts.AmountMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractMapper;
 import com.icicall.lukoil.superproject.application.contracts.ContractPositionMapper;
+import com.icicall.lukoil.superproject.application.contracts.IncotermsMapper;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeMapper;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.application.shipmentconditions.ShipmentConditionMapper;
@@ -30,6 +31,7 @@ import java.util.UUID;
         AmountMapper.class,
         ContractMapper.class,
         ContractPositionMapper.class,
+        IncotermsMapper.class,
         TransshipmentActPositionMapper.class,
         VolumeWeightRecalculationParamMapper.class,
         AdditionalDocumentMapper.class,
@@ -41,6 +43,7 @@ public abstract class TransshipmentActMapper extends AbstractEntityMapper<Transs
     @Override
     @Mapping(target = "approvalStatus", source = "approval.status")
     @Mapping(target = "approvalStatusTimestamp", source = "approval.timestamp")
+    @Mapping(target = "salesContract", source = "salesContractPosition.contract")
     public abstract TransshipmentActDto mapToDto(TransshipmentAct entity);
 
     @Override

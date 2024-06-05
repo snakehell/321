@@ -141,6 +141,14 @@ public class ContractDataQueryImpl implements ContractDataQuery {
             condition = condition.and(CONTRACTS.TYPE.eq(searchCriteria.getContractType().name()));
         }
 
+        if (searchCriteria.getExcludeDivision() != null) {
+            condition = condition.and(CONTRACTS.DIVISION.notEqual(searchCriteria.getExcludeDivision().name()));
+        }
+
+        if (searchCriteria.getDivision() != null) {
+            condition = condition.and(CONTRACTS.DIVISION.eq(searchCriteria.getDivision().name()));
+        }
+
         if (!CollectionUtils.isEmpty(searchCriteria.getTradeDocumentTypes())) {
             List<String> tradeDocumentTypeNames = searchCriteria.getTradeDocumentTypes()
                     .stream()
