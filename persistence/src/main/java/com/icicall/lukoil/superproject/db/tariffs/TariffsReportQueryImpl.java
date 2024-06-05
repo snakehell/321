@@ -55,7 +55,7 @@ public class TariffsReportQueryImpl implements TariffsReportQuery {
                         TARIFFS.MANUALLY)
                 .from(TARIFF_SECTIONS)
                 .join(TARIFFS).on(TARIFFS.TARIFF_SECTION_ID.eq(TARIFF_SECTIONS.ID))
-                .join(COUNTERPARTIES).on(COUNTERPARTIES.ID.eq(TARIFF_SECTIONS.SERVICE_PROVIDER_ID))
+                .leftJoin(COUNTERPARTIES).on(COUNTERPARTIES.ID.eq(TARIFF_SECTIONS.SERVICE_PROVIDER_ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES).on(MATERIAL_TECHNICAL_RESOURCES.ID.eq(TARIFFS.SERVICE_TYPE_ID))
                 .leftJoin(CURRENCIES).on(CURRENCIES.ID.eq(TARIFFS.CURRENCY_ID))
                 .where(buildCondition(searchCriteria));

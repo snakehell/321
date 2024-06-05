@@ -71,6 +71,22 @@
                         </div>
                     </f:facet>
 
+                    <f:facet name="toolbarItems">
+                        <i:toolbarItem>
+                            <p:commandLink id="prepareDownloadButton"
+                                           action="#{tariffManager.prepareReport()}"
+                                           title="#{portalBundle['exportToExcel']}"
+                                           styleClass="btn-flat waves-effect">
+                                <i class="fa fa-file-excel-o"/>
+                            </p:commandLink>
+
+                            <button id="hiddenTariffDownloadButton"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{tariffManager.downloadReport()}"/>
+                        </i:toolbarItem>
+                    </f:facet>
+
                     <i:stickyTableHeader for="tariffTable"/>
                     <p:dataTable id="tariffTable"
                                  value="#{tariffManager.items}"
