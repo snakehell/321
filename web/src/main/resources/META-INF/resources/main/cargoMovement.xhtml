@@ -360,7 +360,12 @@
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{cargoMovementManager.onReportTypeChange()}"
-                                        update="cargoMovementForm:cargoMovementWrapper:filtersBlock
+                                        update="cargoMovementForm:cargoMovementWrapper:documentType
+                                                cargoMovementForm:cargoMovementWrapper:dependentFieldsOnShipmentCondition
+                                                cargoMovementForm:cargoMovementWrapper:shipmentFields
+                                                cargoMovementForm:cargoMovementWrapper:planBatchId
+                                                cargoMovementForm:cargoMovementWrapper:transshipmentActId
+                                                cargoMovementForm:cargoMovementWrapper:shipmentRequest
                                                 cargoMovementForm:cargoMovementWrapper:componentDiv
                                                 cargoMovementForm:cargoMovementWrapper:info
                                                 cargoMovementForm:cargoMovementWrapper:toolbarItems"
@@ -387,15 +392,17 @@
                                         partialSubmit="true"/>
                             </i:selectOneMenu>
 
-                            <i:selectManyMenu value="#{filters.transshipmentActTypes}"
-                                              label="#{applicationBundle['documentTypeShort']}"
-                                              styleClass="col s12 m6 xl12"
-                                              rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                    or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
-                                <f:selectItems value="#{transshipmentActTypes.values}"
-                                               var="actType"
-                                               itemLabel="#{actType.name}"/>
-                            </i:selectManyMenu>
+                            <div jsf:id="documentType">
+                                <i:selectManyMenu value="#{filters.transshipmentActTypes}"
+                                                  label="#{applicationBundle['documentTypeShort']}"
+                                                  styleClass="col s12 m6 xl12"
+                                                  rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                        or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
+                                    <f:selectItems value="#{transshipmentActTypes.values}"
+                                                   var="actType"
+                                                   itemLabel="#{actType.name}"/>
+                                </i:selectManyMenu>
+                            </div>
 
                             <i:selectOneMenu value="#{filters.shipmentCondition}"
                                              label="#{applicationBundle['shipmentCondition']}"
@@ -567,12 +574,13 @@
                                 </i:selectOneMenu>
                             </div>
 
-                            <i:inputText label="#{applicationBundle['shipmentRequest']}"
-                                         value="#{filters.salesOrderNumber}"
-                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                     or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                         styleClass="col s12 m6 xl12"/>
-
+                            <div jsf:id="shipmentRequest">
+                                <i:inputText label="#{applicationBundle['shipmentRequest']}"
+                                             value="#{filters.salesOrderNumber}"
+                                             rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                         or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                             styleClass="col s12 m6 xl12"/>
+                            </div>
                             <i:selectManyMenu value="#{filters.transferStatuses}"
                                               label="#{applicationBundle['primaryDocumentTransferStatus']}"
                                               styleClass="col s12 m6 xl12">
@@ -598,17 +606,21 @@
                                               itemValue="true"/>
                             </i:selectOneMenu>
 
-                            <i:inputText label="#{applicationBundle['planBatch']}"
-                                         value="#{filters.planBatch}"
-                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                         styleClass="col s12 m6 xl12"/>
+                            <div jsf:id="planBatchId">
+                                <i:inputText label="#{applicationBundle['planBatch']}"
+                                             value="#{filters.planBatch}"
+                                             rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                       or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                             styleClass="col s12 m6 xl12"/>
+                            </div>
 
-                            <i:inputText label="#{portalBundle['id']}"
-                                         value="#{filters.id}"
-                                         rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                   or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                         styleClass="col s12 m6 xl12"/>
+                            <div jsf:id="transshipmentActId">
+                                <i:inputText label="#{portalBundle['id']}"
+                                             value="#{filters.id}"
+                                             rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                       or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
+                                             styleClass="col s12 m6 xl12"/>
+                            </div>
                         </div>
                     </f:facet>
 
