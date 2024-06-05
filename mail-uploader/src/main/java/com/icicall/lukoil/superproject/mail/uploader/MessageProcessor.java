@@ -49,6 +49,7 @@ public class MessageProcessor {
                 put("paydoc", DataType.TN_PAYMENT_DOCUMENT);
                 put("mpdoc", DataType.TN_MPDOC);
                 put("dop_mp", DataType.TN_DOP_MP);
+                put("remov", DataType.TN_REMOV);
                 put("tariffcatalog", DataType.TN_TARIFF_CATALOG);
                 put("npgloutakt_lukoil", DataType.TN_ROUTE_TELEGRAM_RECEIPTS);
             }};

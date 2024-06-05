@@ -61,6 +61,11 @@ public class ShippingDocumentsImpl implements ShippingDocuments {
             condition = condition.and(SHIPPING_DOCUMENTS.EXTERNAL_CODE.equalIgnoreCase(searchCriteria.getCode()));
         }
 
+        if (StringUtils.hasText(searchCriteria.getTransportationOrderNumber())) {
+            condition = condition.and(
+                    SHIPPING_DOCUMENTS.ORDER_NUMBER.equalIgnoreCase(searchCriteria.getTransportationOrderNumber()));
+        }
+
         if (StringUtils.hasText(searchCriteria.getRouteTelegramNumber())) {
             condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER
                     .equalIgnoreCase(searchCriteria.getRouteTelegramNumber()));

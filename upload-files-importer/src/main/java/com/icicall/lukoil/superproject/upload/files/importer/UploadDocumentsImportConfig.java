@@ -4,6 +4,7 @@ import com.icicall.ideal.integrator.importer.api.Config;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderRemovalDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramCorrectionDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
@@ -14,6 +15,10 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.TariffSect
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentMergeStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentSaveStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentSearchStrategy;
+import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceMergeStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServiceSaveStrategy;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
@@ -78,6 +83,9 @@ public class UploadDocumentsImportConfig {
     RouteTelegramCorrectionDocumentSearchStrategy routeTelegramCorrectionDocumentSearchStrategy;
     RouteTelegramCorrectionDocumentMergeStrategy routeTelegramCorrectionDocumentMergeStrategy;
     RouteTelegramCorrectionDocumentSaveStrategy routeTelegramCorrectionDocumentSaveStrategy;
+    OrderRemovalDocumentSearchStrategy orderRemovalDocumentSearchStrategy;
+    OrderRemovalDocumentMergeStrategy orderRemovalDocumentMergeStrategy;
+    OrderRemovalDocumentSaveStrategy orderRemovalDocumentSaveStrategy;
     TransshipmentActValidationStrategy transshipmentActValidationStrategy;
     TransshipmentActMergeStrategy transshipmentActMergeStrategy;
     TransshipmentActService transshipmentActService;
@@ -138,6 +146,15 @@ public class UploadDocumentsImportConfig {
                 () -> null,
                 routeTelegramCorrectionDocumentMergeStrategy,
                 routeTelegramCorrectionDocumentSaveStrategy);
+    }
+
+    public Config<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData>
+            orderRemovalDocumentImportConfiguration() {
+        return new Config<>((dto, status) -> {},
+                orderRemovalDocumentSearchStrategy,
+                () -> null,
+                orderRemovalDocumentMergeStrategy,
+                orderRemovalDocumentSaveStrategy);
     }
 
     public Config<RouteTelegramReceiptDto, TransshipmentAct> tnTransshipmentActImportConfiguration() {

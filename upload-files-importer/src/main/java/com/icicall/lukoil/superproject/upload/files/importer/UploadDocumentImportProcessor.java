@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.OrderRemovalDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramCorrectionDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
@@ -22,6 +23,7 @@ import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.routetelegrams.RouteTelegramCorrectionDocumentsData;
@@ -134,6 +136,18 @@ public class UploadDocumentImportProcessor {
 
             Status<RouteTelegramCorrectionDocumentsData> status =
                     importer.importData((Collection<RouteTelegramCorrectionDocumentDto>) data, config);
+            status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
+            if (status.hasErrors()) {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
+            } else {
+                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
+            }
+        } else if (dataType == DataType.TN_REMOV) {
+            Config<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData> config =
+                    importConfigFactory.orderRemovalDocumentImportConfiguration();
+
+            Status<OrderRemovalDocumentsData> status =
+                    importer.importData((Collection<OrderRemovalDocumentDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
             if (status.hasErrors()) {
                 importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
