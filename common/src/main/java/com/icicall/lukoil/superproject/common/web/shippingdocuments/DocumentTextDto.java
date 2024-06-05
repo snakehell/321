@@ -25,6 +25,10 @@ public class DocumentTextDto {
         /**
          * Закрытие/корректировка маршрутного поручения.
          */
-        ROUTE_TELEGRAM_CORRECTION
+        ROUTE_TELEGRAM_CORRECTION,
+        /**
+         * Удаление заказа.
+         */
+        ORDER_REMOVAL
     }
 }
