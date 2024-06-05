@@ -58,7 +58,7 @@ public class OrderRemovalDocumentMergeStrategy implements
             fileName = orderNumber;
         }
 
-        return fileName + ".txt";
+        return fileName + "_REMOV.txt";
     }
 
     private UploadDocumentDto buildUploadDocument(String text, String fileName) {
