@@ -56,7 +56,7 @@
                     <i:selectOneMenu id="tankerloadPosition"
                                      value="#{position.tankerloadPosition}"
                                      label="#{applicationBundle['nominationPosition']}"
-                                     required="#{not position.transshipmentAct.actType.outside and position.transshipmentAct.approved}"
+                                     required="#{transshipmentActPositionEditor.tankerloadPositionRequired()}"
                                      rendered="#{cargoMovementEditor.seaShipment}"
                                      hideNoSelectionOption="true"
                                      converter="#{selectItemsIdentifiableConverter}"

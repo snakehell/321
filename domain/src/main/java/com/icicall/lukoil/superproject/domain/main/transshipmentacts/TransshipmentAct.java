@@ -8,6 +8,8 @@ import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
+import com.icicall.lukoil.superproject.domain.main.supplyconditions.SupplyCondition;
+import com.icicall.lukoil.superproject.domain.main.supplydirections.SupplyDirection;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -238,6 +240,27 @@ public class TransshipmentAct {
      */
     @Column(name = "transshipment_from_shipment", nullable = false)
     boolean transshipmentFromShipment = false;
+
+    /**
+     * Позиция сбытового/агентского контракта.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sales_contract_position_id")
+    ContractPosition salesContractPosition;
+
+    /**
+     * Условие поставки позиции сбытового/агентского контракта.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sales_contract_supply_condition_id")
+    SupplyCondition salesContractSupplyCondition;
+
+    /**
+     * Направление поставки позиции сбытового/агентского контракта.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sales_contract_supply_direction_id")
+    SupplyDirection salesContractSupplyDirection;
 
     public void setPositions(Collection<TransshipmentActPosition> positions) {
         this.positions.clear();

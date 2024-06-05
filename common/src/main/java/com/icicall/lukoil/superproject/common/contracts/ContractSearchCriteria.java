@@ -21,6 +21,7 @@ public class ContractSearchCriteria {
     List<TradeDocumentType> tradeDocumentTypes;
     CargoType cargoType;
     Division division;
+    Division excludeDivision;
     LocalDate startDate;
     LocalDate endDate;
 

@@ -21,6 +21,7 @@ import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
+import com.icicall.lukoil.superproject.web.utils.CargoMovementUtils;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
@@ -111,7 +112,10 @@ public class TransshipmentActValidator {
                     return buildErrorMessage("needToFillShipmentOrSurplusForAllPositionsInTransshipmentAct");
                 }
 
-                if (isSeaShipment(transshipmentAct) && !isFilledWithSameTankerloadPositions(activePositions)) {
+                if (isSeaShipment(transshipmentAct)
+                        && !CargoMovementUtils.isNotFobOrCfrSupplyCondition(transshipmentAct
+                            .getSalesContractSupplyCondition())
+                        && !isFilledWithSameTankerloadPositions(activePositions)) {
                     return buildErrorMessage("allBillOfLadingPositionsMushReferToOnlyOneTankerloadPosition");
                 }
 

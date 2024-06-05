@@ -29,6 +29,9 @@ public abstract class TransshipmentActShortMapper
     @Mapping(target = "additionalAmounts", ignore = true)
     @Mapping(target = "lastChangeTimestamp", ignore = true)
     @Mapping(target = "additionalDocuments", ignore = true)
+    @Mapping(target = "salesContractPosition", ignore = true)
+    @Mapping(target = "salesContractSupplyCondition", ignore = true)
+    @Mapping(target = "salesContractSupplyDirection", ignore = true)
     abstract TransshipmentActDto mapToShortVersionDto(TransshipmentAct entity);
 
     @Mapping(target = "positions", ignore = true)
@@ -36,6 +39,9 @@ public abstract class TransshipmentActShortMapper
     @Mapping(target = "additionalAmounts", ignore = true)
     @Mapping(target = "lastChangeTimestamp", ignore = true)
     @Mapping(target = "additionalDocuments", ignore = true)
+    @Mapping(target = "salesContractPosition", ignore = true)
+    @Mapping(target = "salesContractSupplyCondition", ignore = true)
+    @Mapping(target = "salesContractSupplyDirection", ignore = true)
     public abstract TransshipmentAct mapToEntity(TransshipmentActDto dto);
 
     @Override

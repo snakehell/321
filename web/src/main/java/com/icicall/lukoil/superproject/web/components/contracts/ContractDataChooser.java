@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.components.contracts;
 import com.icicall.lukoil.superproject.common.contracts.ContractSearchCriteria;
 import com.icicall.lukoil.superproject.common.contracts.ContractType;
 import com.icicall.lukoil.superproject.common.contracts.ContractVersion;
+import com.icicall.lukoil.superproject.common.contracts.Division;
 import com.icicall.lukoil.superproject.common.contracts.TradeDocumentType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
@@ -42,6 +43,8 @@ public class ContractDataChooser extends UINamingContainer {
                 .contractType(getType())
                 .tradeDocumentTypes(getDocumentTypes())
                 .cargoType(getCargoType())
+                .division(getDivision())
+                .excludeDivision(getExcludeDivision())
                 .skipDeleted(isSkipDeletedPositions())
                 .contractVersion(getContractVersion())
                 .onlyActive(getOnlyActiveSign())
@@ -152,6 +155,14 @@ public class ContractDataChooser extends UINamingContainer {
         return (boolean) getAttributes().get("skipDeletedPositions");
     }
 
+    private Division getDivision() {
+        return (Division) getStateHelper().eval(PropertyKeys.division);
+    }
+
+    private Division getExcludeDivision() {
+        return (Division) getStateHelper().eval(PropertyKeys.excludeDivision);
+    }
+
     public ContractVersion getContractVersion() {
         return (ContractVersion) getStateHelper().eval(ContractDataChooser.PropertyKeys.contractVersion);
     }
@@ -186,6 +197,8 @@ public class ContractDataChooser extends UINamingContainer {
         period,
         contractVersion,
         initContractVersion,
+        division,
+        excludeDivision,
         onlyActive,
         salesPlace,
         searchBySupplyDirection
