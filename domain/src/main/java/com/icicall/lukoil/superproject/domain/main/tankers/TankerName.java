@@ -55,7 +55,8 @@ public class TankerName {
     /**
      * Наименование танкера на русском.
      */
-    @Column(name = "name")
+    @Column(name = "name", nullable = false)
+    @NotBlank
     String name;
 
     /**
