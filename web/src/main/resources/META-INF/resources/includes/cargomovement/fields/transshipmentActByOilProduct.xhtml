@@ -16,6 +16,8 @@
                        var="TransportationType"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
                        var="ContractType"/>
+    <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractVersion"
+                       var="ContractVersion"/>
     <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.Division"
                        var="Division"/>
 
@@ -101,6 +103,7 @@
                                    label="#{applicationBundle['contract']}"
                                    value="#{cargoMovementEditor.salesContract}"
                                    contractType="#{ContractType.SD}"
+                                   initContractVersion="#{ContractVersion.MASTER}"
                                    cargoType="#{CargoType.OIL_PRODUCT}"
                                    excludeDivision="#{Division.OIL}"
                                    rendered="#{cargoMovementEditor.seaShipment}"
