@@ -15,7 +15,6 @@ import com.icicall.lukoil.superproject.application.transporthubs.TransportHubSer
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.application.volumeweightrecalculationparams.VolumeWeightRecalculationParamMapper;
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
@@ -501,8 +500,7 @@ public class TransshipmentActService {
                 .destinationPoint(transshipmentPoint)
                 .approvalStatus(ApprovalStatus.APPROVED)
                 .approvalStatusTimestamp(Instant.now())
-                .amount(findAmount(transshipmentAct.getAdditionalAmounts())
-                        .orElseThrow(() -> new IllegalArgumentException("Mass gost should not be empty")))
+                .amount(transshipmentAct.getAmount())
                 .additionalAmounts(transshipmentAct.getAdditionalAmounts())
                 .build();
 
@@ -518,30 +516,17 @@ public class TransshipmentActService {
         return pipeAcceptanceAct;
     }
 
-    private Optional<AmountDto> findAmount(List<AmountDto> amounts) {
-        return amounts.stream()
-                .filter(am -> am.getUom().getCode().equals(KsssCodeConstants.Uom.TON))
-                .findAny();
-    }
-
     private List<TransshipmentActPositionDto> createActPositions(TransshipmentActDto act,
                                                                  TransshipmentActDto baseAct) {
         return getActUndeletedPositions(baseAct)
                 .map(p -> TransshipmentActPositionDto.builder()
                         .transshipmentAct(act)
+                        .primaryPosition(p.isPrimaryPosition())
                         .planBatch(p.getPlanBatch())
-                        .amount(resolvePositionAmount(p, act))
+                        .amount(p.getAmount())
                         .additionalAmounts(p.getAdditionalAmounts())
                         .build())
                 .collect(Collectors.toList());
-    }
-
-    private AmountDto resolvePositionAmount(TransshipmentActPositionDto position,
-                                            TransshipmentActDto act) {
-        return act.getActType().getActionType() == ActionType.COMMISSION_ACCEPTANCE
-                ? position.getAmount()
-                : findAmount(position.getAdditionalAmounts())
-                    .orElseThrow(() -> new IllegalArgumentException("Mass gost should not be empty"));
     }
 
     private Stream<TransshipmentActPositionDto> getActUndeletedPositions(TransshipmentActDto transshipmentAct) {
