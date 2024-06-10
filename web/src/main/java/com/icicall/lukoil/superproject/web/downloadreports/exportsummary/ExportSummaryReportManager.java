@@ -81,9 +81,9 @@ public class ExportSummaryReportManager {
         }
 
         printedForm = ExportSummaryPrintedForm.builder()
-                .dataPeriod(filters.month)
-                .responsible(filters.responsible)
-                .executive(filters.executive)
+                .dataPeriod(filters.getMonth())
+                .responsible(filters.getResponsible())
+                .executive(filters.getExecutive())
                 .deals(deals)
                 .build();
 

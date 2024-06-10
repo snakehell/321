@@ -84,6 +84,7 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
 
     @Override
     public List<ExportSummaryPrintedForm.ExportDeal> perform(@NonNull ExportSummarySearchCriteria searchCriteria) {
+        val cargoTypeConverter = new CargoTypeConverter();
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val dateForTankerName = when(TANKERLOADS.TRANSFERRING,
                 QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
@@ -155,7 +156,7 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
                         DEPARTURE_PORT,
                         TANKERLOADS.SHIPPING_DATE_SINCE);
 
-        return query.fetch(this::convert);
+        return query.fetch(r -> convert(r, cargoTypeConverter));
     }
 
     private Condition buildCondition(@NonNull ExportSummarySearchCriteria searchCriteria,
@@ -190,8 +191,7 @@ public class ExportSummaryPrintedFormQueryImpl implements ExportSummaryPrintedFo
                 .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA));
     }
 
-    private ExportSummaryPrintedForm.ExportDeal convert(Record r) {
-        val cargoTypeConverter = new CargoTypeConverter();
+    private ExportSummaryPrintedForm.ExportDeal convert(Record r, CargoTypeConverter cargoTypeConverter) {
         BigDecimal value = r.get(MASS_FACT);
 
         return ExportSummaryPrintedForm.ExportDeal.builder()

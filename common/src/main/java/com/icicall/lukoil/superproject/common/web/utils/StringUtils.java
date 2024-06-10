@@ -76,11 +76,23 @@ public class StringUtils {
         return value.strip();
     }
 
-    public static String capitalize(String string) {
-        if (isBlank(string)) {
-            return string;
+    public static String capitalize(String value) {
+        if (isBlank(value)) {
+            return value;
         }
 
-        return string.substring(0, 1).toUpperCase() + string.substring(1);
+        int firstCodepoint = value.codePointAt(0);
+        int titledFirstCode = Character.toTitleCase(firstCodepoint);
+        if (titledFirstCode == firstCodepoint) {
+            return value;
+        }
+
+        StringBuilder result = new StringBuilder(value.length());
+        result.appendCodePoint(titledFirstCode);
+
+        if (value.length() > 1) {
+            result.append(value.substring(1));
+        }
+        return result.toString();
     }
 }
