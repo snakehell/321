@@ -32,6 +32,7 @@ import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_STATUS
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_AMOUNTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.TAIL_VALUE;
@@ -43,6 +44,7 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
+import static org.jooq.impl.DSL.when;
 
 @Repository
 @Transactional(readOnly = true)
@@ -113,19 +115,25 @@ public class ShippingDocumentsToExportFreightCostsQueryImpl implements ShippingD
                 TRANSSHIPMENT_ACT_INTEGRATION_REQUEST_STATUSES,
                 DataFlow.ACTS);
 
-        return select(sum(TRANSSHIPMENT_ACT_POSITIONS.VALUE).as(receiptVolume),
+        final var positionUomVolume = when(
+                    TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID), TRANSSHIPMENT_ACT_POSITIONS.VALUE)
+                .otherwise(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.VALUE);
+
+        return select(sum(positionUomVolume).as(receiptVolume),
                     boolAnd(currentRequestStatus.field(STATUS).eq(TransferStatus.SUCCESS.name()))
                             .as(receiptSuccessfullyTransferred))
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(UOMS).on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
+                .join(UOMS).on(UOMS.CODE.eq(TON))
                 .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
                 .join(TRANSSHIPMENT_ACT_TYPES)
                     .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
                 .join(SHIPMENT_CONDITIONS).on(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .leftJoin(TRANSSHIPMENT_ACT_POSITION_AMOUNTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.POSITION_ID)
+                            .and(UOMS.ID.eq(TRANSSHIPMENT_ACT_POSITION_AMOUNTS.UOM_ID)))
                 .crossApply(currentRequestStatus)
                 .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(SHIPPING_DOCUMENTS.PLAN_BATCH_ID)
                         .and(SHIPMENT_CONDITIONS.CODE.eq(PIPE))
-                        .and(UOMS.CODE.eq(TON))
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name()))
                         .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse()));
