@@ -13,8 +13,13 @@ import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+
+import static java.util.Comparator.nullsFirst;
+import static java.util.Comparator.reverseOrder;
 
 
 @Component
@@ -38,6 +43,9 @@ public class ContractChooserManager {
             return new ArrayList<>();
         }
 
-        return service.getAll(searchCriteria);
+        return service.getAll(searchCriteria).stream()
+                .sorted(Comparator.comparing(ContractDto::getFullNumber, reverseOrder())
+                        .thenComparing(ContractDto::getAdditionalAgreementNumber, nullsFirst(reverseOrder())))
+                .collect(Collectors.toList());
     }
 }
