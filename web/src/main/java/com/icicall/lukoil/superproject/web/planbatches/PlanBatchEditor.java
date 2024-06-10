@@ -360,6 +360,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillSearchBySupplyDirection();
         fillPlanBatchPostStatus();
         fillPlanBatchLinkedActPositionPostStatus();
+        fillAuthoritiesCurrentData();
     }
 
     @Override
@@ -375,15 +376,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onTabChange() {
-        if ((activeTabIndex == 1
-                && isTransportationInfoAvailable()
-                && planBatch.getBusinessOperation().isTransportable())
-                && isCanPlaceOrder()
-                && (planBatch.getPlanBatchType() == AGENT_OIL
-                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                || planBatch.getPlanBatchType() == OIL_PRODUCTS)) {
-            fillAuthoritiesCurrentData();
-        }
+        fillAuthoritiesCurrentData();
     }
 
     private void prepareShippingDocumentData(PlanBatchDto planBatch) {
@@ -603,7 +596,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillAuthoritiesCurrentData() {
-        if (isComplete()) {
+        if ((activeTabIndex != null
+                    && activeTabIndex == 1
+                    && isTransportationInfoAvailable()
+                    && planBatch.getBusinessOperation().isTransportable())
+                && isCanPlaceOrder()
+                && (planBatch.getPlanBatchType() == AGENT_OIL
+                    || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
+                    || planBatch.getPlanBatchType() == OIL_PRODUCTS)) {
+
             fillTransportationOrderSignatories();
 
             if (isRefineryConfirmationCanBeFormed()) {
