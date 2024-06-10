@@ -14,7 +14,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 
@@ -66,7 +65,7 @@ public class RouteTelegramDocumentMergeStrategy
     }
 
     private UploadDocumentDto buildUploadDocument(String text, String fileName) {
-        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text, StandardCharsets.UTF_8);
+        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text);
         uploadDocument.getHeader().setFileName(fileName);
 
         return uploadDocument;

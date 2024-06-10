@@ -14,9 +14,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 
 @Component
@@ -25,7 +23,6 @@ import java.util.Collection;
 public class RouteTelegramCorrectionDocumentMergeStrategy implements
         DtoMergeStrategy<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData> {
     ApplicationEventPublisher publisher;
-    DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
     @Override
     public void merge(Collection<RouteTelegramCorrectionDocumentDto> dto,
@@ -41,7 +38,7 @@ public class RouteTelegramCorrectionDocumentMergeStrategy implements
                      RouteTelegramCorrectionDocumentDto dto,
                      Builder<RouteTelegramCorrectionDocumentsData> status) {
         if (StringUtils.hasText(dto.getText())) {
-            UploadDocumentDto document = buildUploadDocument(dto.getText(), dto.getNumber() + ".txt");
+            UploadDocumentDto document = buildUploadDocument(dto.getText(), dto.getFileName());
             publisher.publishEvent(new SaveUploadedFileEvent(document));
 
             routeTelegramCorrectionDocument.setDocumentHeaderId(document.getHeader().getId());
@@ -54,7 +51,7 @@ public class RouteTelegramCorrectionDocumentMergeStrategy implements
     }
 
     private UploadDocumentDto buildUploadDocument(String text, String fileName) {
-        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text, StandardCharsets.UTF_8);
+        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text);
         uploadDocument.getHeader().setFileName(fileName);
 
         return uploadDocument;

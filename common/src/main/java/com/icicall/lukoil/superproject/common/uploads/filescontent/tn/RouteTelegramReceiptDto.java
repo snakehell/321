@@ -2,15 +2,12 @@ package com.icicall.lukoil.superproject.common.uploads.filescontent.tn;
 
 import com.icicall.lukoil.superproject.common.uploads.FieldType;
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.AbstractUploadDocumentContentDto;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.FieldNameConstants;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 /**
  * Справка по поставке нефтепродуктов в пункты назначения по МП.
@@ -18,35 +15,9 @@ import java.util.UUID;
  */
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @FieldNameConstants
-public class RouteTelegramReceiptDto implements UploadDocumentContentDto {
-    /**
-     * ID.
-     */
-    @EqualsAndHashCode.Include
-    UUID id = UUID.randomUUID();
-
-    /**
-     * Номер строки в файле.
-     */
-    Integer lineNumber;
-
-    /**
-     * Статус обработки.
-     */
-    Status processingStatus;
-
-    /**
-     * Время обработки.
-     */
-    LocalDateTime processingTimestamp;
-
-    /**
-     * Описание результата обработки.
-     */
-    String processingDescription;
-
+public class RouteTelegramReceiptDto extends AbstractUploadDocumentContentDto {
     /**
      * НПЗ-производитель.
      * Поле НП_НПЗ.

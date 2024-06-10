@@ -39,6 +39,20 @@ public interface UploadDocumentContentDto {
 
     void setProcessingDescription(String processingDescription);
 
+    /**
+     * Наименование загруженного файла (данные события загрузки файлов).
+     */
+    String getFileName();
+
+    void setFileName(String fileName);
+
+    /**
+     * ID заголовка сохраненного файла (бд docs, данные события загрузки файлов).
+     */
+    UUID getUploadDocumentHeaderId();
+
+    void setUploadDocumentHeaderId(UUID uploadDocumentHeaderId);
+
     enum Status {
         UPLOAD_FAILED,
         UPLOADED,

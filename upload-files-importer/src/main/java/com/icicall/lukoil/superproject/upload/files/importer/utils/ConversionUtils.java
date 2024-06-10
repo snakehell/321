@@ -9,6 +9,7 @@ import org.springframework.util.StringUtils;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
@@ -57,6 +58,10 @@ public class ConversionUtils {
             return code;
         }
         return code.replaceAll("^[0]+", "");
+    }
+
+    public UploadDocumentDto convertToUploadDocument(@NotNull String text) {
+        return convertToUploadDocument(text, StandardCharsets.UTF_8);
     }
 
     public UploadDocumentDto convertToUploadDocument(@NotNull String text, @NotNull Charset charset) {
