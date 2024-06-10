@@ -22,40 +22,50 @@
                         </h6>
                     </div>
 
-                    <div class="row">
-                        <i:yearMonthChooser label="#{portalBundle['month']}"
-                                            value="#{filters.month}"
-                                            styleClass="col s12 m3"/>
-                    </div>
+                    <div jsf:id="filters">
+                        <div class="row">
+                            <i:yearMonthChooser id="monthPicker"
+                                                label="#{portalBundle['month']}"
+                                                value="#{filters.month}"
+                                                styleClass="col s12 m3"/>
+                        </div>
 
-                    <div class="row">
-                        <i:selectOneMenu value="#{filters.responsible}"
-                                         label="#{applicationBundle['responsiblePerson']}"
-                                         required="true"
-                                         converter="#{selectItemsIdentifiableConverter}"
-                                         styleClass="col s12 m6">
-                            <f:selectItem itemLabel="" noSelectionOption="true"/>
-                            <f:selectItems value="#{exportSummaryReportManager.responsibles}"
-                                           var="person"
-                                           itemLabel="#{person.formattedNameEndingWithInitials}"/>
-                        </i:selectOneMenu>
+                        <div class="row">
+                            <i:selectOneMenu id="responsible"
+                                             value="#{filters.responsible}"
+                                             label="#{applicationBundle['responsiblePerson']}"
+                                             required="true"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             hideNoSelectionOption="true"
+                                             styleClass="col s12 m6">
+                                <f:selectItem itemLabel="" noSelectionOption="true"/>
+                                <f:selectItems value="#{exportSummaryReportManager.responsibles}"
+                                               var="person"
+                                               itemLabel="#{person.formattedNameEndingWithInitials}"/>
+                            </i:selectOneMenu>
 
-                        <i:selectOneMenu value="#{filters.executive}"
-                                         label="#{applicationBundle['executive']}"
-                                         required="true"
-                                         converter="#{selectItemsIdentifiableConverter}"
-                                         styleClass="col s12 m6">
-                            <f:selectItem itemLabel="" noSelectionOption="true"/>
-                            <f:selectItems value="#{exportSummaryReportManager.executives}"
-                                           var="person"
-                                           itemLabel="#{person.formattedNameEndingWithInitials}"/>
-                        </i:selectOneMenu>
+                            <i:selectOneMenu id="executive"
+                                             value="#{filters.executive}"
+                                             label="#{applicationBundle['executor']}"
+                                             required="true"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             hideNoSelectionOption="true"
+                                             styleClass="col s12 m6">
+                                <f:selectItem itemLabel="" noSelectionOption="true"/>
+                                <f:selectItems value="#{exportSummaryReportManager.executives}"
+                                               var="person"
+                                               itemLabel="#{person.formattedNameEndingWithInitials}"/>
+                            </i:selectOneMenu>
+                        </div>
                     </div>
 
                     <div class="card-action">
                         <p:commandLink action="#{exportSummaryReportManager.prepareReport()}"
                                        value="#{applicationBundle['createReport']}"
-                                       class="btn waves-effect waves-light"/>
+                                       update="@this filters"
+                                       process="@this filters"
+                                       class="btn waves-effect waves-light"
+                                       partialSubmit="true"/>
                         <button id="hiddenDownloadButton"
                                 style="display: none"
                                 jsf:immediate="true"

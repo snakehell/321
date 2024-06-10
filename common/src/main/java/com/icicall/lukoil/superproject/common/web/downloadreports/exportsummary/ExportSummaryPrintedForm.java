@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
-import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.Builder;
 import lombok.Value;
 
@@ -45,11 +44,7 @@ public class ExportSummaryPrintedForm {
 
     @SuppressWarnings("unused")
     public String getFormattedDataPeriod() {
-        String formattedDataPeriod = convertToNominativeCase(dataPeriod);
-
-        return formattedDataPeriod != null
-                ? StringUtils.capitalize(formattedDataPeriod)
-                : null;
+        return convertToNominativeCase(dataPeriod);
     }
 
     @Value
