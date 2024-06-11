@@ -12,7 +12,6 @@ import lombok.val;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -31,15 +30,18 @@ public class ConvertTankerToTankerDtoStrategy implements
                         dto.setImo(t.getImo().toString());
                     }
 
-                    TankerName activeTankerName = getActiveTankerName(t);
-                    dto.setNameRu(activeTankerName.getName());
-                    dto.setNameEn(activeTankerName.getEnglishName());
-
                     dto.setOwner(t.getOwner());
                     dto.setLength(t.getLoa());
                     dto.setWidth(t.getBeam());
                     dto.setMaxCapacity(t.getDwt());
                     dto.setMaxDraught(t.getDraught());
+
+                    Collection<TankerNameDto> tankerNames = t.getTankerNames()
+                            .stream()
+                            .map(this::convertToTankerNameDto)
+                            .collect(Collectors.toList());
+
+                    dto.setTankerNames(tankerNames);
 
                     return dto;
                 })
@@ -75,11 +77,16 @@ public class ConvertTankerToTankerDtoStrategy implements
         return integrationRequestBody;
     }
 
-    private TankerName getActiveTankerName(Tanker tanker) {
-        return tanker.getTankerNames()
-                .stream()
-                .max(Comparator.comparing(TankerName::getSinceDate))
-                .orElseThrow(() -> new IllegalStateException("Empty tanker names collection"));
+    private TankerNameDto convertToTankerNameDto(TankerName tn) {
+        TankerNameDto dto = new TankerNameDto();
+
+        dto.setId(tn.getId().toString());
+        dto.setNameRu(tn.getName());
+        dto.setNameEn(tn.getEnglishName());
+        dto.setSinceDate(tn.getSinceDate());
+        dto.setTillDate(tn.getTillDate());
+
+        return dto;
     }
 
     private Optional<TankerDto> find(Tanker entity, Collection<TankerDto> requestDto) {
