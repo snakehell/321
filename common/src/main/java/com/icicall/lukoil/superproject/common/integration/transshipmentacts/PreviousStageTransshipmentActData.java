@@ -14,6 +14,7 @@ public class PreviousStageTransshipmentActData {
     String shipmentConditionCode;
     String vehicleCode;
     String vehicleNumber;
+    String vehicleNameId;
 
     public boolean isPipeTransportation() {
         return KsssCodeConstants.ShipmentCondition.PIPE.equals(shipmentConditionCode);

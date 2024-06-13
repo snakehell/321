@@ -60,6 +60,11 @@ public class TransshipmentActPositionDto {
     String vehicleCode;
 
     /**
+     * Идентификатор названия танкера.
+     */
+    String vehicleNameId;
+
+    /**
      * Номер/наименование транспортного средства.
      */
     String vehicleNumber;
@@ -118,6 +123,11 @@ public class TransshipmentActPositionDto {
      * Номер/наименование транспортного средства предыдущего плеча (отгрузка).
      */
     String vehicleNumberPrevious;
+
+    /**
+     * Идентификатор названия танкера предыдущего плеча.
+     */
+    String vehicleNameIdPrevious;
 
     /**
      * Номер партии излишка (по результатам передачи позиции акта инвентаризации).
