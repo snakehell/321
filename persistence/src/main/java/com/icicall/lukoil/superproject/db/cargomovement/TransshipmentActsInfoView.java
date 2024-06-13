@@ -23,6 +23,8 @@ import org.springframework.util.StringUtils;
 
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
@@ -42,27 +44,21 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGR
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.INTEGRATION_VERSION;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.groupConcatDistinct;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
-import static org.jooq.impl.DSL.max;
-import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.row;
 import static org.jooq.impl.DSL.select;
@@ -83,6 +79,10 @@ class TransshipmentActsInfoView {
     }
 
     protected static Select<? extends Record> buildTransshipmentInfo() {
+        return buildTransshipmentInfo(false);
+    }
+
+    protected static Select<? extends Record> buildTransshipmentInfo(boolean withActsInfo) {
         val nextActs = TRANSSHIPMENT_ACTS.as("next_act");
         val nextActPositions = TRANSSHIPMENT_ACT_POSITIONS.as("next_act_positions");
         val nextActTypes = TRANSSHIPMENT_ACT_TYPES.as("next_act_types");
@@ -90,14 +90,14 @@ class TransshipmentActsInfoView {
                 when(UOMS.CODE.eq(KG), nextActPositions.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(nextActPositions.VALUE);
 
-        return select(sum(convertedPositionAmount).as(VOLUME_VALUE),
-                groupConcatDistinct(concat(
-                        nextActs.NUMBER,
-                        inline(" от "),
-                        field("to_char({0}, 'DD.MM.YYYY')", nextActs.DATE)))
-                        .separator("; ").as(CHILD_DOCUMENTS),
-                min(nextActs.DATE).as(MIN_CHILD_DOCUMENT_DATE),
-                max(nextActs.DATE).as(MAX_CHILD_DOCUMENT_DATE))
+        Collection<Field<?>> fields = new ArrayList<>();
+        fields.add(sum(convertedPositionAmount).as(VOLUME_VALUE));
+
+        if (withActsInfo) {
+            fields.add(buildChildDocumentsDataField(nextActs));
+        }
+
+        return select(fields)
                 .from(nextActPositions)
                 .join(nextActs)
                 .on(nextActPositions.ACT_ID.eq(nextActs.ID))
