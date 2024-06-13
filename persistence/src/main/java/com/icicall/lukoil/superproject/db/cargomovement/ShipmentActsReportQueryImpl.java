@@ -3,7 +3,6 @@ package com.icicall.lukoil.superproject.db.cargomovement;
 import com.icicall.lukoil.superproject.application.cargomovement.ShipmentActsReportQuery;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.RouteTelegramNumberReportDto;
@@ -31,6 +30,7 @@ import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOU
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
+import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.extractChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.RECEIPT_VALUE;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.SHIPMENT_ID;
 import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView.buildCondition;
@@ -40,10 +40,8 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDeviation;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS_DATA;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 import static org.jooq.impl.DSL.coalesce;
@@ -60,7 +58,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val departurePoint = ROUTE_NODES.as("departure_point");
         val destinationPoint = ROUTE_NODES.as("destination_point");
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
-        val receiptInfo = buildReceiptInfo();
+        val receiptInfo = buildReceiptInfo(true);
         val cargoTypeConverter = new CargoTypeConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
@@ -92,9 +90,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         departurePoint.NAME,
                         COUNTERPARTIES.NAME,
                         receiptValue.as(RECEIPT_VALUE),
-                        receiptInfo.field(CHILD_DOCUMENTS),
-                        receiptInfo.field(MIN_CHILD_DOCUMENT_DATE),
-                        receiptInfo.field(MAX_CHILD_DOCUMENT_DATE),
+                        receiptInfo.field(CHILD_DOCUMENTS_DATA),
                         coalesce(tankerName.field(TANKER_NAME_ENGLISH), SHIPMENTS.VEHICLE_NUMBER).as(VEHICLE_NUMBER))
                 .from(SHIPMENTS)
                 .join(shipmentConditionsRestriction)
@@ -122,12 +118,6 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .fullNumber(r.get(SHIPMENTS.ROUTE_TELEGRAM_NUMBER))
                             .build();
 
-                    ChildDocumentsReportDto childDocuments = ChildDocumentsReportDto.builder()
-                            .documentsInfo(r.get(receiptInfo.field(CHILD_DOCUMENTS)))
-                            .minDocumentDate(r.get(receiptInfo.field(MIN_CHILD_DOCUMENT_DATE)))
-                            .maxDocumentDate(r.get(receiptInfo.field(MAX_CHILD_DOCUMENT_DATE)))
-                            .build();
-
                     return CargoMovementReportDto.builder()
                             .id(r.get(SHIPMENTS.ID))
                             .dataType(ReportDataType.SHIPMENT)
@@ -148,7 +138,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .manufacturerName(r.get(COUNTERPARTIES.NAME))
                             .customsCargoDeclaration(r.get(SHIPMENTS.CCD))
                             .routeTelegramNumbers(routeTelegram)
-                            .childDocuments(childDocuments)
+                            .childDocuments(extractChildDocuments(r, receiptInfo))
                             .remains(remains)
                             .deviation(deviation)
                             .contractNumber(r.get(SHIPMENTS.CONTRACT_NUMBER))

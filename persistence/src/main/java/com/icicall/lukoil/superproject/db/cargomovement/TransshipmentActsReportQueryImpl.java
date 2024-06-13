@@ -6,7 +6,6 @@ import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.cargomovement.ChildDocumentsReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.LoadingOrdersReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ReportDataType;
@@ -68,6 +67,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_INTEGR
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.extractChildDocuments;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.PB_ROUTE_TELEGRAM_NUMBERS;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VOLUME_VALUE;
@@ -84,13 +84,11 @@ import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusV
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS_DATA;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
 import static com.icicall.lukoil.superproject.db.views.ShipmentRestrictionView.buildShipmentRestriction;
 import static org.jooq.impl.DSL.coalesce;
@@ -148,7 +146,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val additionalDocumentsTransferStatusField =
                 getAdditionalDocumentsTransferStatusField(additionalDocumentsRequestStatus);
         val positionsInfo = buildPositionsInfo();
-        val transshipmentInfo = buildTransshipmentInfo();
+        val transshipmentInfo = buildTransshipmentInfo(true);
         val approvalStatusConverter = new ApprovalStatusConverter();
         val operationConverter = new OperationConverter();
         val cargoTypeConverter = new CargoTypeConverter();
@@ -206,9 +204,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                         when(positionsInfo.field(PRODUCERS_COUNT).le(2), positionsInfo.field(PRODUCERS))
                                 .otherwise("...").as(PRODUCERS),
                         transshipmentInfo.field(VOLUME_VALUE),
-                        transshipmentInfo.field(CHILD_DOCUMENTS),
-                        transshipmentInfo.field(MIN_CHILD_DOCUMENT_DATE),
-                        transshipmentInfo.field(MAX_CHILD_DOCUMENT_DATE),
+                        transshipmentInfo.field(CHILD_DOCUMENTS_DATA),
                         field(exists(checkAdditionalDocumentsExist())).as(ADDITIONAL_DOCUMENTS_EXIST),
                         positionsInfo.field(PB_ROUTE_TELEGRAM_NUMBERS),
                         positionsInfo.field(MIN_ROUTE_TELEGRAM_NUMBER),
@@ -293,12 +289,6 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .maxNumber(r.get(MAX_ROUTE_TELEGRAM_NUMBER))
                             .build();
 
-                    ChildDocumentsReportDto childDocuments = ChildDocumentsReportDto.builder()
-                            .documentsInfo(r.get(transshipmentInfo.field(CHILD_DOCUMENTS)))
-                            .minDocumentDate(r.get(transshipmentInfo.field(MIN_CHILD_DOCUMENT_DATE)))
-                            .maxDocumentDate(r.get(transshipmentInfo.field(MAX_CHILD_DOCUMENT_DATE)))
-                            .build();
-
                     LoadingOrdersReportDto loadingOrders = LoadingOrdersReportDto.builder()
                             .loadingOrdersInfo(r.get(loadingOrdersInfo.field(LOADING_ORDERS)))
                             .minOrderDate(r.get(loadingOrdersInfo.field(MIN_LOADING_ORDER_DATE)))
@@ -342,7 +332,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                             .customsCargoDeclaration(r.get(positionsInfo.field(CUSTOMS_CARGO_DECLARATIONS)))
                             .hasLinkedDocuments(r.get(HAS_LINKED_DOCUMENTS))
                             .deleted(r.get(DELETED))
-                            .childDocuments(childDocuments)
+                            .childDocuments(extractChildDocuments(r, transshipmentInfo))
                             .remains(remains)
                             .gostVolume(r.get(additionalVolumes.field(MASS_GOST)))
                             .grossVolume(r.get(additionalVolumes.field(MASS_GROSS)))

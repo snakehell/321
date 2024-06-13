@@ -16,6 +16,8 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -29,20 +31,13 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
+import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MAX_CHILD_DOCUMENT_DATE;
-import static com.icicall.lukoil.superproject.db.views.JooqFields.MIN_CHILD_DOCUMENT_DATE;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.coalesce;
-import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.field;
-import static org.jooq.impl.DSL.groupConcatDistinct;
-import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.lower;
-import static org.jooq.impl.DSL.max;
-import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.sum;
@@ -53,19 +48,23 @@ class ShipmentsInfoView {
     protected static final Field<UUID> SHIPMENT_ID = field("SHIPMENT_ID", UUID.class);
 
     protected static Table<? extends Record> buildReceiptInfo() {
+        return buildReceiptInfo(false);
+    }
+
+    protected static Table<? extends Record> buildReceiptInfo(boolean withActsInfo) {
         val convertedPositionAmount =
                 when(UOMS.CODE.eq(KG), TRANSSHIPMENT_ACT_POSITIONS.VALUE.multiply(getConversionRate(KG, TON)))
                         .otherwise(TRANSSHIPMENT_ACT_POSITIONS.VALUE);
 
-        return select(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID),
-                sum(convertedPositionAmount).as(RECEIPT_VALUE),
-                groupConcatDistinct(concat(
-                        TRANSSHIPMENT_ACTS.NUMBER,
-                        inline(" от "),
-                        field("to_char({0}, 'DD.MM.YYYY')", TRANSSHIPMENT_ACTS.DATE)))
-                        .separator("; ").as(CHILD_DOCUMENTS),
-                min(TRANSSHIPMENT_ACTS.DATE).as(MIN_CHILD_DOCUMENT_DATE),
-                max(TRANSSHIPMENT_ACTS.DATE).as(MAX_CHILD_DOCUMENT_DATE))
+        Collection<Field<?>> fields = new ArrayList<>();
+        fields.add(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID));
+        fields.add(sum(convertedPositionAmount).as(RECEIPT_VALUE));
+
+        if (withActsInfo) {
+            fields.add(buildChildDocumentsDataField(TRANSSHIPMENT_ACTS));
+        }
+
+        return select(fields)
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(UOMS)
                 .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
