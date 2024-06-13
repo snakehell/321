@@ -38,7 +38,8 @@ public class RouteTelegramCorrectionDocumentSaveStrategy
         shippingDocument.getTexts().removeIf(d -> d.getType() == DocumentText.Type.ROUTE_TELEGRAM);
         shippingDocument.getTexts().addAll(updated);
 
-        return Optional.of(new RouteTelegramCorrectionDocumentsData(shippingDocument, updated));
+        return Optional.of(
+                new RouteTelegramCorrectionDocumentsData(shippingDocument, updated, entity.getUploadDocuments()));
     }
 
     private Collection<RouteTelegramCorrectionDocument> buildToDelete(RouteTelegramCorrectionDocumentsData entity) {

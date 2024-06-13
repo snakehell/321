@@ -37,7 +37,7 @@ public class PaymentDocumentSaveStrategy implements EntitySaveStrategy<PaymentDo
         shippingDocument.getTexts().removeIf(d -> d.getType() == DocumentText.Type.PAYMENT_ASSIGNMENT);
         shippingDocument.getTexts().addAll(updated);
 
-        return Optional.of(new PaymentDocumentsData(shippingDocument, updated));
+        return Optional.of(new PaymentDocumentsData(shippingDocument, updated, entity.getUploadDocuments()));
     }
 
     private Collection<PaymentDocument> buildToDelete(PaymentDocumentsData entity) {

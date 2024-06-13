@@ -37,7 +37,7 @@ public class RouteTelegramDocumentSaveStrategy implements EntitySaveStrategy<Rou
         shippingDocument.getTexts().removeIf(d -> d.getType() == DocumentText.Type.ROUTE_TELEGRAM);
         shippingDocument.getTexts().addAll(updated);
 
-        return Optional.of(new RouteTelegramDocumentsData(shippingDocument, updated));
+        return Optional.of(new RouteTelegramDocumentsData(shippingDocument, updated, entity.getUploadDocuments()));
     }
 
     private Collection<RouteTelegramDocument> buildToDelete(RouteTelegramDocumentsData entity) {
