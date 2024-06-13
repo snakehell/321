@@ -10,6 +10,7 @@ import org.jooq.Select;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.tables.TankerNames.TANKER_NAMES;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
@@ -25,9 +26,11 @@ import static org.jooq.impl.DSL.when;
 
 public class TankerNamesView {
     public static final Field<Boolean> FOUND_BY_HISTORY_NAME = field("found_by_history_name", Boolean.class);
+    public static final Field<UUID> TANKER_NAME_ID = field("tanker_name_id", UUID.class);
 
     public static Select<? extends Record> getTankerNameByDate(Field<Integer> tankerId, Field<LocalDate> date) {
-        return select(TANKER_NAMES.ENGLISH_NAME.as(TANKER_NAME_ENGLISH),
+        return select(TANKER_NAMES.ID.as(TANKER_NAME_ID),
+                TANKER_NAMES.ENGLISH_NAME.as(TANKER_NAME_ENGLISH),
                 TANKER_NAMES.NAME.as(TANKER_NAME_RU))
                 .from(TANKER_NAMES)
                 .where(TANKER_NAMES.TANKER_ID.eq(tankerId)).and(buildTankerNamesDateCondition(date));

@@ -240,6 +240,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     dto.setActDatePrevious(positionGroup.getActDatePrevious());
                     dto.setVehicleCodePrevious(positionGroup.getVehicleCodePrevious());
                     dto.setVehicleNumberPrevious(positionGroup.getVehicleNumberPrevious());
+                    dto.setVehicleNameId(positionGroup.getVehicleNameId());
+                    dto.setVehicleNameIdPrevious(positionGroup.getVehicleNameIdPrevious());
                     dto.setInventoryBatchPrev(positionGroup.getInventoryCode());
 
                     dto.setAdditionalUoms(actPositions.stream()
@@ -367,6 +369,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         Boolean routeChangeIndicator;
         UUID uom;
         String uomCode;
+        String vehicleNameId;
+        String vehicleNameIdPrevious;
         UUID shippingDocumentId;
         String routeTelegram;
         LocalDate routeTelegramDate;
@@ -451,10 +455,15 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
             if (waterShipmentCondition && position.getTransshipmentAct().getTanker() != null) {
                 Tanker tanker = position.getTransshipmentAct().getTanker();
-                String vehicleNumber = getTankerNameByDate(tanker, position.getTransshipmentAct().getDate());
 
-                builder.vehicleCode(tanker.getId().toString())
-                        .vehicleNumber(vehicleNumber);
+                builder.vehicleCode(tanker.getId().toString());
+
+                TankerName tankerName = getTankerNameByDate(tanker, position.getTransshipmentAct().getDate());
+
+                if (tankerName != null) {
+                    builder.vehicleNumber(tankerName.getName())
+                            .vehicleNameId(tankerName.getId().toString());
+                }
             }
 
             if (StringUtils.hasText(position.getCustomsCargoDeclaration())) {
@@ -480,6 +489,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
             previousActData.ifPresent(d -> builder.actNumberPrevious(d.getActNumber())
                     .actDatePrevious(d.getActDate())
+                    .vehicleNameIdPrevious(d.getVehicleNameId())
                     .vehicleNumberPrevious(d.isPipeTransportation()
                             ? PIPE_VEHICLE_NUMBER
                             : d.getVehicleNumber())
@@ -498,7 +508,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
             return builder.build();
         }
 
-        private static String getTankerNameByDate(Tanker tanker, LocalDate date) {
+        private static TankerName getTankerNameByDate(Tanker tanker, LocalDate date) {
             if (tanker == null) {
                 return null;
             }
@@ -514,11 +524,10 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                     .get();
 
             if (date == null || lastElement.getSinceDate().compareTo(date) <= 0) {
-                return lastElement.getName();
+                return lastElement;
             }
 
             return findByDate(tankerNames, TankerName::getSinceDate, TankerName::getTillDate, date)
-                    .map(TankerName::getName)
                     .orElse(null);
         }
     }

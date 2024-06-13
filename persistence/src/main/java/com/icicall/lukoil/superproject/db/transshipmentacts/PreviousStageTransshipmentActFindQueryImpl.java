@@ -21,10 +21,12 @@ import java.util.UUID;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.PIPE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.RIVER;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
+import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.TANKER_NAME_ID;
 import static com.icicall.lukoil.superproject.db.tankers.TankerNamesView.getTankerNameByDate;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_RU;
 import static org.springframework.util.StringUtils.hasText;
@@ -58,18 +60,21 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                         shipmentShipmentConditions.CODE,
                         SHIPMENTS.VEHICLE_NUMBER,
                         shipmentTankerNameSubquery.field(TANKER_NAME_RU),
+                        shipmentTankerNameSubquery.field(TANKER_NAME_ID),
                         SHIPMENTS.TANKER_ID,
                         previousActs.NUMBER,
                         previousActs.DATE,
                         SHIPMENT_CONDITIONS.CODE,
                         previousActs.VEHICLE_NUMBER,
                         previousActTankerNameSubquery.field(TANKER_NAME_RU),
+                        previousActTankerNameSubquery.field(TANKER_NAME_ID),
                         previousActs.TANKER_ID,
                         previousStageDispatchActs.NUMBER,
                         previousStageDispatchActs.DATE,
                         previousStageDispatchActShipmentCondition.CODE,
                         previousStageDispatchActs.VEHICLE_NUMBER,
                         previousStageDispatchActTankerNameSubquery.field(TANKER_NAME_RU),
+                        previousStageDispatchActTankerNameSubquery.field(TANKER_NAME_ID),
                         previousStageDispatchActs.TANKER_ID)
                 .from(TRANSSHIPMENT_ACT_POSITIONS)
                 .join(TRANSSHIPMENT_ACTS).on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
@@ -101,6 +106,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                     val shipmentShipmentConditionCode = r.get(shipmentShipmentConditions.CODE);
                     val shipmentVehicleNumber = r.get(SHIPMENTS.VEHICLE_NUMBER);
                     val shipmentTankerName = r.get(shipmentTankerNameSubquery.field(TANKER_NAME_RU));
+                    val shipmentTankerNameId = r.get(shipmentTankerNameSubquery.field(TANKER_NAME_ID));
                     val shipmentTankerCode = r.get(SHIPMENTS.TANKER_ID);
 
                     val previousActNumber = r.get(previousActs.NUMBER);
@@ -108,6 +114,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                     val previousActShipmentConditionCode = r.get(SHIPMENT_CONDITIONS.CODE);
                     val previousActVehicleNumber = r.get(previousActs.VEHICLE_NUMBER);
                     val previousActTankerName = r.get(previousActTankerNameSubquery.field(TANKER_NAME_RU));
+                    val previousActTankerNameId = r.get(previousActTankerNameSubquery.field(TANKER_NAME_ID));
                     val previousActTankerCode = r.get(previousActs.TANKER_ID);
 
                     val previousStageDispatchActNumber = r.get(previousStageDispatchActs.NUMBER);
@@ -117,6 +124,8 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                     val previousStageDispatchActVehicleNumber = r.get(previousStageDispatchActs.VEHICLE_NUMBER);
                     val previousStageDispatchActTankerName =
                             r.get(previousStageDispatchActTankerNameSubquery.field(TANKER_NAME_RU));
+                    val previousStageDispatchActTankerNameId =
+                            r.get(previousStageDispatchActTankerNameSubquery.field(TANKER_NAME_ID));
                     val previousStageDispatchActTankerCode = r.get(previousStageDispatchActs.TANKER_ID);
 
                     PreviousStageTransshipmentActData.PreviousStageTransshipmentActDataBuilder
@@ -133,6 +142,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 previousStageDispatchActShipmentConditionCode,
                                 previousStageDispatchActVehicleNumber,
                                 previousStageDispatchActTankerName,
+                                previousStageDispatchActTankerNameId,
                                 previousStageDispatchActTankerCode);
                         fillActData(builder, actData);
                     } else if ((dispatch && previousActPipeTransportation)
@@ -143,6 +153,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 previousActShipmentConditionCode,
                                 previousActVehicleNumber,
                                 previousActTankerName,
+                                previousActTankerNameId,
                                 previousActTankerCode);
                         fillActData(builder, actData);
                     } else {
@@ -152,6 +163,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                                 shipmentShipmentConditionCode,
                                 shipmentVehicleNumber,
                                 shipmentTankerName,
+                                shipmentTankerNameId,
                                 shipmentTankerCode);
                         fillActData(builder, actData);
                     }
@@ -171,6 +183,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
 
         String vehicleNumber;
         String vehicleCode = null;
+        String vehicleNumberId = extractField(actData.getTankerNameId(), UUID::toString);
 
         if (waterTransportation) {
             vehicleNumber = actData.getTankerName();
@@ -185,7 +198,8 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
                 .actDate(actData.getDate())
                 .shipmentConditionCode(actData.getShipmentConditionCode())
                 .vehicleNumber(vehicleNumber)
-                .vehicleCode(vehicleCode);
+                .vehicleCode(vehicleCode)
+                .vehicleNameId(vehicleNumberId);
     }
 
     @Value
@@ -195,6 +209,7 @@ public class PreviousStageTransshipmentActFindQueryImpl implements PreviousStage
         String shipmentConditionCode;
         String vehicleNumber;
         String tankerName;
+        UUID tankerNameId;
         Integer tankerCode;
     }
 }
