@@ -50,8 +50,10 @@ public class UploadDocumentSendIntegrationRequestEventListener {
             PlanBatch planBatch = planBatches.get(shippingDocument.getPlanBatch().getId());
 
             if (!planBatch.isDeleted() && isMultipleEventAllowed(event.getDataType(), event.getFileName())) {
+                DataType savedDataType = convertToSaved(event.getDataType());
+
                 Optional<ShippingDocumentEvent> found = shippingDocumentEventService.find(
-                        shippingDocument.getExternalCode(), event.getDataType(), INTEGRATION_REQUEST);
+                        shippingDocument.getExternalCode(), savedDataType, INTEGRATION_REQUEST);
                 if (found.isPresent()) {
                     ShippingDocumentEvent existedEvent = found.get();
                     existedEvent.setStatus(ShippingDocumentEvent.EventStatus.DISABLED);
@@ -61,6 +63,14 @@ public class UploadDocumentSendIntegrationRequestEventListener {
         } else {
             log.debug("No upload entities found");
         }
+    }
+
+    //TODO: get rid
+    private DataType convertToSaved(DataType dataType) {
+        if (dataType == TN_DOP_MP) {
+            return TN_MPDOC;
+        }
+        return dataType;
     }
 
     private List<DataType> processedDataTypes() {

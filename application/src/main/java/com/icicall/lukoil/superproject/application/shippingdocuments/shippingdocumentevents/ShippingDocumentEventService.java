@@ -34,6 +34,6 @@ public class ShippingDocumentEventService {
     public Optional<ShippingDocumentEvent> find(@NonNull String shippingDocumentExternalCode,
                                                 @NonNull DataType dataType,
                                                 @NonNull ShippingDocumentEventType eventType) {
-        return null;
+        return shippingDocumentEvents.find(shippingDocumentExternalCode, dataType, eventType);
     }
 }

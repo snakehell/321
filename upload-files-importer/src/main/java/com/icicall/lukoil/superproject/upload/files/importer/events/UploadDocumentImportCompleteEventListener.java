@@ -62,6 +62,7 @@ public class UploadDocumentImportCompleteEventListener {
                 if (event.isSendIntegrationRequest()) {
                     UploadDocumentSendIntegrationRequestEvent integrationRequestEvent =
                             new UploadDocumentSendIntegrationRequestEvent(event.getDataType(),
+                                    event.getFileName(),
                                     uploadEntity.getUploadDocumentEventStatus(),
                                     uploadEntity.getShippingDocument());
 
