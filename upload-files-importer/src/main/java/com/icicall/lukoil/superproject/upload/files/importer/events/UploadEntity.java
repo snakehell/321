@@ -1,4 +1,4 @@
-package com.icicall.lukoil.superproject.upload.files.importer.shippingdocuments;
+package com.icicall.lukoil.superproject.upload.files.importer.events;
 
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
@@ -8,9 +8,8 @@ import lombok.Value;
 import java.util.List;
 
 @Value
-public class ShippingDocumentTextsEvent {
-    ShippingDocument shippingDocument;
-    List<UploadDocumentDto> uploadDocuments;
-    String notifyType;
+public class UploadEntity {
     UploadDocumentEventStatus uploadDocumentEventStatus;
+    List<UploadDocumentDto> uploadDocuments;
+    ShippingDocument shippingDocument;
 }

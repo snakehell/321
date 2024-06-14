@@ -23,6 +23,10 @@ import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.tariffsections.TariffSection;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
+import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
+import com.icicall.lukoil.superproject.upload.files.importer.events.UploadDocumentImportCompleteEvent;
+import com.icicall.lukoil.superproject.upload.files.importer.events.UploadDocumentImportCompleteEvent.UploadDocumentImportCompleteEventBuilder;
+import com.icicall.lukoil.superproject.upload.files.importer.events.UploadEntity;
 import com.icicall.lukoil.superproject.upload.files.importer.orderremovaldocuments.OrderRemovalDocumentsData;
 import com.icicall.lukoil.superproject.upload.files.importer.orderservices.OrderServicesData;
 import com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments.PaymentDocumentsData;
@@ -36,6 +40,7 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -56,11 +61,21 @@ public class UploadDocumentImportProcessor {
     TransshipmentActMigrationImporter transshipmentActMigrationImporter;
     RouteTelegramReconciliationImporter routeTelegramReconciliationImporter;
     TariffCatalogItemImporter tariffCatalogItemImporter;
+    ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public Collection<UploadResult<UUID>> process(Collection<? extends UploadDocumentContentDto> data,
-                                                  DataType dataType) {
+                                                  DataType dataType,
+                                                  String fileName,
+                                                  UploadDocumentImportProcessingConfig importProcessingConfig) {
         UploadResult.CollectionBuilder<UUID> importResultBuilder = UploadResult.collectionBuilder();
+
+        UploadDocumentImportCompleteEventBuilder importCompleteEventBuilder =
+                UploadDocumentImportCompleteEvent.builder()
+                        .dataType(dataType)
+                        .fileName(fileName)
+                        .sendNotification(importProcessingConfig.isSendNotification())
+                        .sendIntegrationRequest(importProcessingConfig.isSendIntegrationRequest());
 
         if (dataType == DataType.TN_ORDERS) {
             Config<OrderDto, ShippingDocument> config = importConfigFactory.shippingDocumentImportConfiguration();
@@ -68,44 +83,40 @@ public class UploadDocumentImportProcessor {
             data.forEach(d -> {
                 Status<ShippingDocument> status = importer.importData((OrderDto) d, config);
                 status.getMessages().forEach(m -> addImportMessage(m, (d).getId(), importResultBuilder));
-                if (status.hasErrors()) {
-                    importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, d.getId());
-                } else {
-                    importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, d.getId());
-                }
+
+                UploadDocumentEventStatus eventStatus = resolveEventStatus(status);
+                importResultBuilder.withStatus(eventStatus, d.getId());
+
+                status.getResult()
+                        .ifPresent(shippingDocument -> importCompleteEventBuilder.uploadEntity(
+                                new UploadEntity(eventStatus, null, shippingDocument)));
             });
         } else if (dataType == DataType.TN_TARIFF_SECTIONS) {
             Config<Collection<TariffSectionDto>, Route> config = importConfigFactory.routeSectionImportConfiguration();
 
             Status<Route> status = importer.importData((Collection<TariffSectionDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
-            if (status.hasErrors()) {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
-            } else {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
-            }
+
+            UploadDocumentEventStatus eventStatus = resolveEventStatus(status);
+            importResultBuilder.withStatus(eventStatus, null);
         } else if (dataType == DataType.TN_SERVICE) {
             Config<Collection<ServiceDto>, OrderServicesData> config =
                     importConfigFactory.orderServiceImportConfiguration();
 
             Status<OrderServicesData> status = importer.importData((Collection<ServiceDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
-            if (status.hasErrors()) {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
-            } else {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
-            }
+
+            UploadDocumentEventStatus eventStatus = resolveEventStatus(status);
+            importResultBuilder.withStatus(eventStatus, null);
         } else if (dataType == DataType.TN_SERVICE_PAYMENTS) {
             Config<Collection<ServicePaymentDto>, ServicePaymentsData> config =
                     importConfigFactory.servicePaymentImportConfiguration();
 
             Status<ServicePaymentsData> status = importer.importData((Collection<ServicePaymentDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
-            if (status.hasErrors()) {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
-            } else {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
-            }
+
+            UploadDocumentEventStatus eventStatus = resolveEventStatus(status);
+            importResultBuilder.withStatus(eventStatus, null);
         } else if (dataType == DataType.TN_PAYMENT_DOCUMENT) {
             Config<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> config =
                     importConfigFactory.paymentDocumentImportConfiguration();
@@ -113,11 +124,13 @@ public class UploadDocumentImportProcessor {
             Status<PaymentDocumentsData> status =
                     importer.importData((Collection<PaymentAssignmentDocumentDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
-            if (status.hasErrors()) {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
-            } else {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
-            }
+
+            UploadDocumentEventStatus eventStatus = resolveEventStatus(status);
+            importResultBuilder.withStatus(eventStatus, null);
+
+            status.getResult()
+                    .ifPresent(d -> importCompleteEventBuilder.uploadEntity(
+                            new UploadEntity(eventStatus, d.getUploadDocuments(), d.getShippingDocument())));
         } else if (dataType == DataType.TN_MPDOC) {
             Config<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData> config =
                     importConfigFactory.routeTelegramDocumentImportConfiguration();
@@ -125,11 +138,13 @@ public class UploadDocumentImportProcessor {
             Status<RouteTelegramDocumentsData> status =
                     importer.importData((Collection<RouteTelegramDocumentDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
-            if (status.hasErrors()) {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
-            } else {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
-            }
+
+            UploadDocumentEventStatus eventStatus = resolveEventStatus(status);
+            importResultBuilder.withStatus(eventStatus, null);
+
+            status.getResult()
+                    .ifPresent(d -> importCompleteEventBuilder.uploadEntity(
+                            new UploadEntity(eventStatus, d.getUploadDocuments(), d.getShippingDocument())));
         } else if (dataType == DataType.TN_DOP_MP) {
             Config<Collection<RouteTelegramCorrectionDocumentDto>, RouteTelegramCorrectionDocumentsData> config =
                     importConfigFactory.routeTelegramCoerrectionDocumentImportConfiguration();
@@ -137,11 +152,13 @@ public class UploadDocumentImportProcessor {
             Status<RouteTelegramCorrectionDocumentsData> status =
                     importer.importData((Collection<RouteTelegramCorrectionDocumentDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
-            if (status.hasErrors()) {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
-            } else {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
-            }
+
+            UploadDocumentEventStatus eventStatus = resolveEventStatus(status);
+            importResultBuilder.withStatus(eventStatus, null);
+
+            status.getResult()
+                    .ifPresent(d -> importCompleteEventBuilder.uploadEntity(
+                            new UploadEntity(eventStatus, d.getUploadDocuments(), d.getShippingDocument())));
         } else if (dataType == DataType.TN_REMOV) {
             Config<Collection<OrderRemovalDocumentDto>, OrderRemovalDocumentsData> config =
                     importConfigFactory.orderRemovalDocumentImportConfiguration();
@@ -149,11 +166,9 @@ public class UploadDocumentImportProcessor {
             Status<OrderRemovalDocumentsData> status =
                     importer.importData((Collection<OrderRemovalDocumentDto>) data, config);
             status.getMessages().forEach(m -> addImportMessage(m, null, importResultBuilder));
-            if (status.hasErrors()) {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, null);
-            } else {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, null);
-            }
+
+            UploadDocumentEventStatus eventStatus = resolveEventStatus(status);
+            importResultBuilder.withStatus(eventStatus, null);
         } else if (dataType == DataType.TN_TARIFF_CATALOG) {
             Collection<Status<TariffSection>> statuses =
                     tariffCatalogItemImporter.doImport((Collection<TariffCatalogItemDto>) data);
@@ -189,6 +204,8 @@ public class UploadDocumentImportProcessor {
             importResultBuilder.withStatus(UploadDocumentEventStatus.SYS_ERROR, null);
             importResultBuilder.addError(filesImporterMessagesBundle.getString("processingSequenceIsNotDefined"), null);
         }
+
+        eventPublisher.publishEvent(importCompleteEventBuilder.build());
 
         return importResultBuilder.build();
     }
@@ -227,10 +244,8 @@ public class UploadDocumentImportProcessor {
 
             if (systemErrorExists) {
                 importResultBuilder.withStatus(UploadDocumentEventStatus.SYS_ERROR, id);
-            } else if (status.hasErrors()) {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.PROCESSING_ERROR, id);
             } else {
-                importResultBuilder.withStatus(UploadDocumentEventStatus.SUCCESS, id);
+                importResultBuilder.withStatus(resolveEventStatus(status), id);
             }
         });
     }
@@ -239,5 +254,13 @@ public class UploadDocumentImportProcessor {
         return messages.stream()
                 .map(Status.Message::getMarker)
                 .anyMatch("SysError"::equals);
+    }
+
+    private <T> UploadDocumentEventStatus resolveEventStatus(Status<T> status) {
+        if (status.hasErrors()) {
+            return UploadDocumentEventStatus.PROCESSING_ERROR;
+        } else {
+            return UploadDocumentEventStatus.SUCCESS;
+        }
     }
 }
