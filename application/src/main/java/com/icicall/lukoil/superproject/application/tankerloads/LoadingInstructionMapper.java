@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.application.tankerloads;
 import com.icicall.lukoil.superproject.application.AbstractEntityMapper;
 import com.icicall.lukoil.superproject.application.DtoMapper;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyMapper;
+import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsMapper;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import org.mapstruct.AfterMapping;
@@ -16,7 +17,8 @@ import java.util.UUID;
         CounterpartyMapper.class,
         CargoAcceptanceTypeMapper.class,
         NotifyPartyMapper.class,
-        LoadingInstructionUnloadPointMapper.class
+        LoadingInstructionUnloadPointMapper.class,
+        ResponsiblePersonsMapper.class
 })
 public abstract class LoadingInstructionMapper
         extends AbstractEntityMapper<LoadingInstruction, LoadingInstructionDto, UUID>

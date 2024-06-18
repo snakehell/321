@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.User;
-import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -89,7 +88,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     private static final String DEFAULT_SIGNING_CONDITIONS_VALUE =
             "EACH ORIGINAL TO BE ORIGINALLY SIGNED BY MASTER OR AGENTS AND SHOWING VESSEL'S STAMP";
     private static final String DEFAULT_FREIGHT_CONDITIONS_VALUE = "\"FREIGHT PAYABLE AS PER CHARTER PARTY\"";
-    private static final String DEFAULT_ADDRESSEE = "Mr. A. ZASHIHIN";
 
     final ShipmentConditions shipmentConditions;
     final TankerloadService tankerloadService;
@@ -97,7 +95,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final TransshipmentActTypeService transshipmentActTypeService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final UomService uomService;
-    final CounterpartyService counterpartyService;
     final User user;
     final LoadingInstructionEditor loadingInstructionEditor;
     final UploadDocumentManager uploadDocumentManager;
@@ -506,8 +503,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .tankerload(tankerload)
                 .freightConditions(DEFAULT_FREIGHT_CONDITIONS_VALUE)
                 .signingConditions(DEFAULT_SIGNING_CONDITIONS_VALUE)
-                .counterparty(getCounterparty())
-                .addressee(DEFAULT_ADDRESSEE)
                 .consignee(getConsignee(row))
                 .build();
         loadingInstructionDto.setDocuments(buildLoadingInstructionDocuments());
@@ -540,10 +535,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             return DEFAULT_CONSIGNEE_VALUE + row.getBuyer().getName();
         }
         return null;
-    }
-
-    private CounterpartyDto getCounterparty() {
-        return counterpartyService.getByCode(KsssCodeConstants.Counterparties.LUKOIL_CHERNOMORYE_CODE);
     }
 
     public List<CargoAcceptanceTypeDto> getCargoAcceptanceTypes() {

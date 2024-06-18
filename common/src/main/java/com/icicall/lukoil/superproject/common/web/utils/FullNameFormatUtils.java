@@ -3,12 +3,35 @@ package com.icicall.lukoil.superproject.common.web.utils;
 import lombok.experimental.UtilityClass;
 
 import java.util.Objects;
+import java.util.StringJoiner;
 import java.util.stream.Stream;
 
 import static java.util.stream.Collectors.joining;
 
 @UtilityClass
 public class FullNameFormatUtils {
+
+    public String formatStartingWithReferName(String referName, String firstName, String lastName) {
+        if (StringUtils.isBlank(referName) && StringUtils.isBlank(firstName) && StringUtils.isBlank(lastName)) {
+            return "";
+        }
+
+        StringJoiner formattedName = new StringJoiner(". ");
+
+        if (!StringUtils.isBlank(referName)) {
+            formattedName.add(referName);
+        }
+
+        if (!StringUtils.isBlank(firstName)) {
+            formattedName.add(Objects.toString(firstName.charAt(0)));
+        }
+
+        if (!StringUtils.isBlank(lastName)) {
+            formattedName.add(lastName);
+        }
+
+        return formattedName.toString();
+    }
 
     public String formatStartingWithInitials(String firstName, String middleName, String lastName) {
         return format(firstName, middleName, lastName, true);

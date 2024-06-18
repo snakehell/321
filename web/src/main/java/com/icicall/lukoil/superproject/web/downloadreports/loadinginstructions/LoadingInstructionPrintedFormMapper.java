@@ -100,8 +100,8 @@ public abstract class LoadingInstructionPrintedFormMapper {
     @Mapping(target = "instr", source = "loadingInstruction.tankerload.departurePoint.name")
     @Mapping(target = "vesselRu", source = "loadingInstruction.tankerload",
             qualifiedByName = EXTRACT_VESSEL_RU)
-    @Mapping(target = "to", source = "loadingInstruction.counterparty.englishName")
-    @Mapping(target = "attn", source = "loadingInstruction.addressee")
+    @Mapping(target = "to", source = "loadingInstruction.addressee.company.englishName")
+    @Mapping(target = "attn", source = "loadingInstruction.addressee.englishNameWithReferName")
     @Mapping(target = "date", source = "loadingInstruction.creationDate",
             qualifiedByName = FORMAT_CREATION_DATE)
     @Mapping(target = "ourRef", source = "loadingInstruction.number")

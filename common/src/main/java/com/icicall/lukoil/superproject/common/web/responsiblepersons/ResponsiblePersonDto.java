@@ -40,4 +40,12 @@ public class ResponsiblePersonDto implements Serializable, Identifiable<UUID> {
     public String getFormattedNameEndingWithInitials() {
         return FullNameFormatUtils.formatEndingWithInitials(name, middleName, lastName);
     }
+
+    public String getFormattedNameStartingWithNameInitial() {
+        return FullNameFormatUtils.formatStartingWithInitials(name, null, lastName);
+    }
+
+    public String getEnglishNameWithReferName() {
+        return FullNameFormatUtils.formatStartingWithReferName(referName, englishName, englishLastName);
+    }
 }

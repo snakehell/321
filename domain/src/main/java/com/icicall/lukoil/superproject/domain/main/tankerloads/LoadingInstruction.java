@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.domain.main.tankerloads;
 import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.enums.LoadType;
 import com.icicall.lukoil.superproject.domain.main.oiltypes.OilType;
+import com.icicall.lukoil.superproject.domain.main.responsiblepersons.ResponsiblePerson;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -78,14 +79,6 @@ public class LoadingInstruction {
     OilType oilType;
 
     /**
-     * Контрагент.
-     */
-    @ManyToOne
-    @JoinColumn(name = "counterparty_id", nullable = false)
-    @NotNull
-    Counterparty counterparty;
-
-    /**
      * Танкерная номинация.
      */
     @ManyToOne
@@ -104,11 +97,10 @@ public class LoadingInstruction {
     /**
      * Адресат.
      */
-    //TODO: на текущий момент делаем адресата строковым полем.
-    // Позже необходимо подтягивать значения из справочника Доверенные лица.
-    @Column(name = "addressee", nullable = false)
-    @NotBlank
-    String addressee;
+    @ManyToOne
+    @JoinColumn(name = "addressee_id", nullable = false)
+    @NotNull
+    ResponsiblePerson addressee;
 
     /**
      * Способ загрузки танкера.
