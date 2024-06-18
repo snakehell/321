@@ -146,8 +146,8 @@
                                                          expandable="true">
                                                 <p:column styleClass="group-row" colspan="3">
                                                     <h:outputText value="Акт № #{dispatchPosition.act.number} от #{if:formatDateTime(dispatchPosition.act.date, 'dd.MM.yyyy')}"/>
-                                                    <h:outputText value=", #{if:getEnumDescriptionFromBundle(enumsBundle, receiptPosition.act.action)}"
-                                                                  rendered="#{not empty receiptPosition.act.action}"/>
+                                                    <h:outputText value=", #{if:getEnumDescriptionFromBundle(enumsBundle, dispatchPosition.act.action)}"
+                                                                  rendered="#{not empty dispatchPosition.act.action}"/>
                                                 </p:column>
 
                                                 <p:column styleClass="group-row preformatted" colspan="6">

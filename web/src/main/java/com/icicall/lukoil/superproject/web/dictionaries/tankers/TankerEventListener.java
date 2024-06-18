@@ -15,7 +15,7 @@ import java.util.Map;
 @Component
 @RequiredArgsConstructor
 public class TankerEventListener {
-    final MailingNotificationProcessor defaultMailingNotificationProcessor;
+    private final MailingNotificationProcessor defaultMailingNotificationProcessor;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)

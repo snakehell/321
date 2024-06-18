@@ -14,6 +14,8 @@ import org.springframework.context.annotation.Configuration;
 
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED_SUBJECT;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSHIPMENT_ACTS_FILE_UPLOAD;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSHIPMENT_ACTS_FILE_UPLOAD_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSHIPMENT_ACT_DEVIATION;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSHIPMENT_ACT_DEVIATION_SUBJECT;
 
@@ -38,6 +40,15 @@ public class MailingConfig {
                 .notifyType(TRANSSHIPMENT_ACT_DEVIATION)
                 .subject(TRANSSHIPMENT_ACT_DEVIATION_SUBJECT)
                 .ftlTemplatePath("/META-INF/resources/templates/ftl/transshipmentActDeviation.ftl")
+                .build();
+    }
+
+    @Bean
+    MailingConfigProperty transshipmentActsFileUploadEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(TRANSSHIPMENT_ACTS_FILE_UPLOAD)
+                .subject(TRANSSHIPMENT_ACTS_FILE_UPLOAD_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/transshipmentActsFileUpload.ftl")
                 .build();
     }
 
