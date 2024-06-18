@@ -227,29 +227,28 @@
                                 partialSubmit="true"/>
                     </i:selectOneMenu>
 
-                    <super:counterpartyChooser id="expeditor"
-                                               value="#{loadingInstruction.counterparty}"
-                                               label="#{applicationBundle['loadingInstructionExpeditor']}"
-                                               required="true"
-                                               englishEnable="true"
-                                               onChange="onExpeditorChange()"
-                                               styleClass="col s12 m6"/>
-
-                    <p:remoteCommand name="onExpeditorChange"
-                                     process="expeditor"
-                                     ignoreComponentNotFound="true"
-                                     update="expeditor"
-                                     partialSubmit="true"/>
-
-                    <i:inputText id="loadingInstructionAddressee"
-                                 label="#{applicationBundle['loadingInstructionAddressee']}"
-                                 value="#{loadingInstruction.addressee}"
-                                 required="true"
-                                 styleClass="col s12 m6">
+                    <i:selectOneMenu id="loadingInstructionAddressee"
+                                     value="#{loadingInstruction.addressee}"
+                                     label="#{applicationBundle['loadingInstructionAddressee']}"
+                                     required="true"
+                                     converter="#{selectItemsIdentifiableConverter}"
+                                     styleClass="col s12 m6">
+                        <f:selectItem itemLabel=""/>
+                        <f:selectItems value="#{loadingInstructionEditor.addressees}"
+                                       var="addressee"
+                                       itemLabel="#{addressee.englishNameWithReferName}#{empty addressee.englishNameWithReferName ? '' : '/'}#{addressee.formattedNameStartingWithNameInitial}"/>
                         <p:ajax event="change"
                                 process="@this"
-                                update="loadingInstructionAddressee"
+                                update="tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:expeditor
+                                        tankerloadEditorForm:tankerloadEditor:tankerLoadTabs:loadingInstructionAddressee"
                                 partialSubmit="true"/>
+                    </i:selectOneMenu>
+
+                    <i:inputText id="expeditor"
+                                 label="#{applicationBundle['loadingInstructionExpeditor']}"
+                                 value="#{loadingInstruction.addressee.company.englishName}#{empty loadingInstruction.addressee.company.englishName ? '' : '/'}#{loadingInstruction.addressee.company.name}"
+                                 disabled="true"
+                                 styleClass="col s12 m6">
                     </i:inputText>
 
                     <div jsf:id="loadingInstructionUnloadPoints" class="editor-block">

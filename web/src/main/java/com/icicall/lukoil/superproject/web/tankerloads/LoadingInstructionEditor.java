@@ -1,11 +1,17 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
+import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
+import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -42,6 +48,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.isFieldNull;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Comparator.nullsLast;
@@ -55,6 +62,7 @@ public class LoadingInstructionEditor {
     final TankerloadService tankerloadService;
     final TransshipmentActService transshipmentActService;
     final LoadingInstructionUnloadPointEditor unloadPointEditor;
+    final ResponsiblePersonsService responsiblePersonsService;
     final ResourceBundle loadingInstructionsBundle;
     final ResourceBundle messagesBundle;
 
@@ -64,6 +72,8 @@ public class LoadingInstructionEditor {
     List<TankerloadPositionDto> details = new ArrayList<>();
     @Getter
     List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
+    @Getter
+    List<ResponsiblePersonDto> addressees = new ArrayList<>();
     @Getter
     final List<PlanBatchDto> allAvailablePlanBatches = new ArrayList<>();
     @Getter
@@ -101,6 +111,7 @@ public class LoadingInstructionEditor {
         fillDetails();
         fillOilType();
         updateAllAvailablePlanBatches();
+        fillResponsiblePersons();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
@@ -166,6 +177,52 @@ public class LoadingInstructionEditor {
         }
     }
 
+    private void fillResponsiblePersons() {
+        addressees.clear();
+
+        addressees.addAll(responsiblePersonsService.getAll(ResponsiblePersonsSearchCriteria.builder()
+                .printedFormAuthorities(List.of(PrintedFormAuthority.LOADING_INSTRUCTION_ADDRESSEE))
+                .build()));
+        String message = messagesBundle.getString("addresseeDataWasChanged");
+        boolean isAddresseeChanged = false;
+
+        if (loadingInstruction.getAddressee() != null
+                && !addressees.contains(loadingInstruction.getAddressee())) {
+
+            loadingInstruction.setAddressee(null);
+            isAddresseeChanged = true;
+        }
+
+        if (loadingInstruction.getAddressee() == null && addressees.size() == 1) {
+            loadingInstruction.setAddressee(addressees.get(0));
+
+            if (loadingInstruction.getAddressee() != null) {
+                isAddresseeChanged = true;
+            }
+        }
+
+        if (loadingInstruction.getAddressee() == null) {
+            loadingInstruction.setAddressee(getAddresseeByDefault());
+
+            if (loadingInstruction.getAddressee() != null) {
+                isAddresseeChanged = true;
+            }
+        }
+
+        if (isAddresseeChanged) {
+            ToastAssistant.showInfo(message);
+        }
+    }
+
+    private ResponsiblePersonDto getAddresseeByDefault() {
+        return addressees.stream()
+                .filter(a -> a.getAuthorities()
+                        .stream()
+                        .anyMatch(AuthorityDto::getByDefault))
+                .findFirst()
+                .orElse(null);
+    }
+
     public void updateAllAvailablePlanBatches() {
         allAvailablePlanBatches.clear();
 
@@ -183,6 +240,16 @@ public class LoadingInstructionEditor {
     private ValidationResult validate() {
         if (unloadPointEditor.isOpened()) {
             return ValidationResult.buildFailureValidationResult("saveUnloadPointBeforeParent");
+        }
+
+        if (loadingInstruction.getAddressee() != null
+                && (isFieldNull(loadingInstruction.getAddressee(), ResponsiblePersonDto::getCompany)
+                    || isFieldNull(loadingInstruction.getAddressee().getCompany(), CounterpartyDto::getEnglishName)
+                    || isFieldNull(loadingInstruction.getAddressee(), ResponsiblePersonDto::getEnglishName)
+                    || isFieldNull(loadingInstruction.getAddressee(), ResponsiblePersonDto::getEnglishLastName)
+                    || isFieldNull(loadingInstruction.getAddressee(), ResponsiblePersonDto::getReferName))) {
+
+            return ValidationResult.buildFailureValidationResult("needToFillResponsiblePersonData");
         }
 
         if (!loadingInstruction.getUnloadPoints().isEmpty()) {

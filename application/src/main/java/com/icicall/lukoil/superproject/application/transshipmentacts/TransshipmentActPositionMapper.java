@@ -25,7 +25,7 @@ import java.util.UUID;
         ShipmentMapper.class,
         PlanBatchMapper.class,
         AmountMapper.class,
-        InventoryPositionMapper.class,
+        InventoryPositionMapper.class
 })
 public abstract class TransshipmentActPositionMapper
         extends AbstractEntityMapper<TransshipmentActPosition, TransshipmentActPositionDto, UUID>
@@ -47,6 +47,7 @@ public abstract class TransshipmentActPositionMapper
     protected abstract TankerloadPosition mapToTankerloadPosition(TankerloadPositionDto tankerloadPositionDto);
 
     @Mapping(target = "planBatch", ignore = true)
+    @Mapping(target = "loadingInstruction", ignore = true)
     protected abstract TankerloadPositionDto mapToTankerloadPositionDto(TankerloadPosition entity);
 
     @Mapping(target = "tankerloadPositions", ignore = true)

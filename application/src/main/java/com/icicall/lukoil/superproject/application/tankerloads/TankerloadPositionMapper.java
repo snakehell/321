@@ -29,7 +29,12 @@ public abstract class TankerloadPositionMapper
     @Mapping(target = "planBatch", ignore = true)
     public abstract TankerloadPosition mapToEntity(TankerloadPositionDto dto);
 
+    @Mapping(target = "addressee", ignore = true)
+    public abstract LoadingInstructionDto loadingInstructionToLoadingInstructionDto(
+            LoadingInstruction loadingInstruction);
+
     @Mapping(target = "documents", ignore = true)
+    @Mapping(target = "addressee", ignore = true)
     protected abstract LoadingInstruction loadingInstructionDtoToLoadingInstruction(
             LoadingInstructionDto loadingInstructionDto);
 

@@ -33,4 +33,8 @@ public class ObjectUtils {
                 .filter(Objects::nonNull)
                 .collect(Collectors.toCollection(collectionSupplier));
     }
+
+    public static <E, T> boolean isFieldNull(E source, Function<E, T> fieldExtractor) {
+        return extractField(source, fieldExtractor) == null;
+    }
 }
