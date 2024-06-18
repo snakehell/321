@@ -37,6 +37,7 @@ import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import org.primefaces.model.file.UploadedFile;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
@@ -52,12 +53,14 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TRANSSHIPMENT_ACT_UPLOADS;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.isNumeric;
@@ -85,6 +88,7 @@ public class TransshipmentActDataProcessingManager {
     final List<UploadConfigurationDto<TransshipmentActUploadDto>> uploadConfigurations;
     final TransshipmentActPositionMapper transshipmentActPositionMapper;
     final TransshipmentActPositionSavedMapper transshipmentActPositionSavedMapper;
+    final TransshipmentActsFileUploadEventListener fileUploadEventListener;
 
     UploadDocumentEventDto event;
     byte[] content;
@@ -123,7 +127,8 @@ public class TransshipmentActDataProcessingManager {
                                                  User currentUser,
                                                  TransshipmentActPositionMapper transshipmentActPositionMapper,
                                                  TransshipmentActPositionSavedMapper
-                                                             transshipmentActPositionSavedMapper) {
+                                                             transshipmentActPositionSavedMapper,
+                                                 TransshipmentActsFileUploadEventListener fileUploadEventListener) {
         this.parser = parser;
         this.transshipmentActDataConverter = transshipmentActDataConverter;
         this.transshipmentActPositionsMerging = transshipmentActPositionsMerging;
@@ -135,6 +140,7 @@ public class TransshipmentActDataProcessingManager {
         this.uploadConfigurations = uploadConfigurationService.find(TRANSSHIPMENT_ACT_UPLOADS);
         this.transshipmentActPositionMapper = transshipmentActPositionMapper;
         this.transshipmentActPositionSavedMapper = transshipmentActPositionSavedMapper;
+        this.fileUploadEventListener = fileUploadEventListener;
     }
 
     public String getFileName() {
@@ -160,7 +166,34 @@ public class TransshipmentActDataProcessingManager {
 
         if (!CollectionUtils.isEmpty(transshipmentActData)) {
             processing(transshipmentActData);
+            fileUploadEventListener.processTransshipmentActsFileUploadEvent(buildActUploadEvent());
         }
+    }
+
+    private TransshipmentActsFileUploadEvent buildActUploadEvent() {
+        Map<ActionType, List<ProcessedAct>> processedActs = Stream.concat(
+                        mapToPairStream(receipts, ActionType.RECEIPT),
+                        mapToPairStream(dispatches, ActionType.DISPATCH)
+                )
+                .collect(Collectors.groupingBy(
+                        Pair::getFirst,
+                        Collectors.mapping(Pair::getSecond, Collectors.toList())
+                ));
+
+        return TransshipmentActsFileUploadEvent.builder()
+                .uploadDateTime(event.getUploadTimestamp())
+                .fullName(currentUser.getFullName())
+                .fileName(event.getFileName())
+                .processedActs(processedActs)
+                .build();
+    }
+
+    private Stream<Pair<ActionType, ProcessedAct>> mapToPairStream(Collection<ProcessedActPosition> positions,
+                                                                   ActionType actionType) {
+        return positions.stream()
+                .map(ProcessedActPosition::getAct)
+                .distinct()
+                .map(act -> Pair.of(actionType, act));
     }
 
     public void save() {
