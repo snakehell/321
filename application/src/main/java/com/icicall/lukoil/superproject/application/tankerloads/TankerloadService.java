@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.RelatedShipmentDto;
@@ -191,12 +190,6 @@ public class TankerloadService {
                 .map(RelatedShipmentDto::getTransshipmentAct)
                 .filter(act -> !CollectionUtils.isEmpty(act.getPositions()))
                 .forEach(transshipmentActService::save);
-    }
-
-    public List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
-        return loadingInstructionDocumentTypes.getAll().stream()
-                .map(loadingInstructionDocumentTypeMapper::mapToDto)
-                .collect(Collectors.toList());
     }
 
     public List<PlanBatchDto> getAllAvailableForAddingPlanBatches(LoadingInstructionDto loadingInstruction) {

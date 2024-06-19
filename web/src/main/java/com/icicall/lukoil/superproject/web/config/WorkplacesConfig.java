@@ -242,6 +242,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Документы инструкций".
+     */
+    @Bean
+    public Workplace loadingInstructionDocumentTypesWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.loadingInstructionDocumentTypes")
+                .path("/dictionaries/loadingInstructionDocumentTypes.xhtml")
+                .build();
+    }
+
+    /**
      * Отчет "Отгрузки в портах".
      */
     @Bean
