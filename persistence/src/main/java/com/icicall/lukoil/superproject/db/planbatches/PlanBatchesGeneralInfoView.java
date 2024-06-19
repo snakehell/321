@@ -62,7 +62,7 @@ class PlanBatchesGeneralInfoView {
 
     protected static Condition buildCondition(PlanBatchSearchCriteria searchCriteria,
                                               Table<? extends Record> availableMtrClasses,
-                                              Table<? extends Record> lastUnloadOrders,
+                                              Select<? extends Record> lastUnloadOrders,
                                               Field<String> defaultStatus,
                                               Field<String> currentRequestStatus) {
         Condition condition = noCondition();
@@ -238,7 +238,7 @@ class PlanBatchesGeneralInfoView {
     }
 
     protected static Condition buildSearchTemplateCondition(@NonNull String template,
-                                                            Table<? extends Record> lastUnloadOrders) {
+                                                            Select<? extends Record> lastUnloadOrders) {
         val searchTemplate = QueryUtils.getPatternToLikeCondition(template.strip());
 
         return (PLAN_BATCHES.ID.cast(String.class).like(searchTemplate))
