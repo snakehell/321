@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.ideal.integrator.importer.api.Status.Builder;
+import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubs;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
@@ -72,6 +73,7 @@ import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.DATES_MISMATCHED;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.MISSING_TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NOT_ENOUGH_ACT_VOLUME;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NO_NOMINATION_FOR_CARGO_INSPECTION;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.OF_DISPATCH;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.OF_RECEIPT;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
@@ -96,9 +98,13 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
     TankerloadService tankerloadService;
     TransportHubs transportHubs;
     TransshipmentActBuilder transshipmentActBuilder;
+    InspectorPermissionsService inspectorPermissionsService;
 
     @Override
-    public void merge(UploadAct uploadAct, List<TransshipmentActPosition> preprocessedPositions) {
+    public void merge(UploadAct uploadAct,
+                      List<TransshipmentActPosition> preprocessedPositions,
+                      String userCompanyId,
+                      String userName) {
         Set<UUID> remainsFailedActs = new HashSet<>();
         Map<UUID, TransshipmentAct> updatedActs = new HashMap<>();
         Status.Builder<TransshipmentAct> status = Status.builder();
@@ -108,7 +114,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 .collect(groupingBy(p -> GroupKey.build(p, uploadAct.getOperation())))
                 .values()
                 .stream()
-                .map(v -> mergeAct(uploadAct, v, remainsFailedActs, updatedActs))
+                .map(v -> mergeAct(uploadAct, v, remainsFailedActs, updatedActs, userCompanyId, userName))
                 .filter(Objects::nonNull)
                 .flatMap(Collection::stream)
                 .forEach(a -> processAct(uploadAct, a, remainsFailedActs, updatedActs));
@@ -177,7 +183,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
     private Collection<ModifyingAct> mergeAct(UploadAct uploadAct,
                                               List<TransshipmentActData> uploadActPositions,
                                               Set<UUID> remainsFailedActs,
-                                              Map<UUID, TransshipmentAct> updatedActs) {
+                                              Map<UUID, TransshipmentAct> updatedActs,
+                                              String userCompanyId,
+                                              String userName) {
         TransshipmentActData transshipmentActData = uploadActPositions.stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Empty uploads"));
@@ -257,6 +265,18 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 p.getPosition().setTransshipmentAct(entity);
                 entity.getPositions().add(p.getPosition());
             });
+
+            boolean actMatchForPermissions
+                    = inspectorPermissionsService.isActMatchForPermissions(entity, userCompanyId);
+
+            if (!actMatchForPermissions) {
+                status.addValidationError(Status.Message.Scope.GLOBAL,
+                        format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
+                                userName));
+                uploadAct.addSaved(saved);
+                uploadAct.markedInspectorPermissionViolation();
+                return null;
+            }
 
             ModifyingAct modifyingAct = new ModifyingAct(saved, processingPositions);
 

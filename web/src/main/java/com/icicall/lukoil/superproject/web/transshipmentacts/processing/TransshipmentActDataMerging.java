@@ -5,5 +5,8 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Transshipme
 import java.util.List;
 
 public interface TransshipmentActDataMerging {
-    void merge(UploadAct uploadAct, List<TransshipmentActPosition> preprocessedPositions);
+    void merge(UploadAct uploadAct,
+               List<TransshipmentActPosition> preprocessedPositions,
+               String userCompanyId,
+               String userName);
 }

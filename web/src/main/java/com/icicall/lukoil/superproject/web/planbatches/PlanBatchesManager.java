@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.web.planbatches;
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
@@ -603,7 +604,8 @@ public class PlanBatchesManager implements Serializable {
         TransshipmentActPlacementResult transshipmentActPlacementResult =
                 transshipmentActPlacementService.createAgentTransshipmentActs(selectedPlanBatches,
                         messagesBundle,
-                        filters.getUserName());
+                        filters.getCurrentUser().getUsername(),
+                        filters.getCurrentUser().getEnclosedInformation().getCompanyId());
 
         String info = StringUtils.join("<br/>", transshipmentActPlacementResult.getInfo());
         if (info.length() > 0) {
@@ -651,8 +653,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<Boolean> showDeletedFilter;
         WorkplaceFilter<String> executiveFilter;
 
-        final String userId;
-        final String userName;
+        final User currentUser;
         String template;
         PlanBatchType planBatchType;
         CargoTypeClassification cargoTypeClassification;
@@ -682,6 +683,7 @@ public class PlanBatchesManager implements Serializable {
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
+                       UserService userService,
                        AvailableCargoTypes availableCargoTypes,
                        StringFilterConverter stringFilterConverter,
                        ShippingPeriodTypeFilterConverter shippingPeriodTypeFilterConverter,
@@ -702,8 +704,7 @@ public class PlanBatchesManager implements Serializable {
                        MarketFilterConverter marketFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
-            this.userId = currentUser.getId();
-            this.userName = currentUser.getUsername();
+            this.currentUser = userService.build(currentUser.getId(), true);
 
             createFilters(stringFilterConverter,
                     shippingPeriodTypeFilterConverter,
@@ -868,7 +869,7 @@ public class PlanBatchesManager implements Serializable {
                     .collect(Collectors.toList());
 
             return PlanBatchSearchCriteria.builder()
-                    .username(userName)
+                    .username(currentUser.getUsername())
                     .template(strip(template))
                     .planBatchType(planBatchType)
                     .cargoTypes(cargoTypes)

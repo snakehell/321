@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.ideal.integrator.importer.api.Status;
+import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActs;
 import com.icicall.lukoil.superproject.application.utils.Constants;
@@ -57,6 +58,7 @@ import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_UP_TO_DATE;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NOT_ENOUGH_ACT_VOLUME;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NOT_ENOUGH_VOLUME_BY_CCD;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NO_NOMINATION_FOR_CARGO_INSPECTION;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT;
 import static java.text.MessageFormat.format;
@@ -73,9 +75,13 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
     TransshipmentActs transshipmentActs;
     TankerloadService tankerloadService;
     TransshipmentActBuilder transshipmentActBuilder;
+    InspectorPermissionsService inspectorPermissionsService;
 
     @Override
-    public void merge(UploadAct uploadAct, List<TransshipmentActPosition> preprocessedPositions) {
+    public void merge(UploadAct uploadAct,
+                      List<TransshipmentActPosition> preprocessedPositions,
+                      String userCompanyId,
+                      String userName) {
         if (uploadAct.getOperation() == Operation.RECEIPT) {
             throw new UnsupportedOperationException("Receipt by FIFO is not implemented yet");
         }
@@ -112,10 +118,13 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         } else {
             uploadAct.getSaved()
                     .forEach(saved -> {
-                        processAct(saved.getTransshipmentAct(),
+                        processAct(saved,
+                                uploadAct,
                                 transshipmentActData,
                                 tonUom,
-                                conversionRate);
+                                conversionRate,
+                                userCompanyId,
+                                userName);
                         if (!saved.isImportFailed()) {
                             uploadAct.addUpdatedAct(saved.getId(), saved.getTransshipmentAct());
                         }
@@ -452,10 +461,15 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         return copy;
     }
 
-    private void processAct(TransshipmentAct entity,
+    private void processAct(TransshipmentActSaved saved,
+                            UploadAct uploadAct,
                             TransshipmentActData transshipmentActData,
                             Uom tonUom,
-                            BigDecimal conversionRate) {
+                            BigDecimal conversionRate,
+                            String userCompanyId,
+                            String userName) {
+        TransshipmentAct entity = saved.getTransshipmentAct();
+
         BigDecimal amount = getTotal(entity.getPositions()
                 .stream()
                 .filter(pos -> !pos.isDeleted())
@@ -464,6 +478,21 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         entity.setAmount(new Amount(amount, tonUom));
 
         entity.getPositions().forEach(p -> p.setTransshipmentAct(entity));
+
+        boolean actMatchForPermissions
+                = inspectorPermissionsService.isActMatchForPermissions(entity, userCompanyId);
+
+        if (!actMatchForPermissions) {
+            uploadAct.markedInspectorPermissionViolation();
+
+            saved.getImportStatusBuilder()
+                    .addValidationError(Status.Message.Scope.GLOBAL,
+                            format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
+                                    userName));
+
+            return;
+        }
+
         if (entity.getApproval() == null) {
             entity.setApproval(new Approval());
         }

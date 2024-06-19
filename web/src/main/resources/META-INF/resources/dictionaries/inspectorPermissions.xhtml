@@ -1,0 +1,158 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/layout.xhtml">
+
+    <ui:define name="prContent">
+        <ui:include src="/includes/inspectorpermissions/inspectorPermissionEditor.xhtml"/>
+
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                           var="Roles"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractType"
+                           var="ContractType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.contracts.ContractVersion"
+                           var="ContractVersion"/>
+
+        <div id="inspectorPermissionsContainer" class="wide-container">
+
+            <h:form id="inspectorPermissionsForm">
+
+                <i:dataComponentWrapper id="inspectorsWrapper"
+                                        searchAction="#{inspectorPermissionsManager.update}"
+                                        styleClass="card">
+
+                    <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{inspectorPermissionsManager.filters}"/>
+                        <div class="row">
+                            <i:datepicker label="#{applicationBundle['validityPeriod']} #{applicationBundle['sinceLowerCase']}"
+                                          value="#{filters.validityPeriodSince}"
+                                          required="true"
+                                          styleClass="col s12 m6 xl12"/>
+
+                            <i:datepicker label="#{applicationBundle['validityPeriod']} #{applicationBundle['tillLowerCase']}"
+                                          value="#{filters.validityPeriodTill}"
+                                          required="true"
+                                          styleClass="col s12 m6 xl12"/>
+
+                            <super:counterpartyChooser label="#{applicationBundle['inspector']}"
+                                                       value="#{filters.inspector}"
+                                                       roles="#{[Roles.INSPECTOR]}"
+                                                       styleClass="col s12 m6 xl12"/>
+
+                            <super:counterpartyChooser label="#{applicationBundle['producer']}"
+                                                       value="#{filters.producer}"
+                                                       roles="#{[Roles.NPZ]}"
+                                                       restricted="true"
+                                                       styleClass="col s12 m6 xl12"/>
+
+                            <super:routeNodeChooser label="#{applicationBundle['port']}"
+                                                    value="#{filters.port}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                            <super:contractChooser label="#{applicationBundle['contract']}"
+                                                   value="#{filters.contract}"
+                                                   initContractVersion="#{ContractVersion.MASTER}"
+                                                   contractType="#{ContractType.SD}"
+                                                   styleClass="col s12 m6 xl12"/>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="inspectorPermissionsTable"/>
+                    <p:dataTable id="inspectorPermissionsTable"
+                                 value="#{inspectorPermissionsManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action"
+                                  toggleable="false">
+
+                            <f:facet name="header">
+                                <i:editorHandle editor="inspectorPermissionEditorForm:editor"
+                                                object="#{inspectorPermissionsManager.create()}"
+                                                parentComponent="inspectorPermissionsContainer"
+                                                afterSave="#{inspectorPermissionsManager.update()}"
+                                                renderAfterSave="inspectorPermissionsForm"
+                                                icon="fa fa-plus-circle"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                title="#{portalBundle['create']}"
+                                                styleClass="btn-flat"/>
+                            </f:facet>
+
+                            <i:editorHandle editor="inspectorPermissionEditorForm:editor"
+                                            object="#{inspectorPermissionsManager.get(item.id)}"
+                                            parentComponent="inspectorPermissionsContainer"
+                                            afterSave="#{inspectorPermissionsManager.update()}"
+                                            renderAfterSave="inspectorPermissionsForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['inspector']}"
+                                  styleClass="long-text">
+                            <h:outputText value="#{item.inspector.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['port']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.port.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['contract']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{contractNamingHelper.getDocumentNumber(item.contract)}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['producer']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.producer.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['product']}"
+                                  styleClass="long-text">
+                            <h:outputText value="#{item.product.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['validityPeriod']} #{applicationBundle['sinceLowerCase']}"
+                                  styleClass="date">
+                            <h:outputText value="#{item.validityPeriodSince}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['validityPeriod']} #{applicationBundle['tillLowerCase']}"
+                                  styleClass="date">
+                            <h:outputText value="#{item.validityPeriodTill}"/>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  rendered="#{accessLevels.canDelete()}">
+                            <p:commandLink action="#{inspectorPermissionsManager.remove(item)}"
+                                           process="@this"
+                                           update="inspectorPermissionsTable
+                                                   inspectorPermissionsForm:inspectorsWrapper:info"
+                                           partialSubmit="true"
+                                           styleClass="btn-flat">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

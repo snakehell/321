@@ -59,7 +59,8 @@ public class TransshipmentActPlacementService {
     //TODO: refactor with using entities as common
     public TransshipmentActPlacementResult createAgentTransshipmentActs(@NonNull List<Integer> planBatchIds,
                                                                         @NonNull ResourceBundle messagesBundle,
-                                                                        @NonNull String username) {
+                                                                        @NonNull String username,
+                                                                        @NonNull String userCompanyId) {
         PlanBatchSearchCriteria planBatchSearchCriteria = PlanBatchSearchCriteria.builder()
                 .ids(planBatchIds)
                 .username(username)
@@ -120,7 +121,12 @@ public class TransshipmentActPlacementService {
         UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
 
         List<Integer> planBatchesWithSavedActsIds = planBatchesForActsSaving.stream()
-                .filter(p -> createAgentActs(p, shipmentActType, acceptanceActType, shipmentCondition, uom)
+                .filter(p -> createAgentActs(p,
+                        shipmentActType,
+                        acceptanceActType,
+                        shipmentCondition,
+                        uom,
+                        userCompanyId)
                         .isSuccess())
                 .map(PlanBatchDto::getId)
                 .collect(Collectors.toList());
@@ -157,7 +163,8 @@ public class TransshipmentActPlacementService {
                                                                @NonNull TransshipmentActTypeDto shipmentActType,
                                                                @NonNull TransshipmentActTypeDto acceptanceActType,
                                                                @NonNull ShipmentConditionDto shipmentCondition,
-                                                               @NonNull UomDto uom) {
+                                                               @NonNull UomDto uom,
+                                                               @NonNull String userCompanyId) {
 
         BigDecimal quantityIn = extractField(planBatch.getShippingDocument(),
                 ShippingDocumentDto::getQuantityIn);
@@ -179,7 +186,7 @@ public class TransshipmentActPlacementService {
                 uom,
                 quantityIn);
 
-        RequestResult<TransshipmentActDto> result = transshipmentActService.save(shipmentAct);
+        RequestResult<TransshipmentActDto> result = transshipmentActService.save(shipmentAct, userCompanyId);
         if (result.isFailure()) {
             return result;
         }
@@ -194,7 +201,7 @@ public class TransshipmentActPlacementService {
                 uom,
                 quantityOut);
 
-        return transshipmentActService.save(acceptanceAct);
+        return transshipmentActService.save(acceptanceAct, userCompanyId);
     }
 
     private TransshipmentActDto buildAgentTransshipmentAct(@NonNull PlanBatchDto planBatch,

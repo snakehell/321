@@ -80,6 +80,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.getAdditionalDocumentsTransferStatusField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
@@ -162,9 +163,12 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
         val loadingOrdersInfo = buildLoadingOrdersInfo();
         val stampDatesInfo = buildStampDatesInfo();
         val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
+        val inspectorPermissions
+                = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
+                .with(inspectorPermissions)
                 .select(TRANSSHIPMENT_ACTS.ID,
                         TRANSSHIPMENT_ACTS.APPROVAL_STATUS,
                         coalesce(currentRequestStatus.field(STATUS), defaultStatusValues.field(STATUS)).as(STATUS),
@@ -256,6 +260,7 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
                 .outerApply(additionalDocumentsRequestStatus)
                 .crossApply(deletionInfo)
                 .where(buildCondition(searchCriteria,
+                        inspectorPermissions,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
                         buildShipmentsContractNumberCondition(positionsInfo),
@@ -350,7 +355,8 @@ public class TransshipmentActsReportQueryImpl implements TransshipmentActsReport
      * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
      * condition с участием отформатированной для likeIgnoreCase строки pattern.
      */
-    private Function<String, Condition> buildShipmentsContractNumberCondition(Select<? extends Record> positionsInfo) {
+    private Function<Field<String>, Condition> buildShipmentsContractNumberCondition(
+            Select<? extends Record> positionsInfo) {
         return pattern -> positionsInfo.field(SHIPMENTS_CONTRACT).likeIgnoreCase(pattern);
     }
 

@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.inventories.AvailableSurplusVolumeFindQuery;
 import com.icicall.lukoil.superproject.application.operations.OperationService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
@@ -95,6 +96,7 @@ import static java.util.stream.Collectors.toList;
 public class TransshipmentActService {
     TransshipmentActs transshipmentActs;
     TankerloadPositions tankerloadPositions;
+    InspectorPermissionsService inspectorPermissionsService;
     RequestedEntitiesFindQuery<TransshipmentActPosition> requestedPositionsFindQuery;
     RequestedEntitiesFindQuery<TransshipmentAct> requestedActsFindQuery;
     IntegrationResponseProcessableCheckQuery<TransshipmentAct> integrationResponseProcessableCheckQuery;
@@ -209,8 +211,8 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public RequestResult<TransshipmentActDto> save(TransshipmentActDto transshipmentActDto) {
-        String validationMessage = validate(transshipmentActDto);
+    public RequestResult<TransshipmentActDto> save(TransshipmentActDto transshipmentActDto, String userCompanyId) {
+        String validationMessage = validate(transshipmentActDto, userCompanyId);
 
         if (!StringUtils.isBlank(validationMessage)) {
             return RequestResult.buildFailureRequestResult(transshipmentActDto, validationMessage);
@@ -297,7 +299,11 @@ public class TransshipmentActService {
         return RequestResult.buildSuccessRequestResult(saved);
     }
 
-    private String validate(TransshipmentActDto transshipmentAct) {
+    private String validate(TransshipmentActDto transshipmentAct, String userCompanyId) {
+        if (!inspectorPermissionsService.isActMatchForPermissions(transshipmentAct, userCompanyId)) {
+            return "thereAreNoSuitablePermissionsToCreateThisAct";
+        }
+
         if (transshipmentAct.getActType().getActionType() != ActionType.RECEIPT) {
             return null;
         }

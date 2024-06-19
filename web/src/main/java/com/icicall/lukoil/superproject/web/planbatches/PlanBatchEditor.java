@@ -4,10 +4,12 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.components.InspectionResult;
 import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.counterparties.CounterpartyService;
 import com.icicall.lukoil.superproject.application.customcargodeclarations.CustomCargoDeclarationService;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
+import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
@@ -203,6 +205,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final ResourceBundle transportationOrderPlacementBundle;
     final ConsigneeNamingHelper consigneeNamingHelper;
     final User currentUser;
+    final UserService userService;
+    final InspectorPermissionsService inspectorPermissionsService;
     final SalesPlaceService salesPlaceService;
     final TankerloadOrderPositionSorter tankerloadOrderPositionSorter;
     final TransportationOrderHelper transportationOrderHelper;
@@ -330,12 +334,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     @Setter
     ResponsiblePersonDto refineryConfirmationSignatory;
 
+    User userWithEnclosedInfo;
+
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
         previewMode = false;
         previousSalesPlace = planBatch.getSalesPlace();
         isCompleteStatusDisabled = planBatch.getId() != null && isComplete();
+        userWithEnclosedInfo = userService.build(currentUser.getId(), true);
 
         prepareShippingDocumentData(planBatch);
         fillTankerloads();

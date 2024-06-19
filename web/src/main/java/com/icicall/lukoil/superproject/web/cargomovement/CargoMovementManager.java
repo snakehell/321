@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
@@ -334,7 +335,8 @@ public class CargoMovementManager implements Serializable {
                 .map(transshipmentActService::get)
                 .peek(act -> act.setApprovalStatus(approvalStatus))
                 .filter(this::isPassedValidation)
-                .map(transshipmentActService::save)
+                .map(act -> transshipmentActService.save(act,
+                        filters.getCurrentUser().getEnclosedInformation().getCompanyId()))
                 .filter(requestResult -> !CollectionUtils.isEmpty(requestResult.getMessages()))
                 .forEach(this::processValidationMessage);
 
@@ -513,6 +515,7 @@ public class CargoMovementManager implements Serializable {
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser,
+                       UserService userService,
                        ReportDataTypeFilterConverter reportDataTypeFilterConverter,
                        CargoTypeFilterConverter cargoTypeFilterConverter,
                        MaterialTechnicalResourceNodeFilterConverter mtrNodeFilterConverter,
@@ -530,7 +533,7 @@ public class CargoMovementManager implements Serializable {
                        TransshipmentStatusesFilterConverter transshipmentStatusesFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
-            this.currentUser = currentUser;
+            this.currentUser = userService.build(currentUser.getId(), true);
 
             createFilters(reportDataTypeFilterConverter,
                     cargoTypeFilterConverter,
@@ -770,6 +773,7 @@ public class CargoMovementManager implements Serializable {
                     .departurePoint(departurePoint)
                     .destinationPoint(destinationPoint)
                     .username(currentUser.getUsername())
+                    .userCompanyId(currentUser.getEnclosedInformation().getCompanyId())
                     .transshipmentActTypes(transshipmentActTypes)
                     .transferStatuses(transferStatuses)
                     .additionalDocumentTransferStatuses(additionalDocumentsTransferStatuses)
