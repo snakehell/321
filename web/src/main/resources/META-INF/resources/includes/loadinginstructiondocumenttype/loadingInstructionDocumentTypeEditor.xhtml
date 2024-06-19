@@ -1,0 +1,69 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui">
+    <h:form id="loadingInstructionDocumentTypeEditorForm">
+        <i:editor id="editor"
+                  controller="#{loadingInstructionDocumentTypeEditor}"
+                  title="#{applicationBundle['loadingInstructionDocumentTypeOne']}"
+                  editable="#{accessLevels.canWrite()}"
+                  styleClass="container">
+
+            <c:set var="loadingInstructionDocumentType"
+                   value="#{loadingInstructionDocumentTypeEditor.loadingInstructionDocumentType}"/>
+
+            <div class="row">
+                <i:inputText value="#{loadingInstructionDocumentType.id}"
+                             label="#{portalBundle['id']}"
+                             disabled="true"
+                             styleClass="col s12"/>
+            </div>
+
+            <div class="row">
+                <i:inputText value="#{loadingInstructionDocumentType.name}"
+                             label="#{applicationBundle['document']}"
+                             required="true"
+                             styleClass="col s12"/>
+            </div>
+
+            <div class="row">
+                <i:inputText value="#{loadingInstructionDocumentType.defaultCopiesNumber}"
+                             label="#{applicationBundle['defaultCopiesNumber']}"
+                             required="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText value="#{loadingInstructionDocumentType.defaultOriginalsNumber}"
+                             label="#{applicationBundle['defaultOriginalsNumber']}"
+                             required="true"
+                             styleClass="col s12 m3"/>
+
+                <i:inputText id="serialNumber"
+                             value="#{loadingInstructionDocumentType.defaultOrdinalNumber}"
+                             label="#{applicationBundle['serialNumber']}"
+                             required="#{loadingInstructionDocumentType.binding}"
+                             styleClass="col s12 m3">
+                    <f:validateLongRange for="input" minimum="0"/>
+                </i:inputText>
+            </div>
+
+            <div class="row">
+                <i:selectBooleanCheckbox value="#{loadingInstructionDocumentType.binding}"
+                                         label="#{applicationBundle['binding']}"
+                                         styleClass="col s12 m3">
+                    <p:ajax event="change"
+                            process="@this"
+                            update="@this
+                                    loadingInstructionDocumentTypeEditorForm:editor:serialNumber"
+                            partialSubmit="true"/>
+                </i:selectBooleanCheckbox>
+
+                <i:selectBooleanCheckbox value="#{loadingInstructionDocumentType.visible}"
+                                         label="#{applicationBundle['visibility']}"
+                                         styleClass="col s12 m3"/>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

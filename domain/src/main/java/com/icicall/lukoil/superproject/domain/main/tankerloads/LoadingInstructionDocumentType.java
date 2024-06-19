@@ -32,7 +32,7 @@ public class LoadingInstructionDocumentType {
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
     @EqualsAndHashCode.Include
-    UUID id;
+    UUID id = UUID.randomUUID();
 
     /**
      * Название документа.
@@ -67,4 +67,11 @@ public class LoadingInstructionDocumentType {
      */
     @Column(name = "binding", nullable = false)
     boolean binding;
+
+    /**
+     * Признак отображения.
+     * Для возможности не добавлять документы, которые больше не используются.
+     */
+    @Column(name = "visible", nullable = false)
+    boolean visible = true;
 }

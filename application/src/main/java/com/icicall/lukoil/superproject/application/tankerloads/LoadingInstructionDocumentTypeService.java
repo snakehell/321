@@ -1,0 +1,40 @@
+package com.icicall.lukoil.superproject.application.tankerloads;
+
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeSearchCriteria;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class LoadingInstructionDocumentTypeService {
+    LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
+    LoadingInstructionDocumentTypeMapper mapper;
+
+    public List<LoadingInstructionDocumentTypeDto> getReports(
+            LoadingInstructionDocumentTypeSearchCriteria loadingInstructionDocumentTypeSearchCriteria) {
+        return loadingInstructionDocumentTypes.getReports(loadingInstructionDocumentTypeSearchCriteria);
+    }
+
+    public LoadingInstructionDocumentTypeDto get(UUID id) {
+        return mapper.mapToDto(loadingInstructionDocumentTypes.get(id));
+    }
+
+    @Transactional
+    public void remove(UUID id) {
+        loadingInstructionDocumentTypes.remove(id);
+    }
+
+    @Transactional
+    public void save(LoadingInstructionDocumentTypeDto dto) {
+        loadingInstructionDocumentTypes.add(mapper.mapToEntity(dto));
+    }
+}

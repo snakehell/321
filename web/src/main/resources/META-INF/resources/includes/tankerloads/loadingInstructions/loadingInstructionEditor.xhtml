@@ -389,7 +389,7 @@
                                         <f:facet name="header">
                                             <p:commandLink action="#{loadingInstructionEditor.createEmptyDocument()}"
                                                            process="loadingInstructionDocumentsTable"
-                                                           rendered="#{loadingInstructionEditor.allInstructionDocumentTypes.size() gt loadingInstruction.documents.size()}"
+                                                           rendered="#{loadingInstructionEditor.availableDocumentTypesCount gt 0}"
                                                            update="loadingInstructionDocumentsTable"
                                                            partialSubmit="true"
                                                            styleClass="btn-flat"

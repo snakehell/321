@@ -26,7 +26,6 @@ import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionUnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
@@ -100,6 +99,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final UploadDocumentManager uploadDocumentManager;
     final ResourceBundle applicationBundle;
     final ResourceBundle messagesBundle;
+    final LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
 
     @Getter
     TankerloadDto tankerload;
@@ -513,9 +513,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private List<LoadingInstructionDocumentDto> buildLoadingInstructionDocuments() {
-        List<LoadingInstructionDocumentDto> documents = tankerloadService.getAllDocumentTypes()
+        List<LoadingInstructionDocumentDto> documents = loadingInstructionDocumentTypes.getDtosByParameters(true, true)
                 .stream()
-                .filter(LoadingInstructionDocumentTypeDto::isBinding)
                 .map(d -> LoadingInstructionDocumentDto.builder()
                         .id(UUID.randomUUID())
                         .ordinalNumber(d.getDefaultOrdinalNumber())

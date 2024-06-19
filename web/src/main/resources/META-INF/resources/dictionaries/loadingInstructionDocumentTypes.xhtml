@@ -1,0 +1,121 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:p="http://primefaces.org/ui"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/loadinginstructiondocumenttype/loadingInstructionDocumentTypeEditor.xhtml"/>
+
+        <div id="loadingInstructionDocumentTypesContainer"
+             class="container">
+            <h:form id="loadingInstructionDocumentTypesForm">
+                <i:dataComponentWrapper id="loadingInstructionDocumentTypesWrapper"
+                                        searchAction="#{loadingInstructionDocumentTypesManager.update}"
+                                        styleClass="card">
+
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{loadingInstructionDocumentTypesManager.items.size()}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="filters">
+                        <div class="row">
+                            <i:inputText styleClass="col s12 m6 xl12"
+                                         label="#{portalBundle['search']}"
+                                         value="#{loadingInstructionDocumentTypesManager.filters.template}"/>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="loadingInstructionDocumentTypesTable"/>
+                    <p:dataTable id="loadingInstructionDocumentTypesTable"
+                                 value="#{loadingInstructionDocumentTypesManager.items}"
+                                 var="item"
+                                 paginator="true"
+                                 pageLinks="5"
+                                 rows="100"
+                                 paginatorTemplate="#{dataTableBundle['paginatorTemplate']}"
+                                 currentPageReportTemplate="#{dataTableBundle['currentPageReportTemplate']}"
+                                 paginatorAlwaysVisible="false"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i:editorHandle editor="loadingInstructionDocumentTypeEditorForm:editor"
+                                                object="#{loadingInstructionDocumentTypesManager.create()}"
+                                                parentComponent="loadingInstructionDocumentTypesContainer"
+                                                afterSave="#{loadingInstructionDocumentTypesManager.update()}"
+                                                renderAfterSave="loadingInstructionDocumentTypesForm"
+                                                icon="fa fa-plus-circle"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                title="#{portalBundle['add']}"
+                                                styleClass="btn-flat"/>
+                            </f:facet>
+
+                            <i:editorHandle editor="loadingInstructionDocumentTypeEditorForm:editor"
+                                            object="#{loadingInstructionDocumentTypesManager.get(item.id)}"
+                                            parentComponent="loadingInstructionDocumentTypesContainer"
+                                            afterSave="#{loadingInstructionDocumentTypesManager.update}"
+                                            renderAfterSave="loadingInstructionDocumentTypesForm"
+                                            icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                            title="#{portalBundle[(accessLevels.canWrite()) ? 'edit' : 'view']}"
+                                            styleClass="btn-flat"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['document']}"
+                                  styleClass="long-text">
+                            <h:outputText value="#{item.name}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['defaultOriginalsNumber']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.defaultOriginalsNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['defaultCopiesNumber']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.defaultCopiesNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['serialNumber']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.defaultOrdinalNumber}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['binding']}"
+                                  styleClass="image">
+                            <i class="fa fa-check" jsf:rendered="#{item.binding}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['visibility']}"
+                                  styleClass="image">
+                            <i class="fa fa-check" jsf:rendered="#{item.visible}"/>
+                        </p:column>
+
+                        <p:column styleClass="action"
+                                  rendered="#{accessLevels.canDelete()}">
+                            <p:commandLink action="#{loadingInstructionDocumentTypesManager.remove(item)}"
+                                           rendered="#{not item.used}"
+                                           process="@this"
+                                           update="loadingInstructionDocumentTypesTable
+                                                   loadingInstructionDocumentTypesForm:loadingInstructionDocumentTypesWrapper:info"
+                                           styleClass="btn-flat"
+                                           title="#{portalBundle['delete']}">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

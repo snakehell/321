@@ -65,6 +65,7 @@ public class LoadingInstructionEditor {
     final ResponsiblePersonsService responsiblePersonsService;
     final ResourceBundle loadingInstructionsBundle;
     final ResourceBundle messagesBundle;
+    final LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
 
     @Getter
     TankerloadEditor.LoadingInstructionRow row;
@@ -81,6 +82,8 @@ public class LoadingInstructionEditor {
     @Getter
     boolean canDeleteDetails;
     ResponsiblePersonDto oldAddressee;
+    @Getter
+    int availableDocumentTypesCount;
 
     @Getter
     @Setter
@@ -102,12 +105,13 @@ public class LoadingInstructionEditor {
     public void prepare(TankerloadEditor.LoadingInstructionRow row) {
         this.row = row;
         this.loadingInstruction = copyStrategy.copy(row.getLoadingInstruction());
-        this.allInstructionDocumentTypes = getAllDocumentTypes();
+        this.allInstructionDocumentTypes = loadingInstructionDocumentTypes.getDtos();
         opened = true;
         defaultCopiesNumber = null;
         loadingInstruction.sortUnloadPoints();
         unloadPointEditor.close();
 
+        availableDocumentTypesCount = getAllAvailableDocumentTypes().size();
         sortDocuments();
         fillDetails();
         fillOilType();
@@ -356,6 +360,7 @@ public class LoadingInstructionEditor {
     }
 
     public void createEmptyDocument() {
+        availableDocumentTypesCount--;
         getAllAvailableDocumentTypes()
                 .stream()
                 .findFirst()
@@ -371,6 +376,7 @@ public class LoadingInstructionEditor {
     }
 
     public void removeDocument(LoadingInstructionDocumentDto loadingInstructionDocument) {
+        availableDocumentTypesCount++;
         loadingInstruction.getDocuments()
                 .remove(loadingInstructionDocument);
     }
@@ -381,13 +387,9 @@ public class LoadingInstructionEditor {
                 .map(LoadingInstructionDocumentDto::getLoadingInstructionDocumentType)
                 .collect(Collectors.toList());
 
-        List<LoadingInstructionDocumentTypeDto> result = new ArrayList<>(allInstructionDocumentTypes);
-        result.removeAll(existingTypes);
-        return result;
-    }
-
-    private List<LoadingInstructionDocumentTypeDto> getAllDocumentTypes() {
-        return tankerloadService.getAllDocumentTypes();
+        return allInstructionDocumentTypes.stream()
+                .filter(p -> !existingTypes.contains(p) && p.isVisible())
+                .collect(Collectors.toList());
     }
 
     public BigDecimal getTotalQuantity() {
