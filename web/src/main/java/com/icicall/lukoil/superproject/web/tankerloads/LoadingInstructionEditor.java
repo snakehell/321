@@ -80,6 +80,7 @@ public class LoadingInstructionEditor {
     boolean opened;
     @Getter
     boolean canDeleteDetails;
+    ResponsiblePersonDto oldAddressee;
 
     @Getter
     @Setter
@@ -183,35 +184,25 @@ public class LoadingInstructionEditor {
         addressees.addAll(responsiblePersonsService.getAll(ResponsiblePersonsSearchCriteria.builder()
                 .printedFormAuthorities(List.of(PrintedFormAuthority.LOADING_INSTRUCTION_ADDRESSEE))
                 .build()));
-        String message = messagesBundle.getString("addresseeDataWasChanged");
-        boolean isAddresseeChanged = false;
 
-        if (loadingInstruction.getAddressee() != null
-                && !addressees.contains(loadingInstruction.getAddressee())) {
+        if (loadingInstruction.getAddressee() != null && !addressees.contains(loadingInstruction.getAddressee())) {
 
-            loadingInstruction.setAddressee(null);
-            isAddresseeChanged = true;
+            addressees.add(loadingInstruction.getAddressee());
+            oldAddressee = loadingInstruction.getAddressee();
+            ToastAssistant.showInfo(messagesBundle.getString("addresseeDataWasChanged"));
         }
 
         if (loadingInstruction.getAddressee() == null && addressees.size() == 1) {
             loadingInstruction.setAddressee(addressees.get(0));
-
-            if (loadingInstruction.getAddressee() != null) {
-                isAddresseeChanged = true;
-            }
         }
 
         if (loadingInstruction.getAddressee() == null) {
             loadingInstruction.setAddressee(getAddresseeByDefault());
-
-            if (loadingInstruction.getAddressee() != null) {
-                isAddresseeChanged = true;
-            }
         }
+    }
 
-        if (isAddresseeChanged) {
-            ToastAssistant.showInfo(message);
-        }
+    public boolean equalsOldAddressee(ResponsiblePersonDto person) {
+        return Objects.equals(person, oldAddressee);
     }
 
     private ResponsiblePersonDto getAddresseeByDefault() {
