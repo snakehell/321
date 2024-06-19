@@ -11,7 +11,6 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -195,27 +194,10 @@ public class LoadingInstructionEditor {
             oldAddressee = loadingInstruction.getAddressee();
             ToastAssistant.showInfo(messagesBundle.getString("addresseeDataWasChanged"));
         }
-
-        if (loadingInstruction.getAddressee() == null && addressees.size() == 1) {
-            loadingInstruction.setAddressee(addressees.get(0));
-        }
-
-        if (loadingInstruction.getAddressee() == null) {
-            loadingInstruction.setAddressee(getAddresseeByDefault());
-        }
     }
 
     public boolean equalsOldAddressee(ResponsiblePersonDto person) {
         return Objects.equals(person, oldAddressee);
-    }
-
-    private ResponsiblePersonDto getAddresseeByDefault() {
-        return addressees.stream()
-                .filter(a -> a.getAuthorities()
-                        .stream()
-                        .anyMatch(AuthorityDto::getByDefault))
-                .findFirst()
-                .orElse(null);
     }
 
     public void updateAllAvailablePlanBatches() {
