@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.val;
 import org.jooq.Field;
 import org.jooq.Record;
-import org.jooq.Table;
+import org.jooq.Select;
 
 import java.time.YearMonth;
 
@@ -19,15 +19,13 @@ import static org.jooq.impl.DSL.select;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class LastUnloadedTransportationOrdersView {
-    public static final Field<Integer> PLAN_BATCH_ID = field("plan_batch_id", Integer.class);
     public static final Field<Integer> MAX_SERIAL_NUMBER = field("max_serial_number", Integer.class);
     public static final Field<Integer> MAX_CHANGE_NUMBER = field("max_change_number", Integer.class);
     public static final Field<String> TRANSPORTATION_ORDER_TYPE = field("transportation_order_type", String.class);
 
-    public static Table<? extends Record> getLastUnloadedOrdersTable() {
+    public static Select<? extends Record> getLastUnloadedOrder(Field<Integer> planBatchId) {
         val lastUnloadedOrders = select(
                 TRANSPORTATION_ORDERS.ID.as(ID),
-                TRANSPORTATION_ORDERS.PLAN_BATCH_ID.as(PLAN_BATCH_ID),
                 TRANSPORTATION_ORDERS.SHIPPING_PERIOD,
                 TRANSPORTATION_ORDERS.QUANTITY,
                 TRANSPORTATION_ORDERS.NUMBER,
@@ -45,11 +43,11 @@ public class LastUnloadedTransportationOrdersView {
                 TRANSPORTATION_ORDERS.OUTGOING_NUMBER,
                 TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE,
                 TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER)
-                .from(TRANSPORTATION_ORDERS);
+                .from(TRANSPORTATION_ORDERS)
+                .where(TRANSPORTATION_ORDERS.PLAN_BATCH_ID.eq(planBatchId));
 
         return select(
                 lastUnloadedOrders.field(ID),
-                lastUnloadedOrders.field(PLAN_BATCH_ID),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.SHIPPING_PERIOD),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.QUANTITY),
                 lastUnloadedOrders.field(TRANSPORTATION_ORDERS.CREATION_DATE),
@@ -66,13 +64,12 @@ public class LastUnloadedTransportationOrdersView {
                 .where(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.SERIAL_NUMBER)
                         .eq(lastUnloadedOrders.field(MAX_SERIAL_NUMBER))
                         .and(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.CHANGE_NUMBER)
-                                .eq(lastUnloadedOrders.field(MAX_CHANGE_NUMBER))))
-                .asTable();
+                                .eq(lastUnloadedOrders.field(MAX_CHANGE_NUMBER))));
     }
 
     public static TransportationOrderDto buildLastUnloadedTransportationOrderFromRecord(
             Record row,
-            Table<? extends Record> lastUnloadedOrders,
+            Select<? extends Record> lastUnloadedOrders,
             TransportationOrderTypeConverter transportationOrderTypeConverter) {
         var lastTransportationOrderId = row.get(lastUnloadedOrders.field(ID));
 

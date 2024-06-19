@@ -30,6 +30,7 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Result;
+import org.jooq.Select;
 import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,10 +59,9 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSPORTATION_ORDERS;
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesModifiedView.modifiedPlanBatches;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_CHANGE_NUMBER;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.MAX_SERIAL_NUMBER;
-import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.TRANSPORTATION_ORDER_TYPE;
 import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.buildLastUnloadedTransportationOrderFromRecord;
-import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrder;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
@@ -96,7 +96,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     @Override
     public List<PlanBatchOrderPlacementDto> perform(OrderPlacementSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
-        var lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
+        var lastUnloadedOrdersTable = getLastUnloadedOrder(PLAN_BATCHES.ID);
         val cargoTypeConverter = new CargoTypeConverter();
         val planBatchTypeConverter = new PlanBatchTypeConverter();
         val transportationOrderTypeConverter = new TransportationOrderTypeConverter();
@@ -164,7 +164,6 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                 .leftJoin(CONSIGNEE).on(CONSIGNEE.ID.eq(PLAN_BATCHES.CONSIGNEE_ID))
                 .join(CONSIGNOR).on(CONSIGNOR.ID.eq(PLAN_BATCHES.CONSIGNOR_ID))
                 .leftJoin(TARIFF_PAYER).on(TARIFF_PAYER.ID.eq(PLAN_BATCHES.TRANSPORTATION_TARIFF_PAYER_ID))
-                .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
                 .leftJoin(AUTHORITY_DOCUMENTS)
                     .on(AUTHORITY_DOCUMENTS.ID.eq(PLAN_BATCHES.TRANSPORTATION_ORDER_AUTHORITY_DOCUMENT_ID))
@@ -176,6 +175,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                     .on(AUTHORITY_DOCUMENTS_COUNTERPARTIES.AUTHORITY_DOCUMENT_ID.eq(AUTHORITY_DOCUMENTS.ID))
                 .leftJoin(AD_COUNTERPARTIES)
                     .on(AD_COUNTERPARTIES.ID.eq(AUTHORITY_DOCUMENTS_COUNTERPARTIES.COUNTERPARTY_ID))
+                .outerApply(lastUnloadedOrdersTable)
                 .where(buildCondition(searchCriteria, lastUnloadedOrdersTable));
 
         Field<?>[] keys = {
@@ -248,7 +248,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
                                                PlanBatchTypeConverter planBatchTypeConverter,
                                                TransportationOrderTypeConverter transportationOrderTypeConverter,
                                                ReadinessStatusConverter readinessStatusConverter,
-                                               Table<? extends Record> lastUnloadOrders) {
+                                               Select<? extends Record> lastUnloadOrders) {
         Record key = row.getKey();
 
         CargoType cargoType = key.get(availableMtrClasses.field(CARGO_TYPE), cargoTypeConverter);
@@ -351,7 +351,7 @@ public class TransportationOrderPlacementQueryImpl implements TransportationOrde
     }
 
     private Condition buildCondition(OrderPlacementSearchCriteria searchCriteria,
-                                     Table<? extends Record> lastUnloadedOrders) {
+                                     Select<? extends Record> lastUnloadedOrders) {
         Condition condition = PLAN_BATCHES.MARKET.eq(INTERNAL.name());
 
         condition = condition.and(PLAN_BATCHES.CARGO_TYPE.eq(OIL_PRODUCT.name()));

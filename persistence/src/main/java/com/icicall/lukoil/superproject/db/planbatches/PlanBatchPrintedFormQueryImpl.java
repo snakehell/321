@@ -79,8 +79,7 @@ import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralI
 import static com.icicall.lukoil.superproject.db.planbatches.PlanBatchesGeneralInfoView.getDefaultRequestStatus;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
-import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.PLAN_BATCH_ID;
-import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrdersTable;
+import static com.icicall.lukoil.superproject.db.transportationorders.LastUnloadedTransportationOrdersView.getLastUnloadedOrder;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
@@ -116,7 +115,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
         val currentRequestStatus = getCurrentRequestStatus();
         val defaultStatusValues = getDefaultRequestStatus();
-        val lastUnloadedOrdersTable = getLastUnloadedOrdersTable();
+        val lastUnloadedOrdersTable = getLastUnloadedOrder(PLAN_BATCHES.ID);
         val pipeTransportationValues = buildPipeTransportationValues(SHIPPING_DOCUMENTS.ID);
         val currentPaymentAssignmentRequestStatus =
                 buildCurrentRequestStatus(SHIPPING_DOCUMENTS.ID.cast(String.class),
@@ -242,7 +241,6 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                     .on(tankerloadPositionWithMaxDate.field(TANKERLOAD_POSITIONS.TANKERLOAD_ID).eq(TANKERLOADS.ID))
                 .leftJoin(LOADING_INSTRUCTIONS).on(TANKERLOADS.ID.eq(LOADING_INSTRUCTIONS.TANKERLOAD_ID))
                 .leftJoin(UNLOAD_POINTS).on(TANKERLOADS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
-                .leftJoin(lastUnloadedOrdersTable).on(lastUnloadedOrdersTable.field(PLAN_BATCH_ID).eq(PLAN_BATCHES.ID))
                 .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
                 .leftJoin(ROUTES).on(SHIPPING_DOCUMENTS.ROUTE_ID.eq(ROUTES.ID))
                 .leftJoin(CUSTOM_CARGO_DECLARATION_POSITIONS)
@@ -269,6 +267,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                 .outerApply(sumVolumeNetGost)
                 .outerApply(sumVolumeNetGostWhenAstm)
                 .outerApply(tankerName)
+                .outerApply(lastUnloadedOrdersTable)
                 .where(buildCondition(searchCriteria,
                         availableMtrClasses,
                         lastUnloadedOrdersTable,
@@ -404,7 +403,7 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
     private Select<? extends Record> buildTankerloadPositionWithMaxDate() {
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
 
-        return select(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.as(PLAN_BATCH_ID), TANKERLOAD_POSITIONS.TANKERLOAD_ID)
+        return select(TANKERLOAD_POSITIONS.PLAN_BATCH_ID, TANKERLOAD_POSITIONS.TANKERLOAD_ID)
                 .from(TANKERLOAD_POSITIONS)
                 .join(TANKERLOADS)
                 .on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
