@@ -11,6 +11,7 @@ public final class MessageKeys {
     public static final String ALREADY_EXISTS = "alreadyExists";
     public static final String FIELDS_MISMATCHED = "fieldsMismatched";
     public static final String UNPROCESSED_DTO = "unprocessedDto";
+    public static final String NO_NOMINATION_FOR_CARGO_INSPECTION = "thereIsNoNominationForCargoInspection";
     public static final String ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT = "alreadyExistsApprovedTransshipmentAct";
     public static final String UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT = "updateAlreadyExistedTransshipmentAct";
     public static final String SHIPMENT_ALREADY_RECEIVED = "shipmentAlreadyReceived";

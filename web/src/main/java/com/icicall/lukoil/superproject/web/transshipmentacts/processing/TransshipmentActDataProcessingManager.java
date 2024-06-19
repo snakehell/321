@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
@@ -125,6 +126,7 @@ public class TransshipmentActDataProcessingManager {
                                                  CargoMovementService cargoMovementService,
                                                  UploadDocumentEventService uploadDocumentEventService,
                                                  User currentUser,
+                                                 UserService userService,
                                                  TransshipmentActPositionMapper transshipmentActPositionMapper,
                                                  TransshipmentActPositionSavedMapper
                                                              transshipmentActPositionSavedMapper,
@@ -136,7 +138,7 @@ public class TransshipmentActDataProcessingManager {
         this.transshipmentActService = transshipmentActService;
         this.cargoMovementService = cargoMovementService;
         this.uploadDocumentEventService = uploadDocumentEventService;
-        this.currentUser = currentUser;
+        this.currentUser = userService.build(currentUser.getId(), true);
         this.uploadConfigurations = uploadConfigurationService.find(TRANSSHIPMENT_ACT_UPLOADS);
         this.transshipmentActPositionMapper = transshipmentActPositionMapper;
         this.transshipmentActPositionSavedMapper = transshipmentActPositionSavedMapper;
@@ -315,25 +317,48 @@ public class TransshipmentActDataProcessingManager {
                 .map(e -> new UploadAct(e.getKey(), e.getValue(), receiptActs))
                 .sorted(receiptComparator)
                 .peek(data -> {
-                    transshipmentActDataMergeHelper.merge(data, Collections.emptyList());
+                    transshipmentActDataMergeHelper.merge(data,
+                            Collections.emptyList(),
+                            currentUser.getEnclosedInformation().getCompanyId(),
+                            currentUser.getUsername());
                     data.getSaved().forEach(act -> statuses.add(act.getImportStatus()));
                 })
                 .collect(toList());
 
-        Comparator<UploadAct> dispatchComparator = getUploadActComparator(Operation.DISPATCH, enabledFifo);
+        Collection<UploadAct> dispatches = Collections.emptyList();
 
-        final Collection<UploadAct> dispatches = transshipmentActsData.stream()
-                .collect(groupingBy(UploadActGroupKey::buildLoadKey))
-                .entrySet()
-                .stream()
-                .filter(e -> e.getKey().isValid())
-                .map(e -> new UploadAct(e.getKey(), e.getValue(), dispatchActs, receipts))
-                .sorted(dispatchComparator)
-                .peek(data -> {
-                    transshipmentActDataMergeHelper.merge(data, preprocessedPositions);
-                    data.getSaved().forEach(act -> statuses.add(act.getImportStatus()));
-                })
-                .collect(toList());
+        boolean receiptsActDoNotMatchInspectorPermissions = receipts.stream()
+                .anyMatch(uploadAct -> !uploadAct.isActMatchInspectorPermissions());
+
+        if (receiptsActDoNotMatchInspectorPermissions) {
+            receiptActs.cleanActs();
+        } else {
+            Comparator<UploadAct> dispatchComparator = getUploadActComparator(Operation.DISPATCH, enabledFifo);
+
+            dispatches = transshipmentActsData.stream()
+                    .collect(groupingBy(UploadActGroupKey::buildLoadKey))
+                    .entrySet()
+                    .stream()
+                    .filter(e -> e.getKey().isValid())
+                    .map(e -> new UploadAct(e.getKey(), e.getValue(), dispatchActs, receipts))
+                    .sorted(dispatchComparator)
+                    .peek(data -> {
+                        transshipmentActDataMergeHelper.merge(data,
+                                preprocessedPositions,
+                                currentUser.getEnclosedInformation().getCompanyId(),
+                                currentUser.getUsername());
+                        data.getSaved().forEach(act -> statuses.add(act.getImportStatus()));
+                    })
+                    .collect(toList());
+
+            boolean dispatchesActMatchInspectorPermissions = dispatches.stream()
+                    .anyMatch(uploadAct -> !uploadAct.isActMatchInspectorPermissions());
+
+            if (dispatchesActMatchInspectorPermissions) {
+                dispatchActs.cleanActs();
+                receiptActs.cleanActs();
+            }
+        }
 
         UploadResult.CollectionBuilder<UUID> importResultBuilder = UploadResult.collectionBuilder();
 

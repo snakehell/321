@@ -39,6 +39,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.ShipmentsInfoView
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.VEHICLE_NUMBER;
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.calculateDeviation;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CHILD_DOCUMENTS_DATA;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
@@ -58,6 +59,8 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
         val departurePoint = ROUTE_NODES.as("departure_point");
         val destinationPoint = ROUTE_NODES.as("destination_point");
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+        val inspectorPermissions
+                = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
         val receiptInfo = buildReceiptInfo(true);
         val cargoTypeConverter = new CargoTypeConverter();
         val transportationTypeConverter = new TransportationTypeConverter();
@@ -67,6 +70,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
 
         return jooq.create()
                 .withRecursive(availableMtrClasses)
+                .with(inspectorPermissions)
                 .select(SHIPMENTS.ID,
                         SHIPMENTS.TANKER_ID,
                         shipmentConditionsRestriction.field(SHIPMENT_CONDITIONS.ID),
@@ -108,7 +112,10 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                 .leftJoin(receiptInfo)
                     .on(receiptInfo.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
                 .outerApply(tankerName)
-                .where(buildCondition(searchCriteria, availableMtrClasses, receiptValue))
+                .where(buildCondition(searchCriteria,
+                        inspectorPermissions,
+                        availableMtrClasses,
+                        receiptValue))
                 .fetch(r -> {
                     BigDecimal volume = r.get(SHIPMENTS.WEIGHT);
                     BigDecimal remains = volume.subtract(r.get(RECEIPT_VALUE));

@@ -90,13 +90,15 @@ public class TankerloadService {
     }
 
     @Transactional
-    public TankerloadDto save(TankerloadDto tankerload, List<RelatedShipmentDto> relatedShipmentsToSave) {
+    public TankerloadDto save(TankerloadDto tankerload,
+                              List<RelatedShipmentDto> relatedShipmentsToSave,
+                              String userCompanyId) {
         processLoadingInstructions(tankerload);
         processTankerloadPositions(tankerload, relatedShipmentsToSave);
 
         saveUnloadPoints(tankerload.getLoadingInstructions());
         TankerloadDto savedTankerload = tankerloadMapper.mapToDto(saveTankerload(tankerload));
-        saveOutsideActs(relatedShipmentsToSave);
+        saveOutsideActs(relatedShipmentsToSave, userCompanyId);
 
         return savedTankerload;
     }
@@ -184,12 +186,12 @@ public class TankerloadService {
         return tankerloads.add(tankerloadMapper.mapToEntity(tankerload));
     }
 
-    private void saveOutsideActs(List<RelatedShipmentDto> relatedShipmentsToSave) {
+    private void saveOutsideActs(List<RelatedShipmentDto> relatedShipmentsToSave, String userCompanyId) {
         relatedShipmentsToSave.stream()
                 .filter(RelatedShipmentDto::isOnlyOneOutsideAct)
                 .map(RelatedShipmentDto::getTransshipmentAct)
                 .filter(act -> !CollectionUtils.isEmpty(act.getPositions()))
-                .forEach(transshipmentActService::save);
+                .forEach(act -> transshipmentActService.save(act, userCompanyId));
     }
 
     public List<PlanBatchDto> getAllAvailableForAddingPlanBatches(LoadingInstructionDto loadingInstruction) {

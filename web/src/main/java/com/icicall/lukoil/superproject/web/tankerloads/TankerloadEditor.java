@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.web.tankerloads;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
@@ -99,6 +100,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final TransshipmentActTypeService transshipmentActTypeService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
     final UomService uomService;
+    final UserService userService;
     final User user;
     final LoadingInstructionEditor loadingInstructionEditor;
     final UploadDocumentManager uploadDocumentManager;
@@ -142,11 +144,14 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     @Getter
     boolean isReadinessStatusDisabled;
 
+    User userWithEnclosedInformation;
+
     @Override
     public void prepare(TankerloadDto tankerload) {
         this.tankerload = tankerload;
         this.activeTabIndex = 0;
 
+        userWithEnclosedInformation = userService.build(user.getId(), true);
         loadingInstructionEditor.close();
         loadingInstructionsRows.clear();
         uploadDocumentManager.clearUploadDocuments();
@@ -177,7 +182,9 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
         saveRelatedShipments();
         tankerload.setTankerloadComments(tankerloadNotes);
-        TankerloadDto savedTankerload = tankerloadService.save(tankerload, relatedShipmentsToSave);
+        TankerloadDto savedTankerload = tankerloadService.save(tankerload,
+                relatedShipmentsToSave,
+                userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
 
         if (tankerload.getCargoType() == CargoType.OIL_PRODUCT) {
             uploadDocumentManager.saveWithEntityId(savedTankerload.getId());

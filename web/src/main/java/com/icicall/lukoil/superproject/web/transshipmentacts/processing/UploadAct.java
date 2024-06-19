@@ -121,6 +121,14 @@ public class UploadAct {
         foundTransshipmentActs.add(transshipmentAct);
     }
 
+    void markedInspectorPermissionViolation() {
+        savingTransshipmentActs.markedInspectorPermissionViolation();
+    }
+
+    boolean isActMatchInspectorPermissions() {
+        return savingTransshipmentActs.isActMatchInspectorPermissions();
+    }
+
     TransshipmentActSaved addSaved(TransshipmentActSaved saved) {
         return this.saved.stream()
                 .filter(p -> Objects.equals(p.getId(), saved.getId()))

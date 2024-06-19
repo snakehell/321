@@ -30,12 +30,17 @@ import java.util.UUID;
 public class TransshipmentActsDataHolder {
     final Set<TransshipmentAct> acts = new HashSet<>();
     final Map<UUID, ProcessingTransshipment> shipmentAllocations = new HashMap<>();
+    boolean actsMatchInspectorPermissions = true;
 
     public void addAct(TransshipmentAct transshipmentAct) {
         if (transshipmentAct != null) {
             acts.removeIf(a -> Objects.equals(a.getId(), transshipmentAct.getId()));
             acts.add(transshipmentAct);
         }
+    }
+
+    public void cleanActs() {
+        acts.clear();
     }
 
     Collection<TransshipmentAct> getActs() {
@@ -81,6 +86,14 @@ public class TransshipmentActsDataHolder {
         ProcessingTransshipment processingTransshipment = shipmentAllocations.get(shipment.getId());
 
         return processingTransshipment != null && processingTransshipment.containAnyActs(operation, excludeActId);
+    }
+
+    void markedInspectorPermissionViolation() {
+        actsMatchInspectorPermissions = false;
+    }
+
+    boolean isActMatchInspectorPermissions() {
+        return actsMatchInspectorPermissions;
     }
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

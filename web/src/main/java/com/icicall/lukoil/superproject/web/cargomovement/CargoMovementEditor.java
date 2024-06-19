@@ -1,6 +1,8 @@
 package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
+import com.icicall.ideal.portal.spring.core.user.User;
+import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
@@ -97,6 +99,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     final ResourceBundle messagesBundle;
     final ResourceBundle transshipmentActsBundle;
     final ContractService contractService;
+    final User currentUser;
+    final UserService userService;
 
     @Getter
     TransshipmentActDto transshipmentAct;
@@ -179,6 +183,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     @Getter
     @Setter
     ContractDataDto salesContract;
+    User userWithEnclosedInformation;
 
     TransshipmentActPositionEditor positionEditor;
     TransshipmentActValidatorToastResolver toastResolver;
@@ -195,6 +200,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         this.previousStatus = transshipmentAct.getApprovalStatus();
         this.toastResolver = new TransshipmentActEditorValidatorToastResolver(messagesBundle);
         this.hasLinkedDocuments = transshipmentActService.hasLinkedDocuments(transshipmentAct.getId());
+        userWithEnclosedInformation = userService.build(currentUser.getId(), true);
         fillVolumes();
         fillVolumeWeightRecalculationParams();
         calculateVolumeInCustomCargoDeclarations();
@@ -406,7 +412,8 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         saveVolumeWeightRecalculationParams();
         ensureMaterialTechnicalResource();
 
-        RequestResult<TransshipmentActDto> result = transshipmentActService.save(transshipmentAct);
+        RequestResult<TransshipmentActDto> result = transshipmentActService.save(transshipmentAct,
+                userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
 
         result.getMessages()
                 .stream()

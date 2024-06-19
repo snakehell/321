@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.KG;
@@ -32,6 +33,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITI
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
+import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsShipmentInspectorPermissionCondition;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
@@ -85,7 +87,16 @@ class ShipmentsInfoView {
         return coalesce(receiptInfo.field(RECEIPT_VALUE), BigDecimal.ZERO);
     }
 
+    private static Function<Field<String>, Condition> buildContractCondition() {
+        return SHIPMENTS.CONTRACT_NUMBER::equalIgnoreCase;
+    }
+
+    private static Function<Field<UUID>, Condition> buildProducerCondition() {
+        return SHIPMENTS.REFINERY_ID::eq;
+    }
+
     protected static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
+                                              Table<? extends Record> inspectorPermissions,
                                               Table<? extends Record> availableMtrClasses,
                                               Field<BigDecimal> receiptValue) {
         val moveCategoriesForSkip = List.of(Constants.MoveCategories.RESPONSIBLE_STORAGE,
@@ -105,6 +116,17 @@ class ShipmentsInfoView {
 
         condition = condition.and(permittedRouteNodeCondition(searchCriteria.getUsername(),
                 SHIPMENTS.DEPARTURE_STATION_ID, SHIPMENTS.DESTINATION_STATION_ID));
+
+        if (searchCriteria.getUserCompanyId() != null) {
+            condition = condition.and(buildExistsShipmentInspectorPermissionCondition(
+                    inspectorPermissions,
+                    searchCriteria.getCargoType(),
+                    SHIPMENTS.ID,
+                    SHIPMENTS.DESTINATION_STATION_ID,
+                    MATERIAL_TECHNICAL_RESOURCES.ID,
+                    buildProducerCondition(),
+                    buildContractCondition()));
+        }
 
         if (searchCriteria.getCargoType() != null) {
             condition =

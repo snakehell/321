@@ -121,6 +121,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Разрешения инспекторов".
+     */
+    @Bean
+    public Workplace inspectorPermissionsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.inspectorPermissions")
+                .path("/dictionaries/inspectorPermissions.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Таможенные декларации".
      */
     @Bean

@@ -43,6 +43,7 @@ public class CargoMovementSearchCriteria {
     RouteNodeDto departurePoint;
     RouteNodeDto destinationPoint;
     String username;
+    String userCompanyId;
     List<TransshipmentActTypeDto> transshipmentActTypes;
     List<TransferStatus> transferStatuses;
     List<TransferStatus> additionalDocumentTransferStatuses;

@@ -69,6 +69,7 @@ import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActs
 import static com.icicall.lukoil.superproject.db.cargomovement.TransshipmentActsInfoView.getAdditionalDocumentsTransferStatusField;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
 import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionCte;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
@@ -175,6 +176,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
     private List<CargoMovementPrintedFormPosition> getShipments(@NonNull CargoMovementSearchCriteria searchCriteria) {
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+        val inspectorPermissions
+                = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
         val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
         val tankerName = TankerNamesView.getTankerNameByDate(SHIPMENTS.TANKER_ID, SHIPMENTS.SHIPMENT_DATE);
         val receiptInfo = buildReceiptInfo();
@@ -185,6 +188,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
+                .with(inspectorPermissions)
                 .select(SHIPMENTS.ID.as(ID),
                         availableMtrClasses.field(CARGO_TYPE).as(CARGO_TYPE),
                         castNull(String.class).as(POSITION_INTEGRATION_STATUS),
@@ -238,7 +242,10 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .leftJoin(receiptInfo)
                     .on(receiptInfo.field(SHIPMENT_ID).eq(SHIPMENTS.ID))
                 .outerApply(tankerName)
-                .where(ShipmentsInfoView.buildCondition(searchCriteria, availableMtrClasses, receiptValue));
+                .where(ShipmentsInfoView.buildCondition(searchCriteria,
+                        inspectorPermissions,
+                        availableMtrClasses,
+                        receiptValue));
 
         return query.fetch(row -> convert(row, cargoTypeConverter, transferStatusConverter));
     }
@@ -247,6 +254,8 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
             @NonNull CargoMovementSearchCriteria searchCriteria) {
 
         val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
+        val inspectorPermissions
+                = buildInspectorPermissionCte(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
         val shipmentConditionsRestriction = buildShipmentRestriction(searchCriteria.getUsername());
 
         val currentRequestStatus = buildIntegrationRequestStatuses();
@@ -281,6 +290,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
 
         var query = jooq.create()
                 .withRecursive(availableMtrClasses)
+                .with(inspectorPermissions)
                 .select(TRANSSHIPMENT_ACTS.ID.as(ID),
                         availableMtrClasses.field(CARGO_TYPE).as(CARGO_TYPE),
                         positionIntegrationStatus.as(POSITION_INTEGRATION_STATUS),
@@ -373,6 +383,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                 .outerApply(shipmentTankerName)
                 .outerApply(additionalDocumentsRequestStatus)
                 .where(buildCondition(searchCriteria,
+                        inspectorPermissions,
                         availableMtrClasses,
                         defaultStatusValues.field(STATUS),
                         buildShipmentsContractNumberCondition(),
@@ -391,7 +402,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
      * и для отчета в рм Движение грузов. Возвращаемая функция создает необходимый
      * condition с участием отформатированной для likeIgnoreCase строки pattern.
      */
-    private Function<String, Condition> buildShipmentsContractNumberCondition() {
+    private Function<Field<String>, Condition> buildShipmentsContractNumberCondition() {
         return pattern -> exists(selectOne()
                 .from(SHIPMENTS)
                 .join(TRANSSHIPMENT_ACT_POSITIONS)

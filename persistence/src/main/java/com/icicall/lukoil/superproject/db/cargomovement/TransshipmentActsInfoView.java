@@ -46,6 +46,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.Tables.UOMS;
 import static com.icicall.lukoil.superproject.db.cargomovement.ChildDocumentsUtils.buildChildDocumentsDataField;
 import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
+import static com.icicall.lukoil.superproject.db.views.InspectorPermissionCondition.buildExistsTransshipmentInspectorPermissionCondition;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.INTEGRATION_VERSION;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
 import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
@@ -54,6 +55,7 @@ import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
 import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static org.jooq.impl.DSL.boolAnd;
+import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -113,9 +115,10 @@ class TransshipmentActsInfoView {
     }
 
     protected static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
+                                              Table<? extends Record> inspectorPermissions,
                                               Table<? extends Record> availableMtrClasses,
                                               Field<String> defaultStatus,
-                                              Function<String, Condition> shipmentsContractConditionBuilder,
+                                              Function<Field<String>, Condition> shipmentsContractConditionBuilder,
                                               Field<String> currentRequestStatus,
                                               Field<String> additionalDocumentsTransferStatus,
                                               Field<Boolean> deleted,
@@ -123,6 +126,16 @@ class TransshipmentActsInfoView {
                                               Field<BigDecimal> actVolume,
                                               Field<BigDecimal> shippedVolume) {
         Condition condition = buildReportDataTypeCondition(searchCriteria.getReportDataType());
+
+        if (searchCriteria.getUserCompanyId() != null) {
+            condition = condition.and(buildExistsTransshipmentInspectorPermissionCondition(
+                    inspectorPermissions,
+                    searchCriteria.getCargoType(),
+                    TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID,
+                    MATERIAL_TECHNICAL_RESOURCES.ID,
+                    buildProducerCondition(),
+                    shipmentsContractConditionBuilder));
+        }
 
         if (searchCriteria.getCargoType() != null) {
             condition =
@@ -174,7 +187,7 @@ class TransshipmentActsInfoView {
         if (searchCriteria.getContractNumberTemplate() != null) {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getContractNumberTemplate());
 
-            condition = condition.and(shipmentsContractConditionBuilder.apply(pattern));
+            condition = condition.and(shipmentsContractConditionBuilder.apply(cast(pattern, String.class)));
         }
 
         if (searchCriteria.getSinceDate() != null) {
@@ -500,6 +513,20 @@ class TransshipmentActsInfoView {
     protected static Field<String> getAdditionalDocumentsTransferStatusField(Table<? extends Record> requestStatuses) {
         return when(requestStatuses.field(INTEGRATION_VERSION).isNotNull(), requestStatuses.field(STATUS))
                 .otherwise(inline(TransferStatus.UNAVAILABLE.name()));
+    }
+
+    private static Function<Field<UUID>, Condition> buildProducerCondition() {
+        return producerId -> exists(selectOne()
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .leftJoin(SHIPMENTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.eq(SHIPMENTS.ID))
+                .leftJoin(PLAN_BATCHES)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(INVENTORY_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(coalesce(SHIPMENTS.REFINERY_ID, INVENTORY_POSITIONS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID)
+                                .eq(producerId))));
     }
 
     protected static Table<? extends Record> buildDefaultTransferStatusValues() {
