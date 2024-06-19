@@ -236,6 +236,7 @@
                         <f:selectItem itemLabel=""/>
                         <f:selectItems value="#{loadingInstructionEditor.addressees}"
                                        var="addressee"
+                                       itemDisabled="#{loadingInstructionEditor.equalsOldAddressee(addressee)}"
                                        itemLabel="#{addressee.englishNameWithReferName}#{empty addressee.englishNameWithReferName ? '' : '/'}#{addressee.formattedNameStartingWithNameInitial}"/>
                         <p:ajax event="change"
                                 process="@this"
