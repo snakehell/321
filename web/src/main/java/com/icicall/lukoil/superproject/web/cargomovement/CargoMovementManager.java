@@ -135,6 +135,13 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void update() {
+        String validateMessage = filters.validateFilters();
+
+        if (!StringUtils.isBlank(validateMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(validateMessage));
+            return;
+        }
+
         items = cargoMovementService.getReports(filters.toSearchCriteria());
 
         allSelected = false;
@@ -377,6 +384,13 @@ public class CargoMovementManager implements Serializable {
     }
 
     public void prepareReport() {
+        String validateMessage = filters.validateFilters();
+
+        if (!StringUtils.isBlank(validateMessage)) {
+            ToastAssistant.showError(messagesBundle.getString(validateMessage));
+            return;
+        }
+
         printedForm = cargoMovementService.getPrintedForms(filters.toSearchCriteria());
 
         if (CollectionUtils.isEmpty(printedForm.getPositions())) {
@@ -727,6 +741,14 @@ public class CargoMovementManager implements Serializable {
         private void updateFilterValues() {
             tanker = workplaceSettings.getFilterValue(tankerFilter)
                     .orElse(null);
+        }
+
+        String validateFilters() {
+            if (cargoType == null) {
+                return "needChooseCargoType";
+            }
+
+            return null;
         }
 
         public CargoMovementSearchCriteria toSearchCriteria() {
