@@ -97,6 +97,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
                         e.getKey().getCode(),
                         allPositionsByExternalCodes.getOrDefault(e.getKey().getCode(), Collections.emptyList()),
                         e.getValue()))
+                .filter(a -> !a.getPositions().isEmpty())
                 .collect(Collectors.toList());
     }
 
