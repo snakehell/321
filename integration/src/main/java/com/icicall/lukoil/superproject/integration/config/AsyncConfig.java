@@ -15,6 +15,16 @@ public class AsyncConfig {
     }
 
     @Bean
+    public Executor paymentAssignmentExportExecutor() {
+        return Executors.newSingleThreadExecutor();
+    }
+
+    @Bean
+    public Executor routeTelegramExportExecutor() {
+        return Executors.newSingleThreadExecutor();
+    }
+
+    @Bean
     public Executor reconciliationExportExecutor() {
         return Executors.newSingleThreadExecutor();
     }

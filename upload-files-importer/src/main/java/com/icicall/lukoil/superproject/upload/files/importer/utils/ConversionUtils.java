@@ -9,6 +9,7 @@ import org.springframework.util.StringUtils;
 import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
@@ -59,6 +60,10 @@ public class ConversionUtils {
         return code.replaceAll("^[0]+", "");
     }
 
+    public UploadDocumentDto convertToUploadDocument(@NotNull String text) {
+        return convertToUploadDocument(text, StandardCharsets.UTF_8);
+    }
+
     public UploadDocumentDto convertToUploadDocument(@NotNull String text, @NotNull Charset charset) {
         UploadDocumentHeaderDto uploadDocumentHeaderDto = UploadDocumentHeaderDto.builder()
                 .id(UUID.randomUUID())
@@ -93,5 +98,14 @@ public class ConversionUtils {
 
     private LocalDate tryExcelDateParse(String date) {
         return LocalDate.parse(date);
+    }
+
+    public String cleanUp(String source) {
+        if (StringUtils.hasText(source)) {
+            return source.strip()
+                    .replaceAll("\u0000", "");
+        } else {
+            return null;
+        }
     }
 }

@@ -8,10 +8,20 @@ import com.icicall.ideal.portal.spring.core.mailings.MailingConfigProperty;
 import com.icicall.ideal.portal.spring.core.mailings.MailingConfigPropertyHolder;
 import com.icicall.ideal.portal.spring.core.mailings.MailingNotificationProperties;
 import com.icicall.ideal.portal.spring.core.mailings.MailingService;
+import com.icicall.ideal.portal.spring.core.user.UserRepresentationService;
+import com.icicall.lukoil.superproject.web.mailings.ProducerMailingNotificationProcessor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.PAYMENT_ASSIGNMENT_RECEIVED;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.PAYMENT_ASSIGNMENT_RECEIVED_SUBJECT;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.PAYMENT_ASSIGNMENT_TARIFF_CHANGED;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.PAYMENT_ASSIGNMENT_TARIFF_CHANGED_SUBJECT;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_CORRECTION_RECEIVED;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_CORRECTION_RECEIVED_SUBJECT;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIVED;
+import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.ROUTE_TELEGRAM_RECEIVED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TANKER_UPDATED_SUBJECT;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSHIPMENT_ACTS_FILE_UPLOAD;
@@ -53,6 +63,42 @@ public class MailingConfig {
     }
 
     @Bean
+    MailingConfigProperty paymentAssignmentReceivedEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(PAYMENT_ASSIGNMENT_RECEIVED)
+                .subject(PAYMENT_ASSIGNMENT_RECEIVED_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/paymentAssignmentReceived.ftl")
+                .build();
+    }
+
+    @Bean
+    MailingConfigProperty routeTelegramReceivedEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(ROUTE_TELEGRAM_RECEIVED)
+                .subject(ROUTE_TELEGRAM_RECEIVED_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/routeTelegramReceived.ftl")
+                .build();
+    }
+
+    @Bean
+    MailingConfigProperty paymentAssignmentTariffChangedEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(PAYMENT_ASSIGNMENT_TARIFF_CHANGED)
+                .subject(PAYMENT_ASSIGNMENT_TARIFF_CHANGED_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/paymentAssignmentTariffChanged.ftl")
+                .build();
+    }
+
+    @Bean
+    MailingConfigProperty routeTelegramCorrectionReceivedEvent() {
+        return MailingConfigProperty.builder()
+                .notifyType(ROUTE_TELEGRAM_CORRECTION_RECEIVED)
+                .subject(ROUTE_TELEGRAM_CORRECTION_RECEIVED_SUBJECT)
+                .ftlTemplatePath("/META-INF/resources/templates/ftl/routeTelegramCorrectionReceived.ftl")
+                .build();
+    }
+
+    @Bean
     public MailingNotificationProcessor defaultMailingNotificationProcessor(
             MailingService mailingService,
             TemplatingEngine templatingEngine,
@@ -66,5 +112,22 @@ public class MailingConfig {
                 mailingConfigPropertyHolder,
                 mailingNotificationPublisher
         );
+    }
+
+    @Bean
+    public MailingNotificationProcessor producerMailingNotificationProcessor(
+            MailingService mailingService,
+            TemplatingEngine templatingEngine,
+            MailingNotificationProperties mailingNotificationProperties,
+            MailingConfigPropertyHolder mailingConfigPropertyHolder,
+            MailingNotificationPublisher mailingNotificationPublisher,
+            UserRepresentationService userRepresentationService) {
+        return new ProducerMailingNotificationProcessor(
+                mailingService,
+                templatingEngine,
+                mailingNotificationProperties,
+                mailingConfigPropertyHolder,
+                mailingNotificationPublisher,
+                userRepresentationService);
     }
 }

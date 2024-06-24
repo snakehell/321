@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventStatus;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
+import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
 import com.icicall.lukoil.superproject.web.converters.DataTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.StringFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.UploadDocumentEventStatusesFilterConverter;
@@ -128,7 +129,7 @@ public class FilesLoadingManager {
         if (dto != null) {
             UploadDocumentEventDto actual = uploadDocumentEventService.get(dto.getId());
             if (isReimportAvailable(actual)) {
-                uploadDocumentImporter.reimportData(dto);
+                uploadDocumentImporter.reimportData(dto, UploadDocumentImportProcessingConfig.importQuietly());
             } else {
                 ToastAssistant.showInfo(portalBundle.getString("operationFailedError"));
             }

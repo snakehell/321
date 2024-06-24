@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.upload.files.importer.paymentdocuments;
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status.Builder;
-import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.PaymentAssignmentDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentDocument;
@@ -10,11 +9,10 @@ import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUti
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.context.ApplicationEventPublisher;
+import lombok.val;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Optional;
@@ -27,7 +25,6 @@ import java.util.regex.Pattern;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PaymentDocumentMergeStrategy
         implements DtoMergeStrategy<Collection<PaymentAssignmentDocumentDto>, PaymentDocumentsData> {
-    ApplicationEventPublisher publisher;
     DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
     @Override
@@ -36,12 +33,13 @@ public class PaymentDocumentMergeStrategy
                       Builder<PaymentDocumentsData> status) {
         dto.forEach(paymentAssignmentDocumentDto -> {
             PaymentDocument paymentDocument = entity.find(paymentAssignmentDocumentDto);
-            map(paymentDocument, paymentAssignmentDocumentDto, status);
+            map(paymentDocument, paymentAssignmentDocumentDto, entity, status);
         });
     }
 
     private void map(PaymentDocument paymentDocument,
                      PaymentAssignmentDocumentDto dto,
+                     PaymentDocumentsData entity,
                      Builder<PaymentDocumentsData> status) {
         if (StringUtils.hasText(dto.getText())) {
             //TODO: refactor
@@ -54,9 +52,11 @@ public class PaymentDocumentMergeStrategy
                     paymentDocument::setDocumentPostfix);
 
             UploadDocumentDto document = buildUploadDocument(dto.getText(), buildFileName(paymentDocument));
-            publisher.publishEvent(new SaveUploadedFileEvent(document));
+            entity.addUploadDocument(document);
 
             paymentDocument.setDocumentHeaderId(document.getHeader().getId());
+
+            dto.setText(ConversionUtils.cleanUp(dto.getText()));
         } else {
             paymentDocument.setDocumentType(dto.getDocumentType());
 
@@ -82,13 +82,15 @@ public class PaymentDocumentMergeStrategy
     }
 
     private String buildFileName(PaymentDocument paymentDocument) {
-        return String.format("%s_%s.txt",
-                paymentDocument.getPaymentAssignmentNumber(),
-                paymentDocument.getDocumentPostfix());
+        val paymentAssignmentNumber = StringUtils.hasText(paymentDocument.getPaymentAssignmentNumber())
+                ? paymentDocument.getPaymentAssignmentNumber()
+                : paymentDocument.getShippingDocument().getPaymentAssignmentNumber();
+
+        return String.format("%s_%s.txt", paymentAssignmentNumber, paymentDocument.getDocumentPostfix());
     }
 
     private UploadDocumentDto buildUploadDocument(String text, String fileName) {
-        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text, StandardCharsets.UTF_8);
+        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text);
         uploadDocument.getHeader().setFileName(fileName);
 
         return uploadDocument;

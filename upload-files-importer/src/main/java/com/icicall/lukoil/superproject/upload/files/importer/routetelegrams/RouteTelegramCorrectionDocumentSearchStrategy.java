@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
 import java.time.Year;
@@ -20,6 +21,7 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.SHIPPING_DOCUMENT__NOT_IN_VALID_STATUS;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
 
@@ -48,14 +50,27 @@ public class RouteTelegramCorrectionDocumentSearchStrategy implements
             return shippingDocumentService.find(searchCriteria);
         });
 
-        if (found.isPresent()) {
-            return new RouteTelegramCorrectionDocumentsData(found.get());
+        if (found.isEmpty()) {
+            status.addValidationError(RouteTelegramCorrectionDocumentDto.Fields.number,
+                    format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
+                            routeTelegramNumber.map(RouteTelegramData::getNumber).orElse(null)));
+            return null;
         }
 
-        status.addValidationError(RouteTelegramCorrectionDocumentDto.Fields.number,
-                format(filesImporterMessagesBundle.getString(UNKNOWN_OBJECT_CODE),
-                        routeTelegramNumber.map(RouteTelegramData::getNumber).orElse(null)));
-        return null;
+        ShippingDocument shippingDocument = found.get();
+
+        if (CollectionUtils.isEmpty(shippingDocument.getServices())
+                || StringUtils.isBlank(shippingDocument.getPaymentAssignmentNumber())
+                || shippingDocument.getPaymentAssignmentDate() == null
+                || StringUtils.isBlank(shippingDocument.getRouteTelegramNumber())
+                || shippingDocument.getRouteTelegramDate() == null) {
+            status.addValidationError(RouteTelegramCorrectionDocumentDto.Fields.number,
+                    format(filesImporterMessagesBundle.getString(SHIPPING_DOCUMENT__NOT_IN_VALID_STATUS),
+                            shippingDocument.getExternalCode()));
+            return null;
+        }
+
+        return new RouteTelegramCorrectionDocumentsData(found.get());
     }
 
     @Getter(AccessLevel.PRIVATE)

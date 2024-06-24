@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.domain.main.uploads.ProcessingStatus;
 import com.icicall.lukoil.superproject.domain.main.uploads.UploadDocumentEvent;
 import com.icicall.lukoil.superproject.parser.FileType;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
+import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -51,25 +52,28 @@ public class UploadDocumentImporter {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T extends UploadDocumentContentDto> Collection<UploadResult.Message> importData(
             UploadDocumentEventDto uploadDocumentEventDto,
-            byte[] content) {
+            byte[] content,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
 
         List<UploadConfigurationDto<T>> uploadConfigurations =
                 uploadConfigurationService.find(uploadDocumentEventDto.getDataType());
 
-        return doImport(uploadDocumentEventDto, uploadConfigurations, content);
+        return doImport(uploadDocumentEventDto, uploadConfigurations, content, importProcessingConfig);
     }
 
     @Transactional
     public <T extends UploadDocumentContentDto> Collection<UploadResult.Message> importData(
             UploadDocumentEventDto uploadDocumentEventDto,
             Collection<UploadConfigurationDto<T>> uploadConfigurations,
-            byte[] content) {
-        return doImport(uploadDocumentEventDto, uploadConfigurations, content);
+            byte[] content,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
+        return doImport(uploadDocumentEventDto, uploadConfigurations, content, importProcessingConfig);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public <T extends UploadDocumentContentDto> Collection<UploadResult.Message> reimportData(
-            UploadDocumentEventDto uploadDocumentEventDto) {
+            UploadDocumentEventDto uploadDocumentEventDto,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
 
         log.debug("Try to reimport upload document {}, event {}",
                 uploadDocumentEventDto.getFileName(),
@@ -95,13 +99,14 @@ public class UploadDocumentImporter {
             uploadData = uploadDocumentEventService.getFileContentToProcess(uploadDocumentEventDto.getId());
         }
 
-        return doReimport(uploadDocumentEventDto, uploadData);
+        return doReimport(uploadDocumentEventDto, uploadData, importProcessingConfig);
     }
 
     private <T extends UploadDocumentContentDto> Collection<UploadResult.Message> doImport(
             UploadDocumentEventDto uploadDocumentEventDto,
             Collection<UploadConfigurationDto<T>> uploadConfigurations,
-            byte[] content) {
+            byte[] content,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
         UploadResult<Collection<T>> parsingResult =
                 parser.process(uploadDocumentEventDto, uploadConfigurations, content);
 
@@ -112,7 +117,10 @@ public class UploadDocumentImporter {
         if (parsingResult.hasErrors()) {
             uploadDocumentEventDto.setStatus(UploadDocumentEventStatus.PARSING_ERROR);
         } else {
-            importResults = importer.process(parsingResult.getObject(), uploadDocumentEventDto.getDataType());
+            importResults = importer.process(parsingResult.getObject(),
+                    uploadDocumentEventDto.getDataType(),
+                    uploadDocumentEventDto.getFileName(),
+                    importProcessingConfig);
             importResults.forEach(r -> messages.addAll(r.getMessages()));
 
             uploadDocumentEventDto.setStatus(resolveProcessingStatus(importResults));
@@ -133,8 +141,12 @@ public class UploadDocumentImporter {
 
     private <T extends UploadDocumentContentDto> Collection<UploadResult.Message> doReimport(
             UploadDocumentEventDto uploadDocumentEventDto,
-            Collection<? extends UploadDocumentContentDto> data) {
-        Collection<UploadResult<UUID>> importResults = importer.process(data, uploadDocumentEventDto.getDataType());
+            Collection<? extends UploadDocumentContentDto> data,
+            UploadDocumentImportProcessingConfig importProcessingConfig) {
+        Collection<UploadResult<UUID>> importResults = importer.process(data,
+                uploadDocumentEventDto.getDataType(),
+                uploadDocumentEventDto.getFileName(),
+                importProcessingConfig);
         Collection<UploadResult.Message> messages = new ArrayList<>();
         importResults.forEach(r -> messages.addAll(r.getMessages()));
 

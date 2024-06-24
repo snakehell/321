@@ -1,0 +1,93 @@
+package com.icicall.lukoil.superproject.db.shippingdocuments;
+
+import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentsToExportPaymentAssignmentsQuery;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
+import com.icicall.lukoil.superproject.common.uploads.DataType;
+import com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventStatus;
+import com.icicall.lukoil.superproject.common.uploads.ShippingDocumentEventType;
+import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.DocumentText;
+import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.jooq.Condition;
+import org.jooq.Record;
+import org.jooq.SelectConditionStep;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_INTEGRATION_REQUEST_STATUSES;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_EVENTS;
+import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENT_TEXTS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.STATUS;
+import static com.icicall.lukoil.superproject.db.views.IntegrationRequestStatusViews.buildCurrentRequestStatus;
+import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.notExists;
+import static org.jooq.impl.DSL.select;
+
+@Repository
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ShippingDocumentsToExportPaymentAssignmentsQueryImpl
+        implements ShippingDocumentsToExportPaymentAssignmentsQuery {
+    Jooq jooq;
+
+    @Override
+    public List<ShippingDocument> perform(LocalDate since, LocalDate till) {
+        final var currentPlanBatchRequestStatus =
+                buildCurrentRequestStatus(PLAN_BATCHES.ID.cast(String.class),
+                        PLAN_BATCHES.INTEGRATION_VERSION,
+                        PLAN_BATCH_INTEGRATION_REQUEST_STATUSES,
+                        DataFlow.PLAN_BATCHES);
+
+        Condition condition = SHIPPING_DOCUMENTS.DELETED.isFalse()
+                .and(SHIPPING_DOCUMENTS.EXTERNAL_CODE.isNotNull())
+                .and(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER.isNotNull())
+                .and(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE.isNotNull())
+                .and(PLAN_BATCHES.DELETED.isFalse())
+                .and(currentPlanBatchRequestStatus.field(STATUS).eq(TransferStatus.SUCCESS.name()))
+                .and(notExists(buildShippingDocumentEventCondition()))
+                .and(exists(buildPaymentDocumentCondition()));
+
+        if (since != null) {
+            condition = condition.and(SHIPPING_DOCUMENTS.SHIPPING_PERIOD.ge(since));
+        }
+        if (till != null) {
+            condition = condition.and(SHIPPING_DOCUMENTS.SHIPPING_PERIOD.le(till));
+        }
+
+        final var query = jooq.create()
+                .select(SHIPPING_DOCUMENTS.asterisk())
+                .from(SHIPPING_DOCUMENTS)
+                .join(PLAN_BATCHES).on(SHIPPING_DOCUMENTS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .crossApply(currentPlanBatchRequestStatus)
+                .where(condition);
+        return jooq.fetch(query, ShippingDocument.class);
+    }
+
+    private SelectConditionStep<Record> buildShippingDocumentEventCondition() {
+        return select()
+                .from(SHIPPING_DOCUMENT_EVENTS)
+                .where(SHIPPING_DOCUMENTS.EXTERNAL_CODE.eq(SHIPPING_DOCUMENT_EVENTS.SHIPPING_DOCUMENT_EXTERNAL_CODE)
+                        .and(SHIPPING_DOCUMENT_EVENTS.EVENT_TYPE
+                                .eq(ShippingDocumentEventType.INTEGRATION_REQUEST.name()))
+                        .and(SHIPPING_DOCUMENT_EVENTS.DATA_TYPE.eq(DataType.TN_PAYMENT_DOCUMENT.name()))
+                        .and(SHIPPING_DOCUMENT_EVENTS.EVENT_STATUS.eq(ShippingDocumentEventStatus.ACTIVE.name())));
+    }
+
+    private SelectConditionStep<Record> buildPaymentDocumentCondition() {
+        return select()
+                .from(SHIPPING_DOCUMENT_TEXTS)
+                .where(SHIPPING_DOCUMENTS.ID.eq(SHIPPING_DOCUMENT_TEXTS.SHIPPING_DOCUMENT_ID)
+                        .and(SHIPPING_DOCUMENT_TEXTS.DOCUMENT_HEADER_ID.isNotNull())
+                        .and(SHIPPING_DOCUMENT_TEXTS.TYPE.eq(DocumentText.Type.PAYMENT_ASSIGNMENT.name())));
+    }
+}

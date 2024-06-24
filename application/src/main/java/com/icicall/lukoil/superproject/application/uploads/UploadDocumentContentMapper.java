@@ -44,6 +44,8 @@ import static com.icicall.lukoil.superproject.application.uploads.UploadDocument
 public abstract class UploadDocumentContentMapper {
 
     @Mapping(target = "processingStatus", source = "processingStatus.status")
+    @Mapping(target = "fileName", source = "uploadDocumentEvent.fileName")
+    @Mapping(target = "uploadDocumentHeaderId", source = "uploadDocumentEvent.uploadDocumentHeaderId")
     @SubclassMapping(source = TnServicePayment.class, target = ServicePaymentDto.class)
     @SubclassMapping(source = TnOrder.class, target = OrderDto.class)
     @SubclassMapping(source = TnPaymentAssignmentDocument.class, target = PaymentAssignmentDocumentDto.class)

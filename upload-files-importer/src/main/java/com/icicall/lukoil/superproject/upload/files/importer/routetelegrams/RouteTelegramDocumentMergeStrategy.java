@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.upload.files.importer.routetelegrams;
 
 import com.icicall.ideal.integrator.importer.api.DtoMergeStrategy;
 import com.icicall.ideal.integrator.importer.api.Status.Builder;
-import com.icicall.lukoil.superproject.application.uploads.SaveUploadedFileEvent;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.tn.RouteTelegramDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.RouteTelegramDocument;
@@ -10,11 +9,9 @@ import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUti
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 
@@ -23,7 +20,6 @@ import java.util.Collection;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RouteTelegramDocumentMergeStrategy
         implements DtoMergeStrategy<Collection<RouteTelegramDocumentDto>, RouteTelegramDocumentsData> {
-    ApplicationEventPublisher publisher;
     DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
     @Override
@@ -32,20 +28,23 @@ public class RouteTelegramDocumentMergeStrategy
                       Builder<RouteTelegramDocumentsData> status) {
         dto.forEach(routeTelegramDocumentDto -> {
             RouteTelegramDocument routeTelegramDocument = entity.find(routeTelegramDocumentDto);
-            map(routeTelegramDocument, routeTelegramDocumentDto, status);
+            map(routeTelegramDocument, routeTelegramDocumentDto, entity, status);
         });
     }
 
     private void map(RouteTelegramDocument routeTelegramDocument,
                      RouteTelegramDocumentDto dto,
+                     RouteTelegramDocumentsData entity,
                      Builder<RouteTelegramDocumentsData> status) {
         if (StringUtils.hasText(dto.getText())) {
             UploadDocumentDto document = buildUploadDocument(dto.getText(), buildFileName(routeTelegramDocument));
-            publisher.publishEvent(new SaveUploadedFileEvent(document));
+            entity.addUploadDocument(document);
 
             routeTelegramDocument.setDocumentHeaderId(document.getHeader().getId());
             routeTelegramDocument.setRouteTelegramNumber(
                     routeTelegramDocument.getShippingDocument().getRouteTelegramNumber());
+
+            dto.setText(ConversionUtils.cleanUp(dto.getText()));
         } else {
             routeTelegramDocument.setDocumentType(dto.getDocumentType());
             routeTelegramDocument.setDocumentField(dto.getDocumentField());
@@ -64,7 +63,7 @@ public class RouteTelegramDocumentMergeStrategy
     }
 
     private UploadDocumentDto buildUploadDocument(String text, String fileName) {
-        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text, StandardCharsets.UTF_8);
+        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text);
         uploadDocument.getHeader().setFileName(fileName);
 
         return uploadDocument;

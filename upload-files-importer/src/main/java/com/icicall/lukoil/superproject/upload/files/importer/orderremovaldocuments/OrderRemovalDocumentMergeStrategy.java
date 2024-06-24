@@ -14,7 +14,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Collection;
 
@@ -30,8 +29,8 @@ public class OrderRemovalDocumentMergeStrategy implements
                       OrderRemovalDocumentsData entity,
                       Builder<OrderRemovalDocumentsData> status) {
         dto.forEach(documentDto -> {
-            OrderRemovalDocument routeTelegramDocument = entity.find(documentDto);
-            map(routeTelegramDocument, documentDto, status);
+            OrderRemovalDocument orderRemovalDocument = entity.find(documentDto);
+            map(orderRemovalDocument, documentDto, status);
         });
     }
 
@@ -39,30 +38,20 @@ public class OrderRemovalDocumentMergeStrategy implements
                      OrderRemovalDocumentDto dto,
                      Builder<OrderRemovalDocumentsData> status) {
         if (StringUtils.hasText(dto.getText())) {
-            String fileName = buildFileName(
-                    orderRemovalDocument.getShippingDocument().getPaymentAssignmentNumber(), dto.getNumber());
+            String fileName = dto.getFileName();
             UploadDocumentDto document = buildUploadDocument(dto.getText(), fileName);
             publisher.publishEvent(new SaveUploadedFileEvent(document));
 
             orderRemovalDocument.setDocumentHeaderId(document.getHeader().getId());
             orderRemovalDocument.setNumber(dto.getNumber());
             orderRemovalDocument.setModifiedDate(LocalDate.now());
-        }
-    }
 
-    private String buildFileName(String paymentAssignmentNumber, String orderNumber) {
-        String fileName;
-        if (StringUtils.hasText(paymentAssignmentNumber)) {
-            fileName = paymentAssignmentNumber;
-        } else {
-            fileName = orderNumber;
+            dto.setText(ConversionUtils.cleanUp(dto.getText()));
         }
-
-        return fileName + "_REMOV.txt";
     }
 
     private UploadDocumentDto buildUploadDocument(String text, String fileName) {
-        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text, StandardCharsets.UTF_8);
+        UploadDocumentDto uploadDocument = ConversionUtils.convertToUploadDocument(text);
         uploadDocument.getHeader().setFileName(fileName);
 
         return uploadDocument;

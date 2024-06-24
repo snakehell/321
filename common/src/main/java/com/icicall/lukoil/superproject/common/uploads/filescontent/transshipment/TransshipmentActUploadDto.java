@@ -2,50 +2,21 @@ package com.icicall.lukoil.superproject.common.uploads.filescontent.transshipmen
 
 import com.icicall.lukoil.superproject.common.uploads.FieldType;
 import com.icicall.lukoil.superproject.common.uploads.TemplateField;
-import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
+import com.icicall.lukoil.superproject.common.uploads.filescontent.AbstractUploadDocumentContentDto;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.FieldNameConstants;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 /**
  * Данные по миграции актов слива/погрузки из пунктов перевалки/терминалов.
  */
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @FieldNameConstants
-public class TransshipmentActUploadDto implements UploadDocumentContentDto {
-    /**
-     * ID.
-     */
-    @EqualsAndHashCode.Include
-    UUID id = UUID.randomUUID();
-
-    /**
-     * Номер строки в файле.
-     */
-    Integer lineNumber;
-
-    /**
-     * Статус обработки.
-     */
-    Status processingStatus;
-
-    /**
-     * Время обработки.
-     */
-    LocalDateTime processingTimestamp;
-
-    /**
-     * Описание результата обработки.
-     */
-    String processingDescription;
-
+public class TransshipmentActUploadDto extends AbstractUploadDocumentContentDto {
     /**
      * Номер документа отгрузки.
      */

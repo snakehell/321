@@ -8,9 +8,6 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.FieldNameConstants;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 /**
  * Данные по актам слива/погрузки из пунктов перевалки/терминалов.
  */
@@ -19,32 +16,6 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @FieldNameConstants
 public class TransshipmentActMigrationDto extends TransshipmentActUploadDto {
-    /**
-     * ID.
-     */
-    @EqualsAndHashCode.Include
-    UUID id = UUID.randomUUID();
-
-    /**
-     * Номер строки в файле.
-     */
-    Integer lineNumber;
-
-    /**
-     * Статус обработки.
-     */
-    Status processingStatus;
-
-    /**
-     * Время обработки.
-     */
-    LocalDateTime processingTimestamp;
-
-    /**
-     * Описание результата обработки.
-     */
-    String processingDescription;
-
     /**
      * Порядковый номер транспортного плеча.
      */

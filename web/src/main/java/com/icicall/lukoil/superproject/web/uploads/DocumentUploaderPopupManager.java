@@ -6,6 +6,7 @@ import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventSource;
 import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
+import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
 import com.icicall.lukoil.superproject.web.filesloading.FilesLoadingManager;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
@@ -104,7 +105,9 @@ public class DocumentUploaderPopupManager {
                         .build();
 
                 List<UploadResult.Message> processingMessages = new ArrayList<>(
-                        uploadDocumentImporter.importData(event, file.getInputStream().readAllBytes()));
+                        uploadDocumentImporter.importData(event,
+                                file.getInputStream().readAllBytes(),
+                                UploadDocumentImportProcessingConfig.importQuietly()));
                 uploadResults.add(new FileUploadResult(file.getFileName(), processingMessages));
             } catch (IOException ex) {
                 ToastAssistant.showError(messagesBundle.getString("unableToUploadFile") + " " + file.getFileName());

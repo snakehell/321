@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -82,6 +83,12 @@ public class UploadDocumentParseProcessor {
                 parsingResultBuilder.addInfo(filesImporterMessagesBundle.getString("successfullyParsed"));
                 parsingResultBuilder.withStatus(UploadDocumentEventStatus.PARSED);
             }
+
+            Objects.requireNonNullElse(parsingResult.getResult(), Collections.<T>emptyList())
+                    .forEach(r -> {
+                        r.setFileName(uploadDocumentEventDto.getFileName());
+                        r.setUploadDocumentHeaderId(uploadDocumentEventDto.getUploadDocumentHeaderId());
+                    });
             return parsingResultBuilder.withObject(parsingResult.getResult()).build();
         } else {
             return parsingResultBuilder.addError(filesImporterMessagesBundle.getString("missingFileTypeParser"))

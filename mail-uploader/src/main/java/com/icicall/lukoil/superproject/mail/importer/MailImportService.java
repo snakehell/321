@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventsT
 import com.icicall.lukoil.superproject.common.uploads.DataType;
 import com.icicall.lukoil.superproject.common.uploads.UploadDocumentEventDto;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentImporter;
+import com.icicall.lukoil.superproject.upload.files.importer.config.UploadDocumentImportProcessingConfig;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -40,8 +41,10 @@ public class MailImportService {
         List<UploadDocumentEventDto> uploadDocumentEvents = uploadDocumentEventsToImportQuery.perform(geDataTypes());
 
         log.trace("Found {} event(s) to import", uploadDocumentEvents.size());
+        UploadDocumentImportProcessingConfig importProcessingConfig =
+                UploadDocumentImportProcessingConfig.importReport();
 
-        uploadDocumentEvents.forEach(importer::reimportData);
+        uploadDocumentEvents.forEach(e -> importer.reimportData(e, importProcessingConfig));
     }
 
     private Collection<DataType> geDataTypes() {
