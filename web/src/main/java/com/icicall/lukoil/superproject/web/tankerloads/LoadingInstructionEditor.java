@@ -81,7 +81,6 @@ public class LoadingInstructionEditor {
     @Getter
     boolean canDeleteDetails;
     ResponsiblePersonDto oldAddressee;
-    @Getter
     int availableDocumentTypesCount;
 
     @Getter
@@ -104,7 +103,7 @@ public class LoadingInstructionEditor {
     public void prepare(TankerloadEditor.LoadingInstructionRow row) {
         this.row = row;
         this.loadingInstruction = copyStrategy.copy(row.getLoadingInstruction());
-        this.allInstructionDocumentTypes = loadingInstructionDocumentTypes.getDtos();
+        this.allInstructionDocumentTypes = loadingInstructionDocumentTypes.getAll();
         opened = true;
         defaultCopiesNumber = null;
         loadingInstruction.sortUnloadPoints();
@@ -370,7 +369,7 @@ public class LoadingInstructionEditor {
                 .collect(Collectors.toList());
 
         return allInstructionDocumentTypes.stream()
-                .filter(p -> !existingTypes.contains(p) && p.isVisible())
+                .filter(p -> !existingTypes.contains(p) && p.isVisible() && !p.isBinding())
                 .collect(Collectors.toList());
     }
 
@@ -443,5 +442,9 @@ public class LoadingInstructionEditor {
             this.loadingInstruction.getDocuments()
                     .forEach(d -> d.setCopiesNumber(defaultCopiesNumber));
         }
+    }
+
+    public boolean canAddLoadingInstructionDocumentType() {
+        return availableDocumentTypesCount > 0;
     }
 }
