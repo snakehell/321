@@ -1461,7 +1461,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        if (planBatch.getMarket() == EXPORT) {
+        if (planBatch.getMarket() == EXPORT || planBatch.getCargoType() == CargoType.OIL_PRODUCT) {
             planBatch.setTransportationTariffPayer(getLukoilCounterparty());
             return;
         }
