@@ -23,7 +23,8 @@
                 <p:commandLink type="button"
                                process="transshipmentActPositions"
                                partialSubmit="true"
-                               update="transshipmentActPositions"
+                               update="transshipmentActPositions
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:selectMeasurementSystem"
                                action="#{transshipmentActPositionEditor.close()}"
                                immediate="true"
                                class="btn-flat backward-button">
@@ -187,7 +188,8 @@
                 <p:remoteCommand name="closeTransshipmentActPositionEditor"
                                  actionListener="#{transshipmentActPositionEditor.close()}"
                                  process="@this transshipmentActPositions"
-                                 update="transshipmentActPositions"
+                                 update="transshipmentActPositions
+                                         cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:selectMeasurementSystem"
                                  partialSubmit="true"/>
                 <p:commandLink value="#{portalBundle['ok']}"
                                partialSubmit="true"
@@ -196,15 +198,15 @@
                                rendered="#{accessLevels.canWrite() and not position.deleted and not cargoMovementEditor.approved}"
                                styleClass="btn waves-effect waves-light"
                                update="transshipmentActPositions
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:conversionTableNumber
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTon
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGross
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
-                                     cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:generalGtd">
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:conversionTableNumber
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:density15
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeBarrels
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTon
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonGross
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:volumeTonAstm
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tanker
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:operationPoint
+                                       cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:generalGtd">
                 </p:commandLink>
             </div>
         </div>
