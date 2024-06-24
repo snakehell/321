@@ -67,6 +67,11 @@ public class TankerService {
 
         eventPublisher.publishEvent(buildTankerUpdatedEvent(saved, userFullName));
 
+        export(List.of(TankerDto.builder()
+                .id(saved.getId())
+                .lastChangeTimestamp(saved.getLastChangeTimestamp())
+                .build()));
+
         return RequestResult.buildSuccessRequestResult(dto);
     }
 
