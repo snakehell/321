@@ -543,7 +543,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private List<LoadingInstructionDocumentDto> buildLoadingInstructionDocuments() {
-        List<LoadingInstructionDocumentDto> documents = loadingInstructionDocumentTypes.getDtosByParameters(true, true)
+        List<LoadingInstructionDocumentDto> documents = loadingInstructionDocumentTypes.getAll(true, true)
                 .stream()
                 .map(d -> LoadingInstructionDocumentDto.builder()
                         .id(UUID.randomUUID())

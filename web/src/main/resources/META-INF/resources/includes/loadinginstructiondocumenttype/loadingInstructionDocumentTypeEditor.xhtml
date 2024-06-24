@@ -30,29 +30,33 @@
             </div>
 
             <div class="row">
-                <i:inputText value="#{loadingInstructionDocumentType.defaultCopiesNumber}"
-                             label="#{applicationBundle['defaultCopiesNumber']}"
-                             required="true"
-                             styleClass="col s12 m3"/>
-
                 <i:inputText value="#{loadingInstructionDocumentType.defaultOriginalsNumber}"
                              label="#{applicationBundle['defaultOriginalsNumber']}"
                              required="true"
-                             styleClass="col s12 m3"/>
+                             styleClass="col s12 m4"/>
+
+                <i:inputText value="#{loadingInstructionDocumentType.defaultCopiesNumber}"
+                             label="#{applicationBundle['defaultCopiesNumber']}"
+                             required="true"
+                             styleClass="col s12 m4"/>
 
                 <i:inputText id="serialNumber"
                              value="#{loadingInstructionDocumentType.defaultOrdinalNumber}"
                              label="#{applicationBundle['serialNumber']}"
                              required="#{loadingInstructionDocumentType.binding}"
-                             styleClass="col s12 m3">
+                             styleClass="col s12 m4">
                     <f:validateLongRange for="input" minimum="0"/>
+                    <p:ajax event="change"
+                            process="@this"
+                            update="loadingInstructionDocumentTypeEditorForm:editor:serialNumber"
+                            partialSubmit="true"/>
                 </i:inputText>
             </div>
 
             <div class="row">
                 <i:selectBooleanCheckbox value="#{loadingInstructionDocumentType.binding}"
                                          label="#{applicationBundle['binding']}"
-                                         styleClass="col s12 m3">
+                                         styleClass="col s12 m4">
                     <p:ajax event="change"
                             process="@this"
                             update="@this
@@ -62,7 +66,7 @@
 
                 <i:selectBooleanCheckbox value="#{loadingInstructionDocumentType.visible}"
                                          label="#{applicationBundle['visibility']}"
-                                         styleClass="col s12 m3"/>
+                                         styleClass="col s12 m4"/>
             </div>
         </i:editor>
     </h:form>

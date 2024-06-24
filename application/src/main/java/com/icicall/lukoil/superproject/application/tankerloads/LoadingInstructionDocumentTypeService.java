@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -18,6 +19,13 @@ import java.util.UUID;
 public class LoadingInstructionDocumentTypeService {
     LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
     LoadingInstructionDocumentTypeMapper mapper;
+
+    public List<LoadingInstructionDocumentTypeDto> getAll() {
+        return loadingInstructionDocumentTypes.getAll()
+            .stream()
+            .map(mapper::mapToDto)
+            .collect(Collectors.toList());
+    }
 
     public List<LoadingInstructionDocumentTypeDto> getReports(
             LoadingInstructionDocumentTypeSearchCriteria loadingInstructionDocumentTypeSearchCriteria) {
