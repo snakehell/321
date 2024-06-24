@@ -103,11 +103,31 @@
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </div>
+                        </div>
 
+                        <div class="row info-row">
                             <div class="col s12 m4">
                                 <h:outputText value="#{applicationBundle['actualGrossLoadingMass']}, #{applicationBundle['tonnShort']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{summaryAmountInfo.actualGrossLoadingMass}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4">
+                                <h:outputText value="#{applicationBundle['actualNetLoadingMass']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{summaryAmountInfo.actualNetLoadingMass}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4">
+                                <h:outputText value="#{applicationBundle['actualLoadingVolumeBarrel']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{summaryAmountInfo.actualLoadingVolumeBarrel}"
                                               styleClass="value">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>

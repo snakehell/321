@@ -192,10 +192,14 @@ public class TankerloadsManager implements Serializable {
     public static class SummaryAmountInfo {
         BigDecimal plannedGrossLoadingMass = BigDecimal.ZERO;
         BigDecimal actualGrossLoadingMass = BigDecimal.ZERO;
+        BigDecimal actualNetLoadingMass = BigDecimal.ZERO;
+        BigDecimal actualLoadingVolumeBarrel = BigDecimal.ZERO;
 
         private void fillAmountFields(List<TankerloadReportDto> items) {
             plannedGrossLoadingMass = sum(items.stream().distinct(), TankerloadReportDto::getPlannedGrossVolume);
             actualGrossLoadingMass = sum(items.stream().distinct(), TankerloadReportDto::getShippedGross);
+            actualNetLoadingMass = sum(items.stream().distinct(), TankerloadReportDto::getShippedVolume);
+            actualLoadingVolumeBarrel = sum(items.stream().distinct(), TankerloadReportDto::getShippedBarrels);
         }
     }
 
