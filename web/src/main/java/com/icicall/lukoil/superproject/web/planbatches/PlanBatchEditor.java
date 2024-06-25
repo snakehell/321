@@ -690,6 +690,16 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 onPurchaseContractDataChange();
                 return;
             }
+            if (contracts.size() > 1) {
+                ToastAssistant.showInfo(messagesBundle.getString("moreThanOnePurchaseContractFound"));
+                if (purchaseContractData != null) {
+                    UUID contractPositionId = purchaseContractData.getContractPositionId();
+
+                    if (getContractByIds(contracts, contractPositionId)) {
+                        return;
+                    }
+                }
+            }
             purchaseContractData = null;
             planBatch.setPurchaseContract(null);
             planBatch.setPurchaseContractPosition(null);
@@ -733,6 +743,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 salesContractData = contracts.get(0);
                 onSalesContractDataChange();
                 return;
+            }
+            if (contracts.size() > 1) {
+                ToastAssistant.showInfo(messagesBundle.getString("moreThanOneSalesContractFound"));
+                if (salesContractData != null) {
+                    UUID contractPositionId = salesContractData.getContractPositionId();
+                    UUID supplyConditionId = salesContractData.getSupplyConditionId();
+                    UUID supplyDirectionId = salesContractData.getSupplyDirectionId();
+
+                    if (getContractByIds(contracts, contractPositionId, supplyConditionId, supplyDirectionId)) {
+                        return;
+                    }
+                }
             }
             salesContractData = null;
             planBatch.setSalesContract(null);
@@ -880,6 +902,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .supplyDirectionName(planBatch.getSupplyDirection() != null
                         ? planBatch.getSupplyDirection().getName()
                         : null)
+                .contractPositionId(planBatch.getSalesContractPosition().getId())
                 .build();
     }
 
@@ -893,6 +916,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 .registryNumber(planBatch.getPurchaseContract().getRegistryNumber())
                 .fullNumber(planBatch.getPurchaseContract().getFullNumber())
                 .additionalAgreementNumber(planBatch.getPurchaseContract().getAdditionalAgreementNumber())
+                .contractPositionId(planBatch.getPurchaseContractPosition().getId())
                 .build();
     }
 
@@ -2794,6 +2818,22 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                         tankerName.getEnglishName())
                 .filter(s -> !StringUtils.isBlank(s))
                 .collect(Collectors.joining(", "));
+    }
+
+    /**
+     * Для поиска контракта.
+     * Для контрактов с типом ММ передается только contractPositionId.
+     */
+    private boolean getContractByIds(List<ContractDataDto> contracts, UUID contractPositionId) {
+        return getContractByIds(contracts, contractPositionId, null, null);
+    }
+
+    private boolean getContractByIds(List<ContractDataDto> contracts, UUID contractPositionId,
+                                     UUID supplyConditionId, UUID supplyDirectionId) {
+        return contracts.stream()
+            .anyMatch(c -> contractPositionId.equals(c.getContractPositionId())
+                && (Objects.equals(supplyConditionId, c.getSupplyConditionId()))
+                && (Objects.equals(supplyDirectionId, c.getSupplyDirectionId())));
     }
 
     @Getter
