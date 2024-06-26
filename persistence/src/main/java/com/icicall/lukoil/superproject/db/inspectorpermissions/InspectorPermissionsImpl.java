@@ -2,18 +2,13 @@ package com.icicall.lukoil.superproject.db.inspectorpermissions;
 
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissions;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.inspectorpermissions.InspectorPermission;
-import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
-import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
-import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
-import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.jooq.Condition;
@@ -24,11 +19,9 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.INSPECTOR_PERMISSIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
@@ -39,7 +32,6 @@ import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.P
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.VALIDITY_PERIOD_SINCE;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.VALIDITY_PERIOD_TILL;
 import static com.icicall.lukoil.superproject.db.views.InspectorPermissionView.buildInspectorPermissionTable;
-import static java.util.stream.Collectors.groupingBy;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.noCondition;
@@ -149,12 +141,11 @@ public class InspectorPermissionsImpl implements InspectorPermissions {
      * для этого пытаемся найти разрешения инспектора с помощью полей переданного акта.
      */
     @Override
-    public boolean isActMatchForPermissions(@NonNull TransshipmentAct act,
-                                            @NonNull String userCompanyId,
-                                            @NonNull CargoType cargoType) {
+    public boolean isActMatchForPermissions(@NonNull InspectorPermissionActSearchCriteria searchCriteria,
+                                            @NonNull String userCompanyId) {
         Field<Boolean> matchAct = field("match_act", Boolean.class);
 
-        val inspectorTable = buildInspectorPermissionTable(userCompanyId, cargoType);
+        val inspectorTable = buildInspectorPermissionTable(userCompanyId, searchCriteria.getCargoType());
 
         return jooq.create().select(field(notExists(selectOne()
                             .from(INSPECTOR_PERMISSIONS)
@@ -163,63 +154,30 @@ public class InspectorPermissionsImpl implements InspectorPermissions {
                             .where(COUNTERPARTIES.CODE.eq(userCompanyId)))
                         .or(exists(selectOne()
                                 .from(inspectorTable)
-                                .where(buildActPermissionCondition(act, inspectorTable))))).as(matchAct))
+                                .where(buildActPermissionCondition(searchCriteria, inspectorTable))))).as(matchAct))
                 .fetchOne(matchAct);
     }
 
-    private Condition buildActPermissionCondition(@NonNull TransshipmentAct act,
+    private Condition buildActPermissionCondition(@NonNull InspectorPermissionActSearchCriteria searchCriteria,
                                                   Select<? extends Record> inspectorTable) {
-        List<UUID> producersId = new ArrayList<>();
-        List<UUID> shipments = new ArrayList<>();
-
-        fillProducersAndContractNumbers(act, producersId, shipments);
-
         Condition condition = inspectorTable.field(PORT_ID)
-                    .eq(extractField(act.getDestinationPoint(), RouteNode::getId))
-                .and(inspectorTable.field(PRODUCER_ID).in(producersId))
-                .and(inspectorTable.field(VALIDITY_PERIOD_SINCE).le(act.getDate())
+                    .isNotDistinctFrom(searchCriteria.getPortId())
+                .and(inspectorTable.field(PRODUCER_ID).in(searchCriteria.getProducersId()))
+                .and(inspectorTable.field(VALIDITY_PERIOD_SINCE).le(searchCriteria.getDate())
                         .and(inspectorTable.field(VALIDITY_PERIOD_TILL).isNull()
-                                .or(inspectorTable.field(VALIDITY_PERIOD_TILL).ge(act.getDate()))));
+                                .or(inspectorTable.field(VALIDITY_PERIOD_TILL).ge(searchCriteria.getDate()))));
 
-        if (act.getCargoType() == com.icicall.lukoil.superproject.domain.main.enums.CargoType.OIL_PRODUCT) {
-            condition = condition.and(inspectorTable.field(PRODUCT_ID).eq(act.getMaterial().getId())
+        if (searchCriteria.getCargoType() == CargoType.OIL_PRODUCT) {
+            condition = condition.and(inspectorTable.field(PRODUCT_ID).eq(searchCriteria.getProductId())
                             .or(inspectorTable.field(PRODUCT_ID).isNull()))
                     .and(exists(selectOne()
                             .from(SHIPMENTS)
-                            .where(SHIPMENTS.ID.in(shipments)
+                            .where(SHIPMENTS.ID.in(searchCriteria.getShipmentsId())
                                     .and(SHIPMENTS.CONTRACT_NUMBER
                                             .eq(inspectorTable.field(CONTRACT_REGISTRY_NUMBER))))));
         }
 
         return condition;
-    }
-
-    /**
-     * Метод заполняет списки id производителя и отгрузок из позиций переданного акта
-     * для последующего поиска разрешения инспекторов с производителем и контрактом из заполненных списков.
-     */
-    private void fillProducersAndContractNumbers(TransshipmentAct act, List<UUID> producersId, List<UUID> shipments) {
-        act.getPositions()
-                .stream()
-                .collect(groupingBy(pos -> new GroupForProducer(pos.getShipment(),
-                        pos.getPlanBatch(),
-                        pos.getInventoryPositionSurplus())))
-                .forEach((k, v) -> {
-                    if (k.getShipment() != null) {
-                        shipments.add(k.getShipment().getId());
-                        producersId.add(k.getShipment().getRefinery().getId());
-                        return;
-                    }
-
-                    if (k.getPlanBatch() != null && k.getPlanBatch().getProducer() != null) {
-                        producersId.add(k.getPlanBatch().getProducer().getId());
-                        return;
-                    }
-
-                    if (k.getInventoryPosition() != null) {
-                        producersId.add(k.getInventoryPosition().getRefinery().getId());
-                    }
-                });
     }
 
     @Override
@@ -232,12 +190,5 @@ public class InspectorPermissionsImpl implements InspectorPermissions {
     @Transactional
     public void remove(InspectorPermission inspectorPermission) {
         entityManager.remove(inspectorPermission);
-    }
-
-    @Value
-    private static class GroupForProducer {
-        Shipment shipment;
-        PlanBatch planBatch;
-        InventoryPosition inventoryPosition;
     }
 }
