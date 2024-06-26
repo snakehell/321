@@ -23,7 +23,7 @@ public enum PrintedFormAuthority {
     REFINERY_CONFIRMATION_EXECUTIVE,
 
     /**
-     * Подписант в погрузочной инструкции.
+     * Исполнитель в погрузочной инструкции.
      */
     LOADING_INSTRUCTION_SIGNATORY,
 

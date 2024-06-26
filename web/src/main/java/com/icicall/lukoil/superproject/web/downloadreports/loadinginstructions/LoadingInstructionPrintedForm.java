@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions;
 
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionUnloadPointDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,7 +31,7 @@ public class LoadingInstructionPrintedForm {
     NotifyParty notifyParty;
     DocumentaryInstructionPrintedForm documentaryInstructions;
     DistributionPrintedForm distribution;
-    ExecutivePrintedForm executive;
+    ResponsiblePersonDto executive;
     List<DetailItemPrintedForm> details;
     boolean hasRouteTelegram;
 
@@ -89,17 +90,6 @@ public class LoadingInstructionPrintedForm {
     public static class DistributionPrintedForm {
         String originalDocsInfo;
         String copyDocsInfo;
-    }
-
-    @Value
-    @Builder
-    public static class ExecutivePrintedForm {
-        String name;
-        String lastName;
-        String company;
-        String phoneNumber;
-        String email;
-        String additionalInfo;
     }
 
     @Value

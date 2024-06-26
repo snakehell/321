@@ -234,9 +234,9 @@
                                      converter="#{selectItemsIdentifiableConverter}"
                                      styleClass="col s12 m6">
                         <f:selectItem itemLabel=""/>
-                        <f:selectItems value="#{loadingInstructionEditor.addressees}"
+                        <f:selectItems value="#{loadingInstructionEditor.selectableAddressees}"
                                        var="addressee"
-                                       itemDisabled="#{loadingInstructionEditor.equalsOldAddressee(addressee)}"
+                                       itemDisabled="#{loadingInstructionEditor.isAddresseeUnavailable(addressee)}"
                                        itemLabel="#{addressee.englishNameWithReferName}#{empty addressee.englishNameWithReferName ? '' : '/'}#{addressee.formattedNameStartingWithNameInitial}"/>
                         <p:ajax event="change"
                                 process="@this"
@@ -325,10 +325,18 @@
                     </i:selectOneMenu>
 
                     <div class="row">
-                        <i:inputText label="#{applicationBundle['executor']}"
-                                     value="#{loadingInstruction.executor}"
-                                     disabled="true"
-                                     styleClass="col s12 m6"/>
+                        <i:selectOneMenu value="#{loadingInstruction.executive}"
+                                         label="#{applicationBundle['executor']}"
+                                         required="true"
+                                         converter="#{selectItemsIdentifiableConverter}"
+                                         hideNoSelectionOption="true"
+                                         styleClass="col s12 m6">
+                            <f:selectItem itemLabel="" noSelectionOption="true"/>
+                            <f:selectItems value="#{loadingInstructionEditor.selectableExecutives}"
+                                           var="executive"
+                                           itemDisabled="#{loadingInstructionEditor.isExecutiveUnavailable(executive)}"
+                                           itemLabel="#{executive.lastName} #{executive.name}#{empty executive.englishName and empty executive.englishLastName  ? '' : '/'}#{executive.englishLastName.toUpperCase()} #{executive.englishName.toUpperCase()}"/>
+                        </i:selectOneMenu>
                     </div>
                 </div>
 

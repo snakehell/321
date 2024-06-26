@@ -1,16 +1,13 @@
 package com.icicall.lukoil.superproject.web.tankerloads;
 
-import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
-import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
-import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
@@ -30,6 +27,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -61,10 +59,13 @@ public class LoadingInstructionEditor {
     final TankerloadService tankerloadService;
     final TransshipmentActService transshipmentActService;
     final LoadingInstructionUnloadPointEditor unloadPointEditor;
-    final ResponsiblePersonsService responsiblePersonsService;
     final ResourceBundle loadingInstructionsBundle;
     final ResourceBundle messagesBundle;
     final LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
+    @Qualifier("loadingInstructionExecutives")
+    final List<ResponsiblePersonDto> executives;
+    @Qualifier("loadingInstructionAddressees")
+    final List<ResponsiblePersonDto> addressees;
 
     @Getter
     TankerloadEditor.LoadingInstructionRow row;
@@ -73,14 +74,11 @@ public class LoadingInstructionEditor {
     @Getter
     List<LoadingInstructionDocumentTypeDto> allInstructionDocumentTypes = new ArrayList<>();
     @Getter
-    List<ResponsiblePersonDto> addressees = new ArrayList<>();
-    @Getter
     final List<PlanBatchDto> allAvailablePlanBatches = new ArrayList<>();
     @Getter
     boolean opened;
     @Getter
     boolean canDeleteDetails;
-    ResponsiblePersonDto oldAddressee;
     int availableDocumentTypesCount;
 
     @Getter
@@ -92,9 +90,15 @@ public class LoadingInstructionEditor {
     @Getter
     @Setter
     boolean enableRepeatNumeration;
+    @Getter
+    List<ResponsiblePersonDto> selectableExecutives = new ArrayList<>();
+    @Getter
+    List<ResponsiblePersonDto> selectableAddressees = new ArrayList<>();
 
     final List<TankerloadPositionDto> alreadyExistingPositions = new ArrayList<>();
     OilTypeDto oilTypeFromInitialPlanBatch;
+    ResponsiblePersonDto oldAddressee;
+    ResponsiblePersonDto oldExecutive;
 
     public void close() {
         opened = false;
@@ -114,7 +118,8 @@ public class LoadingInstructionEditor {
         fillDetails();
         fillOilType();
         updateAllAvailablePlanBatches();
-        fillResponsiblePersons();
+        fillAddressees();
+        fillExecutives();
 
         String request = "document.getElementsByClassName('loadingInstructionTabLink')[0].click();";
         Ajax.oncomplete(request);
@@ -123,6 +128,22 @@ public class LoadingInstructionEditor {
     private void sortDocuments() {
         loadingInstruction.getDocuments()
                 .sort(comparing(LoadingInstructionDocumentDto::getOrdinalNumber));
+    }
+
+    private void fillExecutives() {
+        selectableExecutives.clear();
+        selectableExecutives.addAll(executives);
+
+        if (loadingInstruction.getExecutive() != null && !executives.contains(loadingInstruction.getExecutive())) {
+
+            selectableExecutives.add(loadingInstruction.getExecutive());
+            oldExecutive = loadingInstruction.getExecutive();
+            ToastAssistant.showInfo(messagesBundle.getString("executiveDataWasChanged"));
+        }
+    }
+
+    public boolean isExecutiveUnavailable(ResponsiblePersonDto executive) {
+        return Objects.equals(executive, oldExecutive);
     }
 
     private void fillDetails() {
@@ -180,23 +201,20 @@ public class LoadingInstructionEditor {
         }
     }
 
-    private void fillResponsiblePersons() {
-        addressees.clear();
-
-        addressees.addAll(responsiblePersonsService.getAll(ResponsiblePersonsSearchCriteria.builder()
-                .printedFormAuthorities(List.of(PrintedFormAuthority.LOADING_INSTRUCTION_ADDRESSEE))
-                .build()));
+    private void fillAddressees() {
+        selectableAddressees.clear();
+        selectableAddressees.addAll(addressees);
 
         if (loadingInstruction.getAddressee() != null && !addressees.contains(loadingInstruction.getAddressee())) {
 
-            addressees.add(loadingInstruction.getAddressee());
+            selectableAddressees.add(loadingInstruction.getAddressee());
             oldAddressee = loadingInstruction.getAddressee();
             ToastAssistant.showInfo(messagesBundle.getString("addresseeDataWasChanged"));
         }
     }
 
-    public boolean equalsOldAddressee(ResponsiblePersonDto person) {
-        return Objects.equals(person, oldAddressee);
+    public boolean isAddresseeUnavailable(ResponsiblePersonDto addressee) {
+        return Objects.equals(addressee, oldAddressee);
     }
 
     public void updateAllAvailablePlanBatches() {
@@ -218,6 +236,18 @@ public class LoadingInstructionEditor {
             return ValidationResult.buildFailureValidationResult("saveUnloadPointBeforeParent");
         }
 
+        if (loadingInstruction.getExecutive() != null
+                && (isFieldNull(loadingInstruction.getExecutive(), ResponsiblePersonDto::getCompany)
+                    || isFieldNull(loadingInstruction.getExecutive().getCompany(), CounterpartyDto::getEnglishName)
+                    || isFieldNull(loadingInstruction.getExecutive(), ResponsiblePersonDto::getEnglishName)
+                    || isFieldNull(loadingInstruction.getExecutive(), ResponsiblePersonDto::getEnglishLastName)
+                    || isFieldNull(loadingInstruction.getExecutive(), ResponsiblePersonDto::getEnglishPost)
+                    || isFieldNull(loadingInstruction.getExecutive(), ResponsiblePersonDto::getEmail)
+                    || isFieldNull(loadingInstruction.getExecutive(), ResponsiblePersonDto::getPhone))) {
+
+            return ValidationResult.buildFailureValidationResult("needToFillExecutiveData");
+        }
+
         if (loadingInstruction.getAddressee() != null
                 && (isFieldNull(loadingInstruction.getAddressee(), ResponsiblePersonDto::getCompany)
                     || isFieldNull(loadingInstruction.getAddressee().getCompany(), CounterpartyDto::getEnglishName)
@@ -225,7 +255,7 @@ public class LoadingInstructionEditor {
                     || isFieldNull(loadingInstruction.getAddressee(), ResponsiblePersonDto::getEnglishLastName)
                     || isFieldNull(loadingInstruction.getAddressee(), ResponsiblePersonDto::getReferName))) {
 
-            return ValidationResult.buildFailureValidationResult("needToFillResponsiblePersonData");
+            return ValidationResult.buildFailureValidationResult("needToFillAddresseeData");
         }
 
         if (!loadingInstruction.getUnloadPoints().isEmpty()) {
