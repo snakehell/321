@@ -8,9 +8,11 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
@@ -47,8 +49,12 @@ public abstract class TransshipmentActPositionMapper
     protected abstract TankerloadPosition mapToTankerloadPosition(TankerloadPositionDto tankerloadPositionDto);
 
     @Mapping(target = "planBatch", ignore = true)
-    @Mapping(target = "loadingInstruction", ignore = true)
     protected abstract TankerloadPositionDto mapToTankerloadPositionDto(TankerloadPosition entity);
+
+    @Mapping(target = "addressee", ignore = true)
+    @Mapping(target = "executive", ignore = true)
+    protected abstract LoadingInstructionDto loadingInstructionToLoadingInstructionDto(
+            LoadingInstruction loadingInstruction);
 
     @Mapping(target = "tankerloadPositions", ignore = true)
     @Mapping(target = "loadingInstructions", ignore = true)
