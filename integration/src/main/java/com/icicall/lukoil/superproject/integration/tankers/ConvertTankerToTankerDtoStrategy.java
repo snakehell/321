@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.icicall.lukoil.superproject.domain.main.requests.IntegrationRequestBody;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.tankers.TankerName;
+import com.icicall.lukoil.superproject.domain.main.tankers.TankerType;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +15,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 
 @Slf4j
 public class ConvertTankerToTankerDtoStrategy implements
@@ -26,10 +29,9 @@ public class ConvertTankerToTankerDtoStrategy implements
                     dto.setCode(t.getId().toString());
                     dto.setDeleted(t.isDeleted());
 
-                    if (t.getImo() != null) {
-                        dto.setImo(t.getImo().toString());
-                    }
-
+                    dto.setImo(extractField(t.getImo(), Object::toString));
+                    dto.setMmsi(extractField(t.getMmsi(), Object::toString));
+                    dto.setType(extractField(t.getType(), TankerType::getName));
                     dto.setOwner(t.getOwner());
                     dto.setLength(t.getLoa());
                     dto.setWidth(t.getBeam());
