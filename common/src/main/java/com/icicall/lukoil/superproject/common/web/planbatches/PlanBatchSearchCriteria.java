@@ -30,7 +30,7 @@ public class PlanBatchSearchCriteria {
     CargoType cargoType;
     List<CargoType> cargoTypes;
     String cargoNameTemplate;
-    PlanBatchType planBatchType;
+    List<PlanBatchType> planBatchTypes;
     MaterialTechnicalResourceNodeDto mtrNode;
     OilTypeDto oilType;
     CounterpartyDto producer;

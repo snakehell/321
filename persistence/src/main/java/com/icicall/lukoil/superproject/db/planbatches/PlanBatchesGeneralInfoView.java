@@ -23,6 +23,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -71,8 +72,14 @@ class PlanBatchesGeneralInfoView {
             condition = condition.and(buildSearchTemplateCondition(searchCriteria.getTemplate(), lastUnloadOrders));
         }
 
-        if (searchCriteria.getPlanBatchType() != null) {
-            condition = condition.and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.eq(searchCriteria.getPlanBatchType().name()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getPlanBatchTypes())) {
+            List<String> planBatchTypesName = searchCriteria.getPlanBatchTypes()
+                    .stream()
+                    .filter(Objects::nonNull)
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.in(planBatchTypesName));
         }
 
         if (searchCriteria.getCargoTypes() != null) {
@@ -119,7 +126,8 @@ class PlanBatchesGeneralInfoView {
                 && searchCriteria.getShippingMonthSince() != null
                 && searchCriteria.getShippingMonthTill() != null) {
 
-            condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD.ge(searchCriteria.getShippingMonthSince().atDay(1))
+            condition = condition.and(PLAN_BATCHES.SHIPPING_PERIOD
+                    .ge(searchCriteria.getShippingMonthSince().atDay(1))
                     .and(PLAN_BATCHES.SHIPPING_PERIOD.le(searchCriteria.getShippingMonthTill().atDay(1))));
         }
 
