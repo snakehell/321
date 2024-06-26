@@ -13,6 +13,6 @@ import java.util.UUID;
 public class ResponsiblePersonsSearchCriteria {
     String template;
     UUID counterpartyId;
-    @Singular
+    @Singular(ignoreNullCollections = true)
     List<PrintedFormAuthority> printedFormAuthorities;
 }
