@@ -1,9 +1,8 @@
 package com.icicall.lukoil.superproject.application.inspectorpermissions;
 
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionsSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.inspectorpermissions.InspectorPermission;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.NonNull;
 
 import java.util.List;
@@ -17,9 +16,8 @@ public interface InspectorPermissions {
 
     boolean isExistsSimilarPermissions(@NonNull InspectorPermissionsSearchCriteria searchCriteria);
 
-    boolean isActMatchForPermissions(@NonNull TransshipmentAct act,
-                                     @NonNull String userCompanyId,
-                                     @NonNull CargoType cargoType);
+    boolean isActMatchForPermissions(@NonNull InspectorPermissionActSearchCriteria searchCriteria,
+                                     @NonNull String userCompanyId);
 
     void add(InspectorPermission inspectorPermission);
 

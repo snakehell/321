@@ -1,8 +1,6 @@
 package com.icicall.lukoil.superproject.application.inspectorpermissions;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
-import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActMapper;
-import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionDto;
 import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionsSearchCriteria;
@@ -26,7 +24,7 @@ public class InspectorPermissionsService {
 
     InspectorPermissions inspectorPermissions;
     InspectorPermissionsMapper mapper;
-    TransshipmentActMapper actMapper;
+    InspectorPermissionActSearchCriteriaMapper actMapper;
 
     public List<InspectorPermissionDto> getAll(@NonNull InspectorPermissionsSearchCriteria searchCriteria) {
         return inspectorPermissions.getAll(searchCriteria)
@@ -52,15 +50,13 @@ public class InspectorPermissionsService {
     }
 
     public boolean isActMatchForPermissions(TransshipmentActDto act, String userCompanyId) {
-        return inspectorPermissions.isActMatchForPermissions(actMapper.mapToEntity(act),
-                userCompanyId,
-                act.getCargoType());
+        return inspectorPermissions.isActMatchForPermissions(actMapper.mapToActPermissionSearchCriteria(act),
+                userCompanyId);
     }
 
     public boolean isActMatchForPermissions(TransshipmentAct act, String userCompanyId) {
-        return inspectorPermissions.isActMatchForPermissions(act,
-                userCompanyId,
-                CargoType.OIL_PRODUCT);
+        return inspectorPermissions.isActMatchForPermissions(actMapper.mapToActPermissionSearchCriteria(act),
+                userCompanyId);
     }
 
     public boolean isExistsSimilarPermissions(InspectorPermissionDto inspectorPermission) {
