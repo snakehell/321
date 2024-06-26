@@ -21,6 +21,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchIntegrati
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSoldInfo;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
@@ -72,6 +73,7 @@ public class PlanBatchService {
     ShippingDocumentIntegrationService shippingDocumentIntegrationService;
     RequestedEntitiesFindQuery<PlanBatch> requestedEntitiesFindQuery;
     PlanBatchIntegrationChangesTracker planBatchIntegrationChangesTracker;
+    PlanBatchesSoldInfoQuery planBatchesSoldInfoQuery;
     PlanBatchHasLinkedDocumentsQuery planBatchHasLinkedDocumentsQuery;
     PlanBatchHasRequestStatusesQuery planBatchHasRequestStatusesQuery;
     PlanBatchHasLinkedActPositionsWithRequestStatusesQuery postedTransshipmentPositionsQuery;
@@ -87,6 +89,10 @@ public class PlanBatchService {
 
     public List<PlanBatchReportDto> getReports(@NonNull PlanBatchSearchCriteria searchCriteria) {
         return planBatchesReportQuery.perform(searchCriteria);
+    }
+
+    public PlanBatchSoldInfo getSoldInfo(@NonNull PlanBatchSearchCriteria searchCriteria) {
+        return planBatchesSoldInfoQuery.getSoldInfo(searchCriteria);
     }
 
     public PlanBatchDto get(@NonNull Integer id) {

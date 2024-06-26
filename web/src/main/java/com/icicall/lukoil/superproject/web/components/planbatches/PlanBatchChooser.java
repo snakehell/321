@@ -11,6 +11,8 @@ import com.icicall.lukoil.superproject.common.web.salesplaces.SalesPlaceDto;
 import javax.faces.component.FacesComponent;
 import javax.faces.component.UINamingContainer;
 import java.time.YearMonth;
+import java.util.Collections;
+import java.util.List;
 
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
@@ -43,7 +45,9 @@ public class PlanBatchChooser extends UINamingContainer {
                 .salesPlaceNameTemplate(salesPlace == null
                         ? strip(getSalesPlaceNameTemplateValue())
                         : null)
-                .planBatchType(getPlanBatchType())
+                .planBatchTypes(getPlanBatchType() == null
+                        ? Collections.emptyList()
+                        : List.of(getPlanBatchType()))
                 .parentless(isParentless())
                 .build();
     }

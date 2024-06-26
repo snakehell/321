@@ -26,8 +26,10 @@ import javax.persistence.EntityManager;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.CONTRACTS;
@@ -197,8 +199,13 @@ public class PlanBatchesImpl implements PlanBatches {
                     .or(SALES_PLACES.ENGLISH_NAME.likeIgnoreCase(pattern)));
         }
 
-        if (searchCriteria.getPlanBatchType() != null) {
-            condition = condition.and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.eq(searchCriteria.getPlanBatchType().name()));
+        if (!CollectionUtils.isEmpty(searchCriteria.getPlanBatchTypes())) {
+            List<String> planBatchTypesName = searchCriteria.getPlanBatchTypes()
+                    .stream()
+                    .map(Enum::name)
+                    .collect(Collectors.toList());
+
+            condition = condition.and(BUSINESS_OPERATIONS.PLAN_BATCH_TYPE.in(planBatchTypesName));
         }
 
         if (searchCriteria.isParentless()) {

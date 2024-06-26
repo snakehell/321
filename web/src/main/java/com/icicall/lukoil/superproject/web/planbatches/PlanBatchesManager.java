@@ -29,6 +29,7 @@ import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchPrintedForm;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchSoldInfo;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -127,6 +128,9 @@ public class PlanBatchesManager implements Serializable {
     List<PlanBatchReportDto> items = Collections.emptyList();
 
     @Getter
+    PlanBatchSoldInfo soldInfo;
+
+    @Getter
     @Setter
     boolean allSelected;
 
@@ -145,6 +149,7 @@ public class PlanBatchesManager implements Serializable {
 
         if (filters.isCargoTypeFilled() && !filters.isPeriodMoreThanYear()) {
             items = planBatchService.getReports(filters.toSearchCriteria());
+            fillSoldInfo();
             fillLabelsForTransportationOrders();
             sortItems();
         }
@@ -166,6 +171,7 @@ public class PlanBatchesManager implements Serializable {
 
         allSelected = false;
         items = planBatchService.getReports(filters.toSearchCriteria());
+        fillSoldInfo();
         fillLabelsForTransportationOrders();
         sortItems();
         filters.save();
@@ -191,6 +197,17 @@ public class PlanBatchesManager implements Serializable {
         allSelected = items.stream()
                 .filter(PlanBatchReportDto::isCompleteDocument)
                 .allMatch(PlanBatchReportDto::isSelected);
+    }
+
+    private void fillSoldInfo() {
+        if (!isCargoTypesFilterContainOilOnly()
+                || (filters.getPlanBatchType() != null
+                    && filters.getPlanBatchType() != PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
+                    && filters.getPlanBatchType() != PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION)) {
+            soldInfo = new PlanBatchSoldInfo();
+        } else {
+            soldInfo = planBatchService.getSoldInfo(filters.toSoldInfoSearchCriteria());
+        }
     }
 
     private void fillLabelsForTransportationOrders() {
@@ -864,6 +881,36 @@ public class PlanBatchesManager implements Serializable {
         }
 
         public PlanBatchSearchCriteria toSearchCriteria() {
+            PlanBatchSearchCriteria.PlanBatchSearchCriteriaBuilder builder = getSearchCriteriaBuilder()
+                    .shippingPeriodType(shippingPeriodType)
+                    .shippingPeriod(shippingPeriod)
+                    .shippingMonthSince(shippingMonthSince)
+                    .shippingMonthTill(shippingMonthTill)
+                    .planBatchTypes(planBatchType == null
+                            ? Collections.emptyList()
+                            : List.of(planBatchType));
+
+            return builder.build();
+        }
+
+        public PlanBatchSearchCriteria toSoldInfoSearchCriteria() {
+            PlanBatchSearchCriteria.PlanBatchSearchCriteriaBuilder builder = getSearchCriteriaBuilder()
+                    .planBatchTypes(planBatchType == null
+                            ? List.of(PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION,
+                                PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION)
+                            : List.of(planBatchType));
+
+            if (shippingPeriodType == ShippingPeriodType.MONTH) {
+                builder.shippingPeriod(shippingPeriod);
+            } else {
+                builder.shippingMonthSince(shippingMonthSince)
+                        .shippingMonthTill(shippingMonthTill);
+            }
+
+            return builder.build();
+        }
+
+        private PlanBatchSearchCriteria.PlanBatchSearchCriteriaBuilder getSearchCriteriaBuilder() {
             List<UUID> resourceOwnerIds = resourceOwners.stream()
                     .map(CounterpartyDto::getId)
                     .collect(Collectors.toList());
@@ -871,17 +918,12 @@ public class PlanBatchesManager implements Serializable {
             return PlanBatchSearchCriteria.builder()
                     .username(currentUser.getUsername())
                     .template(strip(template))
-                    .planBatchType(planBatchType)
                     .cargoTypes(cargoTypes)
                     .mtrNode(mtrNode)
                     .oilType(oilType)
                     .producer(producer)
                     .salesPlace(salesPlace)
                     .enlargedDirectionNameTemplate(strip(enlargedDirectionNameTemplate))
-                    .shippingPeriodType(shippingPeriodType)
-                    .shippingPeriod(shippingPeriod)
-                    .shippingMonthSince(shippingMonthSince)
-                    .shippingMonthTill(shippingMonthTill)
                     .purchaseContract(purchaseContract)
                     .salesContract(salesContract)
                     .shipmentCondition(shipmentCondition)
@@ -894,8 +936,7 @@ public class PlanBatchesManager implements Serializable {
                     .subsoilTractsIncluded(subsoilTractsIncluded)
                     .market(market)
                     .showDeleted(showDeleted)
-                    .executive(strip(executive))
-                    .build();
+                    .executive(strip(executive));
         }
 
         boolean isCargoTypeFilled() {

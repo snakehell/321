@@ -373,37 +373,6 @@
 
                             <div class="col s12 m4"
                                  jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
-                                <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-                        </div>
-
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['headMassNetTotal']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.headMassNetSummary}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['acceptedBarrel']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.acceptedBarrelVolumeSummary}"
@@ -425,9 +394,9 @@
 
                         <div class="row info-row">
                             <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['tailMassNetTotal']}: "
+                                <h:outputText value="#{applicationBundle['headMassNetTotal']}: "
                                               styleClass="label"/>
-                                <h:outputText value="#{planBatchesManager.tailMassNetSummary}"
+                                <h:outputText value="#{planBatchesManager.headMassNetSummary}"
                                               styleClass="value">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
@@ -452,8 +421,19 @@
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>
                             </div>
+                        </div>
 
-                            <div class="col s12 m4 offset-m4"
+                        <div class="row info-row">
+                            <div class="col s12 m4">
+                                <h:outputText value="#{applicationBundle['tailMassNetTotal']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.tailMassNetSummary}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
                                  jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
                                 <h:outputText value="#{applicationBundle['reconciliationRouteTelegramMass']} #{applicationBundle['selectedLowerCase']}: "
                                               styleClass="label"/>
@@ -468,6 +448,56 @@
                                 <h:outputText value="#{applicationBundle['reconciliationActualMass']} #{applicationBundle['selectedLowerCase']}: "
                                               styleClass="label"/>
                                 <h:outputText value="#{planBatchesManager.reconciliationActualMassSelected}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                <h:outputText value="#{applicationBundle['soldGross']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.soldInfo.soldGross}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                <h:outputText value="#{applicationBundle['soldNet']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.soldInfo.soldNet}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                <h:outputText value="#{applicationBundle['soldGost']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.soldInfo.soldGost}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4 offset-m4"
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                <h:outputText value="#{applicationBundle['acceptedNetLeft']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.acceptedNetLeftVolumeSummary}"
+                                              styleClass="value">
+                                    <f:converter converterId="super.amountConverter"/>
+                                </h:outputText>
+                            </div>
+
+                            <div class="col s12 m4"
+                                 jsf:rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}">
+                                <h:outputText value="#{applicationBundle['shippedNetLeft']}, #{applicationBundle['tonnShort']}: "
+                                              styleClass="label"/>
+                                <h:outputText value="#{planBatchesManager.shippedNetLeftVolumeSummary}"
                                               styleClass="value">
                                     <f:converter converterId="super.amountConverter"/>
                                 </h:outputText>

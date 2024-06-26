@@ -2273,7 +2273,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public void linkAgentPlanBathes() {
         List<PlanBatchDto> agentPlanBatches = planBatchService.getAll(PlanBatchSearchCriteria.builder()
                         .username(currentUser.getUsername())
-                        .planBatchType(PlanBatchType.AGENT_OIL)
+                        .planBatchTypes(List.of(PlanBatchType.AGENT_OIL))
                         .cargoType(planBatch.getCargoType())
                         .shippingPeriod(planBatch.getShippingPeriod())
                         .producer(planBatch.getProducer())
