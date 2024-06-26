@@ -19,6 +19,7 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
@@ -97,7 +98,7 @@ public class LoadingInstruction {
     /**
      * Адресат.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "addressee_id", nullable = false)
     @NotNull
     ResponsiblePerson addressee;
@@ -112,7 +113,7 @@ public class LoadingInstruction {
     /**
      * Исполнитель.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "executive_id", nullable = false)
     @NotNull
     ResponsiblePerson executive;
