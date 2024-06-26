@@ -21,18 +21,17 @@ import javax.persistence.Column;
 import javax.persistence.ElementCollection;
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
-import javax.persistence.EnumType;
 import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
-import javax.persistence.MapKeyColumn;
-import javax.persistence.MapKeyEnumerated;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 import javax.validation.constraints.NotNull;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -129,12 +128,11 @@ public class TransshipmentActPosition {
     @Fetch(value = FetchMode.SUBSELECT)
     Set<Amount> additionalAmounts = new HashSet<>();
 
-    @ElementCollection
-    @CollectionTable(name = "transshipment_act_position_codes", joinColumns = @JoinColumn(name = "position_id"))
-    @MapKeyColumn(name = "type")
-    @MapKeyEnumerated(EnumType.STRING)
-    @Column(name = "value", nullable = false)
-    Map<EntityCodeType, String> externalCodes = new HashMap<>();
+    /**
+     * Коды позиций.
+     */
+    @OneToMany(mappedBy = "position")
+    List<TransshipmentActPositionCode> externalCodes = new ArrayList<>();
 
     /**
      * Признак удаления.
@@ -149,11 +147,13 @@ public class TransshipmentActPosition {
     @Column(name = "primary_position", nullable = false)
     boolean primaryPosition = false;
 
-    public String getExternalCode(EntityCodeType entityCodeType) {
-        return externalCodes.get(entityCodeType);
+    public TransshipmentActPositionCode getCode(EntityCodeType entityCodeType) {
+        return findCode(entityCodeType).orElse(null);
     }
 
-    public void setExternalCode(EntityCodeType entityCodeType, String value) {
-        externalCodes.put(entityCodeType, value);
+    public Optional<TransshipmentActPositionCode> findCode(EntityCodeType entityCodeType) {
+        return externalCodes.stream()
+                .filter(c -> c.getType() == entityCodeType)
+                .findFirst();
     }
 }

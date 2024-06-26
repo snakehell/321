@@ -7,10 +7,12 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.converters.EntityCodeTypeConverter;
 import com.icicall.lukoil.superproject.db.tables.TransshipmentActTypes;
 import com.icicall.lukoil.superproject.domain.main.EntityCodeType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPositionCode;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.integration.StTransshipmentActPosition;
 import lombok.AccessLevel;
@@ -55,6 +57,7 @@ import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVEN
 import static com.icicall.lukoil.superproject.db.transshipmentacts.NextTransshipmentActsInfoView.buildNextActsInfo;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.VALUE;
 import static org.jooq.impl.DSL.boolAnd;
 import static org.jooq.impl.DSL.coalesce;
@@ -124,6 +127,11 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     @Transactional
     public TransshipmentActPosition add(TransshipmentActPosition transshipmentActPosition) {
         return entityManager.merge(transshipmentActPosition);
+    }
+
+    @Override
+    public TransshipmentActPositionCode add(TransshipmentActPositionCode transshipmentActPositionCode) {
+        return entityManager.merge(transshipmentActPositionCode);
     }
 
     @Override
@@ -366,18 +374,18 @@ public class TransshipmentActsImpl implements TransshipmentActs {
     }
 
     @Override
-    public Optional<TransshipmentAct> findTransshipmentActBy(@NonNull String positionCode,
-                                                             @NonNull EntityCodeType entityCodeType) {
-        val query = jooq.create()
-                .selectFrom(TRANSSHIPMENT_ACTS)
-                .where(exists(selectOne()
-                        .from(TRANSSHIPMENT_ACT_POSITIONS)
-                        .join(TRANSSHIPMENT_ACT_POSITION_CODES)
-                            .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID))
-                        .where(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE.eq(entityCodeType.name())
-                                .and(TRANSSHIPMENT_ACT_POSITION_CODES.VALUE.equalIgnoreCase(positionCode))
-                                .and(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)))));
-        return jooq.fetchOptional(query, TransshipmentAct.class);
+    public Optional<UUID> findTransshipmentActIdBy(@NonNull String positionCode,
+                                                   @NonNull EntityCodeType entityCodeType) {
+        return jooq.create()
+                .select(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .join(TRANSSHIPMENT_ACT_POSITION_CODES)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID))
+                .where(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE.eq(entityCodeType.name())
+                        .and(TRANSSHIPMENT_ACT_POSITION_CODES.VALUE.equalIgnoreCase(positionCode)))
+                .orderBy(TRANSSHIPMENT_ACT_POSITIONS.DELETED)
+                .limit(1)
+                .fetchOptional(r -> r.get(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID));
     }
 
     @Override
@@ -600,5 +608,52 @@ public class TransshipmentActsImpl implements TransshipmentActs {
                 .number(r.get(TRANSSHIPMENT_ACTS.NUMBER))
                 .date(r.get(TRANSSHIPMENT_ACTS.DATE))
                 .build());
+    }
+
+    @Override
+    @Transactional
+    public void handleTransshipmentActPositionCode(@NonNull String positionId, String externalCode) {
+        val outboundCodes = TRANSSHIPMENT_ACT_POSITION_CODES.as("outboundCodes");
+        val entityCodeTypeConverter = new EntityCodeTypeConverter();
+
+        List<TransshipmentActPositionCode> externalCodes = jooq.create()
+                .select(coalesce(TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID, outboundCodes.POSITION_ID)
+                                .as(POSITION_ID),
+                        TRANSSHIPMENT_ACT_POSITION_CODES.TYPE,
+                        TRANSSHIPMENT_ACT_POSITION_CODES.VALUE)
+                .from(outboundCodes)
+                .leftJoin(TRANSSHIPMENT_ACT_POSITION_CODES)
+                    .on(TRANSSHIPMENT_ACT_POSITION_CODES.POSITION_ID.eq(outboundCodes.POSITION_ID)
+                            .and(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE.eq(EntityCodeType.EXTERNAL.name())))
+                .where(outboundCodes.TYPE.eq(EntityCodeType.OUTBOUND.name())
+                        .and(outboundCodes.VALUE.equalIgnoreCase(positionId)))
+                .fetch(c -> {
+                    UUID transshipmentActPositionId = c.get(POSITION_ID);
+                    TransshipmentActPosition transshipmentActPosition = new TransshipmentActPosition();
+                    transshipmentActPosition.setId(transshipmentActPositionId);
+
+                    EntityCodeType type = c.get(TRANSSHIPMENT_ACT_POSITION_CODES.TYPE, entityCodeTypeConverter);
+                    String value = c.get(TRANSSHIPMENT_ACT_POSITION_CODES.VALUE);
+                    TransshipmentActPositionCode transshipmentActPositionCode = new TransshipmentActPositionCode();
+                    transshipmentActPositionCode.setPosition(transshipmentActPosition);
+                    transshipmentActPositionCode.setType(type);
+                    transshipmentActPositionCode.setValue(value);
+
+                    return transshipmentActPositionCode;
+                });
+
+        if (StringUtils.hasText(externalCode)) {
+            externalCodes.forEach(c -> {
+                c.setType(EntityCodeType.EXTERNAL);
+                c.setValue(externalCode);
+                entityManager.merge(c);
+            });
+        } else {
+            externalCodes.stream()
+                    .filter(c -> c.getType() != null)
+                    .map(c -> entityManager.find(TransshipmentActPositionCode.class,
+                            new TransshipmentActPositionCode.Id(c.getPosition(), c.getType())))
+                    .forEach(entityManager::remove);
+        }
     }
 }

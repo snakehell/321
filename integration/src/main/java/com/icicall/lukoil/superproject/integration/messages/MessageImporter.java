@@ -98,7 +98,7 @@ public class MessageImporter {
                         transshipmentActService::updateExternalCode,
                         () -> new TransshipmentActIntegrationRequestStatus(
                                 integrationRequest,
-                                transshipmentActService.getTransshipmentActFor(response.getEntityId())),
+                                transshipmentActService.getTransshipmentActIdFor(response.getEntityId())),
                         status);
                 break;
             case PLAN_BATCHES:
@@ -184,10 +184,12 @@ public class MessageImporter {
                          BiConsumer<String, String> entityUpdater,
                          Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier,
                          Status.Builder<IntegrationRequestResponse> status) {
+        log.debug("process start");
         if (integrationRequestResponseValidator.apply(response)) {
             entityUpdater.accept(response.getEntityId(), response.getExternalCode());
         }
         addIntegrationRequestStatus(integrationRequestStatusSupplier, response);
+        log.debug("process done");
     }
 
     private void addIntegrationRequestStatus(Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier,

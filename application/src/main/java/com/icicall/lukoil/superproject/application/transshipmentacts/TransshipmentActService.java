@@ -60,6 +60,7 @@ import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPositio
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPositionCode;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -223,8 +224,8 @@ public class TransshipmentActService {
     }
 
     @Transactional
-    public TransshipmentActPosition save(TransshipmentActPosition transshipmentActPosition) {
-        return transshipmentActs.add(transshipmentActPosition);
+    public TransshipmentActPositionCode save(TransshipmentActPositionCode transshipmentActPositionCode) {
+        return transshipmentActs.add(transshipmentActPositionCode);
     }
 
     @Transactional
@@ -705,11 +706,7 @@ public class TransshipmentActService {
 
     @Transactional
     public void updateExternalCode(String positionId, String externalCode) {
-        getActPositions(List.of(positionId), EntityCodeType.OUTBOUND)
-                .forEach(p -> {
-                    p.setExternalCode(EntityCodeType.EXTERNAL, externalCode);
-                    transshipmentActs.add(p);
-                });
+        transshipmentActs.handleTransshipmentActPositionCode(positionId, externalCode);
     }
 
     @Transactional
@@ -770,8 +767,9 @@ public class TransshipmentActService {
                 integrationRequest, response.getEntityId(), response.getMessageTimestamp());
     }
 
-    public TransshipmentAct getTransshipmentActFor(@NonNull String positionCode) {
-        return transshipmentActs.findTransshipmentActBy(positionCode, EntityCodeType.OUTBOUND)
+    public UUID getTransshipmentActIdFor(@NonNull String positionCode) {
+        log.info("getTransshipmentActFor start");
+        return transshipmentActs.findTransshipmentActIdBy(positionCode, EntityCodeType.OUTBOUND)
                 .orElseThrow(() -> new NoSuchElementException("Unknown position code " + positionCode));
     }
 
@@ -783,7 +781,7 @@ public class TransshipmentActService {
         Collection<String> positionIds = transshipmentActs.get(id)
                 .getPositions()
                 .stream()
-                .map(p -> p.getExternalCode(EntityCodeType.OUTBOUND))
+                .map(p -> extractField(p.getCode(EntityCodeType.OUTBOUND), TransshipmentActPositionCode::getValue))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
         return integrationRequestHistoryQuery.perform(String.valueOf(id), positionIds, DataFlow.ACTS);

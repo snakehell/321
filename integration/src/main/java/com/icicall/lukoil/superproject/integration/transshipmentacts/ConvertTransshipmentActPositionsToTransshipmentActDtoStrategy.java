@@ -23,6 +23,7 @@ import com.icicall.lukoil.superproject.domain.main.transshipmentacts.ActionType;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPositionCode;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.VolumeWeightRecalculationParam;
 import com.icicall.lukoil.superproject.integration.exporter.ConvertEntityToRequestDtoStrategy;
 import com.icicall.lukoil.superproject.integration.exporter.ExportResult;
@@ -64,7 +65,6 @@ import static com.icicall.lukoil.superproject.domain.main.EntityCodeType.OUTBOUN
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.reducing;
 import static java.util.stream.Collectors.toList;
-import static org.springframework.util.ObjectUtils.getDisplayString;
 
 @Component
 @AllArgsConstructor
@@ -80,13 +80,13 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         Map<String, List<TransshipmentActPosition>> allPositionsByExternalCodes =
                 Optional.of(transshipmentActPositions)
                 .map(c -> c.stream()
-                        .map(p -> p.getExternalCode(EXTERNAL))
+                        .map(p -> extractField(p.getCode(EXTERNAL), TransshipmentActPositionCode::getValue))
                         .filter(StringUtils::hasText)
                         .collect(Collectors.toList()))
                 .map(c -> transshipmentActService.getActPositions(c, EXTERNAL))
                 .stream()
                 .flatMap(Collection::stream)
-                .collect(groupingBy(p -> p.getExternalCode(EXTERNAL)));
+                .collect(groupingBy(p -> extractField(p.getCode(EXTERNAL), TransshipmentActPositionCode::getValue)));
 
         return transshipmentActPositions.stream()
                 .collect(groupingBy(p -> new Group<>(p, EXTERNAL, TransshipmentActPosition::getTransshipmentAct)))
@@ -167,7 +167,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         List<TransshipmentActPosition> changedPositionsRemains = new ArrayList<>(changedPositions);
 
         List<TransshipmentActPositionDto> dtos = allPositions.stream()
-                .collect(groupingBy(p -> getDisplayString(p.getExternalCode(OUTBOUND)),
+                .collect(groupingBy(p -> extractField(p.getCode(OUTBOUND), TransshipmentActPositionCode::getValue, ""),
                         groupingBy(p ->
                                 PositionGroup.of(p, transshipmentActService.findPreviousStageActData(p.getId())))))
                 .entrySet()
@@ -177,7 +177,8 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
         if (!changedPositionsRemains.isEmpty()) {
             dtos.addAll(changedPositionsRemains.stream()
-                    .collect(groupingBy(p -> getDisplayString(p.getExternalCode(OUTBOUND)),
+                    .collect(groupingBy(p ->
+                                    extractField(p.getCode(OUTBOUND), TransshipmentActPositionCode::getValue, ""),
                             groupingBy(p ->
                                     PositionGroup.of(p, transshipmentActService.findPreviousStageActData(p.getId())))))
                     .entrySet()
@@ -257,8 +258,15 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
 
                     changedPositions.removeIf(p -> e.getValue().contains(p));
                     actPositions.forEach(p -> {
-                        p.setExternalCode(OUTBOUND, resolvedPositionId);
-                        transshipmentActService.save(p);
+                        TransshipmentActPositionCode code = p.findCode(OUTBOUND)
+                                        .orElseGet(() -> {
+                                            TransshipmentActPositionCode created = new TransshipmentActPositionCode();
+                                            created.setPosition(p);
+                                            created.setType(OUTBOUND);
+                                            return created;
+                                        });
+                        code.setValue(resolvedPositionId);
+                        transshipmentActService.save(code);
                     });
 
                     return dto;
@@ -350,7 +358,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         Group(TransshipmentActPosition position,
                 EntityCodeType entityCodeType,
                 Function<TransshipmentActPosition, T> entityExtractor) {
-            this.code = position.getExternalCode(entityCodeType);
+            this.code = extractField(position.getCode(entityCodeType), TransshipmentActPositionCode::getValue);
             this.entity = entityExtractor.apply(position);
         }
     }
