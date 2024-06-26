@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositio
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.RequestStatus.RequestStatusBuilder;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
@@ -37,17 +38,21 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import javax.validation.constraints.NotNull;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import static java.util.Comparator.nullsLast;
@@ -197,15 +202,9 @@ public class PlanBatchService {
 
         if (shippingDocument != null) {
             processDeletionShippingDocument(shippingDocument);
-
-            if (planBatch.getBusinessOperation().isTransportable()) {
-                exportRouteTelegramAndPaymentAssignment(shippingDocument.getId());
-            }
         }
 
-        if (hasSentRequestStatuses(id)) {
-            exportPlanBatch(id);
-        }
+        exportTuple(planBatch, shippingDocument);
 
         return RequestResult.buildSuccessRequestResult(planBatch);
     }
@@ -215,18 +214,6 @@ public class PlanBatchService {
                 .planBatchId(planBatchId)
                 .build();
         return tankerloadService.getAllTankerloadPositions(searchCriteria);
-    }
-
-    private boolean hasSentRequestStatuses(Integer id) {
-        PlanBatchIntegrationRequestSearchCriteria searchCriteria = PlanBatchIntegrationRequestSearchCriteria.builder()
-                .planBatchId(id)
-                .requestStatuses(List.of(RequestStatus.SENT, RequestStatus.ERROR, RequestStatus.SUCCESS))
-                .build();
-        return planBatchHasRequestStatusesQuery.perform(searchCriteria);
-    }
-
-    private boolean hasSentRequestStatuses(UUID shippingDocumentId, DataFlow dataFlow) {
-        return shippingDocumentIntegrationService.hasSentRequestStatuses(shippingDocumentId, dataFlow);
     }
 
     public boolean hasPostedRequestStatuses(Integer id) {
@@ -244,26 +231,65 @@ public class PlanBatchService {
                 .build();
     }
 
-    private void exportRouteTelegramAndPaymentAssignment(UUID shippingDocumentId) {
-        exportRouteTelegram(shippingDocumentId);
-        exportPaymentAssignment(shippingDocumentId);
-    }
-
     private void processDeletionShippingDocument(ShippingDocument shippingDocument) {
         shippingDocument.setDeleted(true);
         shippingDocuments.add(shippingDocument);
     }
 
-    private void exportPaymentAssignment(UUID shippingDocumentId) {
-        if (hasSentRequestStatuses(shippingDocumentId, DataFlow.PAYMENT_ASSIGNMENTS)) {
-            shippingDocumentIntegrationService.exportPaymentAssignment(shippingDocumentId);
+    //TODO: refactor delay
+    /**
+     * Метод позволяет отправить плановую партию и соответствующие документы транспортного заказа.
+     * Интервал обработки запросов на интеграцию 3 минуты.
+     */
+    private void exportTuple(@NotNull PlanBatch planBatch, ShippingDocument shippingDocument) {
+        List<Consumer<Duration>> delayedExporters = new ArrayList<>();
+
+        if (shippingDocument != null && planBatch.getBusinessOperation().isTransportable()) {
+            UUID shippingDocumentId = shippingDocument.getId();
+
+            val postedRouteTelegram = shippingDocumentIntegrationService.hasPostedRequestStatus(
+                    shippingDocumentId, DataFlow.ROUTE_TELEGRAMS);
+            if (postedRouteTelegram) {
+                delayedExporters.add(
+                        delay -> shippingDocumentIntegrationService.exportRouteTelegram(shippingDocumentId, delay));
+            }
+
+            val postedPaymentAssignment = shippingDocumentIntegrationService.hasPostedRequestStatus(
+                    shippingDocumentId, DataFlow.PAYMENT_ASSIGNMENTS);
+            if (postedPaymentAssignment) {
+                delayedExporters.add(
+                        delay -> shippingDocumentIntegrationService.exportPaymentAssignment(shippingDocumentId, delay));
+            }
+        }
+
+        if (hasPostedRequestStatuses(planBatch.getId())) {
+            delayedExporters.add(delay -> exportPlanBatch(planBatch, delay));
+        }
+
+        Duration delay = Duration.ZERO;
+        Duration step = Duration.ofMinutes(3L);
+
+        for (Consumer<Duration> delayedExporter : delayedExporters) {
+            delayedExporter.accept(delay);
+            delay = delay.plus(step);
         }
     }
 
-    private void exportRouteTelegram(UUID shippingDocumentId) {
-        if (hasSentRequestStatuses(shippingDocumentId, DataFlow.ROUTE_TELEGRAMS)) {
-            shippingDocumentIntegrationService.exportRouteTelegram(shippingDocumentId);
-        }
+    private void exportPlanBatch(@NotNull PlanBatch planBatch, Duration delay) {
+        integrationRequestService.post(DataFlow.PLAN_BATCHES,
+                new ExportEntity() {
+                    @Override
+                    public String getEntityId() {
+                        return String.valueOf(planBatch.getId());
+                    }
+
+                    @Override
+                    public Instant getEntityIntegrationVersion() {
+                        return planBatch.getIntegrationVersion();
+                    }
+                },
+                PlanBatchIntegrationRequestStatus::new,
+                delay);
     }
 
     public Collection<PlanBatch> getRequestedEntities(@NonNull UUID integrationRequestId) {
@@ -308,10 +334,6 @@ public class PlanBatchService {
 
     public Collection<RequestHistory> getPlanBatchRequestHistory(int id) {
         return integrationRequestHistoryQuery.perform(String.valueOf(id), DataFlow.PLAN_BATCHES);
-    }
-
-    private void exportPlanBatch(@NotNull Integer planBatchId) {
-        integrationRequestService.post(DataFlow.PLAN_BATCHES, get(planBatchId), PlanBatchIntegrationRequestStatus::new);
     }
 
     @Transactional
