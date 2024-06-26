@@ -112,9 +112,10 @@ public class LoadingInstruction {
     /**
      * Исполнитель.
      */
-    @Column(name = "executor", nullable = false)
-    @NotBlank
-    String executor;
+    @ManyToOne
+    @JoinColumn(name = "executive_id", nullable = false)
+    @NotNull
+    ResponsiblePerson executive;
 
     /**
      * Тип принятия груза.

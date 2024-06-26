@@ -33,7 +33,7 @@ public class LoadingInstructionDto implements Serializable, Identifiable<UUID> {
     CounterpartyDto customer;
     ResponsiblePersonDto addressee;
     LoadType loadType;
-    String executor;
+    ResponsiblePersonDto executive;
     String freightConditions;
     CargoAcceptanceTypeDto cargoAcceptanceType;
     String consignee;

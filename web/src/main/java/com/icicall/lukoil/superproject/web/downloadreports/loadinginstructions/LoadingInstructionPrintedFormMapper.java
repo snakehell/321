@@ -25,7 +25,6 @@ import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.L
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DistributionPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DocumentaryInstructionItemPrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.DocumentaryInstructionPrintedForm;
-import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.ExecutivePrintedForm;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.NotifyParty;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedForm.UnloadPointPrintedForm;
 import com.icicall.lukoil.superproject.web.utils.TankerNamingHelper;
@@ -59,7 +58,6 @@ import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateForm
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUILD_DETAILS_TABLE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUILD_DISTRIBUTION;
-import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.BUILD_EXECUTIVE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BL_TO_BE_MARKED_BLOCK;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.EXTRACT_BUYER_EMAIL;
@@ -129,8 +127,7 @@ public abstract class LoadingInstructionPrintedFormMapper {
             qualifiedByName = EXTRACT_DOCUMENTARY_INSTRUCTIONS)
     @Mapping(target = "distribution", source = "loadingInstruction.documents",
             qualifiedByName = BUILD_DISTRIBUTION)
-    @Mapping(target = "executive", source = "userPresentation",
-            qualifiedByName = BUILD_EXECUTIVE)
+    @Mapping(target = "executive", source = "loadingInstruction.executive")
     @Mapping(target = "details", source = "loadingInstruction",
             qualifiedByName = BUILD_DETAILS_TABLE)
     @Mapping(target = "hasRouteTelegram", source = "loadingInstruction",
@@ -473,18 +470,6 @@ public abstract class LoadingInstructionPrintedFormMapper {
         return null;
     }
 
-    @Named(BUILD_EXECUTIVE)
-    ExecutivePrintedForm buildExecutive(LocalUserPresentation userPresentation) {
-        return ExecutivePrintedForm.builder()
-                .name(String.format("%s %s", userPresentation.getFirstName(), userPresentation.getLastName())
-                        .toUpperCase())
-                .company(userPresentation.getCompanyName())
-                .phoneNumber(userPresentation.getPhoneNumber())
-                .email(userPresentation.getEmail())
-                .additionalInfo(userPresentation.getAdditionalInfo())
-                .build();
-    }
-
     @Named(BUILD_DETAILS_TABLE)
     List<DetailItemPrintedForm> buildDetailsTable(LoadingInstructionDto loadingInstruction) {
         if (loadingInstruction == null) {
@@ -602,7 +587,6 @@ public abstract class LoadingInstructionPrintedFormMapper {
         static final String BUILD_DISTRIBUTION = "buildDistribution";
         static final String EXTRACT_BUYER = "extractBuyer";
         static final String EXTRACT_BUYER_EMAIL = "extractBuyerEmail";
-        static final String BUILD_EXECUTIVE = "buildExecutive";
         static final String BUILD_DETAILS_TABLE = "buildDetailsTable";
         static final String HAS_ROUTE_TELEGRAM = "hasRouteTelegram";
     }

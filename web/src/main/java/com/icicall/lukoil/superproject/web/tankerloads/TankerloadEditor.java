@@ -4,13 +4,11 @@ import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
-import com.icicall.lukoil.superproject.application.responsiblepersons.ResponsiblePersonsService;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
-import com.icicall.lukoil.superproject.common.responsiblepersons.PrintedFormAuthority;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
@@ -25,7 +23,6 @@ import com.icicall.lukoil.superproject.common.web.enums.LoadType;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
-import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
@@ -59,6 +56,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Ajax;
 import org.omnifaces.util.Faces;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -107,7 +105,11 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final ResourceBundle applicationBundle;
     final ResourceBundle messagesBundle;
     final LoadingInstructionDocumentTypes loadingInstructionDocumentTypes;
-    final ResponsiblePersonsService responsiblePersonsService;
+    final User currentUser;
+    @Qualifier("loadingInstructionExecutives")
+    final List<ResponsiblePersonDto> executives;
+    @Qualifier("loadingInstructionAddressees")
+    final List<ResponsiblePersonDto> addressees;
 
     @Getter
     TankerloadDto tankerload;
@@ -387,8 +389,17 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             Faces.validationFailed();
         }
 
-        if (tankerload.getCargoType() == CargoType.OIL && !allAddresseesAreFilled()) {
+        if (tankerload.getCargoType() == CargoType.OIL
+                && !allLoadingInstructionsFilledWith(LoadingInstructionDto::getAddressee)) {
+
             ToastAssistant.showError(messagesBundle.getString("needToFillAddresseesInAllLoadingInstructions"));
+            Faces.validationFailed();
+        }
+
+        if (tankerload.getCargoType() == CargoType.OIL
+                && !allLoadingInstructionsFilledWith(LoadingInstructionDto::getExecutive)) {
+
+            ToastAssistant.showError(messagesBundle.getString("needToFillExecutivesInAllLoadingInstructions"));
             Faces.validationFailed();
         }
 
@@ -434,14 +445,18 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         }
     }
 
-    private boolean allAddresseesAreFilled() {
+    private boolean allLoadingInstructionsFilledWith(
+            Function<LoadingInstructionDto, ResponsiblePersonDto> fieldExtractor) {
+
         if (loadingInstructionsRows.isEmpty()) {
             return true;
+
         } else {
             return loadingInstructionsRows.stream()
                     .map(LoadingInstructionRow::getLoadingInstruction)
                     .filter(Objects::nonNull)
-                    .allMatch(l -> l.getAddressee() != null);
+                    .map(fieldExtractor)
+                    .allMatch(Objects::nonNull);
         }
     }
 
@@ -528,9 +543,9 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .creationDate(creationDate)
                 .customer(row.buyer)
                 .loadType(LoadType.UP_TO_FULL_CARGO)
-                .executor(user.getFullName())
                 .tankerload(tankerload)
                 .addressee(findAddressee())
+                .executive(findExecutive())
                 .freightConditions(DEFAULT_FREIGHT_CONDITIONS_VALUE)
                 .signingConditions(DEFAULT_SIGNING_CONDITIONS_VALUE)
                 .consignee(getConsignee(row))
@@ -557,16 +572,18 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private ResponsiblePersonDto findAddressee() {
-        List<ResponsiblePersonDto> addressees = responsiblePersonsService.getAll(
-                ResponsiblePersonsSearchCriteria.builder()
-                        .printedFormAuthorities(List.of(PrintedFormAuthority.LOADING_INSTRUCTION_ADDRESSEE))
-                        .build());
-
         if (addressees.size() == 1) {
             return addressees.get(0);
         }
 
         return getAddresseeByDefault(addressees);
+    }
+
+    private ResponsiblePersonDto findExecutive() {
+        return executives.stream()
+                .filter(e -> Objects.equals(e.getLogin(), currentUser.getUsername()))
+                .findFirst()
+                .orElse(null);
     }
 
     private ResponsiblePersonDto getAddresseeByDefault(List<ResponsiblePersonDto> addressees) {
