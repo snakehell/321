@@ -108,7 +108,7 @@
 
                     <p:tab id="planBatchSubsoilTractsTab"
                            title="#{applicationBundle['licenseAreas']}"
-                           rendered="#{planBatch.planBatchType ne PlanBatchType.OIL_PRODUCTS}"
+                           rendered="#{not planBatch.planBatchType.oilProduct}"
                            titleStyleClass="tab">
                         <ui:include src="planBatchSubsoilTractsTab.xhtml"/>
                     </p:tab>

@@ -610,7 +610,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 && isCanPlaceOrder()
                 && (planBatch.getPlanBatchType() == AGENT_OIL
                     || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
-                    || planBatch.getPlanBatchType() == OIL_PRODUCTS)) {
+                    || planBatch.getPlanBatchType().isOilProduct())) {
 
             fillTransportationOrderSignatories();
 
@@ -797,7 +797,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     private List<TankerloadDto> getAvailableTankerloads(PlanBatchDto planBatch) {
         List<UUID> possibleTankerloadPorts = new ArrayList<>();
 
-        if (planBatch.getPlanBatchType() == OIL_PRODUCTS && planBatch.getDestinationPoint() != null) {
+        if (planBatch.getPlanBatchType().isOilProduct() && planBatch.getDestinationPoint() != null) {
 
             possibleTankerloadPorts.addAll(transportHubService.findTransshipmentUnitsFor(
                             planBatch.getDestinationPoint(), SEA, planBatch.getCargoType())
@@ -1211,7 +1211,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private boolean isInternalOilProductsOrAgentOil() {
-        return (planBatch.getPlanBatchType() == OIL_PRODUCTS && planBatch.getMarket() == INTERNAL)
+        return (planBatch.getPlanBatchType().isOilProduct() && planBatch.getMarket() == INTERNAL)
                 || planBatch.getPlanBatchType() == AGENT_OIL;
     }
 
@@ -1221,7 +1221,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return planBatch.getProducer();
         }
 
-        if (planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+        if (planBatch.getPlanBatchType().isOilProduct()) {
             return planBatch.getConsignee();
         }
 
@@ -1292,6 +1292,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 break;
 
             case OIL_PRODUCTS:
+            case AGENT_OIL_PRODUCTS:
                 division = Division.OIL_PRODUCT;
                 break;
             default:
@@ -1338,7 +1339,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         planBatch.setConsignor(getLukoilCounterparty());
 
-        if ((planBatch.getMarket() == EXPORT && planBatch.getPlanBatchType() == OIL_PRODUCTS)
+        if ((planBatch.getMarket() == EXPORT && planBatch.getPlanBatchType().isOilProduct())
                 || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION) {
 
             planBatch.setExporter(getLukoilCounterparty());
@@ -1485,7 +1486,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        if (planBatch.getMarket() == EXPORT || planBatch.getCargoType() == CargoType.OIL_PRODUCT) {
+        if (planBatch.getMarket() == EXPORT || planBatch.getPlanBatchType().isOilProduct()) {
             planBatch.setTransportationTariffPayer(getLukoilCounterparty());
             return;
         }
@@ -1518,7 +1519,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         updateTransportationTariffPayer();
         updateTankerloads();
 
-        if (planBatch.getPlanBatchType() == OIL_PRODUCTS && planBatch.getMarket() == EXPORT) {
+        if (planBatch.getPlanBatchType().isOilProduct() && planBatch.getMarket() == EXPORT) {
             planBatch.setSubConsignee(getLukoilCounterparty());
             planBatch.setExporter(getLukoilCounterparty());
         } else {
@@ -1565,7 +1566,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (planBatch.getMarket() == null) {
             planBatch.setMarket(planBatch.getCargoFlow().getMarket());
 
-            if (planBatch.getPlanBatchType() == OIL_PRODUCTS && planBatch.getMarket() == EXPORT) {
+            if (planBatch.getPlanBatchType().isOilProduct() && planBatch.getMarket() == EXPORT) {
                 planBatch.setSubConsignee(getLukoilCounterparty());
                 planBatch.setExporter(getLukoilCounterparty());
             } else {
@@ -1603,7 +1604,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             if ((planBatch.getPlanBatchType() == PURCHASING_BATCH
                     && planBatch.getBusinessOperation().getShipmentCondition().isRiver())
-                        || planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+                        || planBatch.getPlanBatchType().isOilProduct()) {
 
                 // Обновляем список номинаций, если выбор грузопотока изменил поле
                 // "Пункт назначения", влияющее на связку номинаций с плановой партией
@@ -1695,7 +1696,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public void onConsigneeChange() {
-        if (planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+        if (planBatch.getPlanBatchType().isOilProduct()) {
             updateSalesContractData();
             planBatch.setCustomCargoDeclaration(null);
             planBatch.setTemporaryCustomCargoDeclaration(null);
@@ -1716,11 +1717,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             fillSearchBySupplyDirection();
         }
 
-        if (commissionOilPlanBatch || planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+        if (commissionOilPlanBatch || planBatch.getPlanBatchType().isOilProduct()) {
 
             CounterpartyDto customer = counterpartyService.get(salesContractData.getCustomerId());
 
-            if (planBatch.getPlanBatchType() == OIL_PRODUCTS) {
+            if (planBatch.getPlanBatchType().isOilProduct()) {
                 planBatch.setConsignee(customer);
             } else {
                 planBatch.setCustomer(customer);
@@ -1749,7 +1750,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public List<Role> getRolesForConsignee() {
-        if (planBatch.getPlanBatchType() == OIL_PRODUCTS && planBatch.getMarket() == INTERNAL) {
+        if (planBatch.getPlanBatchType().isOilProduct() && planBatch.getMarket() == INTERNAL) {
             return List.of(Role.LGO);
         }
 
@@ -2771,7 +2772,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isConsigneeChooserDisabled() {
         return planBatch != null
-                && ((planBatch.getPlanBatchType() == OIL_PRODUCTS
+                && ((planBatch.getPlanBatchType().isOilProduct()
                         || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION)
                     && planBatchHasLinkedActPositionWithPostStatus);
     }

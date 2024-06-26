@@ -73,7 +73,7 @@
         </super:wrapper>
 
         <super:wrapper id="transportDocumentByOilProduct"
-                       rendered="#{planBatch.planBatchType == PlanBatchType.OIL_PRODUCTS}">
+                       rendered="#{planBatch.planBatchType.oilProduct}">
             <ui:include src="transportDocumentByOilProduct.xhtml"/>
         </super:wrapper>
 
@@ -275,7 +275,7 @@
                      value="#{planBatchEditor.shippingDocument.reconciliationActualMass}"
                      rendered="#{planBatch.planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                  or planBatch.planBatchType eq PlanBatchType.AGENT_OIL
-                                 or planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS}"
+                                 or planBatch.planBatchType.oilProduct}"
                      disabled="true"
                      styleClass="col s12 m3">
             <f:converter for="input" converterId="super.amountConverter"/>
@@ -285,7 +285,7 @@
         <i:inputText label="#{applicationBundle['lossCoefficientCalc']}"
                      value="#{planBatchEditor.shippingDocument.getLossCoefficient()}"
                      disabled="true"
-                     styleClass="#{planBatch.planBatchType eq PlanBatchType.OIL_PRODUCTS
+                     styleClass="#{planBatch.planBatchType.oilProduct
                                    ? 'col s12 m3'
                                    : 'col s12 m3 offset-m6'}">
             <f:convertNumber for="input" minFractionDigits="4" maxFractionDigits="4"/>
