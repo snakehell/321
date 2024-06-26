@@ -34,7 +34,16 @@ public enum PlanBatchType {
     AGENT_OIL,
 
     /**
+     * Агентские нефтепродукты.
+     */
+    AGENT_OIL_PRODUCTS,
+
+    /**
      * Закупочная партия.
      */
-    PURCHASING_BATCH
+    PURCHASING_BATCH;
+
+    public boolean isOilProduct() {
+        return this == OIL_PRODUCTS || this == AGENT_OIL_PRODUCTS;
+    }
 }

@@ -26,6 +26,11 @@ public enum PlanBatchType {
     AGENT_OIL,
 
     /**
+     * Агентские нефтепродукты.
+     */
+    AGENT_OIL_PRODUCTS,
+
+    /**
      * Закупочная партия.
      */
     PURCHASING_BATCH

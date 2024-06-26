@@ -109,7 +109,7 @@
                                        onChange="onProducerChange()"
                                        restricted="true"
                                        disabled="#{planBatchEditor.producerDisabled}"
-                                       required="#{planBatchType ne PlanBatchType.OIL_PRODUCTS}"
+                                       required="#{not planBatchType.oilProduct}"
                                        styleClass="col s12 #{planBatchType eq PlanBatchType.OIL_PRODUCTS ? 'm3' : 'm6'}"/>
 
             <p:remoteCommand name="onProducerChange"
@@ -217,7 +217,8 @@
                                        required="#{planBatchEditor.complete}"
                                        rendered="#{planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                    or planBatchType eq PlanBatchType.AGENT_OIL}"
+                                                    or planBatchType eq PlanBatchType.AGENT_OIL
+                                                    or planBatchType eq PlanBatchType.AGENT_OIL_PRODUCTS}"
                                        disabled="#{planBatchEditor.salesDataContractDisabled}"
                                        onChange="onSalesContractDataChange()"
                                        styleClass="col s12 m3"/>
@@ -423,7 +424,7 @@
                                        value="#{planBatch.subConsignee}"
                                        label="#{applicationBundle['consignee']}"
                                        onChange="onSubConsigneeChange();"
-                                       rendered="#{(planBatch.market eq Market.EXPORT and planBatchType eq PlanBatchType.OIL_PRODUCTS)
+                                       rendered="#{(planBatch.market eq Market.EXPORT and planBatchType.oilProduct)
                                                     or planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                     or planBatchType eq PlanBatchType.AGENT_OIL}"
                                        required="#{planBatchEditor.complete}"
@@ -437,7 +438,7 @@
 
             <super:counterpartyChooser id="consigneeChooser"
                                        value="#{planBatch.consignee}"
-                                       label="#{planBatchType eq PlanBatchType.OIL_PRODUCTS and planBatch.market eq Market.INTERNAL
+                                       label="#{planBatchType.oilProduct and planBatch.market eq Market.INTERNAL
                                                     ? applicationBundle['consignee']
                                                     : applicationBundle['forLowerCase']}"
                                        rendered="#{businessOperation.transportable and not empty planBatch.market}"
@@ -539,7 +540,7 @@
                                                  rendered="#{planBatch.market eq Market.EXPORT
                                                              and (planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                                   or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                                  or planBatchType eq PlanBatchType.OIL_PRODUCTS)}"
+                                                                  or planBatchType.oilProduct)}"
                                                  onChange="onTemporaryCustomCargoDeclarationChange()"
                                                  styleClass="col s12 m4"/>
 
@@ -557,7 +558,7 @@
                           rendered="#{planBatch.market eq Market.EXPORT
                                                              and (planBatchType eq PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION
                                                                   or planBatchType eq PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION
-                                                                  or planBatchType eq PlanBatchType.OIL_PRODUCTS)}"
+                                                                  or planBatchType.oilProduct)}"
                           disabled="true"
                           styleClass="col s12 m2"/>
 

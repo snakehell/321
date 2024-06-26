@@ -112,7 +112,7 @@ public class TankerloadsForAddingToPlanBatchQueryImpl implements TankerloadsForA
             condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(destinationPoint.getId()));
         }
 
-        if (planBatch.getPlanBatchType() == PlanBatchType.OIL_PRODUCTS) {
+        if (planBatch.getPlanBatchType().isOilProduct()) {
 
             if (material == null) {
                 return falseCondition();
