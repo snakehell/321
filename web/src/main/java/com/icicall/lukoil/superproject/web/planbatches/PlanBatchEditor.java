@@ -159,6 +159,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Uom.TON;
 import static com.icicall.lukoil.superproject.common.web.enums.Market.EXPORT;
 import static com.icicall.lukoil.superproject.common.web.enums.Market.INTERNAL;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL;
+import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.AGENT_OIL_PRODUCTS;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITHOUT_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.COMMISSION_OIL_WITH_TRANSPORTATION;
 import static com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType.OIL_PRODUCTS;
@@ -728,7 +729,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                     .salesPlaceId(extractField(planBatch.getSalesPlace(), SalesPlaceDto::getId))
                     .contractType(ContractType.SD)
                     .tradeDocumentTypes(getTradeDocumentTypes())
-                    .cargoType(planBatch.getCargoType())
+                    .cargoType(getSalesContractCargoType())
                     .skipDeleted(true)
                     .contractVersion(ContractVersion.LATEST_AGREEMENT)
                     .onlyActive(true)
@@ -1197,24 +1198,23 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public CargoType getSalesContractCargoType() {
-        if (isInternalOilProductsOrAgentOil()) {
+        if (isAgentPlanBatch()) {
             return null;
         }
         return planBatch.getCargoType();
     }
 
     public List<TradeDocumentType> getTradeDocumentTypes() {
-        if (isInternalOilProductsOrAgentOil()) {
+        if (isAgentPlanBatch()) {
             return List.of(TradeDocumentType.SERVICES);
         }
         return null;
     }
 
-    private boolean isInternalOilProductsOrAgentOil() {
-        return (planBatch.getPlanBatchType().isOilProduct() && planBatch.getMarket() == INTERNAL)
+    private boolean isAgentPlanBatch() {
+        return planBatch.getPlanBatchType() == AGENT_OIL_PRODUCTS
                 || planBatch.getPlanBatchType() == AGENT_OIL;
     }
-
 
     public CounterpartyDto getSalesContractCustomer() {
         if (planBatch.getPlanBatchType() == AGENT_OIL) {
