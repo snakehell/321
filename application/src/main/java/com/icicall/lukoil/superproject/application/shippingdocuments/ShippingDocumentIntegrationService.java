@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.constraints.NotNull;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -36,7 +37,7 @@ public class ShippingDocumentIntegrationService {
     IntegrationRequestHistoryQuery<ShippingDocument> integrationRequestHistoryQuery;
 
     @Transactional
-    public void exportPaymentAssignment(@NotNull UUID shippingDocumentId) {
+    public void exportPaymentAssignment(@NotNull UUID shippingDocumentId, Duration delay) {
         integrationRequestService.post(DataFlow.PAYMENT_ASSIGNMENTS,
                 new ExportEntity() {
                     @Override
@@ -49,11 +50,17 @@ public class ShippingDocumentIntegrationService {
                         return null;
                     }
                 },
-                ShippingDocumentIntegrationRequestStatus::new);
+                ShippingDocumentIntegrationRequestStatus::new,
+                delay);
     }
 
     @Transactional
-    public void exportRouteTelegram(@NotNull UUID shippingDocumentId) {
+    public void exportPaymentAssignment(@NotNull UUID shippingDocumentId) {
+        exportPaymentAssignment(shippingDocumentId, null);
+    }
+
+    @Transactional
+    public void exportRouteTelegram(@NotNull UUID shippingDocumentId, Duration delay) {
         integrationRequestService.post(DataFlow.ROUTE_TELEGRAMS,
                 new ExportEntity() {
                     @Override
@@ -66,7 +73,13 @@ public class ShippingDocumentIntegrationService {
                         return null;
                     }
                 },
-                ShippingDocumentIntegrationRequestStatus::new);
+                ShippingDocumentIntegrationRequestStatus::new,
+                delay);
+    }
+
+    @Transactional
+    public void exportRouteTelegram(@NotNull UUID shippingDocumentId) {
+        exportRouteTelegram(shippingDocumentId, null);
     }
 
     @Transactional
@@ -103,12 +116,12 @@ public class ShippingDocumentIntegrationService {
         return integrationRequestHistoryQuery.perform(String.valueOf(shippingDocumentId), DataFlow.ROUTE_TELEGRAMS);
     }
 
-    public boolean hasSentRequestStatuses(UUID shippingDocumentId, DataFlow dataFlow) {
+    public boolean hasPostedRequestStatus(UUID shippingDocumentId, DataFlow dataFlow) {
         ShippingDocumentIntegrationRequestSearchCriteria searchCriteria =
                 ShippingDocumentIntegrationRequestSearchCriteria.builder()
                         .shippingDocumentId(shippingDocumentId)
                         .dataFlow(dataFlow)
-                        .requestStatuses(List.of(RequestStatus.SENT, RequestStatus.ERROR, RequestStatus.SUCCESS))
+                        .requestStatuses(List.of(RequestStatus.POSTED))
                         .build();
         return shippingDocumentHasRequestStatusesQuery.perform(searchCriteria);
     }

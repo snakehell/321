@@ -17,6 +17,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -40,9 +41,10 @@ public class IntegrationRequestService {
     @Transactional
     public void post(DataFlow dataFlow,
                      Collection<? extends ExportEntity> entities,
-                     Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier) {
+                     Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier,
+                     Duration delay) {
         IntegrationRequest integrationRequest = save(buildRequest(dataFlow, entities));
-        post(integrationRequest);
+        post(integrationRequest, delay);
 
         entities.forEach(e -> {
             IntegrationRequestStatus integrationRequestStatus = integrationRequestStatusSupplier.get();
@@ -56,13 +58,33 @@ public class IntegrationRequestService {
 
     @Transactional
     public void post(DataFlow dataFlow,
-                     ExportEntity entity,
+                     Collection<? extends ExportEntity> entities,
                      Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier) {
-        post(dataFlow, List.of(entity), integrationRequestStatusSupplier);
+        post(dataFlow, entities, integrationRequestStatusSupplier, null);
     }
 
-    private void post(IntegrationRequest integrationRequest) {
-        jobFactory.createJob(JobTypes.INTEGRATION_REQUEST, integrationRequest.getId());
+    @Transactional
+    public void post(DataFlow dataFlow,
+                     ExportEntity entity,
+                     Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier) {
+        post(dataFlow, List.of(entity), integrationRequestStatusSupplier, null);
+    }
+
+    @Transactional
+    public void post(DataFlow dataFlow,
+                     ExportEntity entity,
+                     Supplier<IntegrationRequestStatus> integrationRequestStatusSupplier,
+                     Duration delay) {
+        post(dataFlow, List.of(entity), integrationRequestStatusSupplier, delay);
+    }
+
+    //TODO: refactor
+    private void post(IntegrationRequest integrationRequest, Duration delay) {
+        if (delay == null) {
+            jobFactory.createJob(JobTypes.INTEGRATION_REQUEST, integrationRequest.getId());
+        } else {
+            jobFactory.createJob(JobTypes.INTEGRATION_REQUEST, integrationRequest.getId(), delay);
+        }
     }
 
     private IntegrationRequest buildRequest(DataFlow dataFlow, Collection<? extends ExportEntity> entities) {
