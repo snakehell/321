@@ -298,8 +298,8 @@ public class TransshipmentActDataProcessingManager {
 
             preprocessedPositions.addAll(cargoMovementService.calculatePositionsVolumes(actIds, existedPositions)
                     .stream()
+                    .peek(p -> p.setId(null))
                     .map(transshipmentActPositionMapper::mapToEntity)
-                    .peek(p -> p.setId(UUID.randomUUID()))
                     .collect(toList()));
         }
 
