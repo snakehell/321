@@ -30,6 +30,16 @@ public class TankerDto {
     String imo;
 
     /**
+     * MMSI.
+     */
+    String mmsi;
+
+    /**
+     * Тип танкера.
+     */
+    String type;
+
+    /**
      * Владелец судна.
      */
     String owner;
