@@ -170,7 +170,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
             fillLoadingInstructionsTable();
         }
 
-        if (tankerload.getCargoType() == CargoType.OIL_PRODUCT) {
+        if (tankerload.getCargoType() == CargoType.OIL_PRODUCT && tankerload.getId() != null) {
             uploadDocumentManager.init(tankerload.getId());
         }
         prepareTankerloadNotes();
