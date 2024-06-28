@@ -2,9 +2,13 @@ package com.icicall.lukoil.superproject.application.tankerloads;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
+import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
+import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointService;
+import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
+import com.icicall.lukoil.superproject.common.web.ExportEntity;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
@@ -19,18 +23,24 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPosition
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import javax.validation.constraints.NotNull;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,6 +52,7 @@ import static com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
 public class TankerloadService {
     TransshipmentActService transshipmentActService;
     TankerloadsReportQuery reportQuery;
@@ -54,6 +65,7 @@ public class TankerloadService {
     TankerloadPositions tankerloadPositions;
     PlanBatchesForAddingToTankerloadPositionsQuery planBatchesForAddingToTankerloadPositionsQuery;
     TankerloadsForAddingToPlanBatchQuery tankerloadsForAddingToPlanBatchQuery;
+    RequestedEntitiesFindQuery<Tankerload> requestedEntitiesFindQuery;
     TankerloadMapper tankerloadMapper;
     CargoAcceptanceTypeMapper cargoAcceptanceTypeMapper;
     NotifyPartyMapper notifyPartyMapper;
@@ -62,6 +74,7 @@ public class TankerloadService {
     TankerloadPositionMapper tankerloadPositionMapper;
     LoadingInstructionMapper loadingInstructionMapper;
     UnloadPointService unloadPointService;
+    IntegrationRequestService integrationRequestService;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
         return reportQuery.perform(searchCriteria);
@@ -100,6 +113,8 @@ public class TankerloadService {
         TankerloadDto savedTankerload = tankerloadMapper.mapToDto(saveTankerload(tankerload));
         saveOutsideActs(relatedShipmentsToSave, userCompanyId);
 
+        exportTankerloads(List.of(savedTankerload.getId()));
+
         return savedTankerload;
     }
 
@@ -119,7 +134,34 @@ public class TankerloadService {
 
         Tankerload savedTankerload = tankerloads.add(tankerload);
 
+        exportTankerloads(List.of(tankerload.getId()));
+
         return RequestResult.buildSuccessRequestResult(savedTankerload);
+    }
+
+    @Transactional
+    public void exportTankerloads(@NotNull Collection<UUID> tankerloadIds) {
+        try {
+            val entities = tankerloadIds.stream()
+                    .map(entityId ->
+                            new ExportEntity() {
+                                @Override
+                                public String getEntityId() {
+                                    return String.valueOf(entityId);
+                                }
+
+                                @Override
+                                public Instant getEntityIntegrationVersion() {
+                                    return null;
+                                }
+                            }
+                    ).collect(Collectors.toList());
+            integrationRequestService.post(DataFlow.TANKERLOADS,
+                    entities,
+                    TankerloadIntegrationRequestStatus::new);
+        } catch (Exception e) {
+            log.error("Failed to post integration request of tankerloads with ids = " + tankerloadIds, e);
+        }
     }
 
     private boolean hasLinkedDocuments(Tankerload tankerload) {
@@ -244,5 +286,9 @@ public class TankerloadService {
         LoadingInstructionDto loadingInstructionDto = loadingInstructionMapper.mapToDto(loadingInstruction);
         loadingInstructionDto.setTankerload(tankerloadMapper.mapToDto(loadingInstruction.getTankerload()));
         return loadingInstructionDto;
+    }
+
+    public Collection<Tankerload> getRequestedEntities(@NonNull UUID integrationRequestId) {
+        return requestedEntitiesFindQuery.perform(integrationRequestId);
     }
 }

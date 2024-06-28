@@ -7,6 +7,7 @@ import com.icicall.lukoil.superproject.application.reconciliations.Reconciliatio
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
 import com.icicall.lukoil.superproject.application.routes.RouteService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentService;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
@@ -21,6 +22,8 @@ import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.routes.RouteIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocumentIntegrationRequestStatus;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
+import com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.tankers.Tanker;
 import com.icicall.lukoil.superproject.domain.main.tankers.TankerIntegrationRequestStatus;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
@@ -41,6 +44,8 @@ import com.icicall.lukoil.superproject.integration.reconciliations.Reconciliatio
 import com.icicall.lukoil.superproject.integration.shippingdocuments.freightcosts.FreightCostDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.paymentassignments.PaymentAssignmentDto;
 import com.icicall.lukoil.superproject.integration.shippingdocuments.routetelegrams.RouteTelegramDto;
+import com.icicall.lukoil.superproject.integration.tankerloadpositions.ConvertTankerLoadToTankerLoadDtoStrategy;
+import com.icicall.lukoil.superproject.integration.tankerloadpositions.TankerloadDto;
 import com.icicall.lukoil.superproject.integration.tankers.ConvertTankerToTankerDtoStrategy;
 import com.icicall.lukoil.superproject.integration.tankers.TankerDto;
 import com.icicall.lukoil.superproject.integration.tariffsections.ConvertRouteToTariffSectionDtoStrategy;
@@ -85,6 +90,7 @@ public class IntegrationRequestExporterConfigFactory {
     InventoryService inventoryService;
     RouteService routeService;
     ReconciliationService reconciliationService;
+    TankerloadService tankerloadService;
     ConvertEntityToRequestDtoStrategy<Collection<TransshipmentActPosition>, Collection<TransshipmentActDto>>
             convertTransshipmentActPositionsToTransshipmentActDtoStrategy;
     EntityValidationStrategy<TransshipmentActPosition> asTransshipmentActPositionValidationStrategy;
@@ -353,6 +359,23 @@ public class IntegrationRequestExporterConfigFactory {
                 },
                 (buildResponseHandleStrategy(List::of,
                         (e) -> new ReconciliationIntegrationRequestStatus(integrationRequest, e))));
+    }
+
+    public ExportConfig<Collection<Tankerload>, IntegrationRequest, Collection<TankerloadDto>, Boolean>
+            getTankerloadsExportConfig(@NotEmpty IntegrationRequest integrationRequest) {
+        return new ExportConfig<>(
+                (object, exportResult) -> tankerloadService.getRequestedEntities(object.getId()),
+                (entity, exportResult) -> {},
+                new ConvertTankerLoadToTankerLoadDtoStrategy(),
+                (requestDtos, exportResult) -> {
+                    if (CollectionUtils.isEmpty(requestDtos)) {
+                        exportResult.skipExport("Empty export entities");
+                        return false;
+                    }
+                    return sender.send(RabbitConfig.TANKERLOADS_QUEUE, requestDtos);
+                },
+                buildResponseHandleStrategy(Function.identity(),
+                        (e) -> new TankerloadIntegrationRequestStatus(integrationRequest, e)));
     }
 
     private <E, R> ConvertEntityToRequestDtoStrategy<E, TransferDto<R>>
