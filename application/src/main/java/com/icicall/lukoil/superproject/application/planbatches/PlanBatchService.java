@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationResponseP
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocuments;
+import com.icicall.lukoil.superproject.application.tankerloads.TankerloadMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
@@ -38,6 +39,7 @@ import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,8 +51,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -62,12 +66,14 @@ import static java.util.Comparator.reverseOrder;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
 public class PlanBatchService {
     PlanBatches planBatches;
     TankerloadPositions tankerloadPositions;
     ShippingDocuments shippingDocuments;
     Entities entities;
     PlanBatchMapper mapper;
+    TankerloadMapper tankerloadMapper;
     TankerloadPositionMapper tankerloadPositionMapper;
     PlanBatchesReportQuery planBatchesReportQuery;
     PlanBatchPrintedFormQuery printedFormQuery;
@@ -131,7 +137,7 @@ public class PlanBatchService {
         PlanBatch savedPlanBatch = planBatches.add(planBatch);
 
         saveShippingDocument(savedPlanBatch, currentShippingDocument, planBatchDto.getShippingDocument());
-        saveTankerloadPositions(savedPlanBatch, positions);
+        processTankerloadPositions(savedPlanBatch, positions);
     }
 
     private void saveShippingDocument(PlanBatch planBatch,
@@ -159,11 +165,13 @@ public class PlanBatchService {
         planBatch.setShippingDocument(shippingDocument);
     }
 
-    private void saveTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positionDtos) {
+    private void processTankerloadPositions(PlanBatch savedPlanBatch, List<TankerloadPositionDto> positionDtos) {
+        Set<UUID> tankerloadIds = new HashSet<>();
         List<TankerloadPositionDto> savedPositions = getLinkedTankerloadPositionsToPlanBatch(savedPlanBatch.getId());
 
         savedPositions.forEach(s -> {
             if (!positionDtos.contains(s)) {
+                tankerloadIds.add(s.getTankerload().getId());
                 tankerloadPositions.remove(s.getId());
             }
         });
@@ -172,8 +180,11 @@ public class PlanBatchService {
                 .map(tankerloadPositionMapper::mapToEntity)
                 .forEach(p -> {
                     p.setPlanBatch(savedPlanBatch);
+                    tankerloadIds.add(p.getTankerload().getId());
                     tankerloadPositions.add(p);
                 });
+
+        tankerloadService.exportTankerloads(tankerloadIds);
     }
 
     @Transactional
@@ -191,8 +202,14 @@ public class PlanBatchService {
 
         planBatch.setDeleted(true);
 
+        Set<UUID> tankerloadIds = new HashSet<>();
         getLinkedTankerloadPositionsToPlanBatch(planBatch.getId())
-                .forEach(lp -> tankerloadPositions.remove(lp.getId()));
+                .forEach(lp -> {
+                    tankerloadIds.add(lp.getTankerload().getId());
+                    tankerloadPositions.remove(lp.getId());
+                });
+
+        tankerloadService.exportTankerloads(tankerloadIds);
 
         if (planBatch.getReadinessStatus() != com.icicall.lukoil.superproject.domain.main.enums.ReadinessStatus.DRAFT) {
             planBatch.setIntegrationVersion(Instant.now());

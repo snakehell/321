@@ -57,5 +57,10 @@ public enum DataFlow {
     /**
      * Сверка данных актов.
      */
-    RECONCILIATIONS
+    RECONCILIATIONS,
+
+    /**
+     * Танкерные номинации.
+     */
+    TANKERLOADS
 }
