@@ -92,6 +92,7 @@ public class TariffCatalogItemMergeStrategy
         }
 
         tariffSection.setCargoType(CargoType.OIL);
+        tariffSection.setLength(BigDecimal.ONE);
         tariffSection.setActive(true);
     }
 
