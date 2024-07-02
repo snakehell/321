@@ -84,6 +84,12 @@ public class TransshipmentAct {
     LocalDate date;
 
     /**
+     * Дата поставки текущей операции.
+     */
+    @Column(name = "delivery_date")
+    LocalDate deliveryDate;
+
+    /**
      * Тип документа.
      */
     @ManyToOne

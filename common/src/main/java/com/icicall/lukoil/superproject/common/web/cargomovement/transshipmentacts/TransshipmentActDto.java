@@ -35,6 +35,7 @@ public class TransshipmentActDto implements Serializable, Identifiable<UUID>, Ex
     UUID id = UUID.randomUUID();
     String number;
     LocalDate date;
+    LocalDate deliveryDate;
     TransshipmentActTypeDto actType;
     Operation operation;
     CargoType cargoType;
