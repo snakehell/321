@@ -1098,6 +1098,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
         positionEditor.updateValidationFields(transshipmentAct);
     }
 
+    public void onDocumentDateChange() {
+        onValidationFieldChange();
+        transshipmentAct.setDeliveryDate(transshipmentAct.getDate());
+    }
+
     public void onMaterialChange() {
         if (isSeaShipment() && !isTankerloadsFieldsNotRequired()) {
             activePositionsStream()

@@ -49,13 +49,14 @@
                           value="#{transshipmentAct.date}"
                           required="true"
                           disabled="#{cargoMovementEditor.approved}"
-                          styleClass="col s12 m6">
+                          styleClass="col s12 m3">
                 <p:ajax event="change"
                         process="@this documentDate"
                         ignoreComponentNotFound="true"
-                        listener="#{cargoMovementEditor.onValidationFieldChange()}"
+                        listener="#{cargoMovementEditor.onDocumentDateChange()}"
                         update="documentDate
                                 generalPlanBatchChooser
+                                cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:deliveryDate
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOilProduct:generalTankerloadPosition
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:positionPlanBatchChooser
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByOil:tankerloadPosition
@@ -67,6 +68,11 @@
                                 cargoMovementEditorForm:cargoMovementEditor:cargoMovementTabs:transshipmentActByGasCondensate:tanker"
                         partialSubmit="true"/>
             </i:datepicker>
+
+            <i:datepicker id="deliveryDate"
+                          label="#{applicationBundle['deliveryDate']}"
+                          value="#{transshipmentAct.deliveryDate}"
+                          styleClass="col s12 m3"/>
 
             <super:routeNodeChooser id="operationPoint"
                                     label="#{applicationBundle['operationPoint']}"

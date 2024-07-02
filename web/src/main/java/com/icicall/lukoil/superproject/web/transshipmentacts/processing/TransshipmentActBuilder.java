@@ -62,7 +62,9 @@ public class TransshipmentActBuilder {
         if (actDate.isEmpty()) {
             status.addValidationError(actDate.getFieldName(), filesImporterMessagesBundle.getString(REQUIRED_FIELD));
         } else {
-            entity.setDate(actDate.getValue());
+            LocalDate date = actDate.getValue();
+            entity.setDate(date);
+            entity.setDeliveryDate(date);
         }
 
         EntityField<ShipmentCondition> actShipmentCondition =

@@ -39,6 +39,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.Year;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -69,7 +70,9 @@ public class TransshipmentActMergeStrategy implements DtoMergeStrategy<RouteTele
         }
 
         if (StringUtils.hasText(dto.getReceiptActDate())) {
-            entity.setDate(ConversionUtils.convertUploadedToDate(dto.getReceiptActDate()));
+            LocalDate date = ConversionUtils.convertUploadedToDate(dto.getReceiptActDate());
+            entity.setDate(date);
+            entity.setDeliveryDate(date);
         }
 
         entity.setOperation(Operation.RECEIPT);
