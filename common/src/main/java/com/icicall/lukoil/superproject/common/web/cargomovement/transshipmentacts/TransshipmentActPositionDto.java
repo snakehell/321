@@ -47,6 +47,10 @@ public class TransshipmentActPositionDto implements Serializable, Identifiable<U
      * Поле используется при расчете остатка к распределению при связке актов по трубе Транснефть.
      */
     BigDecimal remains;
+    /**
+     * Поле используется при подборе объема позиций при их распределении по FIFO.
+     */
+    BigDecimal selectedMass;
     boolean deleted;
     boolean primaryPosition;
 

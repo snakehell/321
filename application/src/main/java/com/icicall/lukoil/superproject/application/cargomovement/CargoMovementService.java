@@ -4,7 +4,7 @@ import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
-import com.icicall.lukoil.superproject.common.transshipmentactpositions.CustomCargoDeclarationRow;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.FifoDistributionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.PositionRemainsCalculationGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionGroup;
@@ -77,7 +77,7 @@ public class CargoMovementService {
 
     public TransshipmentActPositionsResultDto buildPositions(@NotEmpty List<CargoMovementReportDto> dtos,
                                                              TransshipmentActTypeDto actType,
-                                                             List<CustomCargoDeclarationRow> ccdRows,
+                                                             List<FifoDistributionGroup> fifoGroups,
                                                              ShipmentConditionDto shipmentCondition,
                                                              boolean transshipmentFromShipment) {
         ReportDataType dataType = dtos.get(0).getDataType();
@@ -92,7 +92,7 @@ public class CargoMovementService {
         }
 
         if (dataType == ReportDataType.TRANSSHIPMENT || dataType == ReportDataType.RECEIPT_TRANSSHIPMENT) {
-            var result = buildActPositionsFromActs(ids, actType, ccdRows, shipmentCondition);
+            var result = buildActPositionsFromActs(ids, actType, fifoGroups, shipmentCondition);
             result.setPositions(positionsUnification(result));
             return result;
         }
@@ -171,7 +171,7 @@ public class CargoMovementService {
 
     private TransshipmentActPositionsResultDto buildActPositionsFromActs(Collection<UUID> ids,
                                                                          TransshipmentActTypeDto actType,
-                                                                         List<CustomCargoDeclarationRow> ccdRows,
+                                                                         List<FifoDistributionGroup> fifoGroups,
                                                                          ShipmentConditionDto shipmentCondition) {
         TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
                 .ids(ids)
@@ -179,42 +179,27 @@ public class CargoMovementService {
         List<TransshipmentActDto> acts = transshipmentActService.getActs(searchCriteria);
 
         return actType.getActionType().equals(ActionType.DISPATCH)
-                ? buildPositionsWithVolumes(acts, actType, ccdRows, shipmentCondition)
+                ? buildPositionsWithVolumes(acts, actType, fifoGroups, shipmentCondition)
                 : new TransshipmentActPositionsResultDto(
                         buildPositionsWithInitialVolumes(acts, actType, shipmentCondition));
     }
 
     private TransshipmentActPositionsResultDto buildPositionsWithVolumes(List<TransshipmentActDto> acts,
                                                                          TransshipmentActTypeDto actType,
-                                                                         List<CustomCargoDeclarationRow> ccdRows,
+                                                                         List<FifoDistributionGroup> fifoGroups,
                                                                          ShipmentConditionDto shipmentCondition) {
-        if (isSelectedByFifo(ccdRows)) {
-            List<TransshipmentActPositionDto> positionsByFifo = new ArrayList<>();
+        if (isSelectedByFifo(fifoGroups)) {
+            var positionsByFifo = fifoGroups.stream()
+                    .flatMap(group -> group.getPositions().stream()
+                            .flatMap(basePosition ->
+                                    buildNextActPositions(actType, shipmentCondition, List.of(basePosition))
+                                            .stream()
+                                            .peek(newPosition -> applySelectedMass(basePosition, newPosition))
+                            )
+                    )
+                    .filter(newPosition -> newPosition.getSelectedMass() != null)
+                    .collect(Collectors.toList());
 
-            for (CustomCargoDeclarationRow row : ccdRows) {
-                var positions = buildNextActPositions(actType, shipmentCondition, row.getPositions());
-                BigDecimal totalMass = row.getSelectedMass();
-
-                if (totalMass != null) {
-                    BigDecimal positionsTotalAmountByFifo = BigDecimal.ZERO;
-
-                    for (TransshipmentActPositionDto position : positions) {
-                        BigDecimal nextIterationTotal = positionsTotalAmountByFifo.add(position.getAmount().getValue());
-
-                        if (nextIterationTotal.compareTo(totalMass) >= 0) {
-                            position.setAmount(AmountDto.builder()
-                                    .value(totalMass.subtract(positionsTotalAmountByFifo))
-                                    .uom(position.getAmount().getUom())
-                                    .build());
-                            positionsByFifo.add(position);
-                            break;
-                        } else {
-                            positionsTotalAmountByFifo = nextIterationTotal;
-                            positionsByFifo.add(position);
-                        }
-                    }
-                }
-            }
             return new TransshipmentActPositionsResultDto(positionsByFifo);
         }
 
@@ -230,9 +215,26 @@ public class CargoMovementService {
         return TransshipmentActPositionsResultDto.ofTransshipment(positions, leftActs);
     }
 
-    private boolean isSelectedByFifo(List<CustomCargoDeclarationRow> ccdRows) {
-        return ccdRows.stream()
-                .map(CustomCargoDeclarationRow::getSelectedMass)
+    /**
+     * Проставляем новой позиции подобранный объем.
+     * @param basePosition - Позиция, на основании которой создается новая.
+     * @param newPosition - Новая позиция создаваемого акта.
+     */
+    private void applySelectedMass(TransshipmentActPositionDto basePosition,
+                                   TransshipmentActPositionDto newPosition) {
+        newPosition.setSelectedMass(basePosition.getSelectedMass());
+
+        if (basePosition.getSelectedMass() != null) {
+            newPosition.setAmount(AmountDto.builder()
+                    .value(basePosition.getSelectedMass())
+                    .uom(newPosition.getAmount().getUom())
+                    .build());
+        }
+    }
+
+    private boolean isSelectedByFifo(List<FifoDistributionGroup> fifoGroups) {
+        return fifoGroups.stream()
+                .map(FifoDistributionGroup::getSelectedMass)
                 .anyMatch(Objects::nonNull);
     }
 

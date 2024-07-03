@@ -2,17 +2,20 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeService;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
-import com.icicall.lukoil.superproject.common.transshipmentactpositions.CustomCargoDeclarationRow;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.FifoDistributionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
+import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -22,6 +25,8 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
+import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
@@ -29,11 +34,13 @@ import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.transshipmentacttypes.TransshipmentActTypes;
+import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Ajax;
@@ -48,7 +55,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -69,6 +75,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     final CargoMovementService cargoMovementService;
     final MaterialTechnicalResourceNodeService materialTechnicalResourceNodeService;
     final ResourceBundle messagesBundle;
+    final ResourceBundle transshipmentActsBundle;
     final ShipmentConditions shipmentConditionsKeeper;
     final TransshipmentActTypes transshipmentActTypesKeeper;
     final TransportHubService transportHubService;
@@ -76,6 +83,8 @@ public class CreateTransshipmentActPopup implements Serializable {
     final ContractService contractService;
     final ShipmentService shipmentService;
     final TransshipmentActService transshipmentActService;
+    final InventoryService inventoryService;
+    final Uoms uoms;
 
     @Getter
     @Setter
@@ -133,7 +142,7 @@ public class CreateTransshipmentActPopup implements Serializable {
     List<CargoMovementReportDto> selectedItems;
 
     @Getter
-    final List<CustomCargoDeclarationRow> ccdRows = new ArrayList<>();
+    final List<FifoDistributionGroup> fifoGroups = new ArrayList<>();
 
     TransshipmentActDto draft;
 
@@ -154,7 +163,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         shipmentConditionPreset = false;
         shipmentConditions = Collections.emptyList();
         transshipmentFromShipment = false;
-        ccdRows.clear();
+        fifoGroups.clear();
         return true;
     }
 
@@ -171,7 +180,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         preset = true;
         selectedByFifo = false;
         totalMass = null;
-        ccdRows.clear();
+        fifoGroups.clear();
 
         CargoMovementReportDto reportDto = selectedItems.get(0);
 
@@ -204,7 +213,7 @@ public class CreateTransshipmentActPopup implements Serializable {
         }
 
         if (currentActionType == ActionType.RECEIPT) {
-            fillCustomsCargoDeclarationRows();
+            fillFifoGroups();
             transshipmentPoint = reportDto.getOperationPoint();
 
             shipmentConditionPreset = false;
@@ -283,7 +292,8 @@ public class CreateTransshipmentActPopup implements Serializable {
         return true;
     }
 
-    private void fillCustomsCargoDeclarationRows() {
+    private void fillFifoGroups() {
+        // Заполнение строк с ГТД
         var actIds = selectedItems.stream()
                 .map(CargoMovementReportDto::getId)
                 .collect(Collectors.toSet());
@@ -303,17 +313,65 @@ public class CreateTransshipmentActPopup implements Serializable {
 
         preprocessedPositions = cargoMovementService.calculatePositionsVolumes(actIds, preprocessedPositions);
 
-        ccdRows.addAll(preprocessedPositions.stream()
-                .sorted(TransshipmentActPositionComparatorProvider.getPositionComparator())
+        fifoGroups.addAll(preprocessedPositions.stream()
                 .collect(Collectors.groupingBy(
                         p -> Optional.ofNullable(p.getCustomsCargoDeclaration()),
-                        LinkedHashMap::new,
                         Collectors.toList()
                 ))
                 .entrySet()
                 .stream()
-                .map(CustomCargoDeclarationRow::new)
-                .collect(Collectors.toList()));;
+                .map(FifoDistributionGroup::new)
+                .collect(Collectors.toList()));
+
+        // Заполнение строк с излишками
+        // Условия поиска позиций инвентаризации:
+        // - Тип "Излишек"
+        // - Пункт перевалки актов инвентаризации находится в одном транспортном хабе с Узлом операции
+        // выбранных актов приема или равен ему, если транспортного хаба нет
+        // - Продукт позиций акта инвентаризации = Продукту выбранных актов приема
+        var item = selectedItems.get(0);
+        var inventoryPositionSearchCriteria = new InventorySurplusBalanceSearchCriteria(
+                item.getOperationPoint().getId(),
+                item.getMtrId(),
+                CargoType.OIL_PRODUCT);
+
+        fifoGroups.addAll(inventoryService.getInventorySurplusBalance(inventoryPositionSearchCriteria)
+                .stream()
+                .map(this::buildPositionBySurplus)
+                .map(FifoDistributionGroup::new)
+                .collect(Collectors.toList()));
+
+        Collections.sort(fifoGroups);
+    }
+
+    private TransshipmentActPositionDto buildPositionBySurplus(InventorySurplusBalanceDto inventoryPositionBalance) {
+        var surplusData = inventoryPositionBalance.getSurplusData();
+
+        var inventorySurplus = inventoryService.get(surplusData.getInventoryId());
+        var inventoryPositionSurplus = inventorySurplus.getPositions()
+                .stream()
+                .filter(pos -> Objects.equals(surplusData.getInventoryPositionId(), pos.getId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Empty inventory position"));
+
+        // Приравниваем излишек инвентаризации к акту приема для корректной сортировки строк в FIFO-таблице
+        TransshipmentActDto stubSurplusAct = TransshipmentActDto.builder()
+                .number(String.format(transshipmentActsBundle.getString("inventoryStubActNumberFormat"),
+                        inventorySurplus.getNumber(), inventoryPositionSurplus.getNumber()))
+                .date(inventorySurplus.getDate())
+                .build();
+
+        // В позицию акта записываем данные позиции инвентаризации и ее доступного объема,
+        // в роли "предыдущего" ставим акт приема из излишка
+        return TransshipmentActPositionDto.builder()
+                .previousTransshipmentAct(stubSurplusAct)
+                .inventorySurplus(inventorySurplus)
+                .inventoryPositionSurplus(inventoryPositionSurplus)
+                .amount(AmountDto.builder()
+                        .uom(uoms.getByCode(KsssCodeConstants.Uom.TON))
+                        .value(inventoryPositionBalance.getBalance())
+                        .build())
+                .build();
     }
 
     private <T> boolean hasUniqueFields(Collection<CargoMovementReportDto> selected,
@@ -552,7 +610,7 @@ public class CreateTransshipmentActPopup implements Serializable {
             val transshipmentActResult = cargoMovementService.buildPositions(
                     selectedItems,
                     actType,
-                    ccdRows,
+                    fifoGroups,
                     shipmentCondition,
                     transshipmentFromShipment);
 
@@ -585,48 +643,134 @@ public class CreateTransshipmentActPopup implements Serializable {
     }
 
     public boolean isTotalMassDisabled() {
-        return CollectionUtils.isEmpty(ccdRows)
-                || ccdRows.stream()
-                    .map(CustomCargoDeclarationRow::getSelectedMass)
+        return CollectionUtils.isEmpty(fifoGroups)
+                || fifoGroups.stream()
+                    .map(FifoDistributionGroup::getSelectedMass)
                     .anyMatch(Objects::nonNull);
     }
 
+    /**
+     * Обработчик изменения общего поля "Масса, т". <br>
+     * При изменении общей массы происходит её разбиение по позициям всех групп по FIFO в порядке сортировки. <br>
+     * Позицию акта можно разбить частично. <br>
+     * Позицию излишка можно разбить только полностью.
+     */
     public void onTotalMassChange() {
-        ccdRows.forEach(m -> m.setSelectedMass(null));
+        @Value
+        class PositionWrapper {
+            FifoDistributionGroup group;
+            TransshipmentActPositionDto position;
 
-        BigDecimal positionsTotalAmountByFifo = BigDecimal.ZERO;
-        for (CustomCargoDeclarationRow row : ccdRows) {
-            BigDecimal nextIterationTotal = positionsTotalAmountByFifo.add(row.getAvailableMass());
+            public boolean isBasedOnSurplus() {
+                return group.isBasedOnSurplus();
+            }
 
-            if (nextIterationTotal.compareTo(totalMass) >= 0) {
-                row.setSelectedMass(totalMass.subtract(positionsTotalAmountByFifo));
-                break;
-            } else {
-                positionsTotalAmountByFifo = nextIterationTotal;
-                row.setSelectedMass(row.getAvailableMass());
+            public BigDecimal getVolume() {
+                return position.getAmount().getValue();
+            }
+
+            public void setSelectedMass(BigDecimal selectedMass) {
+                position.setSelectedMass(selectedMass);
             }
         }
+
+        // Сортируем позиции актов и излишки, не привязываясь к группе
+        var positions = fifoGroups.stream()
+                .flatMap(group -> group.getPositions().stream()
+                        .peek(p -> p.setSelectedMass(null))
+                        .map(p -> new PositionWrapper(group, p)))
+                .sorted((pw1, pw2) -> TransshipmentActPositionComparatorProvider.getPositionComparator()
+                        .compare(pw1.getPosition(), pw2.getPosition()))
+                .collect(Collectors.toList());
+
+        BigDecimal positionsTotalAmountByFifo = BigDecimal.ZERO;
+        for (PositionWrapper pw : positions) {
+            BigDecimal nextIterationTotal = positionsTotalAmountByFifo.add(pw.getVolume());
+
+            if (nextIterationTotal.compareTo(totalMass) >= 0) {
+                // Если позиция акта - можем отгрузить ее частично
+                // Если позиция излишка - можем отгрузить ее только полностью
+                if (!pw.isBasedOnSurplus()) {
+                    pw.setSelectedMass(totalMass.subtract(positionsTotalAmountByFifo));
+                    break;
+                }
+            } else {
+                positionsTotalAmountByFifo = nextIterationTotal;
+                pw.setSelectedMass(pw.getVolume());
+            }
+        }
+
+        // Проставляем суммарное значение Подобрано, т. для всей группы в случае, если оно отлично от 0
+        fifoGroups.forEach(group ->
+                group.setSelectedMass(group.getPositionsSelectedMass().compareTo(BigDecimal.ZERO) == 0
+                        ? null
+                        : group.getPositionsSelectedMass()));
+
+        // Обновляем поле "Масса, т" в случае если требуемая масса разбилась не полностью
+        totalMass = getTotalSelectedMass();
     }
 
     public void onSelectByFifoChange() {
-        ccdRows.forEach(m -> m.setSelectedMass(null));
+        // Проставляем null в подобранные массы групп и их позиций, а также общее поле "Масса, т"
+        fifoGroups.stream()
+                .peek(group -> group.setSelectedMass(null))
+                .flatMap(group -> group.getPositions().stream())
+                .forEach(p -> p.setSelectedMass(null));
+
         totalMass = null;
     }
 
-    public void onSelectedMassChange() {
+    /**
+     * Обработчик изменения строки "Подобрано, т" <br>
+     * Распределение масс по FIFO происходит в рамках своей группы. <br>
+     * Позицию излишка, как и позицию акта можно разбить частично. <br>
+     * При этом при обработке групп на основе излишка необязательно использовать FIFO,
+     * т.к. в данном случае одна группа соответствует одной позиции.
+     */
+    public void onSelectedMassChange(FifoDistributionGroup currentGroup) {
+        currentGroup.getPositions()
+                .forEach(p -> p.setSelectedMass(null));
+
+        BigDecimal selectedMass = currentGroup.getSelectedMass();
+
+        if (selectedMass != null) {
+
+            if (currentGroup.isBasedOnSurplus()) {
+                currentGroup.getMostPriorityPosition().setSelectedMass(selectedMass);
+            } else {
+                currentGroup.getPositions()
+                        .sort(TransshipmentActPositionComparatorProvider.getPositionComparator());
+
+                BigDecimal positionsTotalAmountByFifo = BigDecimal.ZERO;
+
+                for (TransshipmentActPositionDto position : currentGroup.getPositions()) {
+                    BigDecimal nextIterationTotal = positionsTotalAmountByFifo
+                            .add(position.getAmount().getValue());
+
+                    if (nextIterationTotal.compareTo(selectedMass) >= 0) {
+                        position.setSelectedMass(selectedMass.subtract(positionsTotalAmountByFifo));
+                        break;
+                    } else {
+                        positionsTotalAmountByFifo = nextIterationTotal;
+                        position.setSelectedMass(position.getAmount().getValue());
+                    }
+                }
+            }
+        }
+
         totalMass = getTotalSelectedMass();
     }
 
     public BigDecimal getTotalAvailableMass() {
-        return getTotal(CustomCargoDeclarationRow::getAvailableMass);
+        return getTotal(FifoDistributionGroup::getAvailableMass);
     }
 
     public BigDecimal getTotalSelectedMass() {
-        return getTotal(CustomCargoDeclarationRow::getSelectedMass);
+        return getTotal(FifoDistributionGroup::getSelectedMass);
     }
 
-    private BigDecimal getTotal(Function<CustomCargoDeclarationRow, BigDecimal> mapper) {
-        return ccdRows.stream()
+    private BigDecimal getTotal(Function<FifoDistributionGroup, BigDecimal> mapper) {
+        return fifoGroups.stream()
                 .map(mapper)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

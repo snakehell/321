@@ -130,20 +130,20 @@
 
                 <div jsf:id="gtdSection">
                     <p:dataTable id="remainsTable"
-                                 value="#{createTransshipmentActPopup.ccdRows}"
-                                 var="row"
+                                 value="#{createTransshipmentActPopup.fifoGroups}"
+                                 var="group"
                                  rendered="#{createTransshipmentActPopup.preset and createTransshipmentActPopup.selectedByFifo}"
                                  tableStyleClass="if-data-table highlight"
                                  emptyMessage= "#{dataTableBundle['noData']}">
 
-                        <p:column headerText="#{applicationBundle['gtd']}"
+                        <p:column headerText="#{applicationBundle['gtdSurplus']}"
                                   styleClass="short-text">
-                            <h:outputText value="#{row.customsCargoDeclaration}"/>
+                            <h:outputText value="#{group.name}"/>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['available']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
-                            <h:outputText value="#{row.availableMass}">
+                            <h:outputText value="#{group.availableMass}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -152,11 +152,11 @@
                                   headerText="#{applicationBundle['selected']}, #{applicationBundle['tonnShort']}"
                                   styleClass="short-text">
                             <i:inputText id="selectedMass"
-                                         value="#{row.selectedMass}"
+                                         value="#{group.selectedMass}"
                                          styleClass="col s12">
                                 <p:ajax event="change"
                                         process="@this"
-                                        listener="#{createTransshipmentActPopup.onSelectedMassChange}"
+                                        listener="#{createTransshipmentActPopup.onSelectedMassChange(group)}"
                                         update="selectedMass
                                                 createTransshipmentActPopup:createTransshipmentActPopupForm:gtdSection
                                                 createTransshipmentActPopup:createTransshipmentActPopupForm:totalMassSection"

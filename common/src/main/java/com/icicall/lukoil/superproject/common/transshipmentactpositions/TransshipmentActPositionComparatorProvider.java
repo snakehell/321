@@ -1,6 +1,9 @@
 package com.icicall.lukoil.superproject.common.transshipmentactpositions;
 
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
+import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import lombok.experimental.UtilityClass;
 
 import java.time.LocalDate;
@@ -16,9 +19,10 @@ public class TransshipmentActPositionComparatorProvider {
         return Comparator.<TransshipmentActPositionDto, LocalDate>comparing(
                 p -> p.getPreviousTransshipmentAct().getDate())
                     .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
-                    .thenComparing(p -> p.getShipment() != null
-                            ? p.getShipment().getVehicleNumber()
-                            : null, nullsLast(naturalOrder()));
+                    .thenComparing(p -> ObjectUtils.extractField(p.getShipment(), ShipmentDto::getVehicleNumber),
+                            nullsLast(naturalOrder()))
+                    .thenComparing(p -> ObjectUtils.extractField(p.getInventoryPositionSurplus(),
+                            InventoryPositionDto::getNumber), nullsLast(naturalOrder()));
     }
 
     public Comparator<TransshipmentActPositionDto> getHeadActPositionComparator() {

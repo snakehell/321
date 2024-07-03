@@ -1,6 +1,6 @@
 package com.icicall.lukoil.superproject.web.validators;
 
-import com.icicall.lukoil.superproject.common.transshipmentactpositions.CustomCargoDeclarationRow;
+import com.icicall.lukoil.superproject.common.transshipmentactpositions.FifoDistributionGroup;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -33,7 +33,7 @@ public class SelectedMassValidator implements Validator<BigDecimal> {
             DataTable table = (DataTable) context.getViewRoot()
                     .findComponent("createTransshipmentActPopup:createTransshipmentActPopupForm:remainsTable");
 
-            var row = (CustomCargoDeclarationRow) table.getRowData();
+            var row = (FifoDistributionGroup) table.getRowData();
 
             BigDecimal minValue = BigDecimal.valueOf(0.001);
             if (value.compareTo(minValue) < 0
