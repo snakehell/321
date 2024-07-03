@@ -45,6 +45,7 @@
                                itemLabel="#{order.changeNumber}"/>
                 <p:ajax event="change"
                         process="@this"
+                        listener="#{planBatchEditor.resolveExecutiveName()}"
                         update="planBatchEditorForm:planBatchEditor:content"
                         partialSubmit="true"/>
             </i:selectOneMenu>
@@ -190,6 +191,12 @@
                             and planBatchEditor.refineryConfirmationCanBeFormed}"
                      disabled="true"
                      styleClass="col s12 m6"/>
+
+        <i:inputText id="executive"
+                     label="#{applicationBundle['executor']}"
+                     value="#{planBatchEditor.currentExecutiveName}"
+                     disabled="true"
+                     styleClass="col s12 m6"/>
     </div>
 
     <div jsf:id="formOrderButton"
@@ -205,14 +212,14 @@
                        value="#{applicationBundle['unloadTransportationOrderDraft']}"
                        action="#{planBatchEditor.unloadTransportationOrderDraft()}"
                        rendered="#{planBatchEditor.canPlaceOrder}"
-                       disabled="#{planBatchEditor.authorityDocumentsAndSignatoriesShouldBeFilled()}"
+                       disabled="#{planBatchEditor.transportationOrderButtonsDisabled}"
                        partialSubmit="true"/>
         <p:commandLink id="transportationOrderButton"
                        styleClass="btn-small btn-outlined"
                        value="#{planBatchEditor.transportationOrders.size() == 0 ? applicationBundle['formOrderForSignature'] : applicationBundle['correctTransportationOrder']}"
                        action="#{planBatchEditor.placeOrder(planBatch)}"
                        rendered="#{planBatchEditor.canPlaceOrder}"
-                       disabled="#{planBatchEditor.authorityDocumentsAndSignatoriesShouldBeFilled()}"
+                       disabled="#{planBatchEditor.transportationOrderButtonsDisabled}"
                        partialSubmit="true"
                        onclick="jQuery(this).attr('disabled', 'true')"
                        oncomplete="updateTransportDocumentsTab();">

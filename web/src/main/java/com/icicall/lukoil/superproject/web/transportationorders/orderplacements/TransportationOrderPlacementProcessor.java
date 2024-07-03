@@ -1,14 +1,13 @@
 package com.icicall.lukoil.superproject.web.transportationorders.orderplacements;
 
-import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.transportationorders.TransportationOrderService;
 import com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements.TransportationOrderPlacementConfig;
 import com.icicall.lukoil.superproject.common.externalencoding.ExternalDescriptionsMatchingHelper;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
-import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormBuilder;
 import com.icicall.lukoil.superproject.web.downloadreports.transportationorders.TransportationOrderPrintedFormHolder;
 import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
@@ -96,21 +95,15 @@ public class TransportationOrderPlacementProcessor {
     }
 
     public TransportationOrderPlacementConfig getPlacementConfig(
-            String userId,
+            ResponsiblePersonDto executive,
             TransportationOrderType type,
             TransportationOrderOperationType operationType,
             ResourceBundle transportationOrderPlacementBundle) {
-        User currentUser = userService.build(userId, true);
 
         return new TransportationOrderPlacementConfig() {
             @Override
-            public LocalUserPresentation getUserPresentation() {
-                return LocalUserPresentation.builder()
-                        .firstName(currentUser.getFirstName())
-                        .lastName(currentUser.getLastName())
-                        .middleName(currentUser.getMiddleName())
-                        .phoneNumber(currentUser.getEnclosedInformation().getPhone())
-                        .build();
+            public ResponsiblePersonDto getUserPresentation() {
+                return executive;
             }
 
             @Override

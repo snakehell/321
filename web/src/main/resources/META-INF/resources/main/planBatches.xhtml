@@ -1367,8 +1367,8 @@
                                   headerText="#{applicationBundle['executor']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('executive')}"
                                   styleClass="long-text #{columnVisibilityHelper.styleColumn}"
-                                  sortBy="#{item.executive}">
-                            <h:outputText value="#{item.executive}"/>
+                                  sortBy="#{item.executiveNameWithInitials}">
+                            <h:outputText value="#{item.executiveNameWithInitials}"/>
                         </p:column>
 
                         <p:column id="reconciliationRouteTelegramStatus"

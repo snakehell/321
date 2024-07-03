@@ -7,6 +7,7 @@ import lombok.NonNull;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -19,4 +20,6 @@ public interface ResponsiblePersons {
             Set<PrintedFormAuthority> printedFormAuthoritiesByDefault, UUID responsiblePersonIdToExclude);
 
     Collection<ResponsiblePerson> getAll(@NonNull ResponsiblePersonsSearchCriteria searchCriteria);
+
+    Optional<ResponsiblePerson> findByLogin(String login);
 }

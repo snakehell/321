@@ -1,13 +1,13 @@
 package com.icicall.lukoil.superproject.application.transportationorders.transportationorderplacements;
 
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderOperationType;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderType;
-import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 
 import java.util.ResourceBundle;
 
 public interface TransportationOrderPlacementConfig {
-    LocalUserPresentation getUserPresentation();
+    ResponsiblePersonDto getUserPresentation();
 
     TransportationOrderType getOrderType();
 

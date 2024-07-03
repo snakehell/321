@@ -29,6 +29,8 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -75,7 +77,6 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
     String consigneeName;
     String subConsigneeName;
     TankerloadDto initialTankerload;
-    String executive;
 
     boolean transportable;
     boolean selected;
@@ -156,6 +157,10 @@ public class PlanBatchReportDto implements Serializable, Identifiable<Integer>, 
         return acceptedVolume == null
                 ? null
                 : acceptedVolume.getBarrelVolume();
+    }
+
+    public String getExecutiveNameWithInitials() {
+        return extractField(lastUnloadedOrder, TransportationOrderDto::getExecutiveNameWithInitials, "");
     }
 
     @FieldNameConstants

@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.web.downloadreports.transportationorders;
 
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.lukoil.superproject.application.downloadreports.transportationorderplacements.TransportationOrderPlacementQuery;
 import com.icicall.lukoil.superproject.application.externalencodingdictionaries.ExternalEncodingDictionaryService;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchService;
@@ -90,9 +91,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     final ExternalEncodingDictionaryService externalEncodingDictionaryService;
     final ResponsiblePersonsService responsiblePersonsService;
     final AuthorityDocumentsService authorityDocumentsService;
-
-    String currentUserId;
-    String currentUsername;
+    User currentUser;
 
     @Getter
     @Setter
@@ -125,6 +124,8 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     List<AuthorityDocumentDto> authorityDocuments = new ArrayList<>();
 
     TransportationOrderPlacementHolder orderPlacementHolder;
+    @Getter
+    ResponsiblePersonDto executive;
 
     public boolean prepare(PlanBatchesManager.Filters filters,
                            TransportationOrderDto order,
@@ -141,6 +142,16 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         return true;
     }
 
+    private void fillExecutive() {
+        executive = responsiblePersonsService.findByLogin(currentUser.getUsername())
+                .filter(this::isExecutiveValid)
+                .orElse(null);
+    }
+
+    private boolean isExecutiveValid(ResponsiblePersonDto executive) {
+        return transportationOrderHelper.isAllExecutiveDataFilled(executive);
+    }
+
     public boolean prepareToCreate(PlanBatchesManager.Filters filters) {
         this.operationType = TransportationOrderOperationType.CREATION;
 
@@ -148,6 +159,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         prepareItems();
 
         findInitialAuthorities();
+        fillExecutive();
 
         return true;
     }
@@ -159,12 +171,13 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         prepareItems();
 
         findInitialAuthorities();
+        fillExecutive();
 
         return true;
     }
 
     public boolean transportationOrderButtonsDisabled() {
-        return selectedSignatory == null || selectedAuthorityDocument == null;
+        return selectedSignatory == null || selectedAuthorityDocument == null || executive == null;
     }
 
     private void prepareItems() {
@@ -493,7 +506,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         return PlanBatchSearchCriteria
                 .builder()
                 .ids(ids)
-                .username(currentUsername)
+                .username(currentUser.getUsername())
                 .build();
     }
 
@@ -524,8 +537,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
     }
 
     private void prepareFilters(PlanBatchesManager.Filters filters) {
-        this.currentUserId = filters.getCurrentUser().getId();
-        this.currentUsername = filters.getCurrentUser().getUsername();
+        this.currentUser = filters.getCurrentUser();
         this.cargoType = filters.getCargoTypes().get(0);
         this.shippingPeriod = filters.getShippingPeriod();
     }
@@ -550,12 +562,15 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
 
     private TransportationOrderPlacementConfig getPlacementConfig(TransportationOrderOperationType operationType) {
         return placementProcessor.getPlacementConfig(
-                currentUserId, TransportationOrderType.MULTIPLE, operationType, transportationOrderPlacementBundle);
+                executive,
+                TransportationOrderType.MULTIPLE,
+                operationType,
+                transportationOrderPlacementBundle);
     }
 
     private OrderPlacementSearchCriteria toSearchCriteria() {
         return OrderPlacementSearchCriteria.builder()
-                .username(currentUsername)
+                .username(currentUser.getUsername())
                 .shippingPeriod(shippingPeriod)
                 .operationType(operationType)
                 .build();

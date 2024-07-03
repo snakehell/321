@@ -2,6 +2,8 @@ package com.icicall.lukoil.superproject.common.web.utils;
 
 import lombok.experimental.UtilityClass;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.StringJoiner;
 import java.util.stream.Stream;
@@ -41,22 +43,38 @@ public class FullNameFormatUtils {
         return format(firstName, middleName, lastName, false);
     }
 
+    public String formatEndingWithInitials(String fullName) {
+        if (StringUtils.isBlank(fullName)) {
+            return "";
+        }
+
+        List<String> separateWords = Arrays.asList(fullName.split(" "));
+
+        if (separateWords.size() == 1) {
+            return separateWords.get(0);
+        }
+
+        String lastName = separateWords.get(0);
+        String initials = extractInitials(separateWords.stream().skip(1));
+
+        return String.format("%s %s", lastName, initials);
+    }
+
     private String format(String firstName, String middleName, String lastName, boolean startWithInitials) {
 
         if (StringUtils.isBlank(firstName) && StringUtils.isBlank(middleName) && StringUtils.isBlank(lastName)) {
             return "";
         }
 
-        String initials = extractInitials(firstName, middleName);
+        String initials = extractInitials(Stream.of(firstName, middleName));
 
         return startWithInitials
                 ? String.format("%s %s", initials, lastName)
                 : String.format("%s %s", lastName, initials);
     }
 
-    private String extractInitials(String firstName, String middleName) {
-        return Stream.of(firstName, middleName)
-                .filter(s -> !StringUtils.isBlank(s))
+    private String extractInitials(Stream<String> nameParts) {
+        return nameParts.filter(s -> !StringUtils.isBlank(s))
                 .map(u -> u.charAt(0))
                 .map(Objects::toString)
                 .collect(joining(".", "", "."));
