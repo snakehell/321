@@ -249,6 +249,7 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE),
                         lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER),
+                        lastUnloadedOrdersTable.field(TRANSPORTATION_ORDERS.EXECUTIVE),
                         SHIPPING_DOCUMENTS.ID,
                         SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER,
                         SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE,
@@ -266,7 +267,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         SUB_CONSIGNEE.NAME,
                         PLAN_BATCHES.DELETED,
                         PLAN_BATCH_CODES.VALUE,
-                        PLAN_BATCHES.EXECUTIVE,
                         field(exists(linkedPlanBatchesView)).as(HAS_LINKED_PLAN_BATCHES),
                         field(exists(linkedTankerloadPositionsWithLoadingInstructions)
                                 .or(exists(linkedTransshipmentActsView)))
@@ -438,7 +438,6 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                 .deleted(row.get(PLAN_BATCHES.DELETED))
                 .hasLinkedDocuments(hasLinkedOtherDocuments || hasLinkedPlanBatches)
                 .possibleToSendPlanBatchLinks(hasLinkedPlanBatches || StringUtils.hasText(planBatchLinkOutboundCode))
-                .executive(row.get(PLAN_BATCHES.EXECUTIVE))
                 .subsoilTractsVolumesWithLicence(subsoilTractsVolumesWithLicence)
                 .consigneeName(row.get(CONSIGNEE.NAME))
                 .subConsigneeName(row.get(SUB_CONSIGNEE.NAME))

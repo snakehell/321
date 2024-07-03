@@ -90,6 +90,7 @@ public class LastUnloadedTransportationOrdersView {
                 .outgoingNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER)))
                 .outgoingNumberDate(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.OUTGOING_NUMBER_DATE)))
                 .monthlyRequestNumber(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.MONTHLY_REQUEST_NUMBER)))
+                .executive(row.get(lastUnloadedOrders.field(TRANSPORTATION_ORDERS.EXECUTIVE)))
                 .build();
     }
 }

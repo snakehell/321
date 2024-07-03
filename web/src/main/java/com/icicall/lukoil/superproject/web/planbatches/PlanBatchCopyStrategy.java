@@ -32,7 +32,6 @@ public abstract class PlanBatchCopyStrategy implements CopyStrategy<PlanBatchDto
     @Mapping(target = "shippingDocument", ignore = true)
     @Mapping(target = "readinessStatus", ignore = true)
     @Mapping(target = "integrationVersion", ignore = true)
-    @Mapping(target = "executive", ignore = true)
     @Mapping(target = "subsoilTractVolumes", ignore = true)
     @Mapping(target = "childPlanBatches", ignore = true)
     @Mapping(target = "parentPlanBatches", ignore = true)

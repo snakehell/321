@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.common.web.planbatches;
 
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
+import com.icicall.lukoil.superproject.common.web.utils.FullNameFormatUtils;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -10,12 +11,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
-
-import static java.util.stream.Collectors.joining;
 
 @Data
 @Builder
@@ -109,19 +105,6 @@ public class PlanBatchPrintedForm {
 
     @SuppressWarnings("unused")
     public String getNameWithInitial(String fullName) {
-        if (Objects.isNull(fullName) || fullName.isEmpty()) {
-            return "";
-        }
-
-        List<String> name = Arrays.asList(fullName.split(" "));
-
-        String initials = name.stream()
-                .skip(1)
-                .filter(Objects::nonNull)
-                .map(u -> u.charAt(0))
-                .map(Objects::toString)
-                .collect(joining(".", " ", "."));
-
-        return String.format("%s%s", name.get(0), initials);
+        return FullNameFormatUtils.formatEndingWithInitials(fullName);
     }
 }

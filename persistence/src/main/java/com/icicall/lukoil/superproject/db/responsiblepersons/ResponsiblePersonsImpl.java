@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -56,6 +57,15 @@ public class ResponsiblePersonsImpl implements ResponsiblePersons {
     @Override
     public ResponsiblePerson get(UUID id) {
         return em.find(ResponsiblePerson.class, id);
+    }
+
+    @Override
+    public Optional<ResponsiblePerson> findByLogin(String login) {
+        val query = jooq.create()
+                .selectFrom(RESPONSIBLE_PERSONS)
+                .where(RESPONSIBLE_PERSONS.LOGIN.eq(login));
+
+        return jooq.fetchOptional(query, ResponsiblePerson.class);
     }
 
     @Override

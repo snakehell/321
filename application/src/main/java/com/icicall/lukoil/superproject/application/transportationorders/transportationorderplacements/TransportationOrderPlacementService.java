@@ -10,7 +10,6 @@ import com.icicall.lukoil.superproject.common.web.responsiblepersons.Responsible
 import com.icicall.lukoil.superproject.common.web.responsiblepersons.authorities.AuthorityDocumentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.transportationorders.TransportationOrderDto;
-import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NonNull;
@@ -56,7 +55,6 @@ public class TransportationOrderPlacementService {
         return planBatches
                 .stream()
                 .sorted(comparing(PlanBatchDto::getCreatedTimestamp, nullsLast(naturalOrder())))
-                .peek(pb -> pb.setExecutive(placementConfig.getUserPresentation().getLastNameWithInitials()))
                 .map(pb -> buildTransportationOrder(pb, placementConfig))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
@@ -75,8 +73,6 @@ public class TransportationOrderPlacementService {
             PlanBatchDto planBatch,
             TransportationOrderDto lastVersion,
             TransportationOrderPlacementConfig placementConfig) {
-        planBatch.setExecutive(placementConfig.getUserPresentation().getLastNameWithInitials());
-
         var updatedTransportationOrderWithLastVersion = buildTransportationOrder(planBatch, placementConfig);
 
         updatedTransportationOrderWithLastVersion.setId(lastVersion.getId());
@@ -95,7 +91,7 @@ public class TransportationOrderPlacementService {
 
         TankerloadDto tankerload = tankerloadService.getTankerloadFromInitialPosition(planBatch.getId());
 
-        LocalUserPresentation userPresentation = placementConfig.getUserPresentation();
+        ResponsiblePersonDto userPresentation = placementConfig.getUserPresentation();
 
         String transportationOrderSignatoryName = getSignatoryName(
                 planBatch, PlanBatchDto::getTransportationOrderAuthorityDocument, ResponsiblePersonDto::getName);
@@ -129,7 +125,7 @@ public class TransportationOrderPlacementService {
                 .market(planBatch.getMarket())
                 .exporter(planBatch.getExporter())
                 .executive(userPresentation.getFullName())
-                .executivePhoneNumber(userPresentation.getPhoneNumber())
+                .executivePhoneNumber(userPresentation.getPhone())
                 .ccd(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
                         CustomCargoDeclarationDto::getExternalNumber))
                 .ccdRecipient(extractField(planBatch.getTemporaryCustomCargoDeclaration(),
@@ -229,12 +225,12 @@ public class TransportationOrderPlacementService {
             PlanBatchDto planBatch,
             PrototypeTransportationOrderPropertyHolder properties) {
         TransportationOrderPlacementConfig placementConfig = properties.getPlacementConfig();
-        LocalUserPresentation userPresentation =
+        ResponsiblePersonDto userPresentation =
                 extractField(placementConfig, TransportationOrderPlacementConfig::getUserPresentation);
         TankerloadDto tankerload = tankerloadService.getTankerloadFromInitialPosition(planBatch.getId());
 
-        String executive = extractField(userPresentation, LocalUserPresentation::getFullName);
-        String executivePhoneNumber = extractField(userPresentation, LocalUserPresentation::getPhoneNumber);
+        String executive = extractField(userPresentation, ResponsiblePersonDto::getFullName);
+        String executivePhoneNumber = extractField(userPresentation, ResponsiblePersonDto::getPhone);
 
         String transportationOrderSignatoryName = getSignatoryName(
                 planBatch, PlanBatchDto::getTransportationOrderAuthorityDocument, ResponsiblePersonDto::getName);

@@ -97,4 +97,8 @@ public class TransportationOrderDto implements Serializable, Identifiable<UUID> 
                 refineryConfirmationSignatoryMiddleName,
                 refineryConfirmationSignatoryLastName);
     }
+
+    public String getExecutiveNameWithInitials() {
+        return FullNameFormatUtils.formatEndingWithInitials(executive);
+    }
 }

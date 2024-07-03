@@ -82,7 +82,6 @@ public class PlanBatchDto implements Serializable, Identifiable<Integer>, Export
     CounterpartyDto exporter;
     ContractDto transportationContract;
     CounterpartyDto transportationTariffPayer;
-    String executive;
     PlanBatchType planBatchType;
     TransportationOrderDto transportationOrder;
     ShippingDocumentDto shippingDocument;

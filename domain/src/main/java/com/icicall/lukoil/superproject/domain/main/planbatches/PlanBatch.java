@@ -319,12 +319,6 @@ public class PlanBatch {
     List<SubsoilTractVolume> subsoilTractVolumes = new ArrayList<>();
 
     /**
-     * Ответственный исполнитель.
-     */
-    @Column(name = "executive")
-    String executive;
-
-    /**
      * Признак удаления.
      */
     @Column(name = "deleted", nullable = false)

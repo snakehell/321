@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -36,6 +37,11 @@ public class ResponsiblePersonsService {
                 .stream()
                 .map(mapper::mapToDto)
                 .collect(toList());
+    }
+
+    public Optional<ResponsiblePersonDto> findByLogin(String login) {
+        return responsiblePersons.findByLogin(login)
+                .map(mapper::mapToDto);
     }
 
     @Transactional

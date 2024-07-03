@@ -7,12 +7,15 @@ import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.E
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
+import com.icicall.lukoil.superproject.common.web.responsiblepersons.ResponsiblePersonDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Component;
@@ -27,6 +30,7 @@ import java.util.Set;
 import java.util.StringJoiner;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static java.text.MessageFormat.format;
@@ -168,6 +172,15 @@ public class TransportationOrderHelper {
         }
 
         return new WarningMessage(noMatchesFound.toString(), tooManyMatchesFound.toString());
+    }
+
+    public boolean isAllExecutiveDataFilled(@NonNull ResponsiblePersonDto executive) {
+        return Stream.of(executive.getEmail(),
+                        executive.getName(),
+                        executive.getMiddleName(),
+                        executive.getLastName(),
+                        executive.getPhone())
+                .noneMatch(StringUtils::isBlank);
     }
 
     @Getter

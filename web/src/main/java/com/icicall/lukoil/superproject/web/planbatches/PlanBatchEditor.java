@@ -337,6 +337,11 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     User userWithEnclosedInfo;
 
+    @Getter
+    ResponsiblePersonDto executive;
+    @Getter
+    String currentExecutiveName;
+
     @Override
     public void prepare(PlanBatchDto planBatch) {
         this.planBatch = planBatch;
@@ -364,11 +369,15 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         fillShipmentActs();
         fillAcceptanceToCommissionActs();
         fillRelatedPlanBatches();
+        fillExecutiveData();
         fillTransportationPlacementConfig();
         fillSearchBySupplyDirection();
         fillPlanBatchPostStatus();
         fillPlanBatchLinkedActPositionPostStatus();
         fillAuthoritiesCurrentData();
+        // Имя исполнителя зависит от состояния пп и транспортного заказа,
+        // поэтому его нужно "доставать" после инициализации всего остального
+        resolveExecutiveName();
     }
 
     @Override
@@ -385,6 +394,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public void onTabChange() {
         fillAuthoritiesCurrentData();
+        resolveExecutiveName();
     }
 
     private void prepareShippingDocumentData(PlanBatchDto planBatch) {
@@ -604,10 +614,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     private void fillAuthoritiesCurrentData() {
-        if ((activeTabIndex != null
-                    && activeTabIndex == 1
-                    && isTransportationInfoAvailable()
-                    && planBatch.getBusinessOperation().isTransportable())
+        if (isTransportationOrderTab()
                 && isCanPlaceOrder()
                 && (planBatch.getPlanBatchType() == AGENT_OIL
                     || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
@@ -620,6 +627,49 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 fillRefineryConfirmationSignatories();
             }
         }
+    }
+
+    public void resolveExecutiveName() {
+        if (isTransportationOrderTab()) {
+            if (selectedTransportationOrder != null && selectedTransportationOrder.getExecutive() != null) {
+                currentExecutiveName = selectedTransportationOrder.getExecutiveNameWithInitials();
+            } else if (isCanPlaceOrder() && executive != null) {
+                currentExecutiveName = executive.getFormattedNameEndingWithInitials();
+            } else {
+                currentExecutiveName = null;
+            }
+        }
+    }
+
+    private boolean isTransportationOrderTab() {
+        return activeTabIndex != null
+                && activeTabIndex == 1
+                && isTransportationInfoAvailable()
+                && planBatch.getBusinessOperation().isTransportable();
+    }
+
+    private void fillExecutiveData() {
+        if (planBatch.getPlanBatchType() == AGENT_OIL
+                || planBatch.getPlanBatchType() == COMMISSION_OIL_WITH_TRANSPORTATION
+                || planBatch.getPlanBatchType() == OIL_PRODUCTS
+                || planBatch.getPlanBatchType() == AGENT_OIL_PRODUCTS) {
+
+            executive = responsiblePersonsService.findByLogin(currentUser.getUsername())
+                    .filter(this::isExecutiveValid)
+                    .orElse(null);
+        }
+    }
+
+    private boolean isExecutiveValid(ResponsiblePersonDto executive) {
+        List<PrintedFormAuthority> requiredAuthorities = new ArrayList<>();
+        requiredAuthorities.add(PrintedFormAuthority.TRANSPORTATION_ORDER_EXECUTIVE);
+
+        if (isRefineryConfirmationCanBeFormed()) {
+            requiredAuthorities.add(PrintedFormAuthority.REFINERY_CONFIRMATION_EXECUTIVE);
+        }
+
+        return executive.isNecessaryAuthoritiesExist(requiredAuthorities)
+                && transportationOrderHelper.isAllExecutiveDataFilled(executive);
     }
 
     public void onTransportationOrderSignatoryChange() {
@@ -1371,7 +1421,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 : TransportationOrderOperationType.CORRECTION;
 
         this.placementConfig = placementProcessor.getPlacementConfig(
-                currentUser.getId(), TransportationOrderType.SINGLE,
+                executive, TransportationOrderType.SINGLE,
                 orderOperationType, transportationOrderPlacementBundle);
     }
 
@@ -1929,11 +1979,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
-    public boolean authorityDocumentsAndSignatoriesShouldBeFilled() {
-        return transportationOrderSignatory == null || planBatch.getTransportationOrderAuthorityDocument() == null
+    public boolean isTransportationOrderButtonsDisabled() {
+        return executive == null
+                || transportationOrderSignatory == null
+                || planBatch.getTransportationOrderAuthorityDocument() == null
                 || (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()
-                && (refineryConfirmationSignatory == null
-                || planBatch.getRefineryConfirmationAuthorityDocument() == null));
+                    && (refineryConfirmationSignatory == null
+                        || planBatch.getRefineryConfirmationAuthorityDocument() == null));
     }
 
     private Map<ExternalEncodingDictionaryDocumentType, Map<String, List<ExternalEncodingDictionaryDto>>>

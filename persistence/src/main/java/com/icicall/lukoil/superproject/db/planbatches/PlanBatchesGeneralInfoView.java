@@ -205,7 +205,7 @@ class PlanBatchesGeneralInfoView {
         if (StringUtils.hasText(searchCriteria.getExecutive())) {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getExecutive());
 
-            condition = condition.and(PLAN_BATCHES.EXECUTIVE.likeIgnoreCase(pattern));
+            condition = condition.and(lastUnloadOrders.field(TRANSPORTATION_ORDERS.EXECUTIVE).likeIgnoreCase(pattern));
         }
 
         return condition;
