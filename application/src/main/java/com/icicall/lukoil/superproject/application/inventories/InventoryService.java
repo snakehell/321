@@ -12,6 +12,8 @@ import com.icicall.lukoil.superproject.common.web.inventories.InventoryIntegrati
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryReportDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySearchCriteria;
+import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.requests.RequestStatus;
 import com.icicall.lukoil.superproject.domain.main.Approval;
@@ -50,6 +52,7 @@ public class InventoryService {
     IntegrationRequestService integrationRequestService;
     IntegrationRequestHistoryQuery<Inventory> integrationRequestHistoryQuery;
     InventoryHasRequestStatusesQuery inventoryHasRequestStatusesQuery;
+    InventorySurplusBalanceQuery inventorySurplusBalanceQuery;
 
     public List<InventoryReportDto> getReports(@NonNull InventorySearchCriteria searchCriteria) {
         return inventoriesReportQuery.perform(searchCriteria);
@@ -184,5 +187,11 @@ public class InventoryService {
         return inventory.getPositions()
                 .stream()
                 .anyMatch(p -> !p.isDeleted());
+    }
+
+    public Collection<InventorySurplusBalanceDto> getInventorySurplusBalance(
+            @NonNull InventorySurplusBalanceSearchCriteria searchCriteria) {
+
+        return inventorySurplusBalanceQuery.perform(searchCriteria);
     }
 }
