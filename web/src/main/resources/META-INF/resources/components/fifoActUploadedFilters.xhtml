@@ -1,0 +1,47 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:o="http://omnifaces.org/ui"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components">
+
+    <cc:interface>
+        <cc:attribute name="styleClass" type="java.lang.String"/>
+    </cc:interface>
+
+    <cc:implementation>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.cargomovement.CargoType"
+                           var="CargoType"/>
+
+        <div id="#{cc.clientId}"
+             class="#{cc.attrs.styleClass}">
+            <div class="row">
+                <i:datepicker label="#{applicationBundle['since']}"
+                              value="#{fifoActUploadedFilters.sinceDate}"
+                              styleClass="col s12 m2"/>
+
+                <i:datepicker label="#{applicationBundle['till']}"
+                              value="#{fifoActUploadedFilters.tillDate}"
+                              styleClass="col s12 m2"/>
+
+                <super:routeNodeChooser label="#{applicationBundle['operationPoint']}"
+                                        value="#{fifoActUploadedFilters.operationPoint}"
+                                        required="true"
+                                        styleClass="col s12 m2"/>
+
+                <super:counterpartyChooser label="#{applicationBundle['producer']}"
+                                           value="#{fifoActUploadedFilters.producer}"
+                                           restricted="true"
+                                           styleClass="col s12 m3"/>
+
+                <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
+                                                                  value="#{fifoActUploadedFilters.mtr}"
+                                                                  label="#{applicationBundle['product']}"
+                                                                  selectOnlyFinalProduct="true"
+                                                                  cargoType="#{CargoType.OIL_PRODUCT}"
+                                                                  required="true"
+                                                                  styleClass="col s12 m3"/>
+            </div>
+        </div>
+    </cc:implementation>
+</ui:composition>
