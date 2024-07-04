@@ -50,6 +50,7 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS_AUD;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITION_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.tables.InventoryPositions.INVENTORY_POSITIONS;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.NextTransshipmentActsInfoView.buildNextActsInfo;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DELETED;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.ID;
@@ -163,13 +164,6 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(searchCriteria.getIds()));
         }
 
-        if (searchCriteria.getPlanBatchId() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
-                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID).from(TRANSSHIPMENT_ACT_POSITIONS)
-                            .where(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId())))
-            );
-        }
-
         if (searchCriteria.getActionType() != null) {
             Condition actionTypeCondition = TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(
                     searchCriteria.getActionType().name());
@@ -182,14 +176,6 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             } else {
                 condition = condition.and(actionTypeCondition);
             }
-        }
-
-        if (searchCriteria.getTankerloadPositionId() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
-                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID).from(TRANSSHIPMENT_ACT_POSITIONS)
-                            .where(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID
-                                    .eq(searchCriteria.getTankerloadPositionId())))
-            );
         }
 
         if (searchCriteria.getDateSince() != null) {
@@ -208,46 +194,6 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         if (searchCriteria.getShipmentConditionId() != null) {
             condition = condition.and(TRANSSHIPMENT_ACTS.SHIPMENT_CONDITION_ID.eq(
                     searchCriteria.getShipmentConditionId()));
-        }
-
-        if (searchCriteria.getTankerloadId() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
-                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
-                            .from(TRANSSHIPMENT_ACT_POSITIONS)
-                            .join(TANKERLOAD_POSITIONS)
-                                .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
-                            .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(searchCriteria.getTankerloadId())))
-            );
-        }
-
-        if (searchCriteria.getLoadingInstructionId() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
-                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
-                            .from(TRANSSHIPMENT_ACT_POSITIONS)
-                            .join(TANKERLOAD_POSITIONS)
-                                .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
-                            .where(TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID
-                                        .eq(searchCriteria.getLoadingInstructionId())))
-            );
-        }
-
-        if (searchCriteria.getBillOfLadingPlanNumber() != null) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
-                    selectDistinct(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
-                            .from(TRANSSHIPMENT_ACT_POSITIONS)
-                            .join(TANKERLOAD_POSITIONS)
-                                .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
-                            .where(TANKERLOAD_POSITIONS.BILL_OF_LADING_PLAN_NUMBER
-                                    .eq(searchCriteria.getBillOfLadingPlanNumber())))
-            );
-        }
-
-        if (!CollectionUtils.isEmpty(searchCriteria.getShipmentIds())) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
-                    select(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
-                            .from(TRANSSHIPMENT_ACT_POSITIONS)
-                            .where(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(searchCriteria.getShipmentIds())
-                                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)))));
         }
 
         if (searchCriteria.getExcludedTransshipmentActId() != null) {
@@ -272,34 +218,9 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.in(actionTypeNames));
         }
 
-        if (StringUtils.hasText(searchCriteria.getShipmentCode())) {
-            val checkShipment = selectOne()
-                    .from(TRANSSHIPMENT_ACT_POSITIONS)
-                    .join(SHIPMENTS).on(SHIPMENTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
-                    .where(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false))
-                        .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
-                        .and(SHIPMENTS.CODE.equalIgnoreCase(searchCriteria.getShipmentCode()));
-
-            if (Boolean.TRUE.equals(searchCriteria.getOnlyFirstTransportLeg())) {
-                checkShipment.and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull());
-            }
-
-            condition = condition.and(exists(checkShipment));
-        }
-
         if (!CollectionUtils.isEmpty(searchCriteria.getDestinationPointIds())) {
             condition = condition.and(
                     TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID.in(searchCriteria.getDestinationPointIds()));
-        }
-
-        if (!CollectionUtils.isEmpty(searchCriteria.getCustomsCargoDeclarations())) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.ID.in(
-                    select(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID)
-                            .from(TRANSSHIPMENT_ACT_POSITIONS)
-                            .where(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION.in(
-                                        searchCriteria.getCustomsCargoDeclarations())
-                                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)))));
         }
 
         if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {
@@ -310,7 +231,91 @@ public class TransshipmentActsImpl implements TransshipmentActs {
             condition = condition.and(TRANSSHIPMENT_ACTS.MATERIAL_ID.eq(searchCriteria.getMaterialId()));
         }
 
+        if (needToAddPositionCondition(searchCriteria)) {
+            condition = condition.and(buildActPositionsCondition(searchCriteria));
+        }
+
         return condition;
+    }
+
+    private boolean needToAddPositionCondition(TransshipmentActSearchCriteria searchCriteria) {
+        return searchCriteria.getPlanBatchId() != null
+                || searchCriteria.getTankerloadPositionId() != null
+                || searchCriteria.getTankerloadId() != null
+                || searchCriteria.getLoadingInstructionId() != null
+                || searchCriteria.getBillOfLadingPlanNumber() != null
+                || !CollectionUtils.isEmpty(searchCriteria.getShipmentIds())
+                || StringUtils.hasText(searchCriteria.getShipmentCode())
+                || !CollectionUtils.isEmpty(searchCriteria.getCustomsCargoDeclarations())
+                || searchCriteria.getProducerId() != null;
+    }
+
+    private Condition buildActPositionsCondition(TransshipmentActSearchCriteria searchCriteria) {
+        Condition condition = TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID);
+
+        if (searchCriteria.getPlanBatchId() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(searchCriteria.getPlanBatchId()));
+        }
+
+        if (searchCriteria.getTankerloadPositionId() != null) {
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID
+                    .eq(searchCriteria.getTankerloadPositionId()));
+        }
+
+        if (searchCriteria.getTankerloadId() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(searchCriteria.getTankerloadId()));
+        }
+
+        if (searchCriteria.getLoadingInstructionId() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.LOADING_INSTRUCTION_ID
+                    .eq(searchCriteria.getLoadingInstructionId()));
+        }
+
+        if (searchCriteria.getBillOfLadingPlanNumber() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.BILL_OF_LADING_PLAN_NUMBER
+                    .eq(searchCriteria.getBillOfLadingPlanNumber()));
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getShipmentIds())) {
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.in(searchCriteria.getShipmentIds())
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)));
+        }
+
+        if (StringUtils.hasText(searchCriteria.getShipmentCode())) {
+            val shipmentCondition = TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
+                    .and(SHIPMENTS.CODE.equalIgnoreCase(searchCriteria.getShipmentCode()));
+
+            if (Boolean.TRUE.equals(searchCriteria.getOnlyFirstTransportLeg())) {
+                shipmentCondition.and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull());
+            }
+
+            condition = condition.and(shipmentCondition);
+        }
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getCustomsCargoDeclarations())) {
+            condition = condition.and(TRANSSHIPMENT_ACT_POSITIONS.CUSTOMS_CARGO_DECLARATION.in(
+                        searchCriteria.getCustomsCargoDeclarations())
+                    .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(false)));
+        }
+
+        if (searchCriteria.getProducerId() != null) {
+            condition = condition.and(
+                    coalesce(SHIPMENTS.REFINERY_ID, PLAN_BATCHES.PRODUCER_ID, INVENTORY_POSITIONS.REFINERY_ID)
+                            .eq(searchCriteria.getProducerId()));
+        }
+
+        return exists(selectOne()
+                .from(TRANSSHIPMENT_ACT_POSITIONS)
+                .leftJoin(TANKERLOAD_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.TANKERLOAD_POSITION_ID.eq(TANKERLOAD_POSITIONS.ID))
+                .leftJoin(SHIPMENTS)
+                    .on(SHIPMENTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID))
+                .leftJoin(PLAN_BATCHES)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+                .leftJoin(INVENTORY_POSITIONS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
+                .where(condition));
     }
 
     //TODO: move to common

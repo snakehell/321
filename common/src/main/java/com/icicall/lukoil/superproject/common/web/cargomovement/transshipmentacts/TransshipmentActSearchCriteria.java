@@ -26,6 +26,7 @@ public class TransshipmentActSearchCriteria {
     ActionType actionType;
     LocalDate dateSince;
     LocalDate dateTill;
+    UUID producerId;
     UUID actTypeId;
     UUID shipmentConditionId;
     Collection<UUID> shipmentIds;

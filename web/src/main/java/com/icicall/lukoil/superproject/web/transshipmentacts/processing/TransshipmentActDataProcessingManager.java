@@ -18,6 +18,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
@@ -64,6 +65,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TRANSSHIPMENT_ACT_UPLOADS;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.isNumeric;
 import static com.icicall.lukoil.superproject.web.utils.Constants.MAX_FILE_SIZE_IN_BYTES;
 import static java.util.Comparator.comparing;
@@ -84,6 +86,7 @@ public class TransshipmentActDataProcessingManager {
     final TransshipmentActPositionsFifoMerging transshipmentActPositionsFifoMerging;
     final TransshipmentActService transshipmentActService;
     final CargoMovementService cargoMovementService;
+    final FifoActUploadedFilters filters;
     final UploadDocumentEventService uploadDocumentEventService;
     final User currentUser;
     final List<UploadConfigurationDto<TransshipmentActUploadDto>> uploadConfigurations;
@@ -96,6 +99,7 @@ public class TransshipmentActDataProcessingManager {
     TransshipmentActsDataHolder receiptActs;
     TransshipmentActsDataHolder dispatchActs;
     Collection<TransshipmentActUploadDto> dtos;
+    Collection<TransshipmentActData> actData;
     boolean savingAvailable = false;
 
     @Getter
@@ -104,6 +108,8 @@ public class TransshipmentActDataProcessingManager {
 
     @Getter
     boolean fileUploaded = false;
+    @Getter
+    boolean fifoFiltersInUsed = false;
     @Getter
     UploadDocumentEventStatus parsingStatus;
     @Getter
@@ -123,6 +129,7 @@ public class TransshipmentActDataProcessingManager {
                                                              transshipmentActPositionsFifoMerging,
                                                  UploadConfigurationService uploadConfigurationService,
                                                  TransshipmentActService transshipmentActService,
+                                                 FifoActUploadedFilters filters,
                                                  CargoMovementService cargoMovementService,
                                                  UploadDocumentEventService uploadDocumentEventService,
                                                  User currentUser,
@@ -136,6 +143,7 @@ public class TransshipmentActDataProcessingManager {
         this.transshipmentActPositionsMerging = transshipmentActPositionsMerging;
         this.transshipmentActPositionsFifoMerging = transshipmentActPositionsFifoMerging;
         this.transshipmentActService = transshipmentActService;
+        this.filters = filters;
         this.cargoMovementService = cargoMovementService;
         this.uploadDocumentEventService = uploadDocumentEventService;
         this.currentUser = userService.build(currentUser.getId(), true);
@@ -167,9 +175,35 @@ public class TransshipmentActDataProcessingManager {
         Collection<TransshipmentActData> transshipmentActData = transshipmentActDataConverter.convert(dtos);
 
         if (!CollectionUtils.isEmpty(transshipmentActData)) {
-            processing(transshipmentActData);
-            fileUploadEventListener.processTransshipmentActsFileUploadEvent(buildActUploadEvent());
+            if (checkEnabledFifo(transshipmentActData)) {
+
+                //В случае подбора по фифо ищем узел операции для фильтра,
+                // на данный момент это узел из транспортного хаба, которому принадлежит
+                // заданный по базе данных узел операции для конфигурации по фифо
+                RouteNode defaultOperationPoint = transshipmentActData.stream()
+                        .map(TransshipmentActData::getLoadingTransshipmentPointToReceipt)
+                        .filter(Objects::nonNull)
+                        .findFirst()
+                        .orElseThrow(() -> new RuntimeException(
+                                "Default value for operation point filter not found"
+                        ));
+
+                filters.setFiltersValues(defaultOperationPoint);
+                fifoFiltersInUsed = true;
+                actData = transshipmentActData;
+                return;
+            }
+
+            fileUploaded = true;
+            processing(transshipmentActData, false);
         }
+    }
+
+    private boolean checkEnabledFifo(Collection<TransshipmentActData> transshipmentActsData) {
+        return transshipmentActsData.stream()
+                .findFirst()
+                .map(TransshipmentActData::isEnabledFifo)
+                .orElse(false);
     }
 
     private TransshipmentActsFileUploadEvent buildActUploadEvent() {
@@ -222,6 +256,7 @@ public class TransshipmentActDataProcessingManager {
 
     public void reset() {
         fileUploaded = false;
+        fifoFiltersInUsed = false;
         savingAvailable = false;
         parsingStatus = null;
         parsingMessages = Collections.emptyList();
@@ -244,7 +279,6 @@ public class TransshipmentActDataProcessingManager {
                 .build();
         content = file.getContent();
 
-        fileUploaded = true;
         file = null;
     }
 
@@ -261,28 +295,21 @@ public class TransshipmentActDataProcessingManager {
         return dtos;
     }
 
-    private void processing(Collection<TransshipmentActData> transshipmentActsData) {
-        Collection<Status<TransshipmentAct>> statuses = new ArrayList<>();
+    public void processingWithFilters() {
+        fileUploaded = true;
+        fifoFiltersInUsed = false;
+        processing(actData, true);
+        filters.save();
+    }
 
-        UUID receiptTransshipmentPointId = transshipmentActsData.stream()
-                .map(TransshipmentActData::getLoadingTransshipmentPointToReceipt)
-                .filter(Objects::nonNull)
-                .findFirst()
-                .map(RouteNode::getId)
-                .orElse(null);
+    private void processing(Collection<TransshipmentActData> transshipmentActsData,
+                            boolean enabledFifo) {
+        Collection<Status<TransshipmentAct>> statuses = new ArrayList<>();
 
         final List<TransshipmentActPosition> preprocessedPositions = new ArrayList<>();
 
-        boolean enabledFifo = transshipmentActsData.stream()
-                .findFirst()
-                .map(TransshipmentActData::isEnabledFifo)
-                .orElse(false);
-
-        if (enabledFifo && receiptTransshipmentPointId != null) {
-            TransshipmentActSearchCriteria searchCriteria = TransshipmentActSearchCriteria.builder()
-                    .actionType(ActionType.RECEIPT)
-                    .transshipmentPointId(receiptTransshipmentPointId)
-                    .build();
+        if (enabledFifo) {
+            TransshipmentActSearchCriteria searchCriteria = buildFifoActsSearchCriteria();
 
             var existedPositions = transshipmentActService.getActs(searchCriteria)
                     .stream()
@@ -388,6 +415,19 @@ public class TransshipmentActDataProcessingManager {
         if (!receiptActs.isEmpty() || !dispatchActs.isEmpty()) {
             savingAvailable = true;
         }
+
+        fileUploadEventListener.processTransshipmentActsFileUploadEvent(buildActUploadEvent());
+    }
+
+    private TransshipmentActSearchCriteria buildFifoActsSearchCriteria() {
+        return TransshipmentActSearchCriteria.builder()
+                .actionType(ActionType.RECEIPT)
+                .dateSince(filters.getSinceDate())
+                .dateTill(filters.getTillDate())
+                .producerId(extractField(filters.getProducer(), CounterpartyDto::getId))
+                .materialId(filters.getMtr().getId())
+                .transshipmentPointId(filters.getOperationPoint().getId())
+                .build();
     }
 
     private Comparator<UploadAct> getUploadActComparator(Operation operation, boolean enabledFifo) {

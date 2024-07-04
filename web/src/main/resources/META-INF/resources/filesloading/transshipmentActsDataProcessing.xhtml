@@ -5,6 +5,7 @@
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
                 xmlns:if="http://icicall.com/idealfaces/functions"
                 template="/templates/layout.xhtml">
     <ui:define name="prContent">
@@ -16,8 +17,13 @@
                 <div class="card-content transshipment-acts-data-processing">
                     <i:inputFile value="#{transshipmentActDataProcessingManager.file}"
                                  maxSize="#{transshipmentActDataProcessingManager.maxSize()}"
-                                 rendered="#{not transshipmentActDataProcessingManager.fileUploaded}"
+                                 rendered="#{not transshipmentActDataProcessingManager.fileUploaded
+                                             and not transshipmentActDataProcessingManager.fifoFiltersInUsed}"
                                  required="true"/>
+
+                    <super:fifoActUploadedFilters id="filters"
+                                                  styleClass="editor-block"
+                                                  rendered="#{transshipmentActDataProcessingManager.fifoFiltersInUsed}"/>
 
                     <div jsf:id="messages"
                          jsf:rendered="#{transshipmentActDataProcessingManager.fileUploaded}"
@@ -214,7 +220,16 @@
                 <div class="card-action">
                     <p:commandLink action="#{transshipmentActDataProcessingManager.upload()}"
                                    value="#{applicationBundle['upload']}"
-                                   rendered="#{not transshipmentActDataProcessingManager.fileUploaded}"
+                                   rendered="#{not transshipmentActDataProcessingManager.fileUploaded
+                                               and not transshipmentActDataProcessingManager.fifoFiltersInUsed}"
+                                   styleClass="col s12 m3 btn waves-effect"
+                                   process="@form"
+                                   update="@form"
+                                   partialSubmit="true"/>
+
+                    <p:commandLink action="#{transshipmentActDataProcessingManager.processingWithFilters()}"
+                                   value="#{applicationBundle['select']}"
+                                   rendered="#{transshipmentActDataProcessingManager.fifoFiltersInUsed}"
                                    styleClass="col s12 m3 btn waves-effect"
                                    process="@form"
                                    update="@form"
