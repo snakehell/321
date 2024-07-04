@@ -14,18 +14,21 @@
         <h:form id="simpleDocumentUploaderPopup"
                 enctype="multipart/form-data">
 
-            <i:inputFile value="#{uploadDocumentManager.file}"
-                         maxSize="#{uploadDocumentManager.maxFileSize}"
-                         styleClass="file-field input-field"/>
+            <div class="row">
+                <i:inputFile value="#{uploadDocumentManager.file}"
+                             maxSize="#{uploadDocumentManager.maxFileSize}"
+                             styleClass="file-field input-field"/>
+            </div>
 
-            <p:commandLink action="#{uploadDocumentManager.addDocument()}"
-                           value="#{applicationBundle['upload']}"
-                           styleClass="btn waves-effect"
-                           process="@form"
-                           render="@form"
-                           update="@form
-                                   #{uploadDocumentManager.tableId}"
-                           partialSubmit="true"/>
+            <div class="card-action">
+                <p:commandLink action="#{uploadDocumentManager.addDocument()}"
+                               value="#{applicationBundle['upload']}"
+                               styleClass="btn waves-effect"
+                               process="@form"
+                               render="@form"
+                               update="@form #{uploadDocumentManager.tableId}"
+                               partialSubmit="true"/>
+            </div>
         </h:form>
     </i:popup>
 </ui:composition>
