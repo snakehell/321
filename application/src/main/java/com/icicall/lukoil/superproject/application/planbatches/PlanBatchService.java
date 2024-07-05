@@ -8,7 +8,6 @@ import com.icicall.lukoil.superproject.application.requests.IntegrationResponseP
 import com.icicall.lukoil.superproject.application.requests.RequestedEntitiesFindQuery;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocumentIntegrationService;
 import com.icicall.lukoil.superproject.application.shippingdocuments.ShippingDocuments;
-import com.icicall.lukoil.superproject.application.tankerloads.TankerloadMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
@@ -54,6 +53,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -73,7 +73,6 @@ public class PlanBatchService {
     ShippingDocuments shippingDocuments;
     Entities entities;
     PlanBatchMapper mapper;
-    TankerloadMapper tankerloadMapper;
     TankerloadPositionMapper tankerloadPositionMapper;
     PlanBatchesReportQuery planBatchesReportQuery;
     PlanBatchPrintedFormQuery printedFormQuery;
@@ -108,6 +107,10 @@ public class PlanBatchService {
 
     public PlanBatchDto get(@NonNull Integer id) {
         return mapper.mapToDto(planBatches.get(id));
+    }
+
+    public Optional<PlanBatch> find(@NonNull Integer id) {
+        return Optional.ofNullable(planBatches.get(id));
     }
 
     @Transactional
