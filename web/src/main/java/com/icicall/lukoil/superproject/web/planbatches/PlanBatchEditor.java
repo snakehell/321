@@ -633,7 +633,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         if (isTransportationOrderTab()) {
             if (selectedTransportationOrder != null && selectedTransportationOrder.getExecutive() != null) {
                 currentExecutiveName = selectedTransportationOrder.getExecutiveNameWithInitials();
-            } else if (isCanPlaceOrder() && executive != null) {
+            } else if (isCanPlaceOrder() && executive != null && isExecutiveValid(executive)) {
                 currentExecutiveName = executive.getFormattedNameEndingWithInitials();
             } else {
                 currentExecutiveName = null;
@@ -655,7 +655,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
                 || planBatch.getPlanBatchType() == AGENT_OIL_PRODUCTS) {
 
             executive = responsiblePersonsService.findByLogin(currentUser.getUsername())
-                    .filter(this::isExecutiveValid)
                     .orElse(null);
         }
     }
@@ -664,7 +663,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         List<PrintedFormAuthority> requiredAuthorities = new ArrayList<>();
         requiredAuthorities.add(PrintedFormAuthority.TRANSPORTATION_ORDER_EXECUTIVE);
 
-        if (isRefineryConfirmationCanBeFormed()) {
+        if (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()) {
             requiredAuthorities.add(PrintedFormAuthority.REFINERY_CONFIRMATION_EXECUTIVE);
         }
 
@@ -1980,7 +1979,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     }
 
     public boolean isTransportationOrderButtonsDisabled() {
-        return executive == null
+        return StringUtils.isBlank(currentExecutiveName)
                 || transportationOrderSignatory == null
                 || planBatch.getTransportationOrderAuthorityDocument() == null
                 || (isRefineryConfirmationCanBeFormedBasedOnPlanBatch()
