@@ -15,6 +15,18 @@ import static java.util.stream.Collectors.toList;
 @UtilityClass
 public class StatusUtils {
 
+    public <D, E> DocumentStatus buildDocumentStatus(D dto,
+                                                     Status<E> status,
+                                                     Function<D, String> docIdExtractor,
+                                                     Function<D, String> numberExtractor) {
+        return DocumentStatus.builder()
+                .documentId(docIdExtractor.apply(dto))
+                .status(status.hasErrors() ? 1 : 0)
+                .number(numberExtractor.apply(dto))
+                .messages(buildMessages(status))
+                .build();
+    }
+
     public <D extends Identifiable, E> DocumentStatus buildDocumentStatus(D dto,
                                                                           Status<E> status,
                                                                           Function<Status<E>, String> numberExtractor) {

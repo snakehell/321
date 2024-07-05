@@ -13,4 +13,11 @@ public final class MessageKeys {
     public static final String INTEGRATION_REQUEST_FAILED_TRANSFER = "integrationRequestFailedTransfer";
     public static final String INTEGRATION_REQUEST_SKIPPED_TRANSFER = "integrationRequestSkippedTransfer";
     public static final String INTEGRATION_REQUEST_UNKNOWN_TRANSFER_STATUS = "integrationRequestUnknownTransferStatus";
+    public static final String MISSING_PAYMENT_ASSIGNMENT = "missingPaymentAssignment";
+    public static final String MISSING_PAYMENT_ASSIGNMENT_DATE = "missingPaymentAssignmentDate";
+    public static final String MISSING_PAYMENT_ASSIGNMENT_NUMBER = "missingPaymentAssignmentNumber";
+    public static final String INCORRECT_PLAN_BATCH_NUMBER_FORMAT = "incorrectPlanBatchNumberFormat";
+    public static final String MISSING_PLAN_BATCH = "missingPlanBatch";
+    public static final String PAYMENT_ASSIGNMENT_DELETED = "paymentAssignmentDeleted";
+    public static final String PLAN_BATCH_DELETED = "planBatchDeleted";
 }
