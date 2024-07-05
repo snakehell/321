@@ -82,6 +82,7 @@ public class TariffSection {
      * Длина участка трубопровода в км.
      */
     @Column(name = "length", precision = 19, scale = 3, nullable = false)
+    @NotNull
     BigDecimal length = BigDecimal.ONE;
 
     /**
