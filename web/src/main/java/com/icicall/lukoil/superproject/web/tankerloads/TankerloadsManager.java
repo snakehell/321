@@ -19,6 +19,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedForm;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import com.icicall.lukoil.superproject.common.web.userpresentation.LocalUserPresentation;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
@@ -31,6 +32,7 @@ import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionExcelExporter;
 import com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper;
+import com.icicall.lukoil.superproject.web.downloadreports.tankerloads.TankerloadsExcelExporter;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
 import com.icicall.lukoil.superproject.web.utils.DataTableContextSorter;
 import com.icicall.lukoil.superproject.web.utils.DataTablePath;
@@ -43,6 +45,7 @@ import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
 import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.PostConstruct;
 import javax.faces.view.ViewScoped;
@@ -71,9 +74,11 @@ public class TankerloadsManager implements Serializable {
     final UserService userService;
     final User user;
     final ResourceBundle messagesBundle;
+    final ResourceBundle enumsBundle;
     final UomService uomService;
     final DataTableContextSorter dataTableContextSorter;
     final TankerloadOrderPositionSorter orderPositionSorter;
+    final TankerloadsExcelExporter excelExporter;
 
     @Getter
     SummaryAmountInfo summaryAmountInfo;
@@ -85,6 +90,8 @@ public class TankerloadsManager implements Serializable {
     List<TankerloadReportDto> items;
 
     boolean viewIsCreated = false;
+
+    List<TankerloadPrintedForm> printedForms;
 
     @PostConstruct
     private void init() {
@@ -184,6 +191,28 @@ public class TankerloadsManager implements Serializable {
         return items.stream()
                 .distinct()
                 .count();
+    }
+
+    public void prepareReport() {
+        printedForms = tankerloadService.getPrintedForms(filters.toSearchCriteria());
+
+        if (CollectionUtils.isEmpty(printedForms)) {
+            String message = messagesBundle.getString("resultsNotFound");
+            ToastAssistant.showError(message);
+            return;
+        }
+
+        clickHiddenDownloadButton();
+    }
+
+    private void clickHiddenDownloadButton() {
+        String query = "document.getElementById('hiddenTankerloadsDownloadButton').click()";
+        Ajax.oncomplete(query);
+    }
+
+    public void downloadReport() throws IOException {
+        YearMonth shippingPeriod = filters.getMonth();
+        excelExporter.downloadReport(printedForms, shippingPeriod);
     }
 
     @NoArgsConstructor

@@ -221,6 +221,19 @@
                                 <i class="fa fa-columns"/>
                             </button>
                         </i:toolbarItem>
+
+                        <i:toolbarItem>
+                            <p:commandLink id="prepareDownloadButton"
+                                           action="#{tankerloadsManager.prepareReport()}"
+                                           title="#{portalBundle['exportToExcel']}"
+                                           styleClass="btn-flat waves-effect">
+                                <i class="fa fa-file-excel-o"/>
+                            </p:commandLink>
+                            <button id="hiddenTankerloadsDownloadButton"
+                                    style="display: none"
+                                    jsf:immediate="true"
+                                    jsf:action="#{tankerloadsManager.downloadReport()}"/>
+                        </i:toolbarItem>
                     </f:facet>
 
                     <p:columnToggler datasource="tankerloadsTable"
