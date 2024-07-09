@@ -7,6 +7,8 @@ import com.icicall.lukoil.superproject.common.oiltypes.OilTypeDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerNameDto;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
+import com.icicall.lukoil.superproject.common.web.enums.InstructionPart;
+import com.icicall.lukoil.superproject.common.web.enums.InstructionType;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
@@ -44,15 +46,16 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.getDateFormatter;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -72,11 +75,6 @@ import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstruc
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_CREATION_DATE;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.FORMAT_POSITION_INFO;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.MethodNames.HAS_ROUTE_TELEGRAM;
-import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.BILLS_OF_LADING;
-import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CARGO_MANIFEST;
-import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CERTIFICATE_OF_ORIGIN;
-import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CERTIFICATE_OF_QUALITY;
-import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.CERTIFICATE_OF_QUANTITY;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.LITASCO_MIDDLE_EAST_DMCC_EMAIL;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.LITASCO_SA_EMAIL;
 import static com.icicall.lukoil.superproject.web.downloadreports.loadinginstructions.LoadingInstructionPrintedFormMapper.PrintedFormConstants.LUKOIL_ASIA_PACIFIC_PTE_LTD_EMAIL;
@@ -316,63 +314,41 @@ public abstract class LoadingInstructionPrintedFormMapper {
                 .anyMatch(Boolean.TRUE::equals);
 
         return DocumentaryInstructionPrintedForm.builder()
-                .billsOfLading(getBillOfLadingDocument(documents))
+                .billsOfLading(getBillOfLadingDocuments(documents))
                 .certificates(getCertificateDocuments(documents))
-                .cargoManifest(getCargoManifestDocument(documents))
+                .cargoManifests(getCargoManifestDocuments(documents))
                 .others(getOtherDocuments(documents))
                 .isPresentAnyCountersign(isPresentAnyCountersign)
                 .build();
     }
 
-    private DocumentaryInstructionItemPrintedForm getBillOfLadingDocument(
+    private List<DocumentaryInstructionItemPrintedForm> getBillOfLadingDocuments(
             List<LoadingInstructionDocumentDto> documents) {
-        return documents.stream()
-                .filter(d -> BILLS_OF_LADING.equals(extractField(d.getLoadingInstructionDocumentType(),
-                        LoadingInstructionDocumentTypeDto::getName)))
-                .findAny()
-                .map(this::buildDocumentaryInstruction)
-                .orElse(null);
+        return getDocuments(documents, InstructionPart.BILLS_OF_LADING);
     }
 
     private List<DocumentaryInstructionItemPrintedForm> getCertificateDocuments(
             List<LoadingInstructionDocumentDto> documents) {
-        var includeForFirstPart = List.of(CERTIFICATE_OF_QUALITY, CERTIFICATE_OF_QUANTITY, CERTIFICATE_OF_ORIGIN);
-
-        var loadingInstructionDocumentStream = documents.stream()
-                .filter(d -> includeForFirstPart.contains(extractField(d.getLoadingInstructionDocumentType(),
-                        LoadingInstructionDocumentTypeDto::getName)));
-
-        return getDocuments(loadingInstructionDocumentStream);
+        return getDocuments(documents, InstructionPart.CERTIFICATES);
     }
 
-    private DocumentaryInstructionItemPrintedForm getCargoManifestDocument(
+    private List<DocumentaryInstructionItemPrintedForm> getCargoManifestDocuments(
             List<LoadingInstructionDocumentDto> documents) {
-        return documents.stream()
-                .filter(d -> CARGO_MANIFEST.equals(extractField(d.getLoadingInstructionDocumentType(),
-                        LoadingInstructionDocumentTypeDto::getName)))
-                .findAny()
-                .map(this::buildDocumentaryInstruction)
-                .orElse(null);
+        return getDocuments(documents, InstructionPart.CARGO_MANIFEST);
     }
 
     private List<DocumentaryInstructionItemPrintedForm> getOtherDocuments(
             List<LoadingInstructionDocumentDto> documents) {
-        var excludableForSecondPart = List.of(
-                BILLS_OF_LADING,
-                CERTIFICATE_OF_QUALITY,
-                CERTIFICATE_OF_QUANTITY,
-                CERTIFICATE_OF_ORIGIN,
-                CARGO_MANIFEST);
-
-        var loadingInstructionDocumentStream = documents.stream()
-                .filter(d -> !excludableForSecondPart.contains(extractField(d.getLoadingInstructionDocumentType(),
-                        LoadingInstructionDocumentTypeDto::getName)));
-
-        return getDocuments(loadingInstructionDocumentStream);
+        return getDocuments(documents, InstructionPart.OTHERS);
     }
 
-    private List<DocumentaryInstructionItemPrintedForm> getDocuments(Stream<LoadingInstructionDocumentDto> searchDocs) {
-        return searchDocs.map(this::buildDocumentaryInstruction)
+    private List<DocumentaryInstructionItemPrintedForm> getDocuments(
+            List<LoadingInstructionDocumentDto> documents, InstructionPart instructionPart) {
+        return documents.stream()
+                .filter(d -> instructionPart
+                        == d.getLoadingInstructionDocumentType().getInstructionType().getInstructionPart())
+                .sorted(Comparator.comparing(LoadingInstructionDocumentDto::getOrdinalNumber))
+                .map(this::buildDocumentaryInstruction)
                 .collect(Collectors.toList());
     }
 
@@ -380,18 +356,24 @@ public abstract class LoadingInstructionPrintedFormMapper {
         String documentName = extractField(
                 document.getLoadingInstructionDocumentType(), LoadingInstructionDocumentTypeDto::getName);
 
+        InstructionType documentType = document.getLoadingInstructionDocumentType().getInstructionType();
+
         String originalsNumber = document.getOriginalsNumber();
 
-        if (documentName.equals(BILLS_OF_LADING)) {
+        if (documentType == InstructionType.BILLS_OF_LADING) {
             originalsNumber = String.format("%s/%s", originalsNumber, 3);
         }
 
-        if (documentName.equals(CERTIFICATE_OF_ORIGIN)) {
-            String wordNumber = Integer.parseInt(originalsNumber) == 1
+        if (documentType == InstructionType.CERTIFICATE_OF_ORIGIN) {
+            int numberOriginals = Integer.parseInt(originalsNumber);
+
+            String wordNumber = numberOriginals == 1
                     ? ONE
                     : TWO;
 
-            originalsNumber = String.format("%s(%s)", originalsNumber, wordNumber);
+            originalsNumber = numberOriginals < 3
+                ? String.format("%s(%s)", originalsNumber, wordNumber)
+                : originalsNumber;
         }
 
         if (document.getIndependentInspectorsCountersign()) {
@@ -412,8 +394,12 @@ public abstract class LoadingInstructionPrintedFormMapper {
             return null;
         }
 
+        Predicate<LoadingInstructionDocumentDto> predicate =
+                d -> InstructionType.CERTIFICATE_OF_ORIGIN == extractField(d.getLoadingInstructionDocumentType(),
+                    LoadingInstructionDocumentTypeDto::getInstructionType);
+
         return documents.stream()
-                .filter(d -> d.getLoadingInstructionDocumentType().getName().equals("CERTIFICATE OF ORIGIN"))
+                .filter(predicate)
                 .findAny()
                 .map(this::buildDistribution)
                 .orElse(null);
@@ -593,11 +579,6 @@ public abstract class LoadingInstructionPrintedFormMapper {
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     static class PrintedFormConstants {
-        static final String BILLS_OF_LADING = "BILLS OF LADING";
-        static final String CERTIFICATE_OF_QUALITY = "CERTIFICATE OF QUALITY";
-        static final String CERTIFICATE_OF_QUANTITY = "CERTIFICATE OF QUANTITY";
-        static final String CERTIFICATE_OF_ORIGIN = "CERTIFICATE OF ORIGIN";
-        static final String CARGO_MANIFEST = "CARGO MANIFEST";
         static final String SIGNING_CONDITION_FIRST_PART = "EACH ORIGINAL TO BE ORIGINALLY SIGNED BY";
         static final String SIGNING_CONDITION_SECOND_PART = "MASTER OR AGENTS AND SHOWING VESSEL'S STAMP";
         static final String LITASCO_SA_EMAIL = "CRUDE@LITASCO.COM";

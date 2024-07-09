@@ -25,9 +25,9 @@ public class LoadingInstructionDocumentTypes {
         return Collections.unmodifiableList(loadingInstructionDocumentTypeDtos);
     }
 
-    public List<LoadingInstructionDocumentTypeDto> getAll(boolean binding, boolean visible) {
+    public List<LoadingInstructionDocumentTypeDto> getAll(boolean binding, boolean activity) {
         return loadingInstructionDocumentTypeDtos.stream()
-            .filter(p -> p.isBinding() == binding && p.isVisible() == visible)
+            .filter(p -> p.isBinding() == binding && p.isActivity() == activity)
             .collect(Collectors.toUnmodifiableList());
     }
 }

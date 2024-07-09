@@ -18,4 +18,6 @@ public interface LoadingInstructionDocumentTypes {
     void remove(@NonNull UUID id);
 
     LoadingInstructionDocumentType add(LoadingInstructionDocumentType loadingInstructionDocumentType);
+
+    boolean nameAlreadyUsed(LoadingInstructionDocumentTypeDto loadingInstructionDocumentTypeDto);
 }

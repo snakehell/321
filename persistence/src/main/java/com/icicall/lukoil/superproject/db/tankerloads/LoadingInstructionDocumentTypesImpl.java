@@ -60,11 +60,11 @@ public class LoadingInstructionDocumentTypesImpl implements LoadingInstructionDo
                         LOADING_INSTRUCTION_DOCUMENT_TYPES.DEFAULT_COPIES_NUMBER,
                         LOADING_INSTRUCTION_DOCUMENT_TYPES.DEFAULT_ORIGINALS_NUMBER,
                         LOADING_INSTRUCTION_DOCUMENT_TYPES.BINDING,
-                        LOADING_INSTRUCTION_DOCUMENT_TYPES.VISIBLE,
+                        LOADING_INSTRUCTION_DOCUMENT_TYPES.ACTIVITY,
                         used)
                 .from(LOADING_INSTRUCTION_DOCUMENT_TYPES)
                 .where(buildSearchCondition(searchCriteria))
-                .orderBy(LOADING_INSTRUCTION_DOCUMENT_TYPES.VISIBLE.desc(),
+                .orderBy(LOADING_INSTRUCTION_DOCUMENT_TYPES.ACTIVITY.desc(),
                         LOADING_INSTRUCTION_DOCUMENT_TYPES.DEFAULT_ORDINAL_NUMBER,
                         LOADING_INSTRUCTION_DOCUMENT_TYPES.BINDING.desc());
 
@@ -75,7 +75,7 @@ public class LoadingInstructionDocumentTypesImpl implements LoadingInstructionDo
                 .defaultCopiesNumber(r.get(LOADING_INSTRUCTION_DOCUMENT_TYPES.DEFAULT_COPIES_NUMBER))
                 .defaultOriginalsNumber(r.get(LOADING_INSTRUCTION_DOCUMENT_TYPES.DEFAULT_ORIGINALS_NUMBER))
                 .binding(r.get(LOADING_INSTRUCTION_DOCUMENT_TYPES.BINDING))
-                .visible(r.get(LOADING_INSTRUCTION_DOCUMENT_TYPES.VISIBLE))
+                .activity(r.get(LOADING_INSTRUCTION_DOCUMENT_TYPES.ACTIVITY))
                 .used(r.get(used))
                 .build());
     }
@@ -83,6 +83,18 @@ public class LoadingInstructionDocumentTypesImpl implements LoadingInstructionDo
     @Override
     public LoadingInstructionDocumentType get(UUID id) {
         return entityManager.find(LoadingInstructionDocumentType.class, id);
+    }
+
+    @Override
+    public boolean nameAlreadyUsed(LoadingInstructionDocumentTypeDto dto) {
+        return jooq.create()
+                .fetchExists(
+                    jooq.create()
+                        .selectOne()
+                        .from(LOADING_INSTRUCTION_DOCUMENT_TYPES)
+                        .where(LOADING_INSTRUCTION_DOCUMENT_TYPES.ID.notEqual(dto.getId()))
+                            .and(LOADING_INSTRUCTION_DOCUMENT_TYPES.NAME.eq(dto.getName()))
+                );
     }
 
     @Override
