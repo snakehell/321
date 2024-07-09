@@ -8,14 +8,12 @@ import com.icicall.lukoil.superproject.application.shipments.ShipmentService;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
-import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.contracts.ContractDto;
 import com.icicall.lukoil.superproject.common.contracts.ContractPositionDto;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.FifoDistributionGroup;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
-import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementReportDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
@@ -25,7 +23,6 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
-import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -333,45 +330,19 @@ public class CreateTransshipmentActPopup implements Serializable {
         var inventoryPositionSearchCriteria = new InventorySurplusBalanceSearchCriteria(
                 item.getOperationPoint().getId(),
                 item.getMtrId(),
-                CargoType.OIL_PRODUCT);
+                CargoType.OIL_PRODUCT,
+                null,
+                null,
+                null);
 
         fifoGroups.addAll(inventoryService.getInventorySurplusBalance(inventoryPositionSearchCriteria)
                 .stream()
-                .map(this::buildPositionBySurplus)
+                .map(inv -> transshipmentActService.buildPositionBySurplus(inv,
+                        transshipmentActsBundle.getString("inventoryStubActNumberFormat")))
                 .map(FifoDistributionGroup::new)
                 .collect(Collectors.toList()));
 
         Collections.sort(fifoGroups);
-    }
-
-    private TransshipmentActPositionDto buildPositionBySurplus(InventorySurplusBalanceDto inventoryPositionBalance) {
-        var surplusData = inventoryPositionBalance.getSurplusData();
-
-        var inventorySurplus = inventoryService.get(surplusData.getInventoryId());
-        var inventoryPositionSurplus = inventorySurplus.getPositions()
-                .stream()
-                .filter(pos -> Objects.equals(surplusData.getInventoryPositionId(), pos.getId()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Empty inventory position"));
-
-        // Приравниваем излишек инвентаризации к акту приема для корректной сортировки строк в FIFO-таблице
-        TransshipmentActDto stubSurplusAct = TransshipmentActDto.builder()
-                .number(String.format(transshipmentActsBundle.getString("inventoryStubActNumberFormat"),
-                        inventorySurplus.getNumber(), inventoryPositionSurplus.getNumber()))
-                .date(inventorySurplus.getDate())
-                .build();
-
-        // В позицию акта записываем данные позиции инвентаризации и ее доступного объема,
-        // в роли "предыдущего" ставим акт приема из излишка
-        return TransshipmentActPositionDto.builder()
-                .previousTransshipmentAct(stubSurplusAct)
-                .inventorySurplus(inventorySurplus)
-                .inventoryPositionSurplus(inventoryPositionSurplus)
-                .amount(AmountDto.builder()
-                        .uom(uoms.getByCode(KsssCodeConstants.Uom.TON))
-                        .value(inventoryPositionBalance.getBalance())
-                        .build())
-                .build();
     }
 
     private <T> boolean hasUniqueFields(Collection<CargoMovementReportDto> selected,

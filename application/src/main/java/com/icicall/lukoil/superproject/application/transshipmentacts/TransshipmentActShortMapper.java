@@ -46,6 +46,6 @@ public abstract class TransshipmentActShortMapper
 
     @Override
     protected TransshipmentAct newInstance() {
-        throw new UnsupportedOperationException();
+        return new TransshipmentAct();
     }
 }

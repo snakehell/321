@@ -4,6 +4,7 @@ import com.icicall.ideal.integrator.importer.api.Status;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.cargomovement.CargoMovementService;
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.uploads.UploadDocumentEventService;
@@ -14,18 +15,19 @@ import com.icicall.lukoil.superproject.common.uploads.UploadResult;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.UploadDocumentContentDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadConfigurationService;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentParseProcessor;
@@ -58,6 +60,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.StringJoiner;
 import java.util.UUID;
@@ -93,6 +96,9 @@ public class TransshipmentActDataProcessingManager {
     final TransshipmentActPositionMapper transshipmentActPositionMapper;
     final TransshipmentActPositionSavedMapper transshipmentActPositionSavedMapper;
     final TransshipmentActsFileUploadEventListener fileUploadEventListener;
+    final InventoryService inventoryService;
+    final ResourceBundle transshipmentActsBundle;
+    final ProcessingPositionCopyStrategy processingPositionCopyStrategy;
 
     UploadDocumentEventDto event;
     byte[] content;
@@ -132,12 +138,15 @@ public class TransshipmentActDataProcessingManager {
                                                  FifoActUploadedFilters filters,
                                                  CargoMovementService cargoMovementService,
                                                  UploadDocumentEventService uploadDocumentEventService,
+                                                 InventoryService inventoryService,
                                                  User currentUser,
                                                  UserService userService,
                                                  TransshipmentActPositionMapper transshipmentActPositionMapper,
                                                  TransshipmentActPositionSavedMapper
                                                              transshipmentActPositionSavedMapper,
-                                                 TransshipmentActsFileUploadEventListener fileUploadEventListener) {
+                                                 TransshipmentActsFileUploadEventListener fileUploadEventListener,
+                                                 ResourceBundle transshipmentActsBundle,
+                                                 ProcessingPositionCopyStrategy processingPositionCopyStrategy) {
         this.parser = parser;
         this.transshipmentActDataConverter = transshipmentActDataConverter;
         this.transshipmentActPositionsMerging = transshipmentActPositionsMerging;
@@ -151,6 +160,9 @@ public class TransshipmentActDataProcessingManager {
         this.transshipmentActPositionMapper = transshipmentActPositionMapper;
         this.transshipmentActPositionSavedMapper = transshipmentActPositionSavedMapper;
         this.fileUploadEventListener = fileUploadEventListener;
+        this.inventoryService = inventoryService;
+        this.transshipmentActsBundle = transshipmentActsBundle;
+        this.processingPositionCopyStrategy = processingPositionCopyStrategy;
     }
 
     public String getFileName() {
@@ -306,7 +318,7 @@ public class TransshipmentActDataProcessingManager {
                             boolean enabledFifo) {
         Collection<Status<TransshipmentAct>> statuses = new ArrayList<>();
 
-        final List<TransshipmentActPosition> preprocessedPositions = new ArrayList<>();
+        final List<PreprocessedPositionWrapper> preprocessedPositions = new ArrayList<>();
 
         if (enabledFifo) {
             TransshipmentActSearchCriteria searchCriteria = buildFifoActsSearchCriteria();
@@ -323,10 +335,26 @@ public class TransshipmentActDataProcessingManager {
                     .map(TransshipmentActDto::getId)
                     .collect(toSet());
 
+            // Заполнение строк с позициями актов приема, у которых есть остаток к распределению.
+            // Копирование с проставлением нового id используется для предотвращения проблем с идентификацией сущности.
             preprocessedPositions.addAll(cargoMovementService.calculatePositionsVolumes(actIds, existedPositions)
                     .stream()
-                    .peek(p -> p.setId(null))
                     .map(transshipmentActPositionMapper::mapToEntity)
+                    .map(processingPositionCopyStrategy::copy)
+                    .peek(p -> p.setId(UUID.randomUUID()))
+                    .map(PreprocessedPositionWrapper::new)
+                    .collect(toList()));
+
+            var inventoryPositionSearchCriteria = buildInventorySurplusBalanceSearchCriteria();
+
+            // Заполнение позиций излишков, приравненных к позициям акта приема
+            preprocessedPositions.addAll(inventoryService.getInventorySurplusBalance(inventoryPositionSearchCriteria)
+                    .stream()
+                    .map(inv -> transshipmentActService.buildPositionBySurplus(inv,
+                            transshipmentActsBundle.getString("inventoryStubActNumberFormat")))
+                    .map(transshipmentActPositionMapper::mapToEntity)
+                    .peek(p -> p.getPreviousTransshipmentAct().setId(null))
+                    .map(p -> new PreprocessedPositionWrapper(p, true))
                     .collect(toList()));
         }
 
@@ -428,6 +456,16 @@ public class TransshipmentActDataProcessingManager {
                 .materialId(filters.getMtr().getId())
                 .transshipmentPointId(filters.getOperationPoint().getId())
                 .build();
+    }
+
+    private InventorySurplusBalanceSearchCriteria buildInventorySurplusBalanceSearchCriteria() {
+        return new InventorySurplusBalanceSearchCriteria(
+                filters.getOperationPoint().getId(),
+                filters.getMtr().getId(),
+                CargoType.OIL_PRODUCT,
+                filters.getSinceDate(),
+                filters.getTillDate(),
+                extractField(filters.getProducer(), CounterpartyDto::getId));
     }
 
     private Comparator<UploadAct> getUploadActComparator(Operation operation, boolean enabledFifo) {

@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.application.transshipmentacts;
 import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.application.inspectorpermissions.InspectorPermissionsService;
 import com.icicall.lukoil.superproject.application.inventories.AvailableSurplusVolumeFindQuery;
+import com.icicall.lukoil.superproject.application.inventories.InventoryService;
 import com.icicall.lukoil.superproject.application.operations.OperationService;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestHistoryQuery;
 import com.icicall.lukoil.superproject.application.requests.IntegrationRequestService;
@@ -14,8 +15,10 @@ import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositio
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositions;
 import com.icicall.lukoil.superproject.application.transporthubs.TransportHubService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
+import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.application.volumeweightrecalculationparams.VolumeWeightRecalculationParamMapper;
+import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.integration.transshipmentacts.PreviousStageTransshipmentActData;
 import com.icicall.lukoil.superproject.common.transshipmentactpositions.TransshipmentActPositionComparatorProvider;
@@ -34,6 +37,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.VolumeWeightRecalculationParamDto;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
+import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.requests.RequestHistory;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
@@ -118,6 +122,8 @@ public class TransshipmentActService {
     ShipmentConditionService shipmentConditionService;
     ShipmentService shipmentService;
     TransshipmentActAdditionalDocumentsChangesTracker transshipmentActAdditionalDocumentsChangesTracker;
+    InventoryService inventoryService;
+    UomService uoms;
 
     TransshipmentActPositionMapper positionMapper;
     VolumeWeightRecalculationParamMapper volumeWeightRecalculationParamMapper;
@@ -1149,5 +1155,37 @@ public class TransshipmentActService {
                 .stream()
                 .map(positionMapper::mapToDto)
                 .collect(Collectors.groupingBy(TransshipmentActPositionDto::getPlanBatch, toList()));
+    }
+
+    public TransshipmentActPositionDto buildPositionBySurplus(InventorySurplusBalanceDto inventoryPositionBalance,
+                                                              String inventoryStubActNumberFormat) {
+        var surplusData = inventoryPositionBalance.getSurplusData();
+
+        var inventorySurplus = inventoryService.get(surplusData.getInventoryId());
+        var inventoryPositionSurplus = inventorySurplus.getPositions()
+                .stream()
+                .filter(pos -> Objects.equals(surplusData.getInventoryPositionId(), pos.getId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Empty inventory position"));
+
+        // Приравниваем излишек инвентаризации к акту приема для корректной сортировки строк в FIFO-таблице
+        TransshipmentActDto stubSurplusAct = TransshipmentActDto.builder()
+                .number(String.format(inventoryStubActNumberFormat, inventorySurplus.getNumber(),
+                        inventoryPositionSurplus.getNumber()))
+                .date(inventorySurplus.getDate())
+                .material(inventoryPositionSurplus.getMaterial())
+                .build();
+
+        // В позицию акта записываем данные позиции инвентаризации и ее доступного объема,
+        // в роли "предыдущего" ставим акт приема из излишка
+        return TransshipmentActPositionDto.builder()
+                .previousTransshipmentAct(stubSurplusAct)
+                .inventorySurplus(inventorySurplus)
+                .inventoryPositionSurplus(inventoryPositionSurplus)
+                .amount(AmountDto.builder()
+                        .uom(uoms.getByCode(KsssCodeConstants.Uom.TON))
+                        .value(inventoryPositionBalance.getBalance())
+                        .build())
+                .build();
     }
 }

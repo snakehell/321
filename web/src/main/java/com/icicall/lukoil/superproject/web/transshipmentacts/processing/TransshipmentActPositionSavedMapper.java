@@ -1,7 +1,7 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.ideal.integrator.importer.api.Status;
-import com.icicall.lukoil.superproject.application.inventories.InventoryPositionMapper;
+import com.icicall.lukoil.superproject.application.inventories.InventoryPositionFullMapper;
 import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
         ShipmentMapper.class,
         PlanBatchMapper.class,
         TankerloadPositionMapper.class,
-        InventoryPositionMapper.class,
+        InventoryPositionFullMapper.class
 })
 public interface TransshipmentActPositionSavedMapper {
 
