@@ -102,7 +102,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
 
     @Override
     public void merge(UploadAct uploadAct,
-                      List<TransshipmentActPosition> preprocessedPositions,
+                      List<PreprocessedPositionWrapper> preprocessedPositions,
                       String userCompanyId,
                       String userName) {
         Set<UUID> remainsFailedActs = new HashSet<>();

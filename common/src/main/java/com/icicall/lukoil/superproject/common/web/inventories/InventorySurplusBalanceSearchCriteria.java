@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import lombok.NonNull;
 import lombok.Value;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Value
@@ -14,4 +15,7 @@ public class InventorySurplusBalanceSearchCriteria {
     UUID mtrId;
     @NonNull
     CargoType cargoType;
+    LocalDate dateSince;
+    LocalDate dateTill;
+    UUID producerId;
 }

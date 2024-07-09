@@ -8,9 +8,10 @@ import com.icicall.lukoil.superproject.application.utils.Constants;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
 import com.icicall.lukoil.superproject.common.utils.UomUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
 import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.Approval;
+import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
+import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
@@ -39,10 +40,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
@@ -52,6 +54,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentC
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.Operation.DISPATCH;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.Operation.RECEIPT;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE;
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalDocumentType.LOADING_ORDER;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT;
@@ -62,8 +65,6 @@ import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT;
 import static java.text.MessageFormat.format;
-import static java.util.Comparator.naturalOrder;
-import static java.util.Comparator.nullsLast;
 
 @Component
 @RequiredArgsConstructor
@@ -76,10 +77,11 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
     TankerloadService tankerloadService;
     TransshipmentActBuilder transshipmentActBuilder;
     InspectorPermissionsService inspectorPermissionsService;
+    ProcessingPositionCopyStrategy processingPositionCopyStrategy;
 
     @Override
     public void merge(UploadAct uploadAct,
-                      List<TransshipmentActPosition> preprocessedPositions,
+                      List<PreprocessedPositionWrapper> preprocessedPositions,
                       String userCompanyId,
                       String userName) {
         if (uploadAct.getOperation() == Operation.RECEIPT) {
@@ -135,7 +137,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
     }
 
     private void buildProcessingPositions(UploadAct uploadAct,
-                                          List<TransshipmentActPosition> preprocessedPositions,
+                                          List<PreprocessedPositionWrapper> preprocessedPositions,
                                           TransshipmentActData transshipmentActData,
                                           Remain remainAmount,
                                           Set<UUID> remainsFailedActs) {
@@ -152,7 +154,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 entity.getDate(),
                 entity.getNumber());
 
-        preprocessedPositions.sort(getPositionFifoComparator());
+        Collections.sort(preprocessedPositions);
 
         if (!foundExistedActs.isEmpty()) {
             foundExistedActs.forEach(found -> {
@@ -180,7 +182,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
 
     private void updateExistedAct(TransshipmentAct entity,
                                   UploadAct uploadAct,
-                                  List<TransshipmentActPosition> preprocessedPositions,
+                                  List<PreprocessedPositionWrapper> preprocessedPositions,
                                   TransshipmentActData transshipmentActData,
                                   Remain remainAmount,
                                   Set<UUID> remainsFailedActs,
@@ -194,6 +196,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         boolean actApproved = entity.getApproval() != null
                 && entity.getApproval().getStatus() == Approval.Status.APPROVED;
 
+
         if (actApproved) {
             status.addValidationError(Fields.loadingActNumber,
                     format(filesImporterMessagesBundle.getString(ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT),
@@ -204,17 +207,42 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
             saved.addPosition(TransshipmentActPositionSaved.empty());
             remainAmount.setContinueSelection(false);
         } else {
-            List<TransshipmentActPosition> existedPositions = entity.getPositions()
+            // Обновляем акт в случае если он еще не утвержден
+            // Получение существующих позиций акта
+            // Копирование с проставлением нового id используется для предотвращения проблем с идентификацией сущности.
+            List<PreprocessedPositionWrapper> existedPositions = entity.getPositions()
                     .stream()
                     .filter(pos -> !pos.isDeleted())
+                    .map(processingPositionCopyStrategy::copy)
+                    .peek(p -> p.setId(UUID.randomUUID()))
+                    .map(ep -> {
+                        // В случае если существующая позиция не имеет предыдущего плеча
+                        // - проставляем ей заглушку и оборачиваем ее признаком излишка
+                        if (ep.getPreviousTransshipmentAct() == null) {
+                            ep.setPreviousTransshipmentAct(
+                                    buildPreviousActFromSurplus(ep.getInventoryPositionSurplus()));
+                            return new PreprocessedPositionWrapper(ep, true);
+                        }
+                        return new PreprocessedPositionWrapper(ep);
+                    })
                     .collect(Collectors.toCollection(ArrayList::new));
 
-            BigDecimal total = getTotal(existedPositions);
+            BigDecimal total = getTotal(existedPositions.stream()
+                    .map(PreprocessedPositionWrapper::getPosition)
+                    .collect(Collectors.toList()));
 
             if (total.compareTo(loadingAmount) == 0) {
                 status.addInfo(filesImporterMessagesBundle.getString(ALREADY_UP_TO_DATE));
 
-                for (TransshipmentActPosition position : existedPositions) {
+                for (PreprocessedPositionWrapper positionWrapper : existedPositions) {
+                    TransshipmentActPosition position = positionWrapper.getPosition();
+
+                    // В случае излишка обнуляем акт предыдущего плеча, т.к. он использовался
+                    // как заглушка для корректной сортировки позиций при распределении по FIFO
+                    if (positionWrapper.isBasedOnSurplus()) {
+                        position.setPreviousTransshipmentAct(null);
+                    }
+
                     saved.addPosition(new TransshipmentActPositionSaved(position,
                             customsCargoDeclaration,
                             position.getPreviousTransshipmentAct()));
@@ -222,22 +250,47 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 remainAmount.setValue(BigDecimal.ZERO);
                 remainAmount.setContinueSelection(false);
             } else {
-                existedPositions.sort(getPositionFifoComparator());
+                // Обновляем в случае если текущий объем не равен подбираемому
+                Collections.sort(existedPositions);
 
-                List<TransshipmentActPosition> updatedPositions = new ArrayList<>();
+                List<PreprocessedPositionWrapper> updatedPositions = new ArrayList<>();
 
-                for (TransshipmentActPosition position : existedPositions) {
+                // Пытаемся распределить по акту его текущие позиции
+                for (PreprocessedPositionWrapper positionWrapper : existedPositions) {
+                    TransshipmentActPosition position = positionWrapper.getPosition();
                     BigDecimal positionAmount = position.getAmount().getValue();
 
+                    if (positionWrapper.isBasedOnSurplus()) {
+                        var correspondingSurplusOpt = findCorrespondingSurplus(preprocessedPositions, positionWrapper);
+
+                        // Если существует соответствующая позиция излишка из подбираемых:
+                        // проставляем объем существующей += объем соответствующей
+                        // и удаляем соответствующую позицию из списка подбираемых
+                        if (correspondingSurplusOpt.isPresent()) {
+                            var correspondingSurplus = correspondingSurplusOpt.get();
+
+                            positionAmount = positionAmount.add(
+                                    correspondingSurplus.getPosition().getAmount().getValue());
+                            position.getAmount().setValue(positionAmount);
+                            preprocessedPositions.remove(correspondingSurplus);
+                        }
+                    }
+
                     if (loadingAmount.compareTo(positionAmount) >= 0) {
-                        updatedPositions.add(position);
+                        updatedPositions.add(positionWrapper);
                         loadingAmount = loadingAmount.subtract(positionAmount);
                     } else {
                         if (loadingAmount.signum() > 0) {
+
+                            // В случае если попался излишек - его можно распределить только полностью
+                            if (positionWrapper.isBasedOnSurplus()) {
+                                continue;
+                            }
+
                             TransshipmentActPosition remain = copyPosition(position);
                             remain.setAmount(new Amount(loadingAmount, position.getAmount().getUom()));
 
-                            updatedPositions.add(remain);
+                            updatedPositions.add(new PreprocessedPositionWrapper(remain));
 
                             position.getAmount().setValue(positionAmount.subtract(loadingAmount));
                             position.setId(UUID.randomUUID());
@@ -250,47 +303,64 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 }
                 existedPositions.removeAll(updatedPositions);
 
+                // Если текущие позиции существуют, пытаемся их сопоставить со свободными
+                // Если сопоставились - добавляем объем существующей к свободной
+                // Если не сопоставились - добавляем существующую как отдельную позицию
                 if (!existedPositions.isEmpty()) {
-                    existedPositions.forEach(ep -> {
+                    existedPositions.forEach(epw -> {
+                        TransshipmentActPosition ep = epw.getPosition();
+
                         TransshipmentActPosition preprocessedPosition = preprocessedPositions.stream()
+                                .map(PreprocessedPositionWrapper::getPosition)
+                                .filter(p -> epw.isBasedOnSurplus()
+                                        || Objects.equals(
+                                                p.getCustomsCargoDeclaration(),
+                                                extractField(ep.getShipment(), Shipment::getCcd)))
                                 .filter(p -> Objects.equals(
-                                        p.getCustomsCargoDeclaration(),
-                                        ObjectUtils.extractField(ep.getShipment(), Shipment::getCcd)))
-                                .filter(p -> p.getPreviousTransshipmentAct().getId()
-                                        .equals(ep.getPreviousTransshipmentAct().getId()))
+                                        extractField(p.getPreviousTransshipmentAct(), TransshipmentAct::getId),
+                                        extractField(p.getPreviousTransshipmentAct(), TransshipmentAct::getId)))
                                 .filter(p -> Objects.equals(p.getShipment(), ep.getShipment())
                                         || Objects.equals(
-                                        p.getInventoryPositionSurplus(), ep.getInventoryPositionSurplus()))
+                                                p.getInventoryPositionSurplus(),
+                                                ep.getInventoryPositionSurplus()))
                                 .findFirst()
                                 .orElse(null);
+
                         if (preprocessedPosition != null) {
                             BigDecimal preprocessedPositionValue = preprocessedPosition.getAmount().getValue();
                             preprocessedPosition.getAmount()
                                     .setValue(preprocessedPositionValue.add(ep.getAmount().getValue()));
                         } else {
-                            preprocessedPositions.add(ep);
+                            preprocessedPositions.add(new PreprocessedPositionWrapper(ep, epw.isBasedOnSurplus()));
                         }
                     });
-
-                    preprocessedPositions.sort(getPositionFifoComparator());
+                    Collections.sort(preprocessedPositions);
                 }
 
                 if (loadingAmount.signum() > 0) {
-                    for (TransshipmentActPosition position : preprocessedPositions) {
-                        if (!position.getPreviousTransshipmentAct().getDate().isAfter(entity.getDate())
+                    for (PreprocessedPositionWrapper positionWrapper : preprocessedPositions) {
+                        TransshipmentActPosition position = positionWrapper.getPosition();
+
+                        if (isPositionDateValid(position, entity)
                                 && position.getPreviousTransshipmentAct()
                                 .getMaterial().equals(entity.getMaterial())) {
                             BigDecimal positionAmount = position.getAmount().getValue();
 
                             if (loadingAmount.compareTo(positionAmount) >= 0) {
-                                updatedPositions.add(position);
+                                updatedPositions.add(positionWrapper);
                                 loadingAmount = loadingAmount.subtract(positionAmount);
                             } else {
                                 if (loadingAmount.signum() > 0) {
+
+                                    // В случае если попался излишек - его можно распределить только полностью
+                                    if (positionWrapper.isBasedOnSurplus()) {
+                                        continue;
+                                    }
+
                                     TransshipmentActPosition remain = copyPosition(position);
                                     remain.setAmount(new Amount(loadingAmount, position.getAmount().getUom()));
 
-                                    updatedPositions.add(remain);
+                                    updatedPositions.add(new PreprocessedPositionWrapper(remain));
 
                                     position.getAmount().setValue(positionAmount.subtract(loadingAmount));
                                     position.setId(UUID.randomUUID());
@@ -306,18 +376,21 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                     preprocessedPositions.removeAll(updatedPositions);
                 }
 
-                boolean preprocessedPositionsExist = isPreprocessedPositionsExist(preprocessedPositions, entity);
+                boolean presentedValidActPositions = isPresentedValidActPositions(preprocessedPositions, entity);
+                boolean presentedValidSurplusPositions = isPresentedValidSurplusPositions(preprocessedPositions,
+                        loadingAmount, entity);
 
-                if (loadingAmount.signum() > 0 && !preprocessedPositionsExist) {
-                    String cars = updatedPositions.stream()
-                            .map(TransshipmentActPosition::getShipment)
-                            .filter(Objects::nonNull)
-                            .map(Shipment::getVehicleNumber)
-                            .collect(Collectors.joining(", "));
+                // В случае, если масса не подобрана полностью
+                // и не существует позиций актов к подбору
+                // и не существует позиций излишка, которые можно полностью подобрать - формируем сообщение об ошибке
+                if (loadingAmount.signum() > 0
+                        && !presentedValidActPositions
+                        && !presentedValidSurplusPositions) {
+
                     status.addValidationError(Fields.customsCargoDeclaration,
                             format(filesImporterMessagesBundle.getString(NOT_ENOUGH_VOLUME_BY_CCD),
                                     customsCargoDeclaration,
-                                    cars));
+                                    extractVehicleNumbers(updatedPositions)));
                     remainsFailedActs.add(entity.getId());
                     uploadAct.failed(transshipmentActData.getDto().getId());
                     saved.addPosition(TransshipmentActPositionSaved.empty());
@@ -329,16 +402,31 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                     status.addInfo(
                             format(message, entity.getNumber(), entity.getDate(), entity.getId()));
 
-                    for (TransshipmentActPosition position : updatedPositions) {
+                    for (PreprocessedPositionWrapper positionWrapper : updatedPositions) {
+                        TransshipmentActPosition position = positionWrapper.getPosition();
+
+                        // В случае излишка обнуляем акт предыдущего плеча, т.к. он использовался
+                        // как заглушка для корректной сортировки позиций при распределении по FIFO
+                        if (positionWrapper.isBasedOnSurplus()) {
+                            position.setPreviousTransshipmentAct(null);
+                        }
+
                         saved.addPosition(new TransshipmentActPositionSaved(position,
                                 customsCargoDeclaration,
                                 position.getPreviousTransshipmentAct()));
                     }
                     remainAmount.setValue(loadingAmount);
-                    remainAmount.setContinueSelection(
-                            loadingAmount.signum() > 0 && preprocessedPositionsExist);
+
+                    // Продолжаем поиск только в случае если можно еще подобрать массу
+                    // и (существуют позиции акта к распределению
+                    //    или существуют позиции излишка с массой меньше, чем подбираемая)
+                    boolean needToContinue = loadingAmount.signum() > 0
+                            && (presentedValidActPositions || presentedValidSurplusPositions);
+                    remainAmount.setContinueSelection(needToContinue);
                 }
-                entity.setPositions(updatedPositions);
+                entity.setPositions(updatedPositions.stream()
+                        .map(PreprocessedPositionWrapper::getPosition)
+                        .collect(Collectors.toList()));
             }
         }
         uploadAct.addSaved(saved);
@@ -346,7 +434,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
 
     private void createAct(UploadAct uploadAct,
                            TransshipmentActSaved saved,
-                           List<TransshipmentActPosition> preprocessedPositions,
+                           List<PreprocessedPositionWrapper> preprocessedPositions,
                            TransshipmentActData transshipmentActData,
                            Remain remainAmount,
                            Set<UUID> remainsFailedActs,
@@ -355,12 +443,15 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         saved.setAction(Action.CREATE);
         Status.Builder<TransshipmentAct> status = saved.getImportStatusBuilder();
         BigDecimal loadingAmount = remainAmount.getValue();
-        List<TransshipmentActPosition> updatedPositions = new ArrayList<>();
+        List<PreprocessedPositionWrapper> updatedPositions = new ArrayList<>();
 
-        for (TransshipmentActPosition position : preprocessedPositions) {
-            if (!position.getPreviousTransshipmentAct().getDate().isAfter(entity.getDate())
+        for (PreprocessedPositionWrapper positionWrapper : preprocessedPositions) {
+            TransshipmentActPosition position = positionWrapper.getPosition();
+
+            // Если позиция валидная - обрабатываем ее
+            if (isPositionDateValid(position, entity)
                     && (entity.getMaterial() == null
-                    || position.getPreviousTransshipmentAct().getMaterial().equals(entity.getMaterial()))) {
+                        || position.getPreviousTransshipmentAct().getMaterial().equals(entity.getMaterial()))) {
 
                 if (entity.getMaterial() == null) {
                     entity.setMaterial(position.getPreviousTransshipmentAct().getMaterial());
@@ -369,14 +460,20 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 BigDecimal positionAmount = position.getAmount().getValue();
 
                 if (loadingAmount.compareTo(positionAmount) >= 0) {
-                    updatedPositions.add(position);
+                    updatedPositions.add(positionWrapper);
                     loadingAmount = loadingAmount.subtract(positionAmount);
                 } else {
                     if (loadingAmount.signum() > 0) {
+
+                        // В случае если попался излишек - его можно распределить только полностью
+                        if (positionWrapper.isBasedOnSurplus()) {
+                            continue;
+                        }
+
                         TransshipmentActPosition remain = copyPosition(position);
                         remain.setAmount(new Amount(loadingAmount, position.getAmount().getUom()));
 
-                        updatedPositions.add(remain);
+                        updatedPositions.add(new PreprocessedPositionWrapper(remain));
 
                         position.getAmount().setValue(positionAmount.subtract(loadingAmount));
                         position.setId(UUID.randomUUID());
@@ -389,44 +486,127 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
             }
         }
 
+        // Убираем из списка подбираемых позиций те, которе уже подобрали
         preprocessedPositions.removeAll(updatedPositions);
 
-        boolean preprocessedPositionsExist = isPreprocessedPositionsExist(preprocessedPositions, entity);
+        boolean presentedValidActPositions = isPresentedValidActPositions(preprocessedPositions, entity);
+        boolean presentedValidSurplusPositions = isPresentedValidSurplusPositions(preprocessedPositions,
+                loadingAmount, entity);
 
-        if (loadingAmount.signum() > 0 && !preprocessedPositionsExist) {
-            String cars = updatedPositions.stream()
-                    .map(TransshipmentActPosition::getShipment)
-                    .filter(Objects::nonNull)
-                    .map(Shipment::getVehicleNumber)
-                    .collect(Collectors.joining(", "));
+        // В случае, если масса не подобрана полностью
+        // и не существует позиций актов к подбору
+        // и не существует позиций излишка, которые можно полностью подобрать - формируем сообщение об ошибке
+        if (loadingAmount.signum() > 0
+                && !presentedValidActPositions
+                && !presentedValidSurplusPositions) {
+
             status.addValidationError(Fields.customsCargoDeclaration,
                     format(filesImporterMessagesBundle.getString(NOT_ENOUGH_VOLUME_BY_CCD),
                             customsCargoDeclaration,
-                            cars));
+                            extractVehicleNumbers(updatedPositions)));
             remainsFailedActs.add(entity.getId());
             uploadAct.failed(transshipmentActData.getDto().getId());
             saved.addPosition(TransshipmentActPositionSaved.empty());
             remainAmount.setContinueSelection(false);
             remainAmount.setValue(loadingAmount);
         } else {
-            for (TransshipmentActPosition position : updatedPositions) {
+            for (PreprocessedPositionWrapper updatedPosition : updatedPositions) {
+                TransshipmentActPosition position = updatedPosition.getPosition();
+
+                // В случае излишка обнуляем акт предыдущего плеча, т.к. он использовался
+                // как заглушка для корректной сортировки позиций при распределении по FIFO
+                if (updatedPosition.isBasedOnSurplus()) {
+                    position.setPreviousTransshipmentAct(null);
+                }
+
                 saved.addPosition(new TransshipmentActPositionSaved(position,
                         customsCargoDeclaration,
                         position.getPreviousTransshipmentAct()));
             }
             remainAmount.setValue(loadingAmount);
-            remainAmount.setContinueSelection(
-                    loadingAmount.signum() > 0 && preprocessedPositionsExist);
+
+            // Продолжаем только в случае если можно еще подобрать массу
+            // и (существуют позиции акта к распределению
+            //    или существуют позиции излишка с массой меньше, чем подбираемая)
+            boolean needToContinue = loadingAmount.signum() > 0
+                    && (presentedValidActPositions || presentedValidSurplusPositions);
+            remainAmount.setContinueSelection(needToContinue);
         }
 
-        entity.setPositions(updatedPositions);
+        entity.setPositions(updatedPositions.stream()
+                .map(PreprocessedPositionWrapper::getPosition)
+                .collect(Collectors.toList()));
         uploadAct.addSaved(saved);
     }
 
-    private boolean isPreprocessedPositionsExist(List<TransshipmentActPosition> preprocessedPositions,
+    /*
+     * Приравниваем излишек инвентаризации к акту приема для корректной сортировки строк.
+     */
+    private TransshipmentAct buildPreviousActFromSurplus(InventoryPosition inventoryPosition) {
+        Inventory inventory = inventoryPosition.getInventory();
+
+        TransshipmentAct act = new TransshipmentAct();
+        act.setId(null);
+        act.setNumber(String.format("%s (%s)", inventory.getNumber(), inventoryPosition.getNumber()));
+        act.setDate(inventory.getDate());
+        act.setMaterial(inventoryPosition.getMaterial());
+
+        return act;
+    }
+
+    /*
+     * Поиск соответствующего излишка в списке позиций к распределению.
+     * Нужен при распределении существующих позиций для случая, когда существующий излишек подобран не полностью.
+     */
+    private Optional<PreprocessedPositionWrapper> findCorrespondingSurplus(
+            List<PreprocessedPositionWrapper> preprocessed,
+            PreprocessedPositionWrapper existed) {
+
+        return preprocessed.stream()
+                .filter(PreprocessedPositionWrapper::isBasedOnSurplus)
+                .filter(pw -> pw.getPosition().getInventoryPositionSurplus()
+                        .equals(existed.getPosition().getInventoryPositionSurplus()))
+                .findFirst();
+    }
+
+    /*
+     * Проверка, что дата позиции акта/излишка меньше либо равна дате формируемого акта.
+     */
+    private boolean isPositionDateValid(TransshipmentActPosition position, TransshipmentAct transshipmentAct) {
+        return !position.getPreviousTransshipmentAct().getDate().isAfter(transshipmentAct.getDate());
+    }
+
+    /*
+     * Проверка, что среди подбираемых позиций существует позиция на основании акта приема.
+     */
+    private boolean isPresentedValidActPositions(List<PreprocessedPositionWrapper> preprocessedPositions,
                                                  TransshipmentAct transshipmentAct) {
         return preprocessedPositions.stream()
-                .anyMatch(p -> !p.getPreviousTransshipmentAct().getDate().isAfter(transshipmentAct.getDate()));
+                .filter(pw -> !pw.isBasedOnSurplus())
+                .map(PreprocessedPositionWrapper::getPosition)
+                .anyMatch(p -> isPositionDateValid(p, transshipmentAct));
+    }
+
+    /*
+     * Проверка, что существует хотя бы одна нераспределенная позиция на основании излишка,
+     * масса которой меньше либо равна общей массе к подбору
+     */
+    private boolean isPresentedValidSurplusPositions(List<PreprocessedPositionWrapper> preprocessedPositions,
+                                                     BigDecimal loadingAmount,
+                                                     TransshipmentAct transshipmentAct) {
+        return preprocessedPositions.stream()
+                .anyMatch(p -> p.isBasedOnSurplus()
+                        && p.getPosition().getAmount().getValue().compareTo(loadingAmount) <= 0
+                        && isPositionDateValid(p.getPosition(), transshipmentAct));
+    }
+
+    private static String extractVehicleNumbers(List<PreprocessedPositionWrapper> updatedPositions) {
+        return updatedPositions.stream()
+                .map(PreprocessedPositionWrapper::getPosition)
+                .map(TransshipmentActPosition::getShipment)
+                .filter(Objects::nonNull)
+                .map(Shipment::getVehicleNumber)
+                .collect(Collectors.joining(", "));
     }
 
     private BigDecimal getTotal(Collection<TransshipmentActPosition> positions) {
@@ -434,14 +614,6 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 .map(TransshipmentActPosition::getAmount)
                 .map(Amount::getValue)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    private Comparator<TransshipmentActPosition> getPositionFifoComparator() {
-        return Comparator.<TransshipmentActPosition, LocalDate>comparing(p -> p.getPreviousTransshipmentAct().getDate())
-                .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
-                .thenComparing(p -> p.getShipment() != null
-                        ? p.getShipment().getVehicleNumber()
-                        : null, nullsLast(naturalOrder()));
     }
 
     private TransshipmentActPosition copyPosition(TransshipmentActPosition source) {

@@ -3,7 +3,9 @@ package com.icicall.lukoil.superproject.web.utils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.utils.DateUtils.DatePattern;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDataDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -23,6 +25,16 @@ public class InventoryPositionNamingHelper {
 
     public String getFormattedData(InventoryPositionDataDto data) {
         return getFormattedData(data.getInventoryNumber(), data.getPositionNumber(), data.getInventoryDate());
+    }
+
+    public String getFormattedData(InventoryPositionDto position) {
+        InventoryDto inventory = position.getInventory();
+
+        if (inventory == null) {
+            return null;
+        }
+
+        return getFormattedData(inventory.getNumber(), position.getNumber(), inventory.getDate());
     }
 
     public String getFormattedData(TransshipmentActPositionDto position) {

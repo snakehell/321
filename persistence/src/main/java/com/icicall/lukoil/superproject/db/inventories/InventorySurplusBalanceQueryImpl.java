@@ -10,6 +10,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
+import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Select;
@@ -65,9 +66,7 @@ public class InventorySurplusBalanceQueryImpl implements InventorySurplusBalance
                 .join(availableRouteNodes)
                     .on(INVENTORIES.TRANSSHIPMENT_POINT_ID.eq(availableRouteNodes.field(ROUTE_NODE_ID)))
                 .outerApply(distributedVolume)
-                .where(availableVolume.gt(BigDecimal.ZERO)
-                        .and(INVENTORY_POSITIONS.SHORTAGE_INDICATOR.isFalse())
-                        .and(INVENTORY_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrId())))
+                .where(buildCondition(searchCriteria, availableVolume))
                 .fetch(this::convert);
     }
 
@@ -77,6 +76,27 @@ public class InventorySurplusBalanceQueryImpl implements InventorySurplusBalance
                 .where(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.eq(INVENTORY_POSITIONS.ID))
                         .and(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull())
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.eq(Boolean.FALSE));
+    }
+
+    private Condition buildCondition(@NonNull InventorySurplusBalanceSearchCriteria searchCriteria,
+                                     @NonNull Field<BigDecimal> availableVolume) {
+        Condition condition = availableVolume.gt(BigDecimal.ZERO)
+                .and(INVENTORY_POSITIONS.SHORTAGE_INDICATOR.isFalse())
+                .and(INVENTORY_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrId()));
+
+        if (searchCriteria.getDateSince() != null) {
+            condition = condition.and(INVENTORIES.DATE.ge(searchCriteria.getDateSince()));
+        }
+
+        if (searchCriteria.getDateTill() != null) {
+            condition = condition.and(INVENTORIES.DATE.le(searchCriteria.getDateTill()));
+        }
+
+        if (searchCriteria.getProducerId() != null) {
+            condition = condition.and(INVENTORY_POSITIONS.REFINERY_ID.eq(searchCriteria.getProducerId()));
+        }
+
+        return condition;
     }
 
     private InventorySurplusBalanceDto convert(Record r) {
