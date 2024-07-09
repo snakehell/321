@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.tankerloads;
 
+import com.icicall.lukoil.superproject.domain.main.enums.InstructionType;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -9,9 +10,12 @@ import org.hibernate.envers.Audited;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.UUID;
 
 /**
@@ -72,6 +76,14 @@ public class LoadingInstructionDocumentType {
      * Признак отображения.
      * Для возможности не добавлять документы, которые больше не используются.
      */
-    @Column(name = "visible", nullable = false)
-    boolean visible = true;
+    @Column(name = "activity", nullable = false)
+    boolean activity = true;
+
+    /**
+     * Тип инструкции.
+     */
+    @Column(name = "instruction_type", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @NotNull
+    InstructionType instructionType;
 }

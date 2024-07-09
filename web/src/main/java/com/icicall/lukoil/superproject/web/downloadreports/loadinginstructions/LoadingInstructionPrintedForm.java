@@ -69,9 +69,9 @@ public class LoadingInstructionPrintedForm {
     @Value
     @Builder
     public static class DocumentaryInstructionPrintedForm {
-        DocumentaryInstructionItemPrintedForm billsOfLading;
+        List<DocumentaryInstructionItemPrintedForm> billsOfLading;
         List<DocumentaryInstructionItemPrintedForm> certificates;
-        DocumentaryInstructionItemPrintedForm cargoManifest;
+        List<DocumentaryInstructionItemPrintedForm> cargoManifests;
         List<DocumentaryInstructionItemPrintedForm> others;
         boolean isPresentAnyCountersign;
     }

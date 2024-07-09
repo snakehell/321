@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.application.tankerloads;
 
+import com.icicall.lukoil.superproject.application.common.RequestResult;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDocumentTypeSearchCriteria;
 import lombok.AccessLevel;
@@ -42,7 +43,13 @@ public class LoadingInstructionDocumentTypeService {
     }
 
     @Transactional
-    public void save(LoadingInstructionDocumentTypeDto dto) {
+    public RequestResult<LoadingInstructionDocumentTypeDto> save(LoadingInstructionDocumentTypeDto dto) {
+        if (loadingInstructionDocumentTypes.nameAlreadyUsed(dto)) {
+            return RequestResult.buildFailureRequestResult(dto, "documentNameAlreadyUsed");
+        }
+
         loadingInstructionDocumentTypes.add(mapper.mapToEntity(dto));
+
+        return RequestResult.buildSuccessRequestResult(dto);
     }
 }

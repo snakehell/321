@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.tankerloads;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.enums.InstructionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,7 +28,8 @@ public class LoadingInstructionDocumentTypeDto implements Serializable, Identifi
     String defaultCopiesNumber;
     String defaultOriginalsNumber;
     boolean binding;
-    boolean visible;
+    boolean activity;
+    InstructionType instructionType;
 
     /**
      * Поле для отрисовки корзины.

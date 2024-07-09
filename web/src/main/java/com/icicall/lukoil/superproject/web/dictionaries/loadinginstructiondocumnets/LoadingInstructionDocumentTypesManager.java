@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.common.web.enums.InstructionType.OTHERS;
 import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
 
 @Component
@@ -40,7 +41,9 @@ public class LoadingInstructionDocumentTypesManager implements Serializable {
     }
 
     public LoadingInstructionDocumentTypeDto create() {
-        return new LoadingInstructionDocumentTypeDto();
+        return LoadingInstructionDocumentTypeDto.builder()
+                .instructionType(OTHERS)
+                .build();
     }
 
     public LoadingInstructionDocumentTypeDto get(@NonNull UUID id) {

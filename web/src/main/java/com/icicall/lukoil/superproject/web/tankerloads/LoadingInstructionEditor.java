@@ -399,7 +399,7 @@ public class LoadingInstructionEditor {
                 .collect(Collectors.toList());
 
         return allInstructionDocumentTypes.stream()
-                .filter(p -> !existingTypes.contains(p) && p.isVisible() && !p.isBinding())
+                .filter(p -> !existingTypes.contains(p) && p.isActivity() && !p.isBinding())
                 .collect(Collectors.toList());
     }
 
