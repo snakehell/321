@@ -1,0 +1,120 @@
+package com.icicall.lukoil.superproject.db.tankerloads;
+
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
+import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
+import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
+import com.icicall.lukoil.superproject.db.SeparatePattern;
+import org.jooq.Condition;
+import org.jooq.DatePart;
+import org.jooq.Field;
+import org.jooq.Record;
+import org.jooq.Select;
+
+import java.time.LocalDate;
+
+import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
+import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOADS;
+import static com.icicall.lukoil.superproject.db.Tables.TANKERLOAD_POSITIONS;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
+import static org.jooq.impl.DSL.exists;
+import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.groupConcatDistinct;
+import static org.jooq.impl.DSL.noCondition;
+import static org.jooq.impl.DSL.select;
+import static org.jooq.impl.DSL.selectOne;
+import static org.jooq.impl.DSL.trunc;
+import static org.jooq.impl.DSL.when;
+
+class TankerloadsInfoView {
+    protected static final Field<String> CARGO_NAME = field("cargo_name", String.class);
+
+    protected static Condition buildCondition(SearchCriteria searchCriteria,
+                                     Select<? extends Record> actualLoadingData) {
+        Condition condition = noCondition();
+
+        if (searchCriteria.getMonth() != null) {
+            LocalDate firstDayMonth = searchCriteria.getMonth().atDay(1);
+
+            condition = condition.and((TANKERLOADS.PLAN_BATCH_SINCE.le(firstDayMonth)
+                .and(TANKERLOADS.PLAN_BATCH_TILL.ge(firstDayMonth)))
+                .or(trunc(actualLoadingData.field(LOADING_DATE), DatePart.MONTH).eq(firstDayMonth)));
+        }
+
+        if (searchCriteria.getCargoType() != null) {
+            condition = condition.and(TANKERLOADS.CARGO_TYPE.eq(searchCriteria.getCargoType().name()));
+        }
+
+        if (searchCriteria.getPort() != null) {
+            condition = condition.and(TANKERLOADS.DEPARTURE_POINT_ID.eq(searchCriteria.getPort().getId()));
+        }
+
+        if (searchCriteria.getLoadingStatus() != null) {
+            if (searchCriteria.getLoadingStatus().equals(LoadingStatus.AWAITING)) {
+                condition = condition.and(actualLoadingData.field(LOADING_DATE).isNull());
+            } else {
+                condition = condition.and(actualLoadingData.field(LOADING_DATE).isNotNull());
+            }
+        }
+
+        if (!searchCriteria.isShowDeleted()) {
+            condition = condition.and(TANKERLOADS.DELETED.isFalse());
+        }
+
+        if (searchCriteria.getCustomer() != null
+                || searchCriteria.getMtrNode() != null
+                || searchCriteria.getOilType() != null) {
+
+            condition = condition.and(addPositionsCondition(searchCriteria));
+        }
+
+        return condition;
+    }
+
+    private static Condition addPositionsCondition(SearchCriteria searchCriteria) {
+        Condition condition = TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID);
+
+        var positionsSubquery = selectOne()
+                .from(TANKERLOAD_POSITIONS);
+
+        if (searchCriteria.getMtrNode() != null) {
+            condition = condition.and(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(searchCriteria.getMtrNode().getId()));
+        }
+
+        if (searchCriteria.getCustomer() != null || searchCriteria.getOilType() != null) {
+            positionsSubquery = positionsSubquery
+                .join(PLAN_BATCHES)
+                    .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID));
+
+            if (searchCriteria.getCustomer() != null) {
+                condition = condition.and(PLAN_BATCHES.CUSTOMER_ID.eq(searchCriteria.getCustomer().getId()));
+            }
+
+            if (searchCriteria.getOilType() != null) {
+                condition = condition.and(PLAN_BATCHES.OIL_TYPE_ID.eq(searchCriteria.getOilType().getId()));
+            }
+        }
+
+        return exists(positionsSubquery.where(condition));
+    }
+
+    protected static Select<? extends Record> buildCargoFromTankerloadPositions(SeparatePattern pattern) {
+        String stringPattern = pattern.getPattern();
+
+        return select(when(TANKERLOADS.CARGO_TYPE.eq(CargoType.OIL.name()),
+            groupConcatDistinct(OIL_TYPES.NAME)
+                .separator(stringPattern))
+            .otherwise(groupConcatDistinct(MATERIAL_TECHNICAL_RESOURCES.NAME)
+                .separator(stringPattern))
+            .as(CARGO_NAME))
+            .from(TANKERLOAD_POSITIONS)
+            .leftJoin(PLAN_BATCHES)
+                .on(TANKERLOAD_POSITIONS.PLAN_BATCH_ID.eq(PLAN_BATCHES.ID))
+            .leftJoin(OIL_TYPES)
+                .on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
+            .join(MATERIAL_TECHNICAL_RESOURCES)
+                .on(TANKERLOAD_POSITIONS.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
+            .where(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID));
+    }
+}

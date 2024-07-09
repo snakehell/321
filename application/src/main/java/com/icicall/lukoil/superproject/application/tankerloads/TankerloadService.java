@@ -20,6 +20,7 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadActualLo
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionsSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPrintedForm;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadReportDto;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.LoadingInstruction;
 import com.icicall.lukoil.superproject.domain.main.tankerloads.Tankerload;
@@ -74,6 +75,7 @@ public class TankerloadService {
     TankerloadPositionMapper tankerloadPositionMapper;
     LoadingInstructionMapper loadingInstructionMapper;
     UnloadPointService unloadPointService;
+    TankerloadPrintedFormQuery printedFormQuery;
     IntegrationRequestService integrationRequestService;
 
     public List<TankerloadReportDto> getReport(@NonNull SearchCriteria searchCriteria) {
@@ -286,6 +288,10 @@ public class TankerloadService {
         LoadingInstructionDto loadingInstructionDto = loadingInstructionMapper.mapToDto(loadingInstruction);
         loadingInstructionDto.setTankerload(tankerloadMapper.mapToDto(loadingInstruction.getTankerload()));
         return loadingInstructionDto;
+    }
+
+    public List<TankerloadPrintedForm> getPrintedForms(@NotNull SearchCriteria searchCriteria) {
+        return printedFormQuery.perform(searchCriteria);
     }
 
     public Collection<Tankerload> getRequestedEntities(@NonNull UUID integrationRequestId) {
