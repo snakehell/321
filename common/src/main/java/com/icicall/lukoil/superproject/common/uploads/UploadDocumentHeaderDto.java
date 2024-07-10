@@ -30,6 +30,9 @@ public class UploadDocumentHeaderDto implements Serializable {
     Instant creationDate;
 
     public LocalDateTime getCreationDate() {
+        if (creationDate == null) {
+            return null;
+        }
         return LocalDateTime.ofInstant(creationDate, ZoneId.systemDefault());
     }
 }

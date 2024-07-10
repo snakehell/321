@@ -97,11 +97,13 @@ public class PaymentDocumentMergeStrategy
     }
 
     private void extractText(String pattern, int group, String text, Consumer<String> setter) {
-        Optional.ofNullable(pattern)
+        String found = Optional.ofNullable(pattern)
                 .map(p -> findInText(pattern, group, text))
                 .map(String::trim)
                 .map(StringUtils::trimAllWhitespace)
-                .ifPresent(setter);
+                .filter(StringUtils::hasText)
+                .orElse(null);
+        setter.accept(found);
     }
 
     private String findInText(String pattern, int group, String text) {

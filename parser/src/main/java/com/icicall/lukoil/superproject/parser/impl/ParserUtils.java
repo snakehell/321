@@ -47,4 +47,13 @@ class ParserUtils {
         }
         return text;
     }
+
+    String cleanUp(String source) {
+        if (StringUtils.hasText(source)) {
+            return source.strip()
+                    .replaceAll("\u0000", "");
+        } else {
+            return null;
+        }
+    }
 }
