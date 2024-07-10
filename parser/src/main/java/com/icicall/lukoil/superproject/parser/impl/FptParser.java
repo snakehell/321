@@ -120,7 +120,9 @@ public class FptParser extends AbstractParser {
 
                                 if (field.isPresent()) {
                                     entity.setLineNumber(config.getIndex());
-                                    setField(entity, field.get(), baos.toString(uploadConfiguration.getCharset()));
+                                    setField(entity,
+                                            field.get(),
+                                            ParserUtils.cleanUp(baos.toString(uploadConfiguration.getCharset())));
                                     filled = true;
                                 }
                             }
