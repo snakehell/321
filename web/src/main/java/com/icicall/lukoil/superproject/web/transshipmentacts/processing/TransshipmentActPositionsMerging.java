@@ -67,6 +67,7 @@ import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentC
 import static com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.OIL_PRODUCT;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.Operation.DISPATCH;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.Operation.RECEIPT;
+import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalDocumentType.CARGO_MANIFEST_STAMP_DATE;
 import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.AdditionalDocumentType.LOADING_ORDER;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.ALREADY_EXISTS_APPROVED_TRANSSHIPMENT_ACT;
@@ -215,6 +216,24 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
         Map<UUID, TransshipmentAct> existedActs = new HashMap<>();
         Map<UUID, ModifyingAct> modifiedActs = new HashMap<>();
 
+        boolean actMatchForPermissions = checkActMatchForPermissions(
+                entity,
+                uploadActPositions,
+                uploadAct,
+                drainShipmentConditionFilter,
+                transshipmentActData,
+                userCompanyId);
+
+        if (!actMatchForPermissions) {
+            status.addValidationError(Status.Message.Scope.GLOBAL,
+                    format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
+                            userName));
+            uploadAct.markedInspectorPermissionViolation();
+            uploadAct.addSaved(saved);
+            saved.addPosition(TransshipmentActPositionSaved.empty());
+            return null;
+        }
+
         Collection<ProcessingPosition> processingPositions = buildProcessingPositions(saved,
                 uploadAct,
                 uploadActPositions,
@@ -265,18 +284,6 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 p.getPosition().setTransshipmentAct(entity);
                 entity.getPositions().add(p.getPosition());
             });
-
-            boolean actMatchForPermissions
-                    = inspectorPermissionsService.isActMatchForPermissions(entity, userCompanyId);
-
-            if (!actMatchForPermissions) {
-                status.addValidationError(Status.Message.Scope.GLOBAL,
-                        format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
-                                userName));
-                uploadAct.addSaved(saved);
-                uploadAct.markedInspectorPermissionViolation();
-                return null;
-            }
 
             ModifyingAct modifyingAct = new ModifyingAct(saved, processingPositions);
 
@@ -967,6 +974,62 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         .vehicleNumber(vehicleNumber)
                         .onlyActive(onlyActive)
                         .build());
+    }
+
+    /**
+     * Метод проверяет подходит ли создаваемый акт под разрешения инспектора.
+     */
+    private boolean checkActMatchForPermissions(TransshipmentAct entity,
+                                                List<TransshipmentActData> uploadActPositions,
+                                                UploadAct uploadAct,
+                                                ShipmentCondition drainShipmentConditionFilter,
+                                                TransshipmentActData transshipmentActData,
+                                                String userCompanyId) {
+        Operation operation = uploadAct.getOperation();
+        List<UUID> producersId = new ArrayList<>();
+        List<UUID> shipmentsId = new ArrayList<>();
+        UUID productId;
+
+        uploadActPositions.stream()
+                .flatMap(pos -> pos.getShipments().stream())
+                .filter(Objects::nonNull)
+                .forEach(s -> {
+                    shipmentsId.add(s.getId());
+                    producersId.add(s.getRefinery().getId());
+                });
+
+        productId = transshipmentActData.getActMaterial(operation).getValue().getId();
+
+        if (operation == Operation.DISPATCH) {
+            Optional<TransshipmentAct> foundAct = uploadActPositions.stream()
+                    .filter(pos -> !uploadAct.isPreviousActsDataExists(pos.getDto().getId()))
+                    .flatMap(p -> p.getShipments().stream())
+                    .map(s -> findExistedActs(Operation.RECEIPT,
+                            s.getCode(),
+                            drainShipmentConditionFilter,
+                            null,
+                            s.getDestinationStation(),
+                            transshipmentActData.getDrainActDate() == null
+                                    ? entity.getDate()
+                                    : transshipmentActData.getDrainActDate(),
+                            true))
+                    .filter(foundActList -> foundActList.size() == 1)
+                    .flatMap(Collection::stream)
+                    .findFirst();
+
+            productId = foundAct.isPresent()
+                    ? foundAct.get().getMaterial().getId()
+                    : transshipmentActData.getActMaterial(operation).getValue().getId();
+        }
+
+        return inspectorPermissionsService.isActMatchForPermissions(
+                extractField(entity.getDestinationPoint(), RouteNode::getId),
+                entity.getDate(),
+                productId,
+                entity.getCargoType(),
+                producersId,
+                shipmentsId,
+                userCompanyId);
     }
 
     private void checkExistedAct(Collection<TransshipmentAct> existedActs,

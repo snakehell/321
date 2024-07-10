@@ -12,6 +12,7 @@ import com.icicall.lukoil.superproject.domain.main.Amount;
 import com.icicall.lukoil.superproject.domain.main.Approval;
 import com.icicall.lukoil.superproject.domain.main.inventories.Inventory;
 import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
+import com.icicall.lukoil.superproject.domain.main.materialtechnicalresources.MaterialTechnicalResource;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
@@ -111,7 +112,13 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         final Remain remain = new Remain(loadingAmountField.getValue());
         Set<UUID> remainsFailedActs = new HashSet<>();
 
-        buildProcessingPositions(uploadAct, preprocessedPositions, transshipmentActData, remain, remainsFailedActs);
+        buildProcessingPositions(uploadAct,
+                preprocessedPositions,
+                transshipmentActData,
+                remain,
+                remainsFailedActs,
+                userName,
+                userCompanyId);
 
         if (remain.isContinueSelection() || !remainsFailedActs.isEmpty()) {
             status.addValidationError(Fields.customsCargoDeclaration,
@@ -121,12 +128,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
             uploadAct.getSaved()
                     .forEach(saved -> {
                         processAct(saved,
-                                uploadAct,
                                 transshipmentActData,
                                 tonUom,
-                                conversionRate,
-                                userCompanyId,
-                                userName);
+                                conversionRate);
                         if (!saved.isImportFailed()) {
                             uploadAct.addUpdatedAct(saved.getId(), saved.getTransshipmentAct());
                         }
@@ -140,7 +144,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                                           List<PreprocessedPositionWrapper> preprocessedPositions,
                                           TransshipmentActData transshipmentActData,
                                           Remain remainAmount,
-                                          Set<UUID> remainsFailedActs) {
+                                          Set<UUID> remainsFailedActs,
+                                          String userName,
+                                          String userCompanyId) {
         TransshipmentActSaved saved = transshipmentActBuilder.merge(uploadAct, transshipmentActData);
         TransshipmentAct entity = saved.getTransshipmentAct();
 
@@ -156,6 +162,17 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
 
         Collections.sort(preprocessedPositions);
 
+        List<UUID> shipmentsIdForPermissionCheck = new ArrayList<>();
+        List<UUID> producersIdForPermissionCheck = new ArrayList<>();
+
+        MaterialTechnicalResource materialForPermissionCheck =
+                getMaterialFromPreprocessedPositions(preprocessedPositions);
+
+        fillShipmentsAndProducersForPermissionCheckFromWrapper(
+                shipmentsIdForPermissionCheck,
+                producersIdForPermissionCheck,
+                preprocessedPositions);
+
         if (!foundExistedActs.isEmpty()) {
             foundExistedActs.forEach(found -> {
                 if (remainAmount.isContinueSelection()) {
@@ -165,7 +182,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                             transshipmentActData,
                             remainAmount,
                             remainsFailedActs,
-                            customsCargoDeclaration);
+                            customsCargoDeclaration,
+                            userName,
+                            userCompanyId);
                 }
             });
         }
@@ -176,7 +195,12 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                     transshipmentActData,
                     remainAmount,
                     remainsFailedActs,
-                    customsCargoDeclaration);
+                    customsCargoDeclaration,
+                    userName,
+                    userCompanyId,
+                    shipmentsIdForPermissionCheck,
+                    producersIdForPermissionCheck,
+                    materialForPermissionCheck);
         }
     }
 
@@ -186,7 +210,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                                   TransshipmentActData transshipmentActData,
                                   Remain remainAmount,
                                   Set<UUID> remainsFailedActs,
-                                  String customsCargoDeclaration) {
+                                  String customsCargoDeclaration,
+                                  String userName,
+                                  String userCompanyId) {
         TransshipmentActSaved saved = new TransshipmentActSaved(entity);
         saved.setAction(Action.UPDATE);
         Status.Builder<TransshipmentAct> status = saved.getImportStatusBuilder();
@@ -429,6 +455,16 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                         .collect(Collectors.toList()));
             }
         }
+
+        if (!checkActMatchForPermissions(entity, userCompanyId)) {
+            status.addValidationError(Fields.loadingActNumber,
+                    format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
+                            userName));
+            uploadAct.markedInspectorPermissionViolation();
+            uploadAct.failed(transshipmentActData.getDto().getId());
+            remainAmount.setContinueSelection(false);
+        }
+
         uploadAct.addSaved(saved);
     }
 
@@ -438,7 +474,12 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                            TransshipmentActData transshipmentActData,
                            Remain remainAmount,
                            Set<UUID> remainsFailedActs,
-                           String customsCargoDeclaration) {
+                           String customsCargoDeclaration,
+                           String userName,
+                           String userCompanyId,
+                           List<UUID> shipmentsIdForPermissionCheck,
+                           List<UUID> producersIdForPermissionCheck,
+                           MaterialTechnicalResource materialForPermissionCheck) {
         TransshipmentAct entity = saved.getTransshipmentAct();
         saved.setAction(Action.CREATE);
         Status.Builder<TransshipmentAct> status = saved.getImportStatusBuilder();
@@ -536,6 +577,23 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         entity.setPositions(updatedPositions.stream()
                 .map(PreprocessedPositionWrapper::getPosition)
                 .collect(Collectors.toList()));
+
+        boolean actMatchForPermission = checkActMatchForPermissions(
+                entity,
+                userCompanyId,
+                shipmentsIdForPermissionCheck,
+                producersIdForPermissionCheck,
+                materialForPermissionCheck);
+
+        if (!actMatchForPermission) {
+            status.addValidationError(Status.Message.Scope.GLOBAL,
+                    format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
+                            userName));
+            uploadAct.markedInspectorPermissionViolation();
+            uploadAct.failed(transshipmentActData.getDto().getId());
+            remainAmount.setContinueSelection(false);
+        }
+
         uploadAct.addSaved(saved);
     }
 
@@ -634,12 +692,9 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
     }
 
     private void processAct(TransshipmentActSaved saved,
-                            UploadAct uploadAct,
                             TransshipmentActData transshipmentActData,
                             Uom tonUom,
-                            BigDecimal conversionRate,
-                            String userCompanyId,
-                            String userName) {
+                            BigDecimal conversionRate) {
         TransshipmentAct entity = saved.getTransshipmentAct();
 
         BigDecimal amount = getTotal(entity.getPositions()
@@ -650,20 +705,6 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         entity.setAmount(new Amount(amount, tonUom));
 
         entity.getPositions().forEach(p -> p.setTransshipmentAct(entity));
-
-        boolean actMatchForPermissions
-                = inspectorPermissionsService.isActMatchForPermissions(entity, userCompanyId);
-
-        if (!actMatchForPermissions) {
-            uploadAct.markedInspectorPermissionViolation();
-
-            saved.getImportStatusBuilder()
-                    .addValidationError(Status.Message.Scope.GLOBAL,
-                            format(filesImporterMessagesBundle.getString(NO_NOMINATION_FOR_CARGO_INSPECTION),
-                                    userName));
-
-            return;
-        }
 
         if (entity.getApproval() == null) {
             entity.setApproval(new Approval());
@@ -752,6 +793,88 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
             entity.setDocumentValue(
                     ConversionUtils.convertToExistBigDecimal(loadingAmountTotal).multiply(conversionRate));
         }
+    }
+
+    private boolean checkActMatchForPermissions(TransshipmentAct entity,
+                                                String userCompanyId) {
+        return checkActMatchForPermissions(entity,
+                userCompanyId,
+                Collections.emptyList(),
+                Collections.emptyList(),
+                null);
+    }
+
+    private boolean checkActMatchForPermissions(TransshipmentAct entity,
+                                                String userCompanyId,
+                                                List<UUID> shipmentsFromPreprocessedPositions,
+                                                List<UUID> producersFromPreprocessedPositions,
+                                                MaterialTechnicalResource materialFromPreprocessedPositions) {
+        if (entity.getMaterial() == null && materialFromPreprocessedPositions == null) {
+            return true;
+        }
+
+        List<UUID> shipmentsId = new ArrayList<>();
+        List<UUID> producersId = new ArrayList<>();
+        UUID materialId;
+
+        if (entity.getMaterial() == null) {
+            shipmentsId = shipmentsFromPreprocessedPositions;
+            producersId = producersFromPreprocessedPositions;
+            materialId = materialFromPreprocessedPositions.getId();
+        } else {
+            fillShipmentsAndProducersForPermissionCheck(
+                    shipmentsId,
+                    producersId,
+                    new ArrayList<>(entity.getPositions()));
+            materialId = entity.getMaterial().getId();
+        }
+
+        return inspectorPermissionsService.isActMatchForPermissions(
+                extractField(entity.getDestinationPoint(), RouteNode::getId),
+                entity.getDate(),
+                materialId,
+                entity.getCargoType(),
+                producersId,
+                shipmentsId,
+                userCompanyId);
+    }
+
+    private void fillShipmentsAndProducersForPermissionCheckFromWrapper(List<UUID> shipmentsId,
+                                                             List<UUID> producersId,
+                                                             List<PreprocessedPositionWrapper> wrappedPositions) {
+        List<TransshipmentActPosition> positions = wrappedPositions.stream()
+                .map(PreprocessedPositionWrapper::getPosition)
+                .collect(Collectors.toList());
+
+        fillShipmentsAndProducersForPermissionCheck(shipmentsId, producersId, positions);
+    }
+
+    private void fillShipmentsAndProducersForPermissionCheck(List<UUID> shipmentsId,
+                                                                List<UUID> producersId,
+                                                                List<TransshipmentActPosition> positions) {
+        positions.stream()
+                .forEach(pos -> {
+                    if (pos.getShipment() != null) {
+                        shipmentsId.add(pos.getShipment().getId());
+                        producersId.add(pos.getShipment().getRefinery().getId());
+                    } else if (pos.getInventoryPositionSurplus() != null) {
+                        producersId.add(pos.getInventoryPositionSurplus().getRefinery().getId());
+                    }
+                });
+    }
+
+    private MaterialTechnicalResource getMaterialFromPreprocessedPositions(
+            List<PreprocessedPositionWrapper> preprocessedPositions) {
+        if (preprocessedPositions.isEmpty()) {
+            return null;
+        }
+
+        return preprocessedPositions.stream()
+                .map(PreprocessedPositionWrapper::getPosition)
+                .findFirst()
+                .get()
+                .getPreviousTransshipmentAct()
+                .getMaterial();
     }
 
     private Collection<TransshipmentAct> findExistedActs(Operation operation,

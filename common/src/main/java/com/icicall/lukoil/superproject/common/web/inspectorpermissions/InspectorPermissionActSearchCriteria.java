@@ -17,4 +17,5 @@ public class InspectorPermissionActSearchCriteria {
     CargoType cargoType;
     List<UUID> producersId;
     List<UUID> shipmentsId;
+    String userCompanyId;
 }
