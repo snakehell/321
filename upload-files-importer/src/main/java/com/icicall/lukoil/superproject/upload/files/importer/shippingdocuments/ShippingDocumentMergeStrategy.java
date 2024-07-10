@@ -11,6 +11,7 @@ import com.icicall.lukoil.superproject.domain.main.routes.Route;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.PaymentType;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.Status;
+import com.icicall.lukoil.superproject.domain.main.transportationorders.TransportationOrder;
 import com.icicall.lukoil.superproject.upload.files.importer.utils.ConversionUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -128,6 +129,13 @@ public class ShippingDocumentMergeStrategy implements DtoMergeStrategy<OrderDto,
                     LocalDate.parse(dto.getTransportationPeriod().trim(), dateFormatter)));
         } else {
             entity.setShippingPeriod(entity.getPlanBatch().getShippingPeriod());
+        }
+
+        //TODO: refactor
+        TransportationOrder transportationOrder = entity.getPlanBatch().getTransportationOrder();
+        if (transportationOrder != null) {
+            entity.setDeparturePoint(transportationOrder.getDeparturePoint());
+            entity.setDestinationPoint(transportationOrder.getDestinationPoint());
         }
 
         Optional.ofNullable(dto.getVolume())
