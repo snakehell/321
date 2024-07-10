@@ -438,7 +438,7 @@ public class TransshipmentActDataProcessingManager {
             savingAvailable = true;
         }
 
-        fileUploadEventListener.processTransshipmentActsFileUploadEvent(buildActUploadEvent());
+        //fileUploadEventListener.processTransshipmentActsFileUploadEvent(buildActUploadEvent());
     }
 
     private TransshipmentActSearchCriteria buildFifoActsSearchCriteria() {
