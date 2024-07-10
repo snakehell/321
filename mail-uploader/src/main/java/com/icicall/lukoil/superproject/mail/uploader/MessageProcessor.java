@@ -47,6 +47,7 @@ public class MessageProcessor {
                 put("service", DataType.TN_SERVICE);
                 put("servpay", DataType.TN_SERVICE_PAYMENTS);
                 put("paydoc", DataType.TN_PAYMENT_DOCUMENT);
+                put("dp_pay", DataType.TN_PAYMENT_DOCUMENT);
                 put("mpdoc", DataType.TN_MPDOC);
                 put("dop_mp", DataType.TN_DOP_MP);
                 put("remov", DataType.TN_REMOV);
