@@ -122,11 +122,7 @@ public class UploadAct {
     }
 
     void markedInspectorPermissionViolation() {
-        savingTransshipmentActs.markedInspectorPermissionViolation();
-    }
-
-    boolean isActMatchInspectorPermissions() {
-        return savingTransshipmentActs.isActMatchInspectorPermissions();
+        savingTransshipmentActs.setActsMatchInspectorPermissions(false);
     }
 
     TransshipmentActSaved addSaved(TransshipmentActSaved saved) {

@@ -16,8 +16,7 @@ public interface InspectorPermissions {
 
     boolean isExistsSimilarPermissions(@NonNull InspectorPermissionsSearchCriteria searchCriteria);
 
-    boolean isActMatchForPermissions(@NonNull InspectorPermissionActSearchCriteria searchCriteria,
-                                     @NonNull String userCompanyId);
+    boolean isActMatchForPermissions(@NonNull InspectorPermissionActSearchCriteria searchCriteria);
 
     void add(InspectorPermission inspectorPermission);
 

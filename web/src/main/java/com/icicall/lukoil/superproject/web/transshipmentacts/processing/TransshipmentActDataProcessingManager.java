@@ -382,10 +382,7 @@ public class TransshipmentActDataProcessingManager {
 
         Collection<UploadAct> dispatches = Collections.emptyList();
 
-        boolean receiptsActDoNotMatchInspectorPermissions = receipts.stream()
-                .anyMatch(uploadAct -> !uploadAct.isActMatchInspectorPermissions());
-
-        if (receiptsActDoNotMatchInspectorPermissions) {
+        if (!receiptActs.isActsMatchInspectorPermissions()) {
             receiptActs.cleanActs();
         } else {
             Comparator<UploadAct> dispatchComparator = getUploadActComparator(Operation.DISPATCH, enabledFifo);
@@ -406,10 +403,7 @@ public class TransshipmentActDataProcessingManager {
                     })
                     .collect(toList());
 
-            boolean dispatchesActMatchInspectorPermissions = dispatches.stream()
-                    .anyMatch(uploadAct -> !uploadAct.isActMatchInspectorPermissions());
-
-            if (dispatchesActMatchInspectorPermissions) {
+            if (!dispatchActs.isActsMatchInspectorPermissions()) {
                 dispatchActs.cleanActs();
                 receiptActs.cleanActs();
             }

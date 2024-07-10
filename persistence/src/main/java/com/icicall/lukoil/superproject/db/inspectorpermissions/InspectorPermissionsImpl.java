@@ -141,17 +141,17 @@ public class InspectorPermissionsImpl implements InspectorPermissions {
      * для этого пытаемся найти разрешения инспектора с помощью полей переданного акта.
      */
     @Override
-    public boolean isActMatchForPermissions(@NonNull InspectorPermissionActSearchCriteria searchCriteria,
-                                            @NonNull String userCompanyId) {
+    public boolean isActMatchForPermissions(@NonNull InspectorPermissionActSearchCriteria searchCriteria) {
         Field<Boolean> matchAct = field("match_act", Boolean.class);
 
-        val inspectorTable = buildInspectorPermissionTable(userCompanyId, searchCriteria.getCargoType());
+        val inspectorTable =
+                buildInspectorPermissionTable(searchCriteria.getUserCompanyId(), searchCriteria.getCargoType());
 
         return jooq.create().select(field(notExists(selectOne()
                             .from(INSPECTOR_PERMISSIONS)
                             .join(COUNTERPARTIES)
                                 .on(INSPECTOR_PERMISSIONS.INSPECTOR_ID.eq(COUNTERPARTIES.ID))
-                            .where(COUNTERPARTIES.CODE.eq(userCompanyId)))
+                            .where(COUNTERPARTIES.CODE.eq(searchCriteria.getUserCompanyId())))
                         .or(exists(selectOne()
                                 .from(inspectorTable)
                                 .where(buildActPermissionCondition(searchCriteria, inspectorTable))))).as(matchAct))
