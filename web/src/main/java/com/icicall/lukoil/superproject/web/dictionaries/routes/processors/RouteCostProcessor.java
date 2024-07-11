@@ -74,7 +74,7 @@ public class RouteCostProcessor {
 
         boolean isPresentUnitTkm = tariffUnit == Unit.TKM_1 || tariffUnit == Unit.TKM_100;
 
-        if (isPresentUnitTkm && (length == null || length.signum() == 0)) {
+        if (isPresentUnitTkm && length.signum() == 0) {
             return BigDecimal.ZERO;
         }
 

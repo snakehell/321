@@ -213,7 +213,7 @@ public class RouteSectionsTableManager {
 
     private boolean isPresentEmptyLength(TariffSectionDto tariffSection) {
         Predicate<TariffDto> validateTariff = t -> (t.getUnit() == Unit.TKM_1 || t.getUnit() == Unit.TKM_100)
-                && (tariffSection.getLength() == null || tariffSection.getLength().signum() == 0);
+                && tariffSection.getLength().signum() == 0;
 
         return getTariffsFilteredByDate(tariffSection)
                 .stream()
