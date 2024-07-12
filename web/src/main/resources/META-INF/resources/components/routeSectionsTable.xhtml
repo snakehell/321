@@ -63,6 +63,7 @@
                                                         onChange="onTariffSectionChosen()"
                                                         rendered="#{not cc.attrs.readOnly}"
                                                         existingTariffSections="#{routeSectionsTableManager.getExistingTariffSections()}"
+                                                        popupTitle="#{applicationBundle['tariffSection']}"
                                                         label="#{applicationBundle['addTariffSection']}"/>
                         <p:remoteCommand name="onTariffSectionChosen"
                                          process="@this tariffSectionLinkChooser"
