@@ -123,6 +123,7 @@
                     <p:column headerText="#{applicationBundle['buyer']} #{applicationBundle['asterisk']}"
                               styleClass="short-text">
                         <super:counterpartyChooser id="buyer"
+                                                   popupTitle="#{applicationBundle['buyer']}"
                                                    value="#{row.buyer}"
                                                    disabled="#{row.buyer ne null}"
                                                    required="true"

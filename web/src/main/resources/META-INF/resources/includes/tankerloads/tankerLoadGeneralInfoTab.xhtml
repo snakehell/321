@@ -321,6 +321,7 @@
 
                 <p:column headerText="#{applicationBundle['salesContract']}">
                     <super:contractChooser id="salesContract"
+                                           popupTitle="#{applicationBundle['salesContract']}"
                                            disabled="#{tankerload.cargoType eq CargoType.OIL}"
                                            rendered="#{(relatedShipment.manualRow and tankerload.cargoType eq CargoType.OIL_PRODUCT)
                                                     or (!relatedShipment.manualRow and tankerload.cargoType eq CargoType.OIL)}"
