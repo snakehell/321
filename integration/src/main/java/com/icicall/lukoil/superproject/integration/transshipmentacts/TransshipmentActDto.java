@@ -33,6 +33,11 @@ public class TransshipmentActDto {
     LocalDate date;
 
     /**
+     * Дата поставки текущей операции.
+     */
+    LocalDate deliveryDate;
+
+    /**
      * Тип операции.
      * RECEIPT (прием, код в WS S4HANA - 1)
      * DISPATCH (отгрузка, код в WS S4HANA - 2)
