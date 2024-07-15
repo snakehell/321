@@ -146,6 +146,7 @@ public class ConvertTransshipmentActPositionsToTransshipmentActDtoStrategy imple
         actDto.setId(act.getId().toString());
         actDto.setNumber(act.getNumber());
         actDto.setDate(act.getDate());
+        actDto.setDeliveryDate(act.getDeliveryDate());
         actDto.setOperation(DataMapper.convert(act.getOperation()));
         actDto.setTransshipmentPointCode(act.getTransshipmentPoint().getCode());
         actDto.setTransportationTypeCode(act.getShipmentCondition().getCode());
