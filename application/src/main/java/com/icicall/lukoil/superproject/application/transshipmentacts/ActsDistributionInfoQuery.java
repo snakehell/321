@@ -1,10 +1,11 @@
 package com.icicall.lukoil.superproject.application.transshipmentacts;
 
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfoSearchCriteria;
+import lombok.NonNull;
 
-import java.time.YearMonth;
 import java.util.List;
 
 public interface ActsDistributionInfoQuery {
-    List<ActsDistributionInfo> perform(YearMonth month);
+    List<ActsDistributionInfo> perform(@NonNull ActsDistributionInfoSearchCriteria searchCriteria);
 }

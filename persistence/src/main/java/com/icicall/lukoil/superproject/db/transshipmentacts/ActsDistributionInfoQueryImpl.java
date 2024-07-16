@@ -6,9 +6,12 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.ApprovalStatus;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfoSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.AvailableDistribution;
 import com.icicall.lukoil.superproject.db.Jooq;
+import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
@@ -19,22 +22,25 @@ import org.jooq.Result;
 import org.jooq.Select;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
-import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static com.icicall.lukoil.superproject.db.Tables.COUNTERPARTIES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENT_CONDITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPPING_DOCUMENTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.HEAD_VALUE;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.LOSS_COEFFICIENT;
+import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.TAIL_VALUE;
 import static com.icicall.lukoil.superproject.db.planbatches.PipeTransportationValuesView.buildPipeTransportationValues;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.LinkedNextTransshipmentActPositionsView.getLinkedNextTransshipmentActPositions;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.NextTransshipmentActsInfoView.buildNextActsInfo;
@@ -44,6 +50,7 @@ import static org.jooq.impl.DSL.cast;
 import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
+import static org.jooq.impl.DSL.lower;
 import static org.jooq.impl.DSL.nullif;
 import static org.jooq.impl.DSL.round;
 import static org.jooq.impl.DSL.select;
@@ -70,12 +77,13 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
             field("tail_distribution_act_id", UUID.class);
     private static final Field<BigDecimal> SHIPPED_POSITIONS_VALUE =
             field("shipped_positions_value", BigDecimal.class);
+    private static final Field<String> COUNTERPARTY_NAME = field("counterparty_name", String.class);
     private static final BigDecimal errorRate = BigDecimal.valueOf(0.001);
 
     Jooq jooq;
 
     @Override
-    public List<ActsDistributionInfo> perform(YearMonth month) {
+    public List<ActsDistributionInfo> perform(@NonNull ActsDistributionInfoSearchCriteria searchCriteria) {
         val pipeTransportationValues = buildPipeTransportationValues(SHIPPING_DOCUMENTS.ID);
 
         val distributedOnHead = buildDistributedOnHead(pipeTransportationValues.field(LOSS_COEFFICIENT));
@@ -87,10 +95,13 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
 
         val query = jooq.create()
                 .select(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                        coalesce(COUNTERPARTIES.SHORT_NAME, COUNTERPARTIES.NAME).as(COUNTERPARTY_NAME),
                         distributedOnHead.field(HEAD_DISTRIBUTED),
                         distributedOnTail.field(TAIL_DISTRIBUTED),
                         unavailableForDistributionOnHead.field(UNAVAILABLE_HEAD_DISTRIBUTION),
                         pipeTransportationValues.field(LOSS_COEFFICIENT),
+                        pipeTransportationValues.field(HEAD_VALUE),
+                        pipeTransportationValues.field(TAIL_VALUE),
                         availableForDistributionOnHead.field(AVAILABLE_HEAD_DISTRIBUTION),
                         availableForDistributionOnHead.field(HEAD_DISTRIBUTION_ACT_ID),
                         availableForDistributionOnTail.field(AVAILABLE_TAIL_DISTRIBUTION),
@@ -98,22 +109,25 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .from(PLAN_BATCHES)
                 .join(SHIPPING_DOCUMENTS)
                     .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(SHIPPING_DOCUMENTS.ID))
+                .leftJoin(COUNTERPARTIES)
+                    .on(PLAN_BATCHES.PRODUCER_ID.eq(COUNTERPARTIES.ID))
                 .outerApply(pipeTransportationValues)
                 .outerApply(distributedOnHead)
                 .outerApply(distributedOnTail)
                 .outerApply(unavailableForDistributionOnHead)
                 .outerApply(availableForDistributionOnHead)
                 .outerApply(availableForDistributionOnTail)
-                .where(PLAN_BATCHES.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
-                        .and(PLAN_BATCHES.SHIPPING_PERIOD.eq(month.atDay(1)))
-                        .and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull()));
+                .where(buildCondition(searchCriteria));
 
         Field<?>[] keys = {
                 SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
+                COUNTERPARTY_NAME,
                 distributedOnHead.field(HEAD_DISTRIBUTED),
                 distributedOnTail.field(TAIL_DISTRIBUTED),
                 unavailableForDistributionOnHead.field(UNAVAILABLE_HEAD_DISTRIBUTION),
-                pipeTransportationValues.field(LOSS_COEFFICIENT)
+                pipeTransportationValues.field(LOSS_COEFFICIENT),
+                pipeTransportationValues.field(HEAD_VALUE),
+                pipeTransportationValues.field(TAIL_VALUE)
         };
 
         Field<?>[] values = {
@@ -128,6 +142,30 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .stream()
                 .map(this::convert)
                 .collect(Collectors.toList());
+    }
+
+    private Condition buildCondition(@NonNull ActsDistributionInfoSearchCriteria searchCriteria) {
+        Condition condition = PLAN_BATCHES.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
+                .and(PLAN_BATCHES.SHIPPING_PERIOD.eq(searchCriteria.getShippingPeriod().atDay(1)));
+
+        if (!CollectionUtils.isEmpty(searchCriteria.getRouteTelegrams())) {
+            val routeTelegramsFilter = searchCriteria.getRouteTelegrams();
+            if (routeTelegramsFilter.size() == 1) {
+                val routeTelegramTemplate = QueryUtils.getPatternToLikeCondition(routeTelegramsFilter.get(0).trim());
+                condition = condition.and(
+                    SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.likeIgnoreCase(routeTelegramTemplate));
+            } else {
+                val routeTelegrams = routeTelegramsFilter.stream()
+                        .map(s -> s.trim().toLowerCase())
+                        .distinct()
+                        .collect(Collectors.toList());
+                condition = condition.and(lower(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER).in(routeTelegrams));
+            }
+        } else {
+            condition = condition.and(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER.isNotNull());
+        }
+
+        return condition;
     }
 
     private ActsDistributionInfo convert(Map.Entry<Record, Result<Record>> row) {
@@ -153,6 +191,9 @@ public class ActsDistributionInfoQueryImpl implements ActsDistributionInfoQuery 
                 .tailDistributed(key.get(TAIL_DISTRIBUTED))
                 .unavailableHeadDistribution(key.get(UNAVAILABLE_HEAD_DISTRIBUTION))
                 .lossCoefficient(key.get(LOSS_COEFFICIENT))
+                .producerName(key.get(COUNTERPARTY_NAME))
+                .headMass(key.get(HEAD_VALUE))
+                .tailMass(key.get(TAIL_VALUE))
                 .availableHeadDistribution(headDistributionValues)
                 .availableTailDistribution(tailDistributionValues)
                 .build();

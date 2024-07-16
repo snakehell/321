@@ -47,6 +47,7 @@ import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocu
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActChooserDto;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.TransshipmentActComparatorProvider;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfoSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.AvailableDistribution;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.domain.main.Approval;
@@ -71,7 +72,6 @@ import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
-import java.time.YearMonth;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -850,8 +850,9 @@ public class TransshipmentActService {
         return transshipmentActs.find(searchCriteria);
     }
 
-    public List<ActsDistributionInfo> getActsDistributionInfo(YearMonth month) {
-        return actsDistributionInfoQuery.perform(month);
+    public List<ActsDistributionInfo> getActsDistributionInfo(
+            @NonNull ActsDistributionInfoSearchCriteria searchCriteria) {
+        return actsDistributionInfoQuery.perform(searchCriteria);
     }
 
     /**

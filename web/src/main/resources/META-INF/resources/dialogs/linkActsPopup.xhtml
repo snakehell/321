@@ -7,23 +7,30 @@
                 xmlns:jsf="http://xmlns.jcp.org/jsf">
     <i:popup id="linkActsPopup"
              title="#{applicationBundle['linkTransneftActs']}"
-             styleClass="card">
+             styleClass="card if-multi-selection-popup">
 
         <h:form id="linkActsPopupForm">
             <div class="card-content">
                 <div jsf:id="searchPanel">
-                    <div class="row">
-                        <i:yearMonthChooser id="shippingPeriod"
-                                            label="#{applicationBundle['shippingMonth']}"
-                                            value="#{linkActsPopup.shippingPeriod}"
-                                            onChange="onShippingPeriodChange()"
-                                            styleClass="col s12 m6"/>
+                    <div class="search-panel">
+                        <div class="row filters">
+                            <i:yearMonthChooser id="shippingPeriod"
+                                                label="#{applicationBundle['shippingMonth']}"
+                                                value="#{linkActsPopup.shippingPeriod}"
+                                                styleClass="col s12 m6"/>
 
-                        <p:remoteCommand name="onShippingPeriodChange"
-                                         process="@this shippingPeriod"
-                                         actionListener="#{linkActsPopup.onShippingPeriodChange()}"
-                                         update="linkActsPopup:linkActsPopupForm:distributionTable"
-                                         partialSubmit="true"/>
+                            <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
+                                         value="#{linkActsPopup.routeTelegram}"
+                                         styleClass="col s12 m6"/>
+                        </div>
+
+                        <p:commandLink styleClass="btn-flat waves-effect search-button"
+                                       title="#{portalBundle['refresh']}"
+                                       update="distributionTable"
+                                       partialSubmit="true"
+                                       action="#{linkActsPopup.update()}">
+                            <i class="fa fa-refresh"/>
+                        </p:commandLink>
                     </div>
 
                     <p:dataTable id="distributionTable"
@@ -58,6 +65,11 @@
                             <h:outputText value="#{item.routeTelegramNumber}"/>
                         </p:column>
 
+                        <p:column headerText="#{applicationBundle['oilRefinery']}"
+                                  styleClass="short-text">
+                            <h:outputText value="#{item.producerName}"/>
+                        </p:column>
+
                         <p:column headerText="#{applicationBundle['distributedOnHead']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.headDistributed}">
@@ -79,6 +91,13 @@
                             </h:outputText>
                         </p:column>
 
+                        <p:column headerText="#{applicationBundle['headMassRouteTelegram']}, #{applicationBundle['tonnShort']}"
+                                  styleClass="amount">
+                            <h:outputText value="#{item.headMass}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
                         <p:column headerText="#{applicationBundle['availableForDistributionOnHead']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.availableForDistributionOnHead}">
@@ -89,6 +108,13 @@
                         <p:column headerText="#{applicationBundle['availableForDistributionOnTail']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
                             <h:outputText value="#{item.availableForDistributionOnTail}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['tailMassRouteTelegram']}, #{applicationBundle['tonnShort']}"
+                                  styleClass="amount">
+                            <h:outputText value="#{item.tailMass}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>

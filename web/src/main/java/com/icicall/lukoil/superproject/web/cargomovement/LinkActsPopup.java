@@ -2,6 +2,8 @@ package com.icicall.lukoil.superproject.web.cargomovement;
 
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfo;
+import com.icicall.lukoil.superproject.common.web.transshipmentacts.pipedistribution.ActsDistributionInfoSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -15,8 +17,12 @@ import javax.faces.view.ViewScoped;
 import java.io.Serializable;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.icicall.lukoil.superproject.common.web.utils.StringUtils.strip;
+import static com.icicall.lukoil.superproject.web.utils.Constants.STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX;
 
 @Component
 @ViewScoped
@@ -30,31 +36,34 @@ public class LinkActsPopup implements Serializable {
     YearMonth shippingPeriod;
     @Getter
     @Setter
+    String routeTelegram;
+    @Getter
+    @Setter
     boolean selectedAll;
 
     @Getter
     final List<ActsDistributionInfo> items = new ArrayList<>();
 
-    public boolean prepare() {
+    public boolean prepare(String routeTelegram) {
         shippingPeriod = YearMonth.now();
         selectedAll = false;
-        fillDistributionInfo();
+        this.routeTelegram = routeTelegram;
+        items.clear();
 
         return true;
     }
 
     private void fillDistributionInfo() {
         items.clear();
-        items.addAll(service.getActsDistributionInfo(shippingPeriod));
+        items.addAll(service.getActsDistributionInfo(toSearchCriteria())
+                .stream()
+                .sorted(Comparator.comparing(ActsDistributionInfo::getRouteTelegramNumber))
+                .collect(Collectors.toList()));
     }
 
-    private void update() {
+    public void update() {
         selectedAll = false;
         fillDistributionInfo();
-    }
-
-    public void onShippingPeriodChange() {
-        update();
     }
 
     public void onSelectedAllChange() {
@@ -82,5 +91,12 @@ public class LinkActsPopup implements Serializable {
     public boolean hasAnySelectedRow() {
         return items.stream()
                 .anyMatch(ActsDistributionInfo::isSelected);
+    }
+
+    private ActsDistributionInfoSearchCriteria toSearchCriteria() {
+        val routeTelegrams = StringUtils.split(
+                strip(routeTelegram), STRING_FILTER_MULTIPLE_VALUES_SPLITTER_REGEX);
+
+        return new ActsDistributionInfoSearchCriteria(routeTelegrams, shippingPeriod);
     }
 }

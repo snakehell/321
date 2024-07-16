@@ -665,7 +665,7 @@
                         <i:toolbarItem rendered="#{accessLevels.canWrite()
                                                         and filters.cargoType == CargoType.OIL_PRODUCT}">
                             <i:popupHandle popup=":linkActsPopup"
-                                           listener="#{linkActsPopup.prepare()}"
+                                           listener="#{linkActsPopup.prepare(cargoMovementManager.filters.routeTelegram)}"
                                            render=":linkActsPopup:content"
                                            styleClass="btn-flat"
                                            title="#{applicationBundle['linkTransneftActs']}">
