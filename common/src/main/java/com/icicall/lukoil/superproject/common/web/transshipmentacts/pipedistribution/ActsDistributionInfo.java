@@ -22,6 +22,9 @@ public class ActsDistributionInfo {
     BigDecimal tailDistributed;
     BigDecimal unavailableHeadDistribution;
     BigDecimal lossCoefficient;
+    String producerName;
+    BigDecimal headMass;
+    BigDecimal tailMass;
     @Builder.Default
     List<AvailableDistribution> availableHeadDistribution = new ArrayList<>();
     @Builder.Default
