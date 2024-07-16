@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.shippingdocuments;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PipeTransportation;
 import com.icicall.lukoil.superproject.common.web.routes.RouteDto;
 import lombok.Builder;
@@ -30,6 +31,7 @@ public class ShippingDocumentDto implements Serializable, Identifiable<UUID>, Pi
     BigDecimal reconciliationRouteTelegramMass;
     BigDecimal reconciliationActualMass;
     boolean deleted;
+    PaymentOrderStatus paymentOrderStatus;
     List<OrderServiceDto> services;
     List<DocumentTextDto> texts;
 

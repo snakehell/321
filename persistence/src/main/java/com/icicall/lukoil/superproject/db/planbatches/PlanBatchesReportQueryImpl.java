@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.web.businessoperations.BusinessOpe
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.enums.CompareStatus;
+import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchReportDto;
@@ -61,6 +62,7 @@ import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTITIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_CODES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
@@ -273,9 +275,11 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                                 .as(HAS_LINKED_DOCUMENTS),
                         field(exists(modifiedPlanBatchesView)).as(MODIFIED),
                         tankerName.field(TANKER_NAME_ENGLISH),
-                        tankerName.field(TANKER_NAME_RU))
+                        tankerName.field(TANKER_NAME_RU),
+                        PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS)
                 .from(PLAN_BATCHES)
-                .join(BUSINESS_OPERATIONS).on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
+                .join(BUSINESS_OPERATIONS)
+                    .on(PLAN_BATCHES.BUSINESS_OPERATION_ID.eq(BUSINESS_OPERATIONS.ID))
                 .join(MATERIAL_TECHNICAL_RESOURCES)
                     .on(PLAN_BATCHES.MATERIAL_ID.eq(MATERIAL_TECHNICAL_RESOURCES.ID))
                 .leftJoin(TRANSPORTATION_CONTRACTS)
@@ -286,18 +290,28 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                     .on(PLAN_BATCHES.PRODUCER_ID.eq(PRODUCER.ID))
                 .leftJoin(RESOURCE_OWNER)
                     .on(PLAN_BATCHES.RESOURCE_OWNER_ID.eq(RESOURCE_OWNER.ID))
-                .leftJoin(PURCHASE_CONTRACTS).on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
-                .leftJoin(SALES_CONTRACTS).on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
-                .leftJoin(SHIPMENT_CONDITIONS).on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
-                .leftJoin(SUPPLY_DIRECTIONS).on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
-                .leftJoin(DEPARTURE_POINT).on(PLAN_BATCHES.DEPARTURE_POINT_ID.eq(DEPARTURE_POINT.ID))
-                .leftJoin(DESTINATION_POINT).on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(DESTINATION_POINT.ID))
-                .leftJoin(OIL_TYPES).on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
-                .leftJoin(SHIPPING_DOCUMENTS).on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
-                .leftJoin(CUSTOM_CARGO_DECLARATIONS).on(PLAN_BATCHES.CCD_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
+                .leftJoin(PURCHASE_CONTRACTS)
+                    .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
+                .leftJoin(SALES_CONTRACTS)
+                    .on(PLAN_BATCHES.SALES_CONTRACT_ID.eq(SALES_CONTRACTS.ID))
+                .leftJoin(SHIPMENT_CONDITIONS)
+                    .on(PLAN_BATCHES.SHIPMENT_CONDITION_ID.eq(SHIPMENT_CONDITIONS.ID))
+                .leftJoin(SUPPLY_DIRECTIONS)
+                    .on(PLAN_BATCHES.SUPPLY_DIRECTION_ID.eq(SUPPLY_DIRECTIONS.ID))
+                .leftJoin(DEPARTURE_POINT)
+                    .on(PLAN_BATCHES.DEPARTURE_POINT_ID.eq(DEPARTURE_POINT.ID))
+                .leftJoin(DESTINATION_POINT)
+                    .on(PLAN_BATCHES.DESTINATION_POINT_ID.eq(DESTINATION_POINT.ID))
+                .leftJoin(OIL_TYPES)
+                    .on(PLAN_BATCHES.OIL_TYPE_ID.eq(OIL_TYPES.ID))
+                .leftJoin(SHIPPING_DOCUMENTS)
+                    .on(SHIPPING_DOCUMENTS.ID.eq(PLAN_BATCHES.SHIPPING_DOCUMENT_ID))
+                .leftJoin(CUSTOM_CARGO_DECLARATIONS)
+                    .on(PLAN_BATCHES.CCD_ID.eq(CUSTOM_CARGO_DECLARATIONS.ID))
                 .leftJoin(TEMPORARY_CUSTOM_CARGO_DECLARATIONS)
                     .on(PLAN_BATCHES.TEMPORARY_CUSTOM_DECLARATION_ID.eq(TEMPORARY_CUSTOM_CARGO_DECLARATIONS.ID))
-                .leftJoin(SALES_PLACES).on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
+                .leftJoin(SALES_PLACES)
+                    .on(PLAN_BATCHES.SALES_PLACE_ID.eq(SALES_PLACES.ID))
                 .leftJoin(ENLARGED_DIRECTIONS)
                     .on(SALES_PLACES.ENLARGED_DIRECTION_ID.eq(ENLARGED_DIRECTIONS.ID))
                 .leftJoin(TANKERLOAD_POSITIONS)
@@ -305,6 +319,8 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
                         .and(TANKERLOAD_POSITIONS.INITIAL)
                 .leftJoin(TANKERLOADS)
                     .on(TANKERLOAD_POSITIONS.TANKERLOAD_ID.eq(TANKERLOADS.ID))
+                .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
                 .outerApply(lastUnloadedOrdersTable)
                 .outerApply(acceptedVolume)
                 .outerApply(shippedVolume)
@@ -593,12 +609,17 @@ public class PlanBatchesReportQueryImpl implements PlanBatchesReportQuery {
             return null;
         }
 
+        PaymentOrderStatus paymentOrderStatus = row.get(PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS) == null
+                ? null
+                : PaymentOrderStatus.valueOf(row.get(PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS));
+
         return ShippingDocumentDto.builder()
                 .id(shippingDocumentId)
                 .paymentAssignmentNumber(row.get(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_NUMBER))
                 .paymentAssignmentDate(row.get(SHIPPING_DOCUMENTS.PAYMENT_ASSIGNMENT_DATE))
                 .routeTelegramNumber(row.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER))
                 .routeTelegramDate(row.get(SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_DATE))
+                .paymentOrderStatus(paymentOrderStatus)
                 .build();
     }
 }

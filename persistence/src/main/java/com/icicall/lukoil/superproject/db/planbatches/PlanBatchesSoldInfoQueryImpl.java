@@ -35,6 +35,7 @@ import static com.icicall.lukoil.superproject.db.Tables.BUSINESS_OPERATIONS;
 import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.INVENTORIES;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
+import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.SALES_PLACES;
 import static com.icicall.lukoil.superproject.db.Tables.SHIPMENTS;
@@ -236,6 +237,8 @@ public class PlanBatchesSoldInfoQueryImpl implements PlanBatchesSoldInfoQuery {
                                 .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
                                 .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                         .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
+                .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
                 .outerApply(currentRequestStatus)
                 .outerApply(lastUnloadedOrders)
                 .where(buildCondition(searchCriteria,

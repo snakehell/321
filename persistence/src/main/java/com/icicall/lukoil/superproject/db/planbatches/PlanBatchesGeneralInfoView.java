@@ -33,6 +33,7 @@ import static com.icicall.lukoil.superproject.db.Tables.CUSTOM_CARGO_DECLARATION
 import static com.icicall.lukoil.superproject.db.Tables.ENLARGED_DIRECTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_INTEGRATION_REQUEST_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
@@ -206,6 +207,11 @@ class PlanBatchesGeneralInfoView {
             val pattern = QueryUtils.getPatternToLikeCondition(searchCriteria.getExecutive());
 
             condition = condition.and(lastUnloadOrders.field(TRANSPORTATION_ORDERS.EXECUTIVE).likeIgnoreCase(pattern));
+        }
+
+        if (searchCriteria.getPaymentOrderStatus() != null) {
+            condition = condition.and(PAYMENT_ASSIGNMENT_STATUSES.PAYMENT_ORDER_STATUS
+                    .eq(searchCriteria.getPaymentOrderStatus().name()));
         }
 
         return condition;
