@@ -44,6 +44,7 @@ import static com.icicall.lukoil.superproject.db.Tables.INTEGRATION_REQUEST_ENTI
 import static com.icicall.lukoil.superproject.db.Tables.LOADING_INSTRUCTIONS;
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.OIL_TYPES;
+import static com.icicall.lukoil.superproject.db.Tables.PAYMENT_ASSIGNMENT_STATUSES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCHES_AUD;
 import static com.icicall.lukoil.superproject.db.Tables.PLAN_BATCH_SUBSOIL_TRACT_VOLUMES;
@@ -253,6 +254,8 @@ public class PlanBatchPrintedFormQueryImpl implements PlanBatchPrintedFormQuery 
                                 .and(PLAN_BATCHES.READINESS_STATUS.eq(ReadinessStatus.DRAFT.name())))
                                 .or(defaultStatusValues.field(STATUS).eq(TransferStatus.ACTUAL_VERSION_NOT_SENT.name())
                                         .and(PLAN_BATCHES.READINESS_STATUS.notEqual(ReadinessStatus.DRAFT.name()))))
+                .leftJoin(PAYMENT_ASSIGNMENT_STATUSES)
+                    .on(PLAN_BATCHES.SHIPPING_DOCUMENT_ID.eq(PAYMENT_ASSIGNMENT_STATUSES.SHIPPING_DOCUMENT_ID))
                 .outerApply(currentRequestStatus)
                 .outerApply(currentPaymentAssignmentRequestStatus)
                 .outerApply(currentRouteTelegramRequestStatus)

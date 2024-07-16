@@ -32,6 +32,8 @@
                            var="ShippingPeriodType"/>
         <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.RouteNodePointType"
                            var="RouteNodePointType"/>
+        <o:importConstants type="com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus"
+                           var="PaymentOrderStatus"/>
 
         <div id="planBatchesContainer" class="extra-wide-container">
             <h:form id="planBatchesForm">
@@ -670,6 +672,15 @@
                                                var="status"
                                                itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
                             </i:selectManyMenu>
+
+                            <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                             label="#{applicationBundle['paymentAssignmentStatus']}"
+                                             value="#{filters.paymentOrderStatus}">
+                                <f:selectItem/>
+                                <f:selectItems value="#{PaymentOrderStatus.values()}"
+                                               var="paymentOrderStatus"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, paymentOrderStatus)}"/>
+                            </i:selectOneMenu>
 
                             <i:inputText label="#{applicationBundle['executor']}"
                                          value="#{filters.executive}"
@@ -1411,6 +1422,15 @@
                             <h:outputText value="#{item.reconciliationActualMass}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
+                        </p:column>
+
+                        <p:column id="paymentAssignmentStatus"
+                                  headerText="#{applicationBundle['paymentAssignmentStatus']}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('paymentAssignmentStatus')}"
+                                  styleClass="image"
+                                  sortBy="#{item.shippingDocument.paymentOrderStatus}">
+                            <i class="fa fa-money #{item.shippingDocument.paymentOrderStatus.styleClass}"
+                               jsf:rendered="#{item.shippingDocument.paymentOrderStatus ne null}"/>
                         </p:column>
                     </p:dataTable>
                     <h:outputScript name="js/datatable-utils.js"/>

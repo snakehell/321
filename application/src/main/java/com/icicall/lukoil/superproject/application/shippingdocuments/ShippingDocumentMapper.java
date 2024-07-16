@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.application.shippingdocuments.statuses.St
 import com.icicall.lukoil.superproject.common.web.shippingdocuments.ShippingDocumentDto;
 import com.icicall.lukoil.superproject.domain.main.shippingdocuments.ShippingDocument;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 @Mapper(uses = {
         OrderServiceMapper.class,
@@ -21,4 +22,8 @@ import org.mapstruct.Mapper;
         StatusMapper.class
 })
 public abstract class ShippingDocumentMapper implements DtoMapper<ShippingDocument, ShippingDocumentDto> {
+
+    @Override
+    @Mapping(target = "paymentOrderStatus", source = "paymentAssignmentStatus.paymentOrderStatus")
+    public abstract ShippingDocumentDto mapToDto(ShippingDocument entity);
 }

@@ -22,6 +22,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ShippingPeriodType;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.materialtechnicalresourcenodes.MaterialTechnicalResourceNodeDto;
@@ -49,6 +50,7 @@ import com.icicall.lukoil.superproject.web.converters.CounterpartyFilterConverte
 import com.icicall.lukoil.superproject.web.converters.MarketFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.MaterialTechnicalResourceNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.OilTypeFilterConverter;
+import com.icicall.lukoil.superproject.web.converters.PaymentOrderStatusFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.PlanBatchTypeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.RouteNodeFilterConverter;
 import com.icicall.lukoil.superproject.web.converters.SalesPlaceConverter;
@@ -667,6 +669,7 @@ public class PlanBatchesManager implements Serializable {
         WorkplaceFilter<SubsoilTractDto> subsoilTractFilter;
         WorkplaceFilter<Boolean> subsoilTractsIncludedFilter;
         WorkplaceFilter<Market> marketFilter;
+        WorkplaceFilter<PaymentOrderStatus> paymentOrderStatusFilter;
         WorkplaceFilter<Boolean> showDeletedFilter;
         WorkplaceFilter<String> executiveFilter;
 
@@ -695,6 +698,7 @@ public class PlanBatchesManager implements Serializable {
         SubsoilTractDto subsoilTract;
         Boolean subsoilTractsIncluded;
         Market market;
+        PaymentOrderStatus paymentOrderStatus;
         boolean showDeleted;
         String executive;
 
@@ -718,7 +722,8 @@ public class PlanBatchesManager implements Serializable {
                        CounterpartiesFilterConverter counterpartiesFilterConverter,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        SubsoilTractFilterConverter subsoilTractFilterConverter,
-                       MarketFilterConverter marketFilterConverter) {
+                       MarketFilterConverter marketFilterConverter,
+                       PaymentOrderStatusFilterConverter paymentOrderStatusFilterConverter) {
 
             this.workplaceSettings = workplaceSettings;
             this.currentUser = userService.build(currentUser.getId(), true);
@@ -739,7 +744,8 @@ public class PlanBatchesManager implements Serializable {
                     counterpartiesFilterConverter,
                     routeNodeFilterConverter,
                     subsoilTractFilterConverter,
-                    marketFilterConverter);
+                    marketFilterConverter,
+                    paymentOrderStatusFilterConverter);
 
             setFiltersValues(availableCargoTypes);
         }
@@ -760,7 +766,8 @@ public class PlanBatchesManager implements Serializable {
                                    CounterpartiesFilterConverter counterpartiesFilterConverter,
                                    RouteNodeFilterConverter routeNodeFilterConverter,
                                    SubsoilTractFilterConverter subsoilTractFilterConverter,
-                                   MarketFilterConverter marketFilterConverter) {
+                                   MarketFilterConverter marketFilterConverter,
+                                   PaymentOrderStatusFilterConverter paymentOrderStatusFilterConverter) {
 
             templateFilter = new WorkplaceFilter<>("templateFilter", stringFilterConverter);
             planBatchTypeFilter = new WorkplaceFilter<>("planBatchTypeFilter", planBatchTypeFilterConverter);
@@ -792,6 +799,8 @@ public class PlanBatchesManager implements Serializable {
             subsoilTractFilter = new WorkplaceFilter<>("subsoilTractFilter", subsoilTractFilterConverter);
             subsoilTractsIncludedFilter = WorkplaceFilter.ofBoolean("subsoilTractsIncludedFilter");
             marketFilter = new WorkplaceFilter<>("marketFilter", marketFilterConverter);
+            paymentOrderStatusFilter = new WorkplaceFilter<>("paymentOrderStatusFilter",
+                paymentOrderStatusFilterConverter);
             showDeletedFilter = WorkplaceFilter.ofBoolean("showDeletedFilter");
             executiveFilter = new WorkplaceFilter<>("executiveFilter", stringFilterConverter);
         }
@@ -844,6 +853,8 @@ public class PlanBatchesManager implements Serializable {
                     .orElse(null);
             market = workplaceSettings.getFilterValue(marketFilter)
                     .orElse(null);
+            paymentOrderStatus = workplaceSettings.getFilterValue(paymentOrderStatusFilter)
+                    .orElse(null);
             showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
                     .orElse(false);
             executive = workplaceSettings.getFilterValue(executiveFilter)
@@ -875,6 +886,7 @@ public class PlanBatchesManager implements Serializable {
             workplaceSettings.setFilterValue(subsoilTractFilter, subsoilTract);
             workplaceSettings.setFilterValue(subsoilTractsIncludedFilter, subsoilTractsIncluded);
             workplaceSettings.setFilterValue(marketFilter, market);
+            workplaceSettings.setFilterValue(paymentOrderStatusFilter, paymentOrderStatus);
             workplaceSettings.setFilterValue(showDeletedFilter, showDeleted);
             workplaceSettings.setFilterValue(executiveFilter, executive);
             workplaceSettings.save();
@@ -935,6 +947,7 @@ public class PlanBatchesManager implements Serializable {
                     .subsoilTract(subsoilTract)
                     .subsoilTractsIncluded(subsoilTractsIncluded)
                     .market(market)
+                    .paymentOrderStatus(paymentOrderStatus)
                     .showDeleted(showDeleted)
                     .executive(strip(executive));
         }

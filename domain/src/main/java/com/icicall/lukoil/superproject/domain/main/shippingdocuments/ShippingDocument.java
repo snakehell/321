@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.shippingdocuments;
 
+import com.icicall.lukoil.superproject.domain.main.paymentassignmentstatuses.PaymentAssignmentStatus;
 import com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.routes.Route;
@@ -230,6 +231,12 @@ public class ShippingDocument {
     @Fetch(FetchMode.SELECT)
     @BatchSize(size = DEFAULT_BATCH_SIZE)
     Set<ShippingDocumentCode> codes = new HashSet<>();
+
+    /**
+     * Данные по оплате ЗП.
+     */
+    @OneToOne(mappedBy = "shippingDocument")
+    PaymentAssignmentStatus paymentAssignmentStatus;
 
     public ShippingDocument(PlanBatch planBatch) {
         this.planBatch = planBatch;

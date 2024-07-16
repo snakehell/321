@@ -2,7 +2,6 @@ package com.icicall.lukoil.superproject.web.planbatches;
 
 import com.icicall.ideal.idealfaces.components.EditorController;
 import com.icicall.ideal.idealfaces.components.InspectionResult;
-import com.icicall.ideal.idealfaces.el.Functions;
 import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.core.user.UserService;
 import com.icicall.lukoil.superproject.application.contracts.ContractService;
@@ -60,6 +59,7 @@ import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.Role;
 import com.icicall.lukoil.superproject.common.web.enums.Market;
+import com.icicall.lukoil.superproject.common.web.enums.PaymentOrderStatus;
 import com.icicall.lukoil.superproject.common.web.enums.ReadinessStatus;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDocumentType;
 import com.icicall.lukoil.superproject.common.web.externalencodingdictionaries.ExternalEncodingDictionaryDto;
@@ -150,6 +150,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.icicall.ideal.idealfaces.el.Functions.getEnumDescriptionFromBundle;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.LUKOIL_COUNTERPARTY_CODE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.Counterparties.TRANSNEFT_COUNTERPARTY_CODE;
 import static com.icicall.lukoil.superproject.common.KsssCodeConstants.OilTypes.OIL_GOST_TU;
@@ -215,6 +216,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     final RefineryConfirmationPrintedFormExporter refineryConfirmationExporter;
     final ResponsiblePersonsService responsiblePersonsService;
     final AuthorityDocumentsService authorityDocumentsService;
+    final ResourceBundle enumsBundle;
 
     @Getter
     PlanBatchDto planBatch;
@@ -405,7 +407,6 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             if (shippingDocument != null) {
                 fillServicePayments();
-
                 if (!CollectionUtils.isEmpty(shippingDocument.getTexts())) {
                     shippingDocument.getTexts()
                             .sort(Comparator.comparing(DocumentTextDto::getType, nullsLast(naturalOrder()))
@@ -2224,7 +2225,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
     public String getTransportationOrderHeaderInfo() {
         return MessageFormat.format(transportationOrderPlacementBundle.getString("transportationOrderHeaderInfo"),
                 selectedTransportationOrder.getConsignor().getName(),
-                Functions.getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.getCargoType()));
+                getEnumDescriptionFromBundle(transportationOrderPlacementBundle, planBatch.getCargoType()));
     }
 
     public void createEmptyTankerloadPosition() {
@@ -2844,6 +2845,18 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
     public boolean isOutsideTransportation() {
         return isTransportationInfoAvailable() && !planBatch.getBusinessOperation().isTransportable();
+    }
+
+    public String getPaymentOrderStatus() {
+        if (shippingDocument == null) {
+            return null;
+        }
+
+        PaymentOrderStatus paymentOrderStatus = shippingDocument.getPaymentOrderStatus();
+
+        return paymentOrderStatus == null
+                ? null
+                : getEnumDescriptionFromBundle(enumsBundle, paymentOrderStatus);
     }
 
     private void fillSearchBySupplyDirection() {

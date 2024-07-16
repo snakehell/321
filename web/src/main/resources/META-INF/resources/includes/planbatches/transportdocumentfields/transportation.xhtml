@@ -7,7 +7,8 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:o="http://omnifaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
-                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:if="http://icicall.com/idealfaces/functions">
 
     <o:importConstants type="com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchType"
                        var="PlanBatchType"/>
@@ -288,18 +289,28 @@
             <f:converter for="input" converterId="super.amountConverter"/>
         </i:inputText>
 
-        <!--Для добавления поля левее lossCoefficientCalc убрать или изменить значение offset-->
+        <!--Для добавления поля левее paymentAssignmentStatus убрать или изменить значение offset-->
+        <i:inputText label="#{applicationBundle['paymentAssignmentStatus']}"
+                     value="#{planBatchEditor.getPaymentOrderStatus()}"
+                     rendered="#{!planBatch.planBatchType.oilProduct}"
+                     disabled="true"
+                     styleClass="col s12 m3 offset-m3"/>
+
         <i:inputText label="#{applicationBundle['lossCoefficientCalc']}"
                      value="#{planBatchEditor.shippingDocument.getLossCoefficient()}"
                      disabled="true"
-                     styleClass="#{planBatch.planBatchType.oilProduct
-                                   ? 'col s12 m3'
-                                   : 'col s12 m3 offset-m6'}">
+                     styleClass="col s12 m3">
             <f:convertNumber for="input" minFractionDigits="4" maxFractionDigits="4"/>
         </i:inputText>
 
         <i:inputText label="#{applicationBundle['transportationOrderStatus']}"
                      value="#{planBatchEditor.shippingDocument.status.name}"
+                     disabled="true"
+                     styleClass="col s12 m3"/>
+
+        <i:inputText label="#{applicationBundle['paymentAssignmentStatus']}"
+                     value="#{planBatchEditor.getPaymentOrderStatus()}"
+                     rendered="#{planBatch.planBatchType.oilProduct}"
                      disabled="true"
                      styleClass="col s12 m3"/>
 
