@@ -39,8 +39,10 @@ import static com.icicall.lukoil.superproject.db.Tables.UNLOAD_POINTS;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.LOADING_DATE_NON_OUTSIDE;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.SHIPPED_VOLUME;
-import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoinWithRestrictions;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.BARREL_VOLUME;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.DESTINATION;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
@@ -70,7 +72,10 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
 
     @Override
     public List<PortShipmentsPrintedForm> perform(@NonNull PortShipmentsSearchCriteria searchCriteria) {
-        val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
+        String username = searchCriteria.getUsername();
+
+        val availableMtrClasses = getAvailableMtrClassesExpression(username);
+        val actualLoadingData = buildActualLoadingDataJoinWithRestrictions(TANKERLOADS.ID, username);
         val dateForTankerName = when(TANKERLOADS.TRANSFERRING,
                 QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
                 .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
@@ -85,6 +90,7 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                 .otherwise(UNLOAD_POINTS.DESTINATION);
 
         val query = jooq.create()
+                .withRecursive(availableMtrClasses)
                 .select(ROUTE_NODES.ID,
                         ROUTE_NODES.NAME,
                         ROUTE_NODES.ENGLISH_NAME,
@@ -111,6 +117,8 @@ public class PortShipmentsPrintedFormQueryImpl implements PortShipmentsPrintedFo
                     .on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
                 .leftJoin(UNLOAD_POINTS)
                     .on(TANKERLOADS.UNLOAD_POINT_ID.eq(UNLOAD_POINTS.ID))
+                .join(availableMtrClasses)
+                    .on(availableMtrClasses.field(CARGO_TYPE).eq(CargoType.OIL.name()))
                 .outerApply(actualLoadingData)
                 .outerApply(tankerName)
                 .outerApply(statusInfo)

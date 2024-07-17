@@ -6,10 +6,13 @@ import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsFlatRowDto;
+import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsSearchCriteria;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.RouteNodes;
+import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -19,13 +22,14 @@ import org.jooq.Condition;
 import org.jooq.DatePart;
 import org.jooq.Field;
 import org.jooq.Record;
+import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.List;
+import java.util.UUID;
 
 import static com.icicall.lukoil.superproject.db.Tables.MATERIAL_TECHNICAL_RESOURCES;
 import static com.icicall.lukoil.superproject.db.Tables.ROUTE_NODES;
@@ -38,7 +42,13 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.tankerloads.TankerloadActualLoadingDataView.buildActualLoadingDataJoin;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CODE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.TANKER_NAME_ENGLISH;
+import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
+import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.sum;
 import static org.jooq.impl.DSL.trunc;
@@ -52,18 +62,21 @@ public class ProductMovementsPrintedFormPositionsQueryImpl implements ProductMov
     private static final RouteNodes OPERATION_STATIONS = ROUTE_NODES.as("OPERATION_STATIONS");
     private static final RouteNodes DEPARTURE_STATIONS = ROUTE_NODES.as("DEPARTURE_STATIONS");
     private static final Field<BigDecimal> TANKER_SHIPMENT = field("TANKER_SHIPMENT", BigDecimal.class);
+    private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("previous_acts");
 
     Jooq jooq;
 
     @Override
-    public List<ProductMovementsFlatRowDto> perform(@NonNull YearMonth month) {
+    public List<ProductMovementsFlatRowDto> perform(@NonNull ProductMovementsSearchCriteria searchCriteria) {
         val actualLoadingData = buildActualLoadingDataJoin(TANKERLOADS.ID);
         val dateForTankerName = when(TANKERLOADS.TRANSFERRING,
                 QueryUtils.getLastDayOfMonthForYearMonth(TANKERLOADS.PLAN_BATCH_TILL))
                 .otherwise(TANKERLOADS.SHIPPING_DATE_TILL);
         val tankerName = TankerNamesView.getTankerNameByDate(TANKERS.ID, dateForTankerName);
+        val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
 
         val query = jooq.create()
+                .withRecursive(availableMtrClasses)
                 .select(TANKERLOAD_POSITIONS.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         SHIPMENTS.CONTRACT_NUMBER,
@@ -97,8 +110,12 @@ public class ProductMovementsPrintedFormPositionsQueryImpl implements ProductMov
                     .on(SHIPMENTS.DEPARTURE_STATION_ID.eq(DEPARTURE_STATIONS.ID))
                 .join(TANKERS)
                     .on(TANKERLOADS.TANKER_ID.eq(TANKERS.ID))
+                .join(availableMtrClasses)
+                    .on(MATERIAL_TECHNICAL_RESOURCES.MATERIAL_CLASS_CODE.eq(availableMtrClasses.field(CODE)))
+                .leftJoin(PREVIOUS_ACTS)
+                    .on(PREVIOUS_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID))
                 .outerApply(tankerName)
-                .where(buildCondition(month))
+                .where(buildCondition(searchCriteria, availableMtrClasses))
                 .groupBy(TANKERLOAD_POSITIONS.ID,
                          MATERIAL_TECHNICAL_RESOURCES.NAME,
                          SHIPMENTS.CONTRACT_NUMBER,
@@ -114,18 +131,36 @@ public class ProductMovementsPrintedFormPositionsQueryImpl implements ProductMov
         return query.fetch(this::buildRow);
     }
 
-    private Condition buildCondition(@NonNull YearMonth month) {
-        LocalDate monthStart = month.atDay(1);
+    private Condition buildCondition(@NonNull ProductMovementsSearchCriteria searchCriteria,
+                                     @NonNull Table<? extends Record> availableMtrClasses) {
+        LocalDate monthStart = searchCriteria.getMonth().atDay(1);
 
-        return TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(CargoType.OIL_PRODUCT.name())
-                .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
+        return TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse()
                 .and(TRANSSHIPMENT_ACT_POSITIONS.INVENTORY_POSITION_ID.isNull())
                 .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.DISPATCH.name()))
                 .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))
                 .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
                 .and((TANKERLOADS.PLAN_BATCH_SINCE.le(monthStart)
                         .and(TANKERLOADS.PLAN_BATCH_TILL.ge(monthStart)))
-                        .or(trunc(TRANSSHIPMENT_ACTS.DATE, DatePart.MONTH).eq(monthStart)));
+                        .or(trunc(TRANSSHIPMENT_ACTS.DATE, DatePart.MONTH).eq(monthStart)))
+                .and(availableMtrClasses.field(CARGO_TYPE).eq(CargoType.OIL_PRODUCT.name()))
+                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
+                        SHIPMENT_CONDITIONS.ID,
+                        UUID.class,
+                        UserRestrictionType.SHIPMENT_CONDITION))
+                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
+                        SHIPMENTS.REFINERY_ID,
+                        UUID.class,
+                        UserRestrictionType.PRODUCER))
+                .and(buildUserRestrictionCondition(searchCriteria.getUsername(),
+                        MATERIAL_TECHNICAL_RESOURCES.ID,
+                        UUID.class,
+                        UserRestrictionType.PRODUCT))
+                .and(permittedRouteNodeCondition(
+                        searchCriteria.getUsername(),
+                        coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
+                                SHIPMENTS.DEPARTURE_STATION_ID),
+                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID));
     }
 
     private ProductMovementsFlatRowDto buildRow(Record r) {

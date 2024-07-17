@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.downloadreports.tankershipments;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
@@ -105,15 +106,18 @@ public class TankerShipmentsReportManager {
         WorkplaceFilter<RouteNodeDto> terminalFilter;
         WorkplaceFilter<CounterpartyDto> refineryFilter;
 
+        final String username;
         YearMonth sincePeriod;
         YearMonth tillPeriod;
         RouteNodeDto terminal;
         CounterpartyDto refinery;
 
         public Filters(WorkplaceSettingsHolder workplaceSettings,
+                       User currentUser,
                        RouteNodeFilterConverter routeNodeFilterConverter,
                        CounterpartyFilterConverter counterpartyFilterConverter) {
             this.workplaceSettings = workplaceSettings;
+            this.username = currentUser.getUsername();
 
             createFilters(routeNodeFilterConverter, counterpartyFilterConverter);
             setFiltersValues();
@@ -152,6 +156,7 @@ public class TankerShipmentsReportManager {
                     .tillPeriod(tillPeriod)
                     .terminalId(extractField(terminal, RouteNodeDto::getId))
                     .refineryId(extractField(refinery, CounterpartyDto::getId))
+                    .username(username)
                     .build();
         }
     }

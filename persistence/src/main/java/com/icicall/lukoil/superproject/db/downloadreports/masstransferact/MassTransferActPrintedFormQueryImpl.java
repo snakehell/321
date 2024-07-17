@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.db.downloadreports.masstransferact;
 import com.icicall.lukoil.superproject.application.downloadreports.masstransferact.MassTransferActPrintedFormQuery;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferact.MassTransferActPositionPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferact.MassTransferActPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferact.MassTransferActSearchCriteria;
@@ -11,7 +12,9 @@ import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.db.tables.Contracts;
 import com.icicall.lukoil.superproject.db.tables.Counterparties;
 import com.icicall.lukoil.superproject.db.tables.ShipmentConditions;
+import com.icicall.lukoil.superproject.db.tables.TransshipmentActs;
 import com.icicall.lukoil.superproject.domain.main.enums.PlanBatchType;
+import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
@@ -21,12 +24,14 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.Record;
 import org.jooq.Result;
+import org.jooq.Table;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static com.icicall.lukoil.superproject.common.utils.DateUtils.convertToDate;
@@ -42,13 +47,18 @@ import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACTS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_POSITIONS;
 import static com.icicall.lukoil.superproject.db.Tables.TRANSSHIPMENT_ACT_TYPES;
 import static com.icicall.lukoil.superproject.db.transshipmentacts.TransshipmentActPositionsAdditionalVolumeView.buildTransshipmentActPositionsAdditionalVolumes;
+import static com.icicall.lukoil.superproject.db.views.CargoTypeRestrictionsViews.getAvailableMtrClassesExpression;
+import static com.icicall.lukoil.superproject.db.views.JooqFields.CARGO_TYPE;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.GROSS_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.MASS_GROSS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.NET_MASS_IN_TONS_BY_GOST;
 import static com.icicall.lukoil.superproject.db.views.JooqFields.POSITION_ID;
+import static com.icicall.lukoil.superproject.db.views.RouteNodeRestrictionConditionBuilder.permittedRouteNodeCondition;
+import static com.icicall.lukoil.superproject.db.views.UserRestrictionConditionBuilder.buildUserRestrictionCondition;
 import static java.util.stream.Collectors.toList;
+import static org.jooq.impl.DSL.coalesce;
 
 @Repository
 @Transactional(readOnly = true)
@@ -59,6 +69,7 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
     private static final Counterparties PRODUCERS = COUNTERPARTIES.as("producers");
     private static final ShipmentConditions ACT_SHIPMENT_CONDITIONS = SHIPMENT_CONDITIONS.as("act_shipment_conditions");
     private static final Contracts PURCHASE_CONTRACTS = CONTRACTS.as("purchase_contracts");
+    private static final TransshipmentActs PREVIOUS_ACTS = TRANSSHIPMENT_ACTS.as("previous_acts");
 
     Jooq jooq;
 
@@ -88,6 +99,7 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
             @NonNull MassTransferActSearchCriteria searchCriteria) {
 
         val additionalVolumes = buildTransshipmentActPositionsAdditionalVolumes();
+        val availableMtrClasses = getAvailableMtrClassesExpression(searchCriteria.getUsername());
 
         val mainPositionOrderingField = searchCriteria.getTransneftParticipation()
                 == TransneftParticipation.WITH_PARTICIPATION
@@ -95,6 +107,7 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
                     : TRANSSHIPMENT_ACTS.NUMBER;
 
         val query = jooq.create()
+                .withRecursive(availableMtrClasses)
                 .select(COUNTERPARTIES.NAME,
                         PLAN_BATCHES.CUSTOMER_ID,
                         SHIPPING_DOCUMENTS.ROUTE_TELEGRAM_NUMBER,
@@ -133,7 +146,11 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
                     .on(PLAN_BATCHES.PURCHASE_CONTRACT_ID.eq(PURCHASE_CONTRACTS.ID))
                 .leftJoin(additionalVolumes)
                     .on(TRANSSHIPMENT_ACT_POSITIONS.ID.eq(additionalVolumes.field(POSITION_ID)))
-                .where(buildCondition(searchCriteria))
+                .leftJoin(PREVIOUS_ACTS)
+                    .on(PREVIOUS_ACTS.ID.eq(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID))
+                .join(availableMtrClasses)
+                    .on(TRANSSHIPMENT_ACTS.CARGO_TYPE.eq(availableMtrClasses.field(CARGO_TYPE)))
+                .where(buildCondition(searchCriteria, availableMtrClasses))
                 .orderBy(COUNTERPARTIES.NAME,
                         mainPositionOrderingField,
                         TRANSSHIPMENT_ACTS.DATE,
@@ -163,16 +180,31 @@ public class MassTransferActPrintedFormQueryImpl implements MassTransferActPrint
                 .collect(Collectors.toList());
     }
 
-    private Condition buildCondition(@NonNull MassTransferActSearchCriteria searchCriteria) {
+    private Condition buildCondition(@NonNull MassTransferActSearchCriteria searchCriteria,
+                                     @NonNull Table<? extends Record> availableMtrClasses) {
         LocalDate dateSince = searchCriteria.getMonth().atDay(1);
         LocalDate dateTill = searchCriteria.getMonth().atEndOfMonth();
+        String username = searchCriteria.getUsername();
 
         Condition condition = TRANSSHIPMENT_ACTS.DATE.between(dateSince, dateTill)
                 .and(PRODUCERS.ID.eq(searchCriteria.getProducer().getId()))
                 .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                 .and(TRANSSHIPMENT_ACT_TYPES.OUTSIDE.isFalse())
                 .and(SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))
-                .and(ACT_SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA));
+                .and(ACT_SHIPMENT_CONDITIONS.CODE.eq(KsssCodeConstants.ShipmentCondition.SEA))
+                .and(availableMtrClasses.field(CARGO_TYPE).eq(CargoType.OIL.name()))
+                .and(buildUserRestrictionCondition(username,
+                        SHIPMENT_CONDITIONS.ID,
+                        UUID.class,
+                        UserRestrictionType.SHIPMENT_CONDITION))
+                .and(buildUserRestrictionCondition(username,
+                        PRODUCERS.ID,
+                        UUID.class,
+                        UserRestrictionType.PRODUCER))
+                .and(permittedRouteNodeCondition(username,
+                        coalesce(PREVIOUS_ACTS.TRANSSHIPMENT_POINT_ID,
+                                PLAN_BATCHES.DEPARTURE_POINT_ID),
+                        TRANSSHIPMENT_ACTS.DESTINATION_POINT_ID));
 
         var transneftParticipation = searchCriteria.getTransneftParticipation();
         switch (transneftParticipation) {

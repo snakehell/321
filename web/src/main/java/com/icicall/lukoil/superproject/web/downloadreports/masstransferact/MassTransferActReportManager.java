@@ -72,7 +72,9 @@ public class MassTransferActReportManager {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
+        final String username;
+        final WorkplaceSettingsHolder workplaceSettings;
+
         WorkplaceFilter<YearMonth> monthFilter;
         WorkplaceFilter<CounterpartyDto> producerFilter;
         WorkplaceFilter<TransneftParticipation> transneftParticipationFilter;
@@ -89,6 +91,7 @@ public class MassTransferActReportManager {
                        UserService userService) {
             this.workplaceSettings = workplaceSettings;
             this.localUserPresentation = buildUserPresentation(currentUser, userService);
+            this.username = currentUser.getUsername();
 
             createFilters(counterpartyFilterConverter,
                     transneftParticipationFilterConverter);
@@ -132,6 +135,7 @@ public class MassTransferActReportManager {
 
         public MassTransferActSearchCriteria toSearchCriteria() {
             return MassTransferActSearchCriteria.builder()
+                    .username(username)
                     .month(month)
                     .producer(producer)
                     .transneftParticipation(transneftParticipation)

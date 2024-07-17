@@ -3,6 +3,7 @@ package com.icicall.lukoil.superproject.application.downloadreports.productmovem
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsFlatRowDto;
 import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsSearchCriteria;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
-import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -31,11 +31,11 @@ public class ProductMovementsPrintedFormBuilder {
     /**
      * Строит отчет движения продуктов за месяц на основе танкерных номинаций и связанных с ними коносаментов.
      *
-     * @param month отчетный месяц.
+     * @param searchCriteria содержит в себе информацию об отчетном месяце и пользователе.
      * @return отчет {@link ProductMovementsPrintedForm}
      */
-    public ProductMovementsPrintedForm build(@NonNull YearMonth month) {
-        List<ProductMovementsFlatRowDto> flatRows = query.perform(month);
+    public ProductMovementsPrintedForm build(@NonNull ProductMovementsSearchCriteria searchCriteria) {
+        List<ProductMovementsFlatRowDto> flatRows = query.perform(searchCriteria);
 
         if (CollectionUtils.isEmpty(flatRows)) {
             return null;
@@ -54,7 +54,7 @@ public class ProductMovementsPrintedFormBuilder {
         Map<UUID, BigDecimal> tankerloadPositionMonthPlansPool = buildMonthPlansPool(flatRows);
 
         return ProductMovementsPrintedForm.builder()
-                .month(DateUtils.convertToDate(month.atDay(1)))
+                .month(DateUtils.convertToDate(searchCriteria.getMonth().atDay(1)))
                 .ports(buildPorts(groupedRows, tankerloadPositionMonthPlansPool))
                 .build();
     }
