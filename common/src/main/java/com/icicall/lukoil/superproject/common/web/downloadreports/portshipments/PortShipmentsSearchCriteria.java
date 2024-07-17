@@ -10,4 +10,5 @@ import java.time.YearMonth;
 public class PortShipmentsSearchCriteria {
     YearMonth sincePeriod;
     YearMonth tillPeriod;
+    String username;
 }

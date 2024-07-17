@@ -13,4 +13,5 @@ public class TankerShipmentsSearchCriteria {
     YearMonth tillPeriod;
     UUID terminalId;
     UUID refineryId;
+    String username;
 }

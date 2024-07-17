@@ -15,4 +15,5 @@ public class MassTransferActSearchCriteria {
     CounterpartyDto producer;
     TransneftParticipation transneftParticipation;
     LocalUserPresentation localUserPresentation;
+    String username;
 }

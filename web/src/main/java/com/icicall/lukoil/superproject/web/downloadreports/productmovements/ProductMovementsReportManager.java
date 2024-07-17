@@ -1,9 +1,11 @@
 package com.icicall.lukoil.superproject.web.downloadreports.productmovements;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsSearchCriteria;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -35,7 +37,7 @@ public class ProductMovementsReportManager {
     public void prepareReport() {
         filters.save();
 
-        printedForm = downloadReportService.getProductMovementsReport(filters.getMonth());
+        printedForm = downloadReportService.getProductMovementsReport(filters.toSearchCriteria());
 
         if (printedForm == null) {
             String message = messagesBundle.getString("resultsNotFound");
@@ -63,10 +65,14 @@ public class ProductMovementsReportManager {
     public static class Filters implements Serializable {
         WorkplaceSettingsHolder workplaceSettings;
         WorkplaceFilter<YearMonth> monthFilter;
+
+        final String username;
         YearMonth month;
 
-        public Filters(WorkplaceSettingsHolder workplaceSettings) {
+        public Filters(WorkplaceSettingsHolder workplaceSettings,
+                       User currentUser) {
             this.workplaceSettings = workplaceSettings;
+            this.username = currentUser.getUsername();
 
             createFilters();
             setFiltersValues();
@@ -84,6 +90,10 @@ public class ProductMovementsReportManager {
         void save() {
             workplaceSettings.setFilterValue(monthFilter, month);
             workplaceSettings.save();
+        }
+
+        public ProductMovementsSearchCriteria toSearchCriteria() {
+            return new ProductMovementsSearchCriteria(month, username);
         }
     }
 }

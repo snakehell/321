@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.web.downloadreports.portshipments;
 
 import com.icicall.ideal.portal.spring.core.account.WorkplaceFilter;
+import com.icicall.ideal.portal.spring.core.user.User;
 import com.icicall.ideal.portal.spring.web.account.workplacesettings.WorkplaceSettingsHolder;
 import com.icicall.lukoil.superproject.application.downloadreports.DownloadReportService;
 import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
@@ -84,12 +85,15 @@ public class PortShipmentsReportManager {
         WorkplaceFilter<YearMonth> sincePeriodFilter;
         WorkplaceFilter<YearMonth> tillPeriodFilter;
 
+        String username;
         YearMonth sincePeriod;
         YearMonth tillPeriod;
 
         @Autowired
-        public Filters(WorkplaceSettingsHolder workplaceSettings) {
+        public Filters(WorkplaceSettingsHolder workplaceSettings,
+                       User currentUser) {
             this.workplaceSettings = workplaceSettings;
+            this.username = currentUser.getUsername();
 
             createFilters();
             setFiltersValues();
@@ -117,6 +121,7 @@ public class PortShipmentsReportManager {
             return PortShipmentsSearchCriteria.builder()
                     .sincePeriod(sincePeriod)
                     .tillPeriod(tillPeriod)
+                    .username(username)
                     .build();
         }
     }

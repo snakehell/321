@@ -13,6 +13,7 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferac
 import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.PortShipmentsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.productmovements.ProductMovementsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalancePrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalanceSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.tankershipments.TankerShipmentsPrintedForm;
@@ -25,7 +26,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.constraints.NotNull;
-import java.time.YearMonth;
 import java.util.List;
 import java.util.ResourceBundle;
 
@@ -54,8 +54,9 @@ public class DownloadReportService {
         return tankerShipmentsPrintedFormBuilder.build(searchCriteria);
     }
 
-    public ProductMovementsPrintedForm getProductMovementsReport(@NonNull YearMonth month) {
-        return productMovementsPrintedFormBuilder.build(month);
+    public ProductMovementsPrintedForm getProductMovementsReport(
+            @NonNull ProductMovementsSearchCriteria searchCriteria) {
+        return productMovementsPrintedFormBuilder.build(searchCriteria);
     }
 
     public RefineryShipmentsBalancePrintedForm getRefineryShipmentsBalanceReport(
