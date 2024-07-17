@@ -50,7 +50,7 @@
                                             partialSubmit="true"/>
                                 </i:selectBooleanCheckbox>
                             </f:facet>
-                            <i:selectBooleanCheckbox value="#{item.selected}">
+                            <i:selectBooleanCheckbox value="#{item.selected}" disabled="#{item.disabled}">
                                 <p:ajax event="change"
                                         process="@this"
                                         listener="#{linkActsPopup.onSelectChange()}"
@@ -72,21 +72,21 @@
 
                         <p:column headerText="#{applicationBundle['distributedOnHead']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
-                            <h:outputText value="#{item.headDistributed}">
+                            <h:outputText value="#{item.distributedHeadValue}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['distributedOnTail']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
-                            <h:outputText value="#{item.tailDistributed}">
+                            <h:outputText value="#{item.distributedTailValue}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['unavailableForDistributionOnHead']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
-                            <h:outputText value="#{item.unavailableHeadDistribution}">
+                            <h:outputText value="#{item.unavailableHeadValue}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
@@ -100,14 +100,14 @@
 
                         <p:column headerText="#{applicationBundle['availableForDistributionOnHead']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
-                            <h:outputText value="#{item.availableForDistributionOnHead}">
+                            <h:outputText value="#{item.availableHeadValue}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>
 
                         <p:column headerText="#{applicationBundle['availableForDistributionOnTail']}, #{applicationBundle['tonnShort']}"
                                   styleClass="amount">
-                            <h:outputText value="#{item.availableForDistributionOnTail}">
+                            <h:outputText value="#{item.availableTailValue}">
                                 <f:converter converterId="super.amountConverter"/>
                             </h:outputText>
                         </p:column>

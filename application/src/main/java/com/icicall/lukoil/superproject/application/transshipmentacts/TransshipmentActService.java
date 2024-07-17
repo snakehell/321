@@ -862,7 +862,7 @@ public class TransshipmentActService {
     @Transactional
     public void linkPipeActs(List<ActsDistributionInfo> distributionInfo) {
         val allActIds = distributionInfo.stream()
-                .flatMap(d -> d.getAllAvailableDistributionActIds().stream())
+                .flatMap(d -> d.getAllAvailableActIds().stream())
                 .collect(Collectors.toSet());
 
         val searchCriteria = TransshipmentActSearchCriteria.builder()
@@ -876,8 +876,8 @@ public class TransshipmentActService {
         distributionInfo.forEach(d -> {
             // Получаем списки актов, характеризующие доступный к распределению
             // "на голове" и "хвосте" объемы
-            var headActs = resolveActGroup(acts, d.getAvailableHeadDistribution());
-            var tailActs = resolveActGroup(acts, d.getAvailableTailDistribution());
+            var headActs = resolveActGroup(acts, d.getAvailableHead());
+            var tailActs = resolveActGroup(acts, d.getAvailableTail());
 
             var headPositions = headActs.stream()
                     .flatMap(act -> act.getPositions().stream())
@@ -897,22 +897,28 @@ public class TransshipmentActService {
                     .sorted(TransshipmentActPositionComparatorProvider.getHeadActPositionComparator())
                     .collect(toList());
 
-            tailActs.forEach(tail -> {
+            for (TransshipmentActDto tail : tailActs) {
                 // Считаем остаток для связки акта на хвосте как ["Масса нетто по документу, т" акта на хвосте]
                 // - [Сумма "Масса нетто, т" позиций акта на хвосте, содержащих непустое поле "Отгрузка"]
                 BigDecimal tailActRemains = tail.getDocumentValue().subtract(
                         getActTotalVolume(tail, p -> p.getShipment() != null));
+
+                // Если [Остаток для связки на хвосте] > сумма[Остаток к распределению позиции на голове] + 1
+                // - переходим к следующему МП
+                if (tailActRemains.compareTo(getPositionsTotalRemains(headPositions).add(BigDecimal.ONE)) > 0) {
+                    break;
+                }
 
                 while (tailActRemains.compareTo(BigDecimal.ONE) >= 0
                         && getPositionsTotalRemains(headPositions).compareTo(BigDecimal.ZERO) > 0) {
 
                     for (TransshipmentActPositionDto headPosition : headPositions) {
 
-                        // Если [Остаток позиции на голове] > 1:
+                        // Если [Остаток позиции на голове] >= 1:
                         // пытаемся распределить его в позиции на хвосте
                         // Иначе:
                         // [Остаток позиции на голове] = 0
-                        if (headPosition.getRemains().compareTo(BigDecimal.ONE) > 0) {
+                        if (headPosition.getRemains().compareTo(BigDecimal.ONE) >= 0) {
 
                             // Для каждой позиции акта на голове с остатком к распределению > 1,
                             // проверяем, есть ли в акте на хвосте позиция с той же отгрузкой
@@ -1056,7 +1062,7 @@ public class TransshipmentActService {
                     tail.getPositions()
                             .removeIf(p -> p.getShipment() == null);
                 }
-            });
+            }
             allTailActs.addAll(tailActs);
         });
 
