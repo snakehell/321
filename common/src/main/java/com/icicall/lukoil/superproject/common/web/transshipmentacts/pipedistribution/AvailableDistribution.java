@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Data
@@ -13,17 +14,7 @@ import java.util.UUID;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AvailableDistribution {
     UUID actId;
+    LocalDate date;
+    String number;
     BigDecimal volume;
-    Type type;
-
-    public enum Type {
-        /**
-         * Доступно к распределению на голове.
-         */
-        HEAD,
-        /**
-         * Доступно к распределению на хвосте.
-         */
-        TAIL
-    }
 }

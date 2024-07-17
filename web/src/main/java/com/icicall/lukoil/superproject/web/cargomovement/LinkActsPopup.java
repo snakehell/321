@@ -67,19 +67,20 @@ public class LinkActsPopup implements Serializable {
     }
 
     public void onSelectedAllChange() {
-        items.forEach(i -> i.setSelected(selectedAll));
+        items.stream()
+                .filter(i -> !i.isDisabled())
+                .forEach(i -> i.setSelected(selectedAll));
     }
 
     public void onSelectChange() {
         selectedAll = items.stream()
+                .filter(i -> !i.isDisabled())
                 .allMatch(ActsDistributionInfo::isSelected);
     }
 
     public void linkPipeActs() {
         val selectedItems = items.stream()
                 .filter(ActsDistributionInfo::isSelected)
-                .filter(i -> !CollectionUtils.isEmpty(i.getAvailableHeadDistribution()))
-                .filter(i -> !CollectionUtils.isEmpty(i.getAvailableTailDistribution()))
                 .collect(Collectors.toList());
 
         if (!CollectionUtils.isEmpty(selectedItems)) {
