@@ -9,12 +9,12 @@ import com.icicall.lukoil.superproject.application.unloadpoints.UnloadPointServi
 import com.icicall.lukoil.superproject.common.integration.requests.DataFlow;
 import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.ExportEntity;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
 import com.icicall.lukoil.superproject.common.web.planbatches.TankerloadsForAddingToPlanBatchSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.CargoAcceptanceTypeDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.RelatedShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.SearchCriteria;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadActualLoadingDataDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
@@ -40,7 +40,6 @@ import org.springframework.util.CollectionUtils;
 import javax.validation.constraints.NotNull;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -104,16 +103,21 @@ public class TankerloadService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Метод сохранения танкерной номинации. <br>
+     * @param  tankerload Номинация к сохранению
+     * @param  actsToSave Список сторонних актов к сохранению
+     * @return Сохраненная номинация.
+     */
     @Transactional
     public TankerloadDto save(TankerloadDto tankerload,
-                              List<RelatedShipmentDto> relatedShipmentsToSave,
+                              List<TransshipmentActDto> actsToSave,
                               String userCompanyId) {
         processLoadingInstructions(tankerload);
-        processTankerloadPositions(tankerload, relatedShipmentsToSave);
 
         saveUnloadPoints(tankerload.getLoadingInstructions());
         TankerloadDto savedTankerload = tankerloadMapper.mapToDto(saveTankerload(tankerload));
-        saveOutsideActs(relatedShipmentsToSave, userCompanyId);
+        actsToSave.forEach(a -> transshipmentActService.save(a, userCompanyId));
 
         exportTankerloads(List.of(savedTankerload.getId()));
 
@@ -203,39 +207,8 @@ public class TankerloadService {
                 .forEach(liup -> liup.setUnloadPoint(unloadPointService.ensure(liup.getUnloadPoint())));
     }
 
-    private void processTankerloadPositions(TankerloadDto tankerload, List<RelatedShipmentDto> relatedShipmentsToSave) {
-        TankerloadPositionsSearchCriteria searchCriteria = TankerloadPositionsSearchCriteria.builder()
-                .tankerloadId(tankerload.getId())
-                .build();
-        List<TankerloadPositionDto> savedPositions = tankerload.getId() != null
-                ? getAllTankerloadPositions(searchCriteria)
-                : new ArrayList<>();
-        List<TankerloadPositionDto> positionsToSave = relatedShipmentsToSave.stream()
-                .map(RelatedShipmentDto::getTankerloadPosition)
-                .collect(Collectors.toList());
-
-        savedPositions.forEach(sp -> {
-            if (!positionsToSave.contains(sp) && sp.getPlanBatch() == null) {
-                tankerload.getTankerloadPositions().remove(sp);
-            }
-        });
-
-        tankerload.getTankerloadPositions()
-                .stream()
-                .filter(p -> !tankerload.getLoadingInstructions().contains(p.getLoadingInstruction()))
-                .forEach(p -> p.setLoadingInstruction(null));
-    }
-
     private Tankerload saveTankerload(TankerloadDto tankerload) {
         return tankerloads.add(tankerloadMapper.mapToEntity(tankerload));
-    }
-
-    private void saveOutsideActs(List<RelatedShipmentDto> relatedShipmentsToSave, String userCompanyId) {
-        relatedShipmentsToSave.stream()
-                .filter(RelatedShipmentDto::isOnlyOneOutsideAct)
-                .map(RelatedShipmentDto::getTransshipmentAct)
-                .filter(act -> !CollectionUtils.isEmpty(act.getPositions()))
-                .forEach(act -> transshipmentActService.save(act, userCompanyId));
     }
 
     public List<PlanBatchDto> getAllAvailableForAddingPlanBatches(LoadingInstructionDto loadingInstruction) {

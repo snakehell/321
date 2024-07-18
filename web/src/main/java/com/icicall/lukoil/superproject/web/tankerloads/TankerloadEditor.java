@@ -7,7 +7,6 @@ import com.icicall.lukoil.superproject.application.materialtechnicalresourcenode
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadService;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActService;
 import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
-import com.icicall.lukoil.superproject.application.uoms.UomService;
 import com.icicall.lukoil.superproject.common.KsssCodeConstants;
 import com.icicall.lukoil.superproject.common.tankers.TankerDto;
 import com.icicall.lukoil.superproject.common.web.amounts.AmountDto;
@@ -33,7 +32,6 @@ import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstruction
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingInstructionUnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.LoadingStatus;
 import com.icicall.lukoil.superproject.common.web.tankerloads.NotifyPartyDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.RelatedShipmentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadCommentDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadDto;
 import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
@@ -41,6 +39,7 @@ import com.icicall.lukoil.superproject.common.web.unloadpoints.UnloadPointDto;
 import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.common.web.utils.StringUtils;
 import com.icicall.lukoil.superproject.web.shipmentconditions.ShipmentConditions;
+import com.icicall.lukoil.superproject.web.uoms.Uoms;
 import com.icicall.lukoil.superproject.web.uploads.UploadDocumentManager;
 import com.icicall.lukoil.superproject.web.utils.AmountUtils;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
@@ -97,8 +96,8 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     final TransshipmentActService transshipmentActService;
     final TransshipmentActTypeService transshipmentActTypeService;
     final MaterialTechnicalResourceNodeService mtrNodeService;
-    final UomService uomService;
     final UserService userService;
+    final Uoms uoms;
     final User user;
     final LoadingInstructionEditor loadingInstructionEditor;
     final UploadDocumentManager uploadDocumentManager;
@@ -116,7 +115,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     @Getter
     List<RelatedShipment> relatedShipments = new ArrayList<>();
-    List<RelatedShipmentDto> relatedShipmentsToSave = new ArrayList<>();
     @Getter
     List<LoadingInstructionRow> loadingInstructionsRows = new ArrayList<>();
     @Getter
@@ -162,9 +160,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         fillVolumes();
         fillRelatedShipments();
 
-        isReadinessStatusDisabled = tankerload.getId() == null
-                ? false
-                : tankerload.isComplete();
+        isReadinessStatusDisabled = tankerload.getId() != null && tankerload.isComplete();
 
         if (tankerload.getCargoType() == CargoType.OIL) {
             fillLoadingInstructionsTable();
@@ -182,10 +178,13 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
         if (tankerload.getCargoType() == CargoType.OIL) {
             saveLoadingInstructions();
         }
-        saveRelatedShipments();
+
+        processPositions();
+        var actsToSave = processOutsideActs();
+
         tankerload.setTankerloadComments(tankerloadNotes);
         TankerloadDto savedTankerload = tankerloadService.save(tankerload,
-                relatedShipmentsToSave,
+                actsToSave,
                 userWithEnclosedInformation.getEnclosedInformation().getCompanyId());
 
         if (tankerload.getCargoType() == CargoType.OIL_PRODUCT) {
@@ -217,7 +216,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
 
     private void fillRelatedShipments() {
         relatedShipments.clear();
-        relatedShipmentsToSave.clear();
 
         if (CollectionUtils.isEmpty(tankerload.getTankerloadPositions())) {
             return;
@@ -299,7 +297,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void saveVolumes() {
-        UomDto uomTon = uomService.getByCode(KsssCodeConstants.Uom.TON);
+        UomDto uomTon = uoms.getByCode(KsssCodeConstants.Uom.TON);
 
         tankerload.setPlannedGrossLoadingVolume(buildAmount(plannedGrossLoadingVolumeTon, uomTon));
         tankerload.setPlannedNetLoadingVolume(buildAmount(plannedNetLoadingVolumeTon, uomTon));
@@ -342,32 +340,58 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                 .map(LoadingInstructionUnloadPointDto::getUnloadPoint);
     }
 
-    private void saveRelatedShipments() {
-        relatedShipments.stream()
-                .filter(RelatedShipment::isManualRow)
-                .forEach(rs -> {
-                    boolean onlyOneOutsideAct = rs.isOnlyOneOutsideAct();
+    private void processPositions() {
+        var manualPositions = getManualRowsStream()
+                .map(RelatedShipment::getTankerloadPosition)
+                .collect(Collectors.toSet());
 
-                    if (onlyOneOutsideAct) {
-                        rs.masterTransshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
-
-                        if (rs.masterTransshipmentAct.getPositions().size() == 0) {
-                            createTransshipmentActPosition(rs)
-                                    .ifPresent(p -> rs.getMasterTransshipmentAct().getPositions().add(p));
-                        }
-                        saveShippedVolumes(rs);
-                    }
-
-                    relatedShipmentsToSave.add(
-                            new RelatedShipmentDto(rs.tankerloadPosition,
-                                    rs.masterTransshipmentAct,
-                                    onlyOneOutsideAct));
-                });
-
-        relatedShipmentsToSave.stream()
-                .map(RelatedShipmentDto::getTankerloadPosition)
+        // Добавляем в список позиций ТН новые вручную созданные позиции
+        manualPositions.stream()
                 .filter(p -> !tankerload.getTankerloadPositions().contains(p))
                 .forEach(p -> tankerload.getTankerloadPositions().add(p));
+
+        // Убираем из списка позиций ТН ручные строки, если они были удалены
+        tankerload.getTankerloadPositions()
+                .removeIf(p -> !manualPositions.contains(p) && p.getPlanBatch() == null);
+
+        // Отвязка от позиций ТН удаленных погрузочных инструкций
+        tankerload.getTankerloadPositions()
+                .stream()
+                .filter(p -> !tankerload.getLoadingInstructions().contains(p.getLoadingInstruction()))
+                .forEach(p -> p.setLoadingInstruction(null));
+    }
+
+    /**
+     * Метод для создания и редактирования сторонних актов. <br>
+     * При создании, если заполнены все необходимые поля, в акт "заглушку" добавляется позиция,
+     * наличие которой говорит о необходимости реального сохранения акта.
+     * @return Список сохраняемых сторонних актов.
+     */
+    private List<TransshipmentActDto> processOutsideActs() {
+        List<TransshipmentActDto> actsToSave = new ArrayList<>();
+
+        getManualRowsStream()
+                .filter(RelatedShipment::isOnlyOneOutsideAct)
+                .forEach(rs -> {
+                    rs.masterTransshipmentAct.setMaterial(rs.tankerloadPosition.getMaterial());
+
+                    if (rs.masterTransshipmentAct.getPositions().size() == 0) {
+                        createTransshipmentActPosition(rs)
+                                .ifPresent(p -> rs.getMasterTransshipmentAct().getPositions().add(p));
+                    }
+
+                    if (!CollectionUtils.isEmpty(rs.getMasterTransshipmentAct().getPositions())) {
+                        saveShippedVolumes(rs);
+                        actsToSave.add(rs.getMasterTransshipmentAct());
+                    }
+                });
+
+        return actsToSave;
+    }
+
+    private Stream<RelatedShipment> getManualRowsStream() {
+        return relatedShipments.stream()
+                .filter(RelatedShipment::isManualRow);
     }
 
     private Optional<TransshipmentActPositionDto> createTransshipmentActPosition(RelatedShipment relatedShipment) {
@@ -461,46 +485,49 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private void saveShippedVolumes(RelatedShipment relatedShipment) {
-        TransshipmentActDto transshipmentAct = relatedShipment.getMasterTransshipmentAct();
+        var transshipmentAct = relatedShipment.getMasterTransshipmentAct();
+        var transshipmentActPosition = transshipmentAct.getPositions().get(0);
 
-        if (!CollectionUtils.isEmpty(transshipmentAct.getPositions())) {
-            TransshipmentActPositionDto transshipmentActPosition = transshipmentAct.getPositions().get(0);
+        transshipmentAct.getAdditionalAmounts()
+                .clear();
+        transshipmentActPosition.getAdditionalAmounts()
+                .clear();
 
-            transshipmentAct.getAdditionalAmounts().clear();
-            transshipmentActPosition.getAdditionalAmounts().clear();
+        if (relatedShipment.shippedNet != null) {
+            UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON);
+            AmountDto amount = AmountDto.builder()
+                    .value(relatedShipment.shippedNet)
+                    .uom(uom)
+                    .build();
 
-            if (relatedShipment.shippedNet != null) {
-                UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON);
-                AmountDto amount = AmountDto.builder()
-                        .value(relatedShipment.shippedNet)
-                        .uom(uom)
-                        .build();
+            transshipmentActPosition.setAmount(amount);
+            transshipmentAct.setAmount(amount);
+        }
 
-                transshipmentActPosition.setAmount(amount);
-                transshipmentAct.setAmount(amount);
-            }
+        if (relatedShipment.shippedGross != null) {
+            UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.TON_GROSS);
+            AmountDto amount = AmountDto.builder()
+                    .value(relatedShipment.shippedGross)
+                    .uom(uom)
+                    .build();
 
-            if (relatedShipment.shippedGross != null) {
-                UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.TON_GROSS);
-                AmountDto amount = AmountDto.builder()
-                        .value(relatedShipment.shippedGross)
-                        .uom(uom)
-                        .build();
+            transshipmentActPosition.getAdditionalAmounts()
+                    .add(amount);
+            transshipmentAct.getAdditionalAmounts()
+                    .add(amount);
+        }
 
-                transshipmentActPosition.getAdditionalAmounts().add(amount);
-                transshipmentAct.getAdditionalAmounts().add(amount);
-            }
+        if (relatedShipment.shippedBarrels != null) {
+            UomDto uom = uoms.getByCode(KsssCodeConstants.Uom.BARREL);
+            AmountDto amount = AmountDto.builder()
+                    .value(relatedShipment.shippedBarrels)
+                    .uom(uom)
+                    .build();
 
-            if (relatedShipment.shippedBarrels != null) {
-                UomDto uom = uomService.getByCode(KsssCodeConstants.Uom.BARREL);
-                AmountDto amount = AmountDto.builder()
-                        .value(relatedShipment.shippedBarrels)
-                        .uom(uom)
-                        .build();
-
-                transshipmentActPosition.getAdditionalAmounts().add(amount);
-                transshipmentAct.getAdditionalAmounts().add(amount);
-            }
+            transshipmentActPosition.getAdditionalAmounts()
+                    .add(amount);
+            transshipmentAct.getAdditionalAmounts()
+                    .add(amount);
         }
     }
 
@@ -558,7 +585,7 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
     }
 
     private List<LoadingInstructionDocumentDto> buildLoadingInstructionDocuments() {
-        List<LoadingInstructionDocumentDto> documents = loadingInstructionDocumentTypes.getAll(true, true)
+        return loadingInstructionDocumentTypes.getAll(true, true)
                 .stream()
                 .map(d -> LoadingInstructionDocumentDto.builder()
                         .id(UUID.randomUUID())
@@ -568,7 +595,6 @@ public class TankerloadEditor implements EditorController<TankerloadDto> {
                         .copiesNumber(d.getDefaultCopiesNumber())
                         .build())
                 .collect(Collectors.toCollection(ArrayList::new));
-        return documents;
     }
 
     private ResponsiblePersonDto findAddressee() {
