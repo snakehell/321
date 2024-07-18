@@ -281,20 +281,19 @@
                             <i class="fa fa-plus-circle"/>
                         </p:commandLink>
                     </f:facet>
-                    <p:column styleClass="action"
-                              rendered="#{accessLevels.canDelete()}">
-                        <p:commandLink
-                                action="#{tankerloadEditor.removeRelatedShipment(relatedShipment)}"
-                                process="@this"
-                                update="relatedShipmentsTable"
-                                rendered="#{relatedShipment.manualRow and not relatedShipment.hasLinkedTransshipmentAct()}"
-                                partialSubmit="true"
-                                styleClass="btn-flat">
-                            <p:confirm header="#{portalBundle['deleteRecord']}"
-                                       message="#{portalBundle['deleteConfirmation']}"/>
-                            <i class="fa fa-trash-o"/>
-                        </p:commandLink>
-                    </p:column>
+                    <p:commandLink
+                            action="#{tankerloadEditor.removeRelatedShipment(relatedShipment)}"
+                            process="@this"
+                            update="relatedShipmentsTable"
+                            rendered="#{accessLevels.canDelete()
+                                        and relatedShipment.manualRow
+                                        and not relatedShipment.hasLinkedTransshipmentAct()}"
+                            partialSubmit="true"
+                            styleClass="btn-flat">
+                        <p:confirm header="#{portalBundle['deleteRecord']}"
+                                   message="#{portalBundle['deleteConfirmation']}"/>
+                        <i class="fa fa-trash-o"/>
+                    </p:commandLink>
                 </p:column>
 
                 <p:column headerText="#{applicationBundle['shipmentStatus']}"
