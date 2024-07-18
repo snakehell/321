@@ -8,6 +8,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.envers.Audited;
 
 import javax.persistence.Column;
@@ -23,6 +24,8 @@ import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.domain.main.tankerloads.TankerloadPosition.DEFAULT_BATCH_SIZE;
+
 /**
  * Партии отгрузки.
  */
@@ -33,7 +36,10 @@ import java.util.UUID;
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@BatchSize(size = DEFAULT_BATCH_SIZE)
 public class TankerloadPosition {
+
+    static final int DEFAULT_BATCH_SIZE = 5;
 
     /**
      * ID.

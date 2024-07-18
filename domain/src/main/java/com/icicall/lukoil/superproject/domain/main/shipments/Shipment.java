@@ -11,6 +11,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -18,6 +19,7 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
@@ -27,6 +29,8 @@ import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.domain.main.shipments.Shipment.DEFAULT_BATCH_SIZE;
 
 /**
  * Отгрузки нефтепродуков НПЗ или продукции НХЗ.
@@ -38,7 +42,10 @@ import java.util.UUID;
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@BatchSize(size = DEFAULT_BATCH_SIZE)
 public class Shipment {
+
+    static final int DEFAULT_BATCH_SIZE = 5;
 
     @Id
     @Column(name = "id", columnDefinition = "uuid", nullable = false)
@@ -144,7 +151,7 @@ public class Shipment {
     /**
      * Танкер (справочник «Танкеры»).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tanker_id")
     Tanker tanker;
 
@@ -165,7 +172,7 @@ public class Shipment {
     /**
      * Станция отправления, КССС.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "departure_station_id")
     RouteNode departureStation;
 
@@ -187,28 +194,28 @@ public class Shipment {
     /**
      * Грузоотправитель, КССС.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipper_id")
     Counterparty shipper;
 
     /**
      * Получатель, КССС.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "consignee_id")
     Counterparty consignee;
 
     /**
      * Экспедитор, КССС.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "forwarder_id")
     Counterparty forwarder;
 
     /**
      * Владелец ресурса, КССС.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "resource_owner_id")
     Counterparty resourceOwner;
 
@@ -221,7 +228,7 @@ public class Shipment {
     /**
      * Плательщик, КССС.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payer_id")
     Counterparty payer;
 
@@ -258,7 +265,7 @@ public class Shipment {
     /**
      * Станция пограничного перехода.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "border_crossing_station_id")
     RouteNode borderCrossingStation;
 

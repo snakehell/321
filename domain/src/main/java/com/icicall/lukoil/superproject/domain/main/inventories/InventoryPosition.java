@@ -10,6 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
 
@@ -17,6 +18,7 @@ import javax.persistence.AttributeOverride;
 import javax.persistence.Column;
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
@@ -24,6 +26,8 @@ import javax.persistence.Table;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.util.UUID;
+
+import static com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition.DEFAULT_BATCH_SIZE;
 
 /**
  * Позиции актов инвентаризации.
@@ -35,7 +39,11 @@ import java.util.UUID;
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@BatchSize(size = DEFAULT_BATCH_SIZE)
 public class InventoryPosition {
+
+    static final int DEFAULT_BATCH_SIZE = 5;
+
     /**
      * Уникальный идентификатор позиции акта.
      */
@@ -111,7 +119,7 @@ public class InventoryPosition {
     /**
      * Первичная отгрузка.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_id")
     Shipment shipment;
 

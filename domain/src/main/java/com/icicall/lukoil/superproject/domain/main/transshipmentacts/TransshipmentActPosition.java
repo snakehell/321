@@ -22,6 +22,7 @@ import javax.persistence.ElementCollection;
 import javax.persistence.Embedded;
 import javax.persistence.Entity;
 import javax.persistence.EnumType;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
@@ -62,14 +63,14 @@ public class TransshipmentActPosition {
     /**
      * Предыдущий акт перевалки.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "previous_act_id")
     TransshipmentAct previousTransshipmentAct;
 
     /**
      * Первичная отгрузка.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_id")
     Shipment shipment;
 
@@ -83,14 +84,14 @@ public class TransshipmentActPosition {
     /**
      * Плановая партия.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "plan_batch_id")
     PlanBatch planBatch;
 
     /**
      * Позиция танкерной номинации.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tankerload_position_id")
     TankerloadPosition tankerloadPosition;
 
@@ -109,7 +110,7 @@ public class TransshipmentActPosition {
     /**
      * Позиция инвентаризации (Излишек).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "inventory_position_id")
     InventoryPosition inventoryPositionSurplus;
 

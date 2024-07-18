@@ -47,6 +47,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct.DEFAULT_BATCH_SIZE;
+
 /**
  * Акты слива, отгрузки и перевалки.
  */
@@ -57,9 +59,10 @@ import java.util.UUID;
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@BatchSize(size = DEFAULT_BATCH_SIZE)
 public class TransshipmentAct {
 
-    private static final int DEFAULT_BATCH_SIZE = 5;
+    static final int DEFAULT_BATCH_SIZE = 5;
 
     /**
      * Уникальный идентификатор документа.
@@ -194,14 +197,14 @@ public class TransshipmentAct {
     /**
      * Сбытовой заказ.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_order_id")
     Contract salesOrder;
 
     /**
      * Позиция сбытового заказа.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_order_position_id")
     ContractPosition salesOrderPosition;
 
