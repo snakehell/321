@@ -42,6 +42,7 @@ import javax.persistence.Entity;
 import javax.persistence.EntityListeners;
 import javax.persistence.EnumType;
 import javax.persistence.Enumerated;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
@@ -60,6 +61,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static com.icicall.lukoil.superproject.domain.main.planbatches.PlanBatch.DEFAULT_BATCH_SIZE;
+
 /**
  * Плановые партии.
  */
@@ -71,9 +74,10 @@ import java.util.Set;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @ToString(onlyExplicitlyIncluded = true)
 @EntityListeners(AuditingEntityListener.class)
+@BatchSize(size = DEFAULT_BATCH_SIZE)
 public class PlanBatch {
 
-    private static final int DEFAULT_BATCH_SIZE = 5;
+    static final int DEFAULT_BATCH_SIZE = 5;
 
     /**
      * ID.
@@ -185,14 +189,14 @@ public class PlanBatch {
     /**
      * Заказ.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_order_id")
     Contract salesOrder;
 
     /**
      * Позиция заказа.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_order_position_id")
     ContractPosition salesOrderPosition;
 
@@ -206,21 +210,21 @@ public class PlanBatch {
     /**
      * Позиция договора закупки.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_contract_position_id")
     ContractPosition purchaseContractPosition;
 
     /**
      * Условие поставки (справочник КССС «Условия поставки»).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supply_condition_id")
     SupplyCondition supplyCondition;
 
     /**
      * Направление поставки (справочник КССС «Направления поставки»).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supply_direction_id")
     SupplyDirection supplyDirection;
 
@@ -285,28 +289,28 @@ public class PlanBatch {
     /**
      * Страна назначения (код справочника КССС «Страны»).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "destination_country_id")
     Country destinationCountry;
 
     /**
      * Экспортер (код справочника КССС «Контрагенты»).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "exporter_id")
     Counterparty exporter;
 
     /**
      * Договор с перевозчиком (транспортировка).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "transportation_contract_id")
     Contract transportationContract;
 
     /**
      * Плательщик тарифа на транспортировку (код справочника КССС «Контрагенты»).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "transportation_tariff_payer_id")
     Counterparty transportationTariffPayer;
 
@@ -327,7 +331,7 @@ public class PlanBatch {
     /**
      * Заказ на транспортировку (ТН).
      */
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "transportation_order_id")
     TransportationOrder transportationOrder;
 
@@ -341,14 +345,14 @@ public class PlanBatch {
     /**
      * Полная грузовая таможенная декларация (ПГТД).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ccd_id")
     CustomCargoDeclaration customCargoDeclaration;
 
     /**
      * Временная грузовая таможенная декларация (ВГТД).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "temporary_custom_declaration_id")
     CustomCargoDeclaration temporaryCustomCargoDeclaration;
 
@@ -388,14 +392,14 @@ public class PlanBatch {
     /**
      * Доверенность в заказе на транспортировку.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "transportation_order_authority_document_id")
     AuthorityDocument transportationOrderAuthorityDocument;
 
     /**
      * Доверенность в подтверждении НПЗ.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "refinery_confirmation_authority_document_id")
     AuthorityDocument refineryConfirmationAuthorityDocument;
 
@@ -416,7 +420,7 @@ public class PlanBatch {
     /**
      * Владелец ресурса, КССС.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "resource_owner_id")
     Counterparty resourceOwner;
 
@@ -443,7 +447,7 @@ public class PlanBatch {
     /**
      * Грузопоток (справочник «Грузопотоки»).
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cargo_flow_id")
     CargoFlow cargoFlow;
 
@@ -464,7 +468,7 @@ public class PlanBatch {
      * Используется в плановых партиях с типами:
      * Комиссионная нефть с транспортировкой, Комиссионная нефть без транспортировки, Закупочная партия.
      */
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seller_id")
     Counterparty seller;
 
