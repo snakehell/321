@@ -997,6 +997,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
             if (!CollectionUtils.isEmpty(availableSalesPlaces) && availableSalesPlaces.size() == 1) {
                 planBatch.setSalesPlace(availableSalesPlaces.get(0));
+
+                if (needToUpdateRelatedFieldsWithNewSalesPlace()) {
+                    updateRelatedFieldsWithSalesPlace();
+                }
             }
         }
     }
@@ -1584,7 +1588,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         planBatch.setDeparturePoint(null);
         planBatch.setCompoundType(null);
 
-        clearSubSubConsignee();
+        if (needToUpdateRelatedFieldsWithNewSalesPlace()) {
+            updateRelatedFieldsWithSalesPlace();
+        }
+
         updateTankerloads();
         if (planBatch.isCommissionOilPlanBatch()) {
             fillSearchBySupplyDirection();
@@ -1592,13 +1599,30 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
     }
 
-    private void clearSubSubConsignee() {
-        if (planBatch.getSalesPlace() != null
+    private boolean needToUpdateRelatedFieldsWithNewSalesPlace() {
+        return planBatch.getSalesPlace() != null
                 && !Objects.equals(planBatch.getSalesPlace(), previousSalesPlace)
-                && planBatch.getPlanBatchType() == AGENT_OIL) {
+                && planBatch.getPlanBatchType() == AGENT_OIL;
+    }
 
-            planBatch.setSubConsignee(null);
-            previousSalesPlace = planBatch.getSalesPlace();
+    private void updateRelatedFieldsWithSalesPlace() {
+        planBatch.setSubConsignee(null);
+        previousSalesPlace = planBatch.getSalesPlace();
+
+        fillConsigneesDependsOnSalesPlace();
+    }
+
+    private void fillConsigneesDependsOnSalesPlace() {
+        if (planBatch.getMarket() == INTERNAL) {
+            SalesPlaceDto salesPlace = planBatch.getSalesPlace();
+
+            if (salesPlace.getSubConsignee() != null) {
+                planBatch.setSubConsignee(salesPlace.getSubConsignee());
+            }
+
+            planBatch.setConsignee(salesPlace.getConsignee() != null
+                    ? salesPlace.getConsignee()
+                    : getLukoilCounterparty());
         }
     }
 
@@ -1632,7 +1656,10 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         }
 
         planBatch.setSalesPlace(planBatch.getCargoFlow().getSalesPlace());
-        clearSubSubConsignee();
+
+        if (needToUpdateRelatedFieldsWithNewSalesPlace()) {
+            updateRelatedFieldsWithSalesPlace();
+        }
 
         updateTransportationTariffPayer();
 

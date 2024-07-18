@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.common.web.salesplaces;
 
 import com.icicall.lukoil.superproject.common.Identifiable;
+import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
 import com.icicall.lukoil.superproject.common.web.countries.CountryDto;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -28,5 +29,7 @@ public class SalesPlaceDto implements Serializable, Identifiable<UUID> {
     String englishName;
     String externalCode;
     CountryDto country;
+    CounterpartyDto subConsignee;
+    CounterpartyDto consignee;
     Boolean active;
 }

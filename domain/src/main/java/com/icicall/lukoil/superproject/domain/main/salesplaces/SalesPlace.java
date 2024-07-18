@@ -1,5 +1,6 @@
 package com.icicall.lukoil.superproject.domain.main.salesplaces;
 
+import com.icicall.lukoil.superproject.domain.main.counterparties.Counterparty;
 import com.icicall.lukoil.superproject.domain.main.countries.Country;
 import com.icicall.lukoil.superproject.domain.main.enlargeddirections.EnlargedDirection;
 import lombok.AccessLevel;
@@ -86,6 +87,20 @@ public class SalesPlace {
     @ManyToOne
     @JoinColumn(name = "enlarged_direction_id")
     EnlargedDirection enlargedDirection;
+
+    /**
+     * Субгрузополучатель (для отображения в поле "Грузополучатель" в редакторе ПП).
+     */
+    @ManyToOne
+    @JoinColumn(name = "sub_consignee_id")
+    Counterparty subConsignee;
+
+    /**
+     * Грузополучатель (основной грузополучатель, для отображения в поле "для" в редакторе ПП).
+     */
+    @ManyToOne
+    @JoinColumn(name = "consignee_id")
+    Counterparty consignee;
 
     /**
      * Признак активности записи.

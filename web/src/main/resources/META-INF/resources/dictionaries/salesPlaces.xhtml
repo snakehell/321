@@ -63,8 +63,8 @@
                                                     parentComponent="salesPlacesContainer"
                                                     afterSave="#{salesPlacesManager.update}"
                                                     renderAfterSave="salesPlacesForm"
-                                                    icon="fa fa-info-circle"
-                                                    title="#{portalBundle['view']}"
+                                                    icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                                    title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
                                                     styleClass="btn-flat"/>
                                 </p:column>
 
