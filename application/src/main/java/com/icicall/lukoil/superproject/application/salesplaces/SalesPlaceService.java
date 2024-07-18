@@ -35,6 +35,11 @@ public class SalesPlaceService {
         return salesPlaces.save(entity);
     }
 
+    @Transactional
+    public SalesPlace save(SalesPlaceDto entity) {
+        return salesPlaces.save(mapper.mapToEntity(entity));
+    }
+
     public SalesPlaceDto get(UUID id) {
         return mapper.mapToDto(salesPlaces.get(id));
     }

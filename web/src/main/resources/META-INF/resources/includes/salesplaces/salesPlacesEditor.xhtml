@@ -1,12 +1,18 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:o="http://omnifaces.org/ui"
                 xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+
+    <o:importConstants type="com.icicall.lukoil.superproject.common.web.counterparties.Role"
+                       var="Role"/>
+
     <h:form id ="salesPlacesEditorForm">
         <i:editor id="editor"
                   controller="#{salesPlacesEditor}"
+                  editable="#{accessLevels.canWrite()}"
                   title="#{applicationBundle['salesPlace']}"
                   styleClass="container">
 
@@ -16,35 +22,57 @@
             <div class="row">
                 <i:inputText value="#{salesPlace.id}"
                              label="#{portalBundle['id']}"
+                             disabled="true"
                              styleClass="col s12"/>
 
                 <i:inputText value="#{salesPlace.code}"
                              label="#{applicationBundle['ksssCode']}"
+                             disabled="true"
                              styleClass="col s12 m6"/>
 
                 <i:inputText value="#{salesPlace.externalCode}"
                              label="#{applicationBundle['externalCode']}"
+                             disabled="true"
                              styleClass="col s12 m6"/>
 
                 <i:inputText value="#{salesPlace.fullName}"
                              label="#{applicationBundle['fullName']}"
+                             disabled="true"
                              styleClass="col s12"/>
 
                 <i:inputText value="#{salesPlace.name}"
                              label="#{applicationBundle['name']}"
+                             disabled="true"
                              styleClass="col s12 m6"/>
 
                 <i:inputText value="#{salesPlace.englishName}"
                              label="#{portalBundle['englishName']}"
+                             disabled="true"
                              styleClass="col s12 m6"/>
 
                 <super:countryChooser value="#{salesPlace.country}"
                                       label="#{applicationBundle['country']}"
+                                      disabled="true"
                                       styleClass="col s12 m6"/>
 
                 <i:selectBooleanCheckbox value="#{salesPlace.active}"
                                          label="#{applicationBundle['active']}"
+                                         disabled="true"
                                          styleClass="col s12 m6"/>
+            </div>
+
+            <div class="row">
+                <super:counterpartyChooser id="subConsigneeChooser"
+                                           value="#{salesPlace.subConsignee}"
+                                           label="#{applicationBundle['consignee']} (#{applicationBundle['defaultLowerCase']})"
+                                           roles="#{[Role.CONSIGNEE]}"
+                                           styleClass="col s12 m6"/>
+
+                <super:counterpartyChooser id="consigneeChooser"
+                                           value="#{salesPlace.consignee}"
+                                           label="#{applicationBundle['forLowerCase']} (#{applicationBundle['defaultLowerCase']})"
+                                           roles="#{[Role.CONSIGNEE]}"
+                                           styleClass="col s12 m6"/>
             </div>
         </i:editor>
     </h:form>
