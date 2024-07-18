@@ -21,43 +21,33 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentact
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.counterparties.CounterpartyDto;
-import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
 import com.icicall.lukoil.superproject.common.web.inventories.InventorySurplusBalanceSearchCriteria;
-import com.icicall.lukoil.superproject.common.web.planbatches.PlanBatchDto;
-import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
-import com.icicall.lukoil.superproject.common.web.tankerloads.TankerloadPositionDto;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
 import com.icicall.lukoil.superproject.parser.UploadConfigurationDto;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadConfigurationService;
 import com.icicall.lukoil.superproject.upload.files.importer.UploadDocumentParseProcessor;
 import lombok.AccessLevel;
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import org.primefaces.model.file.UploadedFile;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import javax.faces.view.ViewScoped;
-import java.math.BigDecimal;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.ResourceBundle;
@@ -65,7 +55,6 @@ import java.util.Set;
 import java.util.StringJoiner;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static com.icicall.lukoil.superproject.common.uploads.DataType.TRANSSHIPMENT_ACT_UPLOADS;
 import static com.icicall.lukoil.superproject.common.web.utils.ObjectUtils.extractField;
@@ -95,7 +84,7 @@ public class TransshipmentActDataProcessingManager {
     final List<UploadConfigurationDto<TransshipmentActUploadDto>> uploadConfigurations;
     final TransshipmentActPositionMapper transshipmentActPositionMapper;
     final TransshipmentActPositionSavedMapper transshipmentActPositionSavedMapper;
-    final TransshipmentActsFileUploadEventListener fileUploadEventListener;
+    final TransshipmentActsFileUploadEventProcessor fileUploadEventProcessor;
     final InventoryService inventoryService;
     final ResourceBundle transshipmentActsBundle;
     final ProcessingPositionCopyStrategy processingPositionCopyStrategy;
@@ -144,7 +133,7 @@ public class TransshipmentActDataProcessingManager {
                                                  TransshipmentActPositionMapper transshipmentActPositionMapper,
                                                  TransshipmentActPositionSavedMapper
                                                              transshipmentActPositionSavedMapper,
-                                                 TransshipmentActsFileUploadEventListener fileUploadEventListener,
+                                                 TransshipmentActsFileUploadEventProcessor fileUploadEventProcessor,
                                                  ResourceBundle transshipmentActsBundle,
                                                  ProcessingPositionCopyStrategy processingPositionCopyStrategy) {
         this.parser = parser;
@@ -159,7 +148,7 @@ public class TransshipmentActDataProcessingManager {
         this.uploadConfigurations = uploadConfigurationService.find(TRANSSHIPMENT_ACT_UPLOADS);
         this.transshipmentActPositionMapper = transshipmentActPositionMapper;
         this.transshipmentActPositionSavedMapper = transshipmentActPositionSavedMapper;
-        this.fileUploadEventListener = fileUploadEventListener;
+        this.fileUploadEventProcessor = fileUploadEventProcessor;
         this.inventoryService = inventoryService;
         this.transshipmentActsBundle = transshipmentActsBundle;
         this.processingPositionCopyStrategy = processingPositionCopyStrategy;
@@ -216,32 +205,6 @@ public class TransshipmentActDataProcessingManager {
                 .findFirst()
                 .map(TransshipmentActData::isEnabledFifo)
                 .orElse(false);
-    }
-
-    private TransshipmentActsFileUploadEvent buildActUploadEvent() {
-        Map<ActionType, List<ProcessedAct>> processedActs = Stream.concat(
-                        mapToPairStream(receipts, ActionType.RECEIPT),
-                        mapToPairStream(dispatches, ActionType.DISPATCH)
-                )
-                .collect(Collectors.groupingBy(
-                        Pair::getFirst,
-                        Collectors.mapping(Pair::getSecond, Collectors.toList())
-                ));
-
-        return TransshipmentActsFileUploadEvent.builder()
-                .uploadDateTime(event.getUploadTimestamp())
-                .fullName(currentUser.getFullName())
-                .fileName(event.getFileName())
-                .processedActs(processedActs)
-                .build();
-    }
-
-    private Stream<Pair<ActionType, ProcessedAct>> mapToPairStream(Collection<ProcessedActPosition> positions,
-                                                                   ActionType actionType) {
-        return positions.stream()
-                .map(ProcessedActPosition::getAct)
-                .distinct()
-                .map(act -> Pair.of(actionType, act));
     }
 
     public void save() {
@@ -438,7 +401,28 @@ public class TransshipmentActDataProcessingManager {
             savingAvailable = true;
         }
 
-        //fileUploadEventListener.processTransshipmentActsFileUploadEvent(buildActUploadEvent());
+        //fileUploadEventProcessor.processTransshipmentActsFileUploadEvent(buildActUploadEvent());
+    }
+
+    private TransshipmentActsFileUploadEvent buildActUploadEvent() {
+        EnumMap<ActionType, List<ProcessedAct>> processedActs = new EnumMap<>(ActionType.class) {{
+                put(ActionType.RECEIPT, getProcessedActs(receipts));
+                put(ActionType.DISPATCH, getProcessedActs(dispatches));
+            }};
+
+        return TransshipmentActsFileUploadEvent.builder()
+                .uploadDateTime(event.getUploadTimestamp())
+                .fullName(currentUser.getFullName())
+                .fileName(event.getFileName())
+                .processedActs(processedActs)
+                .build();
+    }
+
+    private List<ProcessedAct> getProcessedActs(Collection<ProcessedActPosition> positions) {
+        return positions.stream()
+                .map(ProcessedActPosition::getAct)
+                .distinct()
+                .collect(toList());
     }
 
     private TransshipmentActSearchCriteria buildFifoActsSearchCriteria() {
@@ -607,39 +591,5 @@ public class TransshipmentActDataProcessingManager {
     private void addProcessingTimestamp(Collection<TransshipmentActUploadDto> uploadData,
                                         LocalDateTime processingTimestamp) {
         uploadData.forEach(f -> f.setProcessingTimestamp(processingTimestamp));
-    }
-
-    @Value
-    @Builder
-    @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-    public static class ProcessedAct {
-        Boolean importFailed;
-        Action action;
-        @EqualsAndHashCode.Include
-        UUID id;
-        String number;
-        LocalDate date;
-        @Builder.Default
-        List<String> messages = new ArrayList<>();
-
-        public String getMessage() {
-            return String.join(", ", messages);
-        }
-    }
-
-    @Value
-    @Builder
-    public static class ProcessedActPosition {
-        UUID id;
-        ShipmentDto shipment;
-        String containerNumber;
-        PlanBatchDto planBatch;
-        TankerloadPositionDto tankerloadPosition;
-        InventoryPositionDto inventoryPositionSurplus;
-        BigDecimal value;
-        String customsCargoDeclaration;
-        String previousActNumber;
-        LocalDate previousActDate;
-        ProcessedAct act;
     }
 }

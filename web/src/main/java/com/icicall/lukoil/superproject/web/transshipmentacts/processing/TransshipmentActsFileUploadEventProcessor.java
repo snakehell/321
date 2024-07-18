@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -16,10 +17,12 @@ import java.util.stream.Collectors;
 import static com.icicall.lukoil.superproject.common.NotifyTypeConstants.TRANSSHIPMENT_ACTS_FILE_UPLOAD;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.DISPATCH;
 import static com.icicall.lukoil.superproject.common.web.cargomovement.ActionType.RECEIPT;
+import static java.util.Comparator.nullsLast;
+import static java.util.Comparator.reverseOrder;
 
 @Component
 @RequiredArgsConstructor
-public class TransshipmentActsFileUploadEventListener {
+public class TransshipmentActsFileUploadEventProcessor {
 
     private final MailingNotificationProcessor defaultMailingNotificationProcessor;
 
@@ -51,27 +54,29 @@ public class TransshipmentActsFileUploadEventListener {
                 return parameters;
             }
 
-            private Collection<TransshipmentActDataProcessingManager.ProcessedAct> filterActs(
+            private Collection<ProcessedAct> filterActs(
                     TransshipmentActsFileUploadEvent event,
                     ActionType actionType,
-                    Predicate<TransshipmentActDataProcessingManager.ProcessedAct> filter) {
+                    Predicate<ProcessedAct> filter) {
 
                 return event.getProcessedActs()
                         .getOrDefault(actionType, Collections.emptyList())
                         .stream()
                         .filter(filter)
+                        .sorted(Comparator.comparing(ProcessedAct::getDate, nullsLast(reverseOrder()))
+                                .thenComparing(ProcessedAct::getNumber, nullsLast(reverseOrder())))
                         .collect(Collectors.toList());
             }
 
-            private boolean isCreated(TransshipmentActDataProcessingManager.ProcessedAct act) {
+            private boolean isCreated(ProcessedAct act) {
                 return !isError(act) && act.getAction() == Action.CREATE;
             }
 
-            private boolean isUpdated(TransshipmentActDataProcessingManager.ProcessedAct act) {
+            private boolean isUpdated(ProcessedAct act) {
                 return !isError(act) && act.getAction() == Action.UPDATE;
             }
 
-            private boolean isError(TransshipmentActDataProcessingManager.ProcessedAct act) {
+            private boolean isError(ProcessedAct act) {
                 return Boolean.TRUE.equals(act.getImportFailed());
             }
         };

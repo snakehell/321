@@ -6,8 +6,6 @@ import com.icicall.lukoil.superproject.application.planbatches.PlanBatchMapper;
 import com.icicall.lukoil.superproject.application.shipments.ShipmentMapper;
 import com.icicall.lukoil.superproject.application.tankerloads.TankerloadPositionMapper;
 import com.icicall.lukoil.superproject.application.transshipmentacts.TransshipmentActShortMapper;
-import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedAct;
-import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActDataProcessingManager.ProcessedActPosition;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.UploadAct.TransshipmentActPositionSaved;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.UploadAct.TransshipmentActSaved;
 import org.mapstruct.Mapper;

@@ -5,8 +5,8 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.time.LocalDateTime;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 @Value
 @Builder
@@ -30,5 +30,5 @@ public class TransshipmentActsFileUploadEvent {
     /**
      * Соответствие обработанных актов с их типами.
      */
-    Map<ActionType, List<TransshipmentActDataProcessingManager.ProcessedAct>> processedActs;
+    EnumMap<ActionType, List<ProcessedAct>> processedActs;
 }
