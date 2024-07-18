@@ -84,6 +84,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                         MATERIAL_TECHNICAL_RESOURCES.ID,
                         MATERIAL_TECHNICAL_RESOURCES.NAME,
                         SHIPMENTS.WEIGHT,
+                        SHIPMENTS.WEIGHT_WITH_IMPURITIES,
                         SHIPMENTS.CCD,
                         SHIPMENTS.ROUTE_TELEGRAM_NUMBER,
                         destinationPoint.ID,
@@ -138,6 +139,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .mtrName(r.get(MATERIAL_TECHNICAL_RESOURCES.NAME))
                             .operation(Operation.DISPATCH)
                             .volume(volume)
+                            .grossVolume(r.get(SHIPMENTS.WEIGHT_WITH_IMPURITIES))
                             .vehicleNumber(r.get(VEHICLE_NUMBER))
                             .operationPoint(buildRouteNode(r, destinationPoint))
                             .shipmentPoint(buildRouteNode(r, departurePoint))

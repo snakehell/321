@@ -972,6 +972,17 @@
                             </h:outputText>
                         </p:column>
 
+                        <p:column id="grossVolumeInTons"
+                                  headerText="#{applicationBundle['massTonGross']}, #{applicationBundle['tonnShort']}"
+                                  rendered="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT}"
+                                  displayPriority="#{columnOrderController.getColumnNumber('grossVolumeInTons')}"
+                                  styleClass="amount #{columnVisibilityHelper.styleColumn}"
+                                  sortBy="#{item.grossVolume}">
+                            <h:outputText value="#{item.grossVolume}">
+                                <f:converter converterId="super.amountConverter"/>
+                            </h:outputText>
+                        </p:column>
+
                         <p:column id="vehicleNumber"
                                   headerText="#{applicationBundle['vehicleNumber']}"
                                   displayPriority="#{columnOrderController.getColumnNumber('vehicleNumber')}"
