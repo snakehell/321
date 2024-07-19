@@ -139,7 +139,7 @@ public class ShipmentActsReportQueryImpl implements ShipmentActsReportQuery {
                             .operation(Operation.DISPATCH)
                             .volume(volume)
                             .vehicleNumber(r.get(VEHICLE_NUMBER))
-                            .operationPoint(buildRouteNode(r, destinationPoint))
+                            .operationPoint(buildRouteNode(r, departurePoint))
                             .shipmentPoint(buildRouteNode(r, departurePoint))
                             .destinationPoint(buildRouteNode(r, destinationPoint))
                             .manufacturerName(r.get(COUNTERPARTIES.NAME))
