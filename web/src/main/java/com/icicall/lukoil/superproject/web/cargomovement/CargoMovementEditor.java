@@ -730,6 +730,11 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
     }
 
     public void onDensity20Change() {
+        if (density20 == null) {
+            clearVolumeBarrels();
+            return;
+        }
+
         if (conversionTableNumber == null) {
             toastResolver.show(buildErrorMessage("thereIsNoConversionTableNumber"));
             return;
@@ -756,14 +761,16 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
      * Вызывается при открытии редактора и обновлении позиции.
      */
     private void updateBarrelsByOilDensityMassConversionTable() {
-        var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
+        if (density20 != null) {
+            var oilDensityMassConversionTablePosition = findOilDensityMassConversionTablePosition();
 
-        if (oilDensityMassConversionTablePosition.isEmpty() || volumeTon == null) {
-            clearVolumeBarrels();
-            return;
+            if (oilDensityMassConversionTablePosition.isEmpty() || volumeTon == null) {
+                clearVolumeBarrels();
+                return;
+            }
+
+            updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
         }
-
-        updateDataWithinOilDensityMassConversionTable(oilDensityMassConversionTablePosition);
     }
 
     /**
@@ -788,7 +795,7 @@ public class CargoMovementEditor implements EditorController<TransshipmentActDto
      */
     private void updateDataWithinOilDensityMassConversionTable(
             Optional<OilDensityMassConversionTablePositionDto> conversionTablePositionOpt) {
-        if (conversionTablePositionOpt.isEmpty()) {
+        if (conversionTablePositionOpt.isEmpty() || density20 == null) {
             return;
         }
 
