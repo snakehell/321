@@ -30,6 +30,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.AdditionalDocumentDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.OilQualityIndicator;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActSearchCriteria;
@@ -310,6 +311,12 @@ public class TransshipmentActService {
             return "thereAreNoSuitablePermissionsToCreateThisAct";
         }
 
+        if (transshipmentAct.getCargoType() == CargoType.OIL
+                && !actHasDensity20(transshipmentAct)
+                && !isPositionBarrelEqualsActBarrel(transshipmentAct)) {
+            return "actsVolumeBarrelIsNotEqualToPositionsVolumeBarrelSum";
+        }
+
         if (transshipmentAct.getActType().getActionType() != ActionType.RECEIPT) {
             return null;
         }
@@ -332,6 +339,30 @@ public class TransshipmentActService {
         }
 
         return null;
+    }
+
+    private boolean actHasDensity20(TransshipmentActDto transshipmentAct) {
+        return transshipmentAct.getVolumeWeightRecalculationParams()
+                .stream()
+                .anyMatch(vol -> vol.getQualityIndicator() == OilQualityIndicator.DENSITY_20);
+    }
+
+    private boolean isPositionBarrelEqualsActBarrel(TransshipmentActDto transshipmentAct) {
+        BigDecimal actBarrel = transshipmentAct.getAdditionalAmounts()
+                .stream()
+                .filter(amount -> Objects.equals(KsssCodeConstants.Uom.BARREL, amount.getUom().getCode()))
+                .map(AmountDto::getValue)
+                .findFirst()
+                .orElseGet(() -> BigDecimal.ZERO);
+
+        return transshipmentAct.getPositions()
+                .stream()
+                .filter(pos -> !pos.isDeleted())
+                .flatMap(pos -> pos.getAdditionalAmounts().stream())
+                .filter(amount -> Objects.equals(KsssCodeConstants.Uom.BARREL, amount.getUom().getCode()))
+                .map(AmountDto::getValue)
+                .reduce(actBarrel, BigDecimal::subtract)
+                .signum() == 0;
     }
 
     private boolean isOppositeTypeActPresent(TransshipmentActDto transshipmentAct) {
