@@ -1,11 +1,14 @@
 package com.icicall.lukoil.superproject.application.downloadreports;
 
+import com.icicall.lukoil.superproject.application.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.exportsummary.ExportSummaryPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.masstransferact.MassTransferActPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.portshipments.PortShipmentsPrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.productmovements.ProductMovementsPrintedFormBuilder;
 import com.icicall.lukoil.superproject.application.downloadreports.refineryshipmentsbalance.RefineryShipmentsBalancePrintedFormQuery;
 import com.icicall.lukoil.superproject.application.downloadreports.tankershipments.TankerShipmentsPrintedFormBuilder;
+import com.icicall.lukoil.superproject.common.web.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary.ExportSummaryPrintedForm;
 import com.icicall.lukoil.superproject.common.web.downloadreports.exportsummary.ExportSummarySearchCriteria;
 import com.icicall.lukoil.superproject.common.web.downloadreports.masstransferact.MassTransferActPrintedForm;
@@ -41,6 +44,7 @@ public class DownloadReportService {
     TankerShipmentsPrintedFormBuilder tankerShipmentsPrintedFormBuilder;
     ProductMovementsPrintedFormBuilder productMovementsPrintedFormBuilder;
     ExportSummaryPrintedFormQuery exportSummaryPrintedFormQuery;
+    BriefRegisterShipmentDataPrintedFormQuery briefRegisterShipmentDataPrintedFormQuery;
 
     public List<PortShipmentsPrintedForm> getPortShipmentsReport(@NotNull PortShipmentsSearchCriteria searchCriteria) {
         return portShipmentsPrintedFormQuery.perform(searchCriteria);
@@ -68,5 +72,10 @@ public class DownloadReportService {
     public List<ExportSummaryPrintedForm.ExportDeal> getExportSummaryReport(
             @NotNull ExportSummarySearchCriteria searchCriteria) {
         return exportSummaryPrintedFormQuery.perform(searchCriteria);
+    }
+
+    public BriefRegisterShipmentDataPrintedForm getBriefRegisterShipmentDataReport(
+            @NotNull BriefRegisterShipmentDataSearchCriteria searchCriteria) {
+        return briefRegisterShipmentDataPrintedFormQuery.perform(searchCriteria);
     }
 }
