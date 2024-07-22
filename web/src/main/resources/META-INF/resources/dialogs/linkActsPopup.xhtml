@@ -21,12 +21,15 @@
 
                             <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
                                          value="#{linkActsPopup.routeTelegram}"
+                                         clickOnEnter="updateButton"
                                          styleClass="col s12 m6"/>
                         </div>
 
-                        <p:commandLink styleClass="btn-flat waves-effect search-button"
+                        <p:commandLink id="updateButton"
+                                       styleClass="btn-flat waves-effect search-button"
                                        title="#{portalBundle['refresh']}"
-                                       update="distributionTable"
+                                       update="distributionTable
+                                               linkButton"
                                        partialSubmit="true"
                                        action="#{linkActsPopup.update()}">
                             <i class="fa fa-refresh"/>
