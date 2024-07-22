@@ -475,7 +475,9 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         : null,
                 null,
                 operation == Operation.RECEIPT,
-                null,
+                operation == Operation.DISPATCH
+                        ? entity.getVehicleNumber()
+                        : null,
                 operation == Operation.DISPATCH
                         ? entity.getDate()
                         : null,
