@@ -224,7 +224,8 @@ public class TransshipmentActsImpl implements TransshipmentActs {
         }
 
         if (StringUtils.hasText(searchCriteria.getVehicleNumber())) {
-            condition = condition.and(TRANSSHIPMENT_ACTS.NUMBER.equalIgnoreCase(searchCriteria.getNumber().strip()));
+            condition = condition.and(
+                    TRANSSHIPMENT_ACTS.VEHICLE_NUMBER.equalIgnoreCase(searchCriteria.getVehicleNumber().strip()));
         }
 
         if (searchCriteria.getMaterialId() != null) {

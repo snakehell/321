@@ -8,6 +8,7 @@ import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
+import com.icicall.lukoil.superproject.domain.main.enums.TransportationType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
 import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
 import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
@@ -27,7 +28,6 @@ import java.time.LocalDate;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
-import static com.icicall.lukoil.superproject.common.KsssCodeConstants.ShipmentCondition.SEA;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UNKNOWN_OBJECT_CODE;
 import static java.text.MessageFormat.format;
@@ -142,7 +142,7 @@ public class TransshipmentActBuilder {
 
     private void fillTanker(TransshipmentAct entity, TransshipmentActData transshipmentActData) {
         if (entity.getOperation() == Operation.DISPATCH
-                && SEA.equals(entity.getShipmentCondition().getCode())
+                && entity.getShipmentCondition().getTransportationType() == TransportationType.WATER
                 && entity.getDate() != null) {
             Optional.ofNullable(transshipmentActData.getTankerName())
                     .map(t -> TankerSearchCriteria.builder()
@@ -157,7 +157,7 @@ public class TransshipmentActBuilder {
 
     private void fillVehicleNumber(TransshipmentAct entity, TransshipmentActData transshipmentActData) {
         if (entity.getOperation() == Operation.DISPATCH
-                && !SEA.equals(entity.getShipmentCondition().getCode())
+                && entity.getShipmentCondition().getTransportationType() != TransportationType.WATER
                 && StringUtils.hasText(transshipmentActData.getLoadingVehicleNumber())) {
             entity.setVehicleNumber(transshipmentActData.getLoadingVehicleNumber());
         }
