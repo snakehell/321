@@ -903,7 +903,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     .filter(p -> p.getLoadingOrderDate() != null && StringUtils.hasText(p.getLoadingOrderNumber()))
                     .map(p -> Pair.of(p.getLoadingOrderNumber(), p.getLoadingOrderDate()))
                     .distinct()
-                    .map(p -> buildAdditionalDocument(LOADING_ORDER, p.getFirst(), p.getSecond(), null))
+                    .map(p -> buildAdditionalDocument(LOADING_ORDER, p.getFirst(), p.getSecond(), p.getSecond()))
                     .collect(Collectors.toList());
 
             addAdditionalDocumentsToAct(modifyingAct, LOADING_ORDER, loadingOrders);

@@ -805,7 +805,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                 AdditionalDocumentDto loadingOrder = buildAdditionalDocument(LOADING_ORDER,
                         transshipmentActData.getLoadingOrderNumber(),
                         transshipmentActData.getLoadingOrderDate(),
-                        null);
+                        transshipmentActData.getLoadingOrderDate());
                 addAdditionalDocumentsToAct(entity, LOADING_ORDER, List.of(loadingOrder));
             }
         }
