@@ -1,0 +1,9 @@
+package com.icicall.lukoil.superproject.application.downloadreports.briefregistershipmentdata;
+
+import com.icicall.lukoil.superproject.common.web.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataPrintedForm;
+import com.icicall.lukoil.superproject.common.web.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataSearchCriteria;
+import lombok.NonNull;
+
+public interface BriefRegisterShipmentDataPrintedFormQuery {
+    BriefRegisterShipmentDataPrintedForm perform(@NonNull BriefRegisterShipmentDataSearchCriteria searchCriteria);
+}

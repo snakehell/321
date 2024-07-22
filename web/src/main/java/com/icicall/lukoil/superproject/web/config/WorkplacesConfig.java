@@ -330,6 +330,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Отчет "Краткий реестр данных по отгрузкам".
+     */
+    @Bean
+    public Workplace briefRegisterShipmentDataReportWorkplace() {
+        return Workplace.builder()
+                .id("reports.briefRegisterShipmentData")
+                .path("/reports/briefregistershipmentdata/briefRegisterShipmentData.xhtml")
+                .build();
+    }
+
+    /**
      * "Ограничения пользователей".
      */
     @Bean
