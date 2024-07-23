@@ -522,8 +522,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         : null,
                 operation == Operation.DISPATCH
                         ? entity.getNumber()
-                        : null,
-                null);
+                        : null);
 
         if (foundExistedActs.size() == 1) {
             TransshipmentActDto found = foundExistedActs.stream()
@@ -999,7 +998,6 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 onlyFirstTransportLeg,
                 null,
                 null,
-                null,
                 null);
     }
 
@@ -1012,8 +1010,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                                                          Boolean onlyFirstTransportLeg,
                                                          String vehicleNumber,
                                                          LocalDate actDate,
-                                                         String number,
-                                                         Boolean onlyActive) {
+                                                         String number) {
         return transshipmentActService.getActs(
                 TransshipmentActSearchCriteria.builder()
                         .number(number)
@@ -1033,7 +1030,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                         .shipmentCode(shipmentCode)
                         .onlyFirstTransportLeg(onlyFirstTransportLeg)
                         .vehicleNumber(vehicleNumber)
-                        .onlyActive(onlyActive)
+                        .onlyActive(true)
                         .build());
     }
 
