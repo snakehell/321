@@ -8,11 +8,9 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
-import static java.math.BigDecimal.ZERO;
-
 public class BigDecimalUtils {
     public static boolean isNullOrZero(BigDecimal value) {
-        return value == null || value.compareTo(ZERO) == 0;
+        return value == null || value.signum() == 0;
     }
 
     public static BigDecimal divide(BigDecimal dividend, BigDecimal divisor, int scale) {

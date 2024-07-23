@@ -941,7 +941,7 @@ public class TransshipmentActService {
                 }
 
                 while (tailActRemains.compareTo(BigDecimal.ONE) >= 0
-                        && getPositionsTotalRemains(headPositions).compareTo(BigDecimal.ZERO) > 0) {
+                        && getPositionsTotalRemains(headPositions).signum() > 0) {
 
                     for (TransshipmentActPositionDto headPosition : headPositions) {
 
@@ -1063,7 +1063,7 @@ public class TransshipmentActService {
                 // В позицию акта на хвосте с отгрузкой
                 // и max(Дата пред. плеча, Номер пред. плеча, Дата отгрузки, Номер отгрузки, Объем)
                 // добавляем [Остаток на хвосте].
-                if (tailActRemains.compareTo(BigDecimal.ZERO) > 0
+                if (tailActRemains.signum() > 0
                         && tailActRemains.compareTo(BigDecimal.ONE) < 0) {
 
                     var maxTailPositionOpt = tail.getPositions()
