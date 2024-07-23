@@ -15,6 +15,7 @@ import javax.faces.view.ViewScoped;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,10 +36,11 @@ public class BriefRegisterShipmentDataExcelExporter {
     public void downloadReport(BriefRegisterShipmentDataPrintedForm briefRegisterShipmentDataPrintedForm,
                                YearMonth since,
                                YearMonth till) throws IOException {
+        DateTimeFormatter dateTimeFormatter = DateUtils.getDateFormatter(DateUtils.DatePattern.MONTH_YEAR_WITH_POINT);
         Map<String, Object> data = new HashMap<>();
         data.put("report", briefRegisterShipmentDataPrintedForm);
-        data.put("since", since);
-        data.put("till", till);
+        data.put("since", dateTimeFormatter.format(since));
+        data.put("till", dateTimeFormatter.format(till));
 
         ExcelProcessor excelProcessor = new ExcelProcessor(BRIEF_REGISTER_SHIPMENT_DATA_TEMPLATE_PATH);
         byte[] excelContent = excelProcessor.process(data);

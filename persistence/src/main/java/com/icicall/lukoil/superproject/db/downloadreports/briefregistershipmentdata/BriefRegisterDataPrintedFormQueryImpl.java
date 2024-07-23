@@ -1,6 +1,7 @@
 package com.icicall.lukoil.superproject.db.downloadreports.briefregistershipmentdata;
 
 import com.icicall.lukoil.superproject.application.downloadreports.briefregistershipmentdata.BriefRegisterShipmentDataPrintedFormQuery;
+import com.icicall.lukoil.superproject.common.utils.DateUtils;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.downloadreports.briefregistershipmentdata.BriefRegisterPipeShipmentDataPrintedForm;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -247,10 +249,11 @@ public class BriefRegisterDataPrintedFormQueryImpl implements BriefRegisterShipm
             BigDecimal volumeTon = Optional.ofNullable(record.get(TRANSSHIPMENT_ACTS.VALUE))
                     .map(v -> v.multiply(getConversionRate(uomCode, TON)))
                     .orElse(BigDecimal.ZERO);
+            Date shipmentDate = DateUtils.convertToDate(record.get(TRANSSHIPMENT_ACTS.DATE));
 
             if (record.get(SHIPMENT_CONDITIONS.TRANSPORTATION_TYPE).equals(WATER.name())) {
                 waterShipmentDataPrintedForms.add(BriefRegisterWaterShipmentDataPrintedForm.builder()
-                        .shipmentDate(record.get(TRANSSHIPMENT_ACTS.DATE))
+                        .shipmentDate(shipmentDate)
                         .routeNode(record.get(ROUTE_NODES.NAME))
                         .unloadPoint(record.get(DESTINATION))
                         .tanker(record.get(TANKER_NAME_RU))
@@ -264,7 +267,7 @@ public class BriefRegisterDataPrintedFormQueryImpl implements BriefRegisterShipm
                         .build());
             } else {
                 pipeShipmentDataPrintedForms.add(BriefRegisterPipeShipmentDataPrintedForm.builder()
-                        .shipmentDate(record.get(TRANSSHIPMENT_ACTS.DATE))
+                        .shipmentDate(shipmentDate)
                         .routeNode(record.get(ROUTE_NODES.NAME))
                         .counterparty(record.get(COUNTERPARTIES_NAME))
                         .volumeTon(volumeTon)
