@@ -121,7 +121,8 @@ public final class DateUtils {
         DAY_MONTH("dd.MM"),
         MONTH_YEAR("MM-yyyy"),
         MONTH_YEAR_FULL("LLLL yyyy"),
-        MONTH_YEAR_FULL_WITH_UNDERSCORE("LLLL_yyyy");
+        MONTH_YEAR_FULL_WITH_UNDERSCORE("LLLL_yyyy"),
+        MONTH_YEAR_WITH_POINT("MM.yyyy");
 
         String pattern;
     }

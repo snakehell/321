@@ -4,7 +4,7 @@ import lombok.Builder;
 import lombok.Value;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.Date;
 
 /**
  * Excel отчет из РМ "Краткий реестр данных по отгрузкам" (условие отгрузки: морской транспорт и водный транспорт).
@@ -16,7 +16,7 @@ public class BriefRegisterWaterShipmentDataPrintedForm {
     /**
      * Дата документа.
      */
-    LocalDate shipmentDate;
+    Date shipmentDate;
 
     /**
      * Узел операции.
