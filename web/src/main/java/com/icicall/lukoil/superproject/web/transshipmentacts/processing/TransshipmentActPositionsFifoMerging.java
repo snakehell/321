@@ -66,6 +66,7 @@ import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NOT_ENOUGH_VOLUME_BY_CCD;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.NO_NOMINATION_FOR_CARGO_INSPECTION;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.REQUIRED_FIELD;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.TRANSSHIPMENT_ACTS_UPDATES_DISABLED;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT;
 import static java.text.MessageFormat.format;
 
@@ -266,6 +267,7 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
         TransshipmentActSaved saved = new TransshipmentActSaved(entity);
         saved.setAction(Action.UPDATE);
         Status.Builder<TransshipmentActDto> status = saved.getImportStatusBuilder();
+        final boolean enabledUpdates = transshipmentActData.isEnabledUpdates(Operation.DISPATCH);
 
         BigDecimal loadingAmount = remainAmount.getValue();
 
@@ -278,6 +280,12 @@ public class TransshipmentActPositionsFifoMerging implements TransshipmentActDat
                             entity.getNumber(),
                             entity.getDate(),
                             entity.getId()));
+            uploadAct.failed(transshipmentActData.getDto().getId());
+            saved.addPosition(TransshipmentActPositionSaved.empty());
+            remainAmount.setContinueSelection(false);
+        } else if (!enabledUpdates) {
+            status.addValidationError(Fields.loadingActNumber,
+                    filesImporterMessagesBundle.getString(TRANSSHIPMENT_ACTS_UPDATES_DISABLED));
             uploadAct.failed(transshipmentActData.getDto().getId());
             saved.addPosition(TransshipmentActPositionSaved.empty());
             remainAmount.setContinueSelection(false);

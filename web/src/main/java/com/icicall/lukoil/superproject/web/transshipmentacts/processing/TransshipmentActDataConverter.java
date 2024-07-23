@@ -83,7 +83,7 @@ public class TransshipmentActDataConverter {
                                             Cache<String, RouteNodeDto> ports,
                                             Cache<String, RouteNodeDto> routeNodes,
                                             Cache<String, MaterialTechnicalResourceNodeDto> materials) {
-        boolean enabledFifo = Boolean.parseBoolean(dto.getEnabledFifo());
+        boolean enabledFifo = extractBoolean(dto.getEnabledFifo(), false);
 
         boolean strictSelectionFailed = !enabledFifo
                 && StringUtils.isBlank(dto.getVehicleNumber())
@@ -132,8 +132,7 @@ public class TransshipmentActDataConverter {
                                 .shippingDocumentNumber(dto.getWaybillNumber())
                                 .vehicleNumber(dto.getVehicleNumber())
                                 .shipmentConditionId(shipmentConditionFilter)
-                                .drainVolumeExist(StringUtils.isBlank(dto.getWaybillNumber()))
-                                .drainDate(StringUtils.isBlank(dto.getWaybillNumber())
+                                .shipmentDateTill(StringUtils.isBlank(dto.getWaybillNumber())
                                         ? drainActDate
                                         : null)
                                 .customsCargoDeclaration(StringUtils.isBlank(dto.getWaybillNumber())
@@ -178,6 +177,10 @@ public class TransshipmentActDataConverter {
 
         String tankerName = extractTankerName(dto);
 
+        boolean enabledDrainActUpdates = extractBoolean(dto.getEnabledDrainActUpdates(), true);
+        boolean enabledLoadingActUpdates = extractBoolean(dto.getEnabledLoadingActUpdates(), true);
+        boolean enabledFullDrain = extractBoolean(dto.getEnabledFullDrain(), false);
+
         return TransshipmentActData.builder()
                 .dto(dto)
                 .enabledFifo(enabledFifo)
@@ -190,6 +193,8 @@ public class TransshipmentActDataConverter {
                 .drainActNumber(drainActNumber)
                 .drainActAmount(drainActAmount.orElse(null))
                 .drainShipmentCondition(drainShipmentCondition.orElse(null))
+                .enabledDrainActUpdates(enabledDrainActUpdates)
+                .enabledFullDrain(enabledFullDrain)
                 .loadingActDate(loadingActDate)
                 .loadingActNumber(loadingActNumber)
                 .loadingActAmount(loadingActAmount.orElse(null))
@@ -199,6 +204,7 @@ public class TransshipmentActDataConverter {
                 .loadingDestinationPointCode(dto.getDestinationPortCode())
                 .loadingDestinationPoint(loadingDestinationPoint.orElse(null))
                 .loadingMaterial(loadingMaterial.orElse(null))
+                .enabledLoadingActUpdates(enabledLoadingActUpdates)
                 .cargoManifestStampDate(cargoManifestStampDate)
                 .loadingOrderDate(loadingOrderDate)
                 .loadingOrderNumber(loadingOrderNumber)
@@ -245,5 +251,12 @@ public class TransshipmentActDataConverter {
             consignmentNumber = consignmentNumber.substring(0, idx);
         }
         return strip(consignmentNumber);
+    }
+
+    private boolean extractBoolean(String value, boolean defaultValue) {
+        return Optional.ofNullable(value)
+                .map(StringUtils::strip)
+                .map(Boolean::parseBoolean)
+                .orElse(defaultValue);
     }
 }

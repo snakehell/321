@@ -34,4 +34,5 @@ public final class MessageKeys {
     public static final String THERE_IS_NO_NOMINATION_FOR_TANKER = "thereIsNoNominationForTanker";
     public static final String UNKNOWN_PORT = "unknownPort";
     public static final String UNKNOWN_VEHICLE_NUMBER = "unknownVehicleNumber";
+    public static final String TRANSSHIPMENT_ACTS_UPDATES_DISABLED = "transshipmentActsUpdatesDisabled";
 }

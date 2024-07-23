@@ -88,6 +88,7 @@ import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.SPLIT_SHIPMENTS_IN_DIFFERENT_RECEIPTS;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.THERE_IS_NO_NOMINATION_FOR_TANKER;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.TOO_MANY_TRANSSHIPMENT_ACTS_FOR_CAR;
+import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.TRANSSHIPMENT_ACTS_UPDATES_DISABLED;
 import static com.icicall.lukoil.superproject.upload.files.importer.MessageKeys.UPDATE_ALREADY_EXISTED_TRANSSHIPMENT_ACT;
 import static java.text.MessageFormat.format;
 import static java.util.stream.Collectors.groupingBy;
@@ -253,7 +254,7 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
             return null;
         }
 
-        final UomDto uom = transshipmentActData.getUom();
+        final UomDto uom = transshipmentActData.getUom(uploadAct.getOperation());
         final UomDto tonUom = transshipmentActData.getTonUom();
         final ShipmentConditionDto shipmentCondition = transshipmentActData.getShipmentCondition();
         final BigDecimal conversionRate = UomUtils.getConversionRate(uom.getCode(), tonUom.getCode());
@@ -501,6 +502,8 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
         processingPosition.setPositionAmount(positionAmount);
         processingPosition.setTonUom(tonUom);
 
+        final boolean enabledUpdates = transshipmentActData.isEnabledUpdates(operation);
+
         Collection<TransshipmentActDto> foundExistedActs = findExistedActs(entity.getOperation(),
                 shipment.getCode(),
                 operation == Operation.DISPATCH
@@ -603,14 +606,21 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                 if (foundPosition.isPresent()) {
                     TransshipmentActPositionDto fp = foundPosition.get();
 
-                    if (foundActApproved) {
-                        String messageDetails = String.format("%s %s от %s ",
-                                filesImporterMessagesBundle.getString("waybillNumber"),
-                                transshipmentActData.getDto().getWaybillNumber(),
-                                transshipmentActData.getDto().getShipmentDate());
-                        String message = format(
-                                filesImporterMessagesBundle.getString(PERIOD_CLOSED_FOR_CHANGES),
-                                messageDetails);
+                    if (foundActApproved || !enabledUpdates) {
+                        String message;
+
+                        if (!enabledUpdates) {
+                            message = filesImporterMessagesBundle.getString(TRANSSHIPMENT_ACTS_UPDATES_DISABLED);
+                        } else {
+                            String messageDetails = String.format("%s %s от %s ",
+                                    filesImporterMessagesBundle.getString("waybillNumber"),
+                                    transshipmentActData.getDto().getWaybillNumber(),
+                                    transshipmentActData.getDto().getShipmentDate());
+                            message = format(
+                                    filesImporterMessagesBundle.getString(PERIOD_CLOSED_FOR_CHANGES),
+                                    messageDetails);
+                        }
+
                         if (isSamePositions(fp, processingPosition)) {
                             status.addInfo(message);
                             saved.setAction(null);
@@ -668,6 +678,16 @@ public class TransshipmentActPositionsMerging implements TransshipmentActDataMer
                     String messageDetails = formMessageDetails(transshipmentActData, shipment);
                     status.addValidationError("actNumber", format(
                             filesImporterMessagesBundle.getString(PERIOD_CLOSED_FOR_CHANGES), messageDetails));
+                    uploadAct.failed(transshipmentActData.getDto().getId());
+                    saved.addPosition(new TransshipmentActPositionSaved(position,
+                            processingPosition.getCustomsCargoDeclaration(),
+                            processingPosition.getContainerNumber(),
+                            null,
+                            processingPosition.getPositionAmount()));
+                    return null;
+                } else if (!enabledUpdates) {
+                    status.addValidationError("actNumber",
+                            filesImporterMessagesBundle.getString(TRANSSHIPMENT_ACTS_UPDATES_DISABLED));
                     uploadAct.failed(transshipmentActData.getDto().getId());
                     saved.addPosition(new TransshipmentActPositionSaved(position,
                             processingPosition.getCustomsCargoDeclaration(),
