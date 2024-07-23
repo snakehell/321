@@ -234,7 +234,7 @@ public class TransportationOrderMultiplePlacementPopup implements Serializable {
         selectedSignatory = null;
 
         val signatoriesSearchCriteria = ResponsiblePersonsSearchCriteria.builder()
-                .printedFormAuthorities(List.of(PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY))
+                .printedFormAuthority(PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY)
                 .build();
 
         //ищем подписантов

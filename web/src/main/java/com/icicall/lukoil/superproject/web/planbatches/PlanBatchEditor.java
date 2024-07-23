@@ -488,7 +488,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         transportationOrderSignatories.clear();
 
         val searchCriteria = ResponsiblePersonsSearchCriteria.builder()
-                .printedFormAuthorities(List.of(PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY))
+                .printedFormAuthority(PrintedFormAuthority.TRANSPORTATION_ORDER_SIGNATORY)
                 .build();
 
         transportationOrderSignatories = responsiblePersonsService.getAll(searchCriteria);
@@ -555,7 +555,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         refineryConfirmationSignatories.clear();
 
         val searchCriteria = ResponsiblePersonsSearchCriteria.builder()
-                .printedFormAuthorities(List.of(PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY))
+                .printedFormAuthority(PrintedFormAuthority.REFINERY_CONFIRMATION_SIGNATORY)
                 .build();
 
         refineryConfirmationSignatories = responsiblePersonsService.getAll(searchCriteria);

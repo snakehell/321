@@ -55,14 +55,14 @@ public class ExportSummaryReportManager {
     @PostConstruct
     private void prepare() {
         responsibles.addAll(responsiblePersonsService.getAll(ResponsiblePersonsSearchCriteria.builder()
-                .printedFormAuthorities(List.of(PrintedFormAuthority.EXPORT_SUMMARY_RESPONSIBLE))
+                .printedFormAuthority(PrintedFormAuthority.EXPORT_SUMMARY_RESPONSIBLE)
                 .build()));
         if (!responsibles.contains(filters.getResponsible())) {
             filters.setResponsible(null);
         }
 
         executives.addAll(responsiblePersonsService.getAll(ResponsiblePersonsSearchCriteria.builder()
-                .printedFormAuthorities(List.of(PrintedFormAuthority.EXPORT_SUMMARY_EXECUTIVE))
+                .printedFormAuthority(PrintedFormAuthority.EXPORT_SUMMARY_EXECUTIVE)
                 .build()));
 
         if (!executives.contains(filters.getExecutive())) {
