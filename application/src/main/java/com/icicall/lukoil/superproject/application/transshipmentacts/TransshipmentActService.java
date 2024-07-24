@@ -144,6 +144,14 @@ public class TransshipmentActService {
         return mapper.mapToDto(transshipmentActs.get(id));
     }
 
+    //TODO: refactor saving + validation???
+    @Transactional
+    public void saveActsChain(@NonNull Collection<TransshipmentActDto> receipts,
+                              @NonNull Collection<TransshipmentActDto> dispatches) {
+        receipts.forEach(a -> save(mapper.mapToEntity(a), Collections.emptySet()));
+        dispatches.forEach(a -> save(mapper.mapToEntity(a), Collections.emptySet()));
+    }
+
     @Transactional
     public TransshipmentAct save(TransshipmentAct transshipmentAct) {
         return save(transshipmentAct, Collections.emptySet());

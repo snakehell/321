@@ -1,10 +1,10 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import com.icicall.lukoil.superproject.common.web.utils.ObjectUtils;
-import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,14 +28,14 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TransshipmentActsDataHolder {
-    final Set<TransshipmentAct> acts = new HashSet<>();
+    final Set<TransshipmentActDto> acts = new HashSet<>();
     final Map<UUID, ProcessingTransshipment> shipmentAllocations = new HashMap<>();
 
     @Getter
     @Setter
     boolean actsMatchInspectorPermissions = true;
 
-    public void addAct(TransshipmentAct transshipmentAct) {
+    public void addAct(TransshipmentActDto transshipmentAct) {
         if (transshipmentAct != null) {
             acts.removeIf(a -> Objects.equals(a.getId(), transshipmentAct.getId()));
             acts.add(transshipmentAct);
@@ -46,11 +46,11 @@ public class TransshipmentActsDataHolder {
         acts.clear();
     }
 
-    Collection<TransshipmentAct> getActs() {
+    Collection<TransshipmentActDto> getActs() {
         return new ArrayList<>(acts);
     }
 
-    Optional<TransshipmentAct> findAct(@NonNull UUID actId) {
+    Optional<TransshipmentActDto> findAct(@NonNull UUID actId) {
         if (CollectionUtils.isEmpty(acts)) {
             return Optional.empty();
         }
@@ -63,29 +63,29 @@ public class TransshipmentActsDataHolder {
         return acts.isEmpty();
     }
 
-    BigDecimal getFreeShipmentAmount(@NonNull Shipment shipment, @NonNull Operation operation) {
+    BigDecimal getFreeShipmentAmount(@NonNull ShipmentDto shipment, @NonNull Operation operation) {
         return findProcessingTransshipment(shipment)
                 .getFreeVolume(operation);
     }
 
-    void setupAvailableShipmentAmount(@NonNull Shipment shipment, BigDecimal amount) {
+    void setupAvailableShipmentAmount(@NonNull ShipmentDto shipment, BigDecimal amount) {
         findProcessingTransshipment(shipment)
                 .setAmount(amount);
     }
 
-    void writeOffShipmentAmount(Shipment shipment,
-                                TransshipmentAct act,
-                                TransshipmentActPosition position,
+    void writeOffShipmentAmount(ShipmentDto shipment,
+                                TransshipmentActDto act,
+                                TransshipmentActPositionDto position,
                                 BigDecimal amount) {
         ProcessingTransshipment processingTransshipment = findProcessingTransshipment(shipment);
         processingTransshipment.writeOffShipmentAmount(act, position, amount);
     }
 
-    private ProcessingTransshipment findProcessingTransshipment(Shipment shipment) {
+    private ProcessingTransshipment findProcessingTransshipment(ShipmentDto shipment) {
         return shipmentAllocations.computeIfAbsent(shipment.getId(), k -> new ProcessingTransshipment(shipment));
     }
 
-    boolean isProcessed(@NonNull Shipment shipment, @NonNull Operation operation, @NonNull UUID excludeActId) {
+    boolean isProcessed(@NonNull ShipmentDto shipment, @NonNull Operation operation, @NonNull UUID excludeActId) {
         ProcessingTransshipment processingTransshipment = shipmentAllocations.get(shipment.getId());
 
         return processingTransshipment != null && processingTransshipment.containAnyActs(operation, excludeActId);
@@ -93,13 +93,13 @@ public class TransshipmentActsDataHolder {
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static class ProcessingTransshipment {
-        final Shipment shipment;
+        final ShipmentDto shipment;
         BigDecimal amount;
         final Collection<ProcessingTransshipmentAct> acts = new ArrayList<>();
 
         BigDecimal getFreeVolume(Operation operation) {
             BigDecimal availableAmount = operation == Operation.RECEIPT
-                    ? ObjectUtils.extractField(shipment, Shipment::getWeight, BigDecimal.ZERO)
+                    ? ObjectUtils.extractField(shipment, ShipmentDto::getWeight, BigDecimal.ZERO)
                     : amount;
 
             if (availableAmount == null) {
@@ -112,8 +112,8 @@ public class TransshipmentActsDataHolder {
                     .reduce(availableAmount, BigDecimal::subtract);
         }
 
-        void writeOffShipmentAmount(TransshipmentAct act,
-                                    TransshipmentActPosition position,
+        void writeOffShipmentAmount(TransshipmentActDto act,
+                                    TransshipmentActPositionDto position,
                                     BigDecimal amount) {
             ProcessingTransshipmentAct found = acts.stream()
                     .filter(a -> Objects.equals(a.getActId(), act.getId()) && Objects.equals(a.getPositionId(),
@@ -148,7 +148,7 @@ public class TransshipmentActsDataHolder {
         @Setter
         BigDecimal amount;
 
-        ProcessingTransshipmentAct(TransshipmentAct act, TransshipmentActPosition position) {
+        ProcessingTransshipmentAct(TransshipmentActDto act, TransshipmentActPositionDto position) {
             this.actId = act.getId();
             this.operation = act.getOperation();
             this.positionId = position.getId();

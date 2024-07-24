@@ -126,6 +126,12 @@ public class TankerService {
         return tankers.find(searchCriteria);
     }
 
+    //TODO: refactor
+    public Optional<TankerDto> findDto(TankerSearchCriteria searchCriteria) {
+        return tankers.find(searchCriteria)
+                .map(mapper::mapToDto);
+    }
+
     public boolean isIntegrationRequestResponseProcessable(IntegrationRequest integrationRequest,
                                                            IntegrationRequestResponse response) {
         return integrationResponseProcessableCheckQuery.perform(

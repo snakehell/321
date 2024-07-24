@@ -1,8 +1,8 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
-import com.icicall.lukoil.superproject.domain.main.inventories.InventoryPosition;
-import com.icicall.lukoil.superproject.domain.main.shipments.Shipment;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentActPosition;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActPositionDto;
+import com.icicall.lukoil.superproject.common.web.inventories.InventoryPositionDto;
+import com.icicall.lukoil.superproject.common.web.shipments.ShipmentDto;
 import lombok.Value;
 
 import java.time.LocalDate;
@@ -20,7 +20,7 @@ public class PreprocessedPositionWrapper implements Comparable<PreprocessedPosit
     /**
      * Позиция акта.
      */
-    TransshipmentActPosition position;
+    TransshipmentActPositionDto position;
 
     /**
      * Индикатор основания формирования.
@@ -31,12 +31,12 @@ public class PreprocessedPositionWrapper implements Comparable<PreprocessedPosit
      */
     boolean basedOnSurplus;
 
-    public PreprocessedPositionWrapper(TransshipmentActPosition position, boolean basedOnSurplus) {
+    public PreprocessedPositionWrapper(TransshipmentActPositionDto position, boolean basedOnSurplus) {
         this.position = position;
         this.basedOnSurplus = basedOnSurplus;
     }
 
-    public PreprocessedPositionWrapper(TransshipmentActPosition position) {
+    public PreprocessedPositionWrapper(TransshipmentActPositionDto position) {
         this(position, false);
     }
 
@@ -46,12 +46,13 @@ public class PreprocessedPositionWrapper implements Comparable<PreprocessedPosit
                 .compare(this.position, o.position);
     }
 
-    private static Comparator<TransshipmentActPosition> getPositionFifoComparator() {
-        return Comparator.<TransshipmentActPosition, LocalDate>comparing(p -> p.getPreviousTransshipmentAct().getDate())
+    private static Comparator<TransshipmentActPositionDto> getPositionFifoComparator() {
+        return Comparator.<TransshipmentActPositionDto, LocalDate>comparing(
+                p -> p.getPreviousTransshipmentAct().getDate())
                 .thenComparing(p -> p.getPreviousTransshipmentAct().getNumber())
-                .thenComparing(p -> extractField(p.getShipment(), Shipment::getVehicleNumber),
+                .thenComparing(p -> extractField(p.getShipment(), ShipmentDto::getVehicleNumber),
                         Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(p -> extractField(p.getInventoryPositionSurplus(),
-                        InventoryPosition::getNumber), Comparator.nullsLast(Comparator.naturalOrder()));
+                        InventoryPositionDto::getNumber), Comparator.nullsLast(Comparator.naturalOrder()));
     }
 }

@@ -1,13 +1,13 @@
 package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
 import lombok.Value;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation.DISPATCH;
-import static com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation.RECEIPT;
+import static com.icicall.lukoil.superproject.common.web.cargomovement.Operation.DISPATCH;
+import static com.icicall.lukoil.superproject.common.web.cargomovement.Operation.RECEIPT;
 
 @Value
 class UploadActGroupKey {

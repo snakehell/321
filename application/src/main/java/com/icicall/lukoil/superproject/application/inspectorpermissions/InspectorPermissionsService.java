@@ -1,12 +1,12 @@
 package com.icicall.lukoil.superproject.application.inspectorpermissions;
 
 import com.icicall.lukoil.superproject.application.common.RequestResult;
+import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionActSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionDto;
 import com.icicall.lukoil.superproject.common.web.inspectorpermissions.InspectorPermissionsSearchCriteria;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
-import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -64,7 +64,7 @@ public class InspectorPermissionsService {
                 extractField(act.getDestinationPoint(), RouteNodeDto::getId),
                 act.getDate(),
                 act.getMaterial().getId(),
-                CargoType.valueOf(act.getCargoType().name()),
+                act.getCargoType(),
                 producersId,
                 shipmentsId,
                 userCompanyId);
@@ -81,7 +81,7 @@ public class InspectorPermissionsService {
                 .portId(portId)
                 .date(date)
                 .productId(productId)
-                .cargoType(com.icicall.lukoil.superproject.common.web.cargomovement.CargoType.valueOf(cargoType.name()))
+                .cargoType(cargoType)
                 .producersId(producersId)
                 .shipmentsId(shipmentsId)
                 .userCompanyId(userCompanyId)

@@ -2,19 +2,18 @@ package com.icicall.lukoil.superproject.web.transshipmentacts.processing;
 
 import com.icicall.ideal.integrator.importer.api.Status.Builder;
 import com.icicall.lukoil.superproject.application.tankers.TankerService;
-import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypes;
+import com.icicall.lukoil.superproject.application.transshipmentacttypes.TransshipmentActTypeService;
 import com.icicall.lukoil.superproject.common.tankers.TankerSearchCriteria;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto;
 import com.icicall.lukoil.superproject.common.uploads.filescontent.transshipment.TransshipmentActUploadDto.Fields;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ActionType;
+import com.icicall.lukoil.superproject.common.web.cargomovement.Operation;
+import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActDto;
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeSearchCriteria;
+import com.icicall.lukoil.superproject.common.web.enums.TransportationType;
+import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
 import com.icicall.lukoil.superproject.common.web.shipmentconditions.ShipmentConditionDto;
-import com.icicall.lukoil.superproject.domain.main.enums.TransportationType;
-import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
-import com.icicall.lukoil.superproject.domain.main.shipmentconditions.ShipmentCondition;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.Operation;
-import com.icicall.lukoil.superproject.domain.main.transshipmentacts.TransshipmentAct;
-import com.icicall.lukoil.superproject.domain.main.uoms.Uom;
+import com.icicall.lukoil.superproject.common.web.uoms.UomDto;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.TransshipmentActData.EntityField;
 import com.icicall.lukoil.superproject.web.transshipmentacts.processing.UploadAct.TransshipmentActSaved;
 import lombok.AccessLevel;
@@ -45,16 +44,16 @@ public class TransshipmentActBuilder {
     //TODO: move to web
     ResourceBundle filesImporterMessagesBundle;
     TankerService tankerService;
-    TransshipmentActTypes transshipmentActTypes;
+    TransshipmentActTypeService transshipmentActTypeService;
 
     public TransshipmentActSaved merge(UploadAct uploadAct, TransshipmentActData transshipmentActData) {
         if (transshipmentActData == null) {
             throw new IllegalStateException("Empty uploads");
         }
 
-        TransshipmentAct entity = uploadAct.create();
+        TransshipmentActDto entity = uploadAct.create();
         final TransshipmentActSaved actSaved = new TransshipmentActSaved(entity);
-        Builder<TransshipmentAct> status = actSaved.getImportStatusBuilder();
+        Builder<TransshipmentActDto> status = actSaved.getImportStatusBuilder();
 
         if (!transshipmentActData.isEnabledFifo() && transshipmentActData.getShipments().isEmpty()) {
             String messageDetails = String.format("№%s, %s %s от %s",
@@ -84,7 +83,7 @@ public class TransshipmentActBuilder {
             entity.setDeliveryDate(date);
         }
 
-        EntityField<ShipmentCondition> actShipmentCondition =
+        EntityField<ShipmentConditionDto> actShipmentCondition =
                 transshipmentActData.getActShipmentCondition(entity.getOperation());
         if (actShipmentCondition.isEmpty()) {
             status.addValidationError(
@@ -97,18 +96,18 @@ public class TransshipmentActBuilder {
         fillTanker(entity, transshipmentActData);
         fillVehicleNumber(entity, transshipmentActData);
 
-        final Uom uom = transshipmentActData.getUom();
+        final UomDto uom = transshipmentActData.getUom();
         if (uom == null) {
             status.addValidationError(Fields.uomCode, filesImporterMessagesBundle.getString(REQUIRED_FIELD));
         }
 
-        final ShipmentCondition shipmentCondition = transshipmentActData.getShipmentCondition();
+        final ShipmentConditionDto shipmentCondition = transshipmentActData.getShipmentCondition();
         if (shipmentCondition == null) {
             status.addValidationError(Fields.shipmentConditionCode,
                     filesImporterMessagesBundle.getString(REQUIRED_FIELD));
         }
 
-        EntityField<RouteNode> transshipmentPoint =
+        EntityField<RouteNodeDto> transshipmentPoint =
                 transshipmentActData.getActTransshipmentPoint(entity.getOperation());
         if (transshipmentPoint.isEmpty()) {
             status.addValidationError(
@@ -117,7 +116,7 @@ public class TransshipmentActBuilder {
             entity.setTransshipmentPoint(transshipmentPoint.getValue());
         }
 
-        RouteNode destinationPoint = transshipmentActData.getActDestinationPoint(entity.getOperation());
+        RouteNodeDto destinationPoint = transshipmentActData.getActDestinationPoint(entity.getOperation());
         if (destinationPoint == null
                 && transshipmentActData.getLoadingDestinationPointCode() != null
                 && entity.getOperation() == Operation.DISPATCH
@@ -133,13 +132,13 @@ public class TransshipmentActBuilder {
         return actSaved;
     }
 
-    private void fillTransshipmentActType(TransshipmentAct entity,
-                                          Builder<TransshipmentAct> status) {
+    private void fillTransshipmentActType(TransshipmentActDto entity,
+                                          Builder<TransshipmentActDto> status) {
         if (entity.getShipmentCondition() == null) {
             return;
         }
 
-        ShipmentCondition shipmentCondition = entity.getShipmentCondition();
+        ShipmentConditionDto shipmentCondition = entity.getShipmentCondition();
 
         val shipmentConditionFilter = ShipmentConditionDto.builder()
                 .id(shipmentCondition.getId())
@@ -156,7 +155,7 @@ public class TransshipmentActBuilder {
                 .outside(false)
                 .build();
 
-        val foundTransshipmentActType = transshipmentActTypes.find(searchCriteria);
+        val foundTransshipmentActType = transshipmentActTypeService.find(searchCriteria);
         if (foundTransshipmentActType.isPresent()) {
             entity.setActType(foundTransshipmentActType.get());
         } else {
@@ -168,7 +167,7 @@ public class TransshipmentActBuilder {
         }
     }
 
-    private void fillTanker(TransshipmentAct entity, TransshipmentActData transshipmentActData) {
+    private void fillTanker(TransshipmentActDto entity, TransshipmentActData transshipmentActData) {
         if (entity.getOperation() == Operation.DISPATCH
                 && entity.getShipmentCondition().getTransportationType() == TransportationType.WATER
                 && entity.getDate() != null) {
@@ -178,12 +177,12 @@ public class TransshipmentActBuilder {
                             .tankerNameSearchDate(entity.getDate())
                             .searchByActiveName(false)
                             .build())
-                    .flatMap(tankerService::find)
+                    .flatMap(tankerService::findDto)
                     .ifPresent(entity::setTanker);
         }
     }
 
-    private void fillVehicleNumber(TransshipmentAct entity, TransshipmentActData transshipmentActData) {
+    private void fillVehicleNumber(TransshipmentActDto entity, TransshipmentActData transshipmentActData) {
         if (entity.getOperation() == Operation.DISPATCH
                 && entity.getShipmentCondition().getTransportationType() != TransportationType.WATER
                 && StringUtils.hasText(transshipmentActData.getLoadingVehicleNumber())) {
