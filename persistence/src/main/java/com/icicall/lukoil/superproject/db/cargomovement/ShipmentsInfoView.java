@@ -243,6 +243,10 @@ class ShipmentsInfoView {
             condition = condition.and(SHIPMENTS.CONTRACT_NUMBER.likeIgnoreCase(pattern));
         }
 
+        if (searchCriteria.getTanker() != null) {
+            condition = condition.and(SHIPMENTS.TANKER_ID.eq(searchCriteria.getTanker().getId()));
+        }
+
         return condition;
     }
 
