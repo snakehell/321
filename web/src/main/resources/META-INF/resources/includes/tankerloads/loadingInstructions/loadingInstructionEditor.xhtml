@@ -49,12 +49,16 @@
                                          update="instructionBuyer"
                                          partialSubmit="true"/>
 
+                        <i:datepicker label="#{loadingInstructionsBundle['charterPartyDate']}"
+                                      value="#{loadingInstruction.charterPartyDate}"
+                                      styleClass="col s12 m3"/>
+
                         <div class="number-switcher">
                             <i:switcher id="numerationSwitcher"
                                         value="#{loadingInstructionEditor.enableRepeatNumeration}"
                                         labelOff="#{loadingInstructionsBundle['incrementNumeration']}"
                                         labelOn="#{loadingInstructionsBundle['repeatNumeration']}"
-                                        styleClass="col s12 m6"/>
+                                        styleClass="col s12 m3"/>
                         </div>
                     </div>
 

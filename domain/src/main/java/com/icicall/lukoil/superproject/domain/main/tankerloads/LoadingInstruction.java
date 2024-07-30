@@ -73,6 +73,12 @@ public class LoadingInstruction {
     LocalDate creationDate;
 
     /**
+     * Дата чартера.
+     */
+    @Column(name = "charter_party_date")
+    LocalDate charterPartyDate;
+
+    /**
      * Сорт нефти.
      */
     @ManyToOne
