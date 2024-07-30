@@ -214,6 +214,10 @@ class ShipmentsInfoView {
             condition = condition.and(SHIPMENTS.CCD.likeIgnoreCase(customsCargoDeclarationTemplate));
         }
 
+        if (searchCriteria.getOperationPoint() != null) {
+            condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.eq(searchCriteria.getOperationPoint().getId()));
+        }
+
         if (searchCriteria.getDeparturePoint() != null) {
             condition = condition.and(SHIPMENTS.DEPARTURE_STATION_ID.eq(searchCriteria.getDeparturePoint().getId()));
         }
