@@ -140,6 +140,9 @@ public class Counterparty {
     @ToString.Include
     boolean active;
 
+    /**
+     * Список ролей контрагента.
+     */
     @ElementCollection
     @CollectionTable(name = "counterparty_roles",
             joinColumns = @JoinColumn(name = "counterparty_id"))
