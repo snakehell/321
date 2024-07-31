@@ -114,11 +114,11 @@ import com.icicall.lukoil.superproject.web.utils.ConsigneeNamingHelper;
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Builder;
-import lombok.Data;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.Value;
 import lombok.experimental.FieldDefaults;
 import lombok.val;
 import org.omnifaces.util.Ajax;
@@ -1411,7 +1411,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
 
         if (planBatch.getId() != null) {
             planBatchService.getParents(planBatch.getId())
-                    .forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchWithQuantity(p, RelationType.PARENT)));
+                    .forEach(p -> relatedPlanBatches.add(
+                            new RelatedPlanBatchWithQuantity(null, p, RelationType.PARENT)));
 
             planBatch.getChildPlanBatches()
                     .forEach(p -> relatedPlanBatches.add(
@@ -2331,7 +2332,7 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        relatedPlanBatches.add(new RelatedPlanBatchWithQuantity(chosenPlanBatch, RelationType.CHILD));
+        relatedPlanBatches.add(new RelatedPlanBatchWithQuantity(null, chosenPlanBatch, RelationType.CHILD));
     }
 
     public void removeRelatedPlanBatch(@NonNull RelatedPlanBatchWithQuantity relatedPlanBatch) {
@@ -2370,7 +2371,8 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
             return;
         }
 
-        agentPlanBatches.forEach(p -> relatedPlanBatches.add(new RelatedPlanBatchWithQuantity(p, RelationType.CHILD)));
+        agentPlanBatches.forEach(p -> relatedPlanBatches.add(
+                new RelatedPlanBatchWithQuantity(null, p, RelationType.CHILD)));
     }
 
     private boolean isSumChildPlanBatchesValid() {
@@ -2983,24 +2985,13 @@ public class PlanBatchEditor implements EditorController<PlanBatchDto> {
         BigDecimal volume;
     }
 
-    @Data
+    @Value
     @Getter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class RelatedPlanBatchWithQuantity implements Serializable {
         UUID id;
         PlanBatchDto planBatch;
         RelationType relationType;
-
-        private RelatedPlanBatchWithQuantity(PlanBatchDto planBatch, RelationType relationType) {
-            this.planBatch = planBatch;
-            this.relationType = relationType;
-        }
-
-        private RelatedPlanBatchWithQuantity(UUID id, PlanBatchDto planBatch, RelationType relationType) {
-            this.id = id;
-            this.planBatch = planBatch;
-            this.relationType = relationType;
-        }
 
         public boolean isRemovable() {
             return relationType == RelationType.CHILD;
