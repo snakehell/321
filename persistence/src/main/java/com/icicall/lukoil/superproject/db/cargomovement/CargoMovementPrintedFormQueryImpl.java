@@ -211,7 +211,7 @@ public class CargoMovementPrintedFormQueryImpl implements CargoMovementPrintedFo
                         castNull(String.class).as(PREVIOUS_ACT_VEHICLE_NUMBER),
                         SHIPMENTS.WEIGHT.as(NET_MASS_IN_TONS),
                         castNull(String.class).as(UOM_CODE),
-                        castNull(BigDecimal.class).as(GROSS_MASS_IN_TONS),
+                        SHIPMENTS.WEIGHT_WITH_IMPURITIES.as(GROSS_MASS_IN_TONS),
                         castNull(BigDecimal.class).as(NET_MASS_IN_TONS_BY_GOST),
                         castNull(BigDecimal.class).as(GROSS_VOLUME_IN_BARRELS),
                         castNull(String.class).as(SHIPMENT_DOCUMENT_NUMBER),
