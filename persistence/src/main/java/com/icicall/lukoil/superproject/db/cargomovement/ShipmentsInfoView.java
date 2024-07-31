@@ -5,6 +5,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.CargoMovementSea
 import com.icicall.lukoil.superproject.common.web.cargomovement.CargoType;
 import com.icicall.lukoil.superproject.common.web.cargomovement.ShipmentStatus;
 import com.icicall.lukoil.superproject.db.Constants;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.val;
@@ -62,18 +63,22 @@ class ShipmentsInfoView {
         fields.add(TRANSSHIPMENT_ACT_POSITIONS.SHIPMENT_ID.as(SHIPMENT_ID));
         fields.add(sum(convertedPositionAmount).as(RECEIPT_VALUE));
 
+        Table<Record> nextActsInfo = TRANSSHIPMENT_ACT_POSITIONS
+                .join(UOMS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
+                .join(TRANSSHIPMENT_ACTS)
+                    .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
+                .join(TRANSSHIPMENT_ACT_TYPES)
+                    .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID));
+
         if (withActsInfo) {
-            fields.add(buildChildDocumentsDataField(TRANSSHIPMENT_ACTS));
+            val tankerName = TankerNamesView.getTankerNameByDate(TRANSSHIPMENT_ACTS.TANKER_ID, TRANSSHIPMENT_ACTS.DATE);
+            fields.add(buildChildDocumentsDataField(TRANSSHIPMENT_ACTS, tankerName));
+            nextActsInfo = nextActsInfo.outerApply(tankerName);
         }
 
         return select(fields)
-                .from(TRANSSHIPMENT_ACT_POSITIONS)
-                .join(UOMS)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.UOM_ID.eq(UOMS.ID))
-                .join(TRANSSHIPMENT_ACTS)
-                .on(TRANSSHIPMENT_ACT_POSITIONS.ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .join(TRANSSHIPMENT_ACT_TYPES)
-                .on(TRANSSHIPMENT_ACTS.TRANSSHIPMENT_ACT_TYPE_ID.eq(TRANSSHIPMENT_ACT_TYPES.ID))
+                .from(nextActsInfo)
                 .where(TRANSSHIPMENT_ACT_POSITIONS.PREVIOUS_ACT_ID.isNull()
                         .and(TRANSSHIPMENT_ACT_POSITIONS.DELETED.isFalse())
                         .and(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE.eq(ActionType.RECEIPT.name())

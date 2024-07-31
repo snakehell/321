@@ -10,6 +10,7 @@ import com.icicall.lukoil.superproject.common.web.cargomovement.TransshipmentSta
 import com.icicall.lukoil.superproject.common.web.cargomovement.transshipmentacts.TransshipmentActTypeDto;
 import com.icicall.lukoil.superproject.common.web.enums.TransferStatus;
 import com.icicall.lukoil.superproject.common.web.utils.BigDecimalUtils;
+import com.icicall.lukoil.superproject.db.tankers.TankerNamesView;
 import com.icicall.lukoil.superproject.db.utils.QueryUtils;
 import com.icicall.lukoil.superproject.domain.main.userrestrictions.UserRestrictionType;
 import lombok.val;
@@ -94,24 +95,27 @@ class TransshipmentActsInfoView {
 
         Collection<Field<?>> fields = new ArrayList<>();
         fields.add(sum(convertedPositionAmount).as(VOLUME_VALUE));
+        Table<Record> nextActsInfo = nextActPositions
+                .join(nextActs)
+                    .on(nextActPositions.ACT_ID.eq(nextActs.ID))
+                .join(nextActTypes)
+                    .on(nextActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(nextActTypes.ID))
+                .join(UOMS)
+                    .on(nextActPositions.UOM_ID.eq(UOMS.ID));
 
         if (withActsInfo) {
-            fields.add(buildChildDocumentsDataField(nextActs));
+            val tankerName = TankerNamesView.getTankerNameByDate(nextActs.TANKER_ID, nextActs.DATE);
+            fields.add(buildChildDocumentsDataField(nextActs, tankerName));
+            nextActsInfo = nextActsInfo.outerApply(tankerName);
         }
 
         return select(fields)
-                .from(nextActPositions)
-                .join(nextActs)
-                .on(nextActPositions.ACT_ID.eq(nextActs.ID))
-                .join(nextActTypes)
-                .on(nextActs.TRANSSHIPMENT_ACT_TYPE_ID.eq(nextActTypes.ID))
-                .join(UOMS)
-                .on(nextActPositions.UOM_ID.eq(UOMS.ID))
-                .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID))
-                .and(nextActPositions.DELETED.isFalse())
-                .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
-                .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
-                .and(nextActTypes.OUTSIDE.isFalse());
+                .from(nextActsInfo)
+                .where(nextActPositions.PREVIOUS_ACT_ID.eq(TRANSSHIPMENT_ACTS.ID)
+                        .and(nextActPositions.DELETED.isFalse())
+                        .and(nextActTypes.ACTION_TYPE.notEqual(TRANSSHIPMENT_ACT_TYPES.ACTION_TYPE))
+                        .and(nextActTypes.ACTION_TYPE.notEqual(COMMISSION_ACCEPTANCE.name()))
+                        .and(nextActTypes.OUTSIDE.isFalse()));
     }
 
     protected static Condition buildCondition(CargoMovementSearchCriteria searchCriteria,
