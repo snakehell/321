@@ -13,6 +13,7 @@ public class ChildDocumentsData implements Serializable {
     UUID id;
     String date;
     String number;
+    String vehicleNumber;
 
     public LocalDate getDate() {
         return LocalDate.parse(date);
