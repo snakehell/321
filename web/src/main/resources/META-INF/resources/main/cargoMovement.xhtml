@@ -336,292 +336,494 @@
                     </f:facet>
 
                     <f:facet name="filters">
-                        <c:set var="filters"
-                               value="#{cargoMovementManager.filters}"/>
+                        <p:dashboard id="filtersBoard"
+                                     model="#{filterOrderController.model}"
+                                     styleClass="dashboard-filters">
+                            <p:ajax event="reorder" listener="#{filterOrderController.handleReorder}"/>
 
-                        <div class="row" jsf:id="filtersBlock">
+                            <c:set var="filters"
+                                   value="#{cargoMovementManager.filters}"/>
 
-                            <i:datepicker label="#{applicationBundle['since']}"
-                                          value="#{filters.sinceDate}"
-                                          required="true"
-                                          styleClass="col s12 m6 xl12"/>
+                            <p:panel id="sinceDateFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:datepicker label="#{applicationBundle['since']}"
+                                                  value="#{filters.sinceDate}"
+                                                  required="true"
+                                                  styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                            <i:datepicker label="#{applicationBundle['till']}"
-                                          value="#{filters.tillDate}"
-                                          required="true"
-                                          styleClass="col s12 m6 xl12"/>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <i:selectOneMenu value="#{filters.reportDataType}"
-                                             label="#{applicationBundle['reportMode']}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItems value="#{ReportDataType.values()}"
-                                               var="reportDataType"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, reportDataType)}"/>
-                                <p:ajax event="change"
-                                        process="@this"
-                                        listener="#{cargoMovementManager.onReportTypeChange()}"
-                                        update="cargoMovementForm:cargoMovementWrapper:documentType
-                                                cargoMovementForm:cargoMovementWrapper:dependentFieldsOnShipmentCondition
-                                                cargoMovementForm:cargoMovementWrapper:shipmentFields
-                                                cargoMovementForm:cargoMovementWrapper:planBatchId
-                                                cargoMovementForm:cargoMovementWrapper:transshipmentActId
-                                                cargoMovementForm:cargoMovementWrapper:shipmentRequest
-                                                cargoMovementForm:cargoMovementWrapper:componentDiv
-                                                cargoMovementForm:cargoMovementWrapper:info
-                                                cargoMovementForm:cargoMovementWrapper:toolbarItems"
-                                        partialSubmit="true"/>
-                            </i:selectOneMenu>
+                            <p:panel id="tillDateFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:datepicker label="#{applicationBundle['till']}"
+                                                  value="#{filters.tillDate}"
+                                                  required="true"
+                                                  styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                            <i:selectOneMenu value="#{filters.cargoType}"
-                                             label="#{applicationBundle['cargoType']}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem/>
-                                <f:selectItems value="#{availableCargoTypes.values}"
-                                               var="cargoType"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
-                                <p:ajax event="change"
-                                        process="@this"
-                                        listener="#{cargoMovementManager.onCargoTypeChange()}"
-                                        update="cargoMovementForm:cargoMovementWrapper:dependentFieldsOnCargoType
-                                                cargoMovementForm:cargoMovementWrapper:salesMarketField
-                                                cargoMovementForm:cargoMovementWrapper:toolbarItems
-                                                cargoMovementForm:cargoMovementWrapper:shipmentFields
-                                                cargoMovementForm:cargoMovementWrapper:producerFilter
-                                                cargoMovementForm:cargoMovementWrapper:contractFilter
-                                                cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
-                                        partialSubmit="true"/>
-                            </i:selectOneMenu>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <div jsf:id="documentType">
-                                <i:selectManyMenu value="#{filters.transshipmentActTypes}"
-                                                  label="#{applicationBundle['documentTypeShort']}"
-                                                  styleClass="col s12 m6 xl12"
-                                                  rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                        or cargoMovementManager.filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
-                                    <f:selectItems value="#{transshipmentActTypes.values}"
-                                                   var="actType"
-                                                   itemLabel="#{actType.name}"/>
-                                </i:selectManyMenu>
-                            </div>
+                            <p:panel id="reportModeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.reportDataType}"
+                                                     label="#{applicationBundle['reportMode']}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{ReportDataType.values()}"
+                                                       var="reportDataType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, reportDataType)}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{cargoMovementManager.onReportTypeChange()}"
+                                                update="cargoMovementForm:cargoMovementWrapper:documentTypeFilter
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentStatusFilter
+                                                        cargoMovementForm:cargoMovementWrapper:transshipmentStatusFilter
+                                                        cargoMovementForm:cargoMovementWrapper:drainDeviationPresenceFilter
+                                                        cargoMovementForm:cargoMovementWrapper:waterVehicleNumberFilter
+                                                        cargoMovementForm:cargoMovementWrapper:vehicleNumberFilter
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentDateSinceFilter
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentDateTillFilter
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentVehicleNumberFilter
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentDocumentNumberFilter
+                                                        cargoMovementForm:cargoMovementWrapper:planBatchIdFilter
+                                                        cargoMovementForm:cargoMovementWrapper:transshipmentActIdFilter
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentRequestFilter
+                                                        cargoMovementForm:cargoMovementWrapper:componentDiv
+                                                        cargoMovementForm:cargoMovementWrapper:info
+                                                        cargoMovementForm:cargoMovementWrapper:toolbarItems"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
 
-                            <i:selectOneMenu value="#{filters.shipmentCondition}"
-                                             label="#{applicationBundle['shipmentCondition']}"
-                                             converter="#{selectItemsIdentifiableConverter}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem itemLabel=""/>
-                                <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
-                                               var="shipmentCondition"
-                                               itemLabel="#{shipmentCondition.name}"/>
-                                <p:ajax event="change"
-                                        process="@this"
-                                        listener="#{cargoMovementManager.onShipmentConditionChange()}"
-                                        update="cargoMovementForm:cargoMovementWrapper:dependentFieldsOnShipmentCondition"
-                                        partialSubmit="true"/>
-                            </i:selectOneMenu>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <div jsf:id="dependentFieldsOnCargoType">
-                                <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
-                                                                                  value="#{filters.mtrNode}"
-                                                                                  selectOnlyFinalProduct="true"
-                                                                                  label="#{applicationBundle['product']}"
-                                                                                  cargoType="#{filters.cargoType}"
-                                                                                  rendered="#{filters.cargoType eq CargoType.GAS_CONDENSATE
-                                                                                            or filters.cargoType eq CargoType.OIL_PRODUCT}"
-                                                                                  styleClass="col s12 m6 xl12"/>
+                            <p:panel id="cargoTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.cargoType}"
+                                                     label="#{applicationBundle['cargoType']}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem/>
+                                        <f:selectItems value="#{availableCargoTypes.values}"
+                                                       var="cargoType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{cargoMovementManager.onCargoTypeChange()}"
+                                                update="cargoMovementForm:cargoMovementWrapper:mtrChooserFilter
+                                                        cargoMovementForm:cargoMovementWrapper:oilTypeSelectOneMenuFilter
+                                                        cargoMovementForm:cargoMovementWrapper:salesMarketFilter
+                                                        cargoMovementForm:cargoMovementWrapper:toolbarItems
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentDateSinceFilter
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentDateTillFilter
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentVehicleNumberFilter
+                                                        cargoMovementForm:cargoMovementWrapper:shipmentDocumentNumberFilter
+                                                        cargoMovementForm:cargoMovementWrapper:producerFilter
+                                                        cargoMovementForm:cargoMovementWrapper:contractFilter
+                                                        cargoMovementForm:cargoMovementWrapper:cargoMovementTable"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
 
-                                <i:selectOneMenu id="oilTypeSelectOneMenu"
-                                                 value="#{filters.oilType}"
-                                                 label="#{applicationBundle['oilType']}"
-                                                 converter="#{selectItemsIdentifiableConverter}"
-                                                 rendered="#{filters.cargoType eq CargoType.OIL}"
-                                                 styleClass="col s12 m6 xl12">
-                                    <f:selectItem itemLabel=""/>
-                                    <f:selectItems value="#{oilTypes.values}"
-                                                   var="oilType"
-                                                   itemLabel="#{oilType.name}"/>
-                                </i:selectOneMenu>
-                            </div>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <super:routeNodeChooser label="#{applicationBundle['operationPoint']}"
-                                                    value="#{filters.operationPoint}"
-                                                    styleClass="col s12 m6 xl12"/>
+                            <p:panel id="documentTypeFilter"
+                                     styleClass="#{cargoMovementManager.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.transshipmentActTypes}"
+                                                      label="#{applicationBundle['documentTypeShort']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{transshipmentActTypes.values}"
+                                                       var="actType"
+                                                       itemLabel="#{actType.name}"/>
+                                    </i:selectManyMenu>
+                                </div>
 
-                            <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
-                                                    pointType="#{RouteNodePointType.DEPARTURE_POINT}"
-                                                    value="#{filters.departurePoint}"
-                                                    styleClass="col s12 m6 xl12"/>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
-                                                    pointType="#{RouteNodePointType.DESTINATION_POINT}"
-                                                    value="#{filters.destinationPoint}"
-                                                    styleClass="col s12 m6 xl12"/>
+                            <p:panel id="shipmentConditionFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.shipmentCondition}"
+                                                     label="#{applicationBundle['shipmentCondition']}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
+                                                       var="shipmentCondition"
+                                                       itemLabel="#{shipmentCondition.name}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                listener="#{cargoMovementManager.onShipmentConditionChange()}"
+                                                update="cargoMovementForm:cargoMovementWrapper:shipmentStatusFilter
+                                                        cargoMovementForm:cargoMovementWrapper:transshipmentStatusFilter
+                                                        cargoMovementForm:cargoMovementWrapper:drainDeviationPresenceFilter
+                                                        cargoMovementForm:cargoMovementWrapper:waterVehicleNumberFilter
+                                                        cargoMovementForm:cargoMovementWrapper:vehicleNumberFilter"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
 
-                            <div jsf:id="producerFilter">
-                                <super:counterpartyChooser label="#{applicationBundle['producer']}"
-                                                           value="#{filters.manufacturer}"
-                                                           rendered="#{not empty filters.cargoType}"
-                                                           restricted="true"
-                                                           styleClass="col s12 m6 xl12"/>
-                            </div>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <i:inputText label="#{applicationBundle['documentNumberShort']}"
-                                         value="#{filters.documentNumber}"
-                                         styleClass="col s12 m6 xl12"/>
+                            <p:panel id="mtrChooserFilter"
+                                     styleClass="#{filters.cargoType eq CargoType.GAS_CONDENSATE or filters.cargoType eq CargoType.OIL_PRODUCT ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
+                                                                                      value="#{filters.mtrNode}"
+                                                                                      selectOnlyFinalProduct="true"
+                                                                                      label="#{applicationBundle['product']}"
+                                                                                      cargoType="#{filters.cargoType}"
+                                                                                      styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                            <div jsf:id="contractFilter">
-                                <i:inputText label="#{applicationBundle['contract']}"
-                                             rendered="#{filters.cargoType eq CargoType.OIL_PRODUCT}"
-                                             value="#{filters.contractNumber}"
-                                             styleClass="col s12 m6 xl12"/>
-                            </div>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <i:inputText label="#{applicationBundle['gtd']}"
-                                         value="#{filters.customsCargoDeclaration}"
-                                         styleClass="col s12 m6 xl12"/>
+                            <p:panel id="oilTypeSelectOneMenuFilter"
+                                     styleClass="#{filters.cargoType eq CargoType.OIL ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:selectOneMenu id="oilTypeSelectOneMenu"
+                                                     value="#{filters.oilType}"
+                                                     label="#{applicationBundle['oilType']}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{oilTypes.values}"
+                                                       var="oilType"
+                                                       itemLabel="#{oilType.name}"/>
+                                    </i:selectOneMenu>
+                                </div>
 
-                            <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
-                                         value="#{filters.routeTelegram}"
-                                         styleClass="col s12 m6 xl12"/>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <div jsf:id="dependentFieldsOnShipmentCondition">
-                                <i:selectManyMenu value="#{filters.shipmentStatuses}"
-                                                  label="#{applicationBundle['shipmentStatus']}"
-                                                  styleClass="col s12 m6 xl12"
-                                                  rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                        or filters.reportDataType == ReportDataType.SHIPMENT}">
-                                    <f:selectItems value="#{ShipmentStatus.values()}"
-                                                   var="shipmentStatus"
-                                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, shipmentStatus)}"/>
-                                </i:selectManyMenu>
+                            <p:panel id="operationPointFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:routeNodeChooser label="#{applicationBundle['operationPoint']}"
+                                                            value="#{filters.operationPoint}"
+                                                            styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                                <i:selectManyMenu value="#{filters.transshipmentStatuses}"
-                                                  label="#{applicationBundle['transshipmentStatus']}"
-                                                  styleClass="col s12 m6 xl12"
-                                                  rendered="#{filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}">
-                                    <f:selectItems value="#{TransshipmentStatus.values()}"
-                                                   var="transshipmentStatus"
-                                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transshipmentStatus)}"/>
-                                </i:selectManyMenu>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                                <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                                 label="#{applicationBundle['drainDeviationPresence']}"
-                                                 rendered="#{filters.reportDataType == ReportDataType.SHIPMENT
-                                                             or filters.reportDataType == ReportDataType.TRANSSHIPMENT}"
-                                                 value="#{filters.withDeviations}">
-                                    <f:selectItem itemLabel=""/>
-                                    <f:selectItem itemLabel="#{applicationBundle['withDeviations']}"
-                                                  itemValue="true"/>
-                                    <f:selectItem itemLabel="#{applicationBundle['withoutDeviations']}"
-                                                  itemValue="false"/>
-                                </i:selectOneMenu>
+                            <p:panel id="departurePointFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
+                                                            pointType="#{RouteNodePointType.DEPARTURE_POINT}"
+                                                            value="#{filters.departurePoint}"
+                                                            styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                                <super:tankerChooser label="#{applicationBundle['vehicleNumber']}"
-                                                     value="#{filters.tanker}"
-                                                     rendered="#{cargoMovementManager.isShipmentConditionSea()
-                                                                 or cargoMovementManager.isShipmentConditionRiver()}"
-                                                     styleClass="col s12 m6 xl12"/>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                                <i:inputText label="#{applicationBundle['vehicleNumber']}"
-                                             value="#{filters.vehicleNumber}"
-                                             rendered="#{not cargoMovementManager.isShipmentConditionSea()
-                                                         and not cargoMovementManager.isShipmentConditionPipe()
-                                                         and not cargoMovementManager.isShipmentConditionRiver()
-                                                         and not empty filters.shipmentCondition}"
-                                             styleClass="col s12 m6 xl12"/>
-                            </div>
+                            <p:panel id="destinationPointFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:routeNodeChooser label="#{applicationBundle['destinationPoint']}"
+                                                            pointType="#{RouteNodePointType.DESTINATION_POINT}"
+                                                            value="#{filters.destinationPoint}"
+                                                            styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                            <div jsf:id="shipmentFields">
-                                <i:datepicker value="#{filters.shipmentDateSince}"
-                                              label="#{applicationBundle['shipmentDate']}, #{applicationBundle['sinceLowerCase']}"
-                                              rendered="#{cargoMovementManager.oilProductTransshipment}"
-                                              styleClass="col s12 m6 xl12"/>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                                <i:datepicker value="#{filters.shipmentDateTill}"
-                                              label="#{applicationBundle['shipmentDate']}, #{applicationBundle['tillLowerCase']}"
-                                              rendered="#{cargoMovementManager.oilProductTransshipment}"
-                                              styleClass="col s12 m6 xl12"/>
+                            <p:panel id="producerFilter"
+                                     styleClass="#{not empty filters.cargoType ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <super:counterpartyChooser label="#{applicationBundle['producer']}"
+                                                               value="#{filters.manufacturer}"
+                                                               restricted="true"
+                                                               styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                                <i:inputText label="#{applicationBundle['shipmentVehicleNumber']}"
-                                             value="#{filters.shipmentVehicleNumber}"
-                                             rendered="#{cargoMovementManager.oilProductTransshipment}"
-                                             styleClass="col s12 m6 xl12"/>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                                <i:inputText label="#{applicationBundle['shipmentDocumentNumber']}"
-                                             value="#{filters.shipmentDocumentNumber}"
-                                             rendered="#{cargoMovementManager.oilProductTransshipment}"
-                                             styleClass="col s12 m6 xl12"/>
-                            </div>
+                            <p:panel id="documentNumberShortFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['documentNumberShort']}"
+                                                 value="#{filters.documentNumber}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
 
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <i:selectOneMenu value="#{filters.approvalStatus}"
-                                             label="#{applicationBundle['documentStatusShort']}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem itemLabel=""/>
-                                <f:selectItems value="#{ApprovalStatus.values()}"
-                                               var="approvalStatus"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
-                            </i:selectOneMenu>
+                            <p:panel id="contractFilter"
+                                     styleClass="#{filters.cargoType eq CargoType.OIL_PRODUCT ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['contract']}"
+                                                 value="#{filters.contractNumber}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                            <div jsf:id="salesMarketField">
-                                <i:selectOneMenu value="#{filters.market}"
-                                                 label="#{applicationBundle['market']}"
-                                                 rendered="#{filters.cargoType eq CargoType.OIL_PRODUCT}"
-                                                 styleClass="col s12 m6 xl12">
-                                    <f:selectItem itemLabel=""/>
-                                    <f:selectItems value="#{SalesMarket.values()}"
-                                                   var="market"
-                                                   itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
-                                </i:selectOneMenu>
-                            </div>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <div jsf:id="shipmentRequest">
-                                <i:inputText label="#{applicationBundle['shipmentRequest']}"
-                                             value="#{filters.salesOrderNumber}"
-                                             rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                         or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                             styleClass="col s12 m6 xl12"/>
-                            </div>
-                            <i:selectManyMenu value="#{filters.transferStatuses}"
-                                              label="#{applicationBundle['primaryDocumentTransferStatus']}"
-                                              styleClass="col s12 m6 xl12">
-                                <f:selectItems value="#{cargoMovementManager.actualTransferStatuses}"
-                                               var="transferStatus"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
-                            </i:selectManyMenu>
+                            <p:panel id="gtdFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['gtd']}"
+                                                 value="#{filters.customsCargoDeclaration}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                            <i:selectManyMenu value="#{filters.additionalDocumentsTransferStatuses}"
-                                              label="#{applicationBundle['additionalDocumentTransferStatus']}"
-                                              styleClass="col s12 m6 xl12">
-                                <f:selectItems value="#{cargoMovementManager.actualTransferStatuses}"
-                                               var="transferStatus"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
-                            </i:selectManyMenu>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                             label="#{applicationBundle['deletedRecords']}"
-                                             value="#{filters.showDeleted}">
-                                <f:selectItem itemLabel="#{applicationBundle['hide']}"
-                                              itemValue="false"/>
-                                <f:selectItem itemLabel="#{applicationBundle['show']}"
-                                              itemValue="true"/>
-                            </i:selectOneMenu>
+                            <p:panel id="routeTelegramNumberFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['routeTelegramNumber']}"
+                                                 value="#{filters.routeTelegram}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                            <div jsf:id="planBatchId">
-                                <i:inputText label="#{applicationBundle['planBatch']}"
-                                             value="#{filters.planBatch}"
-                                             rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                       or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                             styleClass="col s12 m6 xl12"/>
-                            </div>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <div jsf:id="transshipmentActId">
-                                <i:inputText label="#{portalBundle['id']}"
-                                             value="#{filters.id}"
-                                             rendered="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                       or filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT}"
-                                             styleClass="col s12 m6 xl12"/>
-                            </div>
-                        </div>
+                            <p:panel id="shipmentStatusFilter"
+                                     styleClass="#{filters.reportDataType == ReportDataType.TRANSSHIPMENT or filters.reportDataType == ReportDataType.SHIPMENT ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.shipmentStatuses}"
+                                                      label="#{applicationBundle['shipmentStatus']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{ShipmentStatus.values()}"
+                                                       var="shipmentStatus"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, shipmentStatus)}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="transshipmentStatusFilter"
+                                     styleClass="#{filters.reportDataType == ReportDataType.RECEIPT_TRANSSHIPMENT ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.transshipmentStatuses}"
+                                                      label="#{applicationBundle['transshipmentStatus']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{TransshipmentStatus.values()}"
+                                                       var="transshipmentStatus"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transshipmentStatus)}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="drainDeviationPresenceFilter"
+                                     styleClass="#{filters.reportDataType == ReportDataType.SHIPMENT or filters.reportDataType == ReportDataType.TRANSSHIPMENT ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['drainDeviationPresence']}"
+                                                     value="#{filters.withDeviations}">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItem itemLabel="#{applicationBundle['withDeviations']}"
+                                                      itemValue="true"/>
+                                        <f:selectItem itemLabel="#{applicationBundle['withoutDeviations']}"
+                                                      itemValue="false"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="waterVehicleNumberFilter"
+                                     styleClass="#{cargoMovementManager.isShipmentConditionSea() or cargoMovementManager.isShipmentConditionRiver() ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <super:tankerChooser label="#{applicationBundle['vehicleNumber']}"
+                                                         value="#{filters.tanker}"
+                                                         styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="vehicleNumberFilter"
+                                     styleClass="#{cargoMovementManager.needRenderVehicleNumber ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['vehicleNumber']}"
+                                                 value="#{filters.vehicleNumber}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shipmentDateSinceFilter"
+                                     styleClass="#{cargoMovementManager.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:datepicker value="#{filters.shipmentDateSince}"
+                                                  label="#{applicationBundle['shipmentDate']}, #{applicationBundle['sinceLowerCase']}"
+                                                  styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shipmentDateTillFilter"
+                                     styleClass="#{cargoMovementManager.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:datepicker value="#{filters.shipmentDateTill}"
+                                                  label="#{applicationBundle['shipmentDate']}, #{applicationBundle['tillLowerCase']}"
+                                                  styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shipmentVehicleNumberFilter"
+                                     styleClass="#{cargoMovementManager.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['shipmentVehicleNumber']}"
+                                                 value="#{filters.shipmentVehicleNumber}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shipmentDocumentNumberFilter"
+                                     styleClass="#{cargoMovementManager.oilProductTransshipment ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['shipmentDocumentNumber']}"
+                                                 value="#{filters.shipmentDocumentNumber}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="documentStatusShortFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.approvalStatus}"
+                                                     label="#{applicationBundle['documentStatusShort']}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{ApprovalStatus.values()}"
+                                                       var="approvalStatus"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, approvalStatus)}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="salesMarketFilter"
+                                     styleClass="#{filters.cargoType eq CargoType.OIL_PRODUCT ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.market}"
+                                                     label="#{applicationBundle['market']}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{SalesMarket.values()}"
+                                                       var="market"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shipmentRequestFilter"
+                                     styleClass="#{cargoMovementManager.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['shipmentRequest']}"
+                                                 value="#{filters.salesOrderNumber}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="primaryDocumentTransferStatusFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.transferStatuses}"
+                                                      label="#{applicationBundle['primaryDocumentTransferStatus']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{cargoMovementManager.actualTransferStatuses}"
+                                                       var="transferStatus"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="additionalDocumentTransferStatusFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.additionalDocumentsTransferStatuses}"
+                                                      label="#{applicationBundle['additionalDocumentTransferStatus']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{cargoMovementManager.actualTransferStatuses}"
+                                                       var="transferStatus"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, transferStatus)}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="deletedRecordsFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['deletedRecords']}"
+                                                     value="#{filters.showDeleted}">
+                                        <f:selectItem itemLabel="#{applicationBundle['hide']}"
+                                                      itemValue="false"/>
+                                        <f:selectItem itemLabel="#{applicationBundle['show']}"
+                                                      itemValue="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="planBatchIdFilter"
+                                     styleClass="#{cargoMovementManager.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['planBatch']}"
+                                                 value="#{filters.planBatch}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="transshipmentActIdFilter"
+                                     styleClass="#{cargoMovementManager.reportDataTypeTransshipment ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:inputText label="#{portalBundle['id']}"
+                                                 value="#{filters.id}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+                        </p:dashboard>
+
+                        <ui:include src="/filters/movableFiltersToggleButton.xhtml"/>
                     </f:facet>
 
                     <f:facet name="toolbarItems">
