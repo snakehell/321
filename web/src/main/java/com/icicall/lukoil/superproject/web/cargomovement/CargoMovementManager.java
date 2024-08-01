@@ -265,8 +265,18 @@ public class CargoMovementManager implements Serializable {
     }
 
     public boolean isOilProductTransshipment() {
-        return filters.getCargoType() == CargoType.OIL_PRODUCT
-                && filters.getReportDataType() != ReportDataType.SHIPMENT;
+        return filters.getCargoType() == CargoType.OIL_PRODUCT && isReportDataTypeTransshipment();
+    }
+
+    public boolean isReportDataTypeTransshipment() {
+        return filters.getReportDataType() != ReportDataType.SHIPMENT;
+    }
+
+    public boolean isNeedRenderVehicleNumber() {
+        return !isShipmentConditionSea()
+                && !isShipmentConditionPipe()
+                && !isShipmentConditionRiver()
+                && filters.getShipmentCondition() != null;
     }
 
     public void exportTransshipmentActAdditionalInfo(UUID transshipmentActId) {

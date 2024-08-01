@@ -136,80 +136,138 @@
                     </f:facet>
 
                     <f:facet name="filters">
-                        <c:set var="filters"
-                               value="#{tankerloadsManager.filters}"/>
+                        <p:dashboard id="filtersBoard"
+                                     model="#{filterOrderController.model}"
+                                     styleClass="dashboard-filters">
+                            <p:ajax event="reorder" listener="#{filterOrderController.handleReorder}"/>
 
-                        <div class="row">
-                            <i:yearMonthChooser label="#{portalBundle['month']}"
-                                                value="#{filters.month}"
-                                                styleClass="col s12 m6 xl12"/>
+                            <c:set var="filters"
+                                   value="#{tankerloadsManager.filters}"/>
 
-                            <i:selectOneMenu value="#{filters.cargoType}"
-                                             label="#{applicationBundle['cargoType']}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem/>
-                                <f:selectItems value="#{availableCargoTypes.values}"
-                                               var="cargoType"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
-                                <p:ajax event="change"
-                                        partialSubmit="true"
-                                        listener="#{tankerloadsManager.onCargoTypeChange()}"
-                                        process="@this"
-                                        update="tankerloadsForm:tankerloadsWrapper:dependentFieldsOnCargoType"/>
-                            </i:selectOneMenu>
+                            <p:panel id="monthFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{portalBundle['month']}"
+                                                        value="#{filters.month}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                            <super:routeNodeChooser value="#{filters.port}"
-                                                    label="#{applicationBundle['port']}"
-                                                    shipmentCondition="#{tankerloadsManager.seaShipmentCondition}"
-                                                    styleClass="col s12 m6 xl12"/>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <i:selectOneMenu value="#{filters.loadingStatus}"
-                                             label="#{portalBundle['status']}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem/>
-                                <f:selectItems value="#{LoadingStatusEnum.values()}"
-                                               var="loadingStatusEnum"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
-                            </i:selectOneMenu>
+                            <p:panel id="cargoTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.cargoType}"
+                                                     label="#{applicationBundle['cargoType']}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem/>
+                                        <f:selectItems value="#{availableCargoTypes.values}"
+                                                       var="cargoType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                                        <p:ajax event="change"
+                                                partialSubmit="true"
+                                                listener="#{tankerloadsManager.onCargoTypeChange()}"
+                                                process="@this"
+                                                update="tankerloadsForm:tankerloadsWrapper:mtrChooserFilter
+                                                        tankerloadsForm:tankerloadsWrapper:buyerFilter
+                                                        tankerloadsForm:tankerloadsWrapper:cargoFilter"/>
+                                    </i:selectOneMenu>
+                                </div>
 
-                            <div jsf:id="dependentFieldsOnCargoType">
-                                <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
-                                                                                  value="#{filters.mtrNode}"
-                                                                                  selectOnlyFinalProduct="true"
-                                                                                  label="#{applicationBundle['cargo']}"
-                                                                                  cargoType="#{filters.cargoType}"
-                                                                                  rendered="#{filters.cargoType eq CargoType.GAS_CONDENSATE
-                                                                                            or filters.cargoType eq CargoType.OIL_PRODUCT}"
-                                                                                  styleClass="col s12 m6 xl12"/>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                                <i:selectOneMenu id="oilTypeSelectOneMenu"
-                                                 value="#{filters.oilType}"
-                                                 label="#{applicationBundle['cargo']}"
-                                                 converter="#{selectItemsIdentifiableConverter}"
-                                                 rendered="#{filters.cargoType eq CargoType.OIL}"
-                                                 styleClass="col s12 m6 xl12">
-                                    <f:selectItem itemLabel=""/>
-                                    <f:selectItems value="#{oilTypes.values}"
-                                                   var="oilType"
-                                                   itemLabel="#{oilType.name}"/>
-                                </i:selectOneMenu>
+                            <p:panel id="portFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:routeNodeChooser value="#{filters.port}"
+                                                            label="#{applicationBundle['port']}"
+                                                            shipmentCondition="#{tankerloadsManager.seaShipmentCondition}"
+                                                            styleClass="col s12 m6 xl12"/>
+                                </div>
 
-                                <super:counterpartyChooser id="customerChooser"
-                                                           value="#{filters.customer}"
-                                                           label="#{applicationBundle['buyer']}"
-                                                           rendered="#{filters.cargoType eq CargoType.OIL}"
-                                                           styleClass="col s12 m6 xl12"/>
-                            </div>
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
 
-                            <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                             label="#{applicationBundle['deletedRecords']}"
-                                             value="#{filters.showDeleted}">
-                                <f:selectItem itemLabel="#{applicationBundle['hide']}"
-                                              itemValue="false"/>
-                                <f:selectItem itemLabel="#{applicationBundle['show']}"
-                                              itemValue="true"/>
-                            </i:selectOneMenu>
-                        </div>
+                            <p:panel id="statusFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.loadingStatus}"
+                                                     label="#{portalBundle['status']}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem/>
+                                        <f:selectItems value="#{LoadingStatusEnum.values()}"
+                                                       var="loadingStatusEnum"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, loadingStatusEnum)}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="mtrChooserFilter"
+                                     styleClass="#{not tankerloadsManager.cargoTypeOil ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
+                                                                                      value="#{filters.mtrNode}"
+                                                                                      selectOnlyFinalProduct="true"
+                                                                                      label="#{applicationBundle['cargo']}"
+                                                                                      cargoType="#{filters.cargoType}"
+                                                                                      styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="cargoFilter"
+                                     styleClass="#{tankerloadsManager.cargoTypeOil ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:selectOneMenu id="oilTypeSelectOneMenu"
+                                                     value="#{filters.oilType}"
+                                                     label="#{applicationBundle['cargo']}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{oilTypes.values}"
+                                                       var="oilType"
+                                                       itemLabel="#{oilType.name}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="buyerFilter"
+                                     styleClass="#{tankerloadsManager.cargoTypeOil ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <super:counterpartyChooser id="customerChooser"
+                                                               value="#{filters.customer}"
+                                                               label="#{applicationBundle['buyer']}"
+                                                               styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="deletedRecordsFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['deletedRecords']}"
+                                                     value="#{filters.showDeleted}">
+                                        <f:selectItem itemLabel="#{applicationBundle['hide']}"
+                                                      itemValue="false"/>
+                                        <f:selectItem itemLabel="#{applicationBundle['show']}"
+                                                      itemValue="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+                        </p:dashboard>
+
+                        <ui:include src="/filters/movableFiltersToggleButton.xhtml"/>
                     </f:facet>
 
                     <f:facet name="toolbarItems">

@@ -166,6 +166,10 @@ public class TankerloadsManager implements Serializable {
         return shipmentConditions.getByCode(KsssCodeConstants.ShipmentCondition.SEA);
     }
 
+    public boolean isCargoTypeOil() {
+        return filters.getCargoType() == CargoType.OIL;
+    }
+
     public void downloadLoadingInstructionExcel(UUID loadingInstructionId) throws IOException {
         LoadingInstructionDto loadingInstruction = tankerloadService.getLoadingInstruction(loadingInstructionId);
 

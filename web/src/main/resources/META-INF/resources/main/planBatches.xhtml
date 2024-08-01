@@ -508,8 +508,384 @@
                     </f:facet>
 
                     <f:facet name="filters">
-                        <c:set var="filters"
-                               value="#{planBatchesManager.filters}"/>
+                        <p:dashboard id="filtersBoard"
+                                     model="#{filterOrderController.model}"
+                                     styleClass="dashboard-filters">
+                            <p:ajax event="reorder" listener="#{filterOrderController.handleReorder}"/>
+
+                            <c:set var="filters"
+                                   value="#{planBatchesManager.filters}"/>
+
+                            <p:panel id="searchFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText label="#{portalBundle['search']}"
+                                                 value="#{filters.template}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="rangeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['range']}"
+                                                     value="#{filters.shippingPeriodType}">
+                                        <f:selectItems value="#{ShippingPeriodType.values()}"
+                                                       var="shippingPeriodType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, shippingPeriodType)}"/>
+                                        <p:ajax event="change"
+                                                process="@this"
+                                                update="planBatchesForm:planBatchesWrapper:shippingMonthFilter
+                                                        planBatchesForm:planBatchesWrapper:shippingMonthSinceFilter
+                                                        planBatchesForm:planBatchesWrapper:shippingMonthTillFilter
+                                                        planBatchesForm:planBatchesWrapper:toolbarItems"
+                                                partialSubmit="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shippingMonthFilter"
+                                     styleClass="#{filters.shippingPeriodType eq ShippingPeriodType.MONTH ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
+                                                        value="#{filters.shippingPeriod}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shippingMonthSinceFilter"
+                                     styleClass="#{filters.shippingPeriodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{applicationBundle['shippingMonthSince']}"
+                                                        value="#{filters.shippingMonthSince}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shippingMonthTillFilter"
+                                     styleClass="#{filters.shippingPeriodType eq ShippingPeriodType.PERIOD ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:yearMonthChooser label="#{applicationBundle['shippingMonthTill']}"
+                                                        value="#{filters.shippingMonthTill}"
+                                                        styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="marketFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['market']}"
+                                                     value="#{filters.market}">
+                                        <f:selectItem/>
+                                        <f:selectItems value="#{Market.values()}"
+                                                       var="market"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="planBatchTypeFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.planBatchType}"
+                                                     label="#{applicationBundle['planBatchType']}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem/>
+                                        <f:selectItems value="#{PlanBatchType.values()}"
+                                                       var="planBatchType"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchType)}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="cargoTypeWithClassifications"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:cargoTypeWithClassificationsFilters classificationValue="#{filters.cargoTypeClassification}"
+                                                                               cargoTypeValue="#{filters.cargoTypes}"
+                                                                               classificationListener="#{planBatchesManager.onCargoTypeClassificationChange()}"
+                                                                               cargoTypeListener="#{planBatchesManager.onCargoTypeChange()}"
+                                                                               update="planBatchesForm:planBatchesWrapper:mtrChooser
+                                                                                       planBatchesForm:planBatchesWrapper:oilTypeSelectOneMenu
+                                                                                       planBatchesForm:planBatchesWrapper:toolbarItems"
+                                                                               styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="mtrChooser"
+                                     styleClass="#{planBatchesManager.cargoTypesFilterNotContainOil ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <super:materialTechnicalResourceTreeSingleChooser value="#{filters.mtrNode}"
+                                                                                      selectOnlyFinalProduct="true"
+                                                                                      label="#{applicationBundle['cargo']}"
+                                                                                      cargoType="#{filters.cargoTypes.get(0)}"
+                                                                                      styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="oilTypeSelectOneMenu"
+                                     styleClass="#{planBatchesManager.cargoTypesFilterContainOilOnly ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.oilType}"
+                                                     label="#{applicationBundle['cargo']}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{oilTypes.values}"
+                                                       var="oilType"
+                                                       itemLabel="#{oilType.name}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="businessOperationFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.businessOperations}"
+                                                      label="#{applicationBundle['businessOperation']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{planBatchesManager.businessOperations}"
+                                                       var="businessOperation"
+                                                       itemLabel="#{businessOperation.documentNumber}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="lossesCalculationFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['lossesCalculation']}"
+                                                     value="#{filters.headLossCalculated}">
+                                        <f:selectItem/>
+                                        <f:selectItem itemLabel="#{applicationBundle['onHead']}"
+                                                      itemValue="true"/>
+                                        <f:selectItem itemLabel="#{applicationBundle['onTail']}"
+                                                      itemValue="false"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="producerFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:counterpartyChooser label="#{applicationBundle['producer']}"
+                                                               value="#{filters.producer}"
+                                                               restricted="true"
+                                                               styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="departurePointFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
+                                                            value="#{filters.departurePoint}"
+                                                            pointType="#{RouteNodePointType.DEPARTURE_POINT}"
+                                                            styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="salesPlaceFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:salesPlaceChooser label="#{applicationBundle['salesPlace']}"
+                                                             value="#{filters.salesPlace}"
+                                                             styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="enlargedDirectionFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['enlargedDirection']}"
+                                                 value="#{filters.enlargedDirectionNameTemplate}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="purchaseContractFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:contractChooser label="#{applicationBundle['purchaseContract']}"
+                                                           value="#{filters.purchaseContract}"
+                                                           contractType="#{ContractType.MM}"
+                                                           styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="salesAgencyContractFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <super:contractChooser label="#{applicationBundle['salesAgencyContract']}"
+                                                           value="#{filters.salesContract}"
+                                                           contractType="#{ContractType.SD}"
+                                                           styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="shipmentConditionFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu value="#{filters.shipmentCondition}"
+                                                     label="#{applicationBundle['shipmentCondition']}"
+                                                     converter="#{selectItemsIdentifiableConverter}"
+                                                     styleClass="col s12 m6 xl12">
+                                        <f:selectItem itemLabel=""/>
+                                        <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
+                                                       var="shipmentCondition"
+                                                       itemLabel="#{shipmentCondition.name}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="resourceOwnerFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.resourceOwners}"
+                                                      label="#{applicationBundle['resourceOwner']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{planBatchesManager.resourceOwners}"
+                                                       var="resourceOwner"
+                                                       itemLabel="#{resourceOwner.name}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="planBatchTransferStatusFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectManyMenu value="#{filters.transferStatuses}"
+                                                      label="#{applicationBundle['planBatchTransferStatus']}"
+                                                      styleClass="col s12 m6 xl12">
+                                        <f:selectItems value="#{TransferStatus.values()}"
+                                                       var="status"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
+                                    </i:selectManyMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="paymentAssignmentStatusFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['paymentAssignmentStatus']}"
+                                                     value="#{filters.paymentOrderStatus}">
+                                        <f:selectItem/>
+                                        <f:selectItems value="#{PaymentOrderStatus.values()}"
+                                                       var="paymentOrderStatus"
+                                                       itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, paymentOrderStatus)}"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="executorFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:inputText label="#{applicationBundle['executor']}"
+                                                 value="#{filters.executive}"
+                                                 styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="containsSubsoilTractsFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['containsSubsoilTracts']}"
+                                                     value="#{filters.subsoilTractsIncluded}">
+                                        <f:selectItem/>
+                                        <f:selectItem itemLabel="#{applicationBundle['includingSubsoilTracts']}"
+                                                      itemValue="true"/>
+                                        <f:selectItem itemLabel="#{applicationBundle['notIncludingSubsoilTracts']}"
+                                                      itemValue="false"/>
+                                        <p:ajax event="change"
+                                                partialSubmit="true"
+                                                listener="#{planBatchesManager.onSubsoilTractIncludedChange()}"
+                                                process="@this"
+                                                update="planBatchesForm:planBatchesWrapper:subsoilTractFilter
+                                                        planBatchesForm:planBatchesWrapper:info"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="subsoilTractFilter"
+                                     styleClass="#{filters.subsoilTractsIncluded ne false ? 'dashboard-panel' : 'hide'}">
+                                <div class="filter-div">
+                                    <super:subsoilTractChooser label="#{applicationBundle['licenseArea']}"
+                                                               value="#{filters.subsoilTract}"
+                                                               styleClass="col s12 m6 xl12"/>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+
+                            <p:panel id="deletedRecordsFilter"
+                                     styleClass="dashboard-panel">
+                                <div class="filter-div">
+                                    <i:selectOneMenu styleClass="col s12 m6 xl12"
+                                                     label="#{applicationBundle['deletedRecords']}"
+                                                     value="#{filters.showDeleted}">
+                                        <f:selectItem itemLabel="#{applicationBundle['hide']}"
+                                                      itemValue="false"/>
+                                        <f:selectItem itemLabel="#{applicationBundle['show']}"
+                                                      itemValue="true"/>
+                                    </i:selectOneMenu>
+                                </div>
+
+                                <ui:include src="/filters/movableFilterHandle.xhtml"/>
+                            </p:panel>
+                        </p:dashboard>
 
                         <p:remoteCommand name="updatePlanBatches"
                                          process="@this"
@@ -517,208 +893,7 @@
                                          actionListener="#{planBatchesManager.update}"
                                          partialSubmit="true"/>
 
-                        <div class="row" jsf:id="filtersBlock">
-                            <i:inputText label="#{portalBundle['search']}"
-                                         value="#{filters.template}"
-                                         styleClass="col s12 m6 xl12"/>
-
-                            <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                             label="#{applicationBundle['range']}"
-                                             value="#{filters.shippingPeriodType}">
-                                <f:selectItems value="#{ShippingPeriodType.values()}"
-                                               var="shippingPeriodType"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, shippingPeriodType)}"/>
-                                <p:ajax event="change"
-                                        process="@this"
-                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnShippingPeriodType
-                                                planBatchesForm:planBatchesWrapper:toolbarItems"
-                                        partialSubmit="true"/>
-                            </i:selectOneMenu>
-
-                            <div jsf:id="dependentFieldsOnShippingPeriodType">
-                                <i:yearMonthChooser label="#{applicationBundle['shippingMonth']}"
-                                                    value="#{filters.shippingPeriod}"
-                                                    rendered="#{filters.shippingPeriodType eq ShippingPeriodType.MONTH}"
-                                                    styleClass="col s12 m6 xl12"/>
-
-                                <i:yearMonthChooser label="#{applicationBundle['shippingMonthSince']}"
-                                                    value="#{filters.shippingMonthSince}"
-                                                    rendered="#{filters.shippingPeriodType eq ShippingPeriodType.PERIOD}"
-                                                    styleClass="col s12 m6 xl12"/>
-
-                                <i:yearMonthChooser label="#{applicationBundle['shippingMonthTill']}"
-                                                    value="#{filters.shippingMonthTill}"
-                                                    rendered="#{filters.shippingPeriodType eq ShippingPeriodType.PERIOD}"
-                                                    styleClass="col s12 m6 xl12"/>
-                            </div>
-
-                            <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                             label="#{applicationBundle['market']}"
-                                             value="#{filters.market}">
-                                <f:selectItem/>
-                                <f:selectItems value="#{Market.values()}"
-                                               var="market"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, market)}"/>
-                            </i:selectOneMenu>
-
-                            <i:selectOneMenu value="#{filters.planBatchType}"
-                                             label="#{applicationBundle['planBatchType']}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem/>
-                                <f:selectItems value="#{PlanBatchType.values()}"
-                                               var="planBatchType"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, planBatchType)}"/>
-                            </i:selectOneMenu>
-
-                            <super:cargoTypeWithClassificationsFilters id="cargoTypeWithClassifications"
-                                                                       classificationValue="#{filters.cargoTypeClassification}"
-                                                                       cargoTypeValue="#{filters.cargoTypes}"
-                                                                       classificationListener="#{planBatchesManager.onCargoTypeClassificationChange()}"
-                                                                       cargoTypeListener="#{planBatchesManager.onCargoTypeChange()}"
-                                                                       update="planBatchesForm:planBatchesWrapper:dependentFieldsOnCargoType
-                                                                               planBatchesForm:planBatchesWrapper:toolbarItems"
-                                                                       styleClass="col s12 m6 xl12"/>
-
-                            <div jsf:id="dependentFieldsOnCargoType">
-                                <super:materialTechnicalResourceTreeSingleChooser id="mtrChooser"
-                                                                                  value="#{filters.mtrNode}"
-                                                                                  selectOnlyFinalProduct="true"
-                                                                                  label="#{applicationBundle['cargo']}"
-                                                                                  cargoType="#{filters.cargoTypes.get(0)}"
-                                                                                  rendered="#{planBatchesManager.cargoTypesFilterNotContainOil}"
-                                                                                  styleClass="col s12 m6 xl12"/>
-
-                                <i:selectOneMenu id="oilTypeSelectOneMenu"
-                                                 value="#{filters.oilType}"
-                                                 label="#{applicationBundle['cargo']}"
-                                                 converter="#{selectItemsIdentifiableConverter}"
-                                                 rendered="#{planBatchesManager.cargoTypesFilterContainOilOnly}"
-                                                 styleClass="col s12 m6 xl12">
-                                    <f:selectItem itemLabel=""/>
-                                    <f:selectItems value="#{oilTypes.values}"
-                                                   var="oilType"
-                                                   itemLabel="#{oilType.name}"/>
-                                </i:selectOneMenu>
-                            </div>
-
-                            <i:selectManyMenu value="#{filters.businessOperations}"
-                                              label="#{applicationBundle['businessOperation']}"
-                                              styleClass="col s12 m6 xl12">
-                                <f:selectItems value="#{planBatchesManager.businessOperations}"
-                                               var="businessOperation"
-                                               itemLabel="#{businessOperation.documentNumber}"/>
-                            </i:selectManyMenu>
-
-                            <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                             label="#{applicationBundle['lossesCalculation']}"
-                                             value="#{filters.headLossCalculated}">
-                                <f:selectItem/>
-                                <f:selectItem itemLabel="#{applicationBundle['onHead']}"
-                                              itemValue="true"/>
-                                <f:selectItem itemLabel="#{applicationBundle['onTail']}"
-                                              itemValue="false"/>
-                            </i:selectOneMenu>
-
-                            <super:counterpartyChooser label="#{applicationBundle['producer']}"
-                                                       value="#{filters.producer}"
-                                                       restricted="true"
-                                                       styleClass="col s12 m6 xl12"/>
-
-                            <super:routeNodeChooser label="#{applicationBundle['departurePoint']}"
-                                                    value="#{filters.departurePoint}"
-                                                    pointType="#{RouteNodePointType.DEPARTURE_POINT}"
-                                                    styleClass="col s12 m6 xl12"/>
-
-                            <super:salesPlaceChooser label="#{applicationBundle['salesPlace']}"
-                                                          value="#{filters.salesPlace}"
-                                                          styleClass="col s12 m6 xl12"/>
-
-                            <i:inputText label="#{applicationBundle['enlargedDirection']}"
-                                         value="#{filters.enlargedDirectionNameTemplate}"
-                                         styleClass="col s12 m6 xl12"/>
-
-                            <super:contractChooser label="#{applicationBundle['purchaseContract']}"
-                                                   value="#{filters.purchaseContract}"
-                                                   contractType="#{ContractType.MM}"
-                                                   styleClass="col s12 m6 xl12"/>
-
-                            <super:contractChooser label="#{applicationBundle['salesAgencyContract']}"
-                                                   value="#{filters.salesContract}"
-                                                   contractType="#{ContractType.SD}"
-                                                   styleClass="col s12 m6 xl12"/>
-
-                            <i:selectOneMenu value="#{filters.shipmentCondition}"
-                                             label="#{applicationBundle['shipmentCondition']}"
-                                             converter="#{selectItemsIdentifiableConverter}"
-                                             styleClass="col s12 m6 xl12">
-                                <f:selectItem itemLabel=""/>
-                                <f:selectItems value="#{shipmentConditions.availableVisibleValues}"
-                                               var="shipmentCondition"
-                                               itemLabel="#{shipmentCondition.name}"/>
-                            </i:selectOneMenu>
-
-                            <i:selectManyMenu value="#{filters.resourceOwners}"
-                                              label="#{applicationBundle['resourceOwner']}"
-                                              styleClass="col s12 m6 xl12">
-                                <f:selectItems value="#{planBatchesManager.resourceOwners}"
-                                               var="resourceOwner"
-                                               itemLabel="#{resourceOwner.name}"/>
-                            </i:selectManyMenu>
-
-                            <i:selectManyMenu value="#{filters.transferStatuses}"
-                                              label="#{applicationBundle['planBatchTransferStatus']}"
-                                              styleClass="col s12 m6 xl12">
-                                <f:selectItems value="#{TransferStatus.values()}"
-                                               var="status"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, status)}"/>
-                            </i:selectManyMenu>
-
-                            <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                             label="#{applicationBundle['paymentAssignmentStatus']}"
-                                             value="#{filters.paymentOrderStatus}">
-                                <f:selectItem/>
-                                <f:selectItems value="#{PaymentOrderStatus.values()}"
-                                               var="paymentOrderStatus"
-                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, paymentOrderStatus)}"/>
-                            </i:selectOneMenu>
-
-                            <i:inputText label="#{applicationBundle['executor']}"
-                                         value="#{filters.executive}"
-                                         styleClass="col s12 m6 xl12"/>
-
-                            <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                             label="#{applicationBundle['containsSubsoilTracts']}"
-                                             value="#{filters.subsoilTractsIncluded}">
-                                <f:selectItem/>
-                                <f:selectItem itemLabel="#{applicationBundle['includingSubsoilTracts']}"
-                                              itemValue="true"/>
-                                <f:selectItem itemLabel="#{applicationBundle['notIncludingSubsoilTracts']}"
-                                              itemValue="false"/>
-                                <p:ajax event="change"
-                                        partialSubmit="true"
-                                        listener="#{planBatchesManager.onSubsoilTractIncludedChange()}"
-                                        process="@this"
-                                        update="planBatchesForm:planBatchesWrapper:dependentFieldsOnContainsSubsoilTracts
-                                                planBatchesForm:planBatchesWrapper:info"/>
-                            </i:selectOneMenu>
-
-                            <div jsf:id="dependentFieldsOnContainsSubsoilTracts">
-                                <super:subsoilTractChooser id="subsoilTractChooser"
-                                                           rendered="#{filters.subsoilTractsIncluded ne false}"
-                                                           label="#{applicationBundle['licenseArea']}"
-                                                           value="#{filters.subsoilTract}"
-                                                           styleClass="col s12 m6 xl12"/>
-                            </div>
-
-                            <i:selectOneMenu styleClass="col s12 m6 xl12"
-                                             label="#{applicationBundle['deletedRecords']}"
-                                             value="#{filters.showDeleted}">
-                                <f:selectItem itemLabel="#{applicationBundle['hide']}"
-                                              itemValue="false"/>
-                                <f:selectItem itemLabel="#{applicationBundle['show']}"
-                                              itemValue="true"/>
-                            </i:selectOneMenu>
-                        </div>
+                        <ui:include src="/filters/movableFiltersToggleButton.xhtml"/>
                     </f:facet>
 
                     <f:facet name="toolbarItems">
