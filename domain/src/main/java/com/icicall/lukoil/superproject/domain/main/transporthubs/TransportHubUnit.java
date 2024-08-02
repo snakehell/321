@@ -44,7 +44,7 @@ public class TransportHubUnit {
     UUID id = UUID.randomUUID();
 
     /**
-     * Перевалочный узел.
+     * Пункт перевалки.
      */
     @ManyToOne
     @JoinColumn(name = "transport_hub_id", nullable = false)

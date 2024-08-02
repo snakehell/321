@@ -1,0 +1,109 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components">
+    <h:form id="transportHubEditorForm">
+
+        <i:editor id="transportHubEditor"
+                  controller="#{transportHubEditor}"
+                  editable="#{accessLevels.canWrite()}"
+                  validator="#{transportHubEditor.validate()}"
+                  title="#{applicationBundle['transshipmentPoint']}"
+                  styleClass="container">
+
+            <c:set var="transportHub"
+                   value="#{transportHubEditor.transportHub}"/>
+
+            <div class="row">
+                <i:inputText value="#{transportHub.id}"
+                             label="#{portalBundle['id']}"
+                             disabled="true"
+                             styleClass="col s12"/>
+
+                <i:inputText value="#{transportHub.name}"
+                             label="#{portalBundle['name']}"
+                             required="true"
+                             styleClass="col s12 m6"/>
+
+                <i:selectBooleanCheckbox value="#{transportHub.active}"
+                                         label="#{applicationBundle['active']}"
+                                         styleClass="col s12 m6"/>
+            </div>
+
+            <div jsf:id="transportHubUnits"
+                 class="editor-block">
+                <div class="row">
+                    <h:outputText value="#{applicationBundle['transportHubUnits']}"
+                                  styleClass="editor-block-title"/>
+                </div>
+
+                <div class="row">
+                    <p:dataTable id="transportHubUnitsTable"
+                                 value="#{transportHub.units}"
+                                 var="unit"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <p:commandLink styleClass="btn-flat"
+                                               title="#{portalBundle['create']}"
+                                               action="#{transportHubEditor.createTransportHubUnit()}"
+                                               process="@this"
+                                               update="transportHubUnitsTable"
+                                               rendered="#{accessLevels.canWrite()}"
+                                               partialSubmit="true">
+                                    <i class="fa fa-plus-circle"/>
+                                </p:commandLink>
+                            </f:facet>
+
+                            <p:commandLink action="#{transportHubEditor.removeTransportHubUnit(unit)}"
+                                           process="@this"
+                                           update="transportHubUnitsTable"
+                                           styleClass="btn-flat">
+                                <p:confirm header="#{portalBundle['deleteRecord']}"
+                                           message="#{portalBundle['deleteConfirmation']}"/>
+                                <i class="fa fa-trash-o"/>
+                            </p:commandLink>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['routeNode']} #{applicationBundle['asterisk']}"
+                                  styleClass="long-text">
+                            <super:routeNodeChooser value="#{unit.routeNode}"
+                                                    required="true"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['shipmentCondition']} #{applicationBundle['asterisk']}"
+                                  styleClass="short-text">
+                            <i:selectOneMenu value="#{unit.shipmentCondition}"
+                                             converter="#{selectItemsIdentifiableConverter}"
+                                             required="true"
+                                             hideNoSelectionOption="true">
+                                <f:selectItem itemLabel=""
+                                              noSelectionOption="true"/>
+                                <f:selectItems value="#{shipmentConditions.allVisibleValues}"
+                                               var="shipmentCondition"
+                                               itemLabel="#{shipmentCondition.name}"/>
+                            </i:selectOneMenu>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['cargoType']}"
+                                  styleClass="short-text">
+                            <i:selectOneMenu value="#{unit.cargoType}">
+                                <f:selectItem/>
+                                <f:selectItems value="#{availableCargoTypes.values}"
+                                               var="cargoType"
+                                               itemLabel="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoType)}"/>
+                            </i:selectOneMenu>
+                        </p:column>
+                    </p:dataTable>
+                </div>
+            </div>
+        </i:editor>
+    </h:form>
+</ui:composition>

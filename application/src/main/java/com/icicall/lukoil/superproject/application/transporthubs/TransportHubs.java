@@ -2,6 +2,7 @@ package com.icicall.lukoil.superproject.application.transporthubs;
 
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.transporthubs.TransportHub;
 import lombok.NonNull;
 
 import java.util.Collection;
@@ -11,6 +12,10 @@ import java.util.Set;
 import java.util.UUID;
 
 public interface TransportHubs {
+
+    TransportHub get(UUID id);
+
+    TransportHub add(TransportHub transportHub);
 
     Optional<RouteNode> findTransshipmentUnitFor(@NonNull UUID arrivalPointId,
                                                  @NonNull String transshipmentShipmentConditionCode,
