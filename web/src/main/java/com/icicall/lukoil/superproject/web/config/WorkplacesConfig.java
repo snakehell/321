@@ -231,6 +231,17 @@ public class WorkplacesConfig {
     }
 
     /**
+     * Справочник "Пункты перевалки".
+     */
+    @Bean
+    public Workplace transportHubsWorkplace() {
+        return Workplace.builder()
+                .id("dictionaries.transportHubs")
+                .path("/dictionaries/transportHubs.xhtml")
+                .build();
+    }
+
+    /**
      * Справочник "Районы сбыта".
      */
     @Bean

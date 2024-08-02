@@ -4,6 +4,7 @@ import com.icicall.lukoil.superproject.application.transporthubs.TransportHubs;
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
 import com.icicall.lukoil.superproject.db.Jooq;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.transporthubs.TransportHub;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import javax.persistence.EntityManager;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -40,7 +42,19 @@ import static org.jooq.impl.DSL.selectOne;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportHubsImpl implements TransportHubs {
+    EntityManager entityManager;
     Jooq jooq;
+
+    @Override
+    public TransportHub get(@NonNull UUID id) {
+        return entityManager.find(TransportHub.class, id);
+    }
+
+    @Override
+    @Transactional
+    public TransportHub add(TransportHub transportHub) {
+        return entityManager.merge(transportHub);
+    }
 
     @Override
     public Optional<RouteNode> findTransshipmentUnitFor(@NonNull UUID arrivalPointId,

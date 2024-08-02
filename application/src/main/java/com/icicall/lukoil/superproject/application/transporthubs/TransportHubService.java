@@ -3,8 +3,12 @@ package com.icicall.lukoil.superproject.application.transporthubs;
 import com.icicall.lukoil.superproject.application.routenodes.RouteNodeMapper;
 import com.icicall.lukoil.superproject.common.transporthubs.TransportationRouteNodeData;
 import com.icicall.lukoil.superproject.common.web.routenodes.RouteNodeDto;
+import com.icicall.lukoil.superproject.common.web.transporthubs.TransportHubDto;
+import com.icicall.lukoil.superproject.common.web.transporthubs.TransportHubReportDto;
+import com.icicall.lukoil.superproject.common.web.transporthubs.TransportHubsSearchCriteria;
 import com.icicall.lukoil.superproject.domain.main.enums.CargoType;
 import com.icicall.lukoil.superproject.domain.main.routenodes.RouteNode;
+import com.icicall.lukoil.superproject.domain.main.transporthubs.TransportHub;
 import lombok.AccessLevel;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +29,8 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TransportHubService {
     TransportHubs transportHubs;
+    TransportHubsReportQuery transportHubsReportQuery;
+    TransportHubMapper mapper;
     RouteNodeMapper routeNodeMapper;
 
     public Optional<RouteNode> findTransshipmentUnitFor(@NonNull RouteNode arrivalPoint,
@@ -74,5 +80,18 @@ public class TransportHubService {
     public Collection<RouteNode> findAllTransshipmentUnitsFor(@NonNull RouteNode routeNode,
                                                               @NonNull CargoType cargoType) {
         return transportHubs.findTransshipmentUnitsFor(routeNode.getId(), null, cargoType.name());
+    }
+
+    public List<TransportHubReportDto> getReports(@NonNull TransportHubsSearchCriteria searchCriteria) {
+        return transportHubsReportQuery.perform(searchCriteria);
+    }
+
+    public TransportHubDto get(UUID id) {
+        return mapper.mapToDto(transportHubs.get(id));
+    }
+
+    @Transactional
+    public TransportHub save(TransportHubDto transportHubDto) {
+        return transportHubs.add(mapper.mapToEntity(transportHubDto));
     }
 }

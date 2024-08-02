@@ -1,0 +1,112 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:i="http://xmlns.jcp.org/jsf/composite/idealfaces/components"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+                xmlns:super="http://xmlns.jcp.org/jsf/composite/components"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:if="http://icicall.com/idealfaces/functions"
+                template="/templates/layout.xhtml">
+    <ui:define name="prContent">
+        <ui:include src="/includes/transporthubs/transportHubEditor.xhtml"/>
+
+        <div id="transportHubsContainer"
+             class="container">
+
+            <h:form id="transportHubsForm">
+                <i:dataComponentWrapper searchAction="#{transportHubManager.update}"
+                                        styleClass="card">
+                    <f:facet name="info">
+                        <div class="row info-row">
+                            <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                          styleClass="label"/>
+                            <h:outputText value="#{transportHubManager.itemsAmount}"
+                                          styleClass="value"/>
+                        </div>
+                    </f:facet>
+
+                    <f:facet name="filters">
+                        <c:set var="filters"
+                               value="#{transportHubManager.filters}"/>
+
+                        <div class="row">
+                            <super:routeNodeChooser label="#{applicationBundle['routeNode']}"
+                                                    value="#{filters.routeNodeDto}"
+                                                    styleClass="col s12 m6 xl12"/>
+
+                            <i:selectOneMenu label="#{applicationBundle['status']}"
+                                             value="#{filters.active}"
+                                             styleClass="col s12 m6 xl12">
+                                <f:selectItem itemLabel="#{applicationBundle['all']}"/>
+                                <f:selectItem itemLabel="#{applicationBundle['activeStatuses']}"
+                                              itemValue="true"/>
+                                <f:selectItem itemLabel="#{applicationBundle['inactiveStatuses']}"
+                                              itemValue="false"/>
+                            </i:selectOneMenu>
+                        </div>
+                    </f:facet>
+
+                    <i:stickyTableHeader for="transportHubsTable"/>
+                    <p:dataTable id="transportHubsTable"
+                                 value="#{transportHubManager.items}"
+                                 var="row"
+                                 tableStyleClass="if-data-table highlight"
+                                 emptyMessage="#{dataTableBundle['noData']}">
+                        <p:headerRow groupBy="#{row.id}"
+                                     expandable="true">
+                            <p:column styleClass="group-row action"/>
+
+                            <p:column styleClass="group-row action">
+                                <i:editorHandle editor="transportHubEditorForm:transportHubEditor"
+                                                object="#{transportHubManager.get(row.id)}"
+                                                parentComponent="transportHubsContainer"
+                                                afterSave="#{transportHubManager.update()}"
+                                                renderAfterSave="transportHubsForm"
+                                                icon="fa #{accessLevels.canWrite() ? 'fa-pencil' : 'fa-info-circle'}"
+                                                title="#{portalBundle[accessLevels.canWrite() ? 'edit' : 'view']}"
+                                                styleClass="btn-flat"/>
+                            </p:column>
+
+                            <p:column styleClass="group-row max-content" colspan="3">
+                                <h:outputText value="#{row.name}"/>
+                            </p:column>
+                        </p:headerRow>
+
+                        <p:column styleClass="action"/>
+
+                        <p:column styleClass="action">
+                            <f:facet name="header">
+                                <i:editorHandle editor="transportHubEditorForm:transportHubEditor"
+                                                object="#{transportHubManager.create()}"
+                                                parentComponent="transportHubsContainer"
+                                                afterSave="#{transportHubManager.update()}"
+                                                renderAfterSave="transportHubsForm"
+                                                icon="fa fa-plus-circle"
+                                                title="#{portalBundle['create']}"
+                                                rendered="#{accessLevels.canWrite()}"
+                                                styleClass="btn-flat"/>
+                            </f:facet>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['routeNode']}"
+                                  styleClass="max-content">
+                            <h:outputText value="${row.routeNodeName} - ${row.routeNodeCode}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['shipmentCondition']}"
+                                  styleClass="long-text">
+                            <h:outputText value="#{row.shipmentConditionName}"/>
+                        </p:column>
+
+                        <p:column headerText="#{applicationBundle['cargoType']}"
+                                  styleClass="long-text">
+                            <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, row.cargoType)}"
+                                          rendered="#{not empty row.cargoType}"/>
+                        </p:column>
+                    </p:dataTable>
+                </i:dataComponentWrapper>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
