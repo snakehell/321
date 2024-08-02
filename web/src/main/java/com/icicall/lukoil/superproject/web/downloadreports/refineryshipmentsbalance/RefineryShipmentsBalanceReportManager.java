@@ -88,12 +88,12 @@ public class RefineryShipmentsBalanceReportManager {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
-        WorkplaceFilter<LocalDate> sinceDateFilter;
-        WorkplaceFilter<LocalDate> tillDateFilter;
-        WorkplaceFilter<LocalDate> balanceDateFilter;
-        WorkplaceFilter<RouteNodeDto> transshipmentPointFilter;
-        WorkplaceFilter<CounterpartyDto> refineryFilter;
+        final WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceFilter<LocalDate> sinceDateFilter;
+        final WorkplaceFilter<LocalDate> tillDateFilter;
+        final WorkplaceFilter<LocalDate> balanceDateFilter;
+        final WorkplaceFilter<RouteNodeDto> transshipmentPointFilter;
+        final WorkplaceFilter<CounterpartyDto> refineryFilter;
 
         final User currentUser;
 
@@ -110,17 +110,13 @@ public class RefineryShipmentsBalanceReportManager {
             this.workplaceSettings = workplaceSettings;
             this.currentUser = currentUser;
 
-            createFilters(routeNodeFilterConverter, counterpartyFilterConverter);
-            setFiltersValues();
-        }
-
-        private void createFilters(RouteNodeFilterConverter routeNodeFilterConverter,
-                                   CounterpartyFilterConverter counterpartyFilterConverter) {
             sinceDateFilter = WorkplaceFilter.ofLocalDate("sinceDateFilter");
             tillDateFilter = WorkplaceFilter.ofLocalDate("tillDateFilter");
             balanceDateFilter = WorkplaceFilter.ofLocalDate("balanceDateFilter");
             transshipmentPointFilter = new WorkplaceFilter<>("transshipmentPointFilter", routeNodeFilterConverter);
             refineryFilter = new WorkplaceFilter<>("refineryFilter", counterpartyFilterConverter);
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

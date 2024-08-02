@@ -9,12 +9,10 @@ import com.icicall.lukoil.superproject.common.web.downloadreports.portshipments.
 import com.icicall.lukoil.superproject.web.utils.ToastAssistant;
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.omnifaces.util.Ajax;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -78,30 +76,25 @@ public class PortShipmentsReportManager {
     @ViewScoped
     @Getter
     @Setter
-    @NoArgsConstructor
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
-        WorkplaceFilter<YearMonth> sincePeriodFilter;
-        WorkplaceFilter<YearMonth> tillPeriodFilter;
+        final WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceFilter<YearMonth> sincePeriodFilter;
+        final WorkplaceFilter<YearMonth> tillPeriodFilter;
+        final String username;
 
-        String username;
         YearMonth sincePeriod;
         YearMonth tillPeriod;
 
-        @Autowired
         public Filters(WorkplaceSettingsHolder workplaceSettings,
                        User currentUser) {
             this.workplaceSettings = workplaceSettings;
             this.username = currentUser.getUsername();
 
-            createFilters();
-            setFiltersValues();
-        }
-
-        private void createFilters() {
             sincePeriodFilter = WorkplaceFilter.ofYearMonth("sincePeriodFilter");
             tillPeriodFilter =  WorkplaceFilter.ofYearMonth("tillPeriodFilter");
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

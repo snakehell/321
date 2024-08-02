@@ -90,12 +90,12 @@ public class ExternalEncodingDictionaryManager {
     @Setter
     @FieldDefaults(level = AccessLevel.PRIVATE)
     public static class Filters implements Serializable {
-        WorkplaceSettingsHolder workplaceSettings;
+        final WorkplaceSettingsHolder workplaceSettings;
 
-        WorkplaceFilter<ExternalEncodingDictionaryBelonging> belongingFilter;
-        WorkplaceFilter<String> externalCodeFilter;
-        WorkplaceFilter<ExternalEncodingDictionaryDocumentType> documentTypeFilter;
-        WorkplaceFilter<String> dictionaryCodeFilter;
+        final WorkplaceFilter<ExternalEncodingDictionaryBelonging> belongingFilter;
+        final WorkplaceFilter<String> externalCodeFilter;
+        final WorkplaceFilter<ExternalEncodingDictionaryDocumentType> documentTypeFilter;
+        final WorkplaceFilter<String> dictionaryCodeFilter;
 
         ExternalEncodingDictionaryBelonging belonging;
         String externalCode;
@@ -109,21 +109,12 @@ public class ExternalEncodingDictionaryManager {
 
             this.workplaceSettings = workplaceSettings;
 
-            createFilters(stringFilterConverter,
-                          eedBelongingFilterConverter,
-                          eedDocumentTypeFilterConverter);
-
-            setFiltersValues();
-        }
-
-        private void createFilters(StringFilterConverter stringFilterConverter,
-                                   ExternalEncodingDictionaryBelongingConverter eedBelongingFilterConverter,
-                                   ExternalEncodingDictionaryDocumentTypeConverter eedDocumentTypeFilterConverter) {
-
             belongingFilter = new WorkplaceFilter<>("belongingFilter", eedBelongingFilterConverter);
             externalCodeFilter = new WorkplaceFilter<>("externalCodeFilter", stringFilterConverter);
             documentTypeFilter = new WorkplaceFilter<>("documentTypeFilter", eedDocumentTypeFilterConverter);
             dictionaryCodeFilter = new WorkplaceFilter<>("dictionaryCodeFilter", stringFilterConverter);
+
+            setFiltersValues();
         }
 
         private void setFiltersValues() {

@@ -74,10 +74,9 @@ public class MassTransferActReportManager {
     public static class Filters implements Serializable {
         final String username;
         final WorkplaceSettingsHolder workplaceSettings;
-
-        WorkplaceFilter<YearMonth> monthFilter;
-        WorkplaceFilter<CounterpartyDto> producerFilter;
-        WorkplaceFilter<TransneftParticipation> transneftParticipationFilter;
+        final WorkplaceFilter<YearMonth> monthFilter;
+        final WorkplaceFilter<CounterpartyDto> producerFilter;
+        final WorkplaceFilter<TransneftParticipation> transneftParticipationFilter;
 
         YearMonth month;
         CounterpartyDto producer;
@@ -93,8 +92,11 @@ public class MassTransferActReportManager {
             this.localUserPresentation = buildUserPresentation(currentUser, userService);
             this.username = currentUser.getUsername();
 
-            createFilters(counterpartyFilterConverter,
+            monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
+            producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
+            transneftParticipationFilter = new WorkplaceFilter<>("transneftParticipationFilter",
                     transneftParticipationFilterConverter);
+
             setFiltersValues();
         }
 
@@ -109,13 +111,6 @@ public class MassTransferActReportManager {
                     .build();
         }
 
-        private void createFilters(CounterpartyFilterConverter counterpartyFilterConverter,
-                                   TransneftParticipationFilterConverter transneftParticipationFilterConverter) {
-            monthFilter = WorkplaceFilter.ofYearMonth("monthFilter");
-            producerFilter = new WorkplaceFilter<>("producerFilter", counterpartyFilterConverter);
-            transneftParticipationFilter = new WorkplaceFilter<>("transneftParticipationFilter",
-                    transneftParticipationFilterConverter);
-        }
 
         private void setFiltersValues() {
             month = workplaceSettings.getFilterValue(monthFilter)
