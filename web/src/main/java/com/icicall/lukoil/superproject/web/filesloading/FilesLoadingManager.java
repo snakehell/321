@@ -206,13 +206,13 @@ public class FilesLoadingManager {
             template = workplaceSettings.getFilterValue(templateFilter)
                     .orElse(null);
             uploadFrom = workplaceSettings.getFilterValue(uploadFromFilter)
-                    .orElse(DateUtils.getStartOfCurrentMonth());
+                    .orElseGet(DateUtils::getStartOfCurrentMonth);
             uploadTo = workplaceSettings.getFilterValue(uploadToFilter)
-                    .orElse(LocalDate.now());
+                    .orElseGet(LocalDate::now);
             processedFrom = workplaceSettings.getFilterValue(processedFromFilter)
-                    .orElse(DateUtils.getStartOfCurrentMonth());
+                    .orElseGet(DateUtils::getStartOfCurrentMonth);
             processedTo = workplaceSettings.getFilterValue(processedToFilter)
-                    .orElse(LocalDate.now());
+                    .orElseGet(LocalDate::now);
             dataType = workplaceSettings.getFilterValue(dataTypeFilter)
                     .orElse(null);
             eventStatuses = new ArrayList<>(workplaceSettings.getFilterValue(eventStatusesFilter)

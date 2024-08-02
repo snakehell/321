@@ -131,7 +131,7 @@ public class ExportSummaryReportManager {
         }
 
         private void setFiltersValues() {
-            month = workplaceSettings.getFilterValue(monthFilter).orElse(YearMonth.now());
+            month = workplaceSettings.getFilterValue(monthFilter).orElseGet(YearMonth::now);
             responsible = workplaceSettings.getFilterValue(responsibleFilter).orElse(null);
             executive = workplaceSettings.getFilterValue(executiveFilter).orElse(null);
         }

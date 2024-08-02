@@ -304,7 +304,7 @@ public class TankerloadsManager implements Serializable {
 
         private void setFiltersValues() {
             month = workplaceSettings.getFilterValue(monthFilter)
-                    .orElse(YearMonth.now());
+                    .orElseGet(YearMonth::now);
             cargoType = workplaceSettings.getFilterValue(cargoTypeFilter)
                     .orElse(null);
             port = workplaceSettings.getFilterValue(portFilter)

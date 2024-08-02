@@ -657,9 +657,9 @@ public class CargoMovementManager implements Serializable {
             vehicleNumber = workplaceSettings.getFilterValue(vehicleNumberFilter)
                     .orElse(null);
             sinceDate = workplaceSettings.getFilterValue(sinceDateFilter)
-                    .orElse(DateUtils.getStartOfCurrentMonth());
+                    .orElseGet(DateUtils::getStartOfCurrentMonth);
             tillDate = workplaceSettings.getFilterValue(tillDateFilter)
-                    .orElse(DateUtils.getEndOfCurrentMonth());
+                    .orElseGet(DateUtils::getEndOfCurrentMonth);
             documentNumber = workplaceSettings.getFilterValue(documentNumberFilter)
                     .orElse(null);
             contractNumber = workplaceSettings.getFilterValue(contractNumberFilter)
@@ -673,12 +673,12 @@ public class CargoMovementManager implements Serializable {
             destinationPoint = workplaceSettings.getFilterValue(destinationPointFilter)
                     .orElse(null);
             transshipmentActTypes = new ArrayList<>(workplaceSettings.getFilterValue(transshipmentActTypesFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
             transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
             additionalDocumentsTransferStatuses = new ArrayList<>(
                     workplaceSettings.getFilterValue(additionalDocumentsTransferStatusesFilter)
-                            .orElse(new ArrayList<>()));
+                            .orElseGet(ArrayList::new));
             shipmentVehicleNumber = workplaceSettings.getFilterValue(shipmentVehicleNumberFilter)
                     .orElse(null);
             shipmentDocumentNumber = workplaceSettings.getFilterValue(shipmentDocumentNumberFilter)
@@ -692,9 +692,9 @@ public class CargoMovementManager implements Serializable {
             id = workplaceSettings.getFilterValue(idFilter)
                     .orElse(null);
             shipmentStatuses = new ArrayList<>(workplaceSettings.getFilterValue(shipmentStatusesFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
             transshipmentStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transshipmentStatusesFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
             withDeviations = workplaceSettings.getFilterValue(withDeviationsFilter)
                     .orElse(null);
             salesOrderNumber = workplaceSettings.getFilterValue(salesOrderNumberFilter)

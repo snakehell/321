@@ -178,9 +178,9 @@ public class InventoriesManager implements Serializable {
 
         private void setFiltersValues() {
             sinceDate = workplaceSettings.getFilterValue(sinceDateFilter)
-                    .orElse(DateUtils.getStartOfCurrentMonth());
+                    .orElseGet(DateUtils::getStartOfCurrentMonth);
             tillDate = workplaceSettings.getFilterValue(tillDateFilter)
-                    .orElse(DateUtils.getEndOfCurrentMonth());
+                    .orElseGet(DateUtils::getEndOfCurrentMonth);
             numberTemplate = workplaceSettings.getFilterValue(numberTemplateFilter)
                     .orElse(null);
             transshipmentPoint = workplaceSettings.getFilterValue(transshipmentPointFilter)
@@ -190,7 +190,7 @@ public class InventoriesManager implements Serializable {
             salesContract = workplaceSettings.getFilterValue(salesContractFilter)
                     .orElse(null);
             transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
             showDeleted = workplaceSettings.getFilterValue(showDeletedFilter)
                     .orElse(false);
         }

@@ -84,7 +84,7 @@ public class ProductMovementsReportManager {
 
         private void setFiltersValues() {
             month = workplaceSettings.getFilterValue(monthFilter)
-                    .orElse(YearMonth.now());
+                    .orElseGet(YearMonth::now);
         }
 
         void save() {
