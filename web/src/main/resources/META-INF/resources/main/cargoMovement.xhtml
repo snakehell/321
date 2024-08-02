@@ -39,298 +39,337 @@
                 <i:dataComponentWrapper id="cargoMovementWrapper"
                                         settingsHolder="#{workplaceSettingsHolder}"
                                         searchAction="#{cargoMovementManager.update}"
+                                        subtotalsVisibilityController="#{subtotalsVisibilityController}"
+                                        showSubtotalsToggler="true"
                                         styleClass="card">
 
                     <f:facet name="info">
-                        <div class="row info-row row-marker">
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.sinceDate}">
-                                <h:outputText value="#{applicationBundle['since']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.sinceDate, 'dd.MM.yyyy')}"
-                                              styleClass="value"/>
+                        <div jsf:id="subtotals">
+                            <div class="row info-row row-marker">
+                                <div jsf:id="sinceDateSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('sinceDateSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.sinceDate}">
+                                    <h:outputText value="#{applicationBundle['since']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.sinceDate, 'dd.MM.yyyy')}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="tillDateSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tillDateSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.tillDate}">
+                                    <h:outputText value="#{applicationBundle['till']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.tillDate, 'dd.MM.yyyy')}"
+                                                  styleClass="value"/>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.tillDate}">
-                                <h:outputText value="#{applicationBundle['till']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{if:formatDateTime(cargoMovementManager.filters.tillDate, 'dd.MM.yyyy')}"
-                                              styleClass="value"/>
-                            </div>
-                        </div>
+                            <div class="row info-row row-marker">
+                                <div jsf:id="reportDataTypeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('reportDataTypeSubtotalId')}"
+                                    jsf:rendered="#{not empty cargoMovementManager.filters.reportDataType}">
+                                    <h:outputText value="#{applicationBundle['reportMode']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.reportDataType)}"
+                                                  styleClass="value"/>
+                                </div>
 
-                        <div class="row info-row row-marker">
-                            <div class="col s12 m4"
-                                jsf:rendered="#{not empty cargoMovementManager.filters.reportDataType}">
-                                <h:outputText value="#{applicationBundle['reportMode']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.reportDataType)}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="cargoTypeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('cargoTypeSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.cargoType}">
+                                    <h:outputText value="#{applicationBundle['cargoType']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.cargoType)}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.cargoType}">
-                                <h:outputText value="#{applicationBundle['cargoType']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{if:getEnumDescriptionFromBundle(enumsBundle, cargoMovementManager.filters.cargoType)}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="transshipmentActTypesSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('transshipmentActTypesSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.transshipmentActTypes}">
+                                    <h:outputText value="#{applicationBundle['documentType']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.transshipmentActTypes}"
+                                                  styleClass="value">
+                                        <f:converter converterId="TransshipmentActTypesConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.transshipmentActTypes}">
-                                <h:outputText value="#{applicationBundle['documentType']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.transshipmentActTypes}"
-                                              styleClass="value">
-                                    <f:converter converterId="TransshipmentActTypesConverter"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="mtrNodeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('mtrNodeSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.mtrNode}">
+                                    <h:outputText value="#{applicationBundle['product']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.mtrNode.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.mtrNode}">
-                                <h:outputText value="#{applicationBundle['product']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.mtrNode.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="oilTypeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('oilTypeSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.oilType}">
+                                    <h:outputText value="#{applicationBundle['oilType']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.oilType.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.oilType}">
-                                <h:outputText value="#{applicationBundle['oilType']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.oilType.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="manufacturerSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('manufacturerSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.manufacturer}">
+                                    <h:outputText value="#{applicationBundle['producer']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.manufacturer.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.manufacturer}">
-                                <h:outputText value="#{applicationBundle['producer']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.manufacturer.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="shipmentConditionSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shipmentConditionSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.shipmentCondition}">
+                                    <h:outputText value="#{applicationBundle['shipmentCondition']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.shipmentCondition.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.shipmentCondition}">
-                                <h:outputText value="#{applicationBundle['shipmentCondition']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.shipmentCondition.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="routeTelegramSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('routeTelegramSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.routeTelegram}">
+                                    <h:outputText value="#{applicationBundle['routeTelegram']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.routeTelegram}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.routeTelegram}">
-                                <h:outputText value="#{applicationBundle['routeTelegram']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.routeTelegram}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="shipmentStatusesSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('shipmentStatusesSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.shipmentStatuses}">
+                                    <h:outputText value="#{applicationBundle['shipmentStatus']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.shipmentStatuses}"
+                                                  styleClass="value">
+                                        <f:converter binding="#{shipmentStatusesConverter}"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.shipmentStatuses}">
-                                <h:outputText value="#{applicationBundle['shipmentStatus']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.shipmentStatuses}"
-                                              styleClass="value">
-                                    <f:converter binding="#{shipmentStatusesConverter}"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="transshipmentStatusesSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('transshipmentStatusesSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.transshipmentStatuses}">
+                                    <h:outputText value="#{applicationBundle['transshipmentStatus']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.transshipmentStatuses}"
+                                                  styleClass="value">
+                                        <f:converter binding="#{transshipmentStatusesConverter}"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.transshipmentStatuses}">
-                                <h:outputText value="#{applicationBundle['transshipmentStatus']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.transshipmentStatuses}"
-                                              styleClass="value">
-                                    <f:converter binding="#{transshipmentStatusesConverter}"/>
-                                </h:outputText>
-                            </div>
+                                <div jsf:id="tankerSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('tankerSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.tanker}">
+                                    <h:outputText value="#{applicationBundle['vehicleNumber']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.tanker.englishName}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.tanker}">
-                                <h:outputText value="#{applicationBundle['vehicleNumber']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.tanker.englishName}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="operationPointSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('operationPointSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.operationPoint}">
+                                    <h:outputText value="#{applicationBundle['operationPoint']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.operationPoint.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.operationPoint}">
-                                <h:outputText value="#{applicationBundle['operationPoint']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.operationPoint.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="departurePointSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('departurePointSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.departurePoint}">
+                                    <h:outputText value="#{applicationBundle['departurePoint']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.departurePoint.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.departurePoint}">
-                                <h:outputText value="#{applicationBundle['departurePoint']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.departurePoint.name}"
-                                              styleClass="value"/>
-                            </div>
+                                <div jsf:id="destinationPointSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('destinationPointSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.destinationPoint}">
+                                    <h:outputText value="#{applicationBundle['destinationPoint']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.destinationPoint.name}"
+                                                  styleClass="value"/>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.destinationPoint}">
-                                <h:outputText value="#{applicationBundle['destinationPoint']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.destinationPoint.name}"
-                                              styleClass="value"/>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{not empty cargoMovementManager.filters.contractNumber}">
-                                <h:outputText value="#{applicationBundle['contract']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.filters.contractNumber}"
-                                              styleClass="value"/>
-                            </div>
-                        </div>
-
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{portalBundle['numberOfRecords']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.items.size()}"
-                                              styleClass="value"/>
+                                <div jsf:id="contractNumberSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('contractNumberSubtotalId')}"
+                                     jsf:rendered="#{not empty cargoMovementManager.filters.contractNumber}">
+                                    <h:outputText value="#{applicationBundle['contract']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.filters.contractNumber}"
+                                                  styleClass="value"/>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['massTonGross']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMassGross}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                            <div class="row info-row">
+                                <div jsf:id="numberOfRecordsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('numberOfRecordsSubtotalId')}">
+                                    <h:outputText value="#{portalBundle['numberOfRecords']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.items.size()}"
+                                                  styleClass="value"/>
+                                </div>
+
+                                <div jsf:id="selectedItemsNumberSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('selectedItemsNumberSubtotalId')}">
+                                    <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.selectedItemsNumber}"
+                                                  styleClass="value"/>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['massTonGross']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryMassGrossBySelectedItems}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                            <div class="row info-row">
+                                <div jsf:id="summaryMassGrossSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassGrossSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['massTonGross']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMassGross}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="summaryMassGrossBySelectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassGrossBySelectedItemsSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['massTonGross']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryMassGrossBySelectedItems}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['massSummary']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMass}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                            <div class="row info-row">
+                                <div jsf:id="summaryMassSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['massSummary']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMass}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="summaryMassBySelectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassBySelectedItemsSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['mass']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryMassBySelectedItems}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="summaryOilMassSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryOilMassSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['massNet']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMass}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="summaryOilMassBySelectedItems2SubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryOilMassBySelectedItems2SubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['massNet']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryMassBySelectedItems}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType != CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['mass']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryMassBySelectedItems}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-                        </div>
+                            <div class="row info-row">
+                                <div jsf:id="summaryMassGostSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassGostSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['massTonGost']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMassGost}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                        <div class="row info-row">
-                            <div class="col s12 m4">
-                                <h:outputText value="#{applicationBundle['numberOfSelectedItems']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.selectedItemsNumber}"
-                                              styleClass="value"/>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['massNet']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMass}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                                <div jsf:id="summaryMassGostBySelectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryMassGostBySelectedItemsSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['massTonGost']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryMassGostBySelectedItems}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['massNet']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryMassBySelectedItems}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                            <div class="row info-row">
+                                <div jsf:id="summaryBarrelVolumeSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryBarrelVolumeSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['volume']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['barrelLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryBarrelVolume}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
+
+                                <div jsf:id="summaryBarrelVolumeBySelectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryBarrelVolumeBySelectedItemsSubtotalId')}"
+                                     jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
+                                    <h:outputText value="#{applicationBundle['volume']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['barrelLowerCase']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryBarrelVolumeBySelectedItems}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
 
-                            <!--Для добавления поля левее убрать или изменить значение offset-->
-                            <div class="col s12 m4 offset-m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['massTonGost']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryMassGost}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
+                            <div class="row info-row">
+                                <div jsf:id="summaryRemainsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsSubtotalId')}">
+                                    <h:outputText value="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
+                                                           or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                                ? applicationBundle['deviation']
+                                                                : applicationBundle['remains']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryRemains}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
 
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['massTonGost']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryMassGostBySelectedItems}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <!--Для добавления поля левее убрать или изменить значение offset-->
-                            <div class="col s12 m4 offset-m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['volume']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['barrelLowerCase']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryBarrelVolume}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4"
-                                 jsf:rendered="#{cargoMovementManager.filters.cargoType == CargoType.OIL}">
-                                <h:outputText value="#{applicationBundle['volume']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['barrelLowerCase']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryBarrelVolumeBySelectedItems}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4 #{cargoMovementManager.filters.cargoType == CargoType.OIL
-                                                    ? 'offset-m4'
-                                                    : ''}">
-                                <h:outputText value="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                                       or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                            ? applicationBundle['deviation']
-                                                            : applicationBundle['remains']} #{applicationBundle['totalLowerCase']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryAmountInfo.summaryRemains}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
-                            </div>
-
-                            <div class="col s12 m4">
-                                <h:outputText value="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
-                                                       or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
-                                                            ? applicationBundle['deviation']
-                                                            : applicationBundle['remains']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
-                                              styleClass="label"/>
-                                <h:outputText value="#{cargoMovementManager.summaryRemainsBySelectedItems}"
-                                              styleClass="value">
-                                    <f:converter converterId="super.amountConverter"/>
-                                </h:outputText>
+                                <div jsf:id="summaryRemainsBySelectedItemsSubtotalId" class="col s12 m4
+                                        subtotal #{subtotalsVisibilityController.getStyleForHiddenSubtotal('summaryRemainsBySelectedItemsSubtotalId')}">
+                                    <h:outputText value="#{cargoMovementManager.filters.reportDataType == ReportDataType.SHIPMENT
+                                                           or cargoMovementManager.filters.reportDataType == ReportDataType.TRANSSHIPMENT
+                                                                ? applicationBundle['deviation']
+                                                                : applicationBundle['remains']} #{applicationBundle['selectedLowerCase']}, #{applicationBundle['tonnShort']}: "
+                                                  styleClass="label subtotalName"/>
+                                    <h:outputText value="#{cargoMovementManager.summaryRemainsBySelectedItems}"
+                                                  styleClass="value">
+                                        <f:converter converterId="super.amountConverter"/>
+                                    </h:outputText>
+                                </div>
                             </div>
                         </div>
                     </f:facet>
