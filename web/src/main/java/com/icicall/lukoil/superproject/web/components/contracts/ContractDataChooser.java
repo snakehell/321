@@ -48,7 +48,8 @@ public class ContractDataChooser extends UINamingContainer {
                 .skipDeleted(isSkipDeletedPositions())
                 .contractVersion(getContractVersion())
                 .onlyActive(getOnlyActiveSign())
-                .searchBySupplyDirection(searchBySupplyDirection());
+                .searchBySupplyDirection(searchBySupplyDirection())
+                .preferredMtrCode(getPreferredMtrCode());
 
         YearMonth period = getPeriod();
         if (period != null) {
@@ -185,6 +186,10 @@ public class ContractDataChooser extends UINamingContainer {
         return searchBySupplyDirection != null && searchBySupplyDirection;
     }
 
+    private String getPreferredMtrCode() {
+        return (String) getStateHelper().eval(PropertyKeys.preferredMtrCode);
+    }
+
     private enum PropertyKeys {
         numberTemplate,
         customer,
@@ -201,6 +206,7 @@ public class ContractDataChooser extends UINamingContainer {
         excludeDivision,
         onlyActive,
         salesPlace,
-        searchBySupplyDirection
+        searchBySupplyDirection,
+        preferredMtrCode
     }
 }

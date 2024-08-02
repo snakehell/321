@@ -51,6 +51,8 @@ public class KsssCodeConstants {
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static final class MaterialTechnicalResources {
         public static final String OIL = "2054";
+        public static final String AGENT_FEE_OIL_TRANSPORT = "9472";
+        public static final String AGENT_FEE_OIL_PRODUCTS_TRANSPORT = "9538";
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
