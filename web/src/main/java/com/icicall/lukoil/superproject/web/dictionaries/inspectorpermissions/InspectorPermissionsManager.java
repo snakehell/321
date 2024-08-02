@@ -109,9 +109,9 @@ public class InspectorPermissionsManager {
 
         private void setFiltersValues() {
             validityPeriodSince = workplaceSettings.getFilterValue(validityPeriodSinceFilter)
-                    .orElse(DateUtils.getStartOfCurrentMonth());
+                    .orElseGet(DateUtils::getStartOfCurrentMonth);
             validityPeriodTill = workplaceSettings.getFilterValue(validityPeriodTillFilter)
-                    .orElse(DateUtils.getEndOfCurrentMonth());
+                    .orElseGet(DateUtils::getEndOfCurrentMonth);
             inspector = workplaceSettings.getFilterValue(inspectorFilter)
                     .orElse(null);
             producer = workplaceSettings.getFilterValue(producerFilter)

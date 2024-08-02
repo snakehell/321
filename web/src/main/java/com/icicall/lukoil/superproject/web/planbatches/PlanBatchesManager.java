@@ -826,11 +826,11 @@ public class PlanBatchesManager implements Serializable {
             shippingPeriodType = workplaceSettings.getFilterValue(shippingPeriodTypeFilter)
                     .orElse(ShippingPeriodType.MONTH);
             shippingPeriod = workplaceSettings.getFilterValue(shippingPeriodFilter)
-                    .orElse(YearMonth.now());
+                    .orElseGet(YearMonth::now);
             shippingMonthSince = workplaceSettings.getFilterValue(shippingMonthSinceFilter)
-                    .orElse(YearMonth.now());
+                    .orElseGet(YearMonth::now);
             shippingMonthTill = workplaceSettings.getFilterValue(shippingMonthTillFilter)
-                    .orElse(YearMonth.now());
+                    .orElseGet(YearMonth::now);
             purchaseContract = workplaceSettings.getFilterValue(purchaseContractFilter)
                     .orElse(null);
             salesContract = workplaceSettings.getFilterValue(salesContractFilter)
@@ -838,11 +838,11 @@ public class PlanBatchesManager implements Serializable {
             shipmentCondition = workplaceSettings.getFilterValue(shipmentConditionFilter)
                     .orElse(null);
             transferStatuses = new ArrayList<>(workplaceSettings.getFilterValue(transferStatusesFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
             businessOperations = new ArrayList<>(workplaceSettings.getFilterValue(businessOperationFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
             resourceOwners = new ArrayList<>(workplaceSettings.getFilterValue(resourceOwnersFilter)
-                    .orElse(new ArrayList<>()));
+                    .orElseGet(ArrayList::new));
             departurePoint = workplaceSettings.getFilterValue(departurePointFilter)
                     .orElse(null);
             headLossCalculated = workplaceSettings.getFilterValue(headLossCalculatedFilter)

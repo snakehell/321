@@ -530,7 +530,7 @@ public class TransshipmentActService {
                 transshipmentAct.getTransshipmentPoint(),
                         PIPE,
                         CargoType.OIL)
-                .orElse(transshipmentAct.getTransshipmentPoint());
+                .orElseGet(transshipmentAct::getTransshipmentPoint);
 
         TransshipmentActDto pipeAcceptanceAct = TransshipmentActDto.builder()
                 .actType(transshipmentActType)

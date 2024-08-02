@@ -125,11 +125,11 @@ public class RefineryShipmentsBalanceReportManager {
 
         private void setFiltersValues() {
             sinceDate = workplaceSettings.getFilterValue(sinceDateFilter)
-                    .orElse(LocalDate.now());
+                    .orElseGet(LocalDate::now);
             tillDate = workplaceSettings.getFilterValue(tillDateFilter)
-                    .orElse(LocalDate.now());
+                    .orElseGet(LocalDate::now);
             balanceDate = workplaceSettings.getFilterValue(balanceDateFilter)
-                    .orElse(LocalDate.now());
+                    .orElseGet(LocalDate::now);
             transshipmentPoint = workplaceSettings.getFilterValue(transshipmentPointFilter)
                     .orElse(null);
             refinery = workplaceSettings.getFilterValue(refineryFilter)

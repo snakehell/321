@@ -107,7 +107,7 @@ public class TankerNameDateValidator {
                 .filter(tn -> !isValidDates(tn))
                 .findAny()
                 .map(tn -> TankerNameDateValidatorResultMessage.buildFailureResult("invalidTankerNameDates"))
-                .orElse(TankerNameDateValidatorResultMessage.buildSuccessfulResult());
+                .orElseGet(TankerNameDateValidatorResultMessage::buildSuccessfulResult);
     }
 
     private boolean isValidDates(TankerNameDto tankerName) {

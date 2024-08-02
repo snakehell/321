@@ -163,7 +163,7 @@ public class ShipmentMergeStrategy implements DtoMergeStrategy<ShipmentDto, Ship
                             .searchByActiveName(false)
                             .build())
                     .flatMap(tankerService::find)
-                    .orElse(entity.getTanker());
+                    .orElseGet(entity::getTanker);
         } else {
             tanker = null;
         }

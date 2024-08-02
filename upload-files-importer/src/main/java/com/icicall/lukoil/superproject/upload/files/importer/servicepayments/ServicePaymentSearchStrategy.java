@@ -42,7 +42,7 @@ public class ServicePaymentSearchStrategy implements
 
         Collection<OrderService> orderServices = shippingDocument.map(ShippingDocument::getServices)
                 .filter(c -> !c.isEmpty())
-                .orElse(Collections.emptyList());
+                .orElseGet(Collections::emptyList);
 
         if (orderServices.isEmpty()) {
             if (shippingDocument.isEmpty()) {

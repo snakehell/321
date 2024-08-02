@@ -111,9 +111,9 @@ public class BriefRegisterShipmentDataReportManager {
 
         private void setFiltersValues() {
             sincePeriod = workplaceSettings.getFilterValue(sincePeriodFilter)
-                    .orElse(YearMonth.now());
+                    .orElseGet(YearMonth::now);
             tillPeriod = workplaceSettings.getFilterValue(tillPeriodFilter)
-                    .orElse(YearMonth.now());
+                    .orElseGet(YearMonth::now);
         }
 
         void save() {

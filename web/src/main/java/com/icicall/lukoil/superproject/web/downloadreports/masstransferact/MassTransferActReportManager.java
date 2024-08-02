@@ -119,7 +119,7 @@ public class MassTransferActReportManager {
 
         private void setFiltersValues() {
             month = workplaceSettings.getFilterValue(monthFilter)
-                    .orElse(YearMonth.now());
+                    .orElseGet(YearMonth::now);
             producer = workplaceSettings.getFilterValue(producerFilter)
                     .orElse(null);
             transneftParticipation = workplaceSettings.getFilterValue(transneftParticipationFilter)
